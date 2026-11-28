@@ -12040,7 +12040,14 @@ class RobotsTxtTests(TestCase):
                          'CCBot', 'ClaudeBot', 'Google-Extended', 'GPTBot',
                          'KimiBot', 'meta-externalagent', 'Reflectionbot')
 
-    BACKLINK_INDEXES = ('DotBot', 'MJ12bot')
+    BACKLINK_INDEXES = ('AhrefsBot', 'Barkrowler', 'DotBot', 'MJ12bot',
+                        'SemrushBot', 'SERankingBacklinksBot')
+
+    AGENT_API_CRAWLERS = ('CrolBot', 'ExaSearchBot', 'ExaSearchBot-Images',
+                          'ShapBot', 'TokenFoundryBot')
+
+    SEARCH_ENGINES_WITHOUT_READERS = ('Baiduspider', 'Baiduspider-render',
+                                      'Baiduspider-image')
 
     # Fetch pages on a reader's request, or index them for an AI search that links back
     READER_ASSISTANTS = ('ChatGPT-User', 'Claude-User', 'Perplexity-User',
@@ -12060,6 +12067,20 @@ class RobotsTxtTests(TestCase):
             self.assertFalse(
                 p.can_fetch(agent, '/encyclopedia/item/equipment/44-x/'),
                 'robots.txt must block the backlink index %s' % agent)
+
+    def test_agent_api_crawlers_are_blocked(self):
+        p, _ = self._parser()
+        for agent in self.AGENT_API_CRAWLERS:
+            self.assertFalse(
+                p.can_fetch(agent, '/encyclopedia/item/equipment/44-x/'),
+                'robots.txt must block the agent API crawler %s' % agent)
+
+    def test_search_engines_without_readers_are_blocked(self):
+        p, _ = self._parser()
+        for agent in self.SEARCH_ENGINES_WITHOUT_READERS:
+            self.assertFalse(
+                p.can_fetch(agent, '/encyclopedia/item/equipment/44-x/'),
+                'robots.txt must block %s' % agent)
 
     def test_reader_assistants_stay_welcome(self):
         p, _ = self._parser()

@@ -44,11 +44,44 @@ Disallow: /
 User-agent: Reflectionbot
 Disallow: /
 
+# Crawlers that feed search or extraction APIs sold to developers of AI
+# agents: the whole catalogue leaves, no reader comes back.
+User-agent: CrolBot
+Disallow: /
+
+User-agent: ExaSearchBot
+Disallow: /
+
+User-agent: ExaSearchBot-Images
+Disallow: /
+
+User-agent: ShapBot
+Disallow: /
+
+User-agent: TokenFoundryBot
+Disallow: /
+
+# A search engine whose readers never land here.
+User-agent: Baiduspider
+Disallow: /
+
 # Backlink indexes for SEO tools: no reader comes from them.
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: Barkrowler
+Disallow: /
+
 User-agent: DotBot
 Disallow: /
 
 User-agent: MJ12bot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: SERankingBacklinksBot
 Disallow: /
 
 User-agent: *
