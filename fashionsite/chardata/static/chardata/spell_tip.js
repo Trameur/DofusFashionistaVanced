@@ -147,7 +147,7 @@
         for (var i = 0; i < lines.length; i++) {
             var value = lines[i].value;
             html += '<span class="stat-tip-row"><span>' + esc(lines[i].label)
-                 + '</span><span>' + (value > 0 ? '+' : '') + value
+                 + '</span><span>' + (value > 0 && !lines[i].total ? '+' : '') + value
                  + '</span></span>';
         }
         return html + '</span>';

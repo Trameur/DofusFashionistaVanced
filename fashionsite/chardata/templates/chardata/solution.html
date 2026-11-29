@@ -1232,6 +1232,9 @@
         // numbers the panel prints rather than a second opinion.
         var STAT_SOURCES = {{stat_sources_json | safe}};
         var STAT_GEAR_KINDS = {item: 1, set: 1, exo: 1};
+        var STAT_PLUS_POWER = {str: 1, int: 1, cha: 1, agi: 1};
+        var STAT_PLUS_DAMAGE = {earthdam: 1, firedam: 1, waterdam: 1, airdam: 1, neutdam: 1};
+        var currentTotals = {};
 
         var FM_GROUP_DIGITS = document.documentElement.classList.contains('fm-modern');
         function formatDofusStatValue(value) {
@@ -1269,6 +1272,7 @@
                 $(".solution-stat-summary-value-header").text('{% trans "Total" %}');
             }
 
+            currentTotals = new_stats;
             var exoOverride = countOverrideExo();
             // Strict === true on purpose: mp_exo can be "gelano", which is NOT a free
             // exo (the MP comes from equipping the Gelano ring), so it must not show +1.
@@ -1345,7 +1349,16 @@
                 lines.push({label: '{% trans "With buffs" %}',
                             value: SPELL_BUFFS[statKey]});
             }
+            var addedKey = STAT_PLUS_POWER[statKey] ? 'pow' : (STAT_PLUS_DAMAGE[statKey] ? 'dam' : null);
+            if (addedKey && statName(statKey) && statName(addedKey)) {
+                lines.push({label: statName(statKey) + ' + ' + statName(addedKey),
+                            value: (currentTotals[statKey] || 0) + (currentTotals[addedKey] || 0), total: true});
+            }
             return lines;
+        }
+
+        function statName(statKey) {
+            return $('.solution-stat-summary-name[data-stat-key="' + statKey + '"]').first().data('stat-name');
         }
 
         function updateStatTips(equipOnly) {
