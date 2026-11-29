@@ -7526,6 +7526,9 @@ msgstr "Treffer in einem zufälligen Element"
 msgid "Drawn at random"
 msgstr "Zufällig gezogen"
 
+msgid "Through a portal"
+msgstr "In einem Portal gewirkt"
+
 msgid "%(count)s MP used this turn"
 msgstr "%(count)s BP in dieser Runde verbraucht"
 

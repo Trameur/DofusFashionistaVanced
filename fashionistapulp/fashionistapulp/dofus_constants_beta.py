@@ -2233,7 +2233,7 @@ DAMAGE_SPELLS = {
             [['100', '150', '200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1]}, spell_id=14617),
+        ), aggregates=[('Through a portal', [0])], casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1]}, spell_id=14617),
         Spell('Bullying', [45, 112, 179], Effects(
             [['14-16', '18-20', '23-25']],
             [['17-19', '22-24', '28-30']],

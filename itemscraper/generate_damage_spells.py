@@ -453,6 +453,20 @@ AP_COST_GROWS_BY_VERSION = {
 
 AP_COST_GROWS = AP_COST_GROWS_BY_VERSION["dofus3"]
 
+# The spell lists the buff of a cast through a portal and the lower one beside it; the count keeps the higher
+PORTAL_BUFF_LABEL = "Through a portal"
+_MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL = {
+    14617: "est plus important si le sort est proj",   # Eliotrope, Cabal
+}
+
+BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION = {
+    "dofus3": _MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL,
+    "beta": _MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL,
+    "dofus2": {},
+}
+
+BUFFS_COUNTED_THROUGH_A_PORTAL = BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION["dofus3"]
+
 # The boost gives the caster a state its own row forbids, so it lands once
 _MODERN_ONE_STACK_FROM_ITS_OWN_STATE = {
     12781: "chaque effet est cumulable une fois",   # Pandawa, Explosive Palm
@@ -3203,6 +3217,33 @@ def _label_the_recast_ladder(spell: Mapping[str, Any], aggregates, conditional):
     return labelled
 
 
+def _label_the_portal_buffs(spell: Mapping[str, Any], aggregates, elements, non_crit):
+    """A listed spell's counted buff rows grouped under the label that says they are the portal's value."""
+    ankama_id = spell.get("ankama_id")
+    quote = BUFFS_COUNTED_THROUGH_A_PORTAL.get(ankama_id)
+    if quote is None:
+        return aggregates
+    if quote.lower() not in str(spell.get("description_fr") or "").lower():
+        raise SystemExit("spell %s no longer says %r; its buff was counted at the portal value "
+                         "on that sentence" % (ankama_id, quote))
+    rows = [index for index, element in enumerate(elements)
+            if str(element).strip("'\"").startswith("buff")]
+    if aggregates or not rows or len(rows) != len(non_crit):
+        raise SystemExit("spell %s: its rows are no longer only buffs with no group of their own"
+                         % ankama_id)
+    for index in rows:
+        token = str(elements[index]).strip("'\"")
+        for level_index, counted in enumerate(non_crit[index]):
+            offered = [_format_buff_value(effect.get("dice"))
+                       for effect in (spell.get("levels") or [])[level_index].get("effects") or []
+                       if _stat_buff_token(effect) == token]
+            numbers = [int(value) for value in offered if value and value.isdigit()]
+            if len(numbers) < 2 or str(max(numbers)) != str(counted):
+                raise SystemExit("spell %s: the counted %s is no longer the higher of its rows"
+                                 % (ankama_id, token))
+    return [(PORTAL_BUFF_LABEL, rows)]
+
+
 def _stacks_on_recast(spell: Mapping[str, Any], aggregates, conditional, delayed,
                       rows=()) -> bool:
     """Whether each cast of the turn lands the next Stack group, checked on the listed spells."""
@@ -3779,6 +3820,7 @@ def convert_spell(
         or _unread_trigger(crit_rows, conditional or {},
                            delayed if delayed_crit is None else delayed_crit))
     aggregates = _label_the_recast_ladder(spell, aggregates, conditional)
+    aggregates = _label_the_portal_buffs(spell, aggregates, elements, non_crit)
     stacks = stack_limit
     variant_link = spell.get("variant_link")
     is_linked = _convert_variant_link(variant_link)
@@ -4175,7 +4217,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global ALLY_ONLY_MASKS, CARRIED_MASK_LETTER, ONE_ELEMENT_FACES, DELAYED_WHEN, DELAYED_ROWS
     global CLIENT_ONLY_EFFECTS, RAW_ZONES, BOMB_SPELLS, RECAST_STACKS, BOOSTS_AFTER_A_SKIPPED_TURN
     global BOOSTS_ON_A_LATER_CAST, BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD
-    global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE
+    global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE, BUFFS_COUNTED_THROUGH_A_PORTAL
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
@@ -4197,6 +4239,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     MP_STACKS_FROM_THE_CARD = MP_STACKS_FROM_THE_CARD_BY_VERSION[args.game_version]
     AP_COST_GROWS = AP_COST_GROWS_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
+    BUFFS_COUNTED_THROUGH_A_PORTAL = BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION[args.game_version]
     dofus2_rows = _dofus2_effect_rows(args.game_version)
     CLIENT_ONLY_EFFECTS = _client_only_effects(dofus2_rows)
     RAW_ZONES = _raw_zones(dofus2_rows)

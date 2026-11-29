@@ -7580,6 +7580,9 @@ msgstr "Coup dans un élément au hasard"
 msgid "Drawn at random"
 msgstr "Tiré au hasard"
 
+msgid "Through a portal"
+msgstr "Projeté dans un portail"
+
 msgid "%(count)s MP used this turn"
 msgstr "%(count)s PM utilisés ce tour"
 

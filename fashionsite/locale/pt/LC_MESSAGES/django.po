@@ -7442,6 +7442,9 @@ msgstr "Golpe num elemento aleatório"
 msgid "Drawn at random"
 msgstr "Sorteado aleatoriamente"
 
+msgid "Through a portal"
+msgstr "Projetado em um portal"
+
 msgid "%(count)s MP used this turn"
 msgstr "%(count)s PM usados neste turno"
 

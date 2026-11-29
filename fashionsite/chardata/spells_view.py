@@ -1314,6 +1314,7 @@ _WORST_ELEMENT = 'Hit in worst element'
 _RANDOM_ELEMENT = 'Hit in one random element'
 # Topkaj draws one of its effect groups: faces of one value each
 _DRAWN = 'Drawn at random'
+_PORTAL = 'Through a portal'
 # Ebony Dofus poisons in the attack's element only: its five rows are one hit
 _ATTACK_ELEMENT = 'Poison in the element of the attack'
 _STACK_LABEL = re.compile(r'^Stack (\d+)(?: - (.+))?$')
@@ -1367,6 +1368,8 @@ def _localized_aggregate_label(label, game_version=None):
         return _('Hit in one random element')
     if label == _DRAWN:
         return _('Drawn at random')
+    if label == _PORTAL:
+        return _('Through a portal')
     if label == _ATTACK_ELEMENT:
         return _('Poison in the element of the attack')
     if label == _WITH_SHIELD:
