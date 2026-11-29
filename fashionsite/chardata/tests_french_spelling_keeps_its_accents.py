@@ -13,7 +13,7 @@ class FrenchSpellingKeepsItsAccentsTests(SimpleTestCase):
             rendu = Template(
                 '{% load i18n %}{% trans "One screenshot per piece, '
                 'tooltip visible. They are read inside your browser: no '
-                'image leaves your machine." %}'
+                'image leaves your machine unless you tick the box below." %}'
             ).render(Context())
         self.assertIn('pièce', rendu)
         self.assertNotIn(' piece,', rendu)

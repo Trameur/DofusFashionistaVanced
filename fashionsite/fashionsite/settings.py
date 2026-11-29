@@ -59,6 +59,13 @@ BUILD_SITES_AGREED = ('dofusbook', 'dofus-stuffer', 'dofuscreator')
 BUILD_SITES_ENABLED = (('dofusbook', 'dofus-stuffer', 'dofuscreator')
                        if DEBUG else BUILD_SITES_AGREED)
 
+# Off: import attempts are still written for the counters, without what was pasted
+IMPORT_CAPTURE_CONTENT = True
+
+# Screenshots sent with imports, whole site, over the last 24 hours
+IMPORT_SHOTS_PER_DAY = 200
+IMPORT_SHOT_BYTES_PER_DAY = 40 * 1024 * 1024
+
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
 else:

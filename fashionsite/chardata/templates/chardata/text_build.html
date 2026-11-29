@@ -100,7 +100,7 @@
     <div class="import-shots tunnel-card">
         <button type="button" class="button-thin" id="shot-toggle">{% trans "Read tooltip screenshots" %}</button>
         <div id="shot-box" style="display:none;">
-            <p class="small-explain">{% trans "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine." %}</p>
+            <p class="small-explain">{% trans "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine unless you tick the box below." %}</p>
             <div class="import-shots-controls">
                 <button type="button" class="button-thin" id="shot-choose">{% trans "Choose images" %}</button>
                 <input type="file" id="shot-file" accept="image/*" multiple style="display:none;">
@@ -114,12 +114,16 @@
                 </label>
                 <span class="import-shots-status" id="shot-status"></span>
             </div>
+            <label class="small-explain"><input type="checkbox" id="shot-send"> {% trans "Send the screenshot too, to help us fix the reader" %}</label>
         </div>
     </div>
 
     <form method="post" class="import-form tunnel-card"{% if form_action %} action="{{ form_action }}"{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="used_screenshot" id="used-screenshot" value="{% if used_screenshot %}1{% else %}0{% endif %}">
+        <input type="hidden" name="ocr_language" id="ocr-language" value="{{ ocr_language }}">
+        <input type="hidden" name="shot_consent" id="shot-consent" value="">
+        {% if shot_notice %}<p class="small-explain">{{ shot_notice }}</p>{% endif %}
         {# No item names in the placeholder: they differ per version and language #}
         <textarea name="text" class="import-area pretty-input" autofocus
                   placeholder="{% if build_sites.links %}{% trans "One item name per line, or a build link" %}{% else %}{% trans "One item name per line" %}{% endif %}" required>{% if not link.sent %}{{ text }}{% endif %}</textarea>
@@ -249,6 +253,7 @@
                 {% csrf_token %}
                 <input type="hidden" name="text" value="{{ text }}">
                 <input type="hidden" name="used_screenshot" value="{% if used_screenshot %}1{% else %}0{% endif %}">
+                <input type="hidden" name="ocr_language" value="{{ ocr_language }}">
                 <button type="submit" class="button-thin">{% blocktrans with version=offer.name %}Import on {{ version }} instead{% endblocktrans %}</button>
             </form>
         </div>
@@ -313,6 +318,11 @@
     var status = document.getElementById('shot-status');
     var area = document.querySelector('textarea[name="text"]');
     var usedScreenshot = document.getElementById('used-screenshot');
+    var send = document.getElementById('shot-send');
+    var consent = document.getElementById('shot-consent');
+    var ocrLanguage = document.getElementById('ocr-language');
+    var MAX_SENT = 3;
+    var held = [];
     var shotLines = Object.create(null);
     if (!toggle || !area) {
         return;
@@ -427,6 +437,10 @@
                 ? area.value.replace(/\s+$/, '') + '\n\n' + texte
                 : texte;
             rememberShot(texte);
+            held = held.concat(Array.prototype.slice.call(files)).slice(-MAX_SENT);
+            if (ocrLanguage) {
+                ocrLanguage.value = lang.value;
+            }
             if (usedScreenshot) {
                 usedScreenshot.value = '1';
             }
@@ -451,6 +465,40 @@
     file.addEventListener('change', function () {
         if (file.files && file.files.length) {
             readAll(file.files);
+        }
+    });
+    // Images leave the machine only with the box ticked, in the same post as the text
+    area.form.addEventListener('submit', function () {
+        var form = area.form;
+        // A page the back button restores keeps the field of the last send
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="shot"]'), function (old) {
+            old.parentNode.removeChild(old);
+        });
+        form.removeAttribute('enctype');
+        if (consent) {
+            consent.value = '';
+        }
+        if (!send || !send.checked || !held.length || !consent
+                || !usedScreenshot || usedScreenshot.value !== '1'
+                || typeof DataTransfer === 'undefined') {
+            return;
+        }
+        try {
+            var files = new DataTransfer();
+            held.forEach(function (shot) {
+                files.items.add(shot);
+            });
+            var field = document.createElement('input');
+            field.type = 'file';
+            field.name = 'shot';
+            field.multiple = true;
+            field.hidden = true;
+            field.files = files.files;
+            form.appendChild(field);
+            form.enctype = 'multipart/form-data';
+            consent.value = '1';
+        } catch (error) {
+            consent.value = '';
         }
     });
 })();

@@ -351,6 +351,40 @@ class ImportSourceHit(models.Model):
         unique_together = ('day', 'source', 'host', 'game_version')
 
 
+class ImportAttempt(models.Model):
+    """One import attempt: what was pasted when it failed or left something out, never who pasted it."""
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    source = models.CharField(max_length=20)
+    host = models.CharField(max_length=190, blank=True)
+    page_version = models.CharField(max_length=20)
+    build_version = models.CharField(max_length=20, blank=True)
+    language = models.CharField(max_length=8, blank=True)
+    ocr_language = models.CharField(max_length=8, blank=True)
+    outcome = models.CharField(max_length=12, default='previewed')
+    reason = models.CharField(max_length=30, blank=True)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    link = models.CharField(max_length=2000, blank=True)
+    text = models.TextField(blank=True)
+    unread = models.JSONField(default=dict, blank=True)
+    summary = models.JSONField(default=dict, blank=True)
+    # Visitor and paste hashed, blanked after an hour
+    paste_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    nonce = models.CharField(max_length=16, unique=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    logged_in = models.BooleanField(default=False)
+
+
+class ImportAttemptImage(models.Model):
+    """A screenshot the reader chose to send with an import, re-encoded as PNG."""
+    attempt = models.ForeignKey(ImportAttempt, on_delete=models.CASCADE,
+                                related_name='images')
+    image = models.BinaryField()
+    size = models.PositiveIntegerField()
+    width = models.PositiveIntegerField()
+    height = models.PositiveIntegerField()
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
 class ExportHit(models.Model):
     """Builds sent out per day, destination, site and version; host is a bare domain, empty unless another site pulled the build."""
     day = models.DateField(db_index=True)

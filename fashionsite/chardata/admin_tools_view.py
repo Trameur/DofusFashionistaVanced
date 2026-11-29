@@ -20,7 +20,7 @@ from django.views.decorators.http import require_POST
 
 from django.contrib.auth.models import User
 
-from chardata import admin_history, admin_stats
+from chardata import admin_history, admin_import_failures, admin_stats
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, SiteSetting
 from chardata.util import set_response, request_by_super_user
@@ -51,7 +51,8 @@ def _build_url(build):
 TABS = (('history', 'History'), ('overview', 'Overview'),
         ('versions', 'Game versions'), ('community', 'Community'),
         ('pages', 'Pages'), ('imports', 'Import and export'),
-        ('solver', 'Solver'), ('moderation', 'Moderation'), ('ads', 'Ads'))
+        ('import_failures', 'Import failures'), ('solver', 'Solver'),
+        ('moderation', 'Moderation'), ('ads', 'Ads'))
 DEFAULT_TAB = 'history'
 #: The sections each tab computes, and only those
 TAB_SECTIONS = {'overview': ('overview',), 'versions': ('versions',),
@@ -153,7 +154,7 @@ def admin_tools(request, char_id=0):
         'noindex': True,
         'dash': dash,
         'tab': tab,
-        'filters_apply': tab in TAB_SECTIONS,
+        'filters_apply': tab in TAB_SECTIONS or tab == 'import_failures',
     }
     if tab == 'history':
         context['history_loaded'] = admin_history.is_loaded()
@@ -164,6 +165,8 @@ def admin_tools(request, char_id=0):
         context['estimates_note'] = bool(fill)
     elif tab in TAB_SECTIONS:
         context['charts'] = _charts(tab, dash)
+    elif tab == 'import_failures':
+        context.update(admin_import_failures.panel(request, period, version))
     elif tab == 'moderation':
         context.update(_moderation(now - timedelta(days=7)))
     elif tab == 'ads':

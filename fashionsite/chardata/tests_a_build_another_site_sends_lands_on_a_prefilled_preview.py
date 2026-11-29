@@ -427,14 +427,14 @@ class TheCounterNamesTheSenderTests(_SentBuild):
                       for row in ImportSourceHit.objects.all())
 
     def test_a_preview_counts_an_attempt_and_the_confirm_an_import_under_the_source(self):
-        payload = fashionista_build.example_payload('retro')
+        payload = dict(fashionista_build.example_payload('retro'), source='partner-builds.net')
         preview = self._link(payload, HTTP_USER_AGENT=BROWSER, HTTP_ACCEPT_LANGUAGE='en')
-        self.assertEqual([('api', 'example.org', 'retro', 1, 0)], self._rows())
+        self.assertEqual([('api', 'partner-builds.net', 'retro', 1, 0)], self._rows())
         self._confirm(preview, char_class='Cra', level='100')
-        self.assertEqual([('api', 'example.org', 'retro', 1, 1)], self._rows())
+        self.assertEqual([('api', 'partner-builds.net', 'retro', 1, 1)], self._rows())
 
     def test_two_first_time_visitors_of_one_link_count_as_two_attempts_and_two_imports(self):
-        payload = fashionista_build.example_payload('retro')
+        payload = dict(fashionista_build.example_payload('retro'), source='partner-builds.net')
         for _visitor in range(2):
             visitor = Client()
             preview = visitor.get('/retro/import/build/', {'data': _data(payload)},
@@ -444,14 +444,14 @@ class TheCounterNamesTheSenderTests(_SentBuild):
             self.assertContains(again, 'Build received')
             self._confirm(preview, char_class='Cra', level='100', client=visitor)
         self.assertEqual(2, Char.objects.count())
-        self.assertEqual([('api', 'example.org', 'retro', 2, 2)], self._rows())
+        self.assertEqual([('api', 'partner-builds.net', 'retro', 2, 2)], self._rows())
 
     def test_a_source_that_is_no_domain_counts_under_no_host(self):
         payload = dict(fashionista_build.example_payload('dofus3'), source='localhost')
         self._post(payload, HTTP_USER_AGENT=BROWSER)
-        payload = dict(payload, source='https://WWW.Example.COM/some/path')
+        payload = dict(payload, source='https://WWW.Partner-Builds.NET/some/path')
         self._post(payload, HTTP_USER_AGENT=BROWSER)
-        self.assertEqual([('api', '', 'dofus3', 1, 0), ('api', 'example.com', 'dofus3', 1, 0)],
+        self.assertEqual([('api', '', 'dofus3', 1, 0), ('api', 'partner-builds.net', 'dofus3', 1, 0)],
                          self._rows())
 
     def test_a_link_that_cannot_be_decoded_counts_under_no_host(self):

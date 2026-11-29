@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The screenshot reader serves two pages with one setting."""
 
+import html.parser
 import os
 import re
 
@@ -79,10 +80,19 @@ class TheReaderSpeaksTheSameFiveLanguagesTests(SimpleTestCase):
                           '%s no longer renders the model list' % nom)
 
 
-class TheImageNeverLeavesTheBrowserTests(TestCase):
+class _Cases(html.parser.HTMLParser):
 
-    def _page(self):
-        return self.client.get('/import/text/').content.decode('utf-8')
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'input' and attrs.get('id') == 'shot-send':
+            self.found.append(attrs)
+
+
+class TheImageLeavesTheBrowserOnlyWithTheBoxTickedTests(TestCase):
 
     def test_the_file_field_carries_no_name(self):
         corps = _gabarit('text_build.html')
@@ -90,16 +100,39 @@ class TheImageNeverLeavesTheBrowserTests(TestCase):
         self.assertIsNotNone(champ)
         self.assertNotIn('name=', champ.group(0))
 
-    def test_the_file_field_is_outside_the_form(self):
+    def test_the_file_field_and_the_box_are_outside_the_form_and_the_box_starts_unticked(self):
         corps = _gabarit('text_build.html')
-        debut = corps.index('<input type="file"')
         formulaire = corps.index('<form method="post"')
-        self.assertLess(debut, formulaire,
+        self.assertLess(corps.index('<input type="file"'), formulaire,
                         'the file field moved inside the posting form')
+        case = re.search(r'<input type="checkbox" id="shot-send"[^>]*>', corps)
+        self.assertIsNotNone(case)
+        self.assertLess(case.start(), formulaire)
+        self.assertNotIn('checked', case.group(0))
+        self.assertNotIn('name=', case.group(0))
+        cases = _Cases()
+        cases.feed(self.client.get('/import/text/').content.decode('utf-8'))
+        self.assertEqual(1, len(cases.found))
+        self.assertNotIn('checked', cases.found[0])
 
-    def test_the_page_posts_no_multipart_form(self):
+    def test_the_form_turns_multipart_only_after_the_ticked_box_check(self):
         corps = _gabarit('text_build.html')
-        self.assertNotIn('multipart/form-data', corps)
+        self.assertNotIn('fetch(', corps)
+        self.assertNotRegex(corps, r'<input[^>]*name="shot"')
+        self.assertEqual(1, corps.count('multipart/form-data'))
+        self.assertEqual(1, corps.count("field.name = 'shot'"))
+        ecoute = corps.index("area.form.addEventListener('submit'")
+        remise = corps.index("form.removeAttribute('enctype')")
+        garde = corps.index('!send.checked')
+        self.assertLess(ecoute, remise)
+        self.assertLess(remise, garde)
+        self.assertLess(garde, corps.index("field.name = 'shot'"))
+        self.assertLess(garde, corps.index('multipart/form-data'))
+
+    def test_the_rendered_page_posts_no_file_until_the_box_is_ticked(self):
+        page = self.client.get('/import/text/').content.decode('utf-8')
+        self.assertNotRegex(page, r'<form[^>]*enctype')
+        self.assertNotRegex(page, r'<input[^>]*name="?shot"?[ >]')
 
 
 class TheTextImportOffersTheReaderTests(TestCase):
@@ -123,7 +156,9 @@ class TheTextImportOffersTheReaderTests(TestCase):
         chaines = (
             'Read tooltip screenshots',
             'One screenshot per piece, tooltip visible. They are read inside '
-            'your browser: no image leaves your machine.',
+            'your browser: no image leaves your machine unless you tick the '
+            'box below.',
+            'Send the screenshot too, to help us fix the reader',
             'Choose images',
             'Game language',
             'Reading',

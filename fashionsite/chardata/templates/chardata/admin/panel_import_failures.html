@@ -1,0 +1,47 @@
+<section class="admin-panel" data-panel="import_failures" data-loaded="1" data-generated="{{ dash.generated }}">
+    {% include 'chardata/admin/_filters_note.html' %}
+    <p class="admin-note">Imports that failed, left something out or stopped at the preview, with what was pasted: never the address, the browser or the account. Kept 90 days, sent screenshots 30 days; a full import keeps no text. Re-read runs today's reader on the stored input and creates nothing.</p>
+    <div class="admin-filter-row">
+        <span class="admin-filter-label">Source</span>
+        <a class="admin-chip {% if not failures.source %}admin-chip-on{% endif %}" href="{{ failures.base_url }}{% if failures.reason %}&amp;reason={{ failures.reason|urlencode }}{% endif %}">all {{ failures.total }}</a>
+        {% for row in failures.by_source %}
+        <a class="admin-chip {% if row.source == failures.source %}admin-chip-on{% endif %}" href="{{ failures.base_url }}&amp;source={{ row.source|urlencode }}{% if failures.reason %}&amp;reason={{ failures.reason|urlencode }}{% endif %}">{{ row.source }} {{ row.n }}</a>
+        {% endfor %}
+    </div>
+    <div class="admin-filter-row">
+        <span class="admin-filter-label">Reason</span>
+        <a class="admin-chip {% if not failures.reason %}admin-chip-on{% endif %}" href="{{ failures.base_url }}{% if failures.source %}&amp;source={{ failures.source|urlencode }}{% endif %}">all</a>
+        {% for row in failures.by_reason %}
+        <a class="admin-chip {% if row.reason == failures.reason or not row.reason and failures.reason == '-' %}admin-chip-on{% endif %}" href="{{ failures.base_url }}&amp;reason={% if row.reason %}{{ row.reason|urlencode }}{% else %}-{% endif %}{% if failures.source %}&amp;source={{ failures.source|urlencode }}{% endif %}">{{ row.reason|default:"none" }} {{ row.n }}</a>
+        {% endfor %}
+    </div>
+
+    <h2 class="admin-section-title">Latest {{ failures.shown }}</h2>
+    {% if failures.rows %}
+    <div class="admin-list">
+        {% for row in failures.rows %}
+        <div class="admin-card" id="import-attempt-{{ row.id }}">
+            <div class="admin-card-meta">
+                <b>{{ row.source }}</b>{% if row.host %} {{ row.host }}{% endif %}
+                &middot; {{ row.outcome }}{% if row.reason %} {{ row.reason }}{% endif %}{% if row.http_status %} HTTP {{ row.http_status }}{% endif %}
+                &middot; {{ row.build_version|default:row.page_version }} &middot; {{ row.language|default:"-" }}{% if row.ocr_language %} &middot; OCR {{ row.ocr_language }}{% endif %}
+                &middot; {{ row.created|date:"Y-m-d H:i" }}{% if row.logged_in %} &middot; member{% endif %}
+            </div>
+            {% if row.link %}<div class="admin-card-body"><code>{{ row.link }}</code></div>{% endif %}
+            {% if row.text %}<pre class="admin-card-body">{{ row.text }}</pre>{% endif %}
+            {% if row.unread_pairs %}<pre class="admin-card-body">{% for key, values in row.unread_pairs %}{{ key }}:
+{% for value in values %}  {{ value }}
+{% endfor %}{% endfor %}</pre>{% endif %}
+            {% if row.summary_pairs %}<div class="admin-card-meta">{% for key, value in row.summary_pairs %}{{ key }} {{ value }}{% if not forloop.last %} &middot; {% endif %}{% endfor %}</div>{% endif %}
+            {% for shot in row.images.all %}<a href="{% url 'admin_import_failure_image' shot.id %}" target="_blank" rel="noopener">screenshot {{ forloop.counter }} ({{ shot.width }}x{{ shot.height }})</a> {% endfor %}
+            <div class="admin-card-actions">
+                {% if row.text %}<form method="post" action="{% url 'admin_import_failure_reread' row.id %}" target="_blank"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="admin-btn">Re-read</button></form>{% endif %}
+                <form method="post" action="{% url 'admin_import_failure_delete' row.id %}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="admin-btn admin-btn-delete">Delete</button></form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="admin-empty">No import failure for this filter.</p>
+    {% endif %}
+</section>

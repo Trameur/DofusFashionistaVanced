@@ -34,7 +34,7 @@ from chardata import home_view, login_view, views, projects_view, base_stats_vie
   compare_sets_view, item_exchange, util_views, shared_builds_view, encyclopedia_view, comment_view, \
     coaching_view, workshop_view, profile_view, tag_view, api_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, csp_report_view, forgemagie_view, \
     inventory_view, guides_view, admin_tools_view, character_assets, fashionista_build_view, \
-    page_seen_view
+    page_seen_view, admin_import_failures
 from chardata.models import Char
 from chardata.encoded_char_id import encode_char_id
 admin.autodiscover()
@@ -706,6 +706,12 @@ urlpatterns = [
     re_path(r'^admin-comment-action/$', admin_tools_view.admin_comment_action, name='admin_comment_action'),
     re_path(r'^admin-tools/provenance/$', admin_tools_view.provenance, name='provenance'),
     re_path(r'^admin-ads-action/$', admin_tools_view.admin_ads_action, name='admin_ads_action'),
+    re_path(r'^admin-tools/import-failures/(?P<attempt_id>\d+)/reread/$',
+            admin_import_failures.reread, name='admin_import_failure_reread'),
+    re_path(r'^admin-tools/import-failures/(?P<attempt_id>\d+)/delete/$',
+            admin_import_failures.delete, name='admin_import_failure_delete'),
+    re_path(r'^admin-tools/import-failures/image/(?P<image_id>\d+)\.png$',
+            admin_import_failures.image, name='admin_import_failure_image'),
     re_path(r'^manifest\.webmanifest$', manifest_view, name='manifest'),
     re_path(r'^sw\.js$', service_worker_view, name='service_worker'),
     re_path(r'^offline/$', offline_view, name='offline'),

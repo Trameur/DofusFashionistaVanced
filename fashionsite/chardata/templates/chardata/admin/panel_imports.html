@@ -1,7 +1,7 @@
 <section class="admin-panel" data-panel="imports" data-loaded="1" data-generated="{{ dash.generated }}">
     {% include 'chardata/admin/_filters_note.html' %}
         {% if dash.imports.collecting_since %}
-        <p class="admin-note">Counting since {{ dash.imports.collecting_since }}. Only the site name is stored, never the link or who pasted it.</p>
+        <p class="admin-note">Counting since {{ dash.imports.collecting_since }}. These counters keep only the site name. What a failed or partial import pasted is kept apart for 90 days, under Import failures, never who pasted it.</p>
         <h2 class="admin-section-title">Import attempts {{ dash.filters.unit_word }}</h2>
         {{ charts.imports_per_bucket|safe }}
         <h2 class="admin-section-title">Where pasted builds come from</h2>
@@ -18,7 +18,7 @@
             <tr><td class="admin-empty" colspan="5">nothing counted for this filter</td></tr>
             {% endif %}
         </table>
-        <p class="admin-note">One attempt per paste, crawlers left out. A paste counts as its first link we can read, else its first link we cannot read, else its text or screenshot. The same paste sent again from the same browser within 30 minutes (a reload, the back button) counts once when it reaches the same server worker. Shares are of all attempts and add up to 100%. Import rate is builds created per attempt. A build made from item names pasted next to a link we cannot read is not credited to that site, so those rows show no import.</p>
+        <p class="admin-note">One attempt per paste, crawlers left out. A paste counts as its first link we can read, else its first link we cannot read, else its text or screenshot. The same paste sent again from the same browser within 30 minutes (a reload, the back button) counts once, whichever server worker it reaches. Shares are of all attempts and add up to 100%. Import rate is builds created per attempt. A build made from item names pasted next to a link we cannot read is not credited to that site, so those rows show no import.</p>
 
         <h2 class="admin-section-title">Sites we cannot read yet</h2>
         <table class="admin-table" data-more="12">
@@ -41,6 +41,7 @@
             {% empty %}<tr><td class="admin-empty" colspan="4">none for this filter</td></tr>{% endfor %}
         </table>
         <p class="admin-note">Builds sent in the fashionista-build format, by link or form to /import/build/ or pasted as JSON. The source is the domain the sender declares in its source field, not checked; No source named holds builds sent without one and new sources past {{ dash.imports.unknown_sites_per_day }} in one day. These are not in the shares above.</p>
+        <p class="admin-note">Developer page examples, the Open this example links of /developers/send-a-build/: {{ dash.imports.examples.attempts }} attempt{{ dash.imports.examples.attempts|pluralize }}, {{ dash.imports.examples.imported }} imported. Not partner sends, so not in the table above.</p>
         {% else %}
         <p class="admin-empty-panel">Nothing counted yet. Import sources are recorded from the first paste after this release, and nothing earlier is backfilled.</p>
         {% endif %}

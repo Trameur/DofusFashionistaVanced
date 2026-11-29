@@ -474,7 +474,7 @@ class TheImportTabShowsTheShareOfEachSourceTests(TestCase):
                                                  'tab': 'imports'})
         self.assertEqual(200, page.status_code)
         for text in ('data-panel="imports"', 'Counting since',
-                     'Only the site name is stored, never the link or who pasted it.',
+                     'These counters keep only the site name.',
                      'dofusbook.net', '40.0%', '37.5%', '100.0%',
                      'Pasted text', 'Screenshots', 'Sites we cannot read yet',
                      'example.org', '10.0%', 'Other addresses',
@@ -569,20 +569,31 @@ class ThePrivacyPageSaysWhatTheImportPageCountsTests(TestCase):
     SENTENCES = {
         'en': ('/privacy/', (
             'we count, per day and game version, where each import comes from',
-            'We never keep the link, the pasted text or who pasted it.')),
+            'we never keep who pasted it: no address, browser or account.',
+            'a one-way fingerprint of the paste and of your browser cookie for one hour',
+            'or the build another site sent',
+            'deleted after 90 days')),
         'fr': ('/fr/privacy/', (
             'nous comptons, par jour et par version du jeu',
-            'Nous ne gardons jamais le lien, le texte collé ni qui')),
+            "nous ne gardons jamais qui l'a collé : ni adresse",
+            'nous gardons pendant une heure une empreinte à sens unique',
+            'supprimés au bout de 90 jours')),
         'es': ('/es/privacy/', (
             'contamos, por día y por versión del juego',
-            'Nunca guardamos el enlace, el texto pegado ni quién lo pegó.')),
+            'nunca guardamos quién lo pegó: ni dirección, ni navegador, ni cuenta.',
+            'guardamos durante una hora una huella unidireccional',
+            'se borran a los 90 días')),
         'pt': ('/pt/privacy/', (
             'contamos, por dia e por versão do jogo',
-            'Nunca guardamos o link, o texto colado nem quem o colou.')),
+            'nunca guardamos quem o colou: nem endereço, nem navegador, nem conta.',
+            'guardamos por uma hora uma impressão digital irreversível',
+            'são apagadas após 90 dias')),
         'de': ('/de/privacy/', (
             'zählen wir pro Tag und Spielversion, woher jeder Import stammt',
-            'Den Link, den eingefügten Text und wer ihn eingefügt hat, '
-            'speichern wir nie.')),
+            'speichern wir nie, wer ihn eingefügt hat: keine Adresse, kein '
+            'Browser, kein Konto.',
+            'speichern wir eine Stunde lang einen nicht umkehrbaren Fingerabdruck',
+            'werden nach 90 Tagen gelöscht')),
     }
 
     def test_each_language_carries_the_sentence(self):

@@ -114,6 +114,38 @@ def _mots_de_niveau():
     return _mots_traduits(['lvl'])
 
 
+# Level written after a name: "(niv. 200)", "Lvl 60", "- nivel 200"
+_SUFFIXE_NIVEAU = None
+
+# Set count after a name, "(2/8)"
+_SUFFIXE_COMPTE = re.compile(r'\s*[(\[]\s*\d{1,2}\s*/\s*\d{1,2}\s*[)\]]\s*$')
+
+_SEPARATEURS = re.compile(r'\s*[,;|]\s*')
+
+_PUCE = re.compile(r'^[-*]+\s*')
+
+
+def _suffixe_niveau():
+    global _SUFFIXE_NIVEAU
+    if _SUFFIXE_NIVEAU is None:
+        mots = {_normalized_text(mot) for mot in _mots_de_niveau()}
+        mots.update(('lvl', 'lv', 'level', 'niv', 'niveau', 'nivel', 'nv', 'stufe'))
+        _SUFFIXE_NIVEAU = re.compile(
+            r'(?:\s*[-,(\[]\s*|\s+)(?:%s)\.?\s*:?\s*\d{1,3}\s*[)\]]?\s*$'
+            % '|'.join(re.escape(mot) for mot in sorted(mots, key=len, reverse=True)
+                       if mot))
+    return _SUFFIXE_NIVEAU
+
+
+def _sans_suffixe(requete):
+    """The normalised name without a level or set count written after it."""
+    while True:
+        nue = _SUFFIXE_COMPTE.sub('', _suffixe_niveau().sub('', requete)).strip()
+        if nue == requete:
+            return nue
+        requete = nue
+
+
 def _classes_par_nom():
     """{lowercase class name: internal name}, in the five languages."""
     from django.utils.translation import override
@@ -282,6 +314,23 @@ def _jets_de_la_piece(structure, item, jets, game_version,
     return appliques, lignes
 
 
+def _morceaux_exacts(ligne, index, langue):
+    """[(name, entry)] when the line is several names apart by commas, each one exact; else []."""
+    morceaux = [m for m in _SEPARATEURS.split(ligne) if m.strip()]
+    if len(morceaux) < 2:
+        return []
+    trouves = []
+    for morceau in morceaux:
+        morceau = _PUCE.sub('', morceau.strip())
+        requete = _sans_suffixe(_normalized_text(morceau))
+        entree = (_entree_exacte(requete, index, langue)
+                  if len(requete) >= MIN_LIGNE else None)
+        if entree is None:
+            return []
+        trouves.append((morceau, entree))
+    return trouves
+
+
 def read_items(text, game_version, language):
     """Read a build from pasted text."""
     structure = get_structure(game_version)
@@ -312,6 +361,32 @@ def read_items(text, game_version, language):
     version_lue = None
     points = {}
     parchos = {}
+
+    def _ajoute(entree, ligne, approche):
+        """The piece the next roll lines belong to, or None when it is not added."""
+        nonlocal tronque
+        _plain, item, nom, type_name = entree
+        if len(item_ids) >= len(slots_for(game_version)):
+            tronque = True
+            return None
+        # Two Gelanos are two items, only the exact same line is a duplicate
+        cle = (item.id, ligne)
+        if cle in vus:
+            return None
+        vus.add(cle)
+        item_ids.append(item.id)
+        piece = {
+            'line': ligne,
+            'name': nom,
+            'type_name': type_name,
+            'level': item.level,
+            'classes': tuple(getattr(item, 'classes', ())),
+            'approximate': approche,
+            'item': item,
+            'jets_lus': [],
+        }
+        matched.append(piece)
+        return piece
 
     for ligne in lignes:
         # Our own export lines first, their numbers look like rolls
@@ -347,44 +422,32 @@ def read_items(text, game_version, language):
             ligne = emplacement.group(2).strip()
 
         requete = _normalized_text(ligne)
-        if len(requete) < MIN_LIGNE:
-            ignored.append(ligne)
-            continue
-        entree = _entree_exacte(requete, index, langue_lue)
+        nue = _sans_suffixe(requete)
+        entree = (_entree_exacte(requete, index, langue_lue)
+                  if len(requete) >= MIN_LIGNE else None)
+        if entree is None and nue != requete and len(nue) >= MIN_LIGNE:
+            entree = _entree_exacte(nue, index, langue_lue)
         approche = False
         if entree is None:
+            if len(nue) < MIN_LIGNE:
+                ignored.append(ligne)
+                continue
+            morceaux = _morceaux_exacts(ligne, index, langue_lue)
+            if morceaux:
+                for morceau, entree_du_morceau in morceaux:
+                    _ajoute(entree_du_morceau, morceau, False)
+                courante = None
+                continue
             if closest_searches >= MAX_CLOSEST_NAME_SEARCHES:
                 ignored.append(ligne)
                 continue
             closest_searches += 1
-            entree = _closest_pool_entry(requete, pool)
+            entree = _closest_pool_entry(nue, pool)
             approche = entree is not None
         if entree is None:
             ignored.append(ligne)
             continue
-        _plain, item, nom, type_name = entree
-        if len(item_ids) >= len(slots_for(game_version)):
-            tronque = True
-            courante = None
-            continue
-        # Two Gelanos are two items, only the exact same line is a duplicate
-        cle = (item.id, ligne)
-        if cle in vus:
-            courante = None
-            continue
-        vus.add(cle)
-        item_ids.append(item.id)
-        courante = {
-            'line': ligne,
-            'name': nom,
-            'type_name': type_name,
-            'level': item.level,
-            'classes': tuple(getattr(item, 'classes', ())),
-            'approximate': approche,
-            'item': item,
-            'jets_lus': [],
-        }
-        matched.append(courante)
+        courante = _ajoute(entree, ligne, approche)
 
     overrides = {}
     refuses = []

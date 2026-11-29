@@ -4808,8 +4808,8 @@ msgstr ""
 "privacidad."
 
 #: .\chardata\templates\chardata\privacy.html:21
-msgid "Last updated: September 2026"
-msgstr "Última actualización: septiembre de 2026"
+msgid "Last updated: November 2026"
+msgstr "Última actualización: noviembre de 2026"
 
 #: .\chardata\templates\chardata\privacy.html:23
 msgid "The Dofus Fashionista (\"we\", \"the site\") is a free, open-source fan site that automatically optimizes equipment sets for the game Dofus. This page explains what data we collect, why, and the choices you have. We are not affiliated with Ankama Games."
@@ -4862,8 +4862,12 @@ msgstr ""
 "navegador y las páginas visitadas, por seguridad y para mantener el servicio "
 "en funcionamiento."
 
-msgid "<b>Import page.</b> When you use the import page, we count, per day and game version, where each import comes from (the website's name for a link, otherwise only whether it was pasted text or a screenshot) and whether it became a build, so we know which sites to support next. We never keep the link, the pasted text or who pasted it."
-msgstr "<b>Página de importación.</b> Cuando usas la página de importación, contamos, por día y por versión del juego, de dónde viene cada importación (el nombre del sitio web si es un enlace; si no, solo si era texto pegado o una captura de pantalla) y si se convirtió en un build, para saber qué sitios admitir más adelante. Nunca guardamos el enlace, el texto pegado ni quién lo pegó."
+msgid "<b>Import page.</b> When you use the import page, we count, per day and game version, where each import comes from (the website's name for a link, otherwise only whether it was pasted text or a screenshot) and whether it became a build, so we know which sites to support next. Unless an import becomes a complete build, we also keep what was pasted or sent (the link, the text, the text read from a screenshot, or the build another site sent) so we can fix the reader. A screenshot itself is kept only if you tick the box to send it. So that a paste sent again counts only once, we keep a one-way fingerprint of the paste and of your browser cookie for one hour. Apart from that, we never keep who pasted it: no address, browser or account."
+msgstr "<b>Página de importación.</b> Cuando usas la página de importación, contamos, por día y por versión del juego, de dónde viene cada importación (el nombre del sitio web si es un enlace; si no, solo si era texto pegado o una captura de pantalla) y si se convirtió en un build, para saber qué sitios admitir más adelante. Salvo que la importación se convierta en un build completo, también guardamos lo que se pegó o se envió (el enlace, el texto, el texto leído de una captura o el build que envió otro sitio) para poder corregir el lector. La captura en sí solo se guarda si marcas la casilla para enviarla. Para que un pegado reenviado cuente una sola vez, guardamos durante una hora una huella unidireccional de lo pegado y de la cookie de tu navegador. Aparte de eso, nunca guardamos quién lo pegó: ni dirección, ni navegador, ni cuenta."
+
+#: chardata/templates/chardata/privacy.html
+msgid "Pasted imports that did not become a complete build are deleted after 90 days, and screenshots you chose to send after 30 days."
+msgstr "Las importaciones pegadas que no se convirtieron en un build completo se borran a los 90 días, y las capturas que elegiste enviar, a los 30 días."
 
 msgid "<b>Exports.</b> When you export one of your builds, or another site fetches a shared build through our API, we count, per day and game version, where each export goes (a JSON file, another build site, or the domain name of the site that fetched it), so we know which exports are used. We never keep which build it was or anything that identifies you."
 msgstr "<b>Exportaciones.</b> Cuando exportas uno de tus builds, o cuando otro sitio recupera un build compartido a través de nuestra API, contamos, por día y por versión del juego, adónde va cada exportación (un archivo JSON, otro sitio de builds o el nombre de dominio del sitio que lo recuperó), para saber qué exportaciones se usan. Nunca guardamos qué build era ni nada que te identifique."
@@ -8367,8 +8371,16 @@ msgstr "DofusBook mostrará los pergaminos de Vitalidad al máximo: para un pers
 msgid "Read tooltip screenshots"
 msgstr "Leer capturas de descripciones"
 
-msgid "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine."
-msgstr "Una captura por pieza, con la descripción visible. Se leen en tu navegador: ninguna imagen sale de tu equipo."
+msgid "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine unless you tick the box below."
+msgstr "Una captura por pieza, con la descripción visible. Se leen en tu navegador: ninguna imagen sale de tu equipo salvo que marques la casilla de abajo."
+
+#: chardata/templates/chardata/text_build.html
+msgid "Send the screenshot too, to help us fix the reader"
+msgstr "Enviar también la captura, para ayudarnos a corregir el lector"
+
+#: chardata/text_build_view.py
+msgid "We already have all the screenshots we can keep today, so yours was not sent. Your import is not affected."
+msgstr "Ya tenemos todas las capturas que podemos guardar hoy, así que la tuya no se envió. Tu importación no se ve afectada."
 
 msgid "Choose images"
 msgstr "Elegir imágenes"
@@ -8486,6 +8498,10 @@ msgstr "Aún no sabemos leer los enlaces de ese sitio. Pega los nombres de los o
 
 msgid "No public build at that link."
 msgstr "No hay ningún build público en ese enlace."
+
+#: chardata/text_build_view.py
+msgid "That build is private. Ask its owner to share it and send you its link."
+msgstr "Ese build es privado. Pídele a su dueño que lo comparta y te envíe su enlace."
 
 msgid "That site refused our request."
 msgstr "Ese sitio rechazó nuestra solicitud."

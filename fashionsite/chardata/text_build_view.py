@@ -6,12 +6,10 @@ import datetime
 import hashlib
 import logging
 import re
-import secrets
 import urllib.parse
 
 from django.conf import settings
 from django.core import signing
-from django.core.cache import cache
 from django.db import Error as DatabaseErrors, transaction
 from django.db.models import F
 from django.http import HttpResponseRedirect
@@ -20,6 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.debug import sensitive_post_parameters
 
+from chardata import fashionista_link_import, import_capture
 from chardata.coaching_view import create_build
 from chardata.create_project_view import is_anon_cant_create
 from chardata import (build_link_import, dofusbook_import, dofuscreator_import,
@@ -33,7 +32,7 @@ from chardata.middleware import looks_like_a_robot
 from chardata.models import CharBaseStats, ImportSourceHit
 from chardata.options import get_options, set_options
 from chardata.presets import gear_elements
-from chardata.screenshot_reader import language_options
+from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece,
                                         read_items)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
@@ -85,6 +84,9 @@ def _ligne_est_un_lien(candidat):
     return bool(chemin) and chemin.startswith('/')
 
 
+_HOTES_CONNUS = _HOTES_CONNUS | fashionista_link_import.HOSTS
+
+
 # Tests replace this to stay off the network
 read_build = build_link_import.read
 
@@ -120,6 +122,8 @@ def _raisons_du_lien():
                            'game. Check the link.'),
         'bad_link': _('That link is incomplete or damaged. Copy the full '
                       'address again.'),
+        'private_build': _('That build is private. Ask its owner to share it '
+                           'and send you its link.'),
     }
 
 
@@ -129,7 +133,11 @@ def separe_les_liens(texte):
     for ligne in texte.splitlines():
         candidat = ligne.strip()
         if _ligne_est_un_lien(candidat):
-            if build_link_import.recognises(candidat):
+            if fashionista_link_import.parse_link(candidat) is not None:
+                # Our home page ends every "Copy as text": not a build, not an unknown site
+                if fashionista_link_import.is_build_link(candidat):
+                    lisibles.append(candidat)
+            elif build_link_import.recognises(candidat):
                 lisibles.append(candidat)
             else:
                 illisibles.append(candidat)
@@ -162,6 +170,12 @@ IMPORT_POSTS_PER_ADDRESS = 120
 
 ATTEMPT_SECONDS = 1800
 
+SHOT_SEND_WINDOW = 3600
+
+SHOT_SENDS_PER_SESSION = 10
+
+SHOT_SENDS_PER_ADDRESS = 30
+
 TOKEN_SECONDS = 86400
 
 _TOKEN_SALT = 'chardata.text_build_view.import_count'
@@ -191,6 +205,9 @@ def _site_name(link):
         return ''
     garde = 3 if (len(labels) > 2 and len(labels[-1]) == 2
                   and labels[-2] in _SHORT_SECOND_LEVELS) else 2
+    # retro.dofuscreator.com is not dofuscreator.com
+    if '.'.join(labels[-garde:]) in _HOTES_CONNUS and len(labels) == garde + 1:
+        return host
     return '.'.join(labels[-garde:])
 
 
@@ -198,7 +215,9 @@ def _import_source(lisibles, illisibles, link_failed, from_screenshot):
     """(source, host) of one paste: its first readable link, else its first unknown site, else its text."""
     if lisibles:
         return ('link_failed' if link_failed else 'link',
-                build_link_import.site_of(lisibles[0]) or '')
+                (fashionista_link_import.SITE
+                 if fashionista_link_import.is_build_link(lisibles[0])
+                 else build_link_import.site_of(lisibles[0])) or '')
     if illisibles:
         return ('link_unknown',
                 next((nom for nom in map(_site_name, illisibles) if nom), ''))
@@ -236,7 +255,7 @@ def _count_import(day, version, source, field):
 
 
 def _paste_key(request, page_version, texte):
-    """Visitor, page and paste, hashed; only ever a cache key."""
+    """Visitor, page and paste, hashed; blanked once an hour old."""
     visiteur = (request.COOKIES.get(settings.CSRF_COOKIE_NAME)
                 or request.session.session_key)
     if not visiteur:
@@ -248,38 +267,77 @@ def _paste_key(request, page_version, texte):
                           .encode('utf-8')).hexdigest()
 
 
-def _count_attempt(request, page_version, texte, version, source):
-    """Count the paste unless this visitor sent it lately; the token its confirm step carries, or ''."""
-    cle = 'importhit:' + _paste_key(request, page_version, texte)
-    today = timezone.localdate()
-    trace = {'nonce': secrets.token_hex(8), 'day': today.isoformat()}
-    if cache.add(cle, trace, ATTEMPT_SECONDS):
-        if not _count_import(today, version, source, 'attempts'):
-            cache.delete(cle)
-            return ''
-    else:
-        trace = cache.get(cle)
-        if not trace:
-            return ''
-    return signing.dumps({'n': trace['nonce'], 'd': trace['day'], 'v': version,
-                          's': source[0], 'h': source[1]}, salt=_TOKEN_SALT)
+def _count_attempt(request, page_version, texte, version, source, capture=None):
+    """Count the paste unless this visitor sent it lately: (token its confirm step carries or '', attempt id or None, new)."""
+    cle = _paste_key(request, page_version, texte)
+    try:
+        tentative = import_capture.recent(cle, ATTEMPT_SECONDS)
+        nouvelle = tentative is None
+        if nouvelle:
+            tentative = import_capture.start(request, cle, source, page_version,
+                                             version, **(capture or {}))
+    except DatabaseErrors:
+        logger.warning('import attempt not recorded', exc_info=True)
+        return '', None, False
+    if nouvelle and not _count_import(timezone.localdate(), version, source,
+                                      'attempts'):
+        with contextlib.suppress(DatabaseErrors):
+            tentative.delete()
+        return '', None, False
+    jeton = signing.dumps({'n': tentative.nonce,
+                           'd': timezone.localdate(tentative.created).isoformat(),
+                           'v': tentative.build_version, 's': tentative.source,
+                           'h': tentative.host}, salt=_TOKEN_SALT)
+    return jeton, tentative.pk, nouvelle
+
+
+def _jeton_lu(jeton):
+    """(nonce, day, version, (source, host)) the token carries, or None."""
+    try:
+        lu = signing.loads(jeton, salt=_TOKEN_SALT, max_age=TOKEN_SECONDS)
+        return (lu['n'], datetime.date.fromisoformat(lu['d']), lu['v'],
+                (lu['s'], lu['h']))
+    except (signing.BadSignature, KeyError, TypeError, ValueError):
+        return None
 
 
 def _count_confirmed(jeton):
-    """One import for the preview that issued the token, on that preview's day."""
+    """One import for the preview that issued the token, on that preview's day, whichever worker confirms it first."""
+    lu = _jeton_lu(jeton)
+    if lu is None:
+        return
+    nonce, day, version, source = lu
     try:
-        lu = signing.loads(jeton, salt=_TOKEN_SALT, max_age=TOKEN_SECONDS)
-        day = datetime.date.fromisoformat(lu['d'])
-        nonce, version, source = lu['n'], lu['v'], (lu['s'], lu['h'])
-    except (signing.BadSignature, KeyError, TypeError, ValueError):
+        premier = import_capture.confirm(nonce)
+    except DatabaseErrors:
+        logger.warning('import confirm not recorded', exc_info=True)
         return
     # The build came from the item names, not from that site
-    if source[0] == 'link_unknown':
+    if not premier or source[0] == 'link_unknown':
         return
     today = timezone.localdate()
     day = min(max(day, today - datetime.timedelta(days=1)), today)
-    if cache.add('importdone:' + nonce, True, TOKEN_SECONDS):
-        _count_import(day, version, source, 'imported')
+    _count_import(day, version, source, 'imported')
+
+
+def _build_deja_fait(request, jeton, formulaire):
+    """The build a first confirm of that preview already made for this visitor with the class and level posted again, or None."""
+    lu = _jeton_lu(jeton) if jeton else None
+    if lu is None:
+        return None
+    try:
+        return import_capture.build_already_made(
+            request, lu[0], formulaire.get('char_class') or '',
+            safe_int(formulaire.get('level'), None), lu[2])
+    except DatabaseErrors:
+        logger.warning('import build not looked up', exc_info=True)
+        return None
+
+
+def _retiens_le_build(request, jeton, char):
+    lu = _jeton_lu(jeton) if jeton else None
+    if lu is not None:
+        import_capture.remember_build(request, lu[0], char.id)
 
 
 def _caracteristiques_pour_apercu(lu):
@@ -314,6 +372,11 @@ def _ecrit_les_caracteristiques(char, points, parchos, complet=False):
         ligne.save()
 
 
+def _langue_ocr(formulaire):
+    langue = formulaire.get('ocr_language') or ''
+    return langue if langue in dict(OCR_LANGUAGES) else ''
+
+
 def _reponse(request, params, formulaire=None):
     """The page, with what every state of it shares."""
     formulaire = request.POST if formulaire is None else formulaire
@@ -323,6 +386,9 @@ def _reponse(request, params, formulaire=None):
                       build_link_import.partner_sites(_version(request)))
     params.setdefault('used_screenshot', bool(params.get('text'))
                       and formulaire.get('used_screenshot') == '1')
+    params.setdefault('ocr_language', _langue_ocr(formulaire)
+                      if params['used_screenshot'] else '')
+    params.setdefault('shot_notice', getattr(request, 'import_shot_notice', None))
     # Only a sent build posts elsewhere; its address carries the build
     if params.get('form_action'):
         params.setdefault('noindex', True)
@@ -454,6 +520,28 @@ def text_build(request):
     return _lis(request, texte, version_page, request.POST)
 
 
+def _garde_les_captures(request, tentative):
+    """Keep on the attempt the screenshots sent with this very post, when the reader ticked the box."""
+    envoyees = request.FILES.getlist('shot')
+    if (not tentative or not envoyees or request.POST.get('shot_consent') != '1'
+            or not import_capture.keeps_content()):
+        return
+    limits = ('import-shot', SHOT_SEND_WINDOW, SHOT_SENDS_PER_SESSION,
+              SHOT_SENDS_PER_ADDRESS)
+    if visitor_throttle.reached(request, *limits):
+        return
+    visitor_throttle.note(request, *limits)
+    try:
+        _gardees, plein = import_capture.store_images(tentative, envoyees)
+    except DatabaseErrors:
+        logger.warning('import screenshots not kept', exc_info=True)
+        return
+    if plein:
+        request.import_shot_notice = _(
+            'We already have all the screenshots we can keep today, so yours '
+            'was not sent. Your import is not affected.')
+
+
 def sent_build(request, texte):
     """The preview of a build another site sent; its forms post to the import page, nothing is created here."""
     version_page = _version(request)
@@ -465,11 +553,15 @@ def _envoi_illisible():
     return _('The site that sent this build sent something we cannot read.')
 
 
-def sent_build_refused(request, code):
+def sent_build_refused(request, code, contenu=''):
     """The import page with the reason a sent build could not be decoded."""
     version_page = _version(request)
     if request.method != 'HEAD' and not looks_like_a_robot(request):
-        _count_attempt(request, version_page, code, version_page, ('api', ''))
+        _jeton, tentative, nouvelle = _count_attempt(
+            request, version_page, contenu or code, version_page, ('api', ''),
+            {'text': contenu})
+        if nouvelle:
+            import_capture.note(tentative, 'error', reason=code)
     return _reponse(request, {
         'text': '',
         'version_label': get_game_version(version_page).label,
@@ -480,15 +572,50 @@ def sent_build_refused(request, code):
     }, formulaire={})
 
 
+def _lis_le_lien(request, url):
+    """The build behind a readable link, ours or a partner site's; raises ImportError_."""
+    if fashionista_link_import.is_build_link(url):
+        return fashionista_link_import.read(url, request, get_supported_language())
+    return read_build(url)
+
+
+def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
+    """What the reader made of a paste, in counts: what the failures page shows next to it."""
+    resume = {
+        'items': len(item_ids),
+        'from_link': len(build['item_ids']) if build else 0,
+        'from_text': len(lu['item_ids']),
+        'approximate': sum(1 for piece in lu['matched'] if piece.get('approximate')),
+        'ignored': len(laissees),
+        'truncated': bool(lu['truncated']),
+        'stat_language': lu['stat_language'] or '',
+        'char_class': lu['char_class'] or (build.get('char_class') if build else '') or '',
+        'level': lu['char_level'] or (build.get('level') if build else None),
+    }
+    if build:
+        resume['missing'] = len(build.get('missing') or [])
+    if lien_a_nous_laisse:
+        resume['own_link_failed'] = lien_a_nous_laisse
+    return resume
+
+
 def _lis(request, texte, version_page, formulaire, action=None):
     """Read a paste; formulaire holds the confirm step's fields, empty for a preview only."""
     from_screenshot = formulaire.get('used_screenshot') == '1'
     counted = request.method != 'HEAD' and not looks_like_a_robot(request)
 
+    # The confirm step posts the same text again and is not a new attempt
+    jeton = ((formulaire.get('count_token') or '')
+             if formulaire.get('confirm') else '')
+    deja = _build_deja_fait(request, jeton, formulaire)
+    if deja is not None:
+        return HttpResponseRedirect(_solution_path(deja))
+
     # 1. A sent build, or the first readable link, decides the version
     envoye = fashionista_build.looks_sent(texte)
     build = None
     lien_erreur = None
+    lien_a_nous_laisse = None
     if envoye:
         reste, lisibles, illisibles = '', [], []
         try:
@@ -499,25 +626,42 @@ def _lis(request, texte, version_page, formulaire, action=None):
         reste, lisibles, illisibles = separe_les_liens(texte)
         if lisibles:
             try:
-                build = read_build(lisibles[0])
+                build = _lis_le_lien(request, lisibles[0])
             except ImportError_ as erreur:
                 lien_erreur = erreur
+    premier_lien = (lisibles or illisibles or [''])[0]
+    liens_en_plus = lisibles[1:]
+    # Our share text still reads from its names once its link is no longer shared
+    if (lien_erreur is not None and not envoye and reste.strip()
+            and fashionista_link_import.is_build_link(lisibles[0])):
+        lien_a_nous_laisse = lien_erreur.reason
+        lien_erreur = None
+        lisibles = []
 
-    # The confirm step posts the same text again and is not a new attempt
-    jeton = ((formulaire.get('count_token') or '')
-             if formulaire.get('confirm') else '')
+    tentative = None
     if counted and not formulaire.get('confirm'):
         if envoye:
-            source = ('api', build['source_host'] if build
-                      else getattr(lien_erreur, 'source', ''))
+            hote = (build['source_host'] if build
+                    else getattr(lien_erreur, 'source', ''))
+            source = (('api_example', '') if import_capture.is_example(hote)
+                      else ('api', hote))
         else:
             source = _import_source(lisibles, illisibles,
                                     lien_erreur is not None, from_screenshot)
-        jeton = _count_attempt(
+        jeton, tentative, nouvelle = _count_attempt(
             request, version_page, texte,
-            build['game_version'] if build else version_page, source)
+            build['game_version'] if build else version_page, source,
+            {'text': texte, 'link': premier_lien,
+             'ocr_language': _langue_ocr(formulaire) if from_screenshot else ''})
+        if from_screenshot:
+            _garde_les_captures(request, tentative)
+        if not nouvelle:
+            tentative = None
 
     if lien_erreur is not None:
+        import_capture.note(tentative, 'error', reason=lien_erreur.reason,
+                            http_status=getattr(lien_erreur, 'status', None),
+                            unread={'links': illisibles})
         raisons = _raisons_du_lien()
         return _reponse(request, {
             'text': texte,
@@ -539,6 +683,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
     annoncee = lu['stated_version']
     if (annoncee and annoncee != version
             and annoncee not in sibling_versions(version)):
+        import_capture.note(tentative, 'error', reason='stated_version',
+                            summary={'stated_version': annoncee})
         return _reponse(request, {
             'text': texte,
             'version_label': get_game_version(version).label,
@@ -559,16 +705,22 @@ def _lis(request, texte, version_page, formulaire, action=None):
     for item_id in lu['item_ids']:
         if item_id not in item_ids:
             item_ids.append(item_id)
-    laissees = list(lu['ignored']) + lisibles[1:]
+    laissees = list(lu['ignored']) + liens_en_plus
 
     if not item_ids:
         # Only an unreadable link pasted: say so, not "no item"
         if illisibles and not lu['ignored']:
+            raison = 'not_a_link'
             erreur = _raisons_du_lien()['not_a_link']
         else:
+            raison = 'no_item'
             erreur = _('No item in that text matched our catalogue for this '
                        'version. Check the game version at the top, and that '
                        'the item names are on their own lines.')
+        import_capture.note(tentative, 'error', reason=raison,
+                            unread={'ignored': laissees, 'links': illisibles},
+                            summary=_resume(lu, item_ids, laissees, build,
+                                            lien_a_nous_laisse))
         return _reponse(request, {
             'text': texte,
             'version_label': get_game_version(version).label,
@@ -671,6 +823,17 @@ def _lis(request, texte, version_page, formulaire, action=None):
                     and char_class not in piece['classes']]
 
     if not formulaire.get('confirm') or not class_ok:
+        import_capture.note(tentative, 'previewed', unread={
+            'ignored': laissees, 'links': illisibles,
+            'missing': [str(nom) for nom in (lien or {}).get('missing') or []],
+            'missing_ankama_ids': (build.get('missing_ankama_ids') or []) if build else [],
+            'refused_rolls': ['%s: %s %s' % (roll['name'], roll['value'], roll['stat'])
+                              for roll in refuses],
+            'fm_unmapped': (lien or {}).get('fm_unmapped') or [],
+            'fm_not_carried': (lien or {}).get('fm_not_carried') or [],
+            'wrong_game': [str(nom) for nom in (lien or {}).get('wrong_game') or []],
+            'left_out': (lien or {}).get('left_out') or [],
+        }, summary=_resume(lu, item_ids, laissees, build, lien_a_nous_laisse))
         return _reponse(request, {
             'sibling_offers': ([] if envoye else
                                import_offers(reste, version, get_supported_language(),
@@ -723,6 +886,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         set_stat_overrides(char, overrides)
     if counted:
         _count_confirmed(jeton)
+    _retiens_le_build(request, jeton, char)
     logger.info('imported %d items (%d from a link) and %d rolled stats '
                 'into char %s', len(item_ids), len(ids_du_lien),
                 sum(len(v) for v in overrides.values()), char.id)

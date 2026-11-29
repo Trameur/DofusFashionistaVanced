@@ -101,7 +101,8 @@ def import_build(request):
         try:
             text = fashionista_build.decode_link_data(data)
         except FormatError as error:
-            return text_build_view.sent_build_refused(request, error.reason)
+            return text_build_view.sent_build_refused(request, error.reason,
+                                                      data[:fashionista_build.MAX_JSON])
     text = text.strip()
 
     game = _game_of(text)
@@ -125,7 +126,7 @@ def import_build(request):
             code = 'not_json'
         except FormatError as error:
             code = error.reason
-        return text_build_view.sent_build_refused(request, code)
+        return text_build_view.sent_build_refused(request, code, text)
     return text_build_view.sent_build(request, text)
 
 

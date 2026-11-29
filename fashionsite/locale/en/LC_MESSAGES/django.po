@@ -4471,7 +4471,7 @@ msgid ""
 msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:21
-msgid "Last updated: September 2026"
+msgid "Last updated: November 2026"
 msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:23
@@ -4510,7 +4510,11 @@ msgid ""
 "type and pages visited, for security and to keep the service running."
 msgstr ""
 
-msgid "<b>Import page.</b> When you use the import page, we count, per day and game version, where each import comes from (the website's name for a link, otherwise only whether it was pasted text or a screenshot) and whether it became a build, so we know which sites to support next. We never keep the link, the pasted text or who pasted it."
+msgid "<b>Import page.</b> When you use the import page, we count, per day and game version, where each import comes from (the website's name for a link, otherwise only whether it was pasted text or a screenshot) and whether it became a build, so we know which sites to support next. Unless an import becomes a complete build, we also keep what was pasted or sent (the link, the text, the text read from a screenshot, or the build another site sent) so we can fix the reader. A screenshot itself is kept only if you tick the box to send it. So that a paste sent again counts only once, we keep a one-way fingerprint of the paste and of your browser cookie for one hour. Apart from that, we never keep who pasted it: no address, browser or account."
+msgstr ""
+
+#: chardata/templates/chardata/privacy.html
+msgid "Pasted imports that did not become a complete build are deleted after 90 days, and screenshots you chose to send after 30 days."
 msgstr ""
 
 msgid "<b>Exports.</b> When you export one of your builds, or another site fetches a shared build through our API, we count, per day and game version, where each export goes (a JSON file, another build site, or the domain name of the site that fetched it), so we know which exports are used. We never keep which build it was or anything that identifies you."
@@ -7406,7 +7410,15 @@ msgstr ""
 msgid "Read tooltip screenshots"
 msgstr ""
 
-msgid "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine."
+msgid "One screenshot per piece, tooltip visible. They are read inside your browser: no image leaves your machine unless you tick the box below."
+msgstr ""
+
+#: chardata/templates/chardata/text_build.html
+msgid "Send the screenshot too, to help us fix the reader"
+msgstr ""
+
+#: chardata/text_build_view.py
+msgid "We already have all the screenshots we can keep today, so yours was not sent. Your import is not affected."
 msgstr ""
 
 msgid "Choose images"
@@ -7524,6 +7536,10 @@ msgid "We cannot read links from that site yet. Paste the item names instead."
 msgstr ""
 
 msgid "No public build at that link."
+msgstr ""
+
+#: chardata/text_build_view.py
+msgid "That build is private. Ask its owner to share it and send you its link."
 msgstr ""
 
 msgid "That site refused our request."

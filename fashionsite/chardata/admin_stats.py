@@ -422,6 +422,7 @@ IMPORT_SOURCES_READ = ('link', 'link_failed')
 IMPORT_SOURCES = IMPORT_SOURCES_READ + ('text', 'screenshot', 'link_unknown')
 UNNAMED_SITE = 'Other addresses'
 SENT_SOURCE = 'api'
+EXAMPLE_SOURCE = 'api_example'
 UNNAMED_SENDER = 'No source named'
 
 
@@ -486,12 +487,18 @@ def imports(period, version):
                  for row in sent.values('host').annotate(**sums)
                  .order_by('-attempts_sum', 'host')[:ROW_CAP]]
 
+    examples = _for_version(ImportSourceHit.objects.filter(
+        day__gte=period.start, day__lte=period.end, source=EXAMPLE_SOURCE),
+        version).aggregate(**sums)
+
     buckets = Counter()
     for row in hits.values('day').annotate(n=Sum('attempts')):
         buckets[period.bucket_of(row['day'])] += row['n']
     return {
         'rows': rows,
         'sent': sent_rows,
+        'examples': {'attempts': examples['attempts_sum'] or 0,
+                     'imported': examples['imported_sum'] or 0},
         'unknown': unknown_rows,
         'unknown_not_listed': max(0, unknown_hits.values('host').distinct().count()
                                   - len(unknown_rows)),
