@@ -25,7 +25,7 @@ from chardata.util import (get_char_or_raise, get_stats_and_scrolled,
 from chardata.weapon_forge_text import conversion_line
 from fashionistapulp import dracorune_terms, temporix, weapon_forge
 from fashionistapulp.dofus_constants import STATS_NAMES
-from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item, forgeable_type
+from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
 from fashionistapulp.game_versions import get_game_version, is_beta
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -345,21 +345,26 @@ def _norm_slots(porte, game_version):
 
 
 def _exo_wanted(char):
+    """{exo stat key: pieces the build's exo options ask for}."""
     from chardata.options import get_options
     options = get_options(char)
-    return [key for key, option in EXO_OPTIONS
-            if options.get(option) is True
-            or (option != 'mp_exo' and exo_count(options.get(option)))]
+    wanted = {}
+    for key, option in EXO_OPTIONS:
+        value = options.get(option)
+        count = 1 if value is True else (0 if option == 'mp_exo' else exo_count(value))
+        if count:
+            wanted[key] = count
+    return wanted
 
 
 def _norm_lines(char, solution, slots, structure):
-    """({slot: {stat id: our final value}}, exo keys no piece could take, whether a shiny piece travels)."""
+    """({slot: {stat id: our final value}}, {exo stat key: count no piece carries}, whether a shiny piece travels)."""
     overrides = get_effective_stat_overrides(char) or {}
     shiny = (temporix.shiny_items_by_id(structure)
              if solution_uses_temporix(solution, char.game_version) else {})
     exo_ids = {key: getattr(structure.get_stat_by_key(key), 'id', None)
                for key, _option in EXO_OPTIONS}
-    lines, holds_exo, free, shiny_used = {}, set(), [], False
+    lines, held, shiny_used = {}, {}, False
     for slot, entry in enumerate(slots):
         item = structure.get_item_by_id(getattr(entry[1], 'id', None)) if entry else None
         if item is None:
@@ -373,21 +378,14 @@ def _norm_lines(char, solution, slots, structure):
         lines[slot] = ours
         raised = {stat_id for stat_id, value in own.items()
                   if value > catalogue.get(stat_id, 0)}
-        exos = {key for key, stat_id in exo_ids.items() if stat_id in raised}
-        holds_exo |= exos
-        if not raised and (getattr(item, 'forgeable', False) or forgeable_type(
-                structure.get_type_name_by_id(item.type), getattr(item, 'weapon_key', None))):
-            free.append(slot)
-    left = []
-    for key in _exo_wanted(char):
-        if key in holds_exo:
-            continue
-        if not free or exo_ids[key] is None:
-            left.append(key)
-            continue
-        slot = free.pop(0)
-        lines[slot][exo_ids[key]] = lines[slot].get(exo_ids[key], 0) + 1
-    return lines, left, shiny_used
+        for key, stat_id in exo_ids.items():
+            if stat_id in raised:
+                held[key] = held.get(key, 0) + 1
+    unplaced = {}
+    for key, count in _exo_wanted(char).items():
+        if count > held.get(key, 0):
+            unplaced[key] = count - held.get(key, 0)
+    return lines, unplaced, shiny_used
 
 
 def _norm_pieces(slots, lines, structure):
@@ -476,8 +474,12 @@ def norm_token(char, solution):
     """(token, details for the page) of a build in the RoxxSolver norm."""
     structure = get_structure(char.game_version)
     slots, staying = _norm_slots(_worn_items(solution), char.game_version)
-    lines, exos_left, shiny_used = _norm_lines(char, solution, slots, structure)
+    lines, unplaced, shiny_used = _norm_lines(char, solution, slots, structure)
     pieces, forge_staying = _norm_pieces(slots, lines, structure)
+    indexes = roxx_norm.stat_index_by_key()
+    global_lines = [(indexes[key], count) for key, count in sorted(unplaced.items())
+                    if key in indexes]
+    exos_left = [key for key in sorted(unplaced) if key not in indexes]
     capital, scrolls, characteristics_staying = _norm_characteristics(char)
     element, potion = _norm_weapon(solution, char.game_version)
     token = roxx_norm.encode({
@@ -488,6 +490,7 @@ def norm_token(char, solution):
         'capital': capital,
         'scrolls': scrolls,
         'pieces': pieces,
+        'global': global_lines,
         'name': roxx_norm.link_name(char.name),
         'element': element,
         'potion': potion,
@@ -495,7 +498,7 @@ def norm_token(char, solution):
     return token, {
         'slots': slots,
         'staying': staying,
-        'forge_travels': any(pieces),
+        'forge_travels': any(pieces) or bool(global_lines),
         'forge_staying': forge_staying + exos_left,
         'characteristics_staying': characteristics_staying,
         'weapon_travels': bool(element),

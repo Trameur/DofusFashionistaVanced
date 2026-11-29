@@ -612,7 +612,7 @@ def read_norm_link(host, token):
     from chardata import roxx_norm
     from chardata.version_compat import class_exists_in_version
     from fashionistapulp.dofus_constants import STATS_NAMES, get_soft_caps_for
-    from fashionistapulp.exo_options import EXO_OPTIONS
+    from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
     from fashionistapulp.structure import get_structure
     game_version = HOSTS.get(host) or ROXX_HOSTS[host]
     try:
@@ -643,6 +643,15 @@ def read_norm_link(host, token):
             parchos[noms[cle]] = parcho
 
     rolls, sans_cle, exos = _norm_rolls(norm, trouves, structure)
+    option_par_cle = dict(EXO_OPTIONS)
+    globale = {}
+    for index, valeur in norm['global']:
+        option = option_par_cle.get(roxx_norm.stat_key(index))
+        if option is not None and valeur > 0:
+            exos[option] = (exo_count(exos.get(option)) + valeur
+                            if exo_per_item(game_version) else True)
+        else:
+            globale[_norm_code(index)] = valeur
     suffixe = roxx_norm.NAME_SUFFIX.strip()
     nom = norm['name'].strip()
     if nom == roxx_norm.SITE_NAME:
@@ -663,7 +672,7 @@ def read_norm_link(host, token):
         'base_scrolled': parchos,
         'rolls': rolls,
         'fm_unmapped': sans_cle,
-        'fm_global': {_norm_code(index): valeur for index, valeur in norm['global']},
+        'fm_global': globale,
         'fm_weapon': None,
         # Off included: a new level 200 build starts with AP and MP exo on
         'exo_options': {option: exos.get(option, False) for _cle, option in EXO_OPTIONS},

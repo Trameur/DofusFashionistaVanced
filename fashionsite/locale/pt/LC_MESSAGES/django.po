@@ -8542,8 +8542,8 @@ msgid "Their forgemagie field cannot hold these, so they stay here:"
 msgstr "O campo de forjamagia deles não consegue levar estes, por isso ficam aqui:"
 
 #: chardata/templates/chardata/dofusbook_export.html
-msgid "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece, each exo on its own piece."
-msgstr "O nível, a classe, o sexo, os atributos, os pergaminhos e o nome do build também vão, assim como a forjamagia, peça por peça, cada exo na sua própria peça."
+msgid "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece. An exo set on a piece stays on that piece; your build's AP, MP and Range exo options go into DofusBook's global forgemagie."
+msgstr "O nível, a classe, o sexo, os atributos, os pergaminhos e o nome do build também vão, assim como a forjamagia, peça por peça. Um exo colocado numa peça fica nessa peça; os exos de PA, PM e alcance do seu build vão para a forjamagia global do DofusBook."
 
 #: chardata/templates/chardata/dofusbook_export.html
 msgid "Their link has no slot for these, so they stay here:"

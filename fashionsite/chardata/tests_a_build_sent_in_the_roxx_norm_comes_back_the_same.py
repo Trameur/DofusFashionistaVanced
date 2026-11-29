@@ -159,8 +159,9 @@ class ADofus3BuildComesBackTheSameTests(_NormRoundTrip):
         self.assertIn((indexes['range'], 1), hat)
         line_key = self.structure.get_stat_by_id(self.line).key
         self.assertIn((indexes[line_key], self.low - self.hat.stat_ranges[self.line][1]), hat)
-        self.assertEqual(1, sum(change for pieces in norm['pieces'] for index, change in pieces
+        self.assertEqual(0, sum(change for pieces in norm['pieces'] for index, change in pieces
                                 if index == indexes['mp']))
+        self.assertEqual([(indexes['mp'], 1)], norm['global'])
 
     def test_an_untouched_malus_line_sends_nothing(self):
         norm = roxx_norm.decode(self.token_of(self.export(self.char)))
@@ -268,10 +269,9 @@ class ARunedBuildTravelsWithoutItsRunesTests(_NormRoundTrip):
         norm = roxx_norm.decode(self.token_of(self.export(self.char)))
         indexes = roxx_norm.stat_index_by_key()
         exos = {indexes['ap'], indexes['mp'], indexes['range']}
-        self.assertEqual([], [(index, change) for index, change
-                              in norm['pieces'][roxx_norm.SLOTS.index('ch')]
+        self.assertEqual([], norm['pieces'][roxx_norm.SLOTS.index('ch')])
+        self.assertEqual([], [(index, change) for index, change in norm['global']
                               if index not in exos or change != 1])
-        self.assertEqual([], norm['global'])
 
     def test_the_copy_wears_the_piece_without_either_rune(self):
         copy = self.paste(self.export(self.char).context['link'])
