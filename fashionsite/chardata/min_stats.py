@@ -18,10 +18,55 @@ import pickle
 from chardata.char_blobs import read_char_blob
 from chardata.temporix_mode import char_uses_temporix
 from fashionistapulp.dofus_constants import get_stat_maximum
+from fashionistapulp.model import MAXIMUM_ABSOLUTE, MAXIMUM_MODES
 from fashionistapulp.structure import get_structure
+
+MAXIMUMS_KEY = 'maximums'
+
 
 def get_min_stats(char):
     return read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
+
+
+def clean_maximums(maximums):
+    """{stat name: {'value': int, 'mode': mode}} keeping only well formed entries."""
+    s = get_structure()
+    kept = {}
+    for name, entry in (maximums or {}).items() if isinstance(maximums, dict) else ():
+        if not isinstance(entry, dict) or s.get_stat_by_name(name) is None:
+            continue
+        value = entry.get('value')
+        mode = entry.get('mode', MAXIMUM_ABSOLUTE)
+        if isinstance(value, bool) or not isinstance(value, int) or mode not in MAXIMUM_MODES:
+            continue
+        kept[name] = {'value': value, 'mode': mode}
+    return kept
+
+
+def get_max_stats(char):
+    """{stat name: {'value': int, 'mode': 'absolute' or 'truncate'}}; a build saved before maximums has none."""
+    return clean_maximums(get_min_stats(char).get(MAXIMUMS_KEY))
+
+
+def get_max_stats_by_key(char):
+    s = get_structure()
+    return {s.get_stat_by_name(name).key: entry for name, entry in get_max_stats(char).items()}
+
+
+def solver_maximums(char):
+    """{stat name: (value, mode)}, what ModelInput.maximum_stats takes."""
+    return {name: (entry['value'], entry['mode'])
+            for name, entry in get_max_stats(char).items()}
+
+
+def set_max_stats(char, maximums):
+    stored = dict(get_min_stats(char))
+    kept = clean_maximums(maximums)
+    if kept:
+        stored[MAXIMUMS_KEY] = kept
+    else:
+        stored.pop(MAXIMUMS_KEY, None)
+    set_min_stats(char, stored)
 
 def convert_dict_index_name_to_key(mins):
     s = get_structure()
@@ -67,7 +112,8 @@ def set_min_stats(char, minimum_values):
 
 def get_min_stats_digested(char):
     min_stats = get_min_stats(char)
-    return {k: v for k, v in min_stats.items() if v != '' and v is not None}
+    return {k: v for k, v in min_stats.items()
+            if v != '' and v is not None and k != MAXIMUMS_KEY}
 
 def get_min_stats_digested_by_key(char):
     return convert_dict_index_name_to_key(get_min_stats_digested(char))
@@ -95,3 +141,16 @@ def minimums_above_their_cap(char):
     over.sort(key=lambda entry: entry['name'])
     return over
 
+
+def maximums_below_their_minimum(char):
+    """[{name, min, max}] for each absolute maximum set below the minimum of the same stat."""
+    minimums = get_min_stats_digested(char)
+    conflicts = []
+    for name, entry in get_max_stats(char).items():
+        minimum = minimums.get(name)
+        if entry['mode'] != MAXIMUM_ABSOLUTE or isinstance(minimum, bool):
+            continue
+        if isinstance(minimum, int) and entry['value'] < minimum:
+            conflicts.append({'name': name, 'min': minimum, 'max': entry['value']})
+    conflicts.sort(key=lambda entry: entry['name'])
+    return conflicts

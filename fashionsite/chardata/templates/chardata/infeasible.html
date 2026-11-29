@@ -49,13 +49,26 @@
                 <div class="solver-why infeasible-closest">
                     <div class="solver-why-title">{% trans "Closest set found" %}</div>
                     {% if all_met %}
+                    {% if maximum_count %}
+                    <p class="solver-why-line">{% trans "This set keeps every limit you set." %}</p>
+                    {% else %}
                     <p class="solver-why-line">{% trans "This set meets every minimum you asked for." %}</p>
+                    {% endif %}
                     {% elif closest_proven %}
+                    {% if maximum_count %}
+                    <p class="solver-why-line">{% trans "This is the set that comes closest to your limits, with every locked item, forbidden item and item condition kept." %}</p>
+                    {% else %}
                     <p class="solver-why-line">{% trans "This is the set that comes closest to your minimums, with every locked item, forbidden item and item condition kept." %}</p>
+                    {% endif %}
+                    {% else %}
+                    {% if maximum_count %}
+                    <p class="solver-why-line">{% blocktrans with seconds=closest_seconds %}This is the closest set to your limits the solver found in {{ seconds }} seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer.{% endblocktrans %}</p>
                     {% else %}
                     <p class="solver-why-line">{% blocktrans with seconds=closest_seconds %}This is the closest set to your minimums the solver found in {{ seconds }} seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer.{% endblocktrans %}</p>
                     {% endif %}
-                    <p class="solver-why-line infeasible-summary">{% blocktrans count total=asked_count with reached=reached_count %}{{ reached }} of {{ total }} minimum reached{% plural %}{{ reached }} of {{ total }} minimums reached{% endblocktrans %}</p>
+                    {% endif %}
+                    {% if asked_count %}<p class="solver-why-line infeasible-summary">{% blocktrans count total=asked_count with reached=reached_count %}{{ reached }} of {{ total }} minimum reached{% plural %}{{ reached }} of {{ total }} minimums reached{% endblocktrans %}</p>{% endif %}
+                    {% if maximum_count %}<p class="solver-why-line infeasible-summary">{% blocktrans count total=maximum_count with kept=kept_count %}{{ kept }} of {{ total }} maximum kept{% plural %}{{ kept }} of {{ total }} maximums kept{% endblocktrans %}</p>{% endif %}
                     <p class="solver-why-line infeasible-items">{% for item in closest_items %}<span class="solver-why-goal"><img src="{{ item.image_url }}" alt=""> {{ item.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>
                     <table class="infeasible-shortfall">
                         <thead>
@@ -70,10 +83,10 @@
                         <tbody>
                             {% for row in rows %}
                             <tr class="infeasible-shortfall-row">
-                                <td class="solver-why-line">{{ row.name }}</td>
-                                <td class="solver-why-line">{{ row.asked }}</td>
+                                <td class="solver-why-line">{{ row.name }}{% if row.maximum %} <span class="small-explain">{% trans "maximum" %}</span>{% endif %}</td>
+                                <td class="solver-why-line">{% if row.maximum %}&le; {% endif %}{{ row.asked }}</td>
                                 <td class="solver-why-line">{{ row.reached }}</td>
-                                <td class="solver-why-line">{% if row.missing %}<span class="solution-negative-stat-text">{{ row.missing }}</span>{% else %}0{% endif %}</td>
+                                <td class="solver-why-line">{% if row.missing %}<span class="solution-negative-stat-text">{% if row.maximum %}+{% endif %}{{ row.missing }}</span>{% else %}0{% endif %}</td>
                                 <td class="solver-why-line">{% if row.percent is not None %}{{ row.percent }}{% endif %}</td>
                             </tr>
                             {% endfor %}
@@ -110,6 +123,9 @@
                 <div class="tunnel-card infeasible-tips">
                 {% blocktrans %}Try one or more of the following tips and try again:{% endblocktrans %}
                 <ul>
+                    {% if max_conflicts %}
+                    <li>{% blocktrans %}Raise these <a href={{mins_link}}>maximums</a> or lower their minimums, as no set can be below its maximum and above its minimum at once:{% endblocktrans %} {% for entry in max_conflicts %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({% blocktrans with minimum=entry.min maximum=entry.max %}minimum {{ minimum }}, maximum {{ maximum }}{% endblocktrans %}){% endfor %}</li>
+                    {% endif %}
                     {% if over_cap %}
                     <li>{% blocktrans %}Lower these <a href={{mins_link}}>minimums</a>, which ask for more than this version can reach:{% endblocktrans %} {% for entry in over_cap %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({{ entry.max }}){% endfor %}</li>
                     {% endif %}

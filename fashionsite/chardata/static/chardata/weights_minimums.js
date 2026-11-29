@@ -126,19 +126,89 @@ function wmInit(postUrl, options) {
 
     function refreshCounts() {
         $('.wm-section').each(function() {
-            var n = $(this).find('.wm-row:not(.wm-aggregate) .wm-min-input').filter(function() {
-                return this.value !== '';
-            }).length;
-            var text = n ? interpolate(ngettext('%s minimum', '%s minimums', n), [n]) : '';
+            var text;
+            if ($(this).hasClass('wm-max-section')) {
+                var kept = $(this).find('.wm-max-input').filter(function() {
+                    return this.value !== '';
+                }).length;
+                text = kept ? interpolate(ngettext('%s maximum', '%s maximums', kept), [kept]) : '';
+            } else {
+                var n = $(this).find('.wm-row:not(.wm-aggregate) .wm-min-input').filter(function() {
+                    return this.value !== '';
+                }).length;
+                text = n ? interpolate(ngettext('%s minimum', '%s minimums', n), [n]) : '';
+            }
             $(this).find('.wm-count').text(text);
         });
     }
 
     function refreshAll() {
         refreshAggregates();
-        $('.wm-row').each(function() { refreshRow($(this)); });
+        $('.wm-row:not(.wm-max-row)').each(function() { refreshRow($(this)); });
         refreshCounts();
     }
+
+    var $maxRows = $('#wm-max-rows');
+    var maxTemplate = document.getElementById('wm-max-template');
+
+    function addMaximum(entry) {
+        if (!maxTemplate || !$maxRows.length) {
+            return null;
+        }
+        var $row = $($.trim(maxTemplate.innerHTML));
+        var $stat = $row.find('.wm-max-stat');
+        if (entry) {
+            $stat.val(entry.key);
+            $row.find('.wm-max-mode').val(entry.mode);
+            $row.find('.wm-max-input').val(entry.value);
+        } else {
+            var used = $maxRows.find('.wm-max-stat').map(function() { return this.value; }).get();
+            var $free = $stat.find('option').filter(function() {
+                return $.inArray(this.value, used) < 0;
+            }).first();
+            if ($free.length) {
+                $stat.val($free.val());
+            }
+        }
+        $maxRows.append($row);
+        return $row;
+    }
+
+    function renderMaximums(list) {
+        if (!$maxRows.length) {
+            return;
+        }
+        $maxRows.empty();
+        $.each(list || [], function(i, entry) { addMaximum(entry); });
+    }
+
+    function maximumChanged() {
+        refreshCounts();
+        if (!formMode && !previewMode) {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
+    $maxRows.on('change input', 'select, input', maximumChanged);
+    $maxRows.on('keydown', '.wm-max-input', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            $(this).trigger('change');
+        }
+    });
+    $maxRows.on('click', '.wm-max-remove', function() {
+        var $row = $(this).closest('.wm-max-row');
+        var $next = $row.next('.wm-max-row').find('.wm-max-input');
+        $row.remove();
+        ($next.length ? $next : $('#button-add-maximum')).trigger('focus');
+        maximumChanged();
+    });
+    $('#button-add-maximum').on('click', function() {
+        var $row = addMaximum(null);
+        if ($row) {
+            $row.find('.wm-max-input').trigger('focus');
+        }
+    });
 
     function refreshCaps(caps) {
         $('.wm-cap').each(function() {
@@ -168,6 +238,7 @@ function wmInit(postUrl, options) {
             $(this).val(value === undefined || value === null ? '' : value);
         });
         $('#weights_reset').val('0');
+        renderMaximums(newState.maximums);
         if (previewMode && newState.caps) {
             refreshCaps(newState.caps);
         }

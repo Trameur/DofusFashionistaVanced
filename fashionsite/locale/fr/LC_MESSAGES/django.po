@@ -10587,6 +10587,89 @@ msgctxt "one"
 msgid "Air Damage"
 msgstr "Dommage Air"
 
+#: chardata/templates/chardata/weights_minimums_block.html chardata/templates/chardata/solution.html
+msgid "Maximums"
+msgstr "Maximums"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Maximum"
+msgstr "Maximum"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "maximum"
+msgstr "maximum"
+
+#: chardata/templates/chardata/solution.html
+msgid "Maximums:"
+msgstr "Maximums :"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Never above"
+msgstr "Jamais au-dessus"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Counts up to"
+msgstr "Compte jusqu’à"
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "counts up to %(value)s"
+msgstr "compte jusqu’à %(value)s"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Remove this maximum"
+msgstr "Retirer ce maximum"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Add a maximum"
+msgstr "Ajouter un maximum"
+
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "A maximum caps a characteristic. Never above: no set goes over it. Counts up to: a set may go over it, but the points above it no longer count for the weights."
+msgstr "Un maximum plafonne une caractéristique. Jamais au-dessus : aucun set ne le dépasse. Compte jusqu’à : un set peut le dépasser, mais les points au-delà ne comptent plus pour les poids."
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "%(kept)s of %(total)s maximum kept"
+msgid_plural "%(kept)s of %(total)s maximums kept"
+msgstr[0] "Maximum respecté : %(kept)s sur %(total)s"
+msgstr[1] "Maximums respectés : %(kept)s sur %(total)s"
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "Raise these <a href=%(mins_link)s>maximums</a> or lower their minimums, as no set can be below its maximum and above its minimum at once:"
+msgstr "Augmente ces <a href=%(mins_link)s>maximums</a> ou baisse leurs minimums, car aucun set ne peut être à la fois sous son maximum et au-dessus de son minimum :"
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "minimum %(minimum)s, maximum %(maximum)s"
+msgstr "minimum %(minimum)s, maximum %(maximum)s"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "This set keeps every limit you set."
+msgstr "Cet équipement respecte toutes les limites que tu as fixées."
+
+#: chardata/templates/chardata/infeasible.html
+msgid "This is the set that comes closest to your limits, with every locked item, forbidden item and item condition kept."
+msgstr "Voici l'équipement qui s'approche le plus de tes limites, en respectant tous tes items verrouillés, tes items interdits et les conditions des items."
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "This is the closest set to your limits the solver found in %(seconds)s seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer."
+msgstr "Voici l'équipement le plus proche de tes limites que le solveur a trouvé en %(seconds)s secondes, en respectant tous tes items verrouillés, tes items interdits et les conditions des items. Il a manqué de temps avant de pouvoir prouver qu'aucun équipement ne s'en approche davantage."
+
+#: chardata/templates/chardata/solution.html
+msgid "This set was kept from the search for the set closest to your limits, and it meets all of them now. Tailor a new set to weigh it against every other set on your criteria."
+msgstr "Ce set a été gardé lors de la recherche du set le plus proche de tes limites, et il les respecte désormais toutes. Crée un nouvel équipement pour le comparer à tous les autres selon tes critères."
+
+#: chardata/templates/chardata/solution.html
+msgid "Closest set to your limits: it does not meet all of them. The ones it misses are marked below."
+msgstr "Set le plus proche de tes limites : il ne les respecte pas toutes. Celles qu'il ne respecte pas sont signalées ci-dessous."
+
+#: chardata/templates/chardata/solution.html
+msgid "Closest set to your limits the solver found before it ran out of time: it does not meet all of them, and a closer one may exist. The ones it misses are marked below."
+msgstr "Set le plus proche de tes limites que le solveur a trouvé avant de manquer de temps : il ne les respecte pas toutes, et un set plus proche peut exister. Celles qu'il ne respecte pas sont signalées ci-dessous."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 

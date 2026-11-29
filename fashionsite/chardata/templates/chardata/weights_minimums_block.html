@@ -44,5 +44,22 @@
     </details>
     {% endif %}
 
+    {% if not wm_setup %}
+    <details class="wm-section wm-max-section" id="section-maximums" data-section="maximums"{% if maximums_open %} open{% endif %}>
+        <summary><span class="wm-section-label">{% trans "Maximums" %}</span> <span class="wm-count"></span></summary>
+        <p class="small-explain wm-note">{% trans "A maximum caps a characteristic. Never above: no set goes over it. Counts up to: a set may go over it, but the points above it no longer count for the weights." %}</p>
+        <input type="hidden" name="max_posted" value="1">
+        <div class="wm-head wm-max-head" aria-hidden="true"><span>{% trans "Characteristics" %}</span><span>{% trans "Mode" %}</span><span>{% trans "Maximum" %}</span><span></span></div>
+        <div class="wm-max-rows" id="wm-max-rows"></div>
+        <template id="wm-max-template"><div class="wm-row weight-stat-line wm-max-row">
+            <select name="max_stat" class="pretty-input wm-max-stat" aria-label="{% trans "Characteristics" %}">{% for option in max_options %}<option value="{{ option.key }}">{{ option.label }}</option>{% endfor %}</select>
+            <select name="max_mode" class="pretty-input wm-max-mode" aria-label="{% trans "Mode" %}"><option value="absolute">{% trans "Never above" %}</option><option value="truncate">{% trans "Counts up to" %}</option></select>
+            <input type="number" name="max_value" class="white-pretty-input wm-input wm-max-input" step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="{% trans "Maximum" %}">
+            <button type="button" class="button-thin-foreground wm-max-remove" aria-label="{% trans "Remove this maximum" %}" title="{% trans "Remove this maximum" %}">&times;</button>
+        </div></template>
+        <div class="wm-tools wm-max-tools"><button type="button" class="button-thin-foreground" id="button-add-maximum">{% trans "Add a maximum" %}</button></div>
+    </details>
+    {% endif %}
+
 {{ wm_state|json_script:"wm-state" }}
 {{ wm_defaults|json_script:"wm-defaults" }}

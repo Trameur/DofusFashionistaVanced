@@ -26,7 +26,7 @@ from chardata.model_wrappers import WrappedChar
 from chardata.anon_projects import get_anon_char_id
 from chardata.closest_set import failure_context
 from chardata.middleware import looks_like_a_robot
-from chardata.min_stats import minimums_above_their_cap
+from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char
 from chardata.solution import get_solution
 from chardata.util import (get_char_or_raise, set_response,
@@ -92,6 +92,7 @@ def infeasible(request, char_id=0):
                'user': request.user,
                'char_id': char_id,
                'over_cap': minimums_above_their_cap(char),
+               'max_conflicts': maximums_below_their_minimum(char),
                'mins_link': version_reverse(request, 'min_stats', char_id),
                'weights_link': version_reverse(request, 'stats', char_id),
                'lock_link': version_reverse(request, 'inclusions', char_id),

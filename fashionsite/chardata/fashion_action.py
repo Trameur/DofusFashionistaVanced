@@ -38,7 +38,7 @@ from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
                                   get_empty_slots)
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides)
-from chardata.min_stats import get_min_stats_digested
+from chardata.min_stats import get_min_stats_digested, solver_maximums
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
 from chardata.presets import (balanced_weights, cross_reading, guard_minimums, guard_plan,
@@ -57,7 +57,8 @@ from chardata.util_views import error
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp import lpproblem, temporix
-from fashionistapulp.model import (Model, ModelInput, TRANSCENDENCE_OPTION, dracorune_count,
+from fashionistapulp.model import (MAXIMUM_ABSOLUTE, Model, ModelInput, TRANSCENDENCE_OPTION,
+                                    dracorune_count,
                                     readable_runes, readable_transcendence_runes,
                                     transcendence_count)
 from fashionistapulp.transcendence_terms import transcendence_slot_count
@@ -197,7 +198,8 @@ def _model_input(request, char, weights):
                       stat_overrides,
                       gender=char.gender or 0,
                       char_name=get_structure().name_a_piece_asks_for(
-                          char.char_name or ''))
+                          char.char_name or ''),
+                      maximum_stats=solver_maximums(char))
 
 
 def _prices_spell_modifiers():
@@ -425,6 +427,11 @@ def _asks_a_minimum(minimum_stats):
                for value in values)
 
 
+def _asks_a_maximum(model_input):
+    return any(entry[1] == MAXIMUM_ABSOLUTE
+               for entry in (getattr(model_input, 'maximum_stats', None) or {}).values())
+
+
 def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline, spells=False,
                    reuse=True):
     """Looks for the set closest to the minimums, then shows the failure page, or the set when it meets them all."""
@@ -479,7 +486,7 @@ def _answer_of(char, model_input, closest):
 
 def _closest_solve(char, model_input, cause, deadline):
     """The set nearest the build's minimums with every other rule kept, on a model of its own, by deadline."""
-    if not _asks_a_minimum(model_input.minimum_stats):
+    if not _asks_a_minimum(model_input.minimum_stats) and not _asks_a_maximum(model_input):
         return {'state': 'locks' if cause == 'proof' else 'skipped'}
     version = get_current_game_version()
     solve_input = copy.copy(model_input)
@@ -497,6 +504,8 @@ def _closest_solve(char, model_input, cause, deadline):
         model.setup(solve_input)
         shortfalls = model.add_elastic_minimums(solve_input.minimum_stats,
                                                 solve_input.char_level)
+        if _asks_a_maximum(solve_input):
+            shortfalls += model.add_elastic_maximums()
         _BUILD_SECONDS[version] = time.monotonic() - started
         if not shortfalls:
             return {'state': 'locks' if cause == 'proof' else 'skipped'}

@@ -26,7 +26,7 @@ from fashionistapulp.structure import get_current_game_version, set_current_game
 from fashionistapulp.temporix import version_has_temporix
 
 MAX_BODY_BYTES = 6 * 1024
-STATE_KEYS = {'weights', 'minimums', 'ranges', 'members'}
+STATE_KEYS = {'weights', 'minimums', 'ranges', 'members', 'maximums'}
 LEVELS = (50, 120, 170, 200)
 BOX_SETS = (frozenset(), frozenset({'str'}), frozenset({'int', 'crit'}),
             frozenset({'cha', 'res', 'pp'}), frozenset({'agi', 'dam', 'heal'}))

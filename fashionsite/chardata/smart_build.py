@@ -22,6 +22,7 @@ from django.utils.translation import gettext_lazy
 from itertools import product, combinations
 import pickle
 from chardata.char_blobs import read_char_blob
+from chardata.min_stats import MAXIMUMS_KEY
 
 from chardata.options import get_options, set_options
 from chardata.weight_table import apply_weight_table
@@ -1016,6 +1017,10 @@ def _set_minimums(char, aspects):
     set_options(char, options)
 
     # Set result in char
+    if char.minimum_stats:
+        saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
+        if saved.get(MAXIMUMS_KEY):
+            mins_by_name[MAXIMUMS_KEY] = saved[MAXIMUMS_KEY]
     char.minimum_stats = pickle.dumps(mins_by_name)
 
 def get_standard_weights(char, table=True):

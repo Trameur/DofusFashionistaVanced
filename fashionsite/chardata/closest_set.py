@@ -6,10 +6,11 @@ import time
 
 from chardata.data_versions import current_data_version
 from chardata.lock_forbid import get_inclusions_dict
-from chardata.min_stats import get_min_stats_digested
+from chardata.min_stats import get_max_stats, get_min_stats_digested
 from chardata.translation_util import localized_stat_name
 from chardata.wear_conditions import reasons_the_build_cannot_wear, still_locked_text
 from fashionistapulp.dofus_constants import percent_resist_cap, slots_for
+from fashionistapulp.model import MAXIMUM_ABSOLUTE
 from fashionistapulp.modelresult import ModelResultMinimal, get_item_in_slot
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -127,6 +128,22 @@ def minimum_rows(char, solution):
     return rows
 
 
+def maximum_rows(char, solution):
+    """[{name, asked, reached, missing, percent, met, advanced, maximum}] for each absolute maximum, missing being what goes over."""
+    totals = solution.get_stats_total()
+    rows = []
+    for name, entry in sorted(get_max_stats(char).items()):
+        stat = get_structure().get_stat_by_name(name)
+        if entry['mode'] != MAXIMUM_ABSOLUTE or stat is None or stat.key not in totals:
+            continue
+        reached = int(round(totals[stat.key]))
+        rows.append({'name': localized_stat_name(name), 'asked': entry['value'],
+                     'reached': reached, 'missing': max(reached - entry['value'], 0),
+                     'percent': None, 'met': reached <= entry['value'], 'advanced': False,
+                     'maximum': True})
+    return rows
+
+
 def _locked_item(structure, value, slot):
     if isinstance(value, int):
         return get_item_in_slot(structure, value, slot)
@@ -193,16 +210,19 @@ def failure_context(request, char):
             minimal = closest_minimal(entry, model_input)
             solution = get_solution_from_minimal(char, minimal, refresh_base_stats=False)
             rows = minimum_rows(char, solution)
+            maximums = maximum_rows(char, solution)
         except Exception:
             logger.exception('could not show the closest set of char %s', char.id)
             context['closest_state'] = 'error'
             return context
         structure = get_structure()
         context.update(closest_items=_get_preview_items(minimal, structure, char.game_version),
-                       rows=rows,
+                       rows=rows + maximums,
                        asked_count=len(rows),
                        reached_count=sum(1 for row in rows if row['met']),
-                       all_met=all(row['met'] for row in rows),
+                       maximum_count=len(maximums),
+                       kept_count=sum(1 for row in maximums if row['met']),
+                       all_met=all(row['met'] for row in rows + maximums),
                        closest_proven=entry.get('closest_proven') is True,
                        closest_seconds=entry.get('closest_seconds'))
     elif entry.get('state') == 'locks':
@@ -215,15 +235,17 @@ def failure_context(request, char):
 
 
 def closest_set_facts(char, minimal, solution):
-    """{'advanced_missed': rows, 'missed': bool, 'proven': bool} when the stored set is a closest set, else None."""
+    """{'advanced_missed': rows, 'missed': bool, 'proven': bool, 'maximum_count': int} when the stored set is a closest set, else None."""
     closest = getattr(minimal, 'closest', None)
     if not isinstance(closest, dict) or solution is None:
         return None
     try:
-        rows = minimum_rows(char, solution)
+        maximums = maximum_rows(char, solution)
+        rows = minimum_rows(char, solution) + maximums
     except Exception:
         logger.warning('could not read the minimums of the closest set of char %s', char.id)
         return None
     return {'advanced_missed': [row for row in rows if row['advanced'] and not row['met']],
             'missed': any(not row['met'] for row in rows),
-            'proven': closest.get('proven') is True}
+            'proven': closest.get('proven') is True,
+            'maximum_count': len(maximums)}

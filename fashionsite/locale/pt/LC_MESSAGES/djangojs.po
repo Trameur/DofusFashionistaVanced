@@ -790,6 +790,12 @@ msgid "%s minimum"
 msgid_plural "%s minimums"
 msgstr[0] "%s mínimo"
 msgstr[1] "%s mínimos"
+#: chardata/static/chardata/weights_minimums.js
+#, javascript-format
+msgid "%s maximum"
+msgid_plural "%s maximums"
+msgstr[0] "%s máximo"
+msgstr[1] "%s máximos"
 #: chardata/static/chardata/setup.js
 msgid "Link copied."
 msgstr "Link copiado."

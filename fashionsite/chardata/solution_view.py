@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 from chardata.build_name import display_name
 from chardata.gallery_visibility import sentence_for as _gallery_sentence_for
 from chardata.translation_util import localized_stat_name
-from chardata.min_stats import get_min_stats_digested_by_key
+from chardata.min_stats import get_max_stats, get_min_stats_digested_by_key
 from chardata.presets import choices_line, guard_facts, guard_line
 from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
                                      MOUNT_SLOT, PREVIEW_SIZES, SLOT_TO_NODE,
@@ -79,6 +79,7 @@ from fashionistapulp.dofus_constants import (percent_resist_cap, STAT_ORDER, STA
                                              TYPE_NAME_TO_SLOT_NUMBER,
                                              max_scroll_for_version, slots_for)
 from fashionistapulp.game_versions import get_game_version
+from fashionistapulp.model import MAXIMUM_TRUNCATE
 
 from static_s3.templatetags.static_s3 import static
 from fashionistapulp.structure import get_structure, level_to_wear
@@ -138,6 +139,29 @@ def _constraints_reached(char, solution):
                        'reached': atteint,
                        'met': atteint >= demande})
     return lignes
+
+
+def _maximums_reached(char, solution):
+    """[{name, asked, reached, met, truncate}] for the project's maximums."""
+    if solution is None:
+        return []
+    try:
+        maximums = get_max_stats(char)
+        totals = solution.get_stats_total()
+    except Exception:
+        logger.warning('could not read the maximums for char %s', char.id)
+        return []
+    rows = []
+    for name, entry in sorted(maximums.items()):
+        stat = get_structure().get_stat_by_name(name)
+        if stat is None or totals.get(stat.key) is None:
+            continue
+        reached = int(round(totals[stat.key]))
+        truncate = entry['mode'] == MAXIMUM_TRUNCATE
+        rows.append({'name': localized_stat_name(name), 'asked': entry['value'],
+                     'reached': reached, 'met': truncate or reached <= entry['value'],
+                     'truncate': truncate})
+    return rows
 
 
 def _solver_priorities(char):
@@ -747,6 +771,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
             raise Http404
 
     solver_constraints = []
+    solver_maximums = []
     solver_closest = None
     if is_guest and char.link_shared and generation is None:
         solution_params = _get_shared_solution_params(char)
@@ -768,6 +793,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
             char, generation.minimal_solution if generation is not None else char.minimal_solution,
             solution, refresh_base_stats=snapshot_solution is None)
         solver_constraints = _constraints_reached(char, solution)
+        solver_maximums = _maximums_reached(char, solution)
         solver_closest = closest_set_facts(
             char, read_char_blob(generation.minimal_solution if generation is not None
                                  else char.minimal_solution, None, 'minimal_solution', char),
@@ -934,6 +960,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'solver_proven': solver_proven,
               'solver_closest': solver_closest,
               'solver_constraints': solver_constraints,
+              'solver_maximums': solver_maximums,
               'solver_priorities': solver_priorities,
               'setup_choices': choices_line(char),
               'setup_guard': guard_line(solver_guard),

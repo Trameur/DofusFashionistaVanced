@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Rows and state of the weights and minimums page."""
-from chardata.min_stats import get_min_stats, get_min_stats_by_key, set_min_stats
+from chardata.min_stats import (MAXIMUMS_KEY, clean_maximums, get_max_stats_by_key, get_min_stats,
+                                get_min_stats_by_key, set_min_stats)
 from chardata.stat_availability import stats_with_no_source
 from chardata.stat_icons import get_stat_icon_path
 from chardata.stats_weights import get_stats_weights
@@ -12,7 +13,7 @@ from chardata.wizard_sliders import (AGGREGATE_SLIDERS, Slider, _damage_is_deriv
                                      _sections, _shown_value, _unreachable_stats)
 from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, STAT_NAME_TO_KEY, \
     get_stat_maximum
-from fashionistapulp.model import _minimum_dependencies
+from fashionistapulp.model import MAXIMUM_ABSOLUTE, MAXIMUM_MODES, _minimum_dependencies
 from fashionistapulp.structure import get_structure
 from static_s3.templatetags.static_s3 import static
 
@@ -183,6 +184,24 @@ def other_saved_rows(char):
             if key not in offered and key in names]
 
 
+def maximum_options(char, sections):
+    """[{key, label}] a maximum can be set on, in page order, then the saved ones the page has no row for."""
+    options = []
+    seen = set()
+    for section in sections:
+        for row in section['rows']:
+            if row['minimum'] and not row['aggregate'] and row['key'] not in seen:
+                seen.add(row['key'])
+                options.append({'key': row['key'], 'label': row['label']})
+    game_version = _version(char)
+    names = {stat.key: stat.name for stat in get_structure(game_version).get_stats_list()}
+    for key in sorted(get_max_stats_by_key(char)):
+        if key not in seen and key in names:
+            seen.add(key)
+            options.append({'key': key, 'label': localized_stat_name(names[key], game_version)})
+    return options
+
+
 def block_context(char, classic_caps=False):
     from chardata.presets import default_build_weights
     sections = edit_sections(char, classic_caps)
@@ -193,6 +212,8 @@ def block_context(char, classic_caps=False):
             'combined': combined_rows(char),
             'combined_open': combined_open(char),
             'others': other_saved_rows(char),
+            'max_options': maximum_options(char, sections),
+            'maximums_open': bool(get_max_stats_by_key(char)),
             'temporix_on': char_uses_temporix(char),
             'wm_state': page_state(char),
             'wm_defaults': {key: _shown_value(defaults.get(key, 0))
@@ -233,8 +254,30 @@ def page_state(char):
             slider = Slider(key, '', False, key_members)
             slider.calculate(stored_weights)
             ranges[key] = [slider.min_value, slider.max_value]
+    maximums = [{'key': key, 'value': entry['value'], 'mode': entry['mode']}
+                for key, entry in sorted(get_max_stats_by_key(char).items())]
     return {'weights': weights, 'minimums': minimums, 'ranges': ranges,
-            'members': members}
+            'members': members, 'maximums': maximums}
+
+
+def posted_maximums(structure, post):
+    """{stat name: {'value', 'mode'}} from the max_stat, max_value and max_mode rows; a row left blank is dropped, and of two rows on one stat the last one wins."""
+    keys = post.getlist('max_stat')
+    values = post.getlist('max_value')
+    modes = post.getlist('max_mode')
+    maximums = {}
+    for index, key in enumerate(keys):
+        stat = structure.get_stat_by_key(key)
+        raw = (values[index] if index < len(values) else '').strip()
+        value = safe_int(raw)
+        if stat is None or value is None or abs(value) > MINIMUM_LIMIT:
+            continue
+        mode = modes[index] if index < len(modes) else MAXIMUM_ABSOLUTE
+        if mode not in MAXIMUM_MODES:
+            mode = MAXIMUM_ABSOLUTE
+        maximums.pop(stat.name, None)
+        maximums[stat.name] = {'value': value, 'mode': mode}
+    return clean_maximums(maximums)
 
 
 def merge_minimum_fields(char, post):
@@ -267,4 +310,10 @@ def merge_minimum_fields(char, post):
     for adv in adv_stats:
         merge(adv_mins, adv['name'], 'min_%s' % adv['key'])
     merged['adv_mins'] = adv_mins
+    if 'max_posted' in post:
+        maximums = posted_maximums(structure, post)
+        if maximums:
+            merged[MAXIMUMS_KEY] = maximums
+        else:
+            merged.pop(MAXIMUMS_KEY, None)
     set_min_stats(char, merged)

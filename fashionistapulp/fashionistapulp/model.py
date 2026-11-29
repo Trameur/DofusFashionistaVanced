@@ -19,6 +19,7 @@
 import hashlib
 import json
 import logging
+import math
 from copy import deepcopy
 
 from . import dracorune_terms, dracorunes, transcendence
@@ -48,6 +49,14 @@ EFFECTIVE_HP_MINIMUM = 'Effective HP'
 EFFECTIVE_HP_CONSTRAINT = 'effective_hp_minimum'
 PERCENT_RESISTS = ('% Neutral Resist', '% Earth Resist', '% Fire Resist', '% Water Resist',
                    '% Air Resist')
+
+#: maximum_stats modes: the set never goes above, or what is above no longer scores
+MAXIMUM_ABSOLUTE = 'absolute'
+MAXIMUM_TRUNCATE = 'truncate'
+MAXIMUM_MODES = (MAXIMUM_ABSOLUTE, MAXIMUM_TRUNCATE)
+
+TRUNCATED_PREFIX = 'statmax'
+MAXIMUM_CONSTRAINT = 'stat_maximum_%s'
 
 DRACORUNE_PREFIX = 'draco'
 DRACORUNE_TOTAL = 'draco_total'
@@ -886,11 +895,14 @@ class Model:
 
     def write_objective_function(self, objective_values, level, item_terms=None):
         self.problem.init_objective_function()
+        truncated = getattr(self, '_truncated_stats', None) or {}
 
         for stat, value in objective_values.items():
             if stat not in NON_STAT_WEIGHT_KEYS:
                 stat_obj = self.structure.get_stat_by_key(stat)
-                if stat_obj:
+                if stat_obj and stat_obj.id in truncated and value > 0:
+                    self.problem.add_to_of(TRUNCATED_PREFIX, stat_obj.id, value)
+                elif stat_obj:
                     self.problem.add_to_of('stat', stat_obj.id, value)
                 else:
                     logger.warning('Could not find stat %s', stat)
@@ -1004,7 +1016,7 @@ class Model:
             return
         if any(drop < 0 for _breakpoint, drop in hinges):
             raise ValueError('the crit slopes must not rise')
-        crit = self.problem.pulp_vars['stat_%s' % self.structure.get_stat_by_key('ch').id]
+        crit = self._scored_stat_variable(self.structure.get_stat_by_key('ch').id)
         for number, (breakpoint, drop) in enumerate(hinges):
             name = 'crithinge_%d' % number
             over = pulp.LpVariable(name, 0)
@@ -1117,6 +1129,12 @@ class Model:
                 lower |= ids(entry['stats'])
         if minimum_stats.get(EFFECTIVE_HP_MINIMUM):
             lower |= ids(name for _coefficient, name in _effective_hp_terms(1))
+        capped_by_the_build = set()
+        for name, entry in (getattr(model_input, 'maximum_stats', None) or {}).items():
+            names = [name] + list(dependencies.get(name, [[], []])[0])
+            if entry and entry[1] == MAXIMUM_TRUNCATE:
+                capped_by_the_build |= ids([name])
+            upper |= ids(names)
         upper |= dracorune_terms.set_cap_stats(self.sets_list)
         upper |= dracorune_terms.item_cap_stats(self.items_list)
         both = set()
@@ -1125,6 +1143,7 @@ class Model:
         if getattr(self, '_crit_hinge_terms', None):
             both.add(structure.get_stat_by_key('ch').id)
         capped = {stat.id for stat in self.stats_list if stat.name in self.stat_maximum}
+        capped |= capped_by_the_build
         return dracorune_terms.build_context(weights, lower | both, upper | both, capped)
 
     def _rebuild_rune_terms(self, count, model_input, for_minimums=False):
@@ -1134,6 +1153,7 @@ class Model:
         self._dracorune_setup = (count, model_input, for_minimums)
         self._add_dracorune_terms(count, model_input, for_minimums)
         self._add_transcendence_terms(model_input)
+        self._place_maximum_big_m_rows()
 
     def _add_dracorune_terms(self, count, model_input, for_minimums=False):
         """Up to count worn copies take a rune: a column per kept variant on its stat rows; for_minimums also keeps what the minimums alone could use."""
@@ -1660,6 +1680,9 @@ class Model:
                                              model_input.char_level)
         self.modify_effective_hp_constraint(model_input.minimum_stats.get(EFFECTIVE_HP_MINIMUM),
                                             model_input.char_level)
+        self.modify_maximum_stats(getattr(model_input, 'maximum_stats', None),
+                                  model_input.char_level, model_input.objective_values,
+                                  model_input.options)
         self.modify_locked_equip_constraints(locked_equips)
         self.modify_not_worn_together_constraints(locked_equips)
         self.modify_forbidden_items_constraints(model_input.forbidden_equips,
@@ -2353,6 +2376,267 @@ class Model:
             restriction = self.restrictions.advanced_minimum_stat_constraints[stat['key']]
             restriction.changeRHS(-minimum_stats.get(stat['name'], -10000))
 
+    def _scored_stat_variable(self, stat_id):
+        """The variable the objective reads for a stat: its truncated copy when it has one."""
+        truncated = getattr(self, '_truncated_stats', None) or {}
+        if stat_id in truncated:
+            return truncated[stat_id]
+        return self.problem.pulp_vars['stat_%s' % stat_id]
+
+    def _maximum_expression(self, stat, dependencies):
+        """The stat as the sheet shows it, minus the base the bound takes off: stat plus what counts toward it."""
+        names, multipliers = dependencies.get(stat.name, [[], []])
+        terms = [(1, stat)]
+        for name, multiplier in zip(names, multipliers):
+            other = self.structure.get_stat_by_name(name)
+            if other is not None:
+                terms.append((multiplier, other))
+        return [(multiplier, self.problem.pulp_vars['stat_%s' % other.id])
+                for multiplier, other in terms]
+
+    def _range_groups(self):
+        """{variable name: ('type', type name) or ('set', set id)} of the item and set tier columns."""
+        groups = getattr(self, '_range_group_cache', None)
+        if groups is None:
+            groups = {}
+            for item in self.items_list:
+                groups['x_%s' % str(item.id).replace('-', '_')] = (
+                    'type', self.structure.get_type_name_by_id(item.type))
+            for item_set in self.sets_list:
+                for slot in range(0, self._max_set_pieces + 2):
+                    groups['ss_%d_%d' % (item_set.id, slot)] = ('set', item_set.id)
+            self._range_group_cache = groups
+        return groups
+
+    def _stat_point_room(self):
+        """The most points one stat can take: the points to spend over the cheapest tier."""
+        row = self.restrictions.fourth_stats_points_constraint
+        costs = [cost for _variable, cost in row.items() if cost > 0]
+        return max(0, -row.constant) / min(costs) if costs else 0
+
+    def _stat_value_range(self, stat):
+        """(lowest, highest) the stat variable can reach: one piece per slot, one tier per set, every point on it and a rune on each piece."""
+        row = self.restrictions.stat_total_constraints[stat.name]
+        slots = sum(TYPE_NAME_TO_SLOT_NUMBER.values())
+        heads = {'stat_%s' % stat.id, 'total_%s' % stat.id}
+        groups = self._range_groups()
+        extremes = {}
+        low = high = row.constant
+        for variable, coefficient in row.items():
+            name = variable.name
+            if name in heads:
+                continue
+            group = groups.get(name)
+            if group is None and name.startswith('stat_point_'):
+                group = ('points',)
+            elif group is None and name.startswith((DRACORUNE_PREFIX + '_',
+                                                    TRANSCENDENCE_PREFIX + '_')):
+                group = ('rune', name.split('_', 1)[0])
+            if group is not None:
+                least, most = extremes.get(group, (0, 0))
+                extremes[group] = (min(least, coefficient), max(most, coefficient))
+                continue
+            lowest = variable.lowBound if variable.lowBound is not None else -slots
+            highest = variable.upBound if variable.upBound is not None else slots
+            low += min(coefficient * lowest, coefficient * highest)
+            high += max(coefficient * lowest, coefficient * highest)
+        sets = []
+        for group, (least, most) in extremes.items():
+            if group[0] == 'set':
+                sets.append((least, most))
+                continue
+            if group[0] == 'type':
+                count = TYPE_NAME_TO_SLOT_NUMBER.get(group[1], slots)
+            elif group[0] == 'points':
+                count = self._stat_point_room()
+            else:
+                count = slots
+            low += count * least
+            high += count * most
+        low += sum(sorted(least for least, _most in sets)[:slots])
+        high += sum(sorted((most for _least, most in sets), reverse=True)[:slots])
+        if stat.name in self.stat_maximum:
+            cap = self.stat_maximum[stat.name]
+            low, high = min(low, cap), min(high, cap)
+        return int(math.floor(low)), int(math.ceil(high))
+
+    def _cap_tiers(self, stat):
+        """[(indicator, cap)] of the set tiers and pieces that cap the stat below its global maximum."""
+        global_max = self.stat_maximum[stat.name]
+        variables = self.problem.pulp_vars
+        tiers = []
+        for item_set in self.sets_list:
+            for num_items, stat_id, max_value in item_set.max_caps or ():
+                if stat_id == stat.id and max_value < global_max:
+                    tiers.append((variables['ss_%d_%d' % (item_set.id, num_items + 1)],
+                                  max_value))
+        for item in self.items_list:
+            for stat_id, max_value in getattr(item, 'max_caps', None) or ():
+                if stat_id == stat.id and max_value < global_max:
+                    tiers.append((variables['p_%s' % str(item.id).replace('-', '_')],
+                                  max_value))
+        return tiers
+
+    def _maximum_binary(self, name):
+        variable = pulp.LpVariable(name, 0, 1, pulp.LpInteger)
+        self.problem.pulp_vars[name] = variable
+        self._maximum_variables.append(name)
+        return variable
+
+    def _add_maximum_row(self, name, constraint):
+        self.problem.pulp_lp.addConstraint(constraint, name)
+        self._maximum_constraints.append(name)
+
+    def _add_big_m_row(self, name, build):
+        """A row whose big-M comes from the stat ranges, built again each time the rune columns change."""
+        self._maximum_big_m.append((name, build))
+        self._maximum_constraints.append(name)
+
+    def _place_maximum_big_m_rows(self):
+        lp = self.problem.pulp_lp
+        for name, build in getattr(self, '_maximum_big_m', ()):
+            constraint = lp.constraints.pop(name, None)
+            if constraint is not None:
+                lp.modifiedConstraints = [c for c in lp.modifiedConstraints
+                                          if c is not constraint]
+            built = build()
+            if built is not None:
+                lp.addConstraint(built, name)
+
+    def _add_sheet_value_rows(self, stat):
+        """Keeps a set capped stat at what the sheet shows: either no overage, or the stat at the lowest cap worn."""
+        variables = self.problem.pulp_vars
+        shown = variables['stat_%s' % stat.id]
+        overage = variables['overage_%s' % stat.id]
+        global_max = self.stat_maximum[stat.name]
+        prefix = MAXIMUM_CONSTRAINT % stat.id
+        uncapped = self._maximum_binary('%s_sheet_%s' % (TRUNCATED_PREFIX, stat.id))
+        self._add_maximum_row(prefix + '_uncapped', overage + global_max * uncapped <= global_max)
+        picks = [uncapped]
+        for number, (worn, cap) in enumerate(self._cap_tiers(stat)):
+            pick = self._maximum_binary('%s_tier_%s_%d' % (TRUNCATED_PREFIX, stat.id, number))
+            picks.append(pick)
+            self._add_maximum_row('%s_tier_%d_worn' % (prefix, number), pick - worn <= 0)
+
+            def at_the_cap(pick=pick, cap=cap):
+                floor = min(self._stat_value_range(stat)[0], cap)
+                return shown - (cap - floor) * pick >= floor
+            self._add_big_m_row('%s_tier_%d' % (prefix, number), at_the_cap)
+        self._add_maximum_row(prefix + '_shown', pulp.lpSum(picks) >= 1)
+
+    def _add_truncated_rows(self, stat, bound):
+        """scored = min(own, max(0, bound)): only the stat's own part is cut, so no dependency is rewarded or punished; scored = own while its range never reaches the bound."""
+        variables = self.problem.pulp_vars
+        prefix = '%s_%s' % (TRUNCATED_PREFIX, stat.id)
+        scored = pulp.LpVariable(prefix)
+        variables[prefix] = scored
+        self._maximum_variables.append(prefix)
+        at_cap = self._maximum_binary(prefix + '_at_cap')
+        own = variables['stat_%s' % stat.id]
+        cap = max(0, bound)
+
+        def never_binds():
+            return self._stat_value_range(stat)[1] <= cap
+
+        def row(build):
+            return lambda: None if never_binds() else build(*self._stat_value_range(stat))
+
+        self._add_big_m_row(prefix + '_own', lambda: scored - own == 0 if never_binds() else None)
+        self._add_big_m_row(prefix + '_raw', row(lambda _low, _high: scored - own <= 0))
+        self._add_big_m_row(prefix + '_cap', row(lambda _low, _high: scored <= cap))
+        self._add_big_m_row(prefix + '_takes_own', row(
+            lambda _low, high: scored - own + max(0, high - cap) * at_cap >= 0))
+        self._add_big_m_row(prefix + '_takes_cap', row(
+            lambda low, _high: scored - max(0, cap - low) * at_cap >= cap - max(0, cap - low)))
+        self._truncated_stats[stat.id] = scored
+
+    def _exo_shown_on_the_sheet(self, stat, options):
+        """[(name, constraint)] that count the exo point the sheet shows, so an absolute maximum sees it."""
+        if stat.key not in self._EXO_STAT_KEYS or getattr(self, '_exo_per_item', False):
+            return []
+        exo = self.problem.pulp_vars.get('exo_%s' % stat.id)
+        if exo is None:
+            return []
+        counted = []
+        if (options or {}).get('%s_exo' % stat.key) is True:
+            counted.append(exo >= 1)
+        carriers = (getattr(self, '_exo_carriers', None) or {}).get(stat.key, ())
+        for item_id in sorted(carriers):
+            worn = self.problem.pulp_vars.get('p_%s' % str(item_id).replace('-', '_'))
+            if worn is not None:
+                counted.append(exo - worn >= 0)
+        return [('%s_exo_%d' % (MAXIMUM_CONSTRAINT % stat.id, number), constraint)
+                for number, constraint in enumerate(counted)]
+
+    def modify_maximum_stats(self, maximum_stats, level, objective_values=None, options=None):
+        """maximum_stats is {stat name: (value, mode)}: absolute keeps the stat at most value, truncate stops scoring it above value."""
+        lp = self.problem.pulp_lp
+        for name in getattr(self, '_maximum_constraints', ()):
+            constraint = lp.constraints.pop(name, None)
+            if constraint is not None:
+                lp.modifiedConstraints = [c for c in lp.modifiedConstraints
+                                          if c is not constraint]
+        stale = set(getattr(self, '_maximum_variables', ()))
+        if stale:
+            lp._variables = [v for v in lp._variables if v.name not in stale]
+            lp._variable_ids = {key: v for key, v in lp._variable_ids.items()
+                                if v.name not in stale}
+            for name in stale:
+                self.problem.pulp_vars.pop(name, None)
+        self._maximum_constraints = []
+        self._maximum_variables = []
+        self._maximum_rows = []
+        self._maximum_big_m = []
+        self._truncated_stats = {}
+        if not maximum_stats:
+            return
+
+        version = getattr(getattr(self, 'structure', None), 'game_version', 'dofus3')
+        dependencies = _minimum_dependencies(version)
+        weights = objective_values or {}
+        for stat in self.stats_list:
+            entry = maximum_stats.get(stat.name)
+            if not entry:
+                continue
+            value, mode = entry
+            if not _is_number(value) or mode not in MAXIMUM_MODES:
+                continue
+            bound = _minimum_bound(version, stat.name, value, level)
+            if mode == MAXIMUM_ABSOLUTE:
+                terms = self._maximum_expression(stat, dependencies)
+                name = MAXIMUM_CONSTRAINT % stat.id
+                lp.addConstraint(pulp.lpSum(c * v for c, v in terms) <= bound, name)
+                self._maximum_constraints.append(name)
+                self._maximum_rows.append((stat.name, value, bound, terms, name))
+                for exo_name, constraint in self._exo_shown_on_the_sheet(stat, options):
+                    lp.addConstraint(constraint, exo_name)
+                    self._maximum_constraints.append(exo_name)
+                if (stat.id in self._capped_stat_ids and stat.name in self.stat_maximum
+                        and bound < self.stat_maximum[stat.name]):
+                    self._add_sheet_value_rows(stat)
+                continue
+            if (weights.get(stat.key) or 0) <= 0:
+                continue
+            self._add_truncated_rows(stat, bound)
+        self._place_maximum_big_m_rows()
+
+    def add_elastic_maximums(self):
+        """The absolute maximums turned into ones an excess can break, as [(name, excess, asked, 1 / asked)]; never on a pooled model."""
+        lp = self.problem.pulp_lp
+        excesses = []
+        for number, (name, asked, bound, terms, constraint_name) in enumerate(
+                getattr(self, '_maximum_rows', ())):
+            constraint = lp.constraints.pop(constraint_name, None)
+            if constraint is not None:
+                lp.modifiedConstraints = [c for c in lp.modifiedConstraints
+                                          if c is not constraint]
+            excess = pulp.LpVariable('excess_%d' % number, 0)
+            lp.addConstraint(pulp.lpSum(c * v for c, v in terms) - excess <= bound,
+                             'elastic_max_%d' % number)
+            excesses.append((name, excess, asked, 1.0 / max(abs(asked), 1)))
+        self._maximum_rows = []
+        return excesses
+
     def add_elastic_minimums(self, minimum_stats, level):
         """The minimums turned into ones a shortfall can make up, as [(name, shortfall, asked, 1 / asked)]; never on a pooled model, ValueError when a minimum has no variable."""
         lp = self.problem.pulp_lp
@@ -2564,7 +2848,8 @@ class ModelInput(object):
                  forbidden_equips, objective_values, options, char_class,
                  stat_points_to_distribute, empty_slot_types=None, stat_overrides=None,
                  modifier_values=None, modifier_overlaps=None, gender=None,
-                 char_name=None, item_terms=None, crit_hinges=None, gap=0):
+                 char_name=None, item_terms=None, crit_hinges=None, gap=0,
+                 maximum_stats=None):
         self.char_level = char_level
         self.base_stats_by_attr = base_stats_by_attr
         self.minimum_stats = minimum_stats
@@ -2587,6 +2872,12 @@ class ModelInput(object):
         # ((crit breakpoint, drop in the weight above it), ...), see Model.modify_crit_hinges
         self.crit_hinges = tuple(tuple(hinge) for hinge in crit_hinges or ())
         self.gap = gap or 0
+        # {stat name: (value, mode)}, see Model.modify_maximum_stats
+        self.maximum_stats = dict(maximum_stats or {})
+
+    def _maximum_items(self):
+        return sorted((name, tuple(entry))
+                      for name, entry in (getattr(self, 'maximum_stats', None) or {}).items())
 
     def _rune_keys(self):
         """(options without the rune options, the key parts of those that are on, Dracorunes first)."""
@@ -2627,14 +2918,17 @@ class ModelInput(object):
         return get_structure().barred_to_the_wearer(gender, char_name)
 
     def get_old_input(self):
-        return {'char_level': self.char_level,
-                'base_stats_by_attr': self.base_stats_by_attr,
-                'minimum_stats': self.minimum_stats,
-                'locked_equips': self.locked_equips,
-                'forbidden_equips': self.forbidden_equips,
-                'objective_values': self.objective_values,
-                'options': self.options,
-                'origin': 'generated'}
+        old_input = {'char_level': self.char_level,
+                     'base_stats_by_attr': self.base_stats_by_attr,
+                     'minimum_stats': self.minimum_stats,
+                     'locked_equips': self.locked_equips,
+                     'forbidden_equips': self.forbidden_equips,
+                     'objective_values': self.objective_values,
+                     'options': self.options,
+                     'origin': 'generated'}
+        if getattr(self, 'maximum_stats', None):
+            old_input['maximum_stats'] = dict(self.maximum_stats)
+        return old_input
 
     def cache_key(self):
         """Same in every process, unlike __hash__ (str hashes are randomised)."""
@@ -2673,6 +2967,9 @@ class ModelInput(object):
         gap = getattr(self, 'gap', 0)
         if gap:
             parts.append(['gap', gap])
+        maximums = self._maximum_items()
+        if maximums:
+            parts.append(['maximums', maximums])
         parts.extend(rune_parts)
         return _stable_digest(parts)
 
@@ -2714,6 +3011,9 @@ class ModelInput(object):
         gap = getattr(self, 'gap', 0)
         if gap:
             key += (('gap', gap),)
+        maximums = self._maximum_items()
+        if maximums:
+            key += (('maximums', tuple(maximums)),)
         for part in rune_parts:
             if part[0] == 'dracorunes':
                 key += (('dracorunes', part[1], tuple(part[2]))

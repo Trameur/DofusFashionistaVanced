@@ -594,6 +594,45 @@ select, .pretty-input {
     outline-offset: 1px;
 }
 
+.wm-max-section .wm-row.wm-max-row, .wm-max-section .wm-head.wm-max-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 11em) 96px 36px !important;
+}
+
+.wm-max-row select {
+    width: 100%;
+    min-width: 0 !important;
+    box-sizing: border-box;
+}
+
+.wm-max-remove {
+    width: 36px;
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.wm-max-tools {
+    padding: 6px 12px 8px;
+}
+
+.wm-max-rows:empty {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .wm-max-section .wm-row.wm-max-row, .wm-max-section .wm-head.wm-max-head {
+        grid-template-columns: minmax(0, 1fr) 88px 44px !important;
+    }
+    .wm-max-section .wm-max-row .wm-max-stat { grid-column: 1; grid-row: 1; }
+    .wm-max-section .wm-max-row .wm-max-input { grid-column: 2; grid-row: 1; }
+    .wm-max-section .wm-max-row .wm-max-remove { grid-column: 3; grid-row: 1; width: 44px; min-width: 44px; min-height: 44px; }
+    .wm-max-section .wm-max-row .wm-max-mode { grid-column: 1 / span 2; grid-row: 2; }
+    .wm-max-section .wm-max-row select { min-height: 44px; font-size: 16px; }
+    .wm-max-section .wm-max-head > span:nth-child(2) { display: none; }
+}
+
 .wm-actions {
     position: sticky;
     bottom: 0;
