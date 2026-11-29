@@ -14,6 +14,7 @@ from chardata.dofusbook_export_view import _transcendence_positions
 from chardata.dofusbook_rune_fixtures import (ELEMENT_KEY, RESISTANCE_KEY, VERSION, draconize,
                                               export_page, forge_of, lines_of, piece,
                                               stand_in_runes, structure, worn_by)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.lock_forbid import set_stat_overrides
 from chardata.solution import set_minimal_solution
 from fashionistapulp import transcendence
@@ -138,6 +139,10 @@ class _TranscendedExport(TestCase):
 
 class TranscendenceTotalsTravelTests(_TranscendedExport):
 
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
+
     def test_a_rune_adds_its_bonus_to_the_forgemagie_total(self):
         hat = piece('Hat', RESISTANCE_KEY)
         char = worn_by(self.client, [hat])
@@ -202,6 +207,10 @@ class TranscendenceTotalsTravelTests(_TranscendedExport):
 
 
 class TranscendenceExoAndSummonTests(_TranscendedExport):
+
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
 
     def test_an_ap_rune_exports_as_the_ap_exo_flag(self):
         hat = piece('Hat', RESISTANCE_KEY)
@@ -276,6 +285,7 @@ class TranscendenceExoAndSummonTests(_TranscendedExport):
 class TranscendenceRunesTheirFieldCannotCarryTests(_TranscendedExport):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         super().setUp()
         self.hat = piece_taking('Hat', RESISTANCE_KEY, 'vit')
         self.rune = rune_for(self.hat, 'vit')
@@ -322,6 +332,10 @@ class TranscendenceRunesTheirFieldCannotCarryTests(_TranscendedExport):
 
 
 class ThePageSaysTheRunesTravelTests(_TranscendedExport):
+
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
 
     def test_the_page_says_the_runes_travel_as_forgemagie(self):
         hat = piece('Hat', RESISTANCE_KEY)

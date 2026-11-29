@@ -201,8 +201,9 @@ class WhatIsNeverCountedTests(_Exports):
         self.assertEqual([], _rows())
 
     def test_a_dofusbook_error_page_counts_nothing(self):
-        with mock.patch.object(dofusbook_export, 'stuffer_items',
-                               side_effect=dofusbook_export.ExportError('unreachable')):
+        with mock.patch.object(dofusbook_export, 'uses_norm', return_value=False), \
+                mock.patch.object(dofusbook_export, 'stuffer_items',
+                                  side_effect=dofusbook_export.ExportError('unreachable')):
             page = self._dofusbook()
         self.assertEqual(200, page.status_code)
         self.assertContains(page, 'could not be reached')

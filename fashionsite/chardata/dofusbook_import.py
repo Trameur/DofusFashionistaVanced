@@ -31,6 +31,12 @@ STUFFER_HOSTS = {
     'www.dofus-stuffer.is-great.net': 'dofus3',
 }
 
+# Shares a build in the RoxxSolver norm, in its `build` parameter
+ROXX_HOSTS = {
+    'roxxsolver.com': 'dofus3',
+    'www.roxxsolver.com': 'dofus3',
+}
+
 # They answer 403 without a Referer on their own host
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36')
@@ -142,9 +148,27 @@ def parse_stuffer_link(url):
 
 def is_stuffer_path(url):
     """Whether the link points at their stuffer page, even with a damaged parameter."""
+    from chardata import roxx_norm
     host, chemin = _host_and_path(url)
-    return (host in HOSTS
-            and '/dofus-stuffer/' in chemin.partition('?')[0].partition('#')[0])
+    chemin = chemin.partition('?')[0].partition('#')[0]
+    return host in HOSTS and any(
+        '/%s/' % page in chemin for page in ('dofus-stuffer', roxx_norm.DOFUSBOOK_MODE))
+
+
+def parse_norm_link(url):
+    """(host, token) for a link whose token is in the RoxxSolver norm, or None."""
+    from chardata import dofusbook_export, roxx_norm
+    host, chemin = _host_and_path(url)
+    game_version = HOSTS.get(host) or ROXX_HOSTS.get(host)
+    if game_version is None or not dofusbook_export.uses_norm(game_version):
+        return None
+    requete = chemin.partition('?')[2].partition('#')[0]
+    valeurs = urllib.parse.parse_qs(requete).get(
+        'build' if host in ROXX_HOSTS else 'stuff')
+    jeton = valeurs[0].strip() if valeurs else ''
+    if not roxx_norm.is_token(jeton):
+        return None
+    return host, jeton
 
 
 def fetch_build(host, build_id, opener=None):
@@ -390,6 +414,11 @@ def read_build(url, opener=None):
     """Everything the caller needs to offer the player a build, or raise."""
     if is_short_link(url):
         raise ImportError_('short_link')
+    norm = parse_norm_link(url)
+    if norm is not None:
+        return read_norm_link(*norm)
+    if _host_and_path(url)[0] in ROXX_HOSTS:
+        raise ImportError_('bad_link')
     stuffer = parse_stuffer_link(url)
     if stuffer is not None:
         return read_stuffer_link(*stuffer)
@@ -514,3 +543,134 @@ def read_stuffer_link(host, stuff):
         'base_stats_complete': True,
         'class_is_unknown': True,
     }
+
+
+def _norm_items(norm, structure):
+    """([(norm slot, item)], [missing ankama ids as text], [missing ankama ids])."""
+    trouves, manquants, inconnus = [], [], []
+    for slot, ankama in enumerate(norm['ids']):
+        if not ankama:
+            continue
+        item = structure.items_dict_ankama.get(ankama)
+        if item is None:
+            manquants.append(str(ankama))
+            inconnus.append(ankama)
+        else:
+            trouves.append((slot, item))
+    return trouves, manquants, inconnus
+
+
+def _norm_code(index):
+    from chardata import roxx_norm
+    return roxx_norm.STATS[index] if index < len(roxx_norm.STATS) else str(index)
+
+
+def _norm_rolls(norm, trouves, structure):
+    """({item id: [{'key', 'value'}]}, [(item id, code, value)], {exo option: True})."""
+    from chardata import roxx_norm
+    from fashionistapulp.exo_options import EXO_OPTIONS
+    rolls, sans_cle, exos = {}, [], {}
+    option_par_cle = dict(EXO_OPTIONS)
+    for slot, item in trouves:
+        defaut = roxx_norm.default_rolls(item)
+        catalogue = roxx_norm.catalogue_rolls(item)
+        ranges = getattr(item, 'stat_ranges', None) or {}
+        for index, changement in norm['pieces'][slot]:
+            cle = roxx_norm.stat_key(index)
+            stat = structure.get_stat_by_key(cle) if cle else None
+            if stat is None:
+                sans_cle.append((item.id, _norm_code(index), changement))
+                continue
+            valeur = defaut.get(stat.id, 0) + changement
+            if valeur == catalogue.get(stat.id, 0):
+                continue
+            rolls.setdefault(item.id, []).append({'key': cle, 'value': valeur})
+            haut = ranges.get(stat.id, (0, catalogue.get(stat.id, 0)))[1]
+            if cle in option_par_cle and valeur > haut:
+                exos[option_par_cle[cle]] = True
+    return rolls, sans_cle, exos
+
+
+def _norm_weapon_codes(norm, trouves, structure):
+    """{build key: weapon code} for the element the token puts on the weapon."""
+    from chardata import roxx_norm
+    from fashionistapulp import weapon_forge
+    if not 1 <= norm['element'] <= roxx_norm.ELEMENT_COUNT:
+        return {}
+    arme = next((item for slot, item in trouves if slot == 0), None)
+    weapon = structure.get_weapon_for_item(arme) if arme is not None else None
+    convertible = getattr(weapon, 'convertible', None) or {}
+    lettre = {element: letter for letter, element in weapon_letters().items()}[
+        weapon_forge.ELEMENTS[norm['element'] - 1]]
+    taux = roxx_norm.POTION_PERCENT[norm['potion']]
+    return {key: '%s%s-%d' % (prefix, lettre, taux)
+            for kind, _field, key, prefix in WEAPON_FIELDS if convertible.get(kind)}
+
+
+def read_norm_link(host, token):
+    """Same shape as `read_build`, from a token in the RoxxSolver norm; never fetches."""
+    from chardata import roxx_norm
+    from chardata.version_compat import class_exists_in_version
+    from fashionistapulp.dofus_constants import STATS_NAMES, get_soft_caps_for
+    from fashionistapulp.exo_options import EXO_OPTIONS
+    from fashionistapulp.structure import get_structure
+    game_version = HOSTS.get(host) or ROXX_HOSTS[host]
+    try:
+        norm = roxx_norm.decode(token)
+    except ValueError:
+        raise ImportError_('bad_link')
+
+    structure = get_structure(game_version)
+    trouves, manquants, inconnus = _norm_items(norm, structure)
+    total = len(trouves) + len(manquants)
+    if not total:
+        raise ImportError_('empty')
+    if len(trouves) / float(total) < MIN_RESOLVED:
+        raise ImportError_('wrong_version')
+
+    char_class = roxx_norm.class_name(norm['class'])
+    if char_class is not None and not class_exists_in_version(char_class, game_version):
+        char_class = None
+    caps = get_soft_caps_for(game_version, char_class)
+    noms = {cle: nom for nom, cle in STATS_NAMES}
+    points, parchos = {}, {}
+    for cle, capital, parcho in zip(roxx_norm.characteristic_keys(),
+                                    norm['capital'], norm['scrolls']):
+        base = roxx_norm.base_for(capital, caps[cle])
+        if base > 0:
+            points[noms[cle]] = min(base, MAX_POINTS)
+        if parcho > 0:
+            parchos[noms[cle]] = parcho
+
+    rolls, sans_cle, exos = _norm_rolls(norm, trouves, structure)
+    suffixe = roxx_norm.NAME_SUFFIX.strip()
+    nom = norm['name'].strip()
+    if nom == roxx_norm.SITE_NAME:
+        nom = ''
+    elif nom.endswith(suffixe):
+        nom = nom[:-len(suffixe)].strip()
+    lu = {
+        'game_version': game_version,
+        'source_host': host,
+        'build_id': None,
+        'name': nom[:50],
+        'level': norm['level'] if 1 <= norm['level'] <= roxx_norm.MAX_LEVEL else None,
+        'gender': norm['gender'],
+        'item_ids': [item.id for _slot, item in trouves],
+        'missing': manquants,
+        'missing_ankama_ids': inconnus,
+        'base_points': points,
+        'base_scrolled': parchos,
+        'rolls': rolls,
+        'fm_unmapped': sans_cle,
+        'fm_global': {_norm_code(index): valeur for index, valeur in norm['global']},
+        'fm_weapon': None,
+        # Off included: a new level 200 build starts with AP and MP exo on
+        'exo_options': {option: exos.get(option, False) for _cle, option in EXO_OPTIONS},
+        'base_stats_complete': True,
+        'class_is_unknown': char_class is None,
+    }
+    if char_class is not None:
+        lu['char_class'] = char_class
+    lu.update(_norm_weapon_codes(norm, trouves, structure))
+    return lu

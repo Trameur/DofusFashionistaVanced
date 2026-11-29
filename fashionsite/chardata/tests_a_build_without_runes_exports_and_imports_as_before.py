@@ -10,6 +10,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.dofusbook_rune_fixtures import (LINK, RESISTANCE_KEY, draconize, export_page,
                                               lines_of, opener, piece, public_payload, slot_code,
                                               stand_in_runes, variant_lines, worn_by)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.options import get_options
 from fashionistapulp.structure import set_current_game_version
 
@@ -36,6 +37,7 @@ def context_keys(page):
 class AnExportWithoutRunesIsUnchangedTests(TestCase):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         self.addCleanup(set_current_game_version, 'dofus3')
         self.hat = piece_for_the_tests()
         self.char = worn_by(self.client, [self.hat])

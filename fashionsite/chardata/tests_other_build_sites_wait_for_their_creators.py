@@ -96,7 +96,7 @@ class EachSiteComesBackOnItsOwnTests(_OwnedBuild, TestCase):
                 '/export/dofusbook/%d/' % char.id).status_code)
 
     def test_only_the_agreed_site_is_read_and_named(self):
-        self.assertEqual(['dofusbook.net'], build_link_import.readable_sites())
+        self.assertEqual(['dofusbook.net', 'roxxsolver.com'], build_link_import.readable_sites())
         self.assertTrue(build_link_import.recognises(DOFUSBOOK_LINK))
         self.assertFalse(build_link_import.recognises(DOFUS_STUFFER_LINK))
         self.assertFalse(build_link_import.recognises(DOFUSCREATOR_LINK))
@@ -112,7 +112,8 @@ class EachSiteComesBackOnItsOwnTests(_OwnedBuild, TestCase):
     def test_the_environment_cannot_enable_a_site_the_settings_hide(self):
         with mock.patch.dict('os.environ',
                              {'FASHIONISTA_BUILD_SITES': 'dofusbook, dofuscreator'}):
-            self.assertEqual(['dofusbook.net'], build_link_import.readable_sites())
+            self.assertEqual(['dofusbook.net', 'roxxsolver.com'],
+                             build_link_import.readable_sites())
 
     def test_a_dofus_stuffer_link_does_not_ride_on_dofusbook(self):
         with self.assertRaises(Exception) as caught:

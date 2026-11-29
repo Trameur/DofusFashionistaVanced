@@ -7610,6 +7610,42 @@ msgstr ""
 msgid "Their forgemagie field cannot hold these, so they stay here:"
 msgstr ""
 
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece, each exo on its own piece."
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link has no slot for these, so they stay here:"
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "DofusBook shows the live game: a piece that only exists on the beta will be missing there."
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Shiny TemporiX pieces do not exist on DofusBook: what the x1.5 adds to each of them travels as that piece's forgemagie."
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link cannot hold that many characteristic points, so these stay here:"
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "The weapon element does not fit their link, so set it on DofusBook by hand:"
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link carries no Dracorune, so these pieces travel without theirs:"
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link carries no transcendence rune, so these pieces travel without theirs:"
+msgstr ""
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Transcendence runes, Dracorunes, critical failure and PvP resistances never travel: their link has no room for them."
+msgstr ""
+
 msgid "Their forgemagie field cannot carry these Dracorunes, so they stay here:"
 msgstr ""
 

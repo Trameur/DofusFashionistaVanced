@@ -6,6 +6,7 @@ from unittest import mock
 
 from django.test import TestCase, override_settings
 
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.structure import get_structure, set_current_game_version
 
@@ -34,6 +35,10 @@ class _Reponse(object):
 
 @override_settings(BUILD_SITES_ENABLED=('dofusbook',))
 class TheDofusbookExportPageTranslatesPartialScrollNamesTests(TestCase):
+
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
 
     def _char(self, langue):
         set_current_game_version('dofus3')

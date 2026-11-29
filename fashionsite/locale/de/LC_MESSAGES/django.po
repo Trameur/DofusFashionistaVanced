@@ -8625,6 +8625,42 @@ msgstr "Glänzende TemporiX-Teile gibt es auf DofusBook nicht: was das x1,5 jede
 msgid "Their forgemagie field cannot hold these, so they stay here:"
 msgstr "Deren Schmiedmagie-Feld kann diese nicht tragen, sie bleiben hier:"
 
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece, each exo on its own piece."
+msgstr "Stufe, Klasse, Geschlecht, Eigenschaften, Schriftrollen und Buildname kommen mit, ebenso die Schmiedmagie, Teil für Teil, jedes Exo auf seinem eigenen Teil."
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link has no slot for these, so they stay here:"
+msgstr "Ihr Link hat für diese keinen Platz, sie bleiben hier:"
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "DofusBook shows the live game: a piece that only exists on the beta will be missing there."
+msgstr "DofusBook zeigt das Live-Spiel: ein Teil, das es nur auf der Beta gibt, fehlt dort."
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Shiny TemporiX pieces do not exist on DofusBook: what the x1.5 adds to each of them travels as that piece's forgemagie."
+msgstr "Glänzende TemporiX-Teile gibt es auf DofusBook nicht: was das x1,5 jedem von ihnen hinzufügt, kommt als Schmiedmagie dieses Teils mit."
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link cannot hold that many characteristic points, so these stay here:"
+msgstr "Ihr Link kann nicht so viele Eigenschaftspunkte tragen, diese bleiben also hier:"
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "The weapon element does not fit their link, so set it on DofusBook by hand:"
+msgstr "Das Waffenelement passt nicht in ihren Link, stell es also auf DofusBook von Hand ein:"
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link carries no Dracorune, so these pieces travel without theirs:"
+msgstr "Ihr Link trägt keine Drachenrune, diese Teile kommen also ohne ihre mit:"
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Their link carries no transcendence rune, so these pieces travel without theirs:"
+msgstr "Ihr Link trägt keine Transzendenzrune, diese Teile kommen also ohne ihre mit:"
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Transcendence runes, Dracorunes, critical failure and PvP resistances never travel: their link has no room for them."
+msgstr "Transzendenzrunen, Drachenrunen, kritischer Fehlschlag und PvP-Resistenzen kommen nie mit: ihr Link hat dafür keinen Platz."
+
 msgid "Their forgemagie field cannot carry these Dracorunes, so they stay here:"
 msgstr "Deren Schmiedmagie-Feld kann diese Drachenrunen nicht tragen, sie bleiben hier:"
 

@@ -8,12 +8,14 @@ from django.test import TestCase
 from chardata import dofusbook_export
 from chardata.dofusbook_rune_fixtures import (RESISTANCE_KEY, draconize, export_page, piece,
                                               stand_in_runes, worn_by)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from fashionistapulp.structure import set_current_game_version
 
 
 class TheLevelReachesTheFieldTests(TestCase):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         self.addCleanup(set_current_game_version, 'dofus3')
         stand_in_runes(self)
         self.hat = piece('Hat', RESISTANCE_KEY)

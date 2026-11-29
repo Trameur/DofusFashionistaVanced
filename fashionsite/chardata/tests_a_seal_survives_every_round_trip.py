@@ -180,7 +180,7 @@ class DofusBookListsTheSealsAsStayingTests(_SealedBuild):
                         return_value=Answer()):
             page = self.client.get('/touch/export/dofusbook/%d/' % self.char.id)
         self.assertEqual(200, page.status_code)
-        staying = page.context['staying']
+        staying = page.context['no_slot']
         self.assertIn(self.power.name, staying)
         self.assertIn(self.jump.name, staying)
         self.assertNotIn(self.power.name, page.context['going'])

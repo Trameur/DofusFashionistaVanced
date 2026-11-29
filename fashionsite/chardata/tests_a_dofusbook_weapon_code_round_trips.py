@@ -8,6 +8,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from chardata import dofusbook_export, text_build_view
 from chardata.dofusbook_import import (FM_CODES, WEAPON_FIELDS, read_build,
                                        read_weapon_code, read_weapon_forge, weapon_letters)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.models import Char
 from chardata.solution import get_solution
 from fashionistapulp import weapon_forge
@@ -112,6 +113,7 @@ class TheirWeaponCodesReadBackTests(SimpleTestCase):
 class AnImportThenAnExportKeepsTheConversionTests(TestCase):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         self.addCleanup(set_current_game_version, 'dofus3')
         self.structure = get_structure('dofus3')
         self.hat = next(item for item in self.structure.types[200]['Hat']

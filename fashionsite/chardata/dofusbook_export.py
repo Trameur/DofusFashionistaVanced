@@ -13,7 +13,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# dofus2 and beta have no DofusBook site
+from fashionistapulp.game_versions import main_game
+
+# Stuffer link hosts; dofus2 and beta have no DofusBook site of their own
 HOSTS = {
     'dofus3': 'www.dofusbook.net',
     'touch': 'touch.dofusbook.net',
@@ -21,6 +23,9 @@ HOSTS = {
 }
 
 VERSIONS_WITHOUT_A_SITE = ('beta', 'dofus2', 'touchbeta', 'retrobeta')
+
+# Games sent in the RoxxSolver norm, betas included; Retro keeps the stuffer link
+NORM_GAMES = ('dofus3', 'touch')
 
 # Their router only takes fr, es and en
 LANGUAGES = ('fr', 'es', 'en')
@@ -133,7 +138,21 @@ class ExportError(Exception):
 
 
 def supports(game_version):
-    return game_version in HOSTS
+    return game_version in HOSTS or uses_norm(game_version)
+
+
+def uses_norm(game_version):
+    return main_game(game_version) in NORM_GAMES
+
+
+def norm_url(game_version, language, token):
+    from chardata import roxx_norm
+    if not uses_norm(game_version):
+        raise ExportError('unsupported_version')
+    host = HOSTS[main_game(game_version)]
+    return ('https://%s/desktop/%s/equipement/%s/objets?stuff=%s'
+            % (host, language_for(language), roxx_norm.DOFUSBOOK_MODE,
+               urllib.parse.quote(token, safe='')))
 
 
 def language_for(code):
@@ -379,7 +398,7 @@ def weapon_codes(game_version, chosen):
 
 
 def build_url(game_version, language, stuff):
-    if not supports(game_version):
+    if game_version not in HOSTS:
         raise ExportError('unsupported_version')
     return ('https://%s/desktop/%s/equipement/dofus-stuffer/objets?stuff=%s'
             % (HOSTS[game_version], language_for(language),

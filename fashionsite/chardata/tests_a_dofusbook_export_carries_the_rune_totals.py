@@ -7,6 +7,7 @@ from chardata import dofusbook_export
 from chardata.dofusbook_rune_fixtures import (ELEMENT_KEY, code_of, RESISTANCE_KEY, draconize,
                                               export_page, forge_of, lines_of, piece,
                                               stand_in_runes, structure, worn_by)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.lock_forbid import set_stat_overrides
 from fashionistapulp.structure import set_current_game_version
 
@@ -28,6 +29,10 @@ class _RuneExport(TestCase):
 
 
 class RuneTotalsTravelTests(_RuneExport):
+
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
 
     def test_a_resistance_rune_moves_points_between_two_totals(self):
         hat = piece('Hat', RESISTANCE_KEY)
@@ -100,6 +105,7 @@ class RuneTotalsTravelTests(_RuneExport):
 class RunesTheirFieldCannotCarryTests(_RuneExport):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         super().setUp()
         self.hat = piece('Hat', ELEMENT_KEY)
         self.char = worn_by(self.client, [self.hat])

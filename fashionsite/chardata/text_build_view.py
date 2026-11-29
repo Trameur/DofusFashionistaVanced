@@ -68,6 +68,7 @@ _FORME_HOTE_NU = re.compile(
 # Every host a reader answers to, lowercase, short links included.
 _HOTES_CONNUS = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
                  | set(dofusbook_import.STUFFER_HOSTS)
+                 | set(dofusbook_import.ROXX_HOSTS)
                  | set(dofuscreator_import.HOSTS))
 
 
@@ -809,7 +810,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
     sex = sex_the_pieces_ask_for(structure, [
         item_id for item_id in item_ids
         if not class_ok or fits_the_class(structure.get_item_by_id(item_id),
-                                          char_class)])
+                                          char_class)],
+        default=build.get('gender', 0) if build else 0)
     for piece in trouvees:
         if piece.get('classes'):
             piece['class_text'] = class_condition_text(piece['classes'])

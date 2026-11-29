@@ -12,6 +12,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.dofusbook_rune_fixtures import (LINK, RESISTANCE_KEY, export_page, forge_of, lines_of,
                                               opener, piece, public_payload, slot_code,
                                               stand_in_runes, structure, worn_by)
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.inventory_solver import get_effective_stat_overrides
 from chardata.models import Char
 from chardata.solution import get_solution
@@ -23,6 +24,7 @@ from fashionistapulp.structure import set_current_game_version
 class TheRoundTripTests(TestCase):
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         self.addCleanup(set_current_game_version, 'dofus3')
         stand_in_runes(self)
         stand_in_transcendences(self)

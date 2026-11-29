@@ -12,6 +12,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from chardata import dofusbook_export
+from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 
 
 # Ankama ids of a real Dofus 3 build, in group order
@@ -216,8 +217,9 @@ class TheLinkPointsAtTheirOwnCatalogueTests(SimpleTestCase):
             self.assertTrue(url.startswith('https://%s/' % hote), url)
 
     def test_a_version_they_do_not_have_gets_no_link(self):
-        for version in ('dofus2', 'beta', 'wakfu'):
+        for version in ('dofus2', 'wakfu'):
             self.assertFalse(dofusbook_export.supports(version))
+        for version in ('dofus2', 'beta', 'wakfu'):
             with self.assertRaises(dofusbook_export.ExportError):
                 dofusbook_export.build_url(version, 'fr', 'x')
 
@@ -327,6 +329,10 @@ class WhatTheyCannotCarryIsCheckedBeforeTheLinkTests(SimpleTestCase):
 
 class ThePageSaysWhatDoesNotTravelTests(TestCase):
 
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
+
     def _char(self, noms):
         from chardata.models import Char
         from fashionistapulp.structure import (get_structure,
@@ -394,7 +400,6 @@ class ThePageSaysWhatDoesNotTravelTests(TestCase):
 
     def test_the_button_is_absent_from_a_version_they_do_not_have(self):
         self.assertFalse(dofusbook_export.supports('dofus2'))
-        self.assertFalse(dofusbook_export.supports('beta'))
 
 
 class TheExportPageSpeaksEveryLanguageTests(SimpleTestCase):
@@ -580,6 +585,10 @@ class TheForgemagieTravelsAsOneTotalTests(SimpleTestCase):
 
 class ThePageSendsTheForgemagieItShowsTests(TestCase):
 
+    def setUp(self):
+        super().setUp()
+        keep_the_stuffer_link(self)
+
     def _char(self):
         from chardata.models import Char
         from fashionistapulp.structure import (get_structure,
@@ -748,6 +757,7 @@ class AShinyPieceTravelsAsForgemagieTests(TestCase):
     VULBIS = 6980
 
     def setUp(self):
+        keep_the_stuffer_link(self)
         from fashionistapulp.structure import (get_structure,
                                                set_current_game_version)
         set_current_game_version('touch')

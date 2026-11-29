@@ -19,6 +19,13 @@ ELEMENT_KEY = 'element:cha>agi'
 LINK = 'https://www.dofusbook.net/fr/stuff/7894460-zobal-m-200'
 
 
+def keep_the_stuffer_link(testcase):
+    """Sends the old stuffer link for the length of the test, as Retro still does."""
+    patcher = mock.patch('chardata.dofusbook_export.uses_norm', return_value=False)
+    patcher.start()
+    testcase.addCleanup(patcher.stop)
+
+
 def stand_in_runes(testcase):
     """Lets Dofus 3 read the Beta runes file for the length of the test."""
     def fake(version, folder=None):

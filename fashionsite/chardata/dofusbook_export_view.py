@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 
 from django.http import Http404
 
-from chardata import build_sites, dofusbook_export, export_count
+from chardata import build_sites, dofusbook_export, export_count, roxx_norm
 from chardata.dofusbook_import import WEAPON_FIELDS, read_weapon_code
 from chardata.forgemagie_transcendance import rune_name
 from chardata.inventory_solver import get_effective_stat_overrides
@@ -23,10 +23,10 @@ from chardata.translation_util import localized_stat_name
 from chardata.util import (get_char_or_raise, get_stats_and_scrolled,
                            set_response)
 from chardata.weapon_forge_text import conversion_line
-from fashionistapulp import dracorune_terms, temporix
+from fashionistapulp import dracorune_terms, temporix, weapon_forge
 from fashionistapulp.dofus_constants import STATS_NAMES
-from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
-from fashionistapulp.game_versions import get_game_version
+from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item, forgeable_type
+from fashionistapulp.game_versions import get_game_version, is_beta
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 
@@ -328,6 +328,210 @@ def _keys_of_positions(positions, wanted):
     return [par_position[p] for p in wanted if p in par_position]
 
 
+def _norm_slots(porte, game_version):
+    """([(ankama id, worn item) or None per norm slot], names with no slot)."""
+    slots = [None] * roxx_norm.SLOT_COUNT
+    staying = []
+    for type_name, items in sorted(porte.items()):
+        places = [i for i, kind in enumerate(roxx_norm.SLOT_TYPES) if kind == type_name]
+        for item in items:
+            ankama = _ankama_id(item, game_version)
+            free = [i for i in places if slots[i] is None]
+            if not free or not ankama or not 0 < ankama <= 0xffff:
+                staying.append(_named(item))
+            else:
+                slots[free[0]] = (ankama, item)
+    return slots, staying
+
+
+def _exo_wanted(char):
+    from chardata.options import get_options
+    options = get_options(char)
+    return [key for key, option in EXO_OPTIONS
+            if options.get(option) is True
+            or (option != 'mp_exo' and exo_count(options.get(option)))]
+
+
+def _norm_lines(char, solution, slots, structure):
+    """({slot: {stat id: our final value}}, exo keys no piece could take, whether a shiny piece travels)."""
+    overrides = get_effective_stat_overrides(char) or {}
+    shiny = (temporix.shiny_items_by_id(structure)
+             if solution_uses_temporix(solution, char.game_version) else {})
+    exo_ids = {key: getattr(structure.get_stat_by_key(key), 'id', None)
+               for key, _option in EXO_OPTIONS}
+    lines, holds_exo, free, shiny_used = {}, set(), [], False
+    for slot, entry in enumerate(slots):
+        item = structure.get_item_by_id(getattr(entry[1], 'id', None)) if entry else None
+        if item is None:
+            continue
+        own = overrides.get(item.id) or {}
+        source = shiny.get(item.id) if item.id in shiny and not own else item
+        shiny_used |= source is not item
+        catalogue = roxx_norm.catalogue_rolls(source)
+        ours = dict(catalogue)
+        ours.update(own)
+        lines[slot] = ours
+        raised = {stat_id for stat_id, value in own.items()
+                  if value > catalogue.get(stat_id, 0)}
+        exos = {key for key, stat_id in exo_ids.items() if stat_id in raised}
+        holds_exo |= exos
+        if not raised and (getattr(item, 'forgeable', False) or forgeable_type(
+                structure.get_type_name_by_id(item.type), getattr(item, 'weapon_key', None))):
+            free.append(slot)
+    left = []
+    for key in _exo_wanted(char):
+        if key in holds_exo:
+            continue
+        if not free or exo_ids[key] is None:
+            left.append(key)
+            continue
+        slot = free.pop(0)
+        lines[slot][exo_ids[key]] = lines[slot].get(exo_ids[key], 0) + 1
+    return lines, left, shiny_used
+
+
+def _norm_pieces(slots, lines, structure):
+    """([[(stat index, change)] per slot], stat keys their link has no index for)."""
+    indexes = roxx_norm.stat_index_by_key()
+    pieces = [[] for _ in range(roxx_norm.SLOT_COUNT)]
+    staying = []
+    for slot, ours in sorted(lines.items()):
+        ankama = slots[slot][0]
+        theirs = roxx_norm.default_rolls(
+            structure.items_dict_ankama.get(ankama)
+            or structure.get_item_by_id(slots[slot][1].id))
+        for stat_id in sorted(set(ours) | set(theirs)):
+            change = ours.get(stat_id, 0) - theirs.get(stat_id, 0)
+            stat = structure.get_stat_by_id(stat_id)
+            if not change or stat is None:
+                continue
+            index = indexes.get(stat.key)
+            if index is None or not -0x8000 <= change < 0x8000:
+                if stat.key not in staying:
+                    staying.append(stat.key)
+                continue
+            pieces[slot].append((index, change))
+    return pieces, staying
+
+
+def _norm_characteristics(char):
+    """(capital per norm characteristic, scrolls, names that do not fit)."""
+    from fashionistapulp.dofus_constants import get_soft_caps_for
+    spent, scrolled = get_stats_and_scrolled(char)
+    names = {key: name for name, key in STATS_NAMES}
+    caps = get_soft_caps_for(char.game_version, char.char_class)
+    capital, scrolls, staying = [], [], []
+    for key in roxx_norm.characteristic_keys():
+        name = names[key]
+        cost = roxx_norm.capital_for(spent.get(name, 0), caps[key])
+        scroll = scrolled.get(name, 0)
+        if cost is None or cost > roxx_norm.MAX_CAPITAL or not 0 <= scroll <= 0xff:
+            staying.append(localized_stat_name(name, char.game_version))
+            cost, scroll = 0, 0
+        capital.append(cost)
+        scrolls.append(scroll)
+    return capital, scrolls, staying
+
+
+def _norm_weapon(solution, game_version):
+    """(norm element, potion bit) of the weapon's element, (0, 1) when it does not fit."""
+    for item in _worn_items(solution).get('Weapon', []):
+        conversions = getattr(item, 'conversions', None)
+        if not conversions or not getattr(item, 'forge_explicit', False):
+            return 0, 1
+        choices = set(conversions.values())
+        if len(choices) != 1:
+            return 0, 1
+        element, tier = choices.pop()
+        if element not in weapon_forge.ELEMENTS:
+            return 0, 1
+        percents = {weapon_forge.percent(game_version, kind, tier) for kind in conversions}
+        for bit, percent in roxx_norm.POTION_PERCENT.items():
+            if percents == {percent}:
+                return weapon_forge.ELEMENTS.index(element) + 1, bit
+        return 0, 1
+    return 0, 1
+
+
+def _rune_names(slots):
+    """(Dracorune names, transcendence rune names) of the pieces that travel."""
+    dracorunes, transcendences = [], []
+    for entry in slots:
+        if entry is None:
+            continue
+        item = entry[1]
+        rune = getattr(item, 'dracorune', None)
+        if rune:
+            dracorunes.append('%s (%s)' % (rune['name'], _named(item))
+                              if rune.get('name') else _named(item))
+        rune = getattr(item, 'transcendence_rune', None)
+        if rune:
+            titre = rune_name(rune, get_supported_language())
+            transcendences.append('%s (%s)' % (titre, _named(item))
+                                  if titre else _named(item))
+    return sorted(dracorunes), sorted(transcendences)
+
+
+def norm_token(char, solution):
+    """(token, details for the page) of a build in the RoxxSolver norm."""
+    structure = get_structure(char.game_version)
+    slots, staying = _norm_slots(_worn_items(solution), char.game_version)
+    lines, exos_left, shiny_used = _norm_lines(char, solution, slots, structure)
+    pieces, forge_staying = _norm_pieces(slots, lines, structure)
+    capital, scrolls, characteristics_staying = _norm_characteristics(char)
+    element, potion = _norm_weapon(solution, char.game_version)
+    token = roxx_norm.encode({
+        'level': max(1, min(int(char.level), roxx_norm.MAX_LEVEL)),
+        'class': roxx_norm.class_index(char.char_class) or 0,
+        'gender': 1 if char.gender == 1 else 0,
+        'ids': [entry[0] if entry else 0 for entry in slots],
+        'capital': capital,
+        'scrolls': scrolls,
+        'pieces': pieces,
+        'name': roxx_norm.link_name(char.name),
+        'element': element,
+        'potion': potion,
+    })
+    return token, {
+        'slots': slots,
+        'staying': staying,
+        'forge_travels': any(pieces),
+        'forge_staying': forge_staying + exos_left,
+        'characteristics_staying': characteristics_staying,
+        'weapon_travels': bool(element),
+        'shiny_travels': shiny_used,
+    }
+
+
+def _norm_page(request, char, params, solution):
+    token, detail = norm_token(char, solution)
+    if not any(detail['slots']):
+        params['error'] = _reasons()['empty']
+        return set_response(request, 'chardata/dofusbook_export.html', params)
+    structure = get_structure(char.game_version)
+    dracorunes, transcendences = _rune_names(detail['slots'])
+    params.update({
+        'norm': True,
+        'link': dofusbook_export.norm_url(char.game_version,
+                                          get_supported_language(), token),
+        'going': sorted(_named(entry[1]) for entry in detail['slots'] if entry),
+        'no_slot': sorted(detail['staying']),
+        'forge_travels': detail['forge_travels'],
+        'shiny_travels': detail['shiny_travels'],
+        'weapon_by_hand': ([] if detail['weapon_travels']
+                           else _weapon_by_hand(solution, char.game_version)),
+        'forge_staying': _named_stats(structure, char.game_version,
+                                      detail['forge_staying']),
+        'characteristics_staying': detail['characteristics_staying'],
+        'dracorunes_staying': dracorunes,
+        'transcendences_staying': transcendences,
+        'beta': is_beta(char.game_version),
+    })
+    response = set_response(request, 'chardata/dofusbook_export.html', params)
+    export_count.count(request, export_count.DOFUSBOOK, char.id, char.game_version)
+    return response
+
+
 def dofusbook_export_page(request, char_id):
     if not build_sites.enabled(build_sites.DOFUSBOOK):
         raise Http404
@@ -343,6 +547,8 @@ def dofusbook_export_page(request, char_id):
         return set_response(request, 'chardata/dofusbook_export.html', params)
 
     solution = _solution(char)
+    if dofusbook_export.uses_norm(char.game_version):
+        return _norm_page(request, char, params, solution)
     porte = _worn_items(solution)
     retenus = {}
     restants = []

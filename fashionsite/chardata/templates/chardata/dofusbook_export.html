@@ -45,6 +45,30 @@
     </div>
     {% endif %}
 
+    {% if norm %}
+    <p class="export-note" id="export-norm">{% trans "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece, each exo on its own piece." %}</p>
+    {% if no_slot %}
+    <p class="export-note">{% trans "Their link has no slot for these, so they stay here:" %} {{ no_slot|join:", " }}</p>
+    {% endif %}
+    {% if beta %}
+    <p class="export-note" id="export-beta">{% trans "DofusBook shows the live game: a piece that only exists on the beta will be missing there." %}</p>
+    {% endif %}
+    {% if shiny_travels %}
+    <p class="export-note" id="export-shiny">{% trans "Shiny TemporiX pieces do not exist on DofusBook: what the x1.5 adds to each of them travels as that piece's forgemagie." %}</p>
+    {% endif %}
+    {% if characteristics_staying %}
+    <p class="export-note" id="export-characteristics-staying">{% trans "Their link cannot hold that many characteristic points, so these stay here:" %} {{ characteristics_staying|join:", " }}</p>
+    {% endif %}
+    {% if weapon_by_hand %}
+    <p class="export-note" id="export-weapon-forge">{% trans "The weapon element does not fit their link, so set it on DofusBook by hand:" %} {{ weapon_by_hand|join:", " }}</p>
+    {% endif %}
+    {% if forge_staying %}
+    <p class="export-note" id="export-forge-staying">{% trans "Their forgemagie field cannot hold these, so they stay here:" %} {{ forge_staying|join:", " }}</p>
+    {% endif %}
+    {% if dracorunes_staying %}<p class="export-note" id="export-dracorunes-staying">{% trans "Their link carries no Dracorune, so these pieces travel without theirs:" %} {% for name in dracorunes_staying %}<span class="nowrap-name">{{ name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% if transcendences_staying %}
+    <p class="export-note" id="export-transcendences-staying">{% trans "Their link carries no transcendence rune, so these pieces travel without theirs:" %} {% for name in transcendences_staying %}<span class="nowrap-name">{{ name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    <p class="export-note" id="export-norm-staying">{% trans "Transcendence runes, Dracorunes, critical failure and PvP resistances never travel: their link has no room for them." %}</p>
+    {% else %}
     {% if staying %}
     <p class="export-note">{% trans "DofusBook does not have these in its catalogue, so they stay here:" %} {{ staying|join:", " }}</p>
     {% endif %}
@@ -74,6 +98,7 @@
     <p class="export-note" id="export-transcendences">{% trans "DofusBook has no field for transcendence runes: their lines travel in the global forgemagie." %}</p>{% endif %}{% if transcendences_staying %}
     <p class="export-note" id="export-transcendences-staying">{% trans "Their forgemagie field cannot carry these transcendence runes, so they stay here:" %} {% for name in transcendences_staying %}<span class="nowrap-name">{{ name }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
     <p class="export-note">{% trans "The build name and the class do not travel: their link format has no room for them." %}</p>
+    {% endif %}
 
     <div class="export-go">
         <a class="button-generic" href="{{ link }}" target="_blank" rel="noopener noreferrer">{% trans "Open on DofusBook" %}</a>

@@ -48,14 +48,14 @@ def _preview(build):
     return pieces
 
 
-def sex_the_pieces_ask_for(structure, item_ids):
-    """The sex (0 male, 1 female) of the first piece only one sex can wear, 0 when none asks."""
+def sex_the_pieces_ask_for(structure, item_ids, default=0):
+    """The sex (0 male, 1 female) of the first piece only one sex can wear, default when none asks."""
     for item_id in item_ids:
         item = structure.get_item_by_id(item_id)
         sexes = getattr(item, 'sexes', ()) if item is not None else ()
         if sexes:
             return sexes[0]
-    return 0
+    return default
 
 
 def _language_code():

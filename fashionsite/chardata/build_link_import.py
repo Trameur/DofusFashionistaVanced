@@ -18,6 +18,10 @@ def _dofusbook_recognises(url):
             or dofusbook_import.is_short_link(url))
 
 
+def _roxxsolver_recognises(url):
+    return dofusbook_import._host_and_path(url)[0] in dofusbook_import.ROXX_HOSTS
+
+
 def _dofus_stuffer_recognises(url):
     return (dofusbook_import._host_and_path(url)[0] in dofusbook_import.STUFFER_HOSTS
             and dofusbook_import.parse_stuffer_link(url) is not None)
@@ -27,6 +31,9 @@ def _dofus_stuffer_recognises(url):
 READERS = (
     (build_sites.DOFUSBOOK, _dofusbook_recognises, dofusbook_import.read_build,
      ('dofusbook.net',)),
+    # Same link as DofusBook's, so under the same switch
+    (build_sites.DOFUSBOOK, _roxxsolver_recognises, dofusbook_import.read_build,
+     ('roxxsolver.com',)),
     (build_sites.DOFUS_STUFFER, _dofus_stuffer_recognises,
      dofusbook_import.read_build, ('dofus-stuffer.is-great.net',)),
     (build_sites.DOFUSCREATOR,
@@ -81,12 +88,13 @@ def readable_sites():
 
 def partner_sites(game_version):
     """[{name, url, host}] per enabled site whose links read as that version, in reader order."""
-    partners = []
+    partners, listed = [], set()
     for site, _recognise, _read, _hosts in READERS:
         name, homes = PARTNERS[site]
         url = homes.get(game_version)
-        if url is None or not build_sites.enabled(site):
+        if url is None or not build_sites.enabled(site) or site in listed:
             continue
+        listed.add(site)
         host = urllib.parse.urlsplit(url).hostname
         partners.append({'name': name, 'url': url,
                          'host': host[4:] if host.startswith('www.') else host})
