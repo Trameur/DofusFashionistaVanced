@@ -13523,15 +13523,32 @@
                 }
             ],
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 20,
-                    "element": {
-                        "name": "Nível de alinhamento",
-                        "id": 55
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Character alignment",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 20,
+                            "element": {
+                                "name": "Nível de alinhamento",
+                                "id": 55
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -14484,15 +14501,32 @@
             },
             "description": "Este autêntico manto maligno é uma prova que você pertence à diabólica quadrilha do Mori Arty. Dizem que a má sorte dele se igualou à sua espantosa inteligência. Apenas verdadeiros sujeitos maus podem usá-lo.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 30,
-                    "element": {
-                        "name": "Nível de alinhamento",
-                        "id": 55
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2,
+                            "element": {
+                                "name": "Character alignment",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 30,
+                            "element": {
+                                "name": "Nível de alinhamento",
+                                "id": 55
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -36401,6 +36435,102 @@
                     "quantity": 3
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "or",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "or",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 40,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 40,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": ">",
+                                                    "int_value": 40,
+                                                    "element": {
+                                                        "name": "Profession level",
+                                                        "id": -1
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": ">",
+                                            "int_value": 40,
+                                            "element": {
+                                                "name": "Profession level",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": ">",
+                                    "int_value": 40,
+                                    "element": {
+                                        "name": "Profession level",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 40,
+                            "element": {
+                                "name": "Profession level",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 151,
@@ -36630,6 +36760,102 @@
                     "quantity": 8
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "or",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "or",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 80,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 80,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": ">",
+                                                    "int_value": 80,
+                                                    "element": {
+                                                        "name": "Profession level",
+                                                        "id": -1
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": ">",
+                                            "int_value": 80,
+                                            "element": {
+                                                "name": "Profession level",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": ">",
+                                    "int_value": 80,
+                                    "element": {
+                                        "name": "Profession level",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 80,
+                            "element": {
+                                "name": "Profession level",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 251,
@@ -36673,6 +36899,102 @@
                     "quantity": 3
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "or",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "or",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 120,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 120,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": ">",
+                                                    "int_value": 120,
+                                                    "element": {
+                                                        "name": "Profession level",
+                                                        "id": -1
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": ">",
+                                            "int_value": 120,
+                                            "element": {
+                                                "name": "Profession level",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": ">",
+                                    "int_value": 120,
+                                    "element": {
+                                        "name": "Profession level",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 120,
+                            "element": {
+                                "name": "Profession level",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 601,
@@ -36716,6 +37038,102 @@
                     "quantity": 3
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "or",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "or",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 180,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": ">",
+                                                            "int_value": 180,
+                                                            "element": {
+                                                                "name": "Profession level",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": ">",
+                                                    "int_value": 180,
+                                                    "element": {
+                                                        "name": "Profession level",
+                                                        "id": -1
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": ">",
+                                            "int_value": 180,
+                                            "element": {
+                                                "name": "Profession level",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": ">",
+                                    "int_value": 180,
+                                    "element": {
+                                        "name": "Profession level",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 180,
+                            "element": {
+                                "name": "Profession level",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 1001,
@@ -39018,6 +39436,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2,
+                    "element": {
+                        "name": "Character alignment",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 1
         },
@@ -39051,6 +39480,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Character alignment",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 1
         },
@@ -39067,6 +39507,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/9007-128.png"
             },
             "description": "Anel usado por Silesy.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "~",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character name",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Item cannot be equipped",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 100,
@@ -39150,6 +39618,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1019-128.png"
             },
             "description": "Amuleto usado por Silesy.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "~",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character name",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Item cannot be equipped",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 4,
@@ -39194,6 +39690,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6016-128.png"
             },
             "description": "Esta espada permite pregar as palavras sagradas.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "~",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character name",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Item cannot be equipped",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 41,
@@ -39374,6 +39898,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/2008-128.png"
             },
             "description": "Mech Riorraw desenvolveu especialmente este arco que pode cruzar rios de lava e alcançar o topo dos muros de Brakmar. Nem mais nem menos.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Character alignment",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 31,
@@ -68457,6 +68992,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/5034-128.png"
             },
             "description": "Ensopadas com o sangue do terrível Lordsoth, estas adagas ajudaram a derrubar o Rei Chafer durante a famosa prova de arremesso de adagas no Parque Troolmusement. O Rei Chafer jamais ousou se exibir novamente, já que se exilou com o ilustre Capitão Chafer nos arredores do cemitério de Pandala.",
+            "conditions": {
+                "condition": {
+                    "operator": "~",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Character name",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 6,
@@ -76065,6 +76611,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-128.png"
             },
             "description": "Esta arma, que leva a marca do Miau-Miau, podia se transformar num legendário Ecaflip, talvez...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 6,
+                            "element": {
+                                "name": "Character class",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character sex (0 male, 1 female)",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -76117,6 +76691,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-128.png"
             },
             "description": "Esta arma, que tem a marca de Miau-Miau, pode se transformar em um Ecaflip lendário, talvez...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 6,
+                            "element": {
+                                "name": "Character class",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Character sex (0 male, 1 female)",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -136358,6 +136960,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/5060-128.png"
             },
             "description": "Coletar \"pedaços\" de criaturas com o bisturi de Bworknroll lhe assegurará um bom trabalho, já que ele preserva a vitalidade dos membros arrancados.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 166,
+                    "element": {
+                        "name": "Quest active",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 6,
@@ -137269,6 +137882,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/4071-128.png"
             },
             "description": "Um famoso guerreiro Feca que viveu na selva de Pandala costumava dizer: ‘Para ganhar a guerra, você tem que ser a guerra'.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "~",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character name",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Item cannot be equipped",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 13,
@@ -179741,7 +180382,7 @@
                     "operator": "<",
                     "int_value": 6,
                     "element": {
-                        "name": "Estar no nível {0} ou acima",
+                        "name": "Character level",
                         "id": 200
                     }
                 },
@@ -181687,6 +182328,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/9171-128.png"
             },
             "description": "Este anel ficou três anos imerso em excremento de Borcego. Pelo menos ainda é mágico.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 31,
@@ -181761,6 +182413,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1146-128.png"
             },
             "description": "Este amuleto deve evitar que Vampyros suguem o seu sangue. A idéia é que eles pensem que você é um Vampyro também.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 11,
@@ -181848,6 +182511,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10156-128.png"
             },
             "description": "Este cinto não somente brilha no escuro como também brilha no claro! Apesar de ser difícil de ter certeza.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 21,
@@ -181935,6 +182609,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17168-128.png"
             },
             "description": "Bram estava certo: é melhor não confiar em pessoas com dentes grandes, ainda mais quando estão com a Capa do Vampyro.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -182009,6 +182694,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/11139-128.png"
             },
             "description": "Dizem que a própria Elizabeth Bythora usou essas botas. Elas te deixam com umas belas pernas.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 21,
@@ -182096,6 +182792,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16244-128.png"
             },
             "description": "Esta máscara protegerá você do sol, pelo menos.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Inventory quantity",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -201976,6 +202683,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16276-128.png"
             },
             "description": "Este chapéu combina apenas com cabelos loiros.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Sorte",
+                        "id": 22
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 10
         },
@@ -203426,6 +204144,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10179-128.png"
             },
             "description": "Não há dúvida. Essa tanga já pertenceu a pelo menos um Kaniglu, ou talvez a vários. Um pouco demais para você.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Sorte",
+                        "id": 22
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 10
         },
@@ -215635,6 +216364,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10198-128.png"
             },
             "description": "Se você estiver parado em uma brisa ou atravessando uma forte corrente, você vai gerar uma quantidade enorme de energia se estiver usando esse cinto. O que fará com ela é você quem sabe.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 10
         },
@@ -219131,6 +219871,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/4101-128.png"
             },
             "description": "Thanos praticou todo tipo de ocupações desagradáveis: sargento instrutor, banqueiro, agiota, contador de história e ocasionalmente profeta do S.L.I.P. Ele usava seu bastão para punir seus aprendizes e qualquer um que o ouvisse, um habito diário que certamente o manteve em forma.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": true,
             "pods": 10,
             "critical_hit_probability": 25,
@@ -238888,6 +239639,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-128.png"
             },
             "description": "Confeccionado por Wamor Stanoar, este amuleto simboliza o amor passional. Ao usá-lo, você passará de Rosadim por um dia para Rosadim todo dia.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 0,
+                            "element": {
+                                "name": "Character sex (0 male, 1 female)",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 714,
+                            "element": {
+                                "name": "Quest completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "is_weapon": false,
             "pods": 10
         },
@@ -238904,6 +239683,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-128.png"
             },
             "description": "Confeccionado por Wamor Stanoar, este amuleto simboliza o amor passional. Ao usá-lo, você passará de Rosadinha por um dia para Rosadinha todo dia.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Character sex (0 male, 1 female)",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 714,
+                            "element": {
+                                "name": "Quest completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "is_weapon": false,
             "pods": 10
         },
@@ -244489,6 +245296,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121000-128.png"
             },
             "description": "Uma recompensa para os aventureiros que provaram seu valor derrotando Grozilla e Grasmera inúmeras vezes durante seus períodos de torpor. A população de Astrub é louca por este Dragoloko.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 51,
+                    "element": {
+                        "name": "Emote learned",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 2,
@@ -256088,6 +256906,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/4111-128.png"
             },
             "description": "Durante muito tempo, Arty carregou esse bastão consigo. Uma extremidade era coberta de melaço de cana para atrair os rebanhos desgarrados de Papatudo e a outra era coberta de madeira áspera para puni-los melhor. É a ferramenta perfeita para os pais que lutam para conseguir o respeito dos filhos. Esse bastão parece ter um defeito de fabricação e é inutilizável. O assistente de Unde Dossó, o fabricante de esquis do burgo de Frigost, pode trocá-lo por uma versão funcional.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 24,
@@ -262408,6 +263237,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18088-128.png"
             },
             "description": "Considerando a vida no arquipélago de Vulkânia como injusta demais, essa criatura decidiu sair do ovo e seguir você para lutar por um mundo melhor.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 65,
+                    "element": {
+                        "name": "Emote learned",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 2,
@@ -265502,6 +266342,51 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16005-128.png"
             },
             "description": "Esse chapéu pertencia ao velho John, o famoso pirata dos 107 oceanos. Diz a lenda que, em uma noite de tempestade, seu papagaio morreu dentro desse chapéu. Desde aquele dia fatídico, quem o usa começa a falar um pouco como o velho John.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 8,
+                                    "element": {
+                                        "name": "Month (zero-based game calendar)",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            },
+                            {
+                                "condition": {
+                                    "operator": ">",
+                                    "int_value": 18,
+                                    "element": {
+                                        "name": "Day of month",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "<",
+                            "int_value": 27,
+                            "element": {
+                                "name": "Day of month",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -313711,6 +314596,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169004-128.png"
             },
             "description": "Com este item, você poderá chamar o Lumino para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -313755,6 +314651,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169002-128.png"
             },
             "description": "Com este item, você poderá chamar o Skalo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -313800,15 +314707,32 @@
             },
             "description": "Com este item, você poderá chamar o Frondor para que ele lute ao seu lado.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 999,
+                            "element": {
+                                "name": "Achievement points",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -313855,15 +314779,32 @@
             },
             "description": "Com este item, você poderá chamar o Korvox para que ele lute ao seu lado.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 999,
+                            "element": {
+                                "name": "Achievement points",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -313909,6 +314850,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169003-128.png"
             },
             "description": "Com este item, você poderá chamar o Skoria para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -313953,6 +314905,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169001-128.png"
             },
             "description": "Com este item, você poderá chamar o Sombra para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -315568,15 +316531,32 @@
             },
             "description": "Com este item, você poderá chamar um Cavaleiro de Astrub para que ele lute ao seu lado.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 499,
+                            "element": {
+                                "name": "Achievement points",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -316812,6 +317792,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169008-128.png"
             },
             "description": "Com este item, você poderá chamar um Krosmoglob para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -317155,6 +318146,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16410-128.png"
             },
             "description": "O chapéu missioneiro costuma ser usado por pessoas que precisam de favores. Essas pessoas passam o dia no mesmo lugar, repetindo o mesmo discurso a qualquer um que estiver disposto a ouvi-lo. Que vida emocionante!",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 3,
+                            "element": {
+                                "name": "Month (zero-based game calendar)",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "<",
+                            "int_value": 9,
+                            "element": {
+                                "name": "Day of month",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -317199,6 +318218,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169010-128.png"
             },
             "description": "Com este item, você poderá chamar uma Baubokado para que ela lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -325341,6 +326371,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169011-128.png"
             },
             "description": "Com este item, você poderá chamar uma Toxina para que ela lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -332903,6 +333944,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": true,
             "pods": 10,
             "critical_hit_probability": 0,
@@ -335200,6 +336252,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169012-128.png"
             },
             "description": "Com este item, você poderá chamar o Arquibufo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -354087,6 +355150,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1008-128.png"
             },
             "description": "Este objeto não pode ser equipado, ele existe somente para ser quebrado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 2,
@@ -354131,6 +355205,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1024-128.png"
             },
             "description": "Este objeto não pode ser equipado, ele existe somente para ser quebrado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -379116,6 +380201,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16463-128.png"
             },
             "description": "Invisível no escuro e também em locais iluminados.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 1
         },
@@ -379132,6 +380228,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17341-128.png"
             },
             "description": "Invisível no escuro e também em locais iluminados.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "is_weapon": false,
             "pods": 1
         },
@@ -397517,6 +398624,68 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-128.png"
             },
             "description": "Graças a esta espada, você não precisará mais de tochas nem de fogueiras. Se desejar assar carne ou legumes, basta empalá-los.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 181404680,
+                                            "element": {
+                                                "name": "Current map",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 1865,
+                                            "element": {
+                                                "name": "Quest active",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 12441,
+                                    "element": {
+                                        "name": "Quest objective completed",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 12443,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 300,
@@ -401379,6 +402548,68 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-128.png"
             },
             "description": "A criação desta espada se situa entre a invenção da tocha e da lanterna elétrica.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 181404680,
+                                            "element": {
+                                                "name": "Current map",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 1865,
+                                            "element": {
+                                                "name": "Quest active",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 12441,
+                                    "element": {
+                                        "name": "Quest objective completed",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 12443,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -408639,6 +409870,51 @@
                     "quantity": 3
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 1942,
+                                    "element": {
+                                        "name": "Quest active",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 13493,
+                                    "element": {
+                                        "name": "Quest objective completed",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 13498,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 1,
@@ -408691,6 +409967,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6098-128.png"
             },
             "description": "Com esta espada nascida do martelo divino de Gobanos, você pode usar o poder do Necrônix para transformar os Nantamortos em pedra.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1936,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1936,
+                            "element": {
+                                "name": "Quest completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -414148,6 +415452,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 2,
@@ -414212,6 +415527,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -414255,6 +415581,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Item cannot be equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -416686,15 +418023,66 @@
             },
             "description": "A espada lendária que Grugalorasalar ofereceu a seu filho agora está em suas mãos. Mas, embora a espada que você tirou da pedra seja realmente a Crocálibur, ela não é nem sombra do que já foi... É sua missão devolver-lhe seus poderes e sua história.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 2035,
+                                            "element": {
+                                                "name": "Quest active",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 2036,
+                                            "element": {
+                                                "name": "Quest active",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 2037,
+                                    "element": {
+                                        "name": "Quest active",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -416736,15 +418124,168 @@
             },
             "description": "Depois de muito esforço, você finalmente tem em mãos a espada do imperador que quase conquistou o mundo em um passado longínquo. Contudo, não se esqueça do trato que fez com Vulkaragnar: depois que obter o Dofus Ébano, você deverá devolver a Crocálibur a seu criador. Não se pode ter tudo nessa vida...",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "is_operand": false,
+                        "relation": "or",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "or",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "or",
+                                                "children": [
+                                                    {
+                                                        "is_operand": false,
+                                                        "relation": "or",
+                                                        "children": [
+                                                            {
+                                                                "is_operand": false,
+                                                                "relation": "or",
+                                                                "children": [
+                                                                    {
+                                                                        "is_operand": false,
+                                                                        "relation": "or",
+                                                                        "children": [
+                                                                            {
+                                                                                "is_operand": false,
+                                                                                "relation": "and",
+                                                                                "children": [
+                                                                                    {
+                                                                                        "condition": {
+                                                                                            "operator": "=",
+                                                                                            "int_value": 2037,
+                                                                                            "element": {
+                                                                                                "name": "Quest active",
+                                                                                                "id": -1
+                                                                                            }
+                                                                                        },
+                                                                                        "is_operand": true
+                                                                                    },
+                                                                                    {
+                                                                                        "condition": {
+                                                                                            "operator": "=",
+                                                                                            "int_value": 14621,
+                                                                                            "element": {
+                                                                                                "name": "Quest objective completed",
+                                                                                                "id": -1
+                                                                                            }
+                                                                                        },
+                                                                                        "is_operand": true
+                                                                                    }
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "condition": {
+                                                                                    "operator": "=",
+                                                                                    "int_value": 2038,
+                                                                                    "element": {
+                                                                                        "name": "Quest active",
+                                                                                        "id": -1
+                                                                                    }
+                                                                                },
+                                                                                "is_operand": true
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    {
+                                                                        "condition": {
+                                                                            "operator": "=",
+                                                                            "int_value": 2039,
+                                                                            "element": {
+                                                                                "name": "Quest active",
+                                                                                "id": -1
+                                                                            }
+                                                                        },
+                                                                        "is_operand": true
+                                                                    }
+                                                                ]
+                                                            },
+                                                            {
+                                                                "condition": {
+                                                                    "operator": "=",
+                                                                    "int_value": 2040,
+                                                                    "element": {
+                                                                        "name": "Quest active",
+                                                                        "id": -1
+                                                                    }
+                                                                },
+                                                                "is_operand": true
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 2041,
+                                                            "element": {
+                                                                "name": "Quest active",
+                                                                "id": -1
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 2042,
+                                                    "element": {
+                                                        "name": "Quest active",
+                                                        "id": -1
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 2043,
+                                            "element": {
+                                                "name": "Quest active",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 2044,
+                                    "element": {
+                                        "name": "Quest active",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -428363,6 +429904,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/7001-128.png"
             },
             "description": "Esta arma foi fortificada pelo sopro de um dragão para conseguir dobrar qualquer tipo de metal. O único problema é que ela só pode ser utilizada uma vez. Sendo assim, procure usá-la apenas como último recurso.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2113,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 15771,
+                            "element": {
+                                "name": "Quest objective active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 6,
@@ -438638,6 +440207,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164730-128.png"
             },
             "description": "Este escudo é excessivamente maciço para uma proteção de treinamento. O seu corpo fica consideravelmente mais pesado, e cada um dos seus movimentos perde vivacidade. Ninguém disse que o treinamento dos Pandawushukas era moleza.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2183,
+                    "element": {
+                        "name": "Quest completed",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -438722,6 +440302,17 @@
                     "quantity": 1
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2181,
+                    "element": {
+                        "name": "Quest completed",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 21,
@@ -448000,6 +449591,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6749-128.png"
             },
             "description": "Esta espada pertence a ninguém menos que a chefe dos Assassispíritos.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2415,
+                    "element": {
+                        "name": "Quest active",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 250,
@@ -448722,15 +450324,83 @@
             },
             "description": "Aventureiro, prepare-se para o jogo da sua vida!\n\n\"Papabolista um dia, Papabolista sempre!\"",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 1,
+                                            "element": {
+                                                "name": "Subscription active",
+                                                "id": 252
+                                            }
+                                        },
+                                        "is_operand": true
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "!",
+                                            "int_value": 8,
+                                            "element": {
+                                                "name": "Equipment slot",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "is_operand": false,
+                                "relation": "or",
+                                "children": [
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 74186754,
+                                            "element": {
+                                                "name": "Current map",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 74187778,
+                                            "element": {
+                                                "name": "Current map",
+                                                "id": -1
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Item cannot be equipped",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -454276,6 +455946,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/172000-128.png"
             },
             "description": "Todo coletor que se preze adoraria receber o conteúdo deste baú.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 5,
+                            "element": {
+                                "name": "Server game type",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 7,
+                            "element": {
+                                "name": "Active server season",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454320,6 +456018,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/15750-128.png"
             },
             "description": "Com este chifre, você poderá teletransportar os membros do seu grupo para o mapa em que você estiver se eles se encontrarem a menos de 50 mapas de você.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 5,
+                            "element": {
+                                "name": "Server game type",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 7,
+                            "element": {
+                                "name": "Active server season",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454351,6 +456077,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/15751-128.png"
             },
             "description": "Com este chifre, você poderá teletransportar os membros do seu grupo para o mapa em que você estiver se eles se encontrarem a menos de 50 mapas de você.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 5,
+                            "element": {
+                                "name": "Server game type",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 7,
+                            "element": {
+                                "name": "Active server season",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454382,6 +456136,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1322-128.png"
             },
             "description": "Esse broche parece ser o modelo do célebre amuleto confeccionado por Boulgur, o ferreiro dos deuses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454430,6 +456195,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10352-128.png"
             },
             "description": "Este cinto é leve e muito frágil, pois é muito sensível à água. Cuidado para não molhá-lo se não quiser que as pessoas vejam o Mulobo.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454478,6 +456254,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17553-128.png"
             },
             "description": "Esta capa lendária é bem conhecida por todos. Mas sabia que existe uma versão Ankartolina que você pintar de azul?",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454526,6 +456313,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6754-128.png"
             },
             "description": "A espada Gultar Ankartolina foi mergulhada em sangue de leitão, é por isso que ela é mole tem cheiro de salsicha.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454634,6 +456432,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/11375-128.png"
             },
             "description": "Estas tamancas de papelão foram confeccionadas pelos melhores papeleiros dos Mundo dos Doze. Evite pisar nas poças, senão elas perdem a garantia.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454682,6 +456491,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82418-128.png"
             },
             "description": "Este escudo é símbolo de uma revitalização. Inteiramente fabricado em papelão reciclado, ele pode ser reconstruído toda vez que é destruído.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454730,6 +456550,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16739-128.png"
             },
             "description": "Tem coisa mais clássica que este chapéu? Com a versão em papelão, você não vai fazer um papelão.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454778,6 +456609,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/9371-128.png"
             },
             "description": "É um item que todo mundo conhece. E o Gelano mais célebre de todos eles. Frequentemente imitado, mas nunca igualado, ele representa para alguns um patamar inatingível. Você conseguiu meter a mão numa cópia fajuta, e por enquanto deve ser o bastante.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 505,
+                    "element": {
+                        "name": "Only this item set equipped",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -454883,6 +456725,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169014-128.png"
             },
             "description": "Com este item, você poderá chamar Lumino Star para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462464,6 +464317,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169015-128.png"
             },
             "description": "Com este item, você poderá chamar Tênebra para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462508,6 +464372,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169016-128.png"
             },
             "description": "Com este item, você poderá chamar Nuvem para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462552,6 +464427,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169017-128.png"
             },
             "description": "Com este item, você poderá chamar Gota para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462596,6 +464482,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169018-128.png"
             },
             "description": "Com este item, você poderá chamar Folha para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462640,6 +464537,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169019-128.png"
             },
             "description": "Com este item, você poderá chamar Chama para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462684,6 +464592,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169022-128.png"
             },
             "description": "Com este item, você poderá chamar um Riktus Desbravador para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462728,6 +464647,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169023-128.png"
             },
             "description": "Com este item, você poderá chamar uma Riktus Enfeitiçante para que ela lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462772,6 +464702,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169021-128.png"
             },
             "description": "Com este item, você poderá chamar um Riktus Arqueiro para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462816,6 +464757,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169020-128.png"
             },
             "description": "Com este item, você poderá chamar um Riktus Duelista para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462861,15 +464813,32 @@
             },
             "description": "Com este item, você poderá chamar Ektope para que ele lute ao seu lado.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 1999,
+                            "element": {
+                                "name": "Achievement points",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -462915,6 +464884,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169034-128.png"
             },
             "description": "Com este item, você poderá chamar Rapina para que ela lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -462959,6 +464939,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169035-128.png"
             },
             "description": "Com este item, você poderá chamar Phong Huss para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463003,6 +464994,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169039-128.png"
             },
             "description": "Com este item, você poderá chamar Rapiat para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463047,6 +465049,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169029-128.png"
             },
             "description": "Com este item, você poderá chamar Grisu para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463091,6 +465104,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169028-128.png"
             },
             "description": "Com este item, você poderá chamar Stroy Zemol para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463135,6 +465159,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169024-128.png"
             },
             "description": "Com este item, você poderá chamar Grute para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463179,6 +465214,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169050-128.png"
             },
             "description": "Com este item, você poderá chamar Kalkâneo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463223,6 +465269,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169025-128.png"
             },
             "description": "Com este item, você poderá chamar Koksis para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463267,6 +465324,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169027-128.png"
             },
             "description": "Com este item, você poderá chamar Lektor para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463311,6 +465379,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169026-128.png"
             },
             "description": "Com este item, você poderá chamar Gobovo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463355,6 +465434,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169040-128.png"
             },
             "description": "Com este item, você poderá chamar Kubitus para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463399,6 +465489,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169047-128.png"
             },
             "description": "Com este item, você poderá chamar Traçon para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463443,6 +465544,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169037-128.png"
             },
             "description": "Com este item, você poderá chamar Grullo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463487,6 +465599,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169031-128.png"
             },
             "description": "Com este item, você poderá chamar Lápucra para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463531,6 +465654,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169052-128.png"
             },
             "description": "Com este item, você poderá chamar Haku para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463575,6 +465709,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169038-128.png"
             },
             "description": "Com este item, você poderá chamar Kerotz para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463619,6 +465764,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169053-128.png"
             },
             "description": "Com este item, você poderá chamar Turyê para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463663,6 +465819,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169033-128.png"
             },
             "description": "Com este item, você poderá chamar Mandachuva Zoth para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463707,6 +465874,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169032-128.png"
             },
             "description": "Com este item, você poderá chamar Klume para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463751,6 +465929,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169049-128.png"
             },
             "description": "Com este item, você poderá chamar Logram para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463795,6 +465984,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169030-128.png"
             },
             "description": "Com este item, você poderá chamar Napizram para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463839,6 +466039,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169048-128.png"
             },
             "description": "Com este item, você poderá chamar Mirh para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463884,15 +466095,32 @@
             },
             "description": "Com este item, você poderá chamar Hichete para que ele lute ao seu lado.",
             "conditions": {
-                "condition": {
-                    "operator": "=",
-                    "int_value": 1,
-                    "element": {
-                        "name": "Ser assinante",
-                        "id": 252
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Subscription active",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 2999,
+                            "element": {
+                                "name": "Achievement points",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -463938,6 +466166,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169042-128.png"
             },
             "description": "Com este item, você poderá chamar Ugiclo para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -463982,6 +466221,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169041-128.png"
             },
             "description": "Com este item, você poderá chamar Piggy Pop para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -464026,6 +466276,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169043-128.png"
             },
             "description": "Com este item, você poderá chamar Inferno para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -464070,6 +466331,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169044-128.png"
             },
             "description": "Com este item, você poderá chamar Styx para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -464114,6 +466386,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169045-128.png"
             },
             "description": "Com este item, você poderá chamar Mandrin para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -464158,6 +466441,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/169046-128.png"
             },
             "description": "Com este item, você poderá chamar Will Killson para que ele lute ao seu lado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -464545,6 +466839,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/165052-128.png"
             },
             "description": "Um vassoura encontrada na serraria, usada para limpar a serragem do chão.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 225972993,
+                            "element": {
+                                "name": "Current map",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2463,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -484676,6 +486998,34 @@
                     "quantity": 12
                 }
             ],
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2488,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 18967,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -484707,6 +487057,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82477-128.png"
             },
             "description": "Quando estamos nos preparando para enfrentar uma força da natureza corrompida por uma potência eliocalíptica, um bênção divina é tão importante quando calda de caramelho em pudim de baunilha: é absolutamente indispensável.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2488,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 18968,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -484803,6 +487181,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/23036-128.png"
             },
             "description": "Este Dofus nasceu de uma promessa feita há muito, antes que as estações ditassem o ritmo da dança do mundo. Será que você vai conseguir cuidar dele?",
+            "conditions": {
+                "is_operand": false,
+                "relation": "or",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2488,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2489,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -484834,6 +487240,34 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/23037-128.png"
             },
             "description": "Para curar um imortal corroído pela corrupção, nada melhor que o poder de uma deusa somado à força de um Dofus nas mãos de um aventureiro colecionador de ovos.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2488,
+                            "element": {
+                                "name": "Quest active",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 18971,
+                            "element": {
+                                "name": "Quest objective completed",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
             "effects": [
                 {
                     "int_minimum": 0,

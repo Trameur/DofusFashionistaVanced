@@ -108802,8 +108802,8 @@ INSERT INTO "monster_grades" VALUES(8429,2,200,20000,0,0,0,0,0,0,0,0,0,NULL,0,0,
 INSERT INTO "monster_grades" VALUES(8430,1,40,730,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8430,2,200,20000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8431,1,40,1000,15,0,20,999,5,5,5,5,-10,NULL,30,0,0,0,0,0,10,0,0,NULL);
-INSERT INTO "monster_grades" VALUES(8431,2,200,30000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
-INSERT INTO "monster_grades" VALUES(8431,3,200,30000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8431,2,200,15000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8431,3,200,15000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,1,20,200,6,3,-1,0,2,2,2,2,2,NULL,50,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,2,40,350,6,3,-2,1,4,4,4,4,4,NULL,100,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,3,60,500,7,4,-3,2,6,6,6,6,6,NULL,150,0,0,0,0,0,0,0,0,NULL);
@@ -203559,11 +203559,11 @@ Advanced mode:
 Reinforced mode:
 • Triggers Resonance on Ebony monsters within a 3-cell circle around the target of the poison.');
 INSERT INTO "monster_spell_names" VALUES(33073,'fr','Vortex','Mode aventure :
-Applique un poison dans un élément aléatoire de fin de tour pendant 2 tours aux 2 ennemis ayant le plus de Fuite dans chaque zone d''effet.
+Applique un poison dans un élément aléatoire de fin de tour pendant 2 tours aux 2 ennemis ayant le plus de Fuite.
 
 Mode avancé :
-• Si la cible est à moins de 12 PO : la pousse de 4 cases et réduit ses dommages de mêlée,
-• Si la cible est à 12 PO ou plus : l''attire de 4 cases et réduit ses dommages à distance.
+• Si la cible est à moins de 15 PO : la pousse de 4 cases et réduit ses dommages de mêlée,
+• Si la cible est à 15 PO ou plus : l''attire de 4 cases et réduit ses dommages à distance.
 
 Mode renforcé :
 • Déclenche Résonance sur les monstres Ébène situés en Cercle 3 autour de la cible du poison.');

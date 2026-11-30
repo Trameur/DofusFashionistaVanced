@@ -16301,6 +16301,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/81026-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/81026-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 6,
         "criteria": "PJ>2,40|PJ>24,40|PJ>36,40|PJ>28,40|PJ>26,40|PJ>41,40"
@@ -16411,6 +16412,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/81028-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/81028-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 6,
         "criteria": "PJ>2,80|PJ>24,80|PJ>36,80|PJ>28,80|PJ>26,80|PJ>41,80"
@@ -16435,6 +16437,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/81029-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/81029-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 6,
         "criteria": "PJ>2,120|PJ>24,120|PJ>36,120|PJ>28,120|PJ>26,120|PJ>41,120"
@@ -16459,6 +16462,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/81030-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/81030-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 6,
         "criteria": "PJ>2,180|PJ>24,180|PJ>36,180|PJ>28,180|PJ>26,180|PJ>41,180"
@@ -17480,6 +17484,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17020-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17020-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Ps=2"
     },
@@ -17497,6 +17502,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17034-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17034-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Ps=1"
     },
@@ -17540,6 +17546,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/9007-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/9007-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PN~Silaisie&BI=1",
         "unusable": true,
@@ -17572,6 +17579,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1019-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1019-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PN~Silaisie&BI=1",
         "unusable": true,
@@ -17607,6 +17615,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6016-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6016-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PN~Silaisie&BI=1",
         "unusable": true,
@@ -17709,6 +17718,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/2008-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/2008-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Ps=1"
     },
@@ -29383,6 +29393,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/5034-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/5034-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PN~Lordsoth",
         "names": [
@@ -32566,6 +32577,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PG=6&PS=0",
         "classes": [
@@ -32608,6 +32620,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6018-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PG=6&PS=1",
         "classes": [
@@ -56061,6 +56074,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/5060-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/5060-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=166"
     },
@@ -56504,6 +56518,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/4071-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/4071-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PN~xxramboplxx&BI=1",
         "unusable": true,
@@ -73390,6 +73405,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/9171-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/9171-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -73433,6 +73449,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1146-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1146-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -73476,6 +73493,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10156-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/10156-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -73514,6 +73532,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17168-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17168-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -73557,6 +73576,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/11139-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/11139-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -73595,6 +73615,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16244-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16244-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PO!10119"
     },
@@ -81499,6 +81520,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16276-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16276-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [
             "Chance = 0"
         ],
@@ -82030,6 +82052,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10179-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/10179-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [
             "Chance = 0"
         ],
@@ -86429,6 +86452,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10198-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/10198-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=0",
         "unusable": true
@@ -87696,6 +87720,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/4101-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/4101-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -95102,6 +95127,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PS=0&Qf=714",
         "sexes": [
@@ -95122,6 +95148,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1196-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PS=1&Qf=714",
         "sexes": [
@@ -97226,6 +97253,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/121000-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/121000-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PE=51"
     },
@@ -101470,6 +101498,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/4111-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/4111-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=0",
         "unusable": true
@@ -103725,6 +103754,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/18088-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/18088-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "PE=65"
     },
@@ -104938,6 +104968,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16005-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16005-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 2,
         "criteria": "(Sc=968&SG=08&Sd>18&Sd<27)|PX=A"
@@ -123318,6 +123349,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16410-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16410-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 2,
         "criteria": "(Sc=994&SG=03&Sd<9)|PX=A"
@@ -128965,6 +128997,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/5028-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/5028-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -136470,6 +136503,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1008-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1008-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=0",
         "unusable": true
@@ -136494,6 +136528,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1024-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1024-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=0",
         "unusable": true
@@ -145849,6 +145884,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16463-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16463-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -145867,6 +145903,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17341-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17341-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -152648,6 +152685,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Pm=181404680&Qa=1865&Qo>12441&Qo<12443"
     },
@@ -154028,6 +154066,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6061-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Pm=181404680&Qa=1865&Qo>12441&Qo<12443"
     },
@@ -156678,6 +156717,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/20005-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/20005-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=1942&Qo>13493&Qo<13498"
     },
@@ -156714,6 +156754,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6098-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6098-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 2,
         "criteria": "Qa=1936|Qf=1936"
@@ -158667,6 +158708,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/7748-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/7748-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -158691,6 +158733,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/82001-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/82001-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -158715,6 +158758,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17356-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17356-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "BI=1",
         "unusable": true
@@ -164106,6 +164150,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/7001-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/7001-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=2113&Qo=15771"
     },
@@ -167917,6 +167962,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/164730-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/164730-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qf=2183"
     },
@@ -167998,6 +168044,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/4108-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/4108-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qf=2181"
     },
@@ -171364,6 +171411,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6749-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6749-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=2415"
     },
@@ -173808,6 +173856,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/172000-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/172000-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "SC=5&ST=7"
     },
@@ -173831,6 +173880,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/15750-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/15750-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "SC=5&ST=7"
     },
@@ -173854,6 +173904,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/15751-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/15751-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "SC=5&ST=7"
     },
@@ -173882,6 +173933,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1322-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/1322-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -173910,6 +173962,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10352-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/10352-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -173938,6 +173991,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/17553-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/17553-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -173994,6 +174048,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/6754-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/6754-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -174022,6 +174077,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/11375-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/11375-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -174050,6 +174106,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/82418-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/82418-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -174078,6 +174135,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16739-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/16739-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -174106,6 +174164,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/9371-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/9371-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "OS=505"
     },
@@ -177077,6 +177136,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/165052-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/165052-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Pm=225972993&Qa=2463"
     },
@@ -177167,6 +177227,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/82476-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/82476-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=2488&Qo>18967"
     },
@@ -177215,6 +177276,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/82477-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/82477-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=2488&Qo>18968"
     },
@@ -177238,6 +177300,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/23036-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/23036-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "or_branch_count": 2,
         "criteria": "Qa=2488|Qa=2489"
@@ -177277,6 +177340,7 @@
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/23037-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/23037-64.png",
         "dofustouch": false,
+        "has_conditions": true,
         "conditions": [],
         "criteria": "Qa=2488&Qo>18971"
     },

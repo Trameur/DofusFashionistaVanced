@@ -4229,6 +4229,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16231-128.png"
             },
             "description": "Valentines, Valentinas, este sombrero está especialmente diseñado para vosotros que buscáis vuestro medio pomelo. Efectivamente, ningún aventurero casado podrá ponerse nunca este gorro en la cabeza. Así podréis reconocer de un vistazo a los aventureros o aventureras cuyo corazón aún no haya sido conquistado.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 0,
+                    "element": {
+                        "name": "Married",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8177,6 +8188,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8233,6 +8255,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8289,6 +8322,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8345,6 +8389,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8401,6 +8456,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8457,6 +8523,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8513,6 +8590,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8569,6 +8657,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8625,6 +8724,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8681,6 +8791,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8737,6 +8858,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8793,6 +8925,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8849,6 +8992,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8905,6 +9059,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -8961,6 +9126,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9017,6 +9193,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9073,6 +9260,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9129,6 +9327,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9185,6 +9394,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9241,6 +9461,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9297,6 +9528,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9353,6 +9595,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9409,6 +9662,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9465,6 +9729,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9521,6 +9796,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9577,6 +9863,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9633,6 +9930,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9689,6 +9997,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9745,6 +10064,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9801,6 +10131,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9857,6 +10198,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9913,6 +10265,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -9969,6 +10332,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -14724,6 +15098,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82072-128.png"
             },
             "description": "Este escudo mágico es el reflejo del alma de tu gremio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -16436,6 +16821,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82080-128.png"
             },
             "description": "Este escudo encantado evoca la mismísima esencia de tu alianza.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of an alliance",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19631,6 +20027,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6727-128.png"
             },
             "description": "Mata con tus garras o acaricia con tus almohadillas.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 29,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19674,6 +20081,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17309-128.png"
             },
             "description": "Pelos, pelos, pelos y... ¡más pelos! Ahora sí que podrás peludear.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 89,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19717,6 +20135,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82113-128.png"
             },
             "description": "Con este escudo acabarás con todas las esquinas de las paredes. ¡Qué gustirrinín!",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 179,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19760,6 +20189,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16437-128.png"
             },
             "description": "Las pulgas vienen de regalo.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 269,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19803,6 +20243,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18103-128.png"
             },
             "description": "Bzzzzzz. Bzzzzzzz. Bzz, bzz. ¿Bzzz? ¡Bzzz!",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 359,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19846,6 +20297,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/19074-128.png"
             },
             "description": "Si no matas a tu adversario con esta espada, por lo menos saldrá echando chispas.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 389,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19889,6 +20351,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17307-128.png"
             },
             "description": "Con esta capa atraerás los relámpagos, pero no por eso tendrás las ideas más claras.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 449,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19932,6 +20405,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82095-128.png"
             },
             "description": "Este escudo puede protegerte de los relámpagos de chocolate.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 539,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -19975,6 +20459,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16419-128.png"
             },
             "description": "Las orejas de este sombrero actúan de pararrayos. De este modo, duplicas las posibilidades de ser fulminado.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 629,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20018,6 +20513,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121011-128.png"
             },
             "description": "Menos sucio que el rojo, esta mascotura armoniza perfectamente con tus ideas negras.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 719,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20100,6 +20606,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/7734-128.png"
             },
             "description": "Ideal para romper lo que tus compañeros construyeron ayer.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 749,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20143,6 +20660,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17310-128.png"
             },
             "description": "Con esta capa sobre los hombros, puedes levantar los adoquines de Astrub en busca de restos arqueológicos.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 809,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20186,6 +20714,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82098-128.png"
             },
             "description": "Con este escudo podrás desviar los itinerarios de los dragopavos o crear atajos a tu antojo.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 899,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20229,6 +20768,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16422-128.png"
             },
             "description": "Al ponerte este casco en la cabeza, nadie te aplastará. Sin embargo, todo el mundo te evitará, hasta los habitantes del bosque de Büleck.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 989,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20272,6 +20822,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17334-128.png"
             },
             "description": "Esta capa adopta los colores de su propietario, salvo cuando se pone verde de envidia.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1079,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20315,6 +20876,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/5092-128.png"
             },
             "description": "«Saluda a tus vecinos de frente, apuñálalos a continuación por la espalda». Esa era la filosofía del famoso lacayo Micida.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1109,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20358,6 +20930,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17311-128.png"
             },
             "description": "Esta capa se ha alargado y se le ha añadido un recogepolvo a su extremo. De este modo, podrás seguir abriendo puertas y llevándole las maletas a tus amos sin tener que dejar la limpieza de lado.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1169,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20401,6 +20984,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82099-128.png"
             },
             "description": "Este escudo te protegerá eficazmente contra los castigos corporales infligidos por tus amos. Además, se transforma rápidamente en bandeja para servirles mejor.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1259,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20444,6 +21038,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16423-128.png"
             },
             "description": "Al ponerte este sombrero, tus amos no te perderán nunca de vista y podrán requerir tus servicios continuamente.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1349,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20487,6 +21092,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/4122-128.png"
             },
             "description": "Puedes lanzar este bastón, correr para ir a buscarlo y volver a empezar hasta que estés completamente perdido.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1469,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20530,6 +21146,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17314-128.png"
             },
             "description": "Antiguamente, solo tenías piel sobre los huesos. Ahora, llevas el hueso sobre la piel.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1529,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20573,6 +21200,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82102-128.png"
             },
             "description": "Este escudo te salvará la vida si te enfrentas a adversarios carnívoros: lánzalo y sal corriendo.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1619,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20616,6 +21254,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16426-128.png"
             },
             "description": "Con este sombrero en la cabeza, el Maxilubo pensará que estás para comerte.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1709,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20659,6 +21308,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18102-128.png"
             },
             "description": "Su cabecita de renacuajo te recuerda a alguien, ¿pero a quién?",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1799,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20702,6 +21362,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/6729-128.png"
             },
             "description": "Esta espada no corta mucho, pero qué más da, no tienes por qué usarla, eres el emperador.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1829,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20745,6 +21416,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17318-128.png"
             },
             "description": "Gracias a sus pequeñas hombreras, los patanes comprenderán que hay que llamarte «jefe».",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1889,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20788,6 +21470,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82106-128.png"
             },
             "description": "Si fueras lo bastante fuerte, este escudo podría servirte de shuriken.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 1979,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20831,6 +21524,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16430-128.png"
             },
             "description": "Ponerte este sombrero te da derecho a dirigir a tus camaradas en las batallas de bolas de nieve.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2069,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20874,6 +21578,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121013-128.png"
             },
             "description": "En las bajadas de más del 45%, se aconseja que te agarres con fuerza a sus cuernos.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2159,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20956,6 +21671,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/2081-128.png"
             },
             "description": "Este no es el arco que andabas buscando.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2189,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -20999,6 +21725,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17320-128.png"
             },
             "description": "Esta es la capa preferida por los aventureros más cortos y descarados, pero a los que todo el mundo adora.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2249,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21042,6 +21779,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82108-128.png"
             },
             "description": "Hacer gala de este escudo se considera un signo ostentoso de rebelión.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2339,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21085,6 +21833,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16432-128.png"
             },
             "description": "Si frotas correctamente esta gorra, se activará un pequeño holograma.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2429,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21128,6 +21887,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82116-128.png"
             },
             "description": "Este escudo adopta los colores de su propietario, salvo cuando se pone rojo de furia.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2519,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21171,6 +21941,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/3085-128.png"
             },
             "description": "Con esta varita podrás acoger a tus invitados e indicarles la salida si sus bromas son más divertidas que las tuyas.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2549,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21214,6 +21995,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17321-128.png"
             },
             "description": "Esta capa está forrada de una espuma muy cómoda que amortigua el trasero.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2609,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21257,6 +22049,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82109-128.png"
             },
             "description": "Este escudo se parece a una diana para atraer a los arqueros hacia él. Regálaselo a tus peores enemigos.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2699,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21300,6 +22103,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16433-128.png"
             },
             "description": "Este turbante es muy adecuado para los cabezones, lo esconde todo.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2789,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21343,6 +22157,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16452-128.png"
             },
             "description": "Este sombrero adopta los colores de su propietario, salvo cuando se pone negro de rabia.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3959,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21386,6 +22211,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/8075-128.png"
             },
             "description": "Esta pala será la alegría de los sepultureros, de los jardineros y de los sepultureros de jardineros.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2909,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21429,6 +22265,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17312-128.png"
             },
             "description": "Los huesos cruzados solo pueden significar que esta capa pertenecía a un pirata, o a un chafer especialista de los pulsos.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 2969,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21644,6 +22491,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82100-128.png"
             },
             "description": "Aunque este escudo esté pensado para protegerte de las fracturas, no hará nada para librarte de las facturas.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3059,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21687,6 +22545,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16424-128.png"
             },
             "description": "Si este sombrero no contuviera un distribuidor integrado de gomina, podría servir de escudo.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3149,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21730,6 +22599,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18101-128.png"
             },
             "description": "Esta mascota se desplaza lateralmente para darte la espalda constantemente. Confía en ti o te odia.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3239,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21773,6 +22653,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/19073-128.png"
             },
             "description": "Las dos plumas enganchadas a esta hacha le permiten volar más lejos cuando la lanzas a un adversario.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3269,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21816,6 +22707,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17319-128.png"
             },
             "description": "Las plumas de esta capa ralentizarán tu caída cuando te caigas de la cama.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3329,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21859,6 +22761,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82107-128.png"
             },
             "description": "Las tres plumas de este escudo permiten utilizarlo como búmeran que no vuelve.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3419,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21902,6 +22815,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16431-128.png"
             },
             "description": "Con tantas plumas en la cabeza, solo los píos te tomarán por su jefe.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3509,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -21945,6 +22869,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121012-128.png"
             },
             "description": "Suele estar de mal humor, pero tú también.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3599,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22027,6 +22962,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/19072-128.png"
             },
             "description": "El engranaje no sirve para nada, pero es impresionante. Esta hacha te hace pensar en alguien.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3629,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22070,6 +23016,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17317-128.png"
             },
             "description": "Esta capa contiene suficientes engranajes para hacer funcionar una fábrica entera.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3689,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22113,6 +23070,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82105-128.png"
             },
             "description": "Con este escudo en tu haber, por fin estás equipado para dar marcha atrás.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3779,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22156,6 +23124,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16429-128.png"
             },
             "description": "Este sombrero te dará un aspecto de engranaje, pero hiciste cosas peores en tu adolescencia.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3869,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22199,6 +23178,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/4121-128.png"
             },
             "description": "Este bastón te da derecho a todo, por fin podrás salir de la mesa antes de que todos acaben de comer.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 3989,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22242,6 +23232,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17315-128.png"
             },
             "description": "Esta capa esconde hábilmente tu ausencia de carisma, pero no es lo suficientemente larga para esconder también tu trasero gordote.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4049,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22285,6 +23286,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82103-128.png"
             },
             "description": "Este escudo de cera te permitirá crear fácilmente moldes de las caras de tus adversarios.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4139,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -22328,6 +23340,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16427-128.png"
             },
             "description": "Es el palacio de piojos, pulgas y garrapatas. Quizás porque es muy cómodo y huele a hombre viril.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4229,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -24393,15 +25416,32 @@
                 "relation": "and",
                 "children": [
                     {
-                        "condition": {
-                            "operator": "=",
-                            "int_value": 1,
-                            "element": {
-                                "name": "Estar abonado",
-                                "id": 252
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 1,
+                                    "element": {
+                                        "name": "Subscription active",
+                                        "id": 252
+                                    }
+                                },
+                                "is_operand": true
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 2,
+                                    "element": {
+                                        "name": "Character alignment",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
                             }
-                        },
-                        "is_operand": true
+                        ]
                     },
                     {
                         "condition": {
@@ -24503,15 +25543,32 @@
                 "relation": "and",
                 "children": [
                     {
-                        "condition": {
-                            "operator": "=",
-                            "int_value": 1,
-                            "element": {
-                                "name": "Estar abonado",
-                                "id": 252
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 1,
+                                    "element": {
+                                        "name": "Subscription active",
+                                        "id": 252
+                                    }
+                                },
+                                "is_operand": true
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 1,
+                                    "element": {
+                                        "name": "Character alignment",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
                             }
-                        },
-                        "is_operand": true
+                        ]
                     },
                     {
                         "condition": {
@@ -26128,15 +27185,32 @@
             },
             "description": "Si «maldad» es tu segundo nombre, no lo dudes más; equipa a tu mulagua con estos arreos y muestra tu devoción por la nefasta causa de Brakmar.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 19,
-                    "element": {
-                        "name": "Nivel de alineamiento",
-                        "id": 55
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 2,
+                            "element": {
+                                "name": "Character alignment",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 19,
+                            "element": {
+                                "name": "Nivel de alineamiento",
+                                "id": 55
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -26221,15 +27295,32 @@
             },
             "description": "Reivindica tu lealtad a Bonta equipando a tu mulagua con estos arreos.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 19,
-                    "element": {
-                        "name": "Nivel de alineamiento",
-                        "id": 55
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Character alignment",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 19,
+                            "element": {
+                                "name": "Nivel de alineamiento",
+                                "id": 55
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -27830,6 +28921,17 @@
                     "quantity": 6
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "pods": 1
         },
         {
@@ -28045,6 +29147,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17380-128.png"
             },
             "description": "Lleva con orgullo esta capa para mostrarles a todos lo dedicado que estás a tu gremio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28088,6 +29201,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16512-128.png"
             },
             "description": "Con este sombrero, adopta el estilo de tu gremio y di no al anticonformismo.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30554,6 +31678,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/7741-128.png"
             },
             "description": "Cuando te hiciste con estos nunchakus, te imaginaste al momento haciendo movimientos y figuras de lo más efectivos para impresionar a tus enemigos. Pero después de meses de entrenamiento y de múltiples heridas en la cara y en la entrepierna es cuando uno se da cuenta de lo difícil que es manejar esta arma. Uno no se convierte en ninja tan fácilmente.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4349,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30597,6 +31732,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17397-128.png"
             },
             "description": "Este caparazón le permite al ninja verde guardar sus armas y proteger su trasero. En tu caso, podrás esconder la malformación de tu columna vertebral o esas nalgas que tanto te acomplejan.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4409,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30640,6 +31786,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82186-128.png"
             },
             "description": "Este escudo, hecho a partir de una pizza Margorito aún caliente, no te protegerá en absoluto de los golpes, pero siempre podrás tirárselo a los pies a tus enemigos para distraer su atención y aprovechar para huir cobardemente.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4499,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30683,6 +31840,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16535-128.png"
             },
             "description": "Es cierto que esta bandana naranja está un poco pasada de moda, pero sigue surtiendo su efecto: te has convertido en un vengador misterioso, un defensor de los oprimidos. Tendrás que demostrar estar a la altura.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4589,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30726,6 +31894,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18140-128.png"
             },
             "description": "Detrás de su apariencia adorable, el mapacho es un animal cruel y muy meticuloso. Da un poco de miedo e impresiona a la vez: siempre se llevará al agua a sus enemigos, los maquillará y los vestirá bien para acabar con ellos a sangre fría. Es una costumbre extraña, pero tiene el mérito de darles una muerte digna. Puedes tener la conciencia tranquila.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4679,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30769,6 +31948,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121020-128.png"
             },
             "description": "A diferencia de los mahos firefux, el fuxar no se transformará en yokai fuxar si está en situación de combate. Al contrario, tenderá más a hacerse una bola y a esconderse hasta que acaben los enfrentamientos dejándote hacer todo el trabajo. Creías haber conseguido domar a un peligroso depredador, pero, al final , has ganado una mascota adorable.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5039,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30851,6 +32041,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/8880-128.png"
             },
             "description": "Con esta pala multifuncional, el Caballero Aéreo puede combatir a sus enemigos y trasplantar calabazas en su huertecillo. Es bastante práctica, las cosas como son.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4709,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30894,6 +32095,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17398-128.png"
             },
             "description": "Morgan Forr, apodado el Caballero Aéreo, es un señor mayor (aunque muy en forma para su edad) que defiende a los más vulnerables, en compañía de su fiel corcel volador, Pier. Se reivindica «justiciero independiente» y cuenta que una vez fue dios de una isla celestial. Puede que la soledad haya hecho que se le vaya un poco la olla, pero no por ello deja de ser un héroe para los más humildes.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4769,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30924,6 +32136,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82187-128.png"
             },
             "description": "El Caballero Aéreo ayuda a los más débiles combatiendo a su favor cuando tienen problemas. Para hacerlo, les da un silbato que les permite llamarlo para que acuda en caso de dificultad. Pero está visto que no todo el mundo tiene la misma noción de «situación difícil», por lo que el Caballero tiene una agenda muy cargada que alterna entre combates épicos y tareas domésticas ingratas.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4859,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -30967,6 +32190,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16536-128.png"
             },
             "description": "Según el Caballero Aéreo, este casco es el más aerodinámico que jamás se haya fabricado. Los expertos concuerdan en que este título lo ostenta el kwakosombrero de viento, pero también reconocen que el casco del Caballero tiene «mucho estilo».",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 4949,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -31737,6 +32971,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -31793,6 +33038,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -31849,6 +33105,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -31905,6 +33172,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -31961,6 +33239,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -32017,6 +33306,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82057-128.png"
             },
             "description": "Con este escudo podrás demostrar a todos los aventureros que eres un pionero en el ejercicio de tu oficio.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 200,
+                    "element": {
+                        "name": "Profession level",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -34588,6 +35888,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82213-128.png"
             },
             "description": "Esto no es un escudo. En realidad, se trata de un tipo de planeador con aspecto de escudo que los as'hesinos mantienen en alto antes de saltar desde un punto elevado, para introducirse o escapar por aire de algún lugar. La tela es muy delicada, así que el simple encontronazo con un pajarito en pleno vuelo podría rasgarla, y tú acabarías cayendo. De este modo, incluso los as'hesinos más experimentados apenas lo usan, dado lo poco propensos que son a terminar su vida de una forma tan poco gloriosa.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5219,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -34631,6 +35942,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82214-128.png"
             },
             "description": "Que un escudo forme parte de los objetos de un as'hesino podría ser sorprendente, pero hay una explicación muy sencilla. Lo que pasa es que los aprendices a veces fracasan en sus primeros intentos de asesinato, así que se les entrega un escudo para que intenten sobrevivir después de haber desperdiciado tan lamentablemente la oportunidad de matar a alguien desprevenido e indefenso.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5399,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -34674,6 +35996,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17419-128.png"
             },
             "description": "Desde que te has hecho con esta capa, sueles tener ganas de saltar desde alturas absurdas solo por diversión. Siempre que abajo haya un carro lleno de paja colocado en el lugar exacto, podrás sobrevivir a la caída. Puede parecer extraño, pero te sorprendería la cantidad de carros llenos de paja colocados en los lugares exactos que hay al pie de casi todos los puntos elevados desde los que podrías saltar. Es como si los hubieran puesto ahí a propósito...",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5129,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -34717,6 +36050,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16557-128.png"
             },
             "description": "Di adiós a las entradas en escena desastrosas por culpa de un golpe de viento que se lleva volando tu capucha antes de tiempo, y tu credibilidad con ella. El armazón situado en su interior asegura una fijación perfecta de la capucha, digna de los mayores as'hesinos. No obstante, ya no podrás girar ni levantar la cabeza, lo que podría ser molesto cuando tengas que mirar a derecha e izquierda y a izquierda y derecha antes de cruzar la calle.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5309,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -34760,6 +36104,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/5099-128.png"
             },
             "description": "Estas dagas se han diseñado para acabar con los adversarios de forma hábil y astuta, pero, al usarlas, nos dimos cuenta de que también tenían otra habilidad muy especial. Si te atacan de frente y consigues bloquear el ataque con ellas, tu cuerpo se moverá por sí solo para contratacar y, con toda seguridad, matar a tu adversario. Si tus enemigos fueran lo bastante inteligentes para atacarte todos a la vez, no tendrías ninguna oportunidad; pero, como insisten en ponerse en fila india y atacar por turnos, provocarás una masacre.",
+            "conditions": {
+                "condition": {
+                    "operator": ">",
+                    "int_value": 5069,
+                    "element": {
+                        "name": "Accumulated subscription duration",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -39735,6 +41090,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/182051-128.png"
             },
             "description": "Ideal para desfilar, estos arreos protegerán a tu montura de los gritos y los pétalos de flores.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -40191,6 +41557,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/182046-128.png"
             },
             "description": "Con estos arreos en tu montura, habrás encontrado al solución casi perfecta para rechazar las insinuaciones de otros dragopavos.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Subscription active",
+                        "id": 252
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -75725,6 +77102,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17555-128.png"
             },
             "description": "Viste esta capa con orgullo, para mostrarles a todos cuánto te implicas en tu alianza.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2,
+                    "element": {
+                        "name": "Member of an alliance",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -75768,6 +77156,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82420-128.png"
             },
             "description": "Este escudo mágico es el reflejo del alma de tu alianza.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2,
+                    "element": {
+                        "name": "Member of an alliance",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -75811,6 +77210,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16742-128.png"
             },
             "description": "Con este tocado, adopta el estilo de tu alianza y di no al anticonformismo.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 2,
+                    "element": {
+                        "name": "Member of an alliance",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -85423,6 +86833,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17624-128.png"
             },
             "description": "Ser un héroe es también llevar el peso del mundo, y el de tus errores, sobre los hombros. Llegados a este punto, añadirles una capa no debería de cambiar mucho las cosas, pero te dará algo de consuelo en este camino plagado de obstáculos.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 30,
+                    "element": {
+                        "name": "Equipment slot",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -88147,6 +89568,17 @@
                     "quantity": 3
                 }
             ],
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "pods": 1
         },
         {
@@ -88807,6 +90239,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164920-128.png"
             },
             "description": "¡Los accesorios indispensables si quieres afrontar con estilo las pruebas que te depara el destino! Dicho eso, si te cuesta abrir un bote de mermelada, estas hombreras no te servirán de nada.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 30,
+                    "element": {
+                        "name": "Equipment slot",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -100973,6 +102416,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/121185-128.png"
             },
             "description": "Con esta mascotura, luce con orgullo el estandarte de tu gremio vayas donde vayas.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -102556,6 +104010,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82575-128.png"
             },
             "description": "Los miembros del gremio de los adoradores de onis no temen los golpes, sobre todo si llevan este escudo.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -102599,6 +104064,17 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164296-128.png"
             },
             "description": "Cuando viajó a la isla de Pandala para cumplir una misión de control de su población, una aventurera sintió una total admiración por los yokais, y muy especialmente por los onis. Decidió entonces formar su propio gremio e imponer un uniforme oficial a todos sus miembros. Hacerse pasar por un oni le importaba tanto que, a día de hoy, se desconoce cuál era el nombre de aquella aventurera.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 1,
+                    "element": {
+                        "name": "Member of a guild",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
