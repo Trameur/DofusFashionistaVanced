@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Retro Beta carries its own data, reads every Retro table through the Retro rules, forbids three more rows by default, builds a Retro set, and no reader page, route or sitemap names it."""
+"""Retro Beta carries its own data, reads every Retro table through the Retro rules, forbids the Retro rows by default, builds a Retro set, and no reader page, route or sitemap names it."""
 import glob
 import importlib
 import json
@@ -9,7 +9,6 @@ import sqlite3
 from django.contrib.auth.models import User
 from django.test import RequestFactory, SimpleTestCase, TestCase
 
-from chardata.image_store import RETRO_PLACEHOLDER, get_image_url
 from chardata.lock_forbid import DEFAULT_EXCLUSION_ANKAMA_IDS, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION, get_default_exclusions
 from chardata.spell_buffs import get_damage_spells_for_version, retro_spell_module
 from chardata.targets import TARGET_VERSIONS
@@ -49,17 +48,18 @@ def table(module_name, attribute):
     return getattr(importlib.import_module(module_name), attribute)
 
 
-def beta_only_exclusions():
-    return DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[KEY][len(DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN]):]
+# A tester mount and an unfinished cloak, first in the Retro Beta, in Retro since 1.50
+ROWS_SINCE_1_50 = (7810, 20361)
+WABBIT_GM_BELT = 6498
+WABBIT_GM = 182
 
 
 class RetroBetaCarriesItsOwnDataTests(SimpleTestCase):
 
-    def test_its_item_database_has_the_retro_catalogue_and_more(self):
+    def test_its_item_database_holds_nearly_the_whole_retro_catalogue(self):
         beta = {item.ankama_id for item in get_structure(KEY).get_available_items_list()}
         retro = {item.ankama_id for item in get_structure(MAIN).get_available_items_list()}
         self.assertGreater(len(beta), 0.95 * len(retro))
-        self.assertTrue(beta - retro)
 
     def test_every_per_version_json_table_of_retro_has_a_retro_beta_file(self):
         folders = per_key_tables()
@@ -117,59 +117,63 @@ class RetroBetaReadsTheRetroTablesTests(SimpleTestCase):
                 self.assertIn(KEY, table(module_name, without))
 
 
-class RetroBetaForbidsThreeMoreRowsByDefaultTests(SimpleTestCase):
+class Retro150RowsAreForbiddenByDefaultTests(SimpleTestCase):
 
-    def rows(self):
-        connection = sqlite3.connect(get_items_db_path(KEY))
+    def rows(self, key):
+        connection = sqlite3.connect(get_items_db_path(key))
         self.addCleanup(connection.close)
         return connection
 
-    def test_its_list_is_the_retro_list_and_three_rows_no_list_covers(self):
-        self.assertEqual(DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN],
-                         DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[KEY][:len(DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN])])
-        extra = beta_only_exclusions()
-        self.assertEqual(3, len(extra))
-        for ankama_id in extra:
+    def test_the_beta_list_is_the_retro_list_and_holds_the_rows_no_list_covers(self):
+        self.assertEqual(DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN], DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[KEY])
+        for ankama_id in ROWS_SINCE_1_50:
             with self.subTest(ankama_id=ankama_id):
+                self.assertIn(ankama_id, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN])
                 self.assertNotIn(ankama_id, DEFAULT_EXCLUSION_ANKAMA_IDS)
-                self.assertNotIn(ankama_id, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[MAIN])
 
-    def test_the_gm_row_is_named_gm(self):
-        names = [row[0] for row in self.rows().execute(
-            'SELECT name FROM items WHERE ankama_id IN (%s)' % ','.join('?' * 3), beta_only_exclusions())]
-        self.assertEqual(1, sum(1 for name in names if 'GM' in name.split()))
+    def test_the_wabbit_gm_belt_drops_from_its_monster_and_is_not_forbidden(self):
+        for key in (MAIN, KEY):
+            with self.subTest(version=key):
+                drops = self.rows(key).execute(
+                    'SELECT d.monster_ankama_id FROM item_drops d JOIN items i ON i.id = d.item '
+                    'WHERE i.ankama_id = ?', (WABBIT_GM_BELT,)).fetchall()
+                self.assertIn((WABBIT_GM,), drops)
+                self.assertNotIn(WABBIT_GM_BELT, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[key])
 
     def test_the_tester_mount_has_ten_times_the_prospecting_of_any_other(self):
-        rows = self.rows().execute(
-            "SELECT i.ankama_id, s.value FROM stats_of_item s JOIN items i ON i.id = s.item "
-            "JOIN stats t ON t.id = s.stat JOIN item_types y ON y.id = i.type "
-            "WHERE t.name = 'Prospecting' AND y.name = 'Pet'").fetchall()
-        extra = set(beta_only_exclusions())
-        tester = [value for ankama_id, value in rows if ankama_id in extra]
-        others = [value for ankama_id, value in rows if ankama_id not in extra]
-        self.assertEqual(1, len(tester))
-        self.assertGreaterEqual(tester[0], 10 * max(others))
+        for key in (MAIN, KEY):
+            with self.subTest(version=key):
+                rows = self.rows(key).execute(
+                    "SELECT i.ankama_id, s.value FROM stats_of_item s JOIN items i ON i.id = s.item "
+                    "JOIN stats t ON t.id = s.stat JOIN item_types y ON y.id = i.type "
+                    "WHERE t.name = 'Prospecting' AND y.name = 'Pet'").fetchall()
+                tester = [value for ankama_id, value in rows if ankama_id in ROWS_SINCE_1_50]
+                others = [value for ankama_id, value in rows if ankama_id not in ROWS_SINCE_1_50]
+                self.assertEqual(1, len(tester))
+                self.assertGreaterEqual(tester[0], 10 * max(others))
 
-    def test_the_wip_row_is_new_and_has_no_icon(self):
-        structure = get_structure(KEY)
-        drawn = [ankama_id for ankama_id in beta_only_exclusions()
-                 if get_image_url(structure.get_item_by_ankama_id(ankama_id).type,
-                                  structure.get_item_by_ankama_id(ankama_id).name, KEY) == RETRO_PLACEHOLDER]
-        unseen = [ankama_id for ankama_id in drawn if get_structure(MAIN).get_item_by_ankama_id(ankama_id) is None]
-        self.assertEqual(1, len(unseen))
+    def test_the_unfinished_row_carries_no_stat(self):
+        for key in (MAIN, KEY):
+            with self.subTest(version=key):
+                counts = dict(self.rows(key).execute(
+                    'SELECT i.ankama_id, COUNT(s.stat) FROM items i LEFT JOIN stats_of_item s ON s.item = i.id '
+                    'WHERE i.ankama_id IN (%s) GROUP BY i.ankama_id' % ','.join('?' * len(ROWS_SINCE_1_50)),
+                    ROWS_SINCE_1_50).fetchall())
+                self.assertEqual(1, sum(1 for count in counts.values() if count == 0))
 
-    def test_the_three_rows_stay_in_the_catalogue_and_are_forbidden_by_default(self):
+    def test_the_rows_stay_in_the_catalogue_and_are_forbidden_by_default(self):
         self.addCleanup(set_current_game_version, 'dofus3')
-        set_current_game_version(KEY)
-        structure = get_structure(KEY)
-        available = {item.ankama_id for item in structure.get_available_items_list()}
-        removed = dict(self.rows().execute('SELECT ankama_id, removed FROM items').fetchall())
-        default = set(get_default_exclusions(None))
-        for ankama_id in beta_only_exclusions():
-            with self.subTest(ankama_id=ankama_id):
-                self.assertIn(ankama_id, available)
-                self.assertFalse(removed[ankama_id])
-                self.assertIn(structure.get_item_by_ankama_id(ankama_id).id, default)
+        for key in (MAIN, KEY):
+            set_current_game_version(key)
+            structure = get_structure(key)
+            available = {item.ankama_id for item in structure.get_available_items_list()}
+            removed = dict(self.rows(key).execute('SELECT ankama_id, removed FROM items').fetchall())
+            default = set(get_default_exclusions(None))
+            for ankama_id in ROWS_SINCE_1_50:
+                with self.subTest(version=key, ankama_id=ankama_id):
+                    self.assertIn(ankama_id, available)
+                    self.assertFalse(removed[ankama_id])
+                    self.assertIn(structure.get_item_by_ankama_id(ankama_id).id, default)
 
 
 class RetroBetaStoresNoMovementSentinelTests(SimpleTestCase):

@@ -69,7 +69,6 @@ class RetroBetaHasItsStampsTests(SimpleTestCase):
 
     def test_the_footer_stamp_is_its_own_build(self):
         self.assertEqual(fashionista_version.FASHIONISTA_RETROBETA_VERSION, settings.SITE_VERSIONS['retrobeta'])
-        self.assertNotEqual(settings.SITE_VERSIONS['retro'], settings.SITE_VERSIONS['retrobeta'])
 
     def test_its_timeline_ends_on_its_stamp(self):
         patch = '.'.join(fashionista_version.FASHIONISTA_RETROBETA_VERSION.split('.')[:2])

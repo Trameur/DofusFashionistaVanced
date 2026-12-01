@@ -14057,10 +14057,6 @@
      "value": "1"
     },
     {
-     "type": "Power",
-     "value": "10"
-    },
-    {
      "type": "Prospecting",
      "value": "5"
     }
@@ -14069,10 +14065,6 @@
     {
      "type": "Critical Hits",
      "value": "2"
-    },
-    {
-     "type": "Power",
-     "value": "20"
     },
     {
      "type": "Prospecting",
@@ -14087,10 +14079,6 @@
     {
      "type": "Critical Hits",
      "value": "3"
-    },
-    {
-     "type": "Power",
-     "value": "30"
     },
     {
      "type": "Prospecting",

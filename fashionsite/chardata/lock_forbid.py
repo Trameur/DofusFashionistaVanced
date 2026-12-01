@@ -436,11 +436,12 @@ DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION = {
         13171,  # Nolifishield (Grobe dungeon key shield)
         11761,  # Le Divhugalch (unobtainable joke staff)
         11745,  # Epee Clipse (GM sword)
+        7810,   # Ebony and Ivory Dragoturkey (tester mount, 1000 prospecting)
+        20361,  # Zabelle Arms (unfinished cloak, no stat)
     ],
 }
 DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['touchbeta'] = DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['touch']
-DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['retrobeta'] = (
-    DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['retro'] + [6498, 7810, 20361])
+DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['retrobeta'] = DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['retro']
 
 def get_default_exclusions(char):
     s = get_structure()
