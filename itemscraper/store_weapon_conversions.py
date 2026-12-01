@@ -353,6 +353,8 @@ def _retro(languages, notes, source_language=RETRO_LANGUAGE, version='retro'):
         if not jobs or not jobs <= smiths:
             continue
         named = {words[word.lower()] for word in naming.findall(record.get('d') or '')}
+        if not named:
+            continue
         if len(named) != 1:
             notes.append('%s: a weapon smith item naming %d elements, skipped'
                          % (key, len(named)))
