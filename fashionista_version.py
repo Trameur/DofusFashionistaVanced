@@ -119,7 +119,7 @@ PATCH_TIMELINE = {
 # seven lang categories and all 9428 rendered clips standing still. Both were
 # re-scraped on 2026-09-15 and both databases came out identical, every table
 # compared as a set of rows.
-WATCHED_RETRO_BUILD = "1.50.0.5788.473-b1f2665"
+WATCHED_RETRO_BUILD = "1.50.0.5793.475-ceabfc2"
 WATCHED_TOUCH_ASSETS = "3.3.12_3aBBdvo4IHy0kS1LccWaHBTXI9ekER57"
 
 WATCHED_TOUCH_BETA_ASSETS = "3.4.4_C_DCP0c*cAXPq_jZFzATAQJ_wgR9YNRn"
