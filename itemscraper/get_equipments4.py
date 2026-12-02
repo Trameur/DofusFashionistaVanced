@@ -27,6 +27,11 @@ from PIL import Image, ImageChops, ImageStat
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'fashionistapulp'))
 
 from fashionistapulp.fashion_util import normalize_name, safe_icon_name
@@ -132,9 +137,7 @@ def store_image(new_content, filename, threshold=0.01):
         print(f"Skipping {filename}: change below {threshold * 100:.2f}%.")
         return False
     os.makedirs(os.path.dirname(filename), exist_ok=True)
-    with open(filename, 'wb') as file:
-        file.write(new_content)
-    return True
+    return image_guard.write_bytes(filename, new_content)
 
 
 def download_image(url, filename, threshold=0.01, session=None):

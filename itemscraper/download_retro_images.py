@@ -51,6 +51,11 @@ from download_retro_monster_artworks import (
     download_manifest, load_fragment, download_file, find_tool, clip_differs)
 import retro_release
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 STATIC = ROOT / 'fashionsite' / 'chardata' / 'static' / 'chardata'
 ICON_PREFIX = 'resources/app/retroclient/clips/items/'
 CACHE_DIR = Path(__file__).resolve().parent / 'retro_raw' / 'item_icons'
@@ -276,7 +281,7 @@ def main(argv=None):
                 for dest in todo[key]:
                     try:
                         dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_bytes(png)
+                        image_guard.write_bytes(dest, png)
                         written += 1
                     except OSError:
                         bad_write += 1

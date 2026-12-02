@@ -31,6 +31,11 @@ for path in (PROJECT_ROOT, CURRENT_DIRECTORY,
 
 from fashionistapulp.transcendence import DEFAULT_FOLDER  # noqa: E402
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 ICON_FOLDER = os.path.join(PROJECT_ROOT, 'fashionsite', 'chardata', 'static',
                            'chardata', 'runes_transcendance')
 WORK_FOLDER = {'dofus3': CURRENT_DIRECTORY,
@@ -71,7 +76,7 @@ def missing_icons(version, icon_folder=ICON_FOLDER, table_folder=DEFAULT_FOLDER,
 def save_icon(data, destination):
     image = Image.open(io.BytesIO(data)).convert('RGBA')
     image = image.resize((ICON_PX, ICON_PX), Image.LANCZOS)
-    image.save(destination, 'WEBP', quality=90, method=6)
+    image_guard.save(image, destination, 'WEBP', quality=90, method=6)
 
 
 def main():

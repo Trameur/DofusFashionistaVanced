@@ -36,6 +36,11 @@ from PIL import Image
 
 import touch_channels
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(CURRENT_DIR)
 
@@ -117,8 +122,7 @@ def fetch_one(session, monster_id, url, dirs):
     except Exception:
         return 'error'
     for directory in dirs:
-        with open(os.path.join(directory, name), 'wb') as fh:
-            fh.write(buffer.getvalue())
+        image_guard.write_bytes(os.path.join(directory, name), buffer.getvalue())
     return 'ok'
 
 

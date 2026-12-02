@@ -46,6 +46,10 @@ try:
     from itemscraper import wakfu_http
 except ImportError:
     import wakfu_http
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
 
 HERE = Path(__file__).resolve().parent.parent
 STATIC = HERE / 'fashionsite' / 'chardata' / 'static' / 'chardata' / 'items'
@@ -95,7 +99,7 @@ def store(body, path):
         picture.load()
         if picture.mode not in ('RGBA', 'LA'):
             picture = picture.convert('RGBA')
-        picture.save(str(path), 'WEBP', quality=90, method=6)
+        image_guard.save(picture, str(path), 'WEBP', quality=90, method=6)
 
 
 def main(argv=None):

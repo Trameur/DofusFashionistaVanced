@@ -36,6 +36,11 @@ from PIL import Image
 
 import touch_channels
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(CURRENT_DIR)
 
@@ -218,7 +223,7 @@ def sync_icons(ids, urls, targets_root, sources, fetch, force=False, keys=None):
             picture = icon_picture(content)
             stale = [t for t in targets if not same_picture(t, picture)]
             for target in stale:
-                picture.save(target)
+                image_guard.save(picture, target)
             record[ankama_id] = key
             counts['written' if stale else 'same'] += 1
         except Exception as exc:

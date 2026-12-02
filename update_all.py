@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'itemscraper'))
 import update_audit as audit  # noqa: E402
+import image_guard  # noqa: E402
 import release_items  # noqa: E402
 import touch_channels  # noqa: E402
 
@@ -1448,6 +1449,15 @@ def repair_other_versions(run, inventories):
                                                'unrestored': unrestored}
 
 
+def record_kept_images(run):
+    try:
+        lines = run['kept_images'].read_text(encoding='utf-8').splitlines()
+    except (KeyError, OSError):
+        return
+    run['report']['kept_images'] = list(dict.fromkeys(line[len(image_guard.LINE_PREFIX):]
+                                                      for line in lines if line.startswith(image_guard.LINE_PREFIX)))
+
+
 def record_changed_images(run):
     if not run['image_manifest']:
         return
@@ -1643,6 +1653,9 @@ def report_markdown(report):
     for row in report.get('versions', []):
         lines += version_block(row) + ['']
     lines += tests_block(report) + ['']
+    if report.get('kept_images'):
+        lines += ['## Larger images kept, the update had smaller ones: %d' % len(report['kept_images']), '']
+        lines += ['- ' + line for line in report['kept_images']] + ['']
     for key, images in report.get('shared_images', {}).items():
         if images['lost']:
             lines.append('Shared images of %s lost: %d, put back: %d' % (NAMES[key], len(images['lost']),
@@ -1685,6 +1698,8 @@ def print_summary(report, directory):
             print('  Cause: %s' % row.get('cause', '?'))
             if row.get('restore_error'):
                 print('  Restore stopped: ' + row['restore_error'])
+    if report.get('kept_images'):
+        print('%d larger images kept, the update had smaller ones (see the summary).' % len(report['kept_images']))
     for error in report['errors']:
         print('Cause: ' + error)
     for check in checks_to_review(report):
@@ -1716,6 +1731,7 @@ def write_report(report, directory):
 def finish(run, locks):
     report = run['report']
     try:
+        record_kept_images(run)
         if not report.get('interrupted'):
             record_changed_images(run)
     except KeyboardInterrupt:
@@ -1739,7 +1755,8 @@ def execute(rows, keys, images, args):
     report = {'status': RUNNING, 'directory': str(directory), 'versions': [], 'checks': [],
               'errors': [], 'warnings': [], 'shared_images': {}}
     run = {'directory': directory, 'report': report, 'rows': rows, 'images': images, 'args': args,
-           'image_manifest': None}
+           'image_manifest': None, 'kept_images': directory / 'kept-larger-images.txt'}
+    os.environ[image_guard.SKIPPED_FILE_ENV] = str(run['kept_images'])
     locks = contextlib.ExitStack()
     try:
         locks.enter_context(exclusive(args.running_file, 'run=%s' % directory))

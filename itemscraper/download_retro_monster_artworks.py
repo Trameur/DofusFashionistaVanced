@@ -48,6 +48,11 @@ from PIL import Image
 
 import retro_release
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(CURRENT_DIR)
 
@@ -342,8 +347,7 @@ def _save_webp(image, webp_name, dirs):
     buffer = io.BytesIO()
     image.save(buffer, 'WEBP', quality=82, method=6)
     for directory in dirs:
-        with open(os.path.join(directory, webp_name), 'wb') as fh:
-            fh.write(buffer.getvalue())
+        image_guard.write_bytes(os.path.join(directory, webp_name), buffer.getvalue())
 
 
 def render_swf(swf_path, webp_name, dirs, java, ffdec_jar, resvg_exe):

@@ -31,7 +31,6 @@ import importlib.util
 import io
 import json
 import os
-import shutil
 import struct
 import sys
 from pathlib import Path, PurePosixPath
@@ -44,6 +43,7 @@ from fashionistapulp.reserved_filenames import safe_asset_stem  # noqa: E402
 if str(ROOT / 'itemscraper') not in sys.path:
     sys.path.insert(0, str(ROOT / 'itemscraper'))
 import cytrus_cdn  # noqa: E402
+import image_guard  # noqa: E402
 from version_tags import version_key  # noqa: E402
 
 CONSTANTS = ROOT / 'fashionistapulp' / 'fashionistapulp' / 'dofus_constants_dofus2.py'
@@ -263,7 +263,7 @@ def main():
             not_in_pool[name] = ids
             continue
         for directory in STATIC_DIRS:
-            shutil.copy2(source, directory / ('%s.png' % stem))
+            image_guard.copy(source, directory / ('%s.png' % stem))
         written += 1
 
     client = {}
@@ -284,7 +284,7 @@ def main():
             continue
         png = page_sized(data)
         for directory in STATIC_DIRS:
-            (directory / ('%s.png' % safe_asset_stem(name))).write_bytes(png)
+            image_guard.write_bytes(directory / ('%s.png' % safe_asset_stem(name)), png)
         from_client += 1
 
     print('dofus2 spell icons: %d written from the pool, %d from the client'

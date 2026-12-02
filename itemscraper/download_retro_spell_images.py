@@ -58,6 +58,11 @@ sys.path.insert(0, str(ROOT / 'fashionistapulp'))
 from fashionistapulp.reserved_filenames import safe_asset_stem  # noqa: E402
 import retro_release  # noqa: E402
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 DEST = ROOT / 'fashionsite' / 'chardata' / 'static' / 'chardata' / 'spells' / 'retro'
 SPELL_REFERENCE = ROOT / 'fashionsite' / 'chardata' / 'spell_reference' / 'retro.json'
 LANG_SPELLS = Path(__file__).resolve().parent / 'retro_raw' / 'spells_fr.json'
@@ -158,7 +163,7 @@ def download_from_mirror(missing):
             left[name] = sid
             continue
         DEST.mkdir(parents=True, exist_ok=True)
-        img.save(_icon_path(name))
+        image_guard.save(img, _icon_path(name))
         written += 1
     print('mirror: written=%d not served=%d' % (written, len(left)))
     return left
@@ -263,7 +268,7 @@ def compose_missing(missing, targets, java, ffdec_jar, resvg_exe,
         out.paste(white, (SIZE // 2 - m.width // 2, SIZE // 2 - m.height // 2),
                   white)
         dest.mkdir(parents=True, exist_ok=True)
-        out.save(_icon_path(name, dest))
+        image_guard.save(out, _icon_path(name, dest))
         written += 1
         print('  %s: composed (up %d)' % (name, info['up']))
     print('composed=%d failed=%d' % (written, failed))

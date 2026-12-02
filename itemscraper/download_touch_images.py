@@ -32,6 +32,11 @@ from fashionistapulp.fashion_util import normalize_name, safe_icon_name
 from get_equipments_touch import load_item_types, resolve_type
 import touch_channels
 
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
+
 CONFIG_URL = touch_channels.config_url('login')
 FALLBACK_ASSETS_URL = ("https://dofustouch.cdn.ankama.com/assets/"
                        "3.2.4_sF,kf0I9t9aOjYb3X_EPiZJZYCo.brI5")
@@ -153,7 +158,7 @@ def main(argv=None):
             continue
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(png)
+            image_guard.write_bytes(dest, png)
         except OSError:
             bad_name += 1
             continue
@@ -196,7 +201,7 @@ def main(argv=None):
                 out = io.BytesIO()
                 img.save(out, format='PNG')
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(out.getvalue())
+                image_guard.write_bytes(dest, out.getvalue())
                 m_written += 1
             except Exception:
                 m_missing += 1

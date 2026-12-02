@@ -5,7 +5,6 @@ import argparse
 import importlib.util
 import json
 import re
-import shutil
 import sys
 import tarfile
 from dataclasses import dataclass
@@ -25,6 +24,11 @@ try:
     from itemscraper.version_tags import version_key
 except ModuleNotFoundError:
     from version_tags import version_key
+
+try:
+    from itemscraper import image_guard
+except ImportError:
+    import image_guard
 
 # Ahead of the import, not in a fallback: the repo root holds a `fashionistapulp`
 # directory that shadows the package as a namespace one, so a first attempt binds
@@ -418,8 +422,7 @@ def copy_spell_icons(
             if (target_path.exists() and not overwrite
                     and same_picture(source_path, target_path)):
                 continue
-            shutil.copy2(source_path, target_path)
-            copied = True
+            copied = image_guard.copy(source_path, target_path) or copied
         if copied or overwrite:
             stats.written += 1
         else:
