@@ -9538,6 +9538,10 @@ msgstr ""
 msgid "A maximum caps a characteristic. Never above: no set goes over it. Counts up to: a set may go over it, but the points above it no longer count for the weights."
 msgstr ""
 
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Counts up to is not offered on a characteristic that others raise, such as HP from Vitality."
+msgstr ""
+
 #: chardata/templates/chardata/infeasible.html
 #, python-format
 msgid "%(kept)s of %(total)s maximum kept"

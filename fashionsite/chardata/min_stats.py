@@ -18,7 +18,7 @@ import pickle
 from chardata.char_blobs import read_char_blob
 from chardata.temporix_mode import char_uses_temporix
 from fashionistapulp.dofus_constants import get_stat_maximum
-from fashionistapulp.model import MAXIMUM_ABSOLUTE, MAXIMUM_MODES
+from fashionistapulp.model import MAXIMUM_ABSOLUTE, MAXIMUM_MODES, _minimum_dependencies
 from fashionistapulp.structure import get_structure
 
 MAXIMUMS_KEY = 'maximums'
@@ -41,6 +41,11 @@ def clean_maximums(maximums):
             continue
         kept[name] = {'value': value, 'mode': mode}
     return kept
+
+
+def counts_up_to_offered(version, stat_name):
+    """Counts up to cuts only the stat's own part, so it is offered where no other stat adds to it."""
+    return stat_name not in _minimum_dependencies(version)
 
 
 def get_max_stats(char):

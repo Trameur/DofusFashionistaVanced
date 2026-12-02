@@ -30,7 +30,8 @@ logger = logging.getLogger(__name__)
 from chardata.build_name import display_name
 from chardata.gallery_visibility import sentence_for as _gallery_sentence_for
 from chardata.translation_util import localized_stat_name
-from chardata.min_stats import get_max_stats, get_min_stats_digested_by_key
+from chardata.min_stats import (counts_up_to_offered, get_max_stats,
+                                get_min_stats_digested_by_key)
 from chardata.presets import choices_line, guard_facts, guard_line
 from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
                                      MOUNT_SLOT, PREVIEW_SIZES, SLOT_TO_NODE,
@@ -142,7 +143,7 @@ def _constraints_reached(char, solution):
 
 
 def _maximums_reached(char, solution):
-    """[{name, asked, reached, met, truncate}] for the project's maximums."""
+    """[{name, asked, reached, met, truncate}] for the project's maximums; a Counts up to saved on a stat others add to is left out, as the sheet total is not what it cuts."""
     if solution is None:
         return []
     try:
@@ -156,8 +157,10 @@ def _maximums_reached(char, solution):
         stat = get_structure().get_stat_by_name(name)
         if stat is None or totals.get(stat.key) is None:
             continue
-        reached = int(round(totals[stat.key]))
         truncate = entry['mode'] == MAXIMUM_TRUNCATE
+        if truncate and not counts_up_to_offered(char.game_version, name):
+            continue
+        reached = int(round(totals[stat.key]))
         rows.append({'name': localized_stat_name(name), 'asked': entry['value'],
                      'reached': reached, 'met': truncate or reached <= entry['value'],
                      'truncate': truncate})

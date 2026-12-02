@@ -2,6 +2,7 @@
 """Maximums live in the minimums blob: a build saved before them reads none, the forms save them, copies carry them and a maximum below its minimum is explained."""
 import json
 import pickle
+import re
 
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
@@ -9,9 +10,11 @@ from django.test import RequestFactory, TestCase
 from chardata.char_blobs import read_char_blob
 from chardata.coaching_view import create_build
 from chardata.fashion_action import _model_input
-from chardata.min_stats import (MAXIMUMS_KEY, get_max_stats, get_min_stats_digested,
-                                maximums_below_their_minimum, set_max_stats, solver_maximums)
+from chardata.min_stats import (MAXIMUMS_KEY, counts_up_to_offered, get_max_stats,
+                                get_min_stats_digested, maximums_below_their_minimum,
+                                set_max_stats, solver_maximums)
 from chardata.models import Char
+from chardata.solution_view import _maximums_reached
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (_BuildMixin, _Clock,
                                                                       _ElasticModel)
 from chardata.version_copy import copy_build
@@ -154,6 +157,47 @@ class TheFormsSaveTheMaximumsTests(_ABuild):
         state = json.loads(page.split('id="wm-state" type="application/json">', 1)[1]
                            .split('</script>', 1)[0])
         self.assertEqual(2, len(state['maximums']))
+
+
+class CountsUpToIsOfferedOnlyWhereNoOtherStatAddsTests(_ABuild):
+
+    SAVED_ON_HP = {'HP': {'value': 5000, 'mode': MAXIMUM_TRUNCATE},
+                   'Vitality': {'value': 4000, 'mode': MAXIMUM_TRUNCATE}}
+
+    def option(self, page, key):
+        return re.search(r'<option[^>]* value="%s"[^>]*>' % key, page).group(0)
+
+    def test_the_page_marks_hp_and_initiative_never_above_only(self):
+        set_max_stats(self.char, {'Initiative': {'value': 900, 'mode': MAXIMUM_ABSOLUTE}})
+        page = self.client.get('/stats/%d/' % self.char.pk).content.decode('utf-8')
+        self.assertIn('data-absolute-only="1"', self.option(page, 'hp'))
+        self.assertIn('data-absolute-only="1"', self.option(page, 'init'))
+        self.assertNotIn('data-absolute-only', self.option(page, 'vit'))
+        self.assertIn('Counts up to is not offered on a characteristic that others raise', page)
+
+    def test_each_game_version_reads_its_own_dependencies(self):
+        self.assertFalse(counts_up_to_offered('dofus3', 'Pods'))
+        self.assertTrue(counts_up_to_offered('touch', 'Pods'))
+        self.assertFalse(counts_up_to_offered('touch', 'Dodge'))
+        self.assertTrue(counts_up_to_offered('retro', 'Vitality'))
+
+    def test_a_saved_counts_up_to_on_hp_still_loads(self):
+        set_max_stats(self.char, self.SAVED_ON_HP)
+        char = Char.objects.get(pk=self.char.pk)
+        self.assertEqual(self.SAVED_ON_HP, get_max_stats(char))
+        self.assertIn({'key': 'hp', 'value': 5000, 'mode': MAXIMUM_TRUNCATE},
+                      page_state(char)['maximums'])
+
+    def test_the_solution_page_leaves_out_a_counts_up_to_on_hp(self):
+        set_max_stats(self.char, self.SAVED_ON_HP)
+
+        class Solution(object):
+            def get_stats_total(self):
+                return {'hp': 9000, 'vit': 5000}
+
+        rows = _maximums_reached(Char.objects.get(pk=self.char.pk), Solution())
+        self.assertEqual([('Vitality', 4000, 5000)],
+                         [(row['name'], row['asked'], row['reached']) for row in rows])
 
 
 class ACopyCarriesTheMaximumsTests(_ABuild):

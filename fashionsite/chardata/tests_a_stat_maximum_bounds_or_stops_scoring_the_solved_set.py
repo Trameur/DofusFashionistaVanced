@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A maximum either keeps a characteristic of the solved set at most its value, or stops scoring it above that value."""
+import math
+
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
 
@@ -229,7 +231,7 @@ class ATruncatedStatWithDependenciesNeverPaysToLowerThemTests(_ASolve):
         bound = _minimum_bound(self.version, name, value, self.level)
         stat = self.structure.get_stat_by_name(name)
         scored = capped.problem.pulp_vars['%s_%d' % (TRUNCATED_PREFIX, stat.id)].varValue
-        self.assertAlmostEqual(min(self.variable(capped, name), max(0, bound)), scored, places=4)
+        self.assertAlmostEqual(min(self.variable(capped, name), bound), scored, places=4)
         objective = capped.problem.pulp_lp.objective.value()
         self.assertGreaterEqual(objective, plain.problem.pulp_lp.objective.value() - 1e-3)
         self.assertLessEqual(objective,
@@ -239,9 +241,6 @@ class ATruncatedStatWithDependenciesNeverPaysToLowerThemTests(_ASolve):
 
     def test_initiative_truncated_below_what_the_main_stats_give_adds_only_its_bound(self):
         self.assert_only_the_bound_is_added('init', 3, 'Initiative', 100)
-
-    def test_hp_truncated_below_what_vitality_gives_adds_only_its_bound(self):
-        self.assert_only_the_bound_is_added('hp', 1, 'HP', 2000)
 
     def test_initiative_truncated_between_the_main_stats_and_the_set_never_lowers_them(self):
         self.assert_only_the_bound_is_added('init', 3, 'Initiative', 1500)
@@ -263,20 +262,70 @@ class ATruncateThatNeverBindsScoresLikeNoMaximumTests(_ASolve):
 
     def assert_same_solve(self, weights, name, value, same_set=True):
         plain = self.solve_with(weights)
-        capped = self.solve_with(weights, {name: {'value': value, 'mode': MAXIMUM_TRUNCATE}})
+        capped = self.capped = self.solve_with(weights, {name: {'value': value,
+                                                                'mode': MAXIMUM_TRUNCATE}})
         self.assertAlmostEqual(plain.problem.pulp_lp.objective.value(),
                                capped.problem.pulp_lp.objective.value(), places=3)
         if same_set:
             self.assertEqual(self.worn(plain), self.worn(capped))
 
-    def test_hp_truncated_far_above_any_set_gives_the_same_set(self):
-        self.assert_same_solve({'str': 1, 'vit': 1, 'hp': 1}, 'HP', 1000000)
-
-    def test_initiative_truncated_far_above_any_set_gives_the_same_set(self):
+    def test_initiative_truncated_beyond_its_range_reads_its_own_value_and_keeps_the_set(self):
         self.assert_same_solve({'str': 1, 'vit': 1, 'init': 3}, 'Initiative', 1000000)
+        initiative = self.structure.get_stat_by_name('Initiative').id
+        constraints = self.capped.problem.pulp_lp.constraints
+        self.assertIn('%s_%d_own' % (TRUNCATED_PREFIX, initiative), constraints)
+        self.assertNotIn('%s_%d_cap' % (TRUNCATED_PREFIX, initiative), constraints)
 
-    def test_hp_truncated_above_the_set_scores_the_same(self):
-        self.assert_same_solve({'str': 1, 'vit': 1, 'hp': 1}, 'HP', 20000, same_set=False)
+    def test_a_saved_counts_up_to_on_hp_still_solves(self):
+        self.assert_same_solve({'str': 1, 'vit': 1, 'hp': 1}, 'HP', 5000, same_set=False)
+
+
+@pulp_solver_required
+class ATruncateJustAboveTheSolvedValueKeepsTheObjectiveTests(_ASolve):
+
+    weights = {'str': 1, 'vit': 1, 'init': 3, 'ch': 20}
+
+    def solve(self, maximums=None, hinges=(), minimums=None):
+        model_input = self.model_input(maximums, minimums)
+        model_input.crit_hinges = tuple(hinges)
+        model = self.solved(model_input)
+        self.assertTrue(model.problem.solution_is_proven())
+        return model
+
+    def just_above(self, model, *names):
+        return {name: {'value': int(math.ceil(self.variable(model, name) - 1e-6)) + 1,
+                       'mode': MAXIMUM_TRUNCATE} for name in names}
+
+    def rows(self, model, name):
+        prefix = '%s_%d_' % (TRUNCATED_PREFIX, self.structure.get_stat_by_name(name).id)
+        return sorted(row[len(prefix):] for row in model.problem.pulp_lp.constraints
+                      if row.startswith(prefix))
+
+    def test_initiative_and_vitality_take_the_upper_rows_and_score_the_same(self):
+        plain = self.solve()
+        capped = self.solve(self.just_above(plain, 'Initiative', 'Vitality'))
+        for name in ('Initiative', 'Vitality'):
+            self.assertEqual(['cap', 'raw'], self.rows(capped, name), name)
+        self.assertAlmostEqual(plain.problem.pulp_lp.objective.value(),
+                               capped.problem.pulp_lp.objective.value(), places=3)
+
+    def test_crit_under_its_tiers_takes_the_big_m_rows_and_scores_the_same(self):
+        hinges = ((5, 15), (20, 10))
+        plain = self.solve(hinges=hinges)
+        capped = self.solve(self.just_above(plain, 'Critical Hits'), hinges)
+        self.assertEqual(['cap', 'raw', 'takes_cap', 'takes_own'],
+                         self.rows(capped, 'Critical Hits'))
+        self.assertAlmostEqual(plain.problem.pulp_lp.objective.value(),
+                               capped.problem.pulp_lp.objective.value(), places=3)
+
+    def test_crit_tiers_paying_less_than_nothing_never_lower_the_scored_crit(self):
+        cap = 40
+        capped = self.solve({'Critical Hits': {'value': cap, 'mode': MAXIMUM_TRUNCATE}},
+                            ((10, 30),), {'Critical Hits': 30})
+        crit = self.structure.get_stat_by_name('Critical Hits')
+        scored = capped.problem.pulp_vars['%s_%d' % (TRUNCATED_PREFIX, crit.id)].varValue
+        self.assertGreaterEqual(scored, 30 - 1e-6)
+        self.assertAlmostEqual(min(self.variable(capped, 'Critical Hits'), cap), scored, places=4)
 
 
 @pulp_solver_required

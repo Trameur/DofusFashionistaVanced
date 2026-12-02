@@ -1,7 +1,8 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Rows and state of the weights and minimums page."""
-from chardata.min_stats import (MAXIMUMS_KEY, clean_maximums, get_max_stats_by_key, get_min_stats,
-                                get_min_stats_by_key, set_min_stats)
+from chardata.min_stats import (MAXIMUMS_KEY, clean_maximums, counts_up_to_offered,
+                                get_max_stats_by_key, get_min_stats, get_min_stats_by_key,
+                                set_min_stats)
 from chardata.stat_availability import stats_with_no_source
 from chardata.stat_icons import get_stat_icon_path
 from chardata.stats_weights import get_stats_weights
@@ -185,20 +186,26 @@ def other_saved_rows(char):
 
 
 def maximum_options(char, sections):
-    """[{key, label}] a maximum can be set on, in page order, then the saved ones the page has no row for."""
+    """[{key, label, truncate}] a maximum can be set on, in page order, then the saved ones the page has no row for; truncate tells whether Counts up to is offered."""
     options = []
     seen = set()
+    game_version = _version(char)
+    names = {stat.key: stat.name for stat in get_structure(game_version).get_stats_list()}
+
+    def offered(key):
+        return key in names and counts_up_to_offered(game_version, names[key])
+
     for section in sections:
         for row in section['rows']:
             if row['minimum'] and not row['aggregate'] and row['key'] not in seen:
                 seen.add(row['key'])
-                options.append({'key': row['key'], 'label': row['label']})
-    game_version = _version(char)
-    names = {stat.key: stat.name for stat in get_structure(game_version).get_stats_list()}
+                options.append({'key': row['key'], 'label': row['label'],
+                                'truncate': offered(row['key'])})
     for key in sorted(get_max_stats_by_key(char)):
         if key not in seen and key in names:
             seen.add(key)
-            options.append({'key': key, 'label': localized_stat_name(names[key], game_version)})
+            options.append({'key': key, 'label': localized_stat_name(names[key], game_version),
+                            'truncate': offered(key)})
     return options
 
 

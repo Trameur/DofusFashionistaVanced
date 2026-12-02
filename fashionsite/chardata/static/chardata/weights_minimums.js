@@ -151,6 +151,13 @@ function wmInit(postUrl, options) {
     var $maxRows = $('#wm-max-rows');
     var maxTemplate = document.getElementById('wm-max-template');
 
+    function syncMaximumMode($row) {
+        var absoluteOnly = $row.find('.wm-max-stat option:selected').attr('data-absolute-only') === '1';
+        var $mode = $row.find('.wm-max-mode');
+        var keep = !absoluteOnly || $mode.val() === 'truncate';
+        $mode.find('option[value="truncate"]').prop('disabled', !keep).prop('hidden', !keep);
+    }
+
     function addMaximum(entry) {
         if (!maxTemplate || !$maxRows.length) {
             return null;
@@ -170,6 +177,7 @@ function wmInit(postUrl, options) {
                 $stat.val($free.val());
             }
         }
+        syncMaximumMode($row);
         $maxRows.append($row);
         return $row;
     }
@@ -189,6 +197,16 @@ function wmInit(postUrl, options) {
         }
     }
 
+    $maxRows.on('change', '.wm-max-stat', function() {
+        var $row = $(this).closest('.wm-max-row');
+        if ($(this).find('option:selected').attr('data-absolute-only') === '1') {
+            $row.find('.wm-max-mode').val('absolute');
+        }
+        syncMaximumMode($row);
+    });
+    $maxRows.on('change', '.wm-max-mode', function() {
+        syncMaximumMode($(this).closest('.wm-max-row'));
+    });
     $maxRows.on('change input', 'select, input', maximumChanged);
     $maxRows.on('keydown', '.wm-max-input', function(event) {
         if (event.key === 'Enter') {

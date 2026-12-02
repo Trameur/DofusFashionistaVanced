@@ -1682,7 +1682,7 @@ class Model:
                                             model_input.char_level)
         self.modify_maximum_stats(getattr(model_input, 'maximum_stats', None),
                                   model_input.char_level, model_input.objective_values,
-                                  model_input.options)
+                                  model_input.options, getattr(model_input, 'crit_hinges', None))
         self.modify_locked_equip_constraints(locked_equips)
         self.modify_not_worn_together_constraints(locked_equips)
         self.modify_forbidden_items_constraints(model_input.forbidden_equips,
@@ -2524,16 +2524,15 @@ class Model:
             self._add_big_m_row('%s_tier_%d' % (prefix, number), at_the_cap)
         self._add_maximum_row(prefix + '_shown', pulp.lpSum(picks) >= 1)
 
-    def _add_truncated_rows(self, stat, bound):
-        """scored = min(own, max(0, bound)): only the stat's own part is cut, so no dependency is rewarded or punished; scored = own while its range never reaches the bound."""
+    def _add_truncated_rows(self, stat, bound, read_below=False):
+        """scored = min(own, bound): only the stat's own part is cut, so no dependency is rewarded or punished; scored = own while its range never reaches the bound. A positive weight needs only the two upper rows; read_below adds the binary and the two lower rows for the crit tiers, which pay less for more scored."""
         variables = self.problem.pulp_vars
         prefix = '%s_%s' % (TRUNCATED_PREFIX, stat.id)
         scored = pulp.LpVariable(prefix)
         variables[prefix] = scored
         self._maximum_variables.append(prefix)
-        at_cap = self._maximum_binary(prefix + '_at_cap')
         own = variables['stat_%s' % stat.id]
-        cap = max(0, bound)
+        cap = bound
 
         def never_binds():
             return self._stat_value_range(stat)[1] <= cap
@@ -2544,10 +2543,12 @@ class Model:
         self._add_big_m_row(prefix + '_own', lambda: scored - own == 0 if never_binds() else None)
         self._add_big_m_row(prefix + '_raw', row(lambda _low, _high: scored - own <= 0))
         self._add_big_m_row(prefix + '_cap', row(lambda _low, _high: scored <= cap))
-        self._add_big_m_row(prefix + '_takes_own', row(
-            lambda _low, high: scored - own + max(0, high - cap) * at_cap >= 0))
-        self._add_big_m_row(prefix + '_takes_cap', row(
-            lambda low, _high: scored - max(0, cap - low) * at_cap >= cap - max(0, cap - low)))
+        if read_below:
+            at_cap = self._maximum_binary(prefix + '_at_cap')
+            self._add_big_m_row(prefix + '_takes_own', row(
+                lambda _low, high: scored - own + max(0, high - cap) * at_cap >= 0))
+            self._add_big_m_row(prefix + '_takes_cap', row(
+                lambda low, _high: scored - max(0, cap - low) * at_cap >= cap - max(0, cap - low)))
         self._truncated_stats[stat.id] = scored
 
     def _exo_shown_on_the_sheet(self, stat, options):
@@ -2568,8 +2569,9 @@ class Model:
         return [('%s_exo_%d' % (MAXIMUM_CONSTRAINT % stat.id, number), constraint)
                 for number, constraint in enumerate(counted)]
 
-    def modify_maximum_stats(self, maximum_stats, level, objective_values=None, options=None):
-        """maximum_stats is {stat name: (value, mode)}: absolute keeps the stat at most value, truncate stops scoring it above value."""
+    def modify_maximum_stats(self, maximum_stats, level, objective_values=None, options=None,
+                             crit_hinges=None):
+        """maximum_stats is {stat name: (value, mode)}: absolute keeps the stat at most value, truncate stops scoring it above value; crit_hinges are the tiers modify_crit_hinges sets next."""
         lp = self.problem.pulp_lp
         for name in getattr(self, '_maximum_constraints', ()):
             constraint = lp.constraints.pop(name, None)
@@ -2617,7 +2619,7 @@ class Model:
                 continue
             if (weights.get(stat.key) or 0) <= 0:
                 continue
-            self._add_truncated_rows(stat, bound)
+            self._add_truncated_rows(stat, bound, bool(crit_hinges) and stat.key == 'ch')
         self._place_maximum_big_m_rows()
 
     def add_elastic_maximums(self):

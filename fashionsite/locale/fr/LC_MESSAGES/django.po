@@ -10628,6 +10628,10 @@ msgstr "Ajouter un maximum"
 msgid "A maximum caps a characteristic. Never above: no set goes over it. Counts up to: a set may go over it, but the points above it no longer count for the weights."
 msgstr "Un maximum plafonne une caractéristique. Jamais au-dessus : aucun set ne le dépasse. Compte jusqu’à : un set peut le dépasser, mais les points au-delà ne comptent plus pour les poids."
 
+#: chardata/templates/chardata/weights_minimums_block.html
+msgid "Counts up to is not offered on a characteristic that others raise, such as HP from Vitality."
+msgstr "Compte jusqu’à n’est pas proposé sur une caractéristique que d’autres augmentent, comme les PV avec la Vitalité."
+
 #: chardata/templates/chardata/infeasible.html
 #, python-format
 msgid "%(kept)s of %(total)s maximum kept"
