@@ -2240,7 +2240,7 @@
    "pt": "Runa Gata Pme"
   },
   "Rune Gata Po": {
-   "de": "Gata Pa-Rune",
+   "de": "Gata Pa Rune",
    "en": "Gata Pa Rune",
    "es": "Runa Gata Pa",
    "fr": "Rune Gata Po",
@@ -2999,6 +2999,13 @@
    "fr": "Rune Do Air",
    "pt": "Runa Da Ar"
   },
+  "Rune Do Col": {
+   "de": "Schu-Scha-Rune",
+   "en": "Col Dam Rune",
+   "es": "Runa Da Col",
+   "fr": "Rune Do Col",
+   "pt": "Runa Da Col"
+  },
   "Rune Do Cri": {
    "de": "Kri-Scha-Rune",
    "en": "Cri Dam Rune",
@@ -3026,13 +3033,6 @@
    "es": "Runa Da Neutral",
    "fr": "Rune Do Neutre",
    "pt": "Runa Da Neutro"
-  },
-  "Rune Do Pou": {
-   "de": "Schu-Scha-Rune",
-   "en": "Psh Dam Rune",
-   "es": "Runa Da Emp",
-   "fr": "Rune Do Pou",
-   "pt": "Runa Da Emp"
   },
   "Rune Do Terre": {
    "de": "Erd-Scha-Rune",
@@ -3111,6 +3111,13 @@
    "fr": "Rune Pa Do Air",
    "pt": "Runa Pa Da Ar"
   },
+  "Rune Pa Do Col": {
+   "de": "Pa-Schu-Scha-Rune",
+   "en": "Pa Col Dam Rune",
+   "es": "Runa Bu Da Col",
+   "fr": "Rune Pa Do Col",
+   "pt": "Runa Pa Da Col"
+  },
   "Rune Pa Do Cri": {
    "de": "Pa-Kri-Scha-Rune",
    "en": "Pa Cri Dam Rune",
@@ -3138,13 +3145,6 @@
    "es": "Runa Bu Da Neutral",
    "fr": "Rune Pa Do Neutre",
    "pt": "Runa Pa Da Neutro"
-  },
-  "Rune Pa Do Pou": {
-   "de": "Pa-Schu-Scha-Rune",
-   "en": "Pa Psh Dam Rune",
-   "es": "Runa Bu Da Emp",
-   "fr": "Rune Pa Do Pou",
-   "pt": "Runa Pa Da Emp"
   },
   "Rune Pa Do Terre": {
    "de": "Pa-Erd-Scha-Rune",
@@ -3223,6 +3223,13 @@
    "fr": "Rune Pa Ré Air",
    "pt": "Runa Pa Res Ar"
   },
+  "Rune Pa Ré Col": {
+   "de": "Pa-Res-Schu-Rune",
+   "en": "Pa Col Res Rune",
+   "es": "Runa Bu Re Col",
+   "fr": "Rune Pa Ré Col",
+   "pt": "Runa Pa Res Col"
+  },
   "Rune Pa Ré Cri": {
    "de": "Pa-Res-Kri-Rune",
    "en": "Pa Cri Res Rune",
@@ -3264,13 +3271,6 @@
    "es": "Runa Bu Re PM",
    "fr": "Rune Pa Ré Pme",
    "pt": "Runa Pa Res Pm"
-  },
-  "Rune Pa Ré Pou": {
-   "de": "Pa-Res-Schu-Rune",
-   "en": "Pa Psh Res Rune",
-   "es": "Runa Bu Re Emp",
-   "fr": "Rune Pa Ré Pou",
-   "pt": "Runa Pa Res Emp"
   },
   "Rune Pa Ré Terre": {
    "de": "Pa-Res-Erd-Rune",
@@ -3419,6 +3419,13 @@
    "fr": "Rune Ré Air",
    "pt": "Runa Res Ar"
   },
+  "Rune Ré Col": {
+   "de": "Res-Schu-Rune",
+   "en": "Col Res Rune",
+   "es": "Runa Re Col",
+   "fr": "Rune Ré Col",
+   "pt": "Runa Res Col"
+  },
   "Rune Ré Cri": {
    "de": "Res-Kri-Rune",
    "en": "Cri Res Rune",
@@ -3495,13 +3502,6 @@
    "es": "Runa Re PM",
    "fr": "Rune Ré Pme",
    "pt": "Runa Res Pm"
-  },
-  "Rune Ré Pou": {
-   "de": "Res-Schu-Rune",
-   "en": "Psh Res Rune",
-   "es": "Runa Re Emp",
-   "fr": "Rune Ré Pou",
-   "pt": "Runa Res Emp"
   },
   "Rune Ré Terre": {
    "de": "Res-Erd-Rune",

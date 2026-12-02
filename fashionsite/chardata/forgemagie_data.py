@@ -119,8 +119,8 @@ _TOUCH_STATS.update({
     'waterres': _stat(2, 'Ré Eau', [('', 1), ('Pa', 3)]),
     'airres': _stat(2, 'Ré Air', [('', 1), ('Pa', 3)]),
     'crires': _stat(2, 'Ré Cri', [('', 1), ('Pa', 3)]),
-    'pshres': _stat(2, 'Ré Pou', [('', 1), ('Pa', 3)]),
-    'pshdam': _stat(5, 'Do Pou', [('', 1), ('Pa', 3)]),
+    'pshres': _stat(2, 'Ré Col', [('', 1), ('Pa', 3)]),
+    'pshdam': _stat(5, 'Do Col', [('', 1), ('Pa', 3)]),
     'neutdam': _stat(5, 'Do Neutre', [('', 1), ('Pa', 3)]),
     'earthdam': _stat(5, 'Do Terre', [('', 1), ('Pa', 3)]),
     'firedam': _stat(5, 'Do Feu', [('', 1), ('Pa', 3)]),
@@ -129,12 +129,7 @@ _TOUCH_STATS.update({
     'cridam': _stat(5, 'Do Cri', [('', 1), ('Pa', 3)]),
 })
 
-# Touch Beta: the pushback runes are named Col in its tables, Pou on live Touch
 _TOUCHBETA_STATS = dict(_TOUCH_STATS)
-_TOUCHBETA_STATS.update({
-    'pshres': _stat(2, 'Ré Col', [('', 1), ('Pa', 3)]),
-    'pshdam': _stat(5, 'Do Col', [('', 1), ('Pa', 3)]),
-})
 
 # Dofus 2: modern weights, but no Ra rune on elemental and crit resists, no Pa on reflect
 _DOFUS2_STATS = dict(_MODERN_STATS)
