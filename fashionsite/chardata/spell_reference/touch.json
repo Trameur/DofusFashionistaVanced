@@ -1,4 +1,1982 @@
 {
+ "Bellaphone": [
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts Water damage (allies and enemies).",
+    "en": "Inflicts Water damage (allies and enemies).",
+    "es": "Ocasiona daños de agua (aliados y enemigos).",
+    "fr": "Occasionne des dommages Eau (alliés et ennemis).",
+    "pt": "Inflige danos de água (aliados e inimigos)."
+   },
+   "id": 13871,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    51,
+    101
+   ],
+   "name": {
+    "de": "Hydrolysis",
+    "en": "Hydrolysis",
+    "es": "Hidrólisis",
+    "fr": "Hydrolyse",
+    "pt": "Hidrólise"
+   },
+   "per_target": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "range": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     6
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts Earth damage (allies and enemies).",
+    "en": "Inflicts Earth damage (allies and enemies).",
+    "es": "Ocasiona daños de tierra (aliados y enemigos).",
+    "fr": "Occasionne des dommages Terre (alliés et ennemis).",
+    "pt": "Inflige danos de terra (aliados e inimigos)."
+   },
+   "id": 13873,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    51,
+    101
+   ],
+   "name": {
+    "de": "Xylem",
+    "en": "Xylem",
+    "es": "Xilema",
+    "fr": "Xylème",
+    "pt": "Xilema"
+   },
+   "per_target": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    5,
+    4,
+    4,
+    3,
+    3,
+    2
+   ],
+   "description": {
+    "de": "Increases the Aura's size.\n\nIncreases MP for allies in the Aura.",
+    "en": "Increases the Aura's size.\n\nIncreases MP for allies in the Aura.",
+    "es": "Aumenta el tamaño del aura.\n\nAumenta los PM de los aliados en el aura.",
+    "fr": "Augmente la taille de l'Aura.\n\nAugmente les PM des alliés dans l'Aura.",
+    "pt": "Aumenta o tamanho da aura.\n\nAumenta os PM dos aliados na aura."
+   },
+   "id": 13877,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    51,
+    101
+   ],
+   "name": {
+    "de": "Aura Expansion",
+    "en": "Aura Expansion",
+    "es": "Expansión de Aura",
+    "fr": "Expansion d'Aura",
+    "pt": "Expansão de Aura"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "stacks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts Air damage (allies and enemies).",
+    "en": "Inflicts Air damage (allies and enemies).",
+    "es": "Ocasiona daños de aire (aliados y enemigos).",
+    "fr": "Occasionne des dommages Air (alliés et ennemis).",
+    "pt": "Inflige danos de ar (aliados e inimigos)."
+   },
+   "id": 13875,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    51,
+    101
+   ],
+   "name": {
+    "de": "Zephyr",
+    "en": "Zephyr",
+    "es": "Céfiro",
+    "fr": "Zéphyr",
+    "pt": "Zéfiro"
+   },
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "range": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Increases the Aura's size by 1.\n\nInflicts Water damage, or heals the target if it is an ally.",
+    "en": "Increases the Aura's size by 1.\n\nInflicts Water damage, or heals the target if it is an ally.",
+    "es": "Aumenta el tamaño del aura en 1.\n\nOcasiona daños de agua o cura al objetivo si se trata de un aliado.",
+    "fr": "Augmente la taille de l'Aura de 1.\n\nOccasionne des dommages Eau ou soigne la cible s'il s'agit d'un allié.",
+    "pt": "Aumenta em 1 o tamanho da aura.\n\nInflige danos de água ou cura o alvo se for um aliado."
+   },
+   "id": 13553,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    7,
+    7,
+    7,
+    7,
+    57,
+    107
+   ],
+   "name": {
+    "de": "Drizzle",
+    "en": "Drizzle",
+    "es": "Chubasco",
+    "fr": "Ondée",
+    "pt": "Chuvarada"
+   },
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "range": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Increases the Aura's size by 1.\n\nInflicts Earth damage on enemies and repels the target.",
+    "en": "Increases the Aura's size by 1.\n\nInflicts Earth damage on enemies and repels the target.",
+    "es": "Aumenta el tamaño del aura en 1.\n\nOcasiona daños de tierra a los enemigos y empuja al objetivo.",
+    "fr": "Augmente la taille de l'Aura de 1.\n\nOccasionne des dommages Terre aux ennemis et repousse la cible.",
+    "pt": "Aumenta em 1 o tamanho da aura.\n\nInflige danos de terra aos inimigos e empurra o alvo."
+   },
+   "id": 13561,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    13,
+    13,
+    13,
+    13,
+    63,
+    113
+   ],
+   "name": {
+    "de": "Isthmus",
+    "en": "Isthmus",
+    "es": "Istmo",
+    "fr": "Isthme",
+    "pt": "Istmo"
+   },
+   "per_target": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "per_turn": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "push": [
+    {
+     "cells": 2,
+     "damaging": true
+    },
+    {
+     "cells": 2,
+     "damaging": true
+    },
+    {
+     "cells": 2,
+     "damaging": true
+    },
+    {
+     "cells": 2,
+     "damaging": true
+    },
+    {
+     "cells": 2,
+     "damaging": true
+    },
+    {
+     "cells": 2,
+     "damaging": true
+    }
+   ],
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "stacks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Increases the Aura's size by 1.\n\nInflicts Air damage and grants shield points to the caster for 1 turn.",
+    "en": "Increases the Aura's size by 1.\n\nInflicts Air damage and grants shield points to the caster for 1 turn.",
+    "es": "Aumenta el tamaño del aura en 1.\n\nOcasiona daños de aire y otorga escudo al lanzador durante 1 turno.",
+    "fr": "Augmente la taille de l'Aura de 1.\n\nOccasionne des dommages Air et octroie du bouclier au lanceur.",
+    "pt": "Aumenta em 1 o tamanho da Aura.\n\nInflige danos de ar e concede escudo ao lançador por 1 turno."
+   },
+   "id": 13379,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    19,
+    19,
+    19,
+    19,
+    69,
+    119
+   ],
+   "name": {
+    "de": "Chillgust",
+    "en": "Chillgust",
+    "es": "Aquilón",
+    "fr": "Aquilon",
+    "pt": "Aquilão"
+   },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "range": [
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     7
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    5,
+    4,
+    4,
+    3,
+    2,
+    2
+   ],
+   "description": {
+    "de": "Reduces the Aura's size.\n\nIncreases Dodge and AP for allies in the Aura. The spell caster is affected by the AP gain the following turn.",
+    "en": "Reduces the Aura's size.\n\nIncreases Dodge and AP for allies in the Aura. The spell caster is affected by the AP gain the following turn.",
+    "es": "Reduce el tamaño del aura.\n\nAumenta la huida y los PA de los aliados en el aura. El lanzador del hechizo se verá afectado por la ganancia de PA en su siguiente turno.",
+    "fr": "Réduit la taille de l'Aura.\n\nAugmente la Fuite et les PA des alliés dans l'Aura. Le lanceur du sort est affecté par le gain de PA au tour suivant.",
+    "pt": "Reduz o tamanho da aura.\n\nAumenta a fuga e os PA dos aliados na aura. O lançador do feitiço é afetado pelo ganho de PA no turno seguinte."
+   },
+   "id": 13575,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    25,
+    25,
+    25,
+    25,
+    75,
+    125
+   ],
+   "name": {
+    "de": "Aura Concentration",
+    "en": "Aura Concentration",
+    "es": "Concentración de Aura",
+    "fr": "Concentration d'Aura",
+    "pt": "Concentração de Aura"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "stacks": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Inflicts Water damage in an area of effect and grants the caster shield points based on damage inflicted.\n\nReduces the Aura's size by 1.",
+    "en": "Inflicts Water damage in an area of effect and grants the caster shield points based on damage inflicted.\n\nReduces the Aura's size by 1.",
+    "es": "Ocasiona daños de agua en zona y otorga un escudo al lanzador en función de los daños ocasionados.\n\nReduce el tamaño del aura en 1.",
+    "fr": "Occasionne des dommages Eau en zone et octroie du bouclier au lanceur en fonction des dommages occasionnés.\n\nRéduit la taille de l'Aura de 1.",
+    "pt": "Inflige danos de água em zona e concede escudo ao lançador de acordo com os danos infligidos.\n\nReduz em 1 o tamanho da aura."
+   },
+   "id": 13551,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    31,
+    31,
+    31,
+    31,
+    81,
+    131
+   ],
+   "name": {
+    "de": "Lagoon",
+    "en": "Lagoon",
+    "es": "Laguna",
+    "fr": "Lagune",
+    "pt": "Laguna"
+   },
+   "per_turn": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Inflicts Earth damage in an area of effect and heals allies.\n\nReduces the Aura's size by 1.",
+    "en": "Inflicts Earth damage in an area of effect and heals allies.\n\nReduces the Aura's size by 1.",
+    "es": "Ocasiona daños de tierra en zona y cura a los aliados.\n\nReduce el tamaño del aura en 1.",
+    "fr": "Occasionne des dommages Terre en zone et soigne les alliés.\n\nRéduit la taille de l'Aura de 1.",
+    "pt": "Inflige danos de terra em zona e cura os aliados.\n\nReduz em 1 o tamanho da aura."
+   },
+   "id": 13559,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    37,
+    37,
+    37,
+    37,
+    87,
+    137
+   ],
+   "name": {
+    "de": "Arkose",
+    "en": "Arkose",
+    "es": "Arkosis",
+    "fr": "Arkose",
+    "pt": "Arkose"
+   },
+   "per_turn": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "stacks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Inflicts Air damage in an area of effect and attracts targets.\n\nReduces the Aura's size by 1.",
+    "en": "Inflicts Air damage in an area of effect and attracts targets.\n\nReduces the Aura's size by 1.",
+    "es": "Ocasiona daños de aire en zona y atrae a los objetivos.\n\nReduce el tamaño del aura en 1.",
+    "fr": "Occasionne des dommages Air en zone et attire les cibles.\n\nRéduit la taille de l'Aura de 1.",
+    "pt": "Inflige danos de ar em zona e atrai os alvos.\n\nReduz em 1 o tamanho da aura."
+   },
+   "id": 13371,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    43,
+    43,
+    43,
+    43,
+    93,
+    143
+   ],
+   "name": {
+    "de": "Murmur",
+    "en": "Murmur",
+    "es": "Murmullo",
+    "fr": "Murmure",
+    "pt": "Murmúrio"
+   },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "range": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ],
+   "stacks": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Steals HP in the Water element (allies and enemies).\n\nChanges the Aura's element to Water.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "en": "Steals HP in the Water element (allies and enemies).\n\nChanges the Aura's element to Water.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "es": "Roba vida con el elemento agua (aliados y enemigos).\n\nCambia el elemento del aura a agua.\n\nCambia el elemento del aura y reinicia su número de activaciones por objetivo y turno.",
+    "fr": "Vole de la vie dans l'élément Eau (alliés et ennemis).\n\nChange l'élément de l'Aura à Eau.\n\nChanger l'élément de l'Aura réinitialise son nombre de déclenchements par tour par cible.",
+    "pt": "Rouba vida no elemento água (aliados e inimigos).\n\nMuda o elemento da aura para água.\n\nMudar o elemento da aura reinicia sua quantidade de acionamentos por turno e por alvo."
+   },
+   "id": 13555,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    49,
+    49,
+    49,
+    49,
+    99,
+    149
+   ],
+   "name": {
+    "de": "Thalassotherapy",
+    "en": "Thalassotherapy",
+    "es": "Talaso",
+    "fr": "Thalasso",
+    "pt": "Talasso"
+   },
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts damage in the Earth element in an area of effect.\n\nChanges the Aura's element to Earth.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "en": "Inflicts damage in the Earth element in an area of effect.\n\nChanges the Aura's element to Earth.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "es": "Ocasiona daños con el elemento tierra en zona.\n\nCambia el elemento del aura a tierra.\n\nCambiar el elemento del aura reinicia su número de activaciones por objetivo y turno.",
+    "fr": "Occasionne des dommages dans l'élément Terre en zone.\n\nChange l'élément de l'Aura à Terre.\n\nChanger l'élément de l'Aura réinitialise son nombre de déclenchements par tour par cible.",
+    "pt": "Inflige danos no elemento terra em zona.\n\nMuda o elemento da aura para terra.\n\nMudar o elemento da aura reinicia sua quantidade de acionamentos por turno e por alvo."
+   },
+   "id": 13563,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    55,
+    55,
+    55,
+    55,
+    105,
+    155
+   ],
+   "name": {
+    "de": "Ironstone",
+    "en": "Ironstone",
+    "es": "Alios",
+    "fr": "Alios",
+    "pt": "Canga"
+   },
+   "push": [
+    {
+     "cells": 1,
+     "damaging": true
+    },
+    {
+     "cells": 1,
+     "damaging": true
+    },
+    {
+     "cells": 1,
+     "damaging": true
+    },
+    {
+     "cells": 1,
+     "damaging": true
+    },
+    {
+     "cells": 1,
+     "damaging": true
+    },
+    {
+     "cells": 1,
+     "damaging": true
+    }
+   ],
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts damage in the Air element, and the caster switches places with the target.\n\nChanges the Aura's element to Air.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "en": "Inflicts damage in the Air element, and the caster switches places with the target.\n\nChanges the Aura's element to Air.\n\nChanging the Aura's element resets its number of triggers per target per turn.",
+    "es": "Ocasiona daños en el elemento aire y transpone al lanzador con el objetivo.\n\nCambia el elemento del aura a aire.\n\nCambiar el elemento del aura reinicia su número de activaciones por objetivo y turno.",
+    "fr": "Occasionne des dommages dans l'élément Air et transpose le lanceur avec la cible.\n\nChange l'élément de l'Aura à Air.\n\nChanger l'élément de l'Aura réinitialise son nombre de déclenchements par tour par cible.",
+    "pt": "Inflige danos no elemento ar e faz com que o lançador e o alvo troquem de lugar.\n\nMuda o elemento da aura para ar.\n\nMudar o elemento da aura reinicia sua quantidade de acionamentos por turno e por alvo."
+   },
+   "id": 13547,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    61,
+    61,
+    61,
+    61,
+    111,
+    161
+   ],
+   "name": {
+    "de": "Anima",
+    "en": "Anima",
+    "es": "Ánima",
+    "fr": "Anima",
+    "pt": "Anima"
+   },
+   "range": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "description": {
+    "de": "Places the caster's Aura on another entity (ally or enemy) for 2 turns.\nCasting the spell on oneself makes the Aura return to the caster.\n\nTriggers the Aura when placed.\n\nGives 2 AP back if the spell is cast on a Bellovum.",
+    "en": "Places the caster's Aura on another entity (ally or enemy) for 2 turns.\nCasting the spell on oneself makes the Aura return to the caster.\n\nTriggers the Aura when placed.\n\nGives 2 AP back if the spell is cast on a Bellovum.",
+    "es": "Coloca el aura del lanzador en otra entidad (aliado o enemigo) por 2 turnos.\nSi lanzas el hechizo sobre ti mismo, el aura vuelve al lanzador.\n\nActiva el aura una vez puesta.\n\nSi el hechizo se lanza sobre un belíovo, devuelve 2 PA.",
+    "fr": "Pose l'Aura du lanceur sur une autre entité (alliée ou ennemie) pour 2 tours.\nLancer le sort sur soi-même fait revenir l'Aura sur le lanceur.\n\nDéclenche l'Aura une fois posée.\n\nSi le sort est lancé sur un Bellœuf, rend 2 PA.",
+    "pt": "Coloca a aura do lançador em outra entidade (aliada ou inimiga) por 2 turnos.\nLançar o feitiço em si mesmo faz com que a aura volte ao lançador.\n\nAciona a aura quando é colocada.\n\nSe o feitiço for lançado em um Belovo, devolve 2 PA."
+   },
+   "id": 13573,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    67,
+    67,
+    67,
+    67,
+    117,
+    167
+   ],
+   "name": {
+    "de": "Aura Donation",
+    "en": "Aura Donation",
+    "es": "Don de Aura",
+    "fr": "Don d'Aura",
+    "pt": "Doação de Aura"
+   },
+   "range": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "description": {
+    "de": "Returns the Aura to its initial size and element. Does not reset the maximum number of times triggered per turn for the Aura, unless the Aura's element has changed.",
+    "en": "Returns the Aura to its initial size and element. Does not reset the maximum number of times triggered per turn for the Aura, unless the Aura's element has changed.",
+    "es": "Devuelve al aura su tamaño y su elemento inicial. No reinicia el número máximo de activaciones por turno del aura, salvo si el elemento del aura se cambia.",
+    "fr": "Redonne à l'Aura sa taille et son élément initial. Ne réinitialise pas le nombre de déclenchements maximum par tour de l'Aura, sauf si l'élément de l'Aura est changé.",
+    "pt": "Devolve à aura seu tamanho e seu elemento inicial. Não reinicia o número máximo de ativações por turno da aura, a não ser que o elemento da aura tenha mudado."
+   },
+   "id": 13841,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    73,
+    73,
+    73,
+    73,
+    123,
+    173
+   ],
+   "name": {
+    "de": "Vocal Exercises",
+    "en": "Vocal Exercises",
+    "es": "Vocalizaciones",
+    "fr": "Vocalises",
+    "pt": "Vocalizações"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    5,
+    5,
+    4,
+    4,
+    3,
+    3
+   ],
+   "description": {
+    "de": "Inflicts damage in the best element (allies and enemies).\n\nAdditional effect based on the caster's lineage:\n\n- Emerald: grants shield points to allies in the Aura on the caster's next turn.\n\n- Crimson: removes MP from enemies in the Aura.\n\n- Turquoise: heals allies that are in the Aura on the caster's next turn.\n\n- Ebony: reduces effect duration for enemies inside the Aura by 1 turn.\n\n- Ochre: reduces movement effects suffered by allies inside the Aura by 1.\n\n- Ivory: makes enemies inside the Aura unhealable for 1 turn.",
+    "en": "Inflicts damage in the best element (allies and enemies).\n\nAdditional effect based on the caster's lineage:\n\n- Emerald: grants shield points to allies in the Aura on the caster's next turn.\n\n- Crimson: removes MP from enemies in the Aura.\n\n- Turquoise: heals allies that are in the Aura on the caster's next turn.\n\n- Ebony: reduces effect duration for enemies inside the Aura by 1 turn.\n\n- Ochre: reduces movement effects suffered by allies inside the Aura by 1.\n\n- Ivory: makes enemies inside the Aura unhealable for 1 turn.",
+    "es": "Ocasiona daños con el mejor elemento (aliados y enemigos).\n\nEfecto adicional según el linaje del lanzador:\n\n- Esmeralda: otorga escudo a los aliados en el aura durante el próximo turno de juego del lanzador.\n\n- Púrpura: retira PM a los enemigos dentro del aura.\n\n- Turquesa: cura los puntos de vida de los aliados que se encuentren dentro del aura en el próximo turno de juego del lanzador.\n\n- Ébano: reduce la duración de los efectos de los enemigos dentro del aura en 1 turno.\n\n- Ocre: reduce en 1 los efectos de desplazamiento que sufran los aliados dentro del aura.\n\n- Marfil: vuelve incurables a los enemigos en el interior del aura durante 1 turno.",
+    "fr": "Occasionne des dégâts dans le meilleur élément (alliés et ennemis).\n\nEffet supplémentaire selon la lignée du lanceur :\n\n- Émeraude : Octroie du bouclier aux alliés dans l'Aura au prochain tour de jeu du lanceur.\n\n- Pourpre : Retire des PM aux ennemis dans l'Aura.\n\n- Turquoise : Soigne les points de vie des alliés qui se trouvent dans l'Aura au prochain tour de jeu du lanceur.\n\n- Ébène : Réduit la durée des effets des ennemis à l'intérieur de l'Aura de 1 tour.\n\n- Ocre : Réduit de 1 les effets de déplacement subis à l'intérieur de l'Aura pour les alliés.\n\n- Ivoire : Rend les ennemis à l'intérieur de l'Aura insoignables pour 1 tour.",
+    "pt": "Inflige danos no melhor elemento (aliados e inimigos).\n\nEfeito adicional de acordo com a linhagem do lançador:\n\n- Esmeralda: concede escudo aos aliados na aura no próximo turno do lançador.\n\n- Púrpura: retira PM dos inimigos na aura.\n\n- Turquesa: cura os pontos de vida dos aliados que estiverem na aura no próximo turno do lançador.\n\n- Ébano: reduz a duração dos efeitos dos inimigos no interior da aura em 1 turno.\n\n- Ocre: reduz em 1 os efeitos de deslocamento sofridos no interior da aura para os aliados.\n\n- Marfim: deixa os inimigos no interior da aura incuráveis por 1 turno."
+   },
+   "id": 13769,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    79,
+    79,
+    79,
+    79,
+    129,
+    179
+   ],
+   "name": {
+    "de": "Nogdra",
+    "en": "Nogdra",
+    "es": "Nogdra",
+    "fr": "Nogdra",
+    "pt": "Gãodra"
+   },
+   "range": [
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    7,
+    7,
+    6,
+    6,
+    5,
+    4
+   ],
+   "description": {
+    "de": "Summons a static Bellovum. The caster can use the Bellovum to attach their Aura to it using the Aura Donation spell.\n\nThe Bellovum's health points increase based on the caster's Vitality.",
+    "en": "Summons a static Bellovum. The caster can use the Bellovum to attach their Aura to it using the Aura Donation spell.\n\nThe Bellovum's health points increase based on the caster's Vitality.",
+    "es": "Invoca un belíovo estático. El lanzador puede utilizar el belíovo para vincularle su aura mediante el hechizo Don de Aura.\n\nLos puntos de vida del belíovo aumentan en función de la vitalidad del lanzador.",
+    "fr": "Invoque un Bellœuf statique. Le lanceur peut se servir du Bellœuf pour y attacher son Aura grâce au sort Don d'Aura.\n\nLes points de vie du Bellœuf augmentent en fonction de la Vitalité du lanceur.",
+    "pt": "Invoca um Belovo estático. O lançador pode usar o Belovo para prender sua aura nele graças ao feitiço Doação de Aura.\n\nOs pontos de vida do Belovo aumentam em função da vitalidade do lançador."
+   },
+   "id": 13571,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    85,
+    85,
+    85,
+    85,
+    135,
+    185
+   ],
+   "name": {
+    "de": "Summoning of Bellovum",
+    "en": "Summoning of Bellovum",
+    "es": "Invocación de Belíovo",
+    "fr": "Invocation de Bellœuf",
+    "pt": "Invocação de Belovo"
+   },
+   "range": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "description": {
+    "de": "Inflicts damage in the best element.\n- If the Aura is in the Earth element, heals allies in the Aura in the best element.\n- If the Aura is in the Water element, grants shield points to allies in the Aura.\n- If the Aura is in the Air element, attracts the targeted ally up to the Aura.\n\nAt the end of the turn, applies a cooldown period to the spell.",
+    "en": "Inflicts damage in the best element.\n- If the Aura is in the Earth element, heals allies in the Aura in the best element.\n- If the Aura is in the Water element, grants shield points to allies in the Aura.\n- If the Aura is in the Air element, attracts the targeted ally up to the Aura.\n\nAt the end of the turn, applies a cooldown period to the spell.",
+    "es": "Ocasiona daños con el mejor elemento.\n- Si el aura es de elemento tierra, cura a los aliados dentro del aura con el mejor elemento.\n- Si el aura es de elemento agua, otorga escudo a los aliados dentro del aura.\n- Si el aura es de elemento aire, atrae al aliado objetivo hasta el aura.\n\nAl final del turno, aplica un tiempo de espera al hechizo.",
+    "fr": "Occasionne des dommages dans le meilleur élément.\n- Si l'Aura est dans l'élément Terre, soigne les alliés dans l'Aura dans le meilleur élément.\n- Si l'Aura est dans l'élément Eau, octroie du bouclier aux alliés dans l'Aura.\n- Si l'Aura est dans l'élément Air, attire l'allié ciblé jusqu'à l'Aura.\n\nÀ la fin du tour, applique un intervalle de relance au sort.",
+    "pt": "Inflige danos no melhor elemento.\n- Se a aura for do elemento terra, cura os aliados na aura no melhor elemento.\n- Se a aura for do elemento água, concede escudo aos aliados na aura.\n- Se a aura for do elemento ar, atrai o aliado visado até a aura.\n\nNo fim do turno, aplica um intervalo de relançamento ao feitiço."
+   },
+   "id": 13771,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    90,
+    90,
+    90,
+    90,
+    140,
+    190
+   ],
+   "name": {
+    "de": "Drosera",
+    "en": "Drosera",
+    "es": "Drosera",
+    "fr": "Drosera",
+    "pt": "Drosera"
+   },
+   "per_turn": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   "range": [
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    8,
+    7,
+    6,
+    5,
+    4,
+    3
+   ],
+   "description": {
+    "de": "Pushes entities out of the Aura, without inflicting collision damage.",
+    "en": "Pushes entities out of the Aura, without inflicting collision damage.",
+    "es": "Empuja a las entidades que se encuentren dentro del aura hacia fuera de esta, sin causar daños por colisión.",
+    "fr": "Repousse les entités dans l'Aura à l'extérieur de l'Aura, sans occasionner de dommages de collision.",
+    "pt": "Empurra as entidades na aura para fora dela, sem infligir danos de colisão."
+   },
+   "id": 13767,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    95,
+    95,
+    95,
+    95,
+    145,
+    195
+   ],
+   "name": {
+    "de": "Wrath",
+    "en": "Wrath",
+    "es": "Enojo",
+    "fr": "Ire",
+    "pt": "Furor"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    5,
+    4,
+    4,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "description": {
+    "de": "Inflicts damage in the best element (allies and enemies).\n\nTriggers the Aura.",
+    "en": "Inflicts damage in the best element (allies and enemies).\n\nTriggers the Aura.",
+    "es": "Ocasiona daños con el mejor elemento (aliados y enemigos).\n\nActiva el aura.",
+    "fr": "Occasionne des dommages dans le meilleur élément (alliés et ennemis).\n\nDéclenche l'Aura.",
+    "pt": "Inflige danos no melhor elemento (aliados e inimigos).\n\nAciona a aura."
+   },
+   "id": 13569,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    100,
+    100,
+    100,
+    100,
+    150,
+    200
+   ],
+   "name": {
+    "de": "Domoko",
+    "en": "Domoko",
+    "es": "Domoko",
+    "fr": "Domoko",
+    "pt": "Domoko"
+   },
+   "range": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    63,
+    63,
+    63,
+    63,
+    63,
+    63
+   ],
+   "description": {
+    "de": "Gradually increases the power of the caster's spells and then gives the caster an extra AP for the duration of the fight.",
+    "en": "Gradually increases the power of the caster's spells and then gives the caster an extra AP for the duration of the fight.",
+    "es": "Aumenta progresivamente la potencia de los hechizos del lanzador y le otorga 1 PA adicional lo que dure el combate.",
+    "fr": "Augmente progressivement la puissance des sorts du lanceur puis lui octroie un PA supplémentaire pour la durée du combat.",
+    "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
+   },
+   "id": 13335,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "name": {
+    "de": "Bellaphone Exaltation",
+    "en": "Bellaphone Exaltation",
+    "es": "Exaltación Belíade",
+    "fr": "Exaltation Bellaphone",
+    "pt": "Exaltação Beléfone"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "stacks": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  }
+ ],
  "Cra": [
   {
    "ap": [
@@ -2554,11 +4532,11 @@
     20
    ],
    "description": {
-    "de": "Inflicts Air damage on the target and reduces its pushback resistance.\n\nAdditional effects:\n- On a standard cast: the penalty lasts longer.\n- On a critical hit: the penalty's value is greater.",
-    "en": "Inflicts Air damage on the target and reduces its pushback resistance.\n\nAdditional effects:\n- On a standard cast: the penalty lasts longer.\n- On a critical hit: the penalty's value is greater.",
-    "es": "Ocasiona daños de aire y reduce las resistencias de empuje del objetivo.\n\nEfectos adicionales:\n- En caso de lanzamiento clásico: la duración del malus es mayor.\n- En caso de golpe crítico: el valor del malus es mayor.",
-    "fr": "Occasionne des dommages Air et réduit les résistances de poussée de la cible.\n\nEffets supplémentaires :\n- En cas de lancer classique : la durée du malus est plus importante.\n- En cas de Coup Critique : la valeur du malus est plus importante.",
-    "pt": "Inflige danos de ar e reduz a resistência do alvo a empurrões.\n\nEfeitos adicionais:\n- Em caso de lançamento clássico: a duração da penalidade é maior.\n- Em caso de golpe crítico: o valor da penalidade é maior."
+    "de": "Inflicts Air damage and reduces the target's Collision Resistance.\n\nAdditional effects:\n- On a standard cast: the penalty lasts longer.\n- On a critical hit: the penalty's value is greater.",
+    "en": "Inflicts Air damage and reduces the target's Collision Resistance.\n\nAdditional effects:\n- On a standard cast: the penalty lasts longer.\n- On a critical hit: the penalty's value is greater.",
+    "es": "Ocasiona daños de aire y reduce la resistencia a las colisiones del objetivo.\n\nEfectos adicionales:\n- En caso de lanzamiento clásico: la duración del malus es mayor.\n- En caso de golpe crítico: el valor del malus es mayor.",
+    "fr": "Occasionne des dommages Air et réduit la Résistance aux Collisions de la cible.\n\nEffets supplémentaires :\n- En cas de lancer classique : la durée du malus est plus importante.\n- En cas de Coup Critique : la valeur du malus est plus importante.",
+    "pt": "Inflige danos de ar e reduz a resistência às colisões do alvo.\n\nEfeitos adicionais:\n- Em caso de lançamento clássico: a duração da penalidade é maior.\n- Em caso de golpe crítico: o valor da penalidade é maior."
    },
    "id": 7461,
    "kind": {
@@ -9976,19 +11954,11 @@
  "Foggernaut": [
   {
    "ap": [
-    2,
-    2,
-    2,
-    2,
-    2,
-    2
-   ],
-   "cooldown": [
-    8,
-    7,
-    6,
-    5,
-    4,
+    3,
+    3,
+    3,
+    3,
+    3,
     3
    ],
    "crit": [
@@ -10000,13 +11970,13 @@
     15
    ],
    "description": {
-    "de": "Any AP removed will increase MP.\nIncreases the caster's and targeted allies' damage and pushback damage.",
-    "en": "Any AP removed will increase MP.\nIncreases the caster's and targeted allies' damage and pushback damage.",
-    "es": "Las retiradas de PA recibidas aumentan los PM.\nAumenta los daños y los daños de empuje del lanzador y de los aliados objetivo.",
-    "fr": "Les retraits de PA reçus augmentent les PM.\nAugmente les Dommages et les Dommages Poussée du lanceur et des alliés ciblés.",
-    "pt": "As retiradas de PA recebidas aumentam os PM.\nAumenta os danos e os danos de empurrão do lançador e dos aliados visados."
+    "de": "On an enemy: inflicts Water damage.\nOn an ally: increases the targeted ally's range.\nOn the caster's Harpooner: activates or deactivates the Water state.\n\nActivates the Tacturret's special spell, which makes the target and the Tacturret switch places.\nThe Tacturret must be in the Evolution III state to use its special spell.",
+    "en": "On an enemy: inflicts Water damage.\nOn an ally: increases the targeted ally's range.\nOn the caster's Harpooner: activates or deactivates the Water state.\n\nActivates the Tacturret's special spell, which makes the target and the Tacturret switch places.\nThe Tacturret must be in the Evolution III state to use its special spell.",
+    "es": "En un enemigo: ocasiona daños de agua.\nEn un aliado: aumenta el alcance del aliado objetivo.\nEn la arponera del lanzador: activa o desactiva el estado Agua.\n\nActiva el hechizo especial de la tactiquilla, que intercambia la posición del objetivo con la suya.\nLa tactiquilla debe estar bajo el estado Evolución III para utilizar su hechizo especial.",
+    "fr": "Sur un ennemi : occasionne des dommages Eau.\nSur un allié : augmente la portée de l'allié ciblé.\nSur la Harponneuse du lanceur : active ou désactive l'état Eau.\n\nActive le sort spécial de la Tactirelle qui échange la position de la cible avec cette dernière.\nLa Tactirelle doit être en état Évolution III pour utiliser son sort spécial.",
+    "pt": "Em um inimigo: inflige danos de água.\nEm um aliado: aumenta o alcance do aliado visado.\nNa Arpoadora do lançador: ativa ou desativa o estado Água.\n\nAtiva o feitiço especial da Estratorre, que a troca de lugar com o alvo.\nA Estratorre deve estar em estado Evolução III para utilizar seu feitiço especial."
    },
-   "id": 3202,
+   "id": 3220,
    "kind": {
     "de": "Foggernaut",
     "en": "Foggernaut",
@@ -10023,45 +11993,61 @@
     101
    ],
    "name": {
-    "de": "Scaphander",
-    "en": "Scaphander",
-    "es": "Escafandra",
-    "fr": "Scaphandre",
-    "pt": "Escafandro"
+    "de": "Periscope",
+    "en": "Periscope",
+    "es": "Avistamiento",
+    "fr": "Longue Vue",
+    "pt": "Luneta"
    },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
    "range": [
     [
      0,
-     0
+     5
     ],
     [
      0,
-     0
+     5
     ],
     [
      0,
-     0
+     5
     ],
     [
      0,
-     0
+     5
     ],
     [
      0,
-     0
+     5
     ],
     [
      0,
-     0
+     6
     ]
    ],
    "stacks": [
-    4,
-    4,
-    4,
-    4,
-    4,
-    4
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
    ]
   },
   {
@@ -10262,11 +12248,19 @@
   },
   {
    "ap": [
-    3,
-    3,
-    3,
-    3,
-    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    8,
+    7,
+    6,
+    5,
+    4,
     3
    ],
    "crit": [
@@ -10278,13 +12272,13 @@
     15
    ],
    "description": {
-    "de": "On an enemy: inflicts Water damage.\nOn an ally: increases the targeted ally's range.\nOn the caster's Harpooner: activates or deactivates the Water state.\n\nActivates the Tacturret's special spell, which makes the target and the Tacturret switch places.\nThe Tacturret must be in the Evolution III state to use its special spell.",
-    "en": "On an enemy: inflicts Water damage.\nOn an ally: increases the targeted ally's range.\nOn the caster's Harpooner: activates or deactivates the Water state.\n\nActivates the Tacturret's special spell, which makes the target and the Tacturret switch places.\nThe Tacturret must be in the Evolution III state to use its special spell.",
-    "es": "En un enemigo: ocasiona daños de agua.\nEn un aliado: aumenta el alcance del aliado objetivo.\nEn la arponera del lanzador: activa o desactiva el estado Agua.\n\nActiva el hechizo especial de la tactiquilla, que intercambia la posición del objetivo con la suya.\nLa tactiquilla debe estar bajo el estado Evolución III para utilizar su hechizo especial.",
-    "fr": "Sur un ennemi : occasionne des dommages Eau.\nSur un allié : augmente la portée de l'allié ciblé.\nSur la Harponneuse du lanceur : active ou désactive l'état Eau.\n\nActive le sort spécial de la Tactirelle qui échange la position de la cible avec cette dernière.\nLa Tactirelle doit être en état Évolution III pour utiliser son sort spécial.",
-    "pt": "Em um inimigo: inflige danos de água.\nEm um aliado: aumenta o alcance do aliado visado.\nNa Arpoadora do lançador: ativa ou desativa o estado Água.\n\nAtiva o feitiço especial da Estratorre, que a troca de lugar com o alvo.\nA Estratorre deve estar em estado Evolução III para utilizar seu feitiço especial."
+    "de": "Any AP removed will increase MP.\nIncreases the caster's and targeted allies' Damage and Collision Damage.",
+    "en": "Any AP removed will increase MP.\nIncreases the caster's and targeted allies' Damage and Collision Damage.",
+    "es": "Las retiradas de PA recibidas aumentan los PM.\nAumenta los daños y los daños de colisión del lanzador y de los aliados objetivo.",
+    "fr": "Les retraits de PA reçus augmentent les PM.\nAugmente les Dommages et les Dommages de Collision du lanceur et des alliés ciblés.",
+    "pt": "As retiradas de PA recebidas aumentam os PM.\nAumenta os danos e os danos de colisão do lançador e dos aliados visados."
    },
-   "id": 3220,
+   "id": 3202,
    "kind": {
     "de": "Foggernaut",
     "en": "Foggernaut",
@@ -10301,61 +12295,45 @@
     101
    ],
    "name": {
-    "de": "Periscope",
-    "en": "Periscope",
-    "es": "Avistamiento",
-    "fr": "Longue Vue",
-    "pt": "Luneta"
+    "de": "Scaphander",
+    "en": "Scaphander",
+    "es": "Escafandra",
+    "fr": "Scaphandre",
+    "pt": "Escafandro"
    },
-   "per_target": [
-    1,
-    1,
-    1,
-    1,
-    1,
-    1
-   ],
-   "per_turn": [
-    2,
-    2,
-    2,
-    2,
-    2,
-    2
-   ],
    "range": [
     [
      0,
-     5
+     0
     ],
     [
      0,
-     5
+     0
     ],
     [
      0,
-     5
+     0
     ],
     [
      0,
-     5
+     0
     ],
     [
      0,
-     5
+     0
     ],
     [
      0,
-     6
+     0
     ]
    ],
    "stacks": [
-    1,
-    1,
-    1,
-    1,
-    1,
-    1
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
    ]
   },
   {
@@ -11140,11 +13118,11 @@
     15
    ],
    "description": {
-    "de": "Switches places and triggers an additional effect depending on the target.\n\nAdditional effects:\n- On an enemy: inflicts Water damage.\n- On an ally: applies a shield on the target.\n- On one of the caster's Turrets, if the switch is successful:\n- Harpooner: attacks the closest enemy in line of sight in the turret's range of action.\n- Lifesaver: heals the closest ally in line of sight in the turret's range of action.\n- Tacturret: increases the turret's Lock if it is in the Magnatron state. Otherwise, increases their Pushback Damage.",
-    "en": "Switches places and triggers an additional effect depending on the target.\n\nAdditional effects:\n- On an enemy: inflicts Water damage.\n- On an ally: applies a shield on the target.\n- On one of the caster's Turrets, if the switch is successful:\n- Harpooner: attacks the closest enemy in line of sight in the turret's range of action.\n- Lifesaver: heals the closest ally in line of sight in the turret's range of action.\n- Tacturret: increases the turret's Lock if it is in the Magnatron state. Otherwise, increases their Pushback Damage.",
-    "es": "Intercambia posición y activa un efecto adicional según el objetivo.\n\nEfectos adicionales:\n- En un enemigo: ocasiona daños de agua.\n- En un aliado: aplica un escudo al objetivo.\n- En una torreta del lanzador, si se produce el intercambio:\n- Arponera: ataca al enemigo en línea de visión más cercano en la zona de acción de la torreta.\n- Guardiana: cura al aliado en línea de visión más cercano en la zona de acción de la torreta.\n- Tactiquilla: aumenta el placaje de la torreta en el estado Magnetizado. Si no, aumenta sus daños de empuje.",
-    "fr": "Échange de position et déclenche un effet supplémentaire selon la cible.\n\nEffets supplémentaires :\n- Sur un ennemi : occasionne des dommages Eau.\n- Sur un allié : applique un bouclier à la cible.\n- Sur une tourelle du lanceur, si l'échange est effectif :\n- Harponneuse : attaque l'ennemi en ligne de vue le plus proche dans la zone d'action de la tourelle\n- Gardienne : soigne l'allié en ligne de vue le plus proche dans la zone d'action de la tourelle\n- Tactirelle : augmente le Tacle de la tourelle en état Magnétor. Sinon, augmente ses Dommages Poussée.",
-    "pt": "Troca de lugar e aciona um efeito adicional de acordo com o alvo.\n\nEfeitos adicionais:\n- Em um inimigo: inflige danos de água.\n- Em um aliado: aplica um escudo ao alvo.\n- Em uma torre do lançador, se a troca puder ser efetuada:\n- Arpoadora: ataca o inimigo na linha de visão que estiver mais próximo da zona de ação da torre\n- Guardiã: cura o aliado na linha de visão que estiver mais próximo da zona de ação da torre\n- Estratorre: aumenta o bloqueio da torre no estado Magnetor. Do contrário, aumenta seus danos de empurrão."
+    "de": "Switches places and triggers an additional effect depending on the target.\n\nAdditional effects:\n- On an enemy: inflicts Water damage.\n- On an ally: applies a shield on the target.\n- On one of the caster's Turrets, if the switch is successful:\n- Harpooner: attacks the closest enemy in line of sight in the turret's range of action.\n- Lifesaver: heals the closest ally in line of sight in the turret's range of action.\n- Tacturret: increases the turret's Lock if it is in the Magnatron state. Otherwise, increases its Collision Damage.",
+    "en": "Switches places and triggers an additional effect depending on the target.\n\nAdditional effects:\n- On an enemy: inflicts Water damage.\n- On an ally: applies a shield on the target.\n- On one of the caster's Turrets, if the switch is successful:\n- Harpooner: attacks the closest enemy in line of sight in the turret's range of action.\n- Lifesaver: heals the closest ally in line of sight in the turret's range of action.\n- Tacturret: increases the turret's Lock if it is in the Magnatron state. Otherwise, increases its Collision Damage.",
+    "es": "Intercambia posición y activa un efecto adicional según el objetivo.\n\nEfectos adicionales:\n- En un enemigo: ocasiona daños de agua.\n- En un aliado: aplica un escudo al objetivo.\n- En una torreta del lanzador, si se produce el intercambio:\n- Arponera: ataca al enemigo en línea de visión más cercano en la zona de acción de la torreta.\n- Guardiana: cura al aliado en línea de visión más cercano en la zona de acción de la torreta.\n- Tactiquilla: aumenta el placaje de la torreta en el estado Magnetizado. Si no, aumenta sus daños de colisión.",
+    "fr": "Échange de position et déclenche un effet supplémentaire selon la cible.\n\nEffets supplémentaires :\n- Sur un ennemi : occasionne des dommages Eau.\n- Sur un allié : applique un bouclier à la cible.\n- Sur une tourelle du lanceur, si l'échange est effectif :\n- Harponneuse : attaque l'ennemi en ligne de vue le plus proche dans la zone d'action de la tourelle\n- Gardienne : soigne l'allié en ligne de vue le plus proche dans la zone d'action de la tourelle\n- Tactirelle : augmente le Tacle de la tourelle en état Magnétor. Sinon, augmente ses Dommages de Collision.",
+    "pt": "Troca de lugar e aciona um efeito adicional de acordo com o alvo.\n\nEfeitos adicionais:\n- Em um inimigo: inflige danos de água.\n- Em um aliado: aplica um escudo ao alvo.\n- Em uma torre do lançador, se a troca puder ser efetuada:\n- Arpoadora: ataca o inimigo na linha de visão que estiver mais próximo da zona de ação da torre\n- Guardiã: cura o aliado na linha de visão que estiver mais próximo da zona de ação da torre\n- Estratorre: aumenta o bloqueio da torre no estado Magnetor. Do contrário, aumenta seus danos de colisão."
    },
    "id": 9589,
    "kind": {
@@ -11534,11 +13512,11 @@
     20
    ],
    "description": {
-    "de": "Inflicts Water damage in an area of effect and repels targets. Then reduces opponents' Pushback Resistance.\nActivates or deactivates the Water state on the Harpooner.",
-    "en": "Inflicts Water damage in an area of effect and repels targets. Then reduces opponents' Pushback Resistance.\nActivates or deactivates the Water state on the Harpooner.",
-    "es": "Ocasiona daños de agua en zona y empuja a los objetivos. Luego, reduce la resistencia al empuje de los adversarios.\nActiva o desactiva el estado Agua en la arponera.",
-    "fr": "Occasionne des dommages Eau en zone et repousse les cibles. Réduit ensuite les Résistances Poussée des adversaires.\nActive ou désactive l'état Eau sur la Harponneuse.",
-    "pt": "Inflige danos de água em zona e empurra os alvos. Em seguida, reduz as resistências a empurrão dos adversários.\nAtiva ou desativa o estado Água na Arpoadora."
+    "de": "Inflicts Water damage in an area of effect and repels targets. Then reduces opponents' Collision Resistance.\nActivates or deactivates the Water state on the Harpooner.",
+    "en": "Inflicts Water damage in an area of effect and repels targets. Then reduces opponents' Collision Resistance.\nActivates or deactivates the Water state on the Harpooner.",
+    "es": "Ocasiona daños de agua en zona y empuja a los objetivos. A continuación, reduce la resistencia a las colisiones de los adversarios.\nActiva o desactiva el estado Agua en la arponera.",
+    "fr": "Occasionne des dommages Eau en zone et repousse les cibles. Réduit ensuite la Résistance aux Collisions des adversaires.\nActive ou désactive l'état Eau sur la Harponneuse.",
+    "pt": "Inflige danos de água em zona e empurra os alvos. Depois, reduz a resistência às colisões dos adversários.\nAtiva ou desativa o estado Água na Arpoadora."
    },
    "id": 3208,
    "kind": {
@@ -11756,10 +13734,10 @@
     20
    ],
    "description": {
-    "de": "Inflicts Earth damage.\nInflicts additional Earth damage after suffering pushback damage.\nThe extra damage effect can be triggered a maximum of 3 times.\n\nActivates or deactivates the Earth state on the Harpooner.",
-    "en": "Inflicts Earth damage.\nInflicts additional Earth damage after suffering pushback damage.\nThe extra damage effect can be triggered a maximum of 3 times.\n\nActivates or deactivates the Earth state on the Harpooner.",
-    "es": "Ocasiona daños de tierra.\nCausa daños de tierra adicionales cuando se reciben daños de empuje.\nEl efecto de daños adicionales puede activarse un máximo de 3 veces.\n\nActiva o desactiva el estado Tierra en la arponera.",
-    "fr": "Occasionne des dommages Terre.\nOccasionne des dommages Terre supplémentaires sur réception de Dommages Poussée.\nL'effet de dommages supplémentaires peut être déclenché 3 fois maximum.\n\nActive ou désactive l'état Terre sur la Harponneuse.",
+    "de": "Inflicts Earth damage.\nInflicts additional Earth damage after suffering Pushback Damage.\nThe extra damage effect can be triggered a maximum of 3 times.\n\nActivates or deactivates the Earth state on the Harpooner.",
+    "en": "Inflicts Earth damage.\nInflicts additional Earth damage after suffering Pushback Damage.\nThe extra damage effect can be triggered a maximum of 3 times.\n\nActivates or deactivates the Earth state on the Harpooner.",
+    "es": "Ocasiona daños de tierra.\nCausa daños de tierra adicionales al recibirse daños por empuje.\nEl efecto de los daños adicionales puede activarse un máximo de 3 veces.\n\nActiva o desactiva el estado Tierra en la arponera.",
+    "fr": "Occasionne des dommages Terre.\nOccasionne des dommages Terre supplémentaires sur réception de Dommages de Poussée.\nL'effet de dommages supplémentaires peut être déclenché 3 fois maximum.\n\nActive ou désactive l'état Terre sur la Harponneuse.",
     "pt": "Inflige danos de terra.\nInflige danos de terra adicionais ao receber danos de empurrão.\nO efeito de danos adicionais pode ser acionado até 3 vezes.\n\nAtiva ou desativa o estado Terra na Arpoadora."
    },
    "id": 3211,
@@ -12396,11 +14374,11 @@
     15
    ],
    "description": {
-    "de": "Inflicts Air damage and pushes the target 2 cells. Also removes Pushback Resistances.\n\nPushes the target by 1 additional cell and attracts the caster to the target if it is in the Blown state, applied by the Blow spell.",
-    "en": "Inflicts Air damage and pushes the target 2 cells. Also removes Pushback Resistances.\n\nPushes the target by 1 additional cell and attracts the caster to the target if it is in the Blown state, applied by the Blow spell.",
-    "es": "Ocasiona daños de aire y empuja al objetivo 2 casillas. Retira también resistencias de empuje.\n\nEmpuja al objetivo 1 casilla más y atrae al lanzador hacia el objetivo si este tiene el estado Inflado, otorgado por el hechizo Soplido.",
-    "fr": "Occasionne des dommages Air et pousse la cible de 2 cases. Retire également des Résistances Poussées.\n\nPousse la cible d'1 case supplémentaire et attire le lanceur à la cible si elle est dans l'état Soufflé, posé par le sort Souffle.",
-    "pt": "Inflige danos de ar e empurra o alvo ao longo de 2 células. Também retira resistências a empurrão.\n\nEmpurra o alvo por 1 célula adicional e atrai o lançador na direção do alvo se este estiver no estado Inflado, aplicado pelo feitiço Sopro."
+    "de": "Inflicts Air damage and pushes the target 2 cells. Also removes Collision Resistance.\n\nPushes the target by 1 additional cell and attracts the caster to the target if it is in the Blown state, applied by the Blow spell.",
+    "en": "Inflicts Air damage and pushes the target 2 cells. Also removes Collision Resistance.\n\nPushes the target by 1 additional cell and attracts the caster to the target if it is in the Blown state, applied by the Blow spell.",
+    "es": "Ocasiona daños de aire y empuja al objetivo 2 casillas. También elimina la resistencia a las colisiones.\n\nEmpuja al objetivo 1 casilla más y atrae al lanzador hacia el objetivo si este tiene el estado Inflado, otorgado por el hechizo Soplido.",
+    "fr": "Occasionne des dommages Air et pousse la cible de 2 cases. Retire également de la Résistance aux Collisions.\n\nPousse la cible d'1 case supplémentaire et attire le lanceur à la cible si elle est dans l'état Soufflé, posé par le sort Souffle.",
+    "pt": "Inflige danos de ar e empurra o alvo ao longo de 2 células. Também retira resistência às colisões.\n\nEmpurra o alvo por 1 célula adicional e atrai o lançador na direção do alvo se este estiver no estado Inflado, aplicado pelo feitiço Sopro."
    },
    "id": 8105,
    "kind": {
@@ -15559,11 +17537,11 @@
     15
    ],
    "description": {
-    "de": "Increases pushback damage, moves the caster closer to their target, inflicts Water damage on enemies, and repels the target.\n\nThe pushback damage bonus is only applied if the caster is under the effect of the Psychopath Mask.",
-    "en": "Increases pushback damage, moves the caster closer to their target, inflicts Water damage on enemies, and repels the target.\n\nThe pushback damage bonus is only applied if the caster is under the effect of the Psychopath Mask.",
-    "es": "Aumenta los daños de empuje, acerca el lanzador a su objetivo, ocasiona daños de agua a los enemigos y repele al objetivo.\n\nEl bonus a los daños de empuje se aplica solo si el lanzador se encuentra bajo el efecto de la Máscara Sáikopat.",
-    "fr": "Augmente les Dommages Poussée, rapproche le lanceur de sa cible, occasionne des dommages Eau sur ennemis et repousse la cible.\n\nLe bonus aux Dommages Poussée est appliqué uniquement si le lanceur est sous l'effet du Masque du Psychopathe.",
-    "pt": "Aumenta os danos de empurrão, aproxima o lançador do alvo, inflige danos de água aos inimigos e empurra o alvo.\n\nO bônus de danos de empurrão é aplicado somente se o lançador estiver sob efeito da Máscara do Psicopata."
+    "de": "Increases Collision Damage, moves the caster closer to their target, inflicts Water damage on enemies, and repels the target.\n\nThe Collision Damage bonus is only applied if the caster is under the effect of the Psychopath Mask.",
+    "en": "Increases Collision Damage, moves the caster closer to their target, inflicts Water damage on enemies, and repels the target.\n\nThe Collision Damage bonus is only applied if the caster is under the effect of the Psychopath Mask.",
+    "es": "Aumenta los daños de colisión, acerca al lanzador hacia su objetivo, ocasiona daños de agua a los enemigos y repele al objetivo.\n\nEl bonus a los daños de colisión se aplica solo si el lanzador se encuentra bajo el efecto de la Máscara Sáikopat.",
+    "fr": "Augmente les Dommages de Collision, rapproche le lanceur de sa cible, occasionne des dommages Eau sur ennemis et repousse la cible.\n\nLe bonus aux Dommages de Collision est appliqué uniquement si le lanceur est sous l'effet du Masque du Psychopathe.",
+    "pt": "Aumenta os danos de colisão, aproxima o lançador do alvo, inflige danos de água aos inimigos e empurra o alvo.\n\nO bônus de danos de colisão é aplicado somente se o lançador estiver sob efeito da Máscara do Psicopata."
    },
    "id": 6097,
    "kind": {

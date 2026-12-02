@@ -190,7 +190,7 @@ class EachVersionReadsItsOwnModifiersTests(SimpleTestCase):
 
     def test_every_class_item_carries_its_rows_in_each_version(self):
         counts = {'dofus3': (95, 760), 'beta': (95, 760),
-                  'dofus2': (95, 760), 'retro': (63, 257), 'touch': (31, 37)}
+                  'dofus2': (95, 760), 'retro': (63, 257), 'touch': (32, 38)}
         for version, (items, rows) in counts.items():
             table = spell_modifier_table(version)['items']
             with self.subTest(version=version):

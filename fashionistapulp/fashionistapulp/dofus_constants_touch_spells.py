@@ -3,6 +3,83 @@
 from .dofus_constants import Spell, Effects, EARTH, FIRE, WATER, AIR, NEUTRAL
 
 TOUCH_DAMAGE_SPELLS = {
+    "Bellaphone": [
+        Spell("Alios", [55, 55, 55, 55, 105, 155], Effects(
+            [["11-14", "12-15", "13-16", "14-17", "16-19", "19-22"]],
+            [["14-17", "15-18", "16-19", "17-20", "19-22", "22-25"]],
+            [EARTH],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "cooldown": [2, 2, 2, 2, 2, 2], "crit": [15, 15, 15, 15, 15, 15]}, spell_id=13563),
+        Spell("Anima", [61, 61, 61, 61, 111, 161], Effects(
+            [["16-19", "17-20", "18-21", "19-22", "21-24", "24-27"]],
+            [["19-22", "20-23", "21-24", "22-25", "24-27", "27-30"]],
+            [AIR],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "cooldown": [2, 2, 2, 2, 2, 2], "crit": [15, 15, 15, 15, 15, 15]}, spell_id=13547),
+        Spell("Aquilon", [19, 19, 19, 19, 69, 119], Effects(
+            [["19-22", "21-24", "23-26", "25-28", "27-30", "30-33"]],
+            [["22-25", "24-27", "26-29", "28-31", "30-33", "33-36"]],
+            [AIR],
+        ), casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_target": [1, 1, 1, 1, 1, 1], "per_turn": [2, 2, 2, 2, 2, 2]}, spell_id=13379),
+        Spell("Arkose", [37, 37, 37, 37, 87, 137], Effects(
+            [["18-21", "20-23", "22-25", "24-27", "26-29", "29-32"]],
+            [["21-24", "23-26", "25-28", "27-30", "29-32", "32-35"]],
+            [EARTH],
+        ), stacks=2, casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_turn": [1, 1, 1, 1, 1, 1]}, spell_id=13559),
+        Spell("Domoko", [100, 100, 100, 100, 150, 200], Effects(
+            [["23-26", "25-28", "27-30", "29-32", "32-35", "35-38"], ["23-26", "25-28", "27-30", "29-32", "32-35", "35-38"], ["23-26", "25-28", "27-30", "29-32", "32-35", "35-38"], ["23-26", "25-28", "27-30", "29-32", "32-35", "35-38"]],
+            [["26-29", "28-31", "30-33", "32-35", "35-38", "38-41"], ["26-29", "28-31", "30-33", "32-35", "35-38", "38-41"], ["26-29", "28-31", "30-33", "32-35", "35-38", "38-41"], ["26-29", "28-31", "30-33", "32-35", "35-38", "38-41"]],
+            [EARTH, FIRE, WATER, AIR],
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={"ap": [4, 4, 4, 4, 4, 4], "cooldown": [5, 4, 4, 3, 3, 3], "crit": [20, 20, 20, 20, 20, 20]}, spell_id=13569),
+        Spell("Drosera", [90, 90, 90, 90, 140, 190], Effects(
+            [["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"]],
+            [["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"], ["17-20", "19-22", "21-24", "23-26", "25-28", "27-30"]],
+            [EARTH, FIRE, WATER, AIR],
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={"ap": [4, 4, 4, 4, 4, 4], "per_turn": [1, 1, 1, 1, 2, 2]}, spell_id=13771),
+        Spell("Hydrolyse", [1, 1, 1, 1, 51, 101], Effects(
+            [["8-11", "9-12", "10-13", "11-14", "13-16", "16-19"]],
+            [["11-14", "12-15", "13-16", "14-17", "16-19", "19-22"]],
+            [WATER],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "crit": [15, 15, 15, 15, 15, 15], "per_target": [0, 0, 0, 0, 0, 2], "per_turn": [2, 2, 2, 2, 2, 3]}, spell_id=13871),
+        Spell("Isthme", [13, 13, 13, 13, 63, 113], Effects(
+            [["22-25", "25-28", "28-31", "31-34", "34-37", "37-40"]],
+            [["25-28", "28-31", "31-34", "34-37", "37-40", "40-43"]],
+            [EARTH],
+        ), casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_target": [2, 2, 2, 2, 2, 2], "per_turn": [3, 3, 3, 3, 3, 3]}, spell_id=13561),
+        Spell("Lagune", [31, 31, 31, 31, 81, 131], Effects(
+            [["22-25", "24-27", "26-29", "28-31", "31-34", "34-37"]],
+            [["25-28", "27-30", "29-32", "31-34", "34-37", "37-40"]],
+            [WATER],
+        ), casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_turn": [1, 1, 1, 1, 1, 1]}, spell_id=13551),
+        Spell("Murmure", [43, 43, 43, 43, 93, 143], Effects(
+            [["24-27", "25-28", "26-29", "27-30", "29-32", "32-35"]],
+            [["27-30", "28-31", "29-32", "30-33", "32-35", "35-38"]],
+            [AIR],
+        ), stacks=2, casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_target": [1, 1, 1, 1, 1, 1], "per_turn": [2, 2, 2, 2, 2, 2]}, spell_id=13371),
+        Spell("Nogdra", [79, 79, 79, 79, 129, 179], Effects(
+            [["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"]],
+            [["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"], ["15-18", "16-19", "17-20", "18-21", "20-23", "22-25"]],
+            [EARTH, FIRE, WATER, AIR],
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={"ap": [4, 4, 4, 4, 4, 4], "cooldown": [5, 5, 4, 4, 3, 3]}, spell_id=13769),
+        Spell("Ondée", [7, 7, 7, 7, 57, 107], Effects(
+            [["25-28", "26-29", "27-30", "28-31", "30-33", "33-36"]],
+            [["28-31", "29-32", "30-33", "31-34", "33-36", "36-39"]],
+            [WATER],
+        ), casting={"ap": [4, 4, 4, 4, 4, 4], "crit": [20, 20, 20, 20, 20, 20], "per_turn": [2, 2, 2, 2, 2, 2]}, spell_id=13553),
+        Spell("Thalasso", [49, 49, 49, 49, 99, 149], Effects(
+            [["12-15", "13-16", "14-17", "15-18", "17-20", "20-23"]],
+            [["15-18", "16-19", "17-20", "18-21", "20-23", "23-26"]],
+            [WATER],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "cooldown": [2, 2, 2, 2, 2, 2], "crit": [15, 15, 15, 15, 15, 15]}, spell_id=13555),
+        Spell("Xylème", [1, 1, 1, 1, 51, 101], Effects(
+            [["13-16", "14-17", "15-18", "16-19", "18-21", "21-24"]],
+            [["16-19", "17-20", "18-21", "19-22", "21-24", "24-27"]],
+            [EARTH],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "crit": [15, 15, 15, 15, 15, 15], "per_target": [0, 0, 0, 0, 0, 2], "per_turn": [2, 2, 2, 2, 2, 3]}, spell_id=13873),
+        Spell("Zéphyr", [1, 1, 1, 1, 51, 101], Effects(
+            [["9-12", "10-13", "11-14", "12-15", "14-17", "17-20"]],
+            [["12-15", "13-16", "14-17", "15-18", "17-20", "20-23"]],
+            [AIR],
+        ), casting={"ap": [3, 3, 3, 3, 3, 3], "crit": [15, 15, 15, 15, 15, 15], "per_turn": [2, 2, 2, 2, 2, 2]}, spell_id=13875),
+    ],
     "Cra": [
         Spell("Chausse-trappe", [37, 37, 37, 37, 87, 137], Effects(
             [["16-18", "17-19", "18-20", "19-21", "20-22", "23-25"]],
@@ -1048,12 +1125,26 @@ TOUCH_SPELL_NAMES = {
   "fr": "Aiguille",
   "pt": "Ponteiro"
  },
+ "Alios": {
+  "de": "Ironstone",
+  "en": "Ironstone",
+  "es": "Alios",
+  "fr": "Alios",
+  "pt": "Canga"
+ },
  "Ancrage": {
   "de": "Anchor",
   "en": "Anchor",
   "es": "Anclaje",
   "fr": "Ancrage",
   "pt": "Ancoragem"
+ },
+ "Anima": {
+  "de": "Anima",
+  "en": "Anima",
+  "es": "Ánima",
+  "fr": "Anima",
+  "pt": "Anima"
  },
  "Apathie": {
   "de": "Apathy",
@@ -1082,6 +1173,20 @@ TOUCH_SPELL_NAMES = {
   "es": "Carnaza",
   "fr": "Appât",
   "pt": "Engodo"
+ },
+ "Aquilon": {
+  "de": "Chillgust",
+  "en": "Chillgust",
+  "es": "Aquilón",
+  "fr": "Aquilon",
+  "pt": "Aquilão"
+ },
+ "Arkose": {
+  "de": "Arkose",
+  "en": "Arkose",
+  "es": "Arkosis",
+  "fr": "Arkose",
+  "pt": "Arkose"
  },
  "Arnaque": {
   "de": "Con",
@@ -1264,6 +1369,20 @@ TOUCH_SPELL_NAMES = {
   "es": "Distancia",
   "fr": "Distance",
   "pt": "Distância"
+ },
+ "Domoko": {
+  "de": "Domoko",
+  "en": "Domoko",
+  "es": "Domoko",
+  "fr": "Domoko",
+  "pt": "Domoko"
+ },
+ "Drosera": {
+  "de": "Drosera",
+  "en": "Drosera",
+  "es": "Drosera",
+  "fr": "Drosera",
+  "pt": "Drosera"
  },
  "Décalage Horaire": {
   "de": "Jetlag",
@@ -1650,6 +1769,13 @@ TOUCH_SPELL_NAMES = {
   "fr": "Horloge",
   "pt": "Relógio"
  },
+ "Hydrolyse": {
+  "de": "Hydrolysis",
+  "en": "Hydrolysis",
+  "es": "Hidrólisis",
+  "fr": "Hydrolyse",
+  "pt": "Hidrólise"
+ },
  "Hémostatique": {
   "de": "Hemostatic",
   "en": "Hemostatic",
@@ -1664,12 +1790,26 @@ TOUCH_SPELL_NAMES = {
   "fr": "Intimidation",
   "pt": "Intimidação"
  },
+ "Isthme": {
+  "de": "Isthmus",
+  "en": "Isthmus",
+  "es": "Istmo",
+  "fr": "Isthme",
+  "pt": "Istmo"
+ },
  "Kraps": {
   "de": "Kraps",
   "en": "Kraps",
   "es": "Kraps",
   "fr": "Kraps",
   "pt": "Jogo de Dados"
+ },
+ "Lagune": {
+  "de": "Lagoon",
+  "en": "Lagoon",
+  "es": "Laguna",
+  "fr": "Lagune",
+  "pt": "Laguna"
  },
  "Lancer de Pelle": {
   "de": "Shovel Throwing",
@@ -1846,12 +1986,33 @@ TOUCH_SPELL_NAMES = {
   "fr": "Mot Étincelant",
   "pt": "Palavra Cintilante"
  },
+ "Murmure": {
+  "de": "Murmur",
+  "en": "Murmur",
+  "es": "Murmullo",
+  "fr": "Murmure",
+  "pt": "Murmúrio"
+ },
+ "Nogdra": {
+  "de": "Nogdra",
+  "en": "Nogdra",
+  "es": "Nogdra",
+  "fr": "Nogdra",
+  "pt": "Gãodra"
+ },
  "Oeil de Taupe": {
   "de": "Bat's Eye",
   "en": "Bat's Eye",
   "es": "Ojo de Topo",
   "fr": "Oeil de Taupe",
   "pt": "Olho de Toupeira"
+ },
+ "Ondée": {
+  "de": "Drizzle",
+  "en": "Drizzle",
+  "es": "Chubasco",
+  "fr": "Ondée",
+  "pt": "Chuvarada"
  },
  "Pandatak": {
   "de": "Pandatak",
@@ -2266,6 +2427,13 @@ TOUCH_SPELL_NAMES = {
   "fr": "Tempête de Puissance",
   "pt": "Tempestade de Poder"
  },
+ "Thalasso": {
+  "de": "Thalassotherapy",
+  "en": "Thalassotherapy",
+  "es": "Talaso",
+  "fr": "Thalasso",
+  "pt": "Talasso"
+ },
  "Topkaj": {
   "de": "Topkaj",
   "en": "Topkaj",
@@ -2356,5 +2524,19 @@ TOUCH_SPELL_NAMES = {
   "es": "Vórtex",
   "fr": "Vortex",
   "pt": "Vórtex"
+ },
+ "Xylème": {
+  "de": "Xylem",
+  "en": "Xylem",
+  "es": "Xilema",
+  "fr": "Xylème",
+  "pt": "Xilema"
+ },
+ "Zéphyr": {
+  "de": "Zephyr",
+  "en": "Zephyr",
+  "es": "Céfiro",
+  "fr": "Zéphyr",
+  "pt": "Zéfiro"
  }
 }

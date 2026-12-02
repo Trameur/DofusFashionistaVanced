@@ -139430,44 +139430,6 @@
         "conditions": []
     },
     {
-        "ankama_id": 23853,
-        "ankama_type": "equipment",
-        "name_en": "Gerbean Explorer",
-        "name_fr": "Gerbouille exploratrice",
-        "name_es": "Gerbilinda exploradora",
-        "name_pt": "Gerbela Exploradora",
-        "name_de": "Gerbean Explorer",
-        "level": 1,
-        "w_type": "Pet",
-        "stats": [
-            [
-                1,
-                1,
-                "AP"
-            ]
-        ],
-        "conditions": []
-    },
-    {
-        "ankama_id": 23855,
-        "ankama_type": "equipment",
-        "name_en": "Boarhog Explorer",
-        "name_fr": "Sakochère explorateur",
-        "name_es": "Sakóquero explorador",
-        "name_pt": "Javóquero Explorador",
-        "name_de": "Boarhog Explorer",
-        "level": 1,
-        "w_type": "Pet",
-        "stats": [
-            [
-                1,
-                1,
-                "AP"
-            ]
-        ],
-        "conditions": []
-    },
-    {
         "ankama_id": 23871,
         "ankama_type": "equipment",
         "name_en": "Khardboard Celestial Brooch",
@@ -139645,66 +139607,120 @@
         "conditions": []
     },
     {
-        "ankama_id": 23915,
+        "ankama_id": 24021,
         "ankama_type": "equipment",
-        "name_en": "Piwinsult",
-        "name_fr": "Pioutrage",
-        "name_es": "Piofensa",
-        "name_pt": "Piultraje",
-        "name_de": "Piwinsult",
-        "level": 1,
-        "w_type": "Pet",
-        "stats": [
-            [
-                1,
-                1,
-                "AP"
-            ],
-            [
-                30,
-                30,
-                "Agility"
-            ],
-            [
-                30,
-                30,
-                "Intelligence"
-            ],
-            [
-                30,
-                30,
-                "Strength"
-            ],
-            [
-                30,
-                30,
-                "Chance"
-            ]
-        ],
+        "name_en": "Minor Salvation",
+        "name_fr": "Providence mineur",
+        "name_es": "Providencia menor",
+        "name_pt": "Providência Menor",
+        "name_de": "Minor Salvation",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
         "conditions": []
     },
     {
-        "ankama_id": 23917,
+        "ankama_id": 24035,
         "ankama_type": "equipment",
-        "name_en": "Burninout",
-        "name_fr": "Kramtou",
-        "name_es": "Kemató",
-        "name_pt": "Krematudo",
-        "name_de": "Burninout",
-        "level": 1,
-        "w_type": "Pet",
-        "stats": [
-            [
-                1,
-                1,
-                "AP"
-            ],
-            [
-                100,
-                100,
-                "Vitality"
-            ]
-        ],
+        "name_en": "Minor Brawn",
+        "name_fr": "Musculature mineur",
+        "name_es": "Musculatura menor",
+        "name_pt": "Musculatura Menor",
+        "name_de": "Minor Brawn",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24037,
+        "ankama_type": "equipment",
+        "name_en": "Minor Knowledge",
+        "name_fr": "Connaissance mineur",
+        "name_es": "Conocimiento menor",
+        "name_pt": "Conhecimento Menor",
+        "name_de": "Minor Knowledge",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24039,
+        "ankama_type": "equipment",
+        "name_en": "Minor Suppleness",
+        "name_fr": "Souplesse mineur",
+        "name_es": "Flexibilidad menor",
+        "name_pt": "Flexibilidade Menor",
+        "name_de": "Minor Suppleness",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24041,
+        "ankama_type": "equipment",
+        "name_en": "Minor Endurance",
+        "name_fr": "Endurance mineur",
+        "name_es": "Resistencia menor",
+        "name_pt": "Resistência Menor",
+        "name_de": "Minor Endurance",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24043,
+        "ankama_type": "equipment",
+        "name_en": "Minor Potency",
+        "name_fr": "Pouvoir mineur",
+        "name_es": "Poder menor",
+        "name_pt": "Poder Menor",
+        "name_de": "Minor Potency",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24045,
+        "ankama_type": "equipment",
+        "name_en": "Minor Tackling",
+        "name_fr": "Plaquage mineur",
+        "name_es": "Tacleo menor",
+        "name_pt": "Placagem Menor",
+        "name_de": "Minor Tackling",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24047,
+        "ankama_type": "equipment",
+        "name_en": "Minor Flight",
+        "name_fr": "Escampette mineur",
+        "name_es": "Espantada menor",
+        "name_pt": "Sumiço Menor",
+        "name_de": "Minor Flight",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24049,
+        "ankama_type": "equipment",
+        "name_en": "Minor Precision",
+        "name_fr": "Précision mineur",
+        "name_es": "Precisión menor",
+        "name_pt": "Precisão Menor",
+        "name_de": "Minor Precision",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
         "conditions": []
     },
     {
@@ -139722,18 +139738,129 @@
         "criteria": "Sc=13000&PB!805"
     },
     {
-        "ankama_id": 24057,
+        "ankama_id": 24137,
         "ankama_type": "equipment",
-        "name_en": "Spell Book: Doom",
-        "name_fr": "Livre de sort : Doom",
-        "name_es": "Libro de hechizos: Doom",
-        "name_pt": "Livro de Feitiço: Doom",
-        "name_de": "Spell Book: Doom",
-        "level": 1,
+        "name_en": "Minor Empathy",
+        "name_fr": "Empathie mineur",
+        "name_es": "Empatía menor",
+        "name_pt": "Empatia Menor",
+        "name_de": "Minor Empathy",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24139,
+        "ankama_type": "equipment",
+        "name_en": "Minor Stability",
+        "name_fr": "Stabilité mineur",
+        "name_es": "Estabilidad menor",
+        "name_pt": "Estabilidade Menor",
+        "name_de": "Minor Stability",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24141,
+        "ankama_type": "equipment",
+        "name_en": "Minor Mitigation",
+        "name_fr": "Mitigation mineur",
+        "name_es": "Mitigación menor",
+        "name_pt": "Mitigação Menor",
+        "name_de": "Minor Mitigation",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24143,
+        "ankama_type": "equipment",
+        "name_en": "Minor Tremor",
+        "name_fr": "Tremblement mineur",
+        "name_es": "Temblor menor",
+        "name_pt": "Tremor Menor",
+        "name_de": "Minor Tremor",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24145,
+        "ankama_type": "equipment",
+        "name_en": "Minor Spark",
+        "name_fr": "Étincelle mineur",
+        "name_es": "Chispa menor",
+        "name_pt": "Centelha Menor",
+        "name_de": "Minor Spark",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24147,
+        "ankama_type": "equipment",
+        "name_en": "Minor Eddy",
+        "name_fr": "Remous mineur",
+        "name_es": "Remolino menor",
+        "name_pt": "Turbilhão Menor",
+        "name_de": "Minor Eddy",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24149,
+        "ankama_type": "equipment",
+        "name_en": "Minor Gust",
+        "name_fr": "Bourrasque mineur",
+        "name_es": "Borrasca menor",
+        "name_pt": "Borrasca Menor",
+        "name_de": "Minor Gust",
+        "level": 60,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": []
+    },
+    {
+        "ankama_id": 24195,
+        "ankama_type": "equipment",
+        "name_en": "Bellaphone Seal: Aura Donation",
+        "name_fr": "Emblème Bellaphone : Don d'Aura",
+        "name_es": "Emblema belíade: Don de Aura",
+        "name_pt": "Emblema Beléfone: Doação de Aura",
+        "name_de": "Bellaphone Seal: Aura Donation",
+        "level": 190,
         "w_type": "Emblem",
         "stats": [],
         "conditions": [],
-        "criteria": "Ft!2&PB!805&Sc=13000&OP=1"
+        "criteria": "Pt=44947&PG=21&Ft!2",
+        "classes": [
+            "Bellaphone"
+        ]
+    },
+    {
+        "ankama_id": 24197,
+        "ankama_type": "equipment",
+        "name_en": "Bellaphone Seal: Wrath",
+        "name_fr": "Emblème Bellaphone : Ire",
+        "name_es": "Emblema belíade: Enojo",
+        "name_pt": "Emblema Beléfone: Furor",
+        "name_de": "Bellaphone Seal: Wrath",
+        "level": 190,
+        "w_type": "Emblem",
+        "stats": [],
+        "conditions": [],
+        "criteria": "Pt=44829&PG=21&Ft!2",
+        "classes": [
+            "Bellaphone"
+        ]
     },
     {
         "ankama_id": 3,

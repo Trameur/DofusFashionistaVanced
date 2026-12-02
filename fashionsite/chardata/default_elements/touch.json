@@ -10,6 +10,14 @@
   "200": {"ch": 16, "char": 467, "cridam": 19, "dam": 3, "edam": 94, "neutdam": 35, "pow": 12, "vit": 2585}
  },
  "classes": {
+  "Bellaphone": {
+   "20": {"element": "str", "inputs": "b39d87538a9c", "turns": {"agi": 134.0, "cha": 141.6, "int": 87.1, "str": 168.0}},
+   "50": {"element": "str", "inputs": "3fd1b315a8e0", "turns": {"agi": 220.9, "cha": 238.6, "int": 95.9, "str": 267.8}},
+   "100": {"element": "str", "inputs": "b5604748a4fa", "turns": {"agi": 510.2, "cha": 532.9, "int": 458.1, "str": 586.2}},
+   "150": {"element": "str", "inputs": "2f59fc060c32", "turns": {"agi": 767.0, "cha": 780.5, "int": 636.7, "str": 852.5}},
+   "180": {"element": "str", "inputs": "b233ac677e0a", "turns": {"agi": 1075.1, "cha": 1055.6, "int": 779.0, "str": 1139.0}},
+   "200": {"element": "str", "inputs": "c01075924edf", "turns": {"agi": 1455.6, "cha": 1472.2, "int": 1192.8, "str": 1544.9}}
+  },
   "Cra": {
    "20": {"element": "str", "inputs": "c37348a2bea7", "turns": {"agi": 133.3, "cha": 97.0, "int": 135.5, "str": 163.4}},
    "50": {"element": "str", "inputs": "27b70e21773c", "turns": {"agi": 206.8, "cha": 104.5, "int": 246.5, "str": 274.2}},

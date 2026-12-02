@@ -68,7 +68,7 @@ class TheSealItemsAreTheGamesTests(_Touch):
             for char_class in getattr(item, 'classes', ()):
                 worn.setdefault(char_class, set()).add(item.ankama_id)
         self.assertEqual(wanted, worn)
-        self.assertEqual(15, len(worn))
+        self.assertEqual(16, len(worn))
         self.assertEqual({2}, {len(ids) for ids in worn.values()})
 
     def test_the_insignia_and_the_spell_book_fit_every_class(self):
@@ -128,15 +128,16 @@ class ASealWaitsForItsSpellRankTests(_Touch):
                     spell = reference_by_spell_id('touch', char_class)[spell_id]
                     self.assertEqual(spell['levels'][rank - 1], min_level)
                     checked += 1
-        self.assertEqual(30, checked)
+        self.assertEqual(32, checked)
 
-    def test_four_seals_need_more_than_their_own_level(self):
+    def test_five_seals_need_more_than_their_own_level(self):
         later = {item.name: level_to_wear(item) for item in self.seals
                  if level_to_wear(item) > item.level}
         self.assertEqual({'Osamodas Seal: Bestial Heal': 195,
                           'Sadida Seal: Insolent Bramble': 195,
                           'Sacrier Seal: Retribution': 200,
-                          'Sram Seal: Paralysing Trap': 200}, later)
+                          'Sram Seal: Paralysing Trap': 200,
+                          'Bellaphone Seal: Wrath': 195}, later)
 
     def test_the_catalogue_offers_a_seal_from_the_level_that_wears_it(self):
         retribution = self.structure.get_item_by_name('Sacrier Seal: Retribution')

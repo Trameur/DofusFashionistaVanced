@@ -13,6 +13,9 @@ LUS = {
     'Epée Divine': ('Iop', 22, 24),
     'Intimidation': ('Iop', 10, 12),
     'Projection': ('Sacrier', 12, 14),
+    'Domoko': ('Bellaphone', 35, 38),
+    'Drosera': ('Bellaphone', 27, 30),
+    'Nogdra': ('Bellaphone', 22, 25),
 }
 
 #: Left out: each needs a state or a summon the turn does not model
@@ -29,7 +32,7 @@ def _touch_spells():
 
 class ATouchSpellWhoseOnlyDamageIsBestElementShowsItTests(SimpleTestCase):
 
-    def test_the_six_spells_hit_in_four_faces_of_the_same_size(self):
+    def test_the_nine_spells_hit_in_four_faces_of_the_same_size(self):
         vus = {}
         for class_name, spell in _touch_spells():
             if spell.name not in LUS:
@@ -77,7 +80,7 @@ class ATouchSpellWhoseOnlyDamageIsBestElementShowsItTests(SimpleTestCase):
             with self.subTest(sort=name):
                 self.assertNotIn(name, present)
 
-    def test_only_the_six_best_element_spells_have_the_group(self):
+    def test_only_the_nine_best_element_spells_have_the_group(self):
         grouped = [spell.name for _class_name, spell in _touch_spells()
                    if any(label == 'Hit in best element'
                           for label, _indices in (spell.aggregates or []))]

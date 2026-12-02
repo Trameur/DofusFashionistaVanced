@@ -5,7 +5,7 @@ FASHIONISTA_VERSION = "3.7.14.18"
 FASHIONISTA_BETA_VERSION = "3.8.5.9"
 FASHIONISTA_DOFUS2_VERSION = "2.73.3.14"
 FASHIONISTA_RETRO_VERSION = "1.50.0"
-FASHIONISTA_TOUCH_VERSION = "1.74.14"
+FASHIONISTA_TOUCH_VERSION = "1.75.0"
 FASHIONISTA_TOUCHBETA_VERSION = "1.75.0"
 FASHIONISTA_RETROBETA_VERSION = "1.50.0"
 
@@ -92,6 +92,7 @@ PATCH_TIMELINE = {
         ('2026-06-07', '1.72'),
         ('2026-07-05', '1.73'),
         ('2026-08-09', '1.74'),
+        ('2026-12-02', '1.75'),
     ],
     'touchbeta': [
         ('2026-11-23', '1.75'),
@@ -120,7 +121,7 @@ PATCH_TIMELINE = {
 # re-scraped on 2026-09-15 and both databases came out identical, every table
 # compared as a set of rows.
 WATCHED_RETRO_BUILD = "1.50.0.5793.475-ceabfc2"
-WATCHED_TOUCH_ASSETS = "3.3.12_3aBBdvo4IHy0kS1LccWaHBTXI9ekER57"
+WATCHED_TOUCH_ASSETS = "3.4.6_MmzKkqgEV7vpv-rhNn-q7j0c_Zf287cr"
 
 WATCHED_TOUCH_BETA_ASSETS = "3.4.4_C_DCP0c*cAXPq_jZFzATAQJ_wgR9YNRn"
 # Retro Beta's lang tree is a static-data folder of its own, with the same categories as Retro's.

@@ -156,7 +156,7 @@ class EveryVersionHasSpellsWorthNamingTests(SimpleTestCase):
                     if aggregates and len(aggregates) > 1:
                         groups.append((game_version, castable.name,
                                        aggregates[0][0]))
-        self.assertEqual(8, len(groups), groups)
+        self.assertEqual(11, len(groups), groups)
         ladders = [group for group in groups if group[2] == 'Stack 0']
         self.assertEqual([('touch', 'Fl\u00e8che Harcelante', 'Stack 0')], ladders)
         for _version, _name, first_label in groups:
