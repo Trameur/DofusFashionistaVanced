@@ -19141,6 +19141,19 @@ WAKFU_PAGE_DISAGREEMENTS = {
         'numbers_differ': frozenset((5041,)),
         'rows_differ': frozenset((5029, 5041)),
     },
+    # The English pages of 5032 and 5037 went back to their 1.93 text
+    '1.94.3.65': {
+        'stale_in_french': {},
+        'stale_in_english': {
+            5029: 'cast on an enemy: damage, -3 MP, -15 % damage dealt',
+            5032: 'one damage row, 151 at level 245',
+            5037: 'one damage row, in a square area',
+            5041: 'one Motion Sickness damage row, then the Berserk damage',
+        },
+        'no_page_follows_the_notes': {},
+        'numbers_differ': frozenset((5032, 5037, 5041)),
+        'rows_differ': frozenset((5029, 5032, 5037, 5041)),
+    },
 }
 
 
@@ -19150,9 +19163,11 @@ def _wakfu_build_order(build):
 
 def reviewed_wakfu_page_disagreements(build):
     """(version, entry, exact): the entry reviewed for this build, else the newest below it."""
-    for version, entry in WAKFU_PAGE_DISAGREEMENTS.items():
-        if build == version or str(build).startswith(version + '.'):
-            return version, entry, True
+    matching = [version for version in WAKFU_PAGE_DISAGREEMENTS
+                if build == version or str(build).startswith(version + '.')]
+    if matching:
+        version = max(matching, key=len)
+        return version, WAKFU_PAGE_DISAGREEMENTS[version], True
     below = [version for version in WAKFU_PAGE_DISAGREEMENTS
              if _wakfu_build_order(version) < _wakfu_build_order(build)]
     if below:

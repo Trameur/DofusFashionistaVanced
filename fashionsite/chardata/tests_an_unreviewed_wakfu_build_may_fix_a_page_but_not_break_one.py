@@ -12,7 +12,8 @@ class AnUnreviewedWakfuBuildMayFixAPageButNotBreakOneTests(SimpleTestCase):
         return wakfu_page_disagreement_problems(entry[key], found, exact)
 
     def test_a_reviewed_build_keeps_its_own_entry_and_exact_equality(self):
-        for build, version in (('1.93.1.62', '1.93'), ('1.94.3.64', '1.94'), ('1.94', '1.94')):
+        for build, version in (('1.93.1.62', '1.93'), ('1.94.3.64', '1.94'), ('1.94', '1.94'),
+                               ('1.94.3.65', '1.94.3.65')):
             with self.subTest(build=build):
                 chosen, _entry, exact = reviewed_wakfu_page_disagreements(build)
                 self.assertEqual((version, True), (chosen, exact))
@@ -25,8 +26,8 @@ class AnUnreviewedWakfuBuildMayFixAPageButNotBreakOneTests(SimpleTestCase):
 
     def test_an_unreviewed_build_takes_the_newest_entry_below_it(self):
         chosen, entry, exact = reviewed_wakfu_page_disagreements('1.95.0.66')
-        self.assertEqual(('1.94', False), (chosen, exact))
-        self.assertEqual(frozenset((5029, 5041)), entry['rows_differ'])
+        self.assertEqual(('1.94.3.65', False), (chosen, exact))
+        self.assertEqual(frozenset((5029, 5032, 5037, 5041)), entry['rows_differ'])
         self.assertEqual('1.93', reviewed_wakfu_page_disagreements('1.93.9.1')[0])
 
     def test_an_unreviewed_build_passes_when_a_recorded_disagreement_vanished(self):
