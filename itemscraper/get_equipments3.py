@@ -637,7 +637,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
             for stat in item['stats']:
                 min_value, max_value, description = stat
                 if min_value is None and max_value is None:
-                    desc = str(description).strip()
+                    desc = clean_display_name(str(description).strip())
                     if not (desc.startswith('(') and desc.endswith(')')):
                         f.write(f"INSERT INTO item_flags VALUES({item_id}, '{escape_single_quotes(desc)}');\n")
 

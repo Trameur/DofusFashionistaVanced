@@ -142816,6 +142816,198 @@
                 }
             ],
             "pods": 1
+        },
+        {
+            "ankama_id": 35075,
+            "name": "[!] Diplôme de l'Épi fané 657",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-128.png"
+            },
+            "description": "[!] Ce diplôme confère le titre « Épi fané 657 ».",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 676,
+                    "element": {
+                        "name": "Title unlocked",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: [!] Épi fané 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35076,
+            "name": "[!] Diplôme de Fabophile 657",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-128.png"
+            },
+            "description": "[!] Ce diplôme confère le titre « Fabophile 657 ».",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 677,
+                    "element": {
+                        "name": "Title unlocked",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: [!] Fabophile 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35077,
+            "name": "[!] Diplôme de Wa d'un jour 657",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/76045-128.png"
+            },
+            "description": "[!] Ce diplôme confère le titre « Wa d'un jour 657 ».",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 678,
+                    "element": {
+                        "name": "Title unlocked",
+                        "id": -1
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: [!] Wa d'un jour 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35078,
+            "name": "[!] Retranscription du poème funéraire",
+            "type": {
+                "name": "Schriftstück",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/126026-128.png"
+            },
+            "description": "[!] Une retranscription fidèle des mots adressés aux Bellaphones d'antan.",
+            "effects": [
+                {
+                    "int_minimum": 805,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "zu Rate ziehen",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 zu Rate ziehen"
+                }
+            ],
+            "pods": 0
         }
     ]
 }

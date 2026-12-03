@@ -123442,7 +123442,7 @@
                 "1": null,
                 "2": [
                     {
-                        "int_minimum": 3,
+                        "int_minimum": 2,
                         "int_maximum": 0,
                         "type": {
                             "name": "Damage",
@@ -123452,7 +123452,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "3 Damage"
+                        "formatted": "2 Damage"
                     },
                     {
                         "int_minimum": 10,
@@ -123483,19 +123483,6 @@
                         "formatted": "1 Summons"
                     },
                     {
-                        "int_minimum": 6,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Damage",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "6 Damage"
-                    },
-                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123507,6 +123494,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "20 Power"
+                    },
+                    {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Damage",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 Damage"
                     }
                 ]
             },
@@ -124260,6 +124260,19 @@
                 34129,
                 34130,
                 34131
+            ]
+        },
+        {
+            "ankama_id": 1135,
+            "name": "[!] Panoplie d'apparat Festivan",
+            "items": 3,
+            "level": 1,
+            "contains_cosmetics": true,
+            "contains_cosmetics_only": true,
+            "equipment_ids": [
+                35051,
+                35052,
+                35066
             ]
         }
     ]

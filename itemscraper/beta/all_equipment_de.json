@@ -235551,6 +235551,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 bis 10 Resistenz gegen Kritische Treffer"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -235719,6 +235732,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 bis +10 Blocken"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -235900,6 +235926,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 bis +10 Ausweichen"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -236081,6 +236120,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "5 bis +7 Res. gg. BP-Entzug"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -295963,6 +296015,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "11 bis 15 Kritischer Schaden"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -296157,6 +296222,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "16 bis 25 Schubsschaden"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -296364,6 +296442,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "-15 bis -11 Kritischer Schaden"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417154,6 +417245,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "4 bis 5% KT"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417335,6 +417439,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 RW"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417542,6 +417659,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 AP"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417671,6 +417801,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "4 bis 5% KT"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -548270,17 +548413,17 @@
                     "formatted": "{{spell,31720,1::Dofus der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
                 },
                 {
-                    "int_minimum": 0,
+                    "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Erfahrung x % (außer Arena) ( Minute)",
-                        "id": 510,
+                        "name": "[!] Expérience x% (hors arènes)",
+                        "id": 535,
                         "is_meta": false,
                         "is_active": false
                     },
-                    "ignore_int_min": true,
+                    "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Erfahrung x105 % (außer Arena) (0 Minute)"
+                    "formatted": "[!] Expérience x105% (hors arènes)"
                 }
             ],
             "is_weapon": false,
@@ -549165,17 +549308,17 @@
                     "formatted": "2 bis 3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 6,
-                    "int_maximum": 10,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Schlagkraft",
-                        "id": 32,
+                        "name": "Schaden",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 bis +10 Schlagkraft"
+                    "formatted": "1 bis 2 Schaden"
                 },
                 {
                     "int_minimum": 11,
@@ -549421,17 +549564,17 @@
                     "formatted": "2 bis 3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 7,
-                    "int_maximum": 10,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Schlagkraft",
-                        "id": 32,
+                        "name": "Schaden",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "7 bis +10 Schlagkraft"
+                    "formatted": "1 bis 2 Schaden"
                 },
                 {
                     "int_minimum": 1,
@@ -549624,14 +549767,14 @@
                     "int_minimum": 6,
                     "int_maximum": 7,
                     "type": {
-                        "name": "Luftschaden",
-                        "id": 189,
+                        "name": "Entzug von Punkten im Element Luft",
+                        "id": 224,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 bis 7 Luftschaden"
+                    "formatted": "Entzug von 6 bis 7 Punkten im Element Luft"
                 }
             ],
             "is_weapon": true,
@@ -549803,17 +549946,17 @@
                     "formatted": "16 bis +20 Vitalität"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Schlagkraft",
-                        "id": 32,
+                        "name": "Schaden",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "11 bis +15 Schlagkraft"
+                    "formatted": "1 bis 2 Schaden"
                 }
             ],
             "is_weapon": false,
@@ -550033,17 +550176,17 @@
                     "formatted": "11 bis +15 Weisheit"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 3,
+                    "int_maximum": 5,
                     "type": {
-                        "name": "Schlagkraft",
-                        "id": 32,
+                        "name": "Schaden",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "16 bis +25 Schlagkraft"
+                    "formatted": "3 bis 5 Schaden"
                 },
                 {
                     "int_minimum": 3,
@@ -550254,8 +550397,8 @@
             "description": "Drachseelerone sind wilde, blutrünstige Seelen. Dieses Temperament soll angeblich ein Überbleibsel aus ihrem früheren Leben sein, bevor sie zu Schattenseelen wurden.",
             "effects": [
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 3,
+                    "int_maximum": 5,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -550264,7 +550407,7 @@
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "4 bis 6 Schaden"
+                    "formatted": "3 bis 5 Schaden"
                 },
                 {
                     "int_minimum": 3,
@@ -550278,58 +550421,6 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "3 bis 4% Neutralresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Erdresistenz",
-                        "id": 63,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Erdresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Feuerresistenz",
-                        "id": 37,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Feuerresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Wasserresistenz",
-                        "id": 17,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1 % Wasserresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Luftresistenz",
-                        "id": 16,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Luftresistenz"
                 },
                 {
                     "int_minimum": 1,
@@ -550356,6 +550447,58 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "71 max."
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Erdschaden",
+                        "id": 15,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Erdschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Feuerschaden",
+                        "id": 14,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Feuerschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Wasserschaden",
+                        "id": 82,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Wasserschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Luftschaden",
+                        "id": 60,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Luftschaden"
                 }
             ],
             "is_weapon": false,
@@ -550393,8 +550536,8 @@
                     "formatted": "16 bis +20 Vitalität"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 21,
+                    "int_maximum": 30,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -550403,7 +550546,7 @@
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "16 bis +25 Schlagkraft"
+                    "formatted": "21 bis +30 Schlagkraft"
                 },
                 {
                     "int_minimum": 3,
@@ -550419,58 +550562,6 @@
                     "formatted": "3 bis 4% Neutralresistenz"
                 },
                 {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Erdresistenz",
-                        "id": 63,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Erdresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Feuerresistenz",
-                        "id": 37,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Feuerresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Wasserresistenz",
-                        "id": 17,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1 % Wasserresistenz"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% Luftresistenz",
-                        "id": 16,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% Luftresistenz"
-                },
-                {
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
@@ -550482,6 +550573,58 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 Beschwörung"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Erdschaden",
+                        "id": 15,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Erdschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Feuerschaden",
+                        "id": 14,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Feuerschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Wasserschaden",
+                        "id": 82,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Wasserschaden"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Resistenz gegen Luftschaden",
+                        "id": 60,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 Resistenz gegen Luftschaden"
                 }
             ],
             "is_weapon": false,
@@ -550545,56 +550688,56 @@
                     "formatted": "3 bis 4% Neutralresistenz"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% Erdresistenz",
-                        "id": 63,
+                        "name": "Resistenz gegen Erdschaden",
+                        "id": 15,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% Erdresistenz"
+                    "formatted": "-4 Resistenz gegen Erdschaden"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% Feuerresistenz",
-                        "id": 37,
+                        "name": "Resistenz gegen Feuerschaden",
+                        "id": 14,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% Feuerresistenz"
+                    "formatted": "-4 Resistenz gegen Feuerschaden"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% Wasserresistenz",
-                        "id": 17,
+                        "name": "Resistenz gegen Wasserschaden",
+                        "id": 82,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1 % Wasserresistenz"
+                    "formatted": "-4 Resistenz gegen Wasserschaden"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% Luftresistenz",
-                        "id": 16,
+                        "name": "Resistenz gegen Luftschaden",
+                        "id": 60,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% Luftresistenz"
+                    "formatted": "-4 Resistenz gegen Luftschaden"
                 },
                 {
                     "int_minimum": 26,
@@ -550805,17 +550948,17 @@
                     "formatted": "3 bis 4% KT"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 4,
+                    "int_maximum": 6,
                     "type": {
-                        "name": "Schlagkraft",
-                        "id": 32,
+                        "name": "Schaden",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "21 bis +30 Schlagkraft"
+                    "formatted": "4 bis 6 Schaden"
                 }
             ],
             "is_weapon": false,
@@ -551537,27 +551680,27 @@
                     "int_minimum": 42,
                     "int_maximum": 47,
                     "type": {
-                        "name": "Feuerschaden",
-                        "id": 198,
+                        "name": "Neutralschaden",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "42 bis 47 Feuerschaden"
+                    "formatted": "42 bis 47 Neutralschaden"
                 },
                 {
                     "int_minimum": 6,
                     "int_maximum": 7,
                     "type": {
-                        "name": "Feuerschaden",
-                        "id": 198,
+                        "name": "Neutralschaden",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 bis 7 Feuerschaden"
+                    "formatted": "6 bis 7 Neutralschaden"
                 }
             ],
             "is_weapon": true,
@@ -552059,30 +552202,30 @@
             ],
             "effects": [
                 {
-                    "int_minimum": 12,
-                    "int_maximum": 14,
+                    "int_minimum": 9,
+                    "int_maximum": 11,
                     "type": {
-                        "name": "Entzug von Punkten im Element Luft",
-                        "id": 224,
+                        "name": "Entzug von Punkten im Element Neutral",
+                        "id": 223,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Entzug von 12 bis 14 Punkten im Element Luft"
+                    "formatted": "Entzug von 9 bis 11 Punkten im Element Neutral"
                 },
                 {
                     "int_minimum": 9,
                     "int_maximum": 11,
                     "type": {
-                        "name": "Entzug von Punkten im Element Luft",
-                        "id": 224,
+                        "name": "Entzug von Punkten im Element Neutral",
+                        "id": 223,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Entzug von 9 bis 11 Punkten im Element Luft"
+                    "formatted": "Entzug von 9 bis 11 Punkten im Element Neutral"
                 },
                 {
                     "int_minimum": 451,
@@ -552743,14 +552886,14 @@
                     "int_minimum": 51,
                     "int_maximum": 62,
                     "type": {
-                        "name": "Erdschaden",
-                        "id": 194,
+                        "name": "Neutralschaden",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "51 bis 62 Erdschaden"
+                    "formatted": "51 bis 62 Neutralschaden"
                 },
                 {
                     "int_minimum": 9,
@@ -554851,14 +554994,14 @@
                     "int_minimum": 31,
                     "int_maximum": 37,
                     "type": {
-                        "name": "Wasserschaden",
-                        "id": 214,
+                        "name": "Neutralschaden",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "31 bis 37 Wasserschaden"
+                    "formatted": "31 bis 37 Neutralschaden"
                 },
                 {
                     "int_minimum": 9,

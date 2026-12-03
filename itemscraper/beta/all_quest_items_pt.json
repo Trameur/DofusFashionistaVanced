@@ -65622,6 +65622,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 26075,
+            "name": "[!] Énergie des sœurs",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164067-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164067-128.png"
+            },
+            "description": "[!] Les cinq sœurs de Tiama ont rassemblé leur énergie spirituelle pour vous permettre de plonger dans les Profondeurs Turquoise. Vous saluez ce sacrifice, tout en ressentant une certaine appréhension. Tout repose maintenant sur vos épaules...",
+            "pods": 0
+        },
+        {
             "ankama_id": 26076,
             "name": "Totem da Alegria",
             "type": {
@@ -81347,6 +81362,66 @@
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/136174-128.png"
             },
             "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 19736,
+                                    "element": {
+                                        "name": "Quest objective active",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 1,
+                                    "element": {
+                                        "name": "Inventory quantity",
+                                        "id": -1
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Inventory quantity",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
             "pods": 0
         },
         {
@@ -81465,17 +81540,17 @@
             },
             "effects": [
                 {
-                    "int_minimum": 1,
+                    "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ganha x",
-                        "id": 260,
+                        "name": "O que tem aí?",
+                        "id": 196,
                         "is_meta": false,
                         "is_active": false
                     },
-                    "ignore_int_min": false,
+                    "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ganha x1 2246"
+                    "formatted": "O que tem aí?"
                 },
                 {
                     "int_minimum": 0,
@@ -82562,18 +82637,93 @@
             "pods": 0
         },
         {
-            "ankama_id": 35050,
-            "name": "[!] Énergie des sœurs",
+            "ankama_id": 35068,
+            "name": "[!] Myosotis immaculé",
             "type": {
                 "name": "A Fonte",
                 "id": 261
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164067-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164067-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36667-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36667-128.png"
             },
-            "description": "[!] Les cinq sœurs de Tiama ont rassemblé leur énergie spirituelle pour vous permettre de plonger dans les Profondeurs Turquoise. Vous saluez ce sacrifice, tout en ressentant une certaine appréhension. Tout repose maintenant sur vos épaules...",
+            "description": "[!] Cette fleur aux pétales azurés incarne l'amour éternel et le souvenir.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35069,
+            "name": "[!] Coquelicot immaculé",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36668-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36668-128.png"
+            },
+            "description": "[!] Cette fleur aux pétales vermeils incarne le repos éternel et la consolation.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35070,
+            "name": "[!] Chrysanthème immaculé",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36669-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36669-128.png"
+            },
+            "description": "[!] Cette fleur aux pétales émeraude est synonyme de jeunesse éternelle et de paix de l'âme.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35071,
+            "name": "[!] Cempasúchil immaculé",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36670-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36670-128.png"
+            },
+            "description": "[!] Cette fleur aux pétales ocre est synonyme de célébration des morts et de résilience pour les vivants.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35072,
+            "name": "[!] Tulipe immaculée",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36671-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36671-128.png"
+            },
+            "description": "[!] Cette fleur aux pétales de velours noir, symbolise le chagrin face à la perte de l'être aimé",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35073,
+            "name": "[!] Asphodèle immaculé",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/36672-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/36672-128.png"
+            },
+            "description": "[!] Cette fleur aux pétales d'albâtre, symbolise le chagrin face à la perte de l'être aimé",
             "pods": 0
         }
     ]

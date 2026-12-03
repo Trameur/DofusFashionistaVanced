@@ -114986,8 +114986,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/17703-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17703-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/17723-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17723-128.png"
             },
             "description": "",
             "effects": [
@@ -115029,8 +115029,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/82601-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82601-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/82625-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82625-128.png"
             },
             "description": "",
             "effects": [
@@ -115065,15 +115065,15 @@
         },
         {
             "ankama_id": 34951,
-            "name": "Costume diapré de la Démone VIII",
+            "name": "Épaulières diaprées de la Démone VIII",
             "type": {
-                "name": "Costume",
-                "id": 16
+                "name": "Épaulière",
+                "id": 248
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164980-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164980-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164983-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164983-128.png"
             },
             "description": "",
             "effects": [
@@ -115095,15 +115095,15 @@
         },
         {
             "ankama_id": 34952,
-            "name": "Costume de la Démone VIII",
+            "name": "Épaulières de la Démone VIII",
             "type": {
-                "name": "Costume",
-                "id": 16
+                "name": "Épaulière",
+                "id": 248
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164979-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164979-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/164981-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/164981-128.png"
             },
             "description": "",
             "effects": [
@@ -115132,8 +115132,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/82602-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82602-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/82627-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/82627-128.png"
             },
             "description": "",
             "effects": [
@@ -115175,8 +115175,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/17704-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17704-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/17725-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/17725-128.png"
             },
             "description": "",
             "effects": [
@@ -115218,8 +115218,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/16922-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16922-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/16956-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16956-128.png"
             },
             "description": "",
             "effects": [
@@ -115261,8 +115261,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/16921-64.png",
-                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16921-128.png"
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/16954-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16954-128.png"
             },
             "description": "",
             "effects": [
@@ -116483,6 +116483,49 @@
             },
             "description": "Une seule flèche tirée par cet arc pourrait traverser une galette de part en part dans le sens de la largeur. Sauf si bien-sûr, elle touche la fève, mais la probabilité est tellement faible qu'on ne sait même pas si c'est déjà arrivé.",
             "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible avec :",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible avec : 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35066,
+            "name": "Konj",
+            "type": {
+                "name": "Familier d'apparat",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/18962-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/18962-128.png"
+            },
+            "description": "Avec son beau costume et sa cravate toujours parfaitement ajustée, Konj sera toujours là pour veiller à la sécurité de vos soirées. Et peu importe l'accoutrement que vous porterez, il n'émettra jamais aucun jugement. C'est ça le professionnalisme.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Échangeable :",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Échangeable : 0"
+                },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,

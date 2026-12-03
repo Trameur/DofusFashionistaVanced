@@ -62578,7 +62578,7 @@
                 "effect_key": "2",
                 "effects": [
                     [
-                        3,
+                        2,
                         null,
                         "Damage"
                     ],
@@ -62598,14 +62598,14 @@
                         "Summon"
                     ],
                     [
-                        6,
-                        null,
-                        "Damage"
-                    ],
-                    [
                         20,
                         null,
                         "Power"
+                    ],
+                    [
+                        4,
+                        null,
+                        "Damage"
                     ]
                 ]
             }
@@ -63170,6 +63170,20 @@
             34129,
             34130,
             34131
+        ]
+    },
+    {
+        "ankama_id": 1135,
+        "name_en": "Panoplie d'apparat Festivan",
+        "name_fr": "Panoplie d'apparat Festivan",
+        "name_es": "Panoplie d'apparat Festivan",
+        "name_pt": "Panoplie d'apparat Festivan",
+        "name_de": "Panoplie d'apparat Festivan",
+        "items": 3,
+        "equipment_ids": [
+            35051,
+            35052,
+            35066
         ]
     }
 ]

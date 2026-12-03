@@ -93644,6 +93644,11 @@
                 7,
                 10,
                 "Critical Resist"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/9228-128.png",
@@ -93701,6 +93706,11 @@
                 7,
                 10,
                 "Lock"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10204-128.png",
@@ -93763,6 +93773,11 @@
                 7,
                 10,
                 "Dodge"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16304-128.png",
@@ -93825,6 +93840,11 @@
                 5,
                 7,
                 "MP Loss Resist"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/11192-128.png",
@@ -115330,6 +115350,11 @@
                 11,
                 15,
                 "Critical Damage"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1236-128.png",
@@ -115397,6 +115422,11 @@
                 16,
                 25,
                 "Pushback Damage"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10245-128.png",
@@ -115469,6 +115499,11 @@
                 -15,
                 -11,
                 "Critical Damage"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/11242-128.png",
@@ -159315,6 +159350,11 @@
                 4,
                 5,
                 "Critical Hits"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16548-128.png",
@@ -159377,6 +159417,11 @@
                 1,
                 null,
                 "Range"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10333-128.png",
@@ -159449,6 +159494,11 @@
                 1,
                 null,
                 "AP"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1305-128.png",
@@ -159491,6 +159541,11 @@
                 4,
                 5,
                 "Critical Hits"
+            ],
+            [
+                null,
+                null,
+                "[!] Dracorune impossible"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10334-128.png",
@@ -203171,13 +203226,13 @@
                 "-special spell-"
             ],
             [
+                1,
                 null,
-                null,
-                "Experience x% (excluding arenas) ( minute)"
+                "[!] Expérience x% (hors arènes)"
             ]
         ],
-        "special_spell_en": "[!] {{spell,31720,1::Dofus de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
-        "special_spell_fr": "{{spell,31720,1::Dofus de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
+        "special_spell_en": "[!] {{spell,31720,1::Éveil de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
+        "special_spell_fr": "{{spell,31720,1::Éveil de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
         "special_spell_es": "{{spell,31720,1::Dofus de la Fuente}}:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate).",
         "special_spell_pt": "{{spell,31720,1::Dofus da Fonte}}:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate).",
         "special_spell_de": "{{spell,31720,1::Dofus der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf).",
@@ -203593,9 +203648,9 @@
                 "% Fire Resist"
             ],
             [
-                6,
-                10,
-                "Power"
+                1,
+                2,
+                "Damage"
             ],
             [
                 11,
@@ -203722,9 +203777,9 @@
                 "% Air Resist"
             ],
             [
-                7,
-                10,
-                "Power"
+                1,
+                2,
+                "Damage"
             ],
             [
                 1,
@@ -203826,7 +203881,7 @@
             [
                 6,
                 7,
-                "(Air damage)"
+                "(Air steal)"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/5113-128.png",
@@ -203908,9 +203963,9 @@
                 "Vitality"
             ],
             [
-                11,
-                15,
-                "Power"
+                1,
+                2,
+                "Damage"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/9422-128.png",
@@ -204027,9 +204082,9 @@
                 "Wisdom"
             ],
             [
-                16,
-                25,
-                "Power"
+                3,
+                5,
+                "Damage"
             ],
             [
                 3,
@@ -204134,34 +204189,14 @@
         "level": 26,
         "stats": [
             [
-                4,
-                6,
+                3,
+                5,
                 "Damage"
             ],
             [
                 3,
                 4,
                 "% Neutral Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Earth Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Fire Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Water Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Air Resist"
             ],
             [
                 1,
@@ -204172,6 +204207,26 @@
                 1,
                 7,
                 "Max."
+            ],
+            [
+                -4,
+                null,
+                "Earth Resist"
+            ],
+            [
+                -4,
+                null,
+                "Fire Resist"
+            ],
+            [
+                -4,
+                null,
+                "Water Resist"
+            ],
+            [
+                -4,
+                null,
+                "Air Resist"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/1347-128.png",
@@ -204196,8 +204251,8 @@
                 "Vitality"
             ],
             [
-                16,
-                25,
+                21,
+                30,
                 "Power"
             ],
             [
@@ -204206,29 +204261,29 @@
                 "% Neutral Resist"
             ],
             [
-                -1,
-                null,
-                "% Earth Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Fire Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Water Resist"
-            ],
-            [
-                -1,
-                null,
-                "% Air Resist"
-            ],
-            [
                 1,
                 null,
                 "Summon"
+            ],
+            [
+                -4,
+                null,
+                "Earth Resist"
+            ],
+            [
+                -4,
+                null,
+                "Fire Resist"
+            ],
+            [
+                -4,
+                null,
+                "Water Resist"
+            ],
+            [
+                -4,
+                null,
+                "Air Resist"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/16947-128.png",
@@ -204271,24 +204326,24 @@
                 "% Neutral Resist"
             ],
             [
-                -1,
+                -4,
                 null,
-                "% Earth Resist"
+                "Earth Resist"
             ],
             [
-                -1,
+                -4,
                 null,
-                "% Fire Resist"
+                "Fire Resist"
             ],
             [
-                -1,
+                -4,
                 null,
-                "% Water Resist"
+                "Water Resist"
             ],
             [
-                -1,
+                -4,
                 null,
-                "% Air Resist"
+                "Air Resist"
             ],
             [
                 26,
@@ -204385,9 +204440,9 @@
                 "Critical Hits"
             ],
             [
-                21,
-                30,
-                "Power"
+                4,
+                6,
+                "Damage"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/10374-128.png",
@@ -204666,12 +204721,12 @@
             [
                 42,
                 47,
-                "(Fire damage)"
+                "(Neutral damage)"
             ],
             [
                 6,
                 7,
-                "(Fire damage)"
+                "(Neutral damage)"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/19089-128.png",
@@ -204848,14 +204903,14 @@
         "crit_bonus": 8,
         "stats": [
             [
-                12,
-                14,
-                "(Air steal)"
+                9,
+                11,
+                "(Neutral steal)"
             ],
             [
                 9,
                 11,
-                "(Air steal)"
+                "(Neutral steal)"
             ],
             [
                 451,
@@ -205094,7 +205149,7 @@
             [
                 51,
                 62,
-                "(Earth damage)"
+                "(Neutral damage)"
             ],
             [
                 9,
@@ -205851,7 +205906,7 @@
             [
                 31,
                 37,
-                "(Water damage)"
+                "(Neutral damage)"
             ],
             [
                 9,

@@ -235551,6 +235551,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 a 10 de resistências a crítico"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -235719,6 +235732,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 a 10 Bloqueio"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -235900,6 +235926,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 a 10 Fuga"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -236081,6 +236120,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "5 a 7 Esquiva PM"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -295963,6 +296015,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "11 a 15 de danos críticos"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -296157,6 +296222,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "16 a 25 de danos de empurrão"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -296364,6 +296442,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "-15 a -11 de danos críticos"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417154,6 +417245,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "4 a 5% de crítico"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417335,6 +417439,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 de alcance"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417542,6 +417659,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 PA"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -417671,6 +417801,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "4 a 5% de crítico"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Dracorune impossible",
+                        "id": 534,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Dracorune impossible"
                 }
             ],
             "is_weapon": false,
@@ -548270,17 +548413,17 @@
                     "formatted": "{{spell,31720,1::Dofus da Fonte}}:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate)."
                 },
                 {
-                    "int_minimum": 0,
+                    "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Experiência x% (exceto nas arenas) ( minuto)",
-                        "id": 510,
+                        "name": "[!] Expérience x% (hors arènes)",
+                        "id": 535,
                         "is_meta": false,
                         "is_active": false
                     },
-                    "ignore_int_min": true,
+                    "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Experiência x105% (exceto nas arenas) (0 minuto)"
+                    "formatted": "[!] Expérience x105% (hors arènes)"
                 }
             ],
             "is_weapon": false,
@@ -549165,17 +549308,17 @@
                     "formatted": "2 a 3% resistência ao fogo"
                 },
                 {
-                    "int_minimum": 6,
-                    "int_maximum": 10,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Potência",
-                        "id": 32,
+                        "name": "de dano",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 a 10 Potência"
+                    "formatted": "1 a 2 de dano"
                 },
                 {
                     "int_minimum": 11,
@@ -549421,17 +549564,17 @@
                     "formatted": "2 a 3% resistência ao ar"
                 },
                 {
-                    "int_minimum": 7,
-                    "int_maximum": 10,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Potência",
-                        "id": 32,
+                        "name": "de dano",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "7 a 10 Potência"
+                    "formatted": "1 a 2 de dano"
                 },
                 {
                     "int_minimum": 1,
@@ -549624,14 +549767,14 @@
                     "int_minimum": 6,
                     "int_maximum": 7,
                     "type": {
-                        "name": "de danos de ar",
-                        "id": 189,
+                        "name": "de roubo de ar",
+                        "id": 224,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 a 7 de danos de ar"
+                    "formatted": "6 a 7 de roubo de ar"
                 }
             ],
             "is_weapon": true,
@@ -549803,17 +549946,17 @@
                     "formatted": "16 a 20 Vitalidade"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 1,
+                    "int_maximum": 2,
                     "type": {
-                        "name": "Potência",
-                        "id": 32,
+                        "name": "de dano",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "11 a 15 Potência"
+                    "formatted": "1 a 2 de dano"
                 }
             ],
             "is_weapon": false,
@@ -550033,17 +550176,17 @@
                     "formatted": "11 a 15 Sabedoria"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 3,
+                    "int_maximum": 5,
                     "type": {
-                        "name": "Potência",
-                        "id": 32,
+                        "name": "de dano",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "16 a 25 Potência"
+                    "formatted": "3 a 5 de danos"
                 },
                 {
                     "int_minimum": 3,
@@ -550254,8 +550397,8 @@
             "description": "Os Drakerontes são almas ferozes e sedentas por sangue. Dizem que eles herdaram essa natureza de suas vidas antes de se tornarem Sombralmas.",
             "effects": [
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 3,
+                    "int_maximum": 5,
                     "type": {
                         "name": "de dano",
                         "id": 30,
@@ -550264,7 +550407,7 @@
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "4 a 6 de danos"
+                    "formatted": "3 a 5 de danos"
                 },
                 {
                     "int_minimum": 3,
@@ -550278,58 +550421,6 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "3 a 4% resistência neutra"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência à terra",
-                        "id": 63,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência à terra"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência ao fogo",
-                        "id": 37,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência ao fogo"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% de resistência à água",
-                        "id": 17,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% de resistência à água"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência ao ar",
-                        "id": 16,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência ao ar"
                 },
                 {
                     "int_minimum": 1,
@@ -550356,6 +550447,58 @@
                     "ignore_int_min": false,
                     "ignore_int_max": false,
                     "formatted": "7 1 máx."
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a terra",
+                        "id": 15,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a terra"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a fogo",
+                        "id": 14,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a fogo"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a água",
+                        "id": 82,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a água"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a ar",
+                        "id": 60,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a ar"
                 }
             ],
             "is_weapon": false,
@@ -550393,8 +550536,8 @@
                     "formatted": "16 a 20 Vitalidade"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 21,
+                    "int_maximum": 30,
                     "type": {
                         "name": "Potência",
                         "id": 32,
@@ -550403,7 +550546,7 @@
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "16 a 25 Potência"
+                    "formatted": "21 a 30 Potência"
                 },
                 {
                     "int_minimum": 3,
@@ -550419,58 +550562,6 @@
                     "formatted": "3 a 4% resistência neutra"
                 },
                 {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência à terra",
-                        "id": 63,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência à terra"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência ao fogo",
-                        "id": 37,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência ao fogo"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% de resistência à água",
-                        "id": 17,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% de resistência à água"
-                },
-                {
-                    "int_minimum": -1,
-                    "int_maximum": 0,
-                    "type": {
-                        "name": "% resistência ao ar",
-                        "id": 16,
-                        "is_meta": false,
-                        "is_active": false
-                    },
-                    "ignore_int_min": false,
-                    "ignore_int_max": true,
-                    "formatted": "-1% resistência ao ar"
-                },
-                {
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
@@ -550482,6 +550573,58 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "1 Invocação"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a terra",
+                        "id": 15,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a terra"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a fogo",
+                        "id": 14,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a fogo"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a água",
+                        "id": 82,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a água"
+                },
+                {
+                    "int_minimum": -4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "de resistência a ar",
+                        "id": 60,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "-4 de resistências a ar"
                 }
             ],
             "is_weapon": false,
@@ -550545,56 +550688,56 @@
                     "formatted": "3 a 4% resistência neutra"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% resistência à terra",
-                        "id": 63,
+                        "name": "de resistência a terra",
+                        "id": 15,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% resistência à terra"
+                    "formatted": "-4 de resistências a terra"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% resistência ao fogo",
-                        "id": 37,
+                        "name": "de resistência a fogo",
+                        "id": 14,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% resistência ao fogo"
+                    "formatted": "-4 de resistências a fogo"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% de resistência à água",
-                        "id": 17,
+                        "name": "de resistência a água",
+                        "id": 82,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% de resistência à água"
+                    "formatted": "-4 de resistências a água"
                 },
                 {
-                    "int_minimum": -1,
+                    "int_minimum": -4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "% resistência ao ar",
-                        "id": 16,
+                        "name": "de resistência a ar",
+                        "id": 60,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "-1% resistência ao ar"
+                    "formatted": "-4 de resistências a ar"
                 },
                 {
                     "int_minimum": 26,
@@ -550805,17 +550948,17 @@
                     "formatted": "3 a 4% de crítico"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 4,
+                    "int_maximum": 6,
                     "type": {
-                        "name": "Potência",
-                        "id": 32,
+                        "name": "de dano",
+                        "id": 30,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "21 a 30 Potência"
+                    "formatted": "4 a 6 de danos"
                 }
             ],
             "is_weapon": false,
@@ -551537,27 +551680,27 @@
                     "int_minimum": 42,
                     "int_maximum": 47,
                     "type": {
-                        "name": "de danos de fogo",
-                        "id": 198,
+                        "name": "de danos neutros",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "42 a 47 de danos de fogo"
+                    "formatted": "42 a 47 de danos neutros"
                 },
                 {
                     "int_minimum": 6,
                     "int_maximum": 7,
                     "type": {
-                        "name": "de danos de fogo",
-                        "id": 198,
+                        "name": "de danos neutros",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "6 a 7 de danos de fogo"
+                    "formatted": "6 a 7 de danos neutros"
                 }
             ],
             "is_weapon": true,
@@ -552059,30 +552202,30 @@
             ],
             "effects": [
                 {
-                    "int_minimum": 12,
-                    "int_maximum": 14,
+                    "int_minimum": 9,
+                    "int_maximum": 11,
                     "type": {
-                        "name": "de roubo de ar",
-                        "id": 224,
+                        "name": "de roubo neutro",
+                        "id": 223,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "12 a 14 de roubo de ar"
+                    "formatted": "9 a 11 de roubo neutro"
                 },
                 {
                     "int_minimum": 9,
                     "int_maximum": 11,
                     "type": {
-                        "name": "de roubo de ar",
-                        "id": 224,
+                        "name": "de roubo neutro",
+                        "id": 223,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "9 a 11 de roubo de ar"
+                    "formatted": "9 a 11 de roubo neutro"
                 },
                 {
                     "int_minimum": 451,
@@ -552743,14 +552886,14 @@
                     "int_minimum": 51,
                     "int_maximum": 62,
                     "type": {
-                        "name": "de danos de terra",
-                        "id": 194,
+                        "name": "de danos neutros",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "51 a 62 de danos de terra"
+                    "formatted": "51 a 62 de danos neutros"
                 },
                 {
                     "int_minimum": 9,
@@ -554851,14 +554994,14 @@
                     "int_minimum": 31,
                     "int_maximum": 37,
                     "type": {
-                        "name": "de danos de água",
-                        "id": 214,
+                        "name": "de danos neutros",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "31 a 37 de danos de água"
+                    "formatted": "31 a 37 de danos neutros"
                 },
                 {
                     "int_minimum": 9,
