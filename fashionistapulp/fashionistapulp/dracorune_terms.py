@@ -205,7 +205,12 @@ def item_variants(item, runes, structure):
     return found
 
 
+NO_DRACORUNE_FLAG = 'Dracorune impossible'
+
+
 def is_eligible(item, structure, runes):
+    if NO_DRACORUNE_FLAG in (getattr(item, 'flags', None) or ()):
+        return False
     return dracorunes.eligible_item(
         structure.get_type_name_by_id(item.type), item.weapon_key,
         item.ankama_id, structure.game_version, runes)
