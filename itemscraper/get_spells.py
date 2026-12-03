@@ -802,7 +802,11 @@ class SpellTransformer:
             effects = level.get("effects") or []
             if not has_controller and any(effect.get("effect_id") in STACK_CONTROLLER_EFFECT_IDS for effect in effects):
                 has_controller = True
-            boost = next((effect for effect in effects if effect.get("effect_id") == 293), None)
+            boosted = {level.get("spell_id")} | {
+                (effect.get("dice") or {}).get("min") for effect in effects
+                if effect.get("effect_id") in CAST_EFFECT_IDS}
+            boost = next((effect for effect in effects if effect.get("effect_id") == 293
+                          and (effect.get("dice") or {}).get("min") in boosted), None)
             if boost:
                 try:
                     per_stack.append(int(boost.get("value") or 0))
