@@ -3257,14 +3257,28 @@ def _optional_grade_columns(cursor):
             for key, column in _OPTIONAL_GRADE_COLUMNS]
 
 
-def _summoner_share_lines(grades, mt):
+def _summoner_share_labels(cursor, language):
+    """{client field: the game's name for it}, from the version's own effect texts."""
+    if not _db_table_exists(cursor, 'monster_share_labels'):
+        return {}
+    labels = dict(cursor.execute(
+        "SELECT share, label FROM monster_share_labels WHERE language = 'en'").fetchall())
+    labels.update(cursor.execute(
+        'SELECT share, label FROM monster_share_labels WHERE language = ?', (language,)).fetchall())
+    return labels
+
+
+def _summoner_share_lines(grades, mt, share_labels=None):
     """[{'text', 'grades'}] of shown stats a summon also takes; no grades when all agree."""
+    share_labels = share_labels or {}
     lines = []
     for grade in grades:
-        shares = dict(pair.split(':') for pair in (grade.get('summoner_shares') or '').split(',')
-                      if pair)
-        text = ', '.join('%s %s%%' % (mt[label], shares[column])
-                         for column, label in _SUMMONER_SHARE_LABELS if column in shares)
+        pairs = [pair.split(':') for pair in (grade.get('summoner_shares') or '').split(',') if pair]
+        shares = dict(pairs)
+        named = [(mt[label], shares[column]) for column, label in _SUMMONER_SHARE_LABELS
+                 if column in shares]
+        named += [(share_labels[key], value) for key, value in pairs if key in share_labels]
+        text = ', '.join('%s %s%%' % pair for pair in named)
         if not text:
             continue
         line = next((line for line in lines if line['text'] == text), None)
@@ -4015,6 +4029,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
     resource_drops = []
     item_drops = []
     grades = []
+    share_labels = {}
     conn = None
     try:
         conn = sqlite3.connect(get_items_db_path(game_version))
@@ -4046,6 +4061,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
         # Per-grade stats
         if _db_table_exists(cursor, 'monster_grades'):
             optional = _optional_grade_columns(cursor)
+            share_labels = _summoner_share_labels(cursor, language)
             for row in cursor.execute(
                     """
                     SELECT grade, level, life_points, action_points,
@@ -4224,7 +4240,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
             'grades': grades,
             'has_weakness': any(g['weakest'] for g in grades),
             'has_summoner_hp': any(g.get('summoner_hp') for g in grades),
-            'summoner_share_lines': _summoner_share_lines(grades, mt),
+            'summoner_share_lines': _summoner_share_lines(grades, mt, share_labels),
             'has_dodge': any(g.get('ap_dodge') is not None or g.get('mp_dodge') is not None
                              for g in grades),
             'resistance_labels': [mt['%s_label' % key] for key in resistance_columns],

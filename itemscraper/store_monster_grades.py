@@ -21,6 +21,7 @@
 
 import argparse
 import os
+import re
 import sqlite3
 import sys
 
@@ -29,7 +30,7 @@ if CURRENT_DIR not in sys.path:
     sys.path.append(CURRENT_DIR)
 
 from store_item_obtainment import _save_db_to_dump, get_items_db_path  # noqa: E402
-from store_monster_spells import RAW_ROOT, _table  # noqa: E402
+from store_monster_spells import LANGUAGES, RAW_ROOT, _agree, _labels, _table  # noqa: E402
 
 VERSIONS = ('dofus3', 'beta')
 MIN_ROWS = 20000
@@ -72,9 +73,26 @@ SCHEMAS = {
         'percent_damage_bonus': 'percentDamageBonus',
     },
 }
+SHARED_STATS = (
+    ('strength', 10, 118), ('intelligence', 15, 126), ('chance', 13, 123),
+    ('agility', 14, 119), ('vitality', 11, 125), ('damageBonus', 16, 112),
+    ('earthDamageBonus', 88, 422), ('fireDamageBonus', 89, 424),
+    ('waterDamageBonus', 90, 426), ('airDamageBonus', 91, 428),
+    ('neutralDamageBonus', 92, 430), ('criticalHitBonus', 18, 115),
+    ('criticalDamageBonus', 86, 418), ('pushDamageBonus', 84, 414), ('healBonus', 49, 178),
+    ('rangeBonus', 19, 117), ('tackleBonus', 79, 753), ('tackleEvade', 78, 752),
+    ('apAttack', 82, 410), ('mpAttack', 83, 412), ('trapDamageBonus', 70, 225),
+    ('trapDamageBonusPercent', 69, 226), ('damageReflect', 50, 220),
+)
+NOT_A_SHARE = ('lifePoints',)
+_LABEL_NOISE = re.compile(r'\{\{~1~2[^}]*\}\}|#\d|[+%]')
 
 
 class UnknownGradeSchema(ValueError):
+    pass
+
+
+class UnknownSummonerShare(ValueError):
     pass
 
 
@@ -107,11 +125,43 @@ def grade_fields(monster_id, grade):
 
 
 def summoner_shares(grade, fields):
-    """'column:percent' pairs of the summoner's stats a summon also receives, or None."""
+    """'column:percent' then 'client field:percent' pairs a summon takes of its summoner's stats."""
     bonus = grade['bonusCharacteristics']
-    shares = ['%s:%s' % (column, bonus[fields[column]]) for column in COLUMNS
-              if column in fields and column not in NOT_SHARED and bonus.get(fields[column])]
+    columns = [column for column in COLUMNS if column in fields and column not in NOT_SHARED]
+    shares = ['%s:%s' % (column, bonus[fields[column]]) for column in columns
+              if bonus.get(fields[column])]
+    shares += ['%s:%s' % (key, bonus[key]) for key, _characteristic, _effect in SHARED_STATS
+               if bonus.get(key)]
+    known = ({fields[column] for column in columns} | {key for key, _c, _e in SHARED_STATS}
+             | set(NOT_A_SHARE))
+    unknown = sorted(key for key, value in bonus.items() if value and key not in known)
+    if unknown:
+        raise UnknownSummonerShare('grade %s shares %s, which no label names'
+                                   % (grade.get('grade'), ', '.join(unknown)))
     return ','.join(shares) or None
+
+
+def share_label(template):
+    """An effect text as a share label: no value, no sign, singular."""
+    text = re.sub(r'\s+', ' ', _LABEL_NOISE.sub('', _agree(template, False))).strip()
+    text = re.sub(r'^de ', '', text)
+    return text[:1].upper() + text[1:]
+
+
+def share_labels(effects, texts):
+    """[(client field, language, label)] from each SHARED_STATS effect's own text."""
+    rows = []
+    for key, characteristic, effect_id in SHARED_STATS:
+        effect = effects[effect_id]
+        if effect.get('characteristic') != characteristic or effect.get('bonusType') != 1:
+            raise UnknownSummonerShare('effect %d is not the +%d line that names %s'
+                                       % (effect_id, characteristic, key))
+        for language in LANGUAGES:
+            label = share_label(texts[language].get(str(effect['descriptionId'])) or '')
+            if not label:
+                raise UnknownSummonerShare('effect %d has no %s text' % (effect_id, language))
+            rows.append((key, language, label))
+    return rows
 
 
 def grade_row(monster_id, grade):
@@ -177,13 +227,23 @@ def create_table_sql():
             % '\n'.join(lines))
 
 
+SHARE_LABELS_SQL = '''CREATE TABLE monster_share_labels (
+            share TEXT NOT NULL,
+            language TEXT NOT NULL,
+            label TEXT NOT NULL,
+            PRIMARY KEY (share, language)
+        )'''
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-version', default='dofus3', choices=VERSIONS)
     parser.add_argument('--tag', required=True)
     args = parser.parse_args(argv)
 
-    monsters = _table(os.path.join(RAW_ROOT, args.tag, 'monsters.json'))
+    dump_dir = os.path.join(RAW_ROOT, args.tag)
+    monsters = _table(os.path.join(dump_dir, 'monsters.json'))
+    labels = share_labels(_table(os.path.join(dump_dir, 'effects.json')), _labels(dump_dir))
     db_path = get_items_db_path(args.game_version)
     conn = sqlite3.connect(db_path)
     try:
@@ -196,6 +256,9 @@ def main(argv=None):
         conn.execute(create_table_sql())
         conn.executemany('INSERT INTO monster_grades VALUES (%s)'
                          % ', '.join('?' * len(COLUMNS)), rows)
+        conn.execute('DROP TABLE IF EXISTS monster_share_labels')
+        conn.execute(SHARE_LABELS_SQL)
+        conn.executemany('INSERT INTO monster_share_labels VALUES (?, ?, ?)', labels)
         conn.commit()
     finally:
         conn.close()

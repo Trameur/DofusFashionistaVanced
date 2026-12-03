@@ -188,11 +188,32 @@ class GradeRowTests(SimpleTestCase):
             'reductionFireFlat': 25, 'pushDamageReduction': 10, 'strength': 100})
         old = dict(GRADE_36, bonusCharacteristics={
             'lifePoints': 0, 'wisdom': 120, 'waterResistance': 30, 'strength': 100})
-        self.assertEqual('ap_dodge:75,wisdom:50,fire_flat_resistance:25,push_damage_reduction:10',
-                         _columns(storer, TOFU, new)['summoner_shares'])
-        self.assertEqual('water_resistance:30,wisdom:120',
+        self.assertEqual('ap_dodge:75,wisdom:50,fire_flat_resistance:25,push_damage_reduction:10,'
+                         'strength:100', _columns(storer, TOFU, new)['summoner_shares'])
+        self.assertEqual('water_resistance:30,wisdom:120,strength:100',
                          _columns(storer, TOFU, old)['summoner_shares'])
         self.assertIsNone(_columns(storer, BLUE_LARVA, GRADE_37)['summoner_shares'])
+
+    def test_a_share_no_label_names_stops_the_store(self):
+        storer = _storer()
+        for key in ('initiativeBonus', 'aPRemoval'):
+            grade = dict(GRADE_37, bonusCharacteristics={'lifePoints': 50, key: 100})
+            with self.subTest(key=key), self.assertRaises(storer.UnknownSummonerShare):
+                storer.grade_row(TOFU, grade)
+        quiet = dict(GRADE_37, bonusCharacteristics={'lifePoints': 50, 'initiativeBonus': 0})
+        self.assertIsNone(_columns(storer, TOFU, quiet)['summoner_shares'])
+
+    def test_a_share_label_is_the_effect_text_without_value_sign_or_plural(self):
+        storer = _storer()
+        for template, expected in (
+                ('#1{{~1~2 to }}#2 Heal{{~ps}}{{~zs}}', 'Heal'),
+                ('#1{{~1~2 to }}#2% Critical', 'Critical'),
+                ('+#1{{~1~2 bis +}}#2 Stärke', 'Stärke'),
+                ('#1{{~1~2 bis }}#2 Schaden durch{{~ps}}{{~zs}} Fallen', 'Schaden durch Fallen'),
+                ('#1{{~1~2 a }}#2 de dano{{~ps}}{{~zs}} de terra', 'Dano de terra'),
+                ('#1{{~1~2 to }}#2 reflected damage', 'Reflected damage')):
+            with self.subTest(template=template):
+                self.assertEqual(expected, storer.share_label(template))
 
     def test_too_few_rows_or_a_null_resistance_or_wisdom_stops_the_store(self):
         storer = _storer()
@@ -225,6 +246,55 @@ class StoredGradesMatchTheDumpTests(SimpleTestCase):
                 self.assertEqual([], sorted(built - stored, key=str)[:5])
                 self.assertEqual([], sorted(stored - built, key=str)[:5])
 
+    def test_every_share_a_dump_grade_carries_is_stored(self):
+        storer = _storer()
+        for version, tag in TAGS.items():
+            path = os.path.join(storer.RAW_ROOT, tag, 'monsters.json')
+            if not os.path.exists(path):
+                self.skipTest('raw/%s not fetched on this machine' % tag)
+            shares = {}
+            for monster_id, grade, stored in _rows(
+                    version, 'SELECT monster_ankama_id, grade, summoner_shares FROM monster_grades'):
+                shares[monster_id, grade] = {pair.split(':')[0]: int(pair.split(':')[1])
+                                             for pair in (stored or '').split(',') if pair}
+            columns = {key: column for column, key in storer.SCHEMAS['3.7'].items()}
+            columns.update({key: column for column, key in storer.COMMON_FIELDS.items()})
+            checked = 0
+            for monster_id, monster in storer._table(path).items():
+                for grade in storer.dump_grades(monster):
+                    if (monster_id, grade.get('grade')) not in shares:
+                        continue
+                    expected = {columns.get(key, key): value
+                                for key, value in grade['bonusCharacteristics'].items()
+                                if value and key not in storer.NOT_A_SHARE}
+                    with self.subTest(version=version, monster=monster_id, grade=grade.get('grade')):
+                        self.assertEqual(expected, shares[monster_id, grade['grade']])
+                    checked += bool(expected)
+            self.assertGreater(checked, 150)
+
+    def test_each_share_label_is_the_text_of_an_effect_on_its_own_characteristic(self):
+        storer = _storer()
+        renamed = {'damageBonus': 'allDamageBonus', 'criticalHitBonus': 'criticalHit',
+                   'rangeBonus': 'range', 'tackleBonus': 'tackleBlock', 'apAttack': 'apReduction',
+                   'mpAttack': 'mpReduction', 'damageReflect': 'reflectDamage'}
+        characteristics_path = os.path.join(storer.RAW_ROOT, TAGS['beta'], 'characteristics.json')
+        if not os.path.exists(characteristics_path):
+            self.skipTest('raw/%s not fetched on this machine' % TAGS['beta'])
+        characteristics = storer._table(characteristics_path)
+        for key, characteristic, _effect in storer.SHARED_STATS:
+            with self.subTest(key=key):
+                self.assertEqual(renamed.get(key, key), characteristics[characteristic]['keyword'])
+        for version, tag in TAGS.items():
+            dump_dir = os.path.join(storer.RAW_ROOT, tag)
+            if not os.path.exists(os.path.join(dump_dir, 'effects.json')):
+                self.skipTest('raw/%s not fetched on this machine' % tag)
+            built = storer.share_labels(storer._table(os.path.join(dump_dir, 'effects.json')),
+                                        storer._labels(dump_dir))
+            stored = _rows(version, 'SELECT share, language, label FROM monster_share_labels')
+            with self.subTest(version=version):
+                self.assertEqual(sorted(built), sorted(stored))
+                self.assertEqual(len(storer.SHARED_STATS) * len(LANGUAGES), len(stored))
+
     def test_the_new_labels_are_the_clients_own_texts(self):
         from chardata.encyclopedia_view import MONSTER_UI
         storer = _storer()
@@ -252,11 +322,12 @@ class StoredGradesMatchTheDumpTests(SimpleTestCase):
 
 class GradePageTests(TestCase):
 
-    def _page(self, version, monster_id):
+    def _page(self, version, monster_id, language='en'):
         from chardata.official_site import get_monster_link
         name = _rows(version, "SELECT name FROM monster_names WHERE monster_ankama_id = ? "
-                              "AND language = 'en'", (monster_id,))[0][0]
-        response = self.client.get(get_monster_link(monster_id, name, version))
+                              "AND language = ?", (monster_id, language))[0][0]
+        response = self.client.get(get_monster_link(monster_id, name, version),
+                                   HTTP_ACCEPT_LANGUAGE=language)
         self.assertEqual(200, response.status_code)
         return html.unescape(response.content.decode('utf-8'))
 
@@ -342,6 +413,30 @@ class GradePageTests(TestCase):
                 self.assertNotIn(labels['grade_label'], line)
                 has_hp_share = any(share for _level, _hp, share, _shares in stored)
                 self.assertEqual(has_hp_share, labels['summoner_hp_hint'] in page)
+
+    def test_a_summon_names_every_share_it_takes_in_the_pages_language(self):
+        from chardata.encyclopedia_view import MONSTER_UI
+        bathyscaphe = 5831
+        explobomb = 3112
+        for version, monster_id, languages in (('beta', bathyscaphe, ('en', 'es')),
+                                               ('beta', explobomb, ('fr',)),
+                                               ('dofus3', explobomb, ('en', 'fr', 'es'))):
+            stored = _rows(version, 'SELECT summoner_shares FROM monster_grades '
+                                    'WHERE monster_ankama_id = ? ORDER BY grade', (monster_id,))[0][0]
+            shares = dict(pair.split(':') for pair in stored.split(','))
+            self.assertIn('damageBonus', shares)
+            for language in languages:
+                labels = dict(_rows(version, 'SELECT share, label FROM monster_share_labels '
+                                             'WHERE language = ?', (language,)))
+                with self.subTest(version=version, language=language):
+                    page = self._page(version, monster_id, language)
+                    hint = MONSTER_UI[language]['summoner_share_hint']
+                    line = next((paragraph for paragraph in re.findall(r'<p[^>]*>([^<]*)</p>', page)
+                                 if paragraph.startswith(hint)), '')
+                    self.assertTrue(line)
+                    for key, value in shares.items():
+                        if key in labels:
+                            self.assertIn('%s %s%%' % (labels[key], value), line)
 
     def test_the_other_versions_show_no_dodge_or_resistance_column(self):
         from chardata.encyclopedia_view import MONSTER_UI
