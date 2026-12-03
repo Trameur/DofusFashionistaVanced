@@ -3108,9 +3108,30 @@ def _one_stack_from_its_own_state(spell: Mapping[str, Any], damage: MutableMappi
     return None
 
 
+def _applied_boost_cap(level: Mapping[str, Any], ankama_id: Any, boost: Any,
+                       spell_lookup: Mapping[int, Mapping[str, Any]]) -> Any:
+    """max_stack of the grade whose row the fight applies for this grade's boost: its own, else the one it casts on the caster."""
+    if any(not _client_only(row) for row in _own_base_damage_boosts(level.get("effects"), ankama_id)):
+        return level.get("max_stack")
+    caps = set()
+    for effect in level.get("effects") or []:
+        if not _casts_now(effect) or _mask_tokens(effect) != ["C"]:
+            continue
+        dice = effect.get("dice") or {}
+        for child_level in (spell_lookup.get(dice.get("min")) or {}).get("levels") or []:
+            if child_level.get("grade") == dice.get("max") and any(
+                    not _client_only(row) and row.get("value") == boost and not row.get("delay")
+                    and _lands_on_cast(row.get("triggers")) and "C" in _mask_tokens(row)
+                    for row in _own_base_damage_boosts(child_level.get("effects"), ankama_id)):
+                caps.add(child_level.get("max_stack"))
+    return caps.pop() if len(caps) == 1 else None
+
+
 def _recast_caps_from_max_stack(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
-                                level_count: int) -> None:
-    """A listed growing spell's template with no stack cap, capped at each grade's max_stack."""
+                                level_count: int,
+                                spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
+                                ) -> None:
+    """A listed growing spell's template with no stack cap, capped at the max_stack of the grade that applies each grade's boost."""
     ankama_id = spell.get("ankama_id")
     template = damage.get("stackable_damage")
     if (ankama_id not in RECAST_STACKS or ankama_id in ONE_BOOST_RECASTS or not template
@@ -3118,8 +3139,10 @@ def _recast_caps_from_max_stack(spell: Mapping[str, Any], damage: MutableMapping
         return
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
-    caps = [level.get("max_stack") for level in levels]
-    if (len(caps) != level_count or len(template.get("per_stack") or []) != level_count
+    per_stack = template.get("per_stack") or []
+    caps = [_applied_boost_cap(level, ankama_id, boost, spell_lookup or {})
+            for level, boost in zip(levels, per_stack)]
+    if (len(levels) != level_count or len(per_stack) != level_count
             or any(not isinstance(cap, int) or cap < 1 for cap in caps)):
         raise SystemExit("spell %s: its grades no longer cap the boost each cast stacks"
                          % ankama_id)
@@ -3771,7 +3794,7 @@ def convert_spell(
     mp_stack_spec = _prepare_mp_stackable_damage(spell, damage, level_count)
     if not damage.get("stackable_damage"):
         _prepare_base_damage_stackable_damage(spell, damage, level_count)
-    _recast_caps_from_max_stack(spell, damage, level_count)
+    _recast_caps_from_max_stack(spell, damage, level_count, spell_lookup)
     _boosts_for_the_rest_of_the_turn(spell, damage, level_count)
     boost, boost_problem = _boost_after_a_skipped_turn(spell, damage, level_count)
     if boost:

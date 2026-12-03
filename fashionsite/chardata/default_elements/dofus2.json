@@ -99,10 +99,10 @@
    "200": {"element": "cha", "inputs": "6fbbab24bf2e", "turns": {"agi": 1577.0, "cha": 1798.6, "int": 1488.3, "str": 1683.7}}
   },
   "Ouginak": {
-   "20": {"element": "int", "inputs": "aa48af38171c", "turns": {"agi": 184.9, "cha": 153.4, "int": 190.7, "str": 184.9}},
-   "50": {"element": "int", "inputs": "1ab77ecd68b8", "turns": {"agi": 260.5, "cha": 222.0, "int": 279.0, "str": 260.5}},
-   "100": {"element": "int", "inputs": "9bb34a26ee88", "turns": {"agi": 585.5, "cha": 517.2, "int": 613.2, "str": 595.5}},
-   "150": {"element": "agi", "inputs": "544475b64bdc", "turns": {"agi": 1111.5, "cha": 937.6, "int": 1070.3, "str": 1018.0}},
+   "20": {"element": "int", "inputs": "22aa8f38bcf6", "turns": {"agi": 184.9, "cha": 153.4, "int": 190.7, "str": 184.9}},
+   "50": {"element": "int", "inputs": "220bca9fdcff", "turns": {"agi": 260.5, "cha": 222.0, "int": 279.0, "str": 260.5}},
+   "100": {"element": "int", "inputs": "daf1cbe82f9f", "turns": {"agi": 585.5, "cha": 517.2, "int": 613.2, "str": 595.5}},
+   "150": {"element": "agi", "inputs": "eac15d28941e", "turns": {"agi": 1111.5, "cha": 937.6, "int": 1070.3, "str": 1018.0}},
    "180": {"element": "agi", "inputs": "7430cce4002a", "turns": {"agi": 1455.6, "cha": 1381.0, "int": 1374.7, "str": 1400.2}},
    "200": {"element": "agi", "inputs": "57682f4665c0", "turns": {"agi": 1858.7, "cha": 1816.3, "int": 1849.6, "str": 1807.7}}
   },
