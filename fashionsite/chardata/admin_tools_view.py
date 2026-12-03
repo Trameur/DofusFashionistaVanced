@@ -50,13 +50,13 @@ def _build_url(build):
 
 TABS = (('history', 'History'), ('overview', 'Overview'),
         ('versions', 'Game versions'), ('community', 'Community'),
-        ('pages', 'Pages'), ('imports', 'Import and export'),
+        ('pages', 'Pages'), ('usage', 'Usage'), ('imports', 'Import and export'),
         ('import_failures', 'Import failures'), ('solver', 'Solver'),
         ('moderation', 'Moderation'), ('ads', 'Ads'))
 DEFAULT_TAB = 'history'
 #: The sections each tab computes, and only those
 TAB_SECTIONS = {'overview': ('overview',), 'versions': ('versions',),
-                'community': ('community',), 'pages': ('pages',),
+                'community': ('community',), 'pages': ('pages',), 'usage': ('usage',),
                 'imports': ('imports', 'exports'), 'solver': ('solver',)}
 
 
@@ -159,7 +159,7 @@ def admin_tools(request, char_id=0):
     if tab == 'history':
         context['history_loaded'] = admin_history.is_loaded()
     elif tab == 'overview':
-        context['preview_cache'] = _preview_cache()
+        context['preview_cache'] = _preview_cache(refresh)
         fill = _estimated_months(period, version)
         context['charts'] = _charts(tab, dash, fill)
         context['estimates_note'] = bool(fill)
@@ -199,13 +199,21 @@ def admin_history_json(request):
     return response
 
 
-def _preview_cache():
+PREVIEW_CACHE_KEY = 'preview_cache'
+
+
+def _preview_cache(refresh=False):
+    """Kept with the daily snapshot: counting the expected skins loads every game version."""
     from chardata.character_assets import cache_report
+    stored = None if refresh else admin_stats.read_snapshot(PREVIEW_CACHE_KEY)
+    if stored and stored[1] >= admin_stats.last_midnight():
+        return stored[0]
     try:
         report = cache_report()
     except Exception:
         return None
     report['ok'] = not report.get('missing_total')
+    admin_stats.store_snapshot(PREVIEW_CACHE_KEY, report)
     return report
 
 
@@ -294,6 +302,20 @@ def _charts(tab, data, fill=None):
         }
     if tab == 'pages':
         return {'pages_per_week': admin_stats.bar_chart(data['pages']['per_week'])}
+    if tab == 'usage':
+        usage = data['usage']
+        labels = dict(admin_stats.DESIGNS)
+        return {
+            'designs': admin_stats.split_bar(usage['designs'], admin_stats.DESIGN_COLOURS),
+            'themes': admin_stats.split_bar(usage['themes'], admin_stats.THEME_COLOURS),
+            'theme_modes': admin_stats.split_bar(usage['theme_modes']),
+            'devices': admin_stats.split_bar(usage['devices']),
+            'languages': admin_stats.split_bar(usage['languages']),
+            'versions': admin_stats.split_bar(usage['versions'], VERSION_COLOURS),
+            'per_bucket': admin_stats.stacked_chart(
+                {labels[key]: series for key, series in usage['per_bucket'].items()},
+                {labels[key]: colour for key, colour in admin_stats.DESIGN_COLOURS.items()}),
+        }
     if tab == 'imports':
         return {
             'imports_per_bucket': admin_stats.bar_chart(data['imports']['per_bucket']),

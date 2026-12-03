@@ -145,6 +145,10 @@ html.fm-dark .admin-tip { background: #2b251a; color: #f2ecdb; border-color: rgb
 .ah-tile-label { display: block; font-size: 0.8em; color: var(--ad-muted); }
 .ah-tile-num { display: block; font-size: 1.7em; font-weight: 700; margin: 2px 0; }
 .ah-tile-sub { display: block; font-size: 0.78em; color: var(--ad-muted); line-height: 1.4; }
+.admin-split { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--ad-line-soft); }
+.admin-split span { display: block; height: 100%; min-width: 2px; }
+.admin-split span + span { box-shadow: inset 1px 0 0 var(--ah-surface, #fff); }
+.ah-legend b { font-variant-numeric: tabular-nums; }
 .ah-share { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; background: var(--ad-line-soft); }
 .ah-share-m { background: var(--ad-s1); }
 .ah-share-e { background: var(--ad-est); }

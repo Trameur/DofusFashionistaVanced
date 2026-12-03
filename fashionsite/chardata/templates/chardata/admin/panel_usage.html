@@ -1,0 +1,73 @@
+<section class="admin-panel" data-panel="usage" data-loaded="1" data-generated="{{ dash.generated }}">
+    {% include 'chardata/admin/_filters_note.html' %}
+        {% if dash.usage.collecting_since %}
+        <p class="admin-note">Counting since {{ dash.usage.collecting_since }}, nothing before. A page counts once a browser shows it, like on the Pages tab. Each count keeps only the design, the theme, whether the theme was chosen, a screen class read from the window width, the page language and the game version: nothing about the reader.</p>
+        <div class="admin-stats">
+            <div class="admin-stat"><span class="admin-stat-num">{{ dash.usage.total }}</span><span class="admin-stat-label">Pages shown ({{ dash.filters.period_label }})</span></div>
+            {% for row in dash.usage.designs %}<div class="admin-stat"><span class="admin-stat-num">{{ row.share|stringformat:".1f" }}%</span><span class="admin-stat-label">{{ row.label }}</span></div>
+            {% endfor %}
+            {% for row in dash.usage.themes %}{% if row.key == 'dark' %}<div class="admin-stat"><span class="admin-stat-num">{{ row.share|stringformat:".1f" }}%</span><span class="admin-stat-label">Dark theme</span></div>{% endif %}
+            {% endfor %}
+        </div>
+        {% if dash.usage.total %}
+        <div class="admin-two">
+            <div>
+                <h2 class="admin-section-title">Design</h2>
+                {{ charts.designs|safe }}
+            </div>
+            <div>
+                <h2 class="admin-section-title">Theme</h2>
+                {{ charts.themes|safe }}
+            </div>
+            <div>
+                <h2 class="admin-section-title">Theme setting</h2>
+                {{ charts.theme_modes|safe }}
+            </div>
+            <div>
+                <h2 class="admin-section-title">Screen</h2>
+                {{ charts.devices|safe }}
+            </div>
+            <div>
+                <h2 class="admin-section-title">Language</h2>
+                {{ charts.languages|safe }}
+            </div>
+            <div>
+                <h2 class="admin-section-title">Game version</h2>
+                {{ charts.versions|safe }}
+                {% if dash.filters.version %}<p class="admin-note">Only the version picked above.</p>{% endif %}
+            </div>
+        </div>
+
+        <h2 class="admin-section-title">Pages shown {{ dash.filters.unit_word }}, by design</h2>
+        {{ charts.per_bucket|safe }}
+
+        <div class="admin-two">
+            <div>
+                <h2 class="admin-section-title">Design and theme</h2>
+                <table class="admin-table">
+                    <tr><th>Look</th><th>Pages</th><th>Share</th></tr>
+                    {% for row in dash.usage.looks %}
+                    <tr><td>{{ row.label }}</td><td class="admin-num">{{ row.count }}</td><td class="admin-num">{{ row.share|stringformat:".1f" }}%</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <div>
+                <h2 class="admin-section-title">Design by screen</h2>
+                <table class="admin-table">
+                    <tr><th>Screen</th><th>Pages</th>{% for row in dash.usage.designs %}<th>{{ row.label }}</th>{% endfor %}</tr>
+                    {% for line in dash.usage.design_by_device %}
+                    <tr><td>{{ line.label }}</td><td class="admin-num">{{ line.total }}</td>
+                        {% for row in line.designs %}<td class="admin-num">{% if line.total %}{{ row.share|stringformat:".1f" }}%{% else %}<span class="admin-empty">-</span>{% endif %}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </table>
+                <p class="admin-note">Each line adds up to 100%.</p>
+            </div>
+        </div>
+        <p class="admin-note">Shares are of the pages shown in the period and add up to 100%. Automatic follows the system light or dark setting, so its pages split between both themes. A browser that blocks scripts or the report is not counted.</p>
+        {% else %}
+        <p class="admin-empty-panel">Nothing counted for this filter.</p>
+        {% endif %}
+        {% else %}
+        <p class="admin-empty-panel">Nothing counted yet. Designs, themes and screens start being recorded once this is deployed, and the figures are never backfilled.</p>
+        {% endif %}
+    </section>

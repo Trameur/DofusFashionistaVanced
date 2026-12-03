@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 """Stats for the admin dashboard, and the SVG charts that draw them."""
 import datetime
-from collections import Counter, OrderedDict
+import json
+from collections import Counter, OrderedDict, defaultdict
+from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from chardata.util import shared_build_path
 from django.core.cache import cache
+from django.db import IntegrityError
 from django.db.models import Count, F, Min, Q, Sum
 from django.utils import timezone
 from django.utils.html import escape
@@ -13,14 +17,12 @@ from django.utils.html import escape
 from chardata.context_processors import ACTIVE_GAME_VERSIONS
 from chardata.encoded_char_id import encode_char_id
 
-from chardata.models import (BuildComment, BuildVote, Char, ExportHit,
-                             ImportSourceHit, PageHit, SolutionMemoryHits,
-                             UserAlias)
+from chardata.models import (AdminSnapshot, BuildComment, BuildVote, Char,
+                             ExportHit, ImportSourceHit, PageHit,
+                             SolutionMemoryHits, UsageHit, UserAlias)
 
 CACHE_KEY = 'admin_dashboard_v5'
 CACHE_SECONDS = 300
-SECTION_KEY = 'admin_section_v1'
-SECTION_SECONDS = 900
 VERSIONS = [slug for slug, _label in ACTIVE_GAME_VERSIONS]
 VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS)
 
@@ -175,9 +177,18 @@ def resolve_version(slug):
     return slug if slug in VERSIONS else None
 
 
+def _midnight(day):
+    return timezone.make_aware(datetime.datetime.combine(max(day, EARLIEST), datetime.time.min))
+
+
+def _days(field, start, end):
+    """field__date between start and end, as a plain range the database need not cast row by row."""
+    return Q(**{field + '__gte': _midnight(start),
+                field + '__lt': _midnight(end + datetime.timedelta(days=1))})
+
+
 def _within(queryset, field, period):
-    return queryset.filter(**{field + '__date__gte': period.start,
-                              field + '__date__lte': period.end})
+    return queryset.filter(_days(field, period.start, period.end))
 
 
 def _for_version(queryset, version, field='game_version'):
@@ -202,10 +213,10 @@ def _change(recent, previous):
 
 
 def _period_counts(queryset, field, period):
-    recent = queryset.filter(**{field + '__date__gte': period.start,
-                                field + '__date__lte': period.end}).count()
-    previous = queryset.filter(**{field + '__date__gte': period.previous_start,
-                                  field + '__date__lte': period.previous_end}).count()
+    counts = queryset.filter(_days(field, period.previous_start, period.end)).aggregate(
+        recent=Count('pk', filter=_days(field, period.start, period.end)),
+        previous=Count('pk', filter=_days(field, period.previous_start, period.previous_end)))
+    recent, previous = counts['recent'] or 0, counts['previous'] or 0
     return {'recent': recent, 'previous': previous, 'change': _change(recent, previous)}
 
 
@@ -240,11 +251,14 @@ def overview(period, version):
 
     accounts = _by_bucket(_within(User.objects.all(), 'date_joined', period),
                           'date_joined', period)
-    in_period = _within(builds, 'created_time', period)
-    per_version = OrderedDict()
-    for slug in (VERSIONS if not version else [version]):
-        per_version[slug] = period.series(
-            _by_bucket(in_period.filter(game_version=slug), 'created_time', period))
+    shown = VERSIONS if not version else [version]
+    buckets = defaultdict(Counter)
+    for slug, created in (_within(builds, 'created_time', period)
+                          .filter(game_version__in=shown)
+                          .values_list('game_version', 'created_time')):
+        if created is not None:
+            buckets[slug][period.bucket_of(timezone.localtime(created).date())] += 1
+    per_version = OrderedDict((slug, period.series(buckets[slug])) for slug in shown)
     return {
         'accounts': period.series(accounts),
         'builds_by_version': per_version,
@@ -282,24 +296,27 @@ def _languages():
 
 
 def versions(period, version):
+    in_period = _days('created_time', period.start, period.end)
+    builds = {row['game_version']: row for row in _builds_in_use()
+              .filter(game_version__in=VERSIONS).values('game_version')
+              .annotate(total=Count('id'), shared=Count('id', filter=Q(link_shared=True)),
+                        new=Count('id', filter=in_period)).order_by()}
+    comments = {row['build__game_version']: row['n'] for row in BuildComment.objects
+                .filter(in_period, deleted=False, build__game_version__in=VERSIONS)
+                .values('build__game_version').annotate(n=Count('id')).order_by()}
     rows = []
     for slug in VERSIONS:
-        alive = _builds_in_use().filter(game_version=slug)
-        total = alive.count()
-        shared = alive.filter(link_shared=True).count()
+        counts = builds.get(slug, {})
+        total, shared = counts.get('total', 0), counts.get('shared', 0)
         rows.append({
             'slug': slug,
             'label': VERSION_LABELS.get(slug, slug),
             'selected': slug == version,
             'total': total,
-            'new_in_period': alive.filter(created_time__date__gte=period.start,
-                                          created_time__date__lte=period.end).count(),
+            'new_in_period': counts.get('new', 0),
             'shared': shared,
             'share_rate': round(shared * 100.0 / total) if total >= 20 else None,
-            'comments_in_period': BuildComment.objects.filter(
-                deleted=False, build__game_version=slug,
-                created_time__date__gte=period.start,
-                created_time__date__lte=period.end).count(),
+            'comments_in_period': comments.get(slug, 0),
         })
     shown = [version] if version else VERSIONS
     return {'rows': rows, 'classes': _classes(shown), 'levels': _levels(shown)}
@@ -324,14 +341,16 @@ LEVEL_BANDS = ((1, 20), (21, 50), (51, 100), (101, 150), (151, 199), (200, 200))
 
 def _levels(shown):
     per_version = OrderedDict()
+    grouped = {row['game_version']: row for row in _builds_in_use()
+               .filter(game_version__in=shown).values('game_version')
+               .annotate(**{'band%d' % i: Count('id', filter=Q(level__gte=low, level__lte=high))
+                            for i, (low, high) in enumerate(LEVEL_BANDS)}).order_by()}
     for slug in shown:
-        counts = _builds_in_use().filter(game_version=slug).aggregate(
-            **{'band%d' % i: Count('id', filter=Q(level__gte=low, level__lte=high))
-               for i, (low, high) in enumerate(LEVEL_BANDS)})
+        counts = grouped.get(slug, {})
         bands = []
         for i, (low, high) in enumerate(LEVEL_BANDS):
             label = str(low) if low == high else '%d-%d' % (low, high)
-            bands.append((label, counts['band%d' % i] or 0))
+            bands.append((label, counts.get('band%d' % i) or 0))
         per_version[slug] = bands
     return per_version
 
@@ -561,15 +580,77 @@ def solver(period, version):
         per_bucket_miss[start] += row['count_miss']
     totals = in_period.aggregate(hit=Sum('count_hit'), miss=Sum('count_miss'))
     total_hit, total_miss = totals['hit'] or 0, totals['miss'] or 0
-    unsolved = _for_version(_builds_in_use().filter(minimal_solution=b''), version)
+    shown = VERSIONS if not version else [version]
+    unsolved = {row['game_version']: row['n'] for row in _builds_in_use()
+                .filter(minimal_solution=b'', game_version__in=shown)
+                .values('game_version').annotate(n=Count('id')).order_by()}
     return {
         'hits': period.series(per_bucket_hit),
         'misses': period.series(per_bucket_miss),
         'hit_rate': (round(total_hit * 100.0 / (total_hit + total_miss))
                      if (total_hit + total_miss) else None),
-        'no_solution': [(VERSION_LABELS.get(slug, slug),
-                         unsolved.filter(game_version=slug).count())
-                        for slug in (VERSIONS if not version else [version])],
+        'no_solution': [(VERSION_LABELS.get(slug, slug), unsolved.get(slug, 0))
+                        for slug in shown],
+    }
+
+
+DESIGNS = (('atelier', 'New design'), ('enhanced', 'Enhanced'), ('classic', 'Classic'))
+THEMES = (('light', 'Light'), ('dark', 'Dark'))
+THEME_MODES = (('auto', 'Automatic, follows the system'), ('chosen', 'Chosen on the site'))
+DEVICES = (('phone', 'Phone, up to 760 px'), ('tablet', 'Tablet, 761 to 1024 px'),
+           ('desktop', 'Desktop, wider'))
+DESIGN_COLOURS = {'atelier': 'var(--ad-s1)', 'enhanced': 'var(--ad-s4)', 'classic': 'var(--ad-s2)'}
+THEME_COLOURS = {'light': 'var(--ad-s1)', 'dark': 'var(--ad-s2)'}
+SPLIT_COLOURS = ('var(--ad-s1)', 'var(--ad-s2)', 'var(--ad-s3)', 'var(--ad-s4)',
+                 'var(--ad-s5)', 'var(--ad-est)')
+
+
+def _split(counts, choices):
+    """[{key, label, count, share}] in the order of choices, shares adding up to 100."""
+    values = [counts.get(key, 0) for key, _label in choices]
+    return [{'key': key, 'label': label, 'count': count, 'share': share}
+            for (key, label), count, share in zip(choices, values, _shares(values))]
+
+
+def usage(period, version):
+    """Pages shown per design, theme, theme mode, screen class, language and version."""
+    hits = _for_version(UsageHit.objects.filter(day__gte=period.start, day__lte=period.end),
+                        version)
+
+    def by(*fields):
+        return {tuple(row[f] for f in fields) if len(fields) > 1 else row[fields[0]]: row['n']
+                for row in hits.values(*fields).annotate(n=Sum('count')).order_by()}
+
+    designs = by('design')
+    total = sum(designs.values())
+    languages = by('language')
+    language_choices = [(code, name) for code, name in settings.LANGUAGES]
+    if languages.get(''):
+        language_choices.append(('', 'Other'))
+    pairs = by('design', 'theme')
+    looks = [((design, theme), '%s, %s' % (design_label, theme_label.lower()))
+             for design, design_label in DESIGNS for theme, theme_label in THEMES]
+    per_device = by('device', 'design')
+    per_day = defaultdict(Counter)
+    for (day, design), n in by('day', 'design').items():
+        per_day[design][period.bucket_of(day)] += n
+    return {
+        'total': total,
+        'designs': _split(designs, DESIGNS),
+        'themes': _split(by('theme'), THEMES),
+        'theme_modes': _split(by('theme_mode'), THEME_MODES),
+        'devices': _split(by('device'), DEVICES),
+        'languages': _split(languages, language_choices),
+        'versions': _split(by('game_version'), [(slug, VERSION_LABELS.get(slug, slug))
+                                                for slug in VERSIONS]),
+        'looks': _split(pairs, looks),
+        'design_by_device': [{'label': label, 'total': sum(per_device.get((device, d), 0)
+                                                           for d, _l in DESIGNS),
+                              'designs': _split({d: per_device.get((device, d), 0)
+                                                 for d, _l in DESIGNS}, DESIGNS)}
+                             for device, label in DEVICES],
+        'per_bucket': OrderedDict((key, period.series(per_day[key])) for key, _l in DESIGNS),
+        'collecting_since': UsageHit.objects.order_by('day').values_list('day', flat=True).first(),
     }
 
 
@@ -648,25 +729,116 @@ def dashboard(refresh=False, period_key=None, version=None, start=None, end=None
 SECTIONS = OrderedDict([
     ('overview', overview), ('versions', versions), ('community', community),
     ('pages', pages), ('imports', imports), ('exports', exports), ('solver', solver),
+    ('usage', usage),
 ])
+
+#: A snapshot made before the last midnight here is stale
+SNAPSHOT_ZONE = ZoneInfo('Europe/Paris')
+SNAPSHOT_LOCK_SECONDS = 600
+
+
+def last_midnight(now=None):
+    here = (now or timezone.now()).astimezone(SNAPSHOT_ZONE)
+    return here.replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def _encode(value):
+    if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+        return {'__date__': value.isoformat()}
+    raise TypeError('%r is not stored in a snapshot' % type(value))
+
+
+def _decode(value):
+    if set(value) == {'__date__'}:
+        return datetime.date.fromisoformat(value['__date__'])
+    return value
+
+
+def snapshot_key(name, period, version):
+    """None for a custom or approximate range: those mint a key per date pair."""
+    if period.custom or period.approximate:
+        return None
+    return '%s:%s:%s' % (name, period.key, version or 'all')
+
+
+def _stamp(made):
+    return made.astimezone(SNAPSHOT_ZONE).strftime('%d/%m %H:%M')
+
+
+def store_snapshot(key, data, made=None):
+    made = made or timezone.now()
+    payload = json.dumps(data, default=_encode, separators=(',', ':'))
+    try:
+        AdminSnapshot.objects.update_or_create(key=key, defaults={'made': made, 'payload': payload})
+    except IntegrityError:
+        # Another worker stored the same key first
+        AdminSnapshot.objects.filter(key=key).update(made=made, payload=payload)
+    return made
+
+
+def read_snapshot(key):
+    """(data, made) of the stored snapshot, or None."""
+    row = AdminSnapshot.objects.filter(key=key).values_list('payload', 'made').first()
+    if row is None:
+        return None
+    try:
+        return json.loads(row[0], object_hook=_decode), row[1]
+    except ValueError:
+        return None
 
 
 def section(name, period, version, refresh=False):
-    """One section of the dashboard as (data, generated), cached on its own.
+    """One section of the dashboard as (data, made at), read from today's snapshot when there is one.
 
-    Only presets are cached, like dashboard(): a custom range mints a key per date pair.
+    A missing or stale snapshot is computed once and stored; refresh computes it again.
+    While another request rebuilds a stale one, the stale one is served.
     """
-    key = (None if period.custom or period.approximate
-           else '%s:%s:%s:%s' % (SECTION_KEY, name, period.key, version or 'all'))
-    if key and not refresh:
-        cached = cache.get(key)
-        if cached:
-            return cached['data'], cached['generated']
-    data = SECTIONS[name](period, version)
-    generated = timezone.localtime().strftime('%d/%m %H:%M')
-    if key:
-        cache.set(key, {'data': data, 'generated': generated}, SECTION_SECONDS)
-    return data, generated
+    key = snapshot_key(name, period, version)
+    if key is None:
+        return SECTIONS[name](period, version), _stamp(timezone.now())
+    stored = None if refresh else read_snapshot(key)
+    if stored and stored[1] >= last_midnight():
+        return stored[0], _stamp(stored[1])
+    if stored is None:
+        data = SECTIONS[name](period, version)
+        made = store_snapshot(key, data)
+    else:
+        lock = 'admin_snapshot_lock:' + key
+        if not cache.add(lock, 1, SNAPSHOT_LOCK_SECONDS):
+            return stored[0], _stamp(stored[1])
+        try:
+            data = SECTIONS[name](period, version)
+            made = store_snapshot(key, data)
+        finally:
+            cache.delete(lock)
+    return json.loads(json.dumps(data, default=_encode), object_hook=_decode), _stamp(made)
+
+
+#: What the nightly job stores: every preset for all versions, the default preset for each
+def snapshot_plan():
+    plan = [(key, None) for key in PERIODS]
+    plan += [(DEFAULT_PERIOD, slug) for slug in VERSIONS]
+    return plan
+
+
+def build_snapshots(force=False):
+    """Store every planned section that has no snapshot since the last midnight. Answers (stored, skipped)."""
+    stored = skipped = 0
+    since = last_midnight()
+    for period_key, version in snapshot_plan():
+        period = resolve_period(period_key)
+        for name in SECTIONS:
+            key = snapshot_key(name, period, version)
+            if key is None:
+                continue
+            if not force:
+                made = AdminSnapshot.objects.filter(key=key).values_list('made', flat=True).first()
+                if made and made >= since:
+                    skipped += 1
+                    continue
+            store_snapshot(key, SECTIONS[name](period, version))
+            stored += 1
+    return stored, skipped
 
 
 # --- charts ---------------------------------------------------------------
@@ -695,6 +867,25 @@ def bar_chart(series, width=560, height=150, colour='var(--ad-s1)'):
             parts.append('<text x="%.1f" y="%d" class="admin-chart-label">%s</text>'
                          % (i * step + step / 2, height + 14, label))
     parts.append('</svg>')
+    return ''.join(parts)
+
+
+def split_bar(rows, colours=None):
+    """One bar cut by share, with a legend that says each share; rows come from _split."""
+    shown = [row for row in rows if row['count']]
+    if not shown:
+        return ''
+    colour = lambda i, row: (colours or {}).get(row['key']) or SPLIT_COLOURS[i % len(SPLIT_COLOURS)]
+    parts = ['<div class="admin-split" role="img" aria-label="%s">' % escape(', '.join(
+        '%s %.1f%%' % (row['label'], row['share']) for row in shown))]
+    for i, row in enumerate(shown):
+        parts.append('<span style="width:%.1f%%;background:%s" title="%s: %d, %.1f%%"></span>'
+                     % (row['share'], colour(i, row), escape(row['label']), row['count'], row['share']))
+    parts.append('</div><div class="ah-legend">')
+    for i, row in enumerate(shown):
+        parts.append('<span><i class="ah-sw" style="--ad-c:%s;background-color:%s"></i>%s <b>%.1f%%</b></span>'
+                     % (colour(i, row), colour(i, row), escape(row['label']), row['share']))
+    parts.append('</div>')
     return ''.join(parts)
 
 
