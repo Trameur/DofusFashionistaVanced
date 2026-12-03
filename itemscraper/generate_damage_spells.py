@@ -320,7 +320,7 @@ _MODERN_CONDITIONAL_ROWS = {
     32446: {0: "on_ally", 6: "initial_enemy", 8: "initial_enemy",
             11: "initial_enemy"},   # Cra, Devouring Arrow
     # Bellaphone, from 3.8
-    33220: dict.fromkeys((4, 5, 6, 7), "target_uses_ap_or_mp"),
+    33220: dict.fromkeys((4, 5, 6, 7), "target_uses_ap"),
     33227: dict.fromkeys((4, 5, 6, 7), "enemy_enters_the_bellaura"),
     33233: dict.fromkeys((4, 5, 6, 7), "enemy_leaves_the_bellaura"),
 }

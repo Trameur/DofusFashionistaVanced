@@ -1591,8 +1591,8 @@ _CONDITIONAL_LABELS = {
     'around_a_wisp':
         _lazy("only when cast on one of the caster's Will-o'-the-Wisps, and "
               "only on the enemies around it"),
-    'target_uses_ap_or_mp':
-        _lazy("only when the target uses AP or MP"),
+    'target_uses_ap':
+        _lazy("only when the target uses AP"),
     'enemy_enters_the_bellaura':
         _lazy("only when an enemy enters the Bellaura, once per enemy "
               "and per turn"),

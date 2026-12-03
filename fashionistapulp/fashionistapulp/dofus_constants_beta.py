@@ -696,7 +696,7 @@ DAMAGE_SPELLS = {
  ('Hit in best element', [4]),
  ('', [5]),
  ('', [6]),
- ('', [7])], casting={'ap': [6], 'cooldown': [63], 'crit': [25]}, spell_id=33220, conditional={4: 'target_uses_ap_or_mp', 5: 'target_uses_ap_or_mp', 6: 'target_uses_ap_or_mp', 7: 'target_uses_ap_or_mp'}),
+ ('', [7])], casting={'ap': [6], 'cooldown': [63], 'crit': [25]}, spell_id=33220, conditional={4: 'target_uses_ap', 5: 'target_uses_ap', 6: 'target_uses_ap', 7: 'target_uses_ap'}),
         Spell('Ivory Tower', [1], Effects(
             [['46-50'], ['46-50'], ['46-50'], ['46-50'], ['25'], ['25'], ['25'], ['25']],
             [['55-60'], ['55-60'], ['55-60'], ['55-60'], ['25'], ['25'], ['25'], ['25']],

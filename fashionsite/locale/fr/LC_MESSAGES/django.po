@@ -7814,8 +7814,8 @@ msgstr "à la fin du tour de la cible, et seulement sur les ennemis autour d'ell
 msgid "only when the flask is destroyed, and only on the enemies around it"
 msgstr "seulement quand la Fiole est détruite, et seulement sur les ennemis autour d'elle"
 
-msgid "only when the target uses AP or MP"
-msgstr "seulement quand la cible utilise des PA ou des PM"
+msgid "only when the target uses AP"
+msgstr "seulement quand la cible utilise des PA"
 
 msgid "only when an enemy enters the Bellaura, once per enemy and per turn"
 msgstr "seulement quand un ennemi entre dans la Bellaura, une fois par ennemi et par tour"

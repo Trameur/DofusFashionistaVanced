@@ -7706,8 +7706,8 @@ msgstr "al final del turno del objetivo, y solo en los enemigos alrededor de est
 msgid "only when the flask is destroyed, and only on the enemies around it"
 msgstr "solo cuando se destruye el frasco, y solo en los enemigos a su alrededor"
 
-msgid "only when the target uses AP or MP"
-msgstr "solo cuando el objetivo utiliza PA o PM"
+msgid "only when the target uses AP"
+msgstr "solo cuando el objetivo utiliza PA"
 
 msgid "only when an enemy enters the Bellaura, once per enemy and per turn"
 msgstr "solo cuando un enemigo entra en la belaura, una vez por enemigo y turno"

@@ -6906,8 +6906,8 @@ msgstr "at the end of the target's turn, and only on the enemies around it, neve
 msgid "only when the flask is destroyed, and only on the enemies around it"
 msgstr "only when the flask is destroyed, and only on the enemies around it"
 
-msgid "only when the target uses AP or MP"
-msgstr "only when the target uses AP or MP"
+msgid "only when the target uses AP"
+msgstr "only when the target uses AP"
 
 msgid "only when an enemy enters the Bellaura, once per enemy and per turn"
 msgstr "only when an enemy enters the Bellaura, once per enemy and per turn"

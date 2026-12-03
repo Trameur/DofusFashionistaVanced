@@ -17,11 +17,11 @@ PAYOUT_ROWS = (4, 5, 6, 7)
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 SAYS = {
-    SCARLET_CRUCIBLE: {'en': 'when the target uses ap or mp',
-                       'fr': "lorsqu'elle utilise des pa ou des pm",
-                       'es': 'cuando utiliza pa o pm',
-                       'pt': 'quando este utiliza pa ou pm',
-                       'de': 'wenn es ap oder bp verwendet'},
+    SCARLET_CRUCIBLE: {'en': 'when the target uses ap',
+                       'fr': "lorsqu'elle utilise des pa",
+                       'es': 'cuando utiliza pa',
+                       'pt': 'quando este utiliza pa',
+                       'de': 'wenn es ap'},
     IVORY_TOWER: {'en': 'enter the bellaura', 'fr': 'entrent dans sa bellaura',
                   'es': 'entran dentro de la belaura', 'pt': 'entram na belaura',
                   'de': 'betreten'},
