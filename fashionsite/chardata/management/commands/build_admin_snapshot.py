@@ -4,12 +4,12 @@ import time
 
 from django.core.management.base import BaseCommand
 
-from chardata import admin_stats, admin_tools_view
+from chardata import admin_stats
 
 
 class Command(BaseCommand):
-    help = ('Store each admin dashboard section that has no snapshot since the last midnight '
-            '(Europe/Paris). Safe to run every hour: a fresh snapshot is skipped.')
+    help = ('Store each admin dashboard section whose snapshot is missing or covers another '
+            'period than today\'s. Safe to run every hour: a fresh snapshot is skipped.')
 
     def add_arguments(self, parser):
         parser.add_argument('--force', action='store_true',
@@ -18,6 +18,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         started = time.monotonic()
         stored, skipped = admin_stats.build_snapshots(force=options['force'])
-        admin_tools_view._preview_cache(refresh=options['force'])
         self.stdout.write('admin snapshot: %d stored, %d already fresh, %.1f s'
                           % (stored, skipped, time.monotonic() - started))

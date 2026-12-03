@@ -2,6 +2,7 @@
 """Stats for the admin dashboard, and the SVG charts that draw them."""
 import datetime
 import json
+import logging
 from collections import Counter, OrderedDict, defaultdict
 from zoneinfo import ZoneInfo
 
@@ -20,6 +21,8 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.models import (AdminSnapshot, BuildComment, BuildVote, Char,
                              ExportHit, ImportSourceHit, PageHit,
                              SolutionMemoryHits, UsageHit, UserAlias)
+
+logger = logging.getLogger(__name__)
 
 CACHE_KEY = 'admin_dashboard_v5'
 CACHE_SECONDS = 300
@@ -720,7 +723,7 @@ def dashboard(refresh=False, period_key=None, version=None, start=None, end=None
             'imports': imports(period, version),
             'exports': exports(period, version),
             'solver': solver(period, version), 'filters': filters(period, version),
-            'generated': timezone.localtime().strftime('%d/%m %H:%M')}
+            'generated': stamp(timezone.now())}
     if key:
         cache.set(key, data, CACHE_SECONDS)
     return data
@@ -732,14 +735,11 @@ SECTIONS = OrderedDict([
     ('usage', usage),
 ])
 
-#: A snapshot made before the last midnight here is stale
-SNAPSHOT_ZONE = ZoneInfo('Europe/Paris')
+#: Bump it whenever a section's output changes shape: snapshots of another shape are never read
+SNAPSHOT_VERSION = 1
+#: The "data" stamp of every tab is shown in this zone
+STAMP_ZONE = ZoneInfo('Europe/Paris')
 SNAPSHOT_LOCK_SECONDS = 600
-
-
-def last_midnight(now=None):
-    here = (now or timezone.now()).astimezone(SNAPSHOT_ZONE)
-    return here.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def _encode(value):
@@ -758,16 +758,22 @@ def snapshot_key(name, period, version):
     """None for a custom or approximate range: those mint a key per date pair."""
     if period.custom or period.approximate:
         return None
-    return '%s:%s:%s' % (name, period.key, version or 'all')
+    return 'v%d:%s:%s:%s' % (SNAPSHOT_VERSION, name, period.key, version or 'all')
 
 
-def _stamp(made):
-    return made.astimezone(SNAPSHOT_ZONE).strftime('%d/%m %H:%M')
+def bounds(period):
+    """A snapshot is fresh while the live period still has these bounds, in the zone the periods use."""
+    return [period.start.isoformat(), period.end.isoformat()]
 
 
-def store_snapshot(key, data, made=None):
+def stamp(made):
+    return made.astimezone(STAMP_ZONE).strftime('%d/%m %H:%M')
+
+
+def store_snapshot(key, data, period, made=None):
     made = made or timezone.now()
-    payload = json.dumps(data, default=_encode, separators=(',', ':'))
+    payload = json.dumps({'period': bounds(period), 'data': data},
+                         default=_encode, separators=(',', ':'))
     try:
         AdminSnapshot.objects.update_or_create(key=key, defaults={'made': made, 'payload': payload})
     except IntegrityError:
@@ -777,41 +783,47 @@ def store_snapshot(key, data, made=None):
 
 
 def read_snapshot(key):
-    """(data, made) of the stored snapshot, or None."""
+    """(data, made, period bounds) of the stored snapshot, or None."""
     row = AdminSnapshot.objects.filter(key=key).values_list('payload', 'made').first()
     if row is None:
         return None
     try:
-        return json.loads(row[0], object_hook=_decode), row[1]
-    except ValueError:
+        stored = json.loads(row[0], object_hook=_decode)
+        return stored['data'], row[1], stored['period']
+    except (ValueError, KeyError, TypeError):
         return None
 
 
 def section(name, period, version, refresh=False):
-    """One section of the dashboard as (data, made at), read from today's snapshot when there is one.
+    """One section of the dashboard as (data, made at), read from the snapshot of this period when there is one.
 
-    A missing or stale snapshot is computed once and stored; refresh computes it again.
-    While another request rebuilds a stale one, the stale one is served.
+    A snapshot is stale once the live period has other bounds (a new day). A missing or stale
+    snapshot is computed once and stored; refresh computes it again. While another request
+    rebuilds a stale one, or when the rebuild fails, the stale one is served.
     """
     key = snapshot_key(name, period, version)
     if key is None:
-        return SECTIONS[name](period, version), _stamp(timezone.now())
+        return SECTIONS[name](period, version), stamp(timezone.now())
     stored = None if refresh else read_snapshot(key)
-    if stored and stored[1] >= last_midnight():
-        return stored[0], _stamp(stored[1])
+    if stored and stored[2] == bounds(period):
+        return stored[0], stamp(stored[1])
     if stored is None:
         data = SECTIONS[name](period, version)
-        made = store_snapshot(key, data)
+        made = store_snapshot(key, data, period)
     else:
         lock = 'admin_snapshot_lock:' + key
         if not cache.add(lock, 1, SNAPSHOT_LOCK_SECONDS):
-            return stored[0], _stamp(stored[1])
+            return stored[0], stamp(stored[1])
         try:
             data = SECTIONS[name](period, version)
-            made = store_snapshot(key, data)
+            made = store_snapshot(key, data, period)
+        except Exception:
+            logger.warning('admin snapshot %s: rebuild failed, serving the one made %s',
+                           key, stamp(stored[1]), exc_info=True)
+            return stored[0], stamp(stored[1])
         finally:
             cache.delete(lock)
-    return json.loads(json.dumps(data, default=_encode), object_hook=_decode), _stamp(made)
+    return json.loads(json.dumps(data, default=_encode), object_hook=_decode), stamp(made)
 
 
 #: What the nightly job stores: every preset for all versions, the default preset for each
@@ -822,9 +834,12 @@ def snapshot_plan():
 
 
 def build_snapshots(force=False):
-    """Store every planned section that has no snapshot since the last midnight. Answers (stored, skipped)."""
+    """Store every planned section whose snapshot is missing or stale. Answers (stored, skipped).
+
+    Snapshots of another shape version are dropped first.
+    """
+    AdminSnapshot.objects.exclude(key__startswith='v%d:' % SNAPSHOT_VERSION).delete()
     stored = skipped = 0
-    since = last_midnight()
     for period_key, version in snapshot_plan():
         period = resolve_period(period_key)
         for name in SECTIONS:
@@ -832,11 +847,11 @@ def build_snapshots(force=False):
             if key is None:
                 continue
             if not force:
-                made = AdminSnapshot.objects.filter(key=key).values_list('made', flat=True).first()
-                if made and made >= since:
+                kept = read_snapshot(key)
+                if kept and kept[2] == bounds(period):
                     skipped += 1
                     continue
-            store_snapshot(key, SECTIONS[name](period, version))
+            store_snapshot(key, SECTIONS[name](period, version), period)
             stored += 1
     return stored, skipped
 
