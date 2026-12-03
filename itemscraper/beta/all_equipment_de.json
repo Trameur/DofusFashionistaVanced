@@ -549804,7 +549804,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/1348-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1348-128.png"
             },
-            "description": "",
+            "description": "[!] Les Bellaphones allaient souvent toucher l'écorce d'un mandragon pour éviter qu'ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -549904,7 +549904,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/9422-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/9422-128.png"
             },
-            "description": "",
+            "description": "[!] Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -549978,7 +549978,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/19090-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/19090-128.png"
             },
-            "description": "",
+            "description": "[!] Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -550806,7 +550806,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/11393-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/11393-128.png"
             },
-            "description": "",
+            "description": "[!] Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -550906,7 +550906,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/10374-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10374-128.png"
             },
-            "description": "",
+            "description": "[!] Ce sari peut faire office de maillot de bain.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -550980,7 +550980,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/183022-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/183022-128.png"
             },
-            "description": "",
+            "description": "[!] La forme des écailles de thalassydre fait qu'elles sont particulièrement utilisées sur des armes.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -552202,21 +552202,21 @@
             ],
             "effects": [
                 {
-                    "int_minimum": 9,
-                    "int_maximum": 11,
+                    "int_minimum": 6,
+                    "int_maximum": 8,
                     "type": {
-                        "name": "Entzug von Punkten im Element Neutral",
-                        "id": 223,
+                        "name": "Neutralschaden",
+                        "id": 195,
                         "is_meta": false,
                         "is_active": true
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Entzug von 9 bis 11 Punkten im Element Neutral"
+                    "formatted": "6 bis 8 Neutralschaden"
                 },
                 {
-                    "int_minimum": 9,
-                    "int_maximum": 11,
+                    "int_minimum": 14,
+                    "int_maximum": 16,
                     "type": {
                         "name": "Entzug von Punkten im Element Neutral",
                         "id": 223,
@@ -552225,7 +552225,7 @@
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Entzug von 9 bis 11 Punkten im Element Neutral"
+                    "formatted": "Entzug von 14 bis 16 Punkten im Element Neutral"
                 },
                 {
                     "int_minimum": 451,
@@ -552365,7 +552365,7 @@
                 "name": "Elils Relikte"
             },
             "critical_hit_probability": 20,
-            "critical_hit_bonus": 8,
+            "critical_hit_bonus": 6,
             "max_cast_per_turn": 2,
             "ap_cost": 3,
             "range": {
@@ -554045,7 +554045,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/16929-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/16929-128.png"
             },
-            "description": "[!] « Ombres célestes, lumières abyssales,\n\nSplendides muses, nocturnes vestales,\n\nQue vos chants consolent les mânes,\n\nQue continue le cycle des âmes. »\n\n\n— chant rituel Bellaphone",
+            "description": "[!] « Ombres célestes, lumières abyssales,\n\nSplendides muses, nocturnes vestales,\n\nPuissent vos chants consoler les mânes,\n\nQue continue le cycle des âmes. »\n\n\n— chant rituel Bellaphone",
             "recipe": [
                 {
                     "item_ankama_id": 34732,

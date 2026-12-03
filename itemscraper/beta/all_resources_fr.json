@@ -60961,14 +60961,14 @@
                     "int_minimum": 4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 513,
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques offensives d'un élément vers l'élément 4"
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 4"
                 },
                 {
                     "int_minimum": 0,
@@ -61011,14 +61011,14 @@
                     "int_minimum": 2,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 513,
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques offensives d'un élément vers l'élément 2"
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 2"
                 },
                 {
                     "int_minimum": 0,
@@ -61061,14 +61061,14 @@
                     "int_minimum": 3,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 513,
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques offensives d'un élément vers l'élément 3"
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 3"
                 },
                 {
                     "int_minimum": 0,
@@ -61111,14 +61111,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 513,
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques offensives d'un élément vers l'élément 1"
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 1"
                 },
                 {
                     "int_minimum": 0,
@@ -61161,14 +61161,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques défensives d'un élément vers l'élément",
-                        "id": 512,
+                        "name": "Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
+                        "id": 537,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques défensives d'un élément vers l'élément"
+                    "formatted": "Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
                 },
                 {
                     "int_minimum": 0,
@@ -61211,14 +61211,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transformation des caractéristiques élémentaires offensives vers la Puissance",
-                        "id": 511,
+                        "name": "Transforme les caractéristiques élémentaires offensives vers la Puissance",
+                        "id": 538,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Transformation des caractéristiques élémentaires offensives vers la Puissance"
+                    "formatted": "Transforme les caractéristiques élémentaires offensives vers la Puissance"
                 },
                 {
                     "int_minimum": 0,

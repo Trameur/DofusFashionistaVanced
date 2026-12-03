@@ -204900,16 +204900,16 @@
             1
         ],
         "crit_chance": 20,
-        "crit_bonus": 8,
+        "crit_bonus": 6,
         "stats": [
             [
-                9,
-                11,
-                "(Neutral steal)"
+                6,
+                8,
+                "(Neutral damage)"
             ],
             [
-                9,
-                11,
+                14,
+                16,
                 "(Neutral steal)"
             ],
             [

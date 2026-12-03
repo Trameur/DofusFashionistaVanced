@@ -679,7 +679,7 @@ DAMAGE_SPELLS = {
             [['30-34'], ['30']],
             [['36-41'], ['30']],
             [FIRE, 'buff_pow'],
-        ), stacks=10, is_linked=(2, 'Azure Lance'), casting={'ap': [4], 'per_turn': [2], 'crit': [15]}, spell_id=33218),
+        ), stacks=10, is_linked=(2, 'Azure Lance'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=33218),
         Spell('Dragon Fist', [140], Effects(
             [['33-37'], ['33-37'], ['33-37']],
             [['40-44'], ['40-44'], ['40-44']],
@@ -891,8 +891,8 @@ DAMAGE_SPELLS = {
             [AIR],
         ), is_linked=(1, 'Dragon Punch'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=33199),
         Spell('Amber Axe', [60, 127, 194], Effects(
-            [['32-35', '39-43', '44-48']],
-            [['38-42', '47-52', '53-58']],
+            [['29-32', '39-43', '46-50']],
+            [['35-38', '47-51', '55-60']],
             [EARTH],
         ), is_linked=(1, 'Khamsin'), casting={'ap': [5, 5, 5], 'per_turn': [1, 1, 1], 'crit': [20, 20, 20]}, spell_id=33205),
         Spell('Sparking Hammer', [65, 131, 198], Effects(

@@ -140540,7 +140540,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 54163796,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140611,7 +140611,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 54169427,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140682,7 +140682,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 54174027,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140753,7 +140753,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 60034051,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140824,7 +140824,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 60036612,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140895,7 +140895,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 60038146,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -140966,7 +140966,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 54164293,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141037,7 +141037,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 54165323,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141108,7 +141108,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 111149062,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141179,7 +141179,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 108794630,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141250,7 +141250,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 108793118,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141321,7 +141321,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 108925717,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141392,7 +141392,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 108927238,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141463,7 +141463,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 111281417,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -141534,7 +141534,7 @@
                     {
                         "condition": {
                             "operator": "!",
-                            "int_value": 54171950,
+                            "int_value": 183632898,
                             "element": {
                                 "name": "Current map",
                                 "id": -1
@@ -143008,6 +143008,77 @@
                 }
             ],
             "pods": 0
+        },
+        {
+            "ankama_id": 35093,
+            "name": "Paire de skis du bateau vers le roc de salbatroces",
+            "type": {
+                "name": "Objet utilisable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/24909-128.png"
+            },
+            "description": "Grâce à cette paire de skis bon marché, vous pourrez glisser sur la neige jusqu'au bateau vers le roc de salbatroces.\nAttention ! Ces skis s'usant très vite, ils seront détruits après une utilisation.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 48,
+                            "element": {
+                                "name": "Current area",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 54176040,
+                            "element": {
+                                "name": "Current map",
+                                "id": -1
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Échangeable :",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Échangeable : 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Téléporte",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Téléporte"
+                }
+            ],
+            "pods": 1
         }
     ]
 }

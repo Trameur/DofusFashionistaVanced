@@ -8472,18 +8472,18 @@ INSERT INTO "item_descriptions" VALUES(34721,'en','Un coup de ce marteau suffira
 INSERT INTO "item_descriptions" VALUES(34722,'en','Zephyverns are creatures with big silky wings. Their feathers are inherited from the emerald dragon, Aerafal.');
 INSERT INTO "item_descriptions" VALUES(34723,'en','The feather bends but does not break.');
 INSERT INTO "item_descriptions" VALUES(34724,'en','Zephyverns have developed sharp feathers that they use to defend themselves.');
-INSERT INTO "item_descriptions" VALUES(34725,'en','');
-INSERT INTO "item_descriptions" VALUES(34726,'en','');
-INSERT INTO "item_descriptions" VALUES(34727,'en','');
+INSERT INTO "item_descriptions" VALUES(34725,'en','Les Bellaphones allaient souvent toucher l''écorce d''un mandragon pour éviter qu''ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.');
+INSERT INTO "item_descriptions" VALUES(34726,'en','Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.');
+INSERT INTO "item_descriptions" VALUES(34727,'en','Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.');
 INSERT INTO "item_descriptions" VALUES(34728,'en','As creatures with hearts of stone, tortoivories are renowned for always keeping their cool. It is said that this trait dates back to the time when they were mere umbranimas.');
 INSERT INTO "item_descriptions" VALUES(34729,'en','Nothing can faze a nacremeleon. Come rain or snow or wind, whether they are threatened or being judged, they always remain unbothered.');
 INSERT INTO "item_descriptions" VALUES(34730,'en','Unlike ekotrixanimas, alabatrices are wise creatures who think before they act. They''re certainly keeping a low profile until their final judgement.');
 INSERT INTO "item_descriptions" VALUES(34731,'en','Drakeranimas are ferocious, bloodthirsty souls. It is said they get this trait from their lives before they turn into umbranimas.');
 INSERT INTO "item_descriptions" VALUES(34732,'en','A kameleumbranima, always lurking in the shadows, is a cunning soul who knows how to adapt to any situation.');
 INSERT INTO "item_descriptions" VALUES(34733,'en','Ekotrixanimas are souls who can''t stay in one place. This unpredictability makes them all the more formidable.');
-INSERT INTO "item_descriptions" VALUES(34734,'en','');
-INSERT INTO "item_descriptions" VALUES(34735,'en','');
-INSERT INTO "item_descriptions" VALUES(34736,'en','');
+INSERT INTO "item_descriptions" VALUES(34734,'en','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
+INSERT INTO "item_descriptions" VALUES(34735,'en','Ce sari peut faire office de maillot de bain.');
+INSERT INTO "item_descriptions" VALUES(34736,'en','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
 INSERT INTO "item_descriptions" VALUES(34737,'en','');
 INSERT INTO "item_descriptions" VALUES(34738,'en','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
@@ -8531,7 +8531,7 @@ INSERT INTO "item_descriptions" VALUES(34750,'en','« Ombres célestes, lumière
 
 Splendides muses, nocturnes vestales,
 
-Que vos chants consolent les mânes,
+Puissent vos chants consoler les mânes,
 
 Que continue le cycle des âmes. »
 
@@ -12661,18 +12661,18 @@ INSERT INTO "item_descriptions" VALUES(34721,'fr','Un coup de ce marteau suffira
 INSERT INTO "item_descriptions" VALUES(34722,'fr','Les Zéphyvernes sont des créatures aux grandes ailes soyeuses. Leurs plumes sont l''héritage du dragon émeraude, Aerafal.');
 INSERT INTO "item_descriptions" VALUES(34723,'fr','La plume plie, mais ne rompt jamais.');
 INSERT INTO "item_descriptions" VALUES(34724,'fr','Les Zéphyvernes ont développé des plumes tranchantes pour se défendre face au danger.');
-INSERT INTO "item_descriptions" VALUES(34725,'fr','');
-INSERT INTO "item_descriptions" VALUES(34726,'fr','');
-INSERT INTO "item_descriptions" VALUES(34727,'fr','');
+INSERT INTO "item_descriptions" VALUES(34725,'fr','Les Bellaphones allaient souvent toucher l''écorce d''un mandragon pour éviter qu''ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.');
+INSERT INTO "item_descriptions" VALUES(34726,'fr','Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.');
+INSERT INTO "item_descriptions" VALUES(34727,'fr','Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.');
 INSERT INTO "item_descriptions" VALUES(34728,'fr','Les tortivoires, créatures au cœur de pierre, sont réputées pour toujours conserver leur sang froid. On dit que ce trait serait tiré de leur temps où elles n''étaient qu''ombrâmes.');
 INSERT INTO "item_descriptions" VALUES(34729,'fr','Rien ne peut perturber un nacréléon. Qu''il pleuve, qu''il neige, qu''il vente, qu''il soit menacé ou qu''il soit jugé, il reste toujours de marbre.');
 INSERT INTO "item_descriptions" VALUES(34730,'fr','Contrairement aux ékokâtrix, les albâtrix sont des bêtes sages qui réfléchissent avant d''agir. Ils se tiennent certainement à carreau avant que leur jugement n''arrive.');
 INSERT INTO "item_descriptions" VALUES(34731,'fr','Les drâkérons sont des âmes féroces et sanguinaires. On raconte qu''ils tiennent ce caractère de leur vie avant qu''ils ne finissent en ombrâme.');
 INSERT INTO "item_descriptions" VALUES(34732,'fr','Le kâméléombre, toujours tapi dans l''ombre, est une âme rusée qui sait s''adapter à n''importe quelle situation.');
 INSERT INTO "item_descriptions" VALUES(34733,'fr','Les ékokâtrix sont des âmes qui ne savent pas tenir en place. C''est cette imprévisibilité qui les rend d''autant plus redoutables.');
-INSERT INTO "item_descriptions" VALUES(34734,'fr','');
-INSERT INTO "item_descriptions" VALUES(34735,'fr','');
-INSERT INTO "item_descriptions" VALUES(34736,'fr','');
+INSERT INTO "item_descriptions" VALUES(34734,'fr','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
+INSERT INTO "item_descriptions" VALUES(34735,'fr','Ce sari peut faire office de maillot de bain.');
+INSERT INTO "item_descriptions" VALUES(34736,'fr','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
 INSERT INTO "item_descriptions" VALUES(34737,'fr','');
 INSERT INTO "item_descriptions" VALUES(34738,'fr','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
@@ -12720,7 +12720,7 @@ INSERT INTO "item_descriptions" VALUES(34750,'fr','« Ombres célestes, lumière
 
 Splendides muses, nocturnes vestales,
 
-Que vos chants consolent les mânes,
+Puissent vos chants consoler les mânes,
 
 Que continue le cycle des âmes. »
 
@@ -16847,18 +16847,18 @@ INSERT INTO "item_descriptions" VALUES(34721,'es','Un martillazo con él bastar�
 INSERT INTO "item_descriptions" VALUES(34722,'es','Los cefivernos son criaturas con unas alas grandes y sedosas. Han heredado sus plumas del dragón esmeralda, Aerafal.');
 INSERT INTO "item_descriptions" VALUES(34723,'es','La pluma se dobla, pero siempre sigue en pie.');
 INSERT INTO "item_descriptions" VALUES(34724,'es','Los cefivernos han desarrollado plumas cortantes para defenderse del peligro.');
-INSERT INTO "item_descriptions" VALUES(34725,'es','');
-INSERT INTO "item_descriptions" VALUES(34726,'es','');
-INSERT INTO "item_descriptions" VALUES(34727,'es','');
+INSERT INTO "item_descriptions" VALUES(34725,'es','Les Bellaphones allaient souvent toucher l''écorce d''un mandragon pour éviter qu''ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.');
+INSERT INTO "item_descriptions" VALUES(34726,'es','Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.');
+INSERT INTO "item_descriptions" VALUES(34727,'es','Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.');
 INSERT INTO "item_descriptions" VALUES(34728,'es','Las tortumarfiles, criaturas con el corazón de piedra, tienen fama de mantener siempre la sangre fría. Dicen que esta característica les viene de cuando aún eran sombralmas.');
 INSERT INTO "item_descriptions" VALUES(34729,'es','Nada perturba a un nacarmaleón. Llueva, nieve, haga viento, lo amenacen o lo juzguen, siempre se queda de piedra.');
 INSERT INTO "item_descriptions" VALUES(34730,'es','A diferencia de las ekocatrices, los albatrix son criaturas sensatas que piensan antes de actuar. Seguro que prefieren mantenerse a raya hasta que llegue su juicio.');
 INSERT INTO "item_descriptions" VALUES(34731,'es','Los drakerontes son almas feroces y sanguinarias. Dicen que ya tenían ese carácter antes de convertirse en sombralmas.');
 INSERT INTO "item_descriptions" VALUES(34732,'es','El kamaleombra, siempre agazapado en las sombras, es un alma astuta capaz de adaptarse a cualquier situación.');
 INSERT INTO "item_descriptions" VALUES(34733,'es','Las ekocatrices son almas incapaces de estarse quietas. Y esa imprevisibilidad las hace aún más temibles.');
-INSERT INTO "item_descriptions" VALUES(34734,'es','');
-INSERT INTO "item_descriptions" VALUES(34735,'es','');
-INSERT INTO "item_descriptions" VALUES(34736,'es','');
+INSERT INTO "item_descriptions" VALUES(34734,'es','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
+INSERT INTO "item_descriptions" VALUES(34735,'es','Ce sari peut faire office de maillot de bain.');
+INSERT INTO "item_descriptions" VALUES(34736,'es','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
 INSERT INTO "item_descriptions" VALUES(34737,'es','');
 INSERT INTO "item_descriptions" VALUES(34738,'es','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
@@ -16906,7 +16906,7 @@ INSERT INTO "item_descriptions" VALUES(34750,'es','« Ombres célestes, lumière
 
 Splendides muses, nocturnes vestales,
 
-Que vos chants consolent les mânes,
+Puissent vos chants consoler les mânes,
 
 Que continue le cycle des âmes. »
 
@@ -21016,18 +21016,18 @@ INSERT INTO "item_descriptions" VALUES(34721,'pt','Uma martelada basta para rean
 INSERT INTO "item_descriptions" VALUES(34722,'pt','Os Zefiverns são criaturas de grandes asas sedosas. As penas deles são herança do dragão esmeralda, Aerafal.');
 INSERT INTO "item_descriptions" VALUES(34723,'pt','A pena se dobra, mas não se parte jamais.');
 INSERT INTO "item_descriptions" VALUES(34724,'pt','Os Zefiverns desenvolveram penas cortantes para se proteger de ameaças.');
-INSERT INTO "item_descriptions" VALUES(34725,'pt','');
-INSERT INTO "item_descriptions" VALUES(34726,'pt','');
-INSERT INTO "item_descriptions" VALUES(34727,'pt','');
+INSERT INTO "item_descriptions" VALUES(34725,'pt','Les Bellaphones allaient souvent toucher l''écorce d''un mandragon pour éviter qu''ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.');
+INSERT INTO "item_descriptions" VALUES(34726,'pt','Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.');
+INSERT INTO "item_descriptions" VALUES(34727,'pt','Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.');
 INSERT INTO "item_descriptions" VALUES(34728,'pt','As Tortugarfins, criaturas com corações de pedra, são conhecidas por sempre manterem o sangue-frio. Dizem que essa característica vem da época em que elas eram apenas Sombralmas.');
 INSERT INTO "item_descriptions" VALUES(34729,'pt','Nada pode perturbar um Nacarleão. Quer chova, neve, vente, seja ameaçado ou julgado, ele permanece inabalável.');
 INSERT INTO "item_descriptions" VALUES(34730,'pt','Diferentemente dos Ekocaltrizes, os Alabatrizes são animais sábios que pensam antes de agir. Eles certamente estão se comportando bem antes que o julgamento chegue.');
 INSERT INTO "item_descriptions" VALUES(34731,'pt','Os Drakerontes são almas ferozes e sedentas por sangue. Dizem que eles herdaram essa natureza de suas vidas antes de se tornarem Sombralmas.');
 INSERT INTO "item_descriptions" VALUES(34732,'pt','O Kalmaleumbra, sempre à espreita nas sombras, é uma alma astuta que sabe se adaptar a qualquer situação.');
 INSERT INTO "item_descriptions" VALUES(34733,'pt','Os Ekocaltrizes são almas que não conseguem ficar paradas. É essa imprevisibilidade que faz com que eles sejam ainda mais temíveis.');
-INSERT INTO "item_descriptions" VALUES(34734,'pt','');
-INSERT INTO "item_descriptions" VALUES(34735,'pt','');
-INSERT INTO "item_descriptions" VALUES(34736,'pt','');
+INSERT INTO "item_descriptions" VALUES(34734,'pt','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
+INSERT INTO "item_descriptions" VALUES(34735,'pt','Ce sari peut faire office de maillot de bain.');
+INSERT INTO "item_descriptions" VALUES(34736,'pt','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
 INSERT INTO "item_descriptions" VALUES(34737,'pt','');
 INSERT INTO "item_descriptions" VALUES(34738,'pt','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
@@ -21075,7 +21075,7 @@ INSERT INTO "item_descriptions" VALUES(34750,'pt','« Ombres célestes, lumière
 
 Splendides muses, nocturnes vestales,
 
-Que vos chants consolent les mânes,
+Puissent vos chants consoler les mânes,
 
 Que continue le cycle des âmes. »
 
@@ -25210,18 +25210,18 @@ INSERT INTO "item_descriptions" VALUES(34721,'de','Ein Hammerschlag wird reichen
 INSERT INTO "item_descriptions" VALUES(34722,'de','Wyvern sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal.');
 INSERT INTO "item_descriptions" VALUES(34723,'de','Die Feder biegt sich, aber bricht nie.');
 INSERT INTO "item_descriptions" VALUES(34724,'de','Die Wyvern haben messerscharfe Federn entwickelt, um sich verteidigen zu können.');
-INSERT INTO "item_descriptions" VALUES(34725,'de','');
-INSERT INTO "item_descriptions" VALUES(34726,'de','');
-INSERT INTO "item_descriptions" VALUES(34727,'de','');
+INSERT INTO "item_descriptions" VALUES(34725,'de','Les Bellaphones allaient souvent toucher l''écorce d''un mandragon pour éviter qu''ils ne leur arrivent malheur. Cette parure devrait donc au moins vous protéger de ça.');
+INSERT INTO "item_descriptions" VALUES(34726,'de','Les Bellaphones utilisaient la sève de mandragon pour en faire des bijoux.');
+INSERT INTO "item_descriptions" VALUES(34727,'de','Les mandragons ont été nommés ainsi par les premiers Bellaphones. Leur nom est issu de leur environnement rempli de mangroves, et de leur physique au caractère draconique.');
 INSERT INTO "item_descriptions" VALUES(34728,'de','Ebenkröten haben ein Herz aus Stein und sind bekannt für ihre Kaltblütigkeit. Diese Eigenschaft soll angeblich ein Überbleibsel aus ihrem Dasein als Schattenseelen sein.');
 INSERT INTO "item_descriptions" VALUES(34729,'de','Ein Perlmeleon lässt sich durch nichts aus der Ruhe bringen. Ob Regen, Schnee oder Sturm, ob bedroht oder vor Gericht gestellt: Das Perlmeleon bleibt ungerührt, als wäre es aus Marmor gemeißelt.');
 INSERT INTO "item_descriptions" VALUES(34730,'de','Anders als die Echokatrizen sind die Alabastrizen besonnene Tiere, die erst überlegen und dann handeln. Bis das Urteil fällt, halten sie bestimmt die Füße still.');
 INSERT INTO "item_descriptions" VALUES(34731,'de','Drachseelerone sind wilde, blutrünstige Seelen. Dieses Temperament soll angeblich ein Überbleibsel aus ihrem früheren Leben sein, bevor sie zu Schattenseelen wurden.');
 INSERT INTO "item_descriptions" VALUES(34732,'de','Das Chamäleseelschatten lauert stets im Dunkeln. Es ist eine gerissene Seele, die sich jeder Lage anzupassen weiß.');
 INSERT INTO "item_descriptions" VALUES(34733,'de','Echokatrizen sind Seelen, die es nirgendwo lange aushalten. Ihre Unberechenbarkeit macht sie umso gefährlicher.');
-INSERT INTO "item_descriptions" VALUES(34734,'de','');
-INSERT INTO "item_descriptions" VALUES(34735,'de','');
-INSERT INTO "item_descriptions" VALUES(34736,'de','');
+INSERT INTO "item_descriptions" VALUES(34734,'de','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
+INSERT INTO "item_descriptions" VALUES(34735,'de','Ce sari peut faire office de maillot de bain.');
+INSERT INTO "item_descriptions" VALUES(34736,'de','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
 INSERT INTO "item_descriptions" VALUES(34737,'de','');
 INSERT INTO "item_descriptions" VALUES(34738,'de','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
@@ -25269,7 +25269,7 @@ INSERT INTO "item_descriptions" VALUES(34750,'de','« Ombres célestes, lumière
 
 Splendides muses, nocturnes vestales,
 
-Que vos chants consolent les mânes,
+Puissent vos chants consoler les mânes,
 
 Que continue le cycle des âmes. »
 
@@ -108812,8 +108812,8 @@ INSERT INTO "monster_grades" VALUES(8429,2,200,20000,0,0,0,0,0,0,0,0,0,NULL,0,0,
 INSERT INTO "monster_grades" VALUES(8430,1,40,730,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8430,2,200,20000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8431,1,40,1000,15,0,20,999,5,5,5,5,-10,NULL,30,0,0,0,0,0,10,0,0,NULL);
-INSERT INTO "monster_grades" VALUES(8431,2,200,15000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
-INSERT INTO "monster_grades" VALUES(8431,3,200,15000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8431,2,200,30000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8431,3,200,30000,15,0,50,999,10,10,10,10,-10,NULL,800,0,0,0,0,0,50,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,1,20,200,6,3,-1,0,2,2,2,2,2,NULL,50,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,2,40,350,6,3,-2,1,4,4,4,4,4,NULL,100,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8433,3,60,500,7,4,-3,2,6,6,6,6,6,NULL,150,0,0,0,0,0,0,0,0,NULL);
@@ -108862,6 +108862,18 @@ INSERT INTO "monster_grades" VALUES(8454,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0
 INSERT INTO "monster_grades" VALUES(8454,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8455,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 INSERT INTO "monster_grades" VALUES(8455,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8456,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8456,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8457,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8457,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8458,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8458,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8459,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8459,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8460,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8460,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8461,1,40,600,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
+INSERT INTO "monster_grades" VALUES(8461,2,200,10000,0,0,0,0,0,0,0,0,0,NULL,0,0,0,0,0,0,0,0,0,NULL);
 CREATE TABLE monster_names (monster_ankama_id INTEGER, language TEXT, name TEXT);
 INSERT INTO "monster_names" VALUES(113,'en','Dragon Pig');
 INSERT INTO "monster_names" VALUES(113,'fr','Dragon Cochon');
@@ -134443,6 +134455,36 @@ INSERT INTO "monster_names" VALUES(8455,'fr','Morceau de dard');
 INSERT INTO "monster_names" VALUES(8455,'es','Morceau de dard');
 INSERT INTO "monster_names" VALUES(8455,'pt','Morceau de dard');
 INSERT INTO "monster_names" VALUES(8455,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8456,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8456,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8456,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8456,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8456,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8457,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8457,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8457,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8457,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8457,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8458,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8458,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8458,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8458,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8458,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8459,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8459,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8459,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8459,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8459,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8460,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8460,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8460,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8460,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8460,'de','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8461,'en','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8461,'fr','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8461,'es','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8461,'pt','Morceau de dard');
+INSERT INTO "monster_names" VALUES(8461,'de','Morceau de dard');
 CREATE TABLE monster_share_labels (
             share TEXT NOT NULL,
             language TEXT NOT NULL,
@@ -160472,7 +160514,7 @@ INSERT INTO "monster_spell_levels" VALUES(33680,1,4,1,4);
 INSERT INTO "monster_spell_levels" VALUES(33681,1,7,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33682,1,3,0,1);
 INSERT INTO "monster_spell_levels" VALUES(33683,1,8,1,1);
-INSERT INTO "monster_spell_levels" VALUES(33705,1,3,3,12);
+INSERT INTO "monster_spell_levels" VALUES(33705,1,3,3,7);
 INSERT INTO "monster_spell_levels" VALUES(33706,1,4,1,6);
 INSERT INTO "monster_spell_levels" VALUES(33707,1,3,1,3);
 INSERT INTO "monster_spell_levels" VALUES(33708,1,4,1,2);
@@ -160481,7 +160523,7 @@ INSERT INTO "monster_spell_levels" VALUES(33710,1,4,2,4);
 INSERT INTO "monster_spell_levels" VALUES(33711,1,3,1,7);
 INSERT INTO "monster_spell_levels" VALUES(33712,1,4,0,0);
 INSERT INTO "monster_spell_levels" VALUES(33713,1,4,0,8);
-INSERT INTO "monster_spell_levels" VALUES(33714,1,3,1,12);
+INSERT INTO "monster_spell_levels" VALUES(33714,1,3,1,8);
 INSERT INTO "monster_spell_levels" VALUES(33715,1,4,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33716,1,4,1,63);
 INSERT INTO "monster_spell_levels" VALUES(33722,1,4,1,12);
@@ -160529,13 +160571,12 @@ INSERT INTO "monster_spell_levels" VALUES(33764,3,4,1,4);
 INSERT INTO "monster_spell_levels" VALUES(33765,1,2,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33765,2,2,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33765,3,2,1,1);
-INSERT INTO "monster_spell_levels" VALUES(33766,1,4,0,0);
-INSERT INTO "monster_spell_levels" VALUES(33766,2,4,0,0);
-INSERT INTO "monster_spell_levels" VALUES(33766,3,4,0,0);
 INSERT INTO "monster_spell_levels" VALUES(33767,1,3,0,20);
 INSERT INTO "monster_spell_levels" VALUES(33767,2,3,0,20);
 INSERT INTO "monster_spell_levels" VALUES(33768,1,2,0,20);
 INSERT INTO "monster_spell_levels" VALUES(33768,2,2,0,20);
+INSERT INTO "monster_spell_levels" VALUES(33769,1,2,0,10);
+INSERT INTO "monster_spell_levels" VALUES(33769,2,2,0,10);
 INSERT INTO "monster_spell_levels" VALUES(33771,1,3,1,6);
 INSERT INTO "monster_spell_levels" VALUES(33772,1,3,1,4);
 INSERT INTO "monster_spell_levels" VALUES(33773,1,4,1,6);
@@ -188230,7 +188271,7 @@ Enemy fighters cannot go through a portal on the first turn.');
 INSERT INTO "monster_spell_names" VALUES(14574,'fr','Portail','Pose un portail.
 
 Lorsque plusieurs portails sont actifs, ils permettent de se téléporter ou de projeter des sorts.
-Les dommages et soins des sorts projetés sont augmentés par les portails.
+Les dommages et soins des sorts projetés par le lanceur sont augmentés par les portails.
 
 Les dommages et soins finaux du lanceur sont augmentés lorsqu''il projette un sort dans un portail (cumulable 10 fois).
 Les combattants ennemis ne peuvent pas emprunter un portail au premier tour de jeu.');
@@ -203560,7 +203601,7 @@ Advanced mode:
 • The area of effect becomes a 3-cell circle.
 
 Reinforced mode:
-• Spawns a geyser (3-cell circle) at the point of impact that triggers in 2 turns.');
+• Spawns a geyser (3-cell circle) at the point of impact that triggers in 1 turn.');
 INSERT INTO "monster_spell_names" VALUES(33055,'fr','Déluge','Mode aventure :
 Occasionne 3 fois des dommages Eau aux ennemis en zone.
 
@@ -203571,7 +203612,7 @@ Mode avancé :
 • La zone devient un Cercle 3.
 
 Mode renforcé :
-• Fait apparaître un geyser (Cercle 3) au point d''impact, et se déclenche dans 2 tours.');
+• Fait apparaître un geyser (Cercle 3) au point d''impact, et se déclenche dans 1 tour.');
 INSERT INTO "monster_spell_names" VALUES(33055,'es','Diluvio','Modo aventura:
 Ocasiona 3 veces daños de agua a los enemigos en zona.
 
@@ -203678,7 +203719,7 @@ Reinforced mode:
 • Applies the Unmovable state on monsters affected by Emerald Gust for 2 turns.');
 INSERT INTO "monster_spell_names" VALUES(33058,'fr','Typhon','Mode Aventure :
 Applique au lanceur un bouclier.
-Applique l''état Bourrasque Émeraude pendant 2 tours sur un ennemi aléatoire. À la fin de son tour, la cible occasionne des dommages Air en zone autour d''elle.
+Applique l''état Bourrasque Émeraude pendant 2 tours sur un ennemi aléatoire. À la fin du prochain tour de Zuhul, la cible occasionne des dommages Air en zone autour d''elle.
 
 Mode avancé :
 • Applique désormais Bourrasque Émeraude sur 2 ennemis aléatoires,
@@ -204266,8 +204307,8 @@ INSERT INTO "monster_spell_names" VALUES(33348,'fr','Nouveau-né','Invoque : Bé
 INSERT INTO "monster_spell_names" VALUES(33348,'es','Neonato','Invoca: Cría de giráfaro');
 INSERT INTO "monster_spell_names" VALUES(33348,'pt','Recém-nascido','Invoca: Filhote de Giraflex');
 INSERT INTO "monster_spell_names" VALUES(33348,'de','Neugeboren','Beschwört: Baby-Liraffe');
-INSERT INTO "monster_spell_names" VALUES(33356,'en','Intolerage','Occasionne des dommages Eau et retire des PM.');
-INSERT INTO "monster_spell_names" VALUES(33356,'fr','Intolérage','Occasionne des dommages Eau et retire des PM.');
+INSERT INTO "monster_spell_names" VALUES(33356,'en','Intolerage','Occasionne des dommages Eau et retire des PM. Pose un Echo en cercle de taille 2.');
+INSERT INTO "monster_spell_names" VALUES(33356,'fr','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Echo en cercle de taille 2.');
 INSERT INTO "monster_spell_names" VALUES(33356,'es','Intolerrabia','Ocasiona daños de agua y retira PM.');
 INSERT INTO "monster_spell_names" VALUES(33356,'pt','Intolerraiva','Inflige danos de água e retira PM.');
 INSERT INTO "monster_spell_names" VALUES(33356,'de','Intolerage','Verursacht Wasserschaden und entzieht BP.');
@@ -204276,8 +204317,8 @@ INSERT INTO "monster_spell_names" VALUES(33360,'fr','Geyser','Occasionne des dom
 INSERT INTO "monster_spell_names" VALUES(33360,'es','Géiser','Ocasiona daños de agua.');
 INSERT INTO "monster_spell_names" VALUES(33360,'pt','Gêiser','Inflige danos de água.');
 INSERT INTO "monster_spell_names" VALUES(33360,'de','Geysir','Verursacht Wasserschaden.');
-INSERT INTO "monster_spell_names" VALUES(33361,'en','Spell 1','Occasionne des dommages Air et repousse la cible.');
-INSERT INTO "monster_spell_names" VALUES(33361,'fr','Vents marins','Occasionne des dommages Air et repousse la cible.');
+INSERT INTO "monster_spell_names" VALUES(33361,'en','Spell 1','Occasionne des dommages Air et repousse la cible. Pose un Écho en carré.');
+INSERT INTO "monster_spell_names" VALUES(33361,'fr','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en carré.');
 INSERT INTO "monster_spell_names" VALUES(33361,'es','Vientos Marinos','Inflige daños de aire y empuja al objetivo.');
 INSERT INTO "monster_spell_names" VALUES(33361,'pt','Ventos Marítimos','Inflige danos de ar e empurra o alvo.');
 INSERT INTO "monster_spell_names" VALUES(33361,'de','Meereswinde','Verursacht Luftschaden und stößt das Ziel zurück.');
@@ -204296,29 +204337,24 @@ INSERT INTO "monster_spell_names" VALUES(33362,'pt','Umidificação','Em cruz de
 INSERT INTO "monster_spell_names" VALUES(33362,'de','Benetzen','In einem kreuzförmigen Wirkungsbereich der Größe 1:
 • Fügt Gegnern Wasserschaden zu.
 • Heilt und verleiht den Verbündeten Schlagkraft.');
-INSERT INTO "monster_spell_names" VALUES(33363,'en','Hydrocanon','Occasionne des dommages Eau');
-INSERT INTO "monster_spell_names" VALUES(33363,'fr','Hydrocanon','Occasionne des dommages Eau');
+INSERT INTO "monster_spell_names" VALUES(33363,'en','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en ligne de taille 5.');
+INSERT INTO "monster_spell_names" VALUES(33363,'fr','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en ligne de taille 5.');
 INSERT INTO "monster_spell_names" VALUES(33363,'es','Hidrocañón','Ocasiona daños de agua.');
 INSERT INTO "monster_spell_names" VALUES(33363,'pt','Hidrocanhão','Inflige danos de água.');
 INSERT INTO "monster_spell_names" VALUES(33363,'de','Wasserkanone','Verursacht Wasserschaden.');
-INSERT INTO "monster_spell_names" VALUES(33364,'en','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
-• Occasionne des dommages Eau.
-• Pose un Echo.');
+INSERT INTO "monster_spell_names" VALUES(33364,'en','Scorplouf','In a 3-cell cross:
+• Inflicts Water damage.
+• Places an Echo.');
 INSERT INTO "monster_spell_names" VALUES(33364,'fr','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
 • Pose un Echo.');
 INSERT INTO "monster_spell_names" VALUES(33364,'es','Escorplof','En cruz de tamaño 3:
-• Si el objetivo está sobre un eco, retira PA y PM.
 • Ocasiona daños de agua.
 • Pone un eco.');
 INSERT INTO "monster_spell_names" VALUES(33364,'pt','Escorpluf','Em cruz de tamanho 3:
-• Se o alvo estiver em um Eco, retira PA e PM.
 • Inflige danos de água.
 • Coloca um Eco.');
 INSERT INTO "monster_spell_names" VALUES(33364,'de','Skorplatsch','In einem kreuzförmigen Wirkungsbereich der Größe 3:
-• Wenn sich das Ziel auf einem Echo befindet: Entzieht AP und BP.
 • Verursacht Wasserschaden.
 • Platziert ein Echo.');
 INSERT INTO "monster_spell_names" VALUES(33365,'en','Aquaillassage','Occasionne des dommages Terre.');
@@ -204376,8 +204412,8 @@ INSERT INTO "monster_spell_names" VALUES(33397,'fr','Hall de pierre','Rapproche 
 INSERT INTO "monster_spell_names" VALUES(33397,'es','Recibidor de Piedra','Acerca el objetivo al mardragón y le ocasiona daños neutrales.');
 INSERT INTO "monster_spell_names" VALUES(33397,'pt','Hall de Pedra','Aproxima o alvo do Marmagão e inflige danos neutros.');
 INSERT INTO "monster_spell_names" VALUES(33397,'de','Steinerne Halle','Bringt das Ziel näher an den Marmorachen heran und fügt ihm Neutralschaden zu.');
-INSERT INTO "monster_spell_names" VALUES(33435,'en','Miroir de Psyché','Renvoie une partie des dommages reçus par le Déni sur ses attaquants.');
-INSERT INTO "monster_spell_names" VALUES(33435,'fr','Miroir de Psyché','Renvoie une partie des dommages reçus par le Déni sur ses attaquants.');
+INSERT INTO "monster_spell_names" VALUES(33435,'en','Miroir de Psyché','Renvoie une partie des dommages reçus par le Déni de la Juge sur ses attaquants.');
+INSERT INTO "monster_spell_names" VALUES(33435,'fr','Miroir de Psyché','Renvoie une partie des dommages reçus par le Déni de la Juge sur ses attaquants.');
 INSERT INTO "monster_spell_names" VALUES(33435,'es','Espejo de Psiquis','Devuelve una parte de los daños que recibe Utu a sus atacantes.');
 INSERT INTO "monster_spell_names" VALUES(33435,'pt','Espelho de Psiquê','Reenvia uma parte dos danos recebidos por Utu aos atacantes.');
 INSERT INTO "monster_spell_names" VALUES(33435,'de','Psyches Spiegel','Wirft einen Teil des von Utu erlittenen Schadens auf die Angreifer zurück.');
@@ -204439,7 +204475,7 @@ Wenn das Ziel sich in der Bellaura befindet, werden ihm ebenfalls AP entzogen.')
 INSERT INTO "monster_spell_names" VALUES(33460,'en','Dopplesque Amber Axe','Inflicts Earth damage on enemies in an area of effect.
 Also reduces enemies'' Power in the area of effect and in the Bellaura.');
 INSERT INTO "monster_spell_names" VALUES(33460,'fr','Hache d''Ambre du Dopeul','Occasionne des dommages Terre aux ennemis en zone.
-Retire également de la Puissance aux ennemis dans la zone d''effet et dans la Bellaura.');
+Retire également des PA aux ennemis dans la zone d''effet et dans la Bellaura.');
 INSERT INTO "monster_spell_names" VALUES(33460,'es','Hacha de Ámbar de Dopeul','Ocasiona daños de tierra a los enemigos en zona.
 También retira potencia a los enemigos en la zona de efecto y dentro de la belaura.');
 INSERT INTO "monster_spell_names" VALUES(33460,'pt','Machado de Âmbar do Dopel','Inflige danos de terra aos inimigos em zona.
@@ -205046,12 +205082,12 @@ Essas invocações desaparecem no começo de seu próximo turno.');
 INSERT INTO "monster_spell_names" VALUES(33505,'de','Oberster Gerichtshof','Beschwört ein Exemplar jedes Prismantiken.
 
 Zu Beginn seiner nächsten Runde verschwinden diese Beschwörungen.');
-INSERT INTO "monster_spell_names" VALUES(33506,'en','Glaive Impartial','Occasionne des dommages Neutre aux ennemis selon la vie restante du Déni.
+INSERT INTO "monster_spell_names" VALUES(33506,'en','Glaive Impartial','Occasionne des dommages Neutre aux ennemis selon la vie restante du Déni de la Juge.
 
-État Prismatique : occasionne également des dommages selon la vie manquante du Déni.');
-INSERT INTO "monster_spell_names" VALUES(33506,'fr','Glaive Impartial','Occasionne des dommages Neutre aux ennemis selon la vie restante du Déni.
+État Prismatique : occasionne également des dommages selon la vie manquante du Déni de la Juge.');
+INSERT INTO "monster_spell_names" VALUES(33506,'fr','Glaive Impartial','Occasionne des dommages Neutre aux ennemis selon la vie restante du Déni de la Juge.
 
-État Prismatique : occasionne également des dommages selon la vie manquante du Déni.');
+État Prismatique : occasionne également des dommages selon la vie manquante du Déni de la Juge.');
 INSERT INTO "monster_spell_names" VALUES(33506,'es','Gladio Imparcial','Ocasiona daños neutrales a los enemigos según la vida restante de Utu.
 
 Estado Prismático: ocasiona también daños según la vida faltante de Utu.');
@@ -206156,21 +206192,6 @@ INSERT INTO "monster_spell_names" VALUES(33765,'pt','Craquefeu','- Éteint : Occ
 - Enflammé : Vole de la vie dans l''élément Feu.');
 INSERT INTO "monster_spell_names" VALUES(33765,'de','Craquefeu','- Éteint : Occasionne des dommages Terre.
 - Enflammé : Vole de la vie dans l''élément Feu.');
-INSERT INTO "monster_spell_names" VALUES(33766,'en','Brasier Primordial','Lancé automatiquement en début de tour
-
-Occasionne des dommages Feu autour de tous les monstres enflammés sur le terrain.');
-INSERT INTO "monster_spell_names" VALUES(33766,'fr','Brasier Primordial','Lancé automatiquement en début de tour
-
-Occasionne des dommages Feu autour de tous les monstres enflammés sur le terrain.');
-INSERT INTO "monster_spell_names" VALUES(33766,'es','Brasier Primordial','Lancé automatiquement en début de tour
-
-Occasionne des dommages Feu autour de tous les monstres enflammés sur le terrain.');
-INSERT INTO "monster_spell_names" VALUES(33766,'pt','Brasier Primordial','Lancé automatiquement en début de tour
-
-Occasionne des dommages Feu autour de tous les monstres enflammés sur le terrain.');
-INSERT INTO "monster_spell_names" VALUES(33766,'de','Brasier Primordial','Lancé automatiquement en début de tour
-
-Occasionne des dommages Feu autour de tous les monstres enflammés sur le terrain.');
 INSERT INTO "monster_spell_names" VALUES(33767,'en','Souffle Pourpre','En ligne de taille 3 :
 - Occasionne des dégâts Feu aux ennemis et les pousse.
 - Soigne dans l''élément Feu les alliés et les attire.');
@@ -206191,11 +206212,16 @@ INSERT INTO "monster_spell_names" VALUES(33768,'fr','Escarbille','Occasionne des
 INSERT INTO "monster_spell_names" VALUES(33768,'es','Escarbille','Occasionne des dommages Feu.');
 INSERT INTO "monster_spell_names" VALUES(33768,'pt','Escarbille','Occasionne des dommages Feu.');
 INSERT INTO "monster_spell_names" VALUES(33768,'de','Escarbille','Occasionne des dommages Feu.');
-INSERT INTO "monster_spell_names" VALUES(33771,'en','Hydrocanon','Occasionne des dommages Eau');
-INSERT INTO "monster_spell_names" VALUES(33771,'fr','Hydrocanon','Occasionne des dommages Eau');
-INSERT INTO "monster_spell_names" VALUES(33771,'es','Hydrocanon','Occasionne des dommages Eau');
-INSERT INTO "monster_spell_names" VALUES(33771,'pt','Hydrocanon','Occasionne des dommages Eau');
-INSERT INTO "monster_spell_names" VALUES(33771,'de','Hydrocanon','Occasionne des dommages Eau');
+INSERT INTO "monster_spell_names" VALUES(33769,'en','Fournaise','Occasionne des dommages Feu aux ennemis et soigne les alliés dans l''élément Feu en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33769,'fr','Fournaise','Occasionne des dommages Feu aux ennemis et soigne les alliés dans l''élément Feu en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33769,'es','Fournaise','Occasionne des dommages Feu aux ennemis et soigne les alliés dans l''élément Feu en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33769,'pt','Fournaise','Occasionne des dommages Feu aux ennemis et soigne les alliés dans l''élément Feu en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33769,'de','Fournaise','Occasionne des dommages Feu aux ennemis et soigne les alliés dans l''élément Feu en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33771,'en','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33771,'fr','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33771,'es','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33771,'pt','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33771,'de','Hydrocanon','Occasionne des dommages Eau. Pose un Écho en croix.');
 INSERT INTO "monster_spell_names" VALUES(33772,'en','Humidification','En croix de taille 1 :
 • Occasionne des dommages Eau aux ennemis.
 • Soigne et donne de la Puissance aux alliés.');
@@ -206216,41 +206242,41 @@ INSERT INTO "monster_spell_names" VALUES(33773,'fr','Geyser','Occasionne des dom
 INSERT INTO "monster_spell_names" VALUES(33773,'es','Geyser','Occasionne des dommages Eau.');
 INSERT INTO "monster_spell_names" VALUES(33773,'pt','Geyser','Occasionne des dommages Eau.');
 INSERT INTO "monster_spell_names" VALUES(33773,'de','Geyser','Occasionne des dommages Eau.');
-INSERT INTO "monster_spell_names" VALUES(33774,'en','Vents marins','Occasionne des dommages Air et repousse la cible.');
-INSERT INTO "monster_spell_names" VALUES(33774,'fr','Vents marins','Occasionne des dommages Air et repousse la cible.');
-INSERT INTO "monster_spell_names" VALUES(33774,'es','Vents marins','Occasionne des dommages Air et repousse la cible.');
-INSERT INTO "monster_spell_names" VALUES(33774,'pt','Vents marins','Occasionne des dommages Air et repousse la cible.');
-INSERT INTO "monster_spell_names" VALUES(33774,'de','Vents marins','Occasionne des dommages Air et repousse la cible.');
+INSERT INTO "monster_spell_names" VALUES(33774,'en','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33774,'fr','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33774,'es','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33774,'pt','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33774,'de','Vents marins','Occasionne des dommages Air et repousse la cible. Pose un Écho en croix.');
 INSERT INTO "monster_spell_names" VALUES(33775,'en','Aquaillassage','Occasionne des dommages Terre.');
 INSERT INTO "monster_spell_names" VALUES(33775,'fr','Aquaillassage','Occasionne des dommages Terre.');
 INSERT INTO "monster_spell_names" VALUES(33775,'es','Aquaillassage','Occasionne des dommages Terre.');
 INSERT INTO "monster_spell_names" VALUES(33775,'pt','Aquaillassage','Occasionne des dommages Terre.');
 INSERT INTO "monster_spell_names" VALUES(33775,'de','Aquaillassage','Occasionne des dommages Terre.');
 INSERT INTO "monster_spell_names" VALUES(33776,'en','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
-• Pose un Echo.');
+
+Pose un Écho en croix de taille 1.');
 INSERT INTO "monster_spell_names" VALUES(33776,'fr','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
-• Pose un Echo.');
+
+Pose un Écho en croix de taille 1.');
 INSERT INTO "monster_spell_names" VALUES(33776,'es','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
-• Pose un Echo.');
+
+Pose un Écho en croix de taille 1.');
 INSERT INTO "monster_spell_names" VALUES(33776,'pt','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
-• Pose un Echo.');
+
+Pose un Écho en croix de taille 1.');
 INSERT INTO "monster_spell_names" VALUES(33776,'de','Scorplouf','En croix de taille 3 :
-• Si la cible est sur un Echo, retire des PA et des PM.
 • Occasionne des dommages Eau.
-• Pose un Echo.');
-INSERT INTO "monster_spell_names" VALUES(33777,'en','Intolérage','Occasionne des dommages Eau et retire des PM.');
-INSERT INTO "monster_spell_names" VALUES(33777,'fr','Intolérage','Occasionne des dommages Eau et retire des PM.');
-INSERT INTO "monster_spell_names" VALUES(33777,'es','Intolérage','Occasionne des dommages Eau et retire des PM.');
-INSERT INTO "monster_spell_names" VALUES(33777,'pt','Intolérage','Occasionne des dommages Eau et retire des PM.');
-INSERT INTO "monster_spell_names" VALUES(33777,'de','Intolérage','Occasionne des dommages Eau et retire des PM.');
+
+Pose un Écho en croix de taille 1.');
+INSERT INTO "monster_spell_names" VALUES(33777,'en','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33777,'fr','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33777,'es','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33777,'pt','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Écho en croix.');
+INSERT INTO "monster_spell_names" VALUES(33777,'de','Intolérage','Occasionne des dommages Eau et retire des PM. Pose un Écho en croix.');
 INSERT INTO "monster_spell_names" VALUES(33778,'en','Abysses','En cercle de taille 3 :
 • Occasionne des dommages Eau.
 • Pose des Échos.');
@@ -220516,9 +220542,9 @@ INSERT INTO "monster_spells" VALUES(8382,3,33765,'0,0,0,0,0,1');
 INSERT INTO "monster_spells" VALUES(8383,0,32792,'1,1,1,1,1,0');
 INSERT INTO "monster_spells" VALUES(8383,1,32793,'1,1,1,1,1,0');
 INSERT INTO "monster_spells" VALUES(8383,2,32794,'1,1,1,1,1,0');
-INSERT INTO "monster_spells" VALUES(8383,3,33766,'0,0,0,0,0,1');
-INSERT INTO "monster_spells" VALUES(8383,4,33767,'0,0,0,0,0,1');
-INSERT INTO "monster_spells" VALUES(8383,5,33768,'0,0,0,0,0,1');
+INSERT INTO "monster_spells" VALUES(8383,3,33767,'0,0,0,0,0,1');
+INSERT INTO "monster_spells" VALUES(8383,4,33768,'0,0,0,0,0,1');
+INSERT INTO "monster_spells" VALUES(8383,5,33769,'0,0,0,0,0,1');
 INSERT INTO "monster_spells" VALUES(8384,0,32876,'1,1,1,1,1,0');
 INSERT INTO "monster_spells" VALUES(8384,1,33761,'0,0,0,0,0,1');
 INSERT INTO "monster_spells" VALUES(8385,0,7391,'1,1,1,1,1');
@@ -246282,6 +246308,12 @@ INSERT INTO "resource_drops" VALUES(26870,8452,20.0,NULL);
 INSERT INTO "resource_drops" VALUES(26870,8453,20.0,NULL);
 INSERT INTO "resource_drops" VALUES(26870,8454,20.0,NULL);
 INSERT INTO "resource_drops" VALUES(26870,8455,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8456,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8457,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8458,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8459,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8460,20.0,NULL);
+INSERT INTO "resource_drops" VALUES(26870,8461,20.0,NULL);
 INSERT INTO "resource_drops" VALUES(27362,7192,8.04,NULL);
 INSERT INTO "resource_drops" VALUES(27362,7193,8.04,NULL);
 INSERT INTO "resource_drops" VALUES(27362,7194,8.04,NULL);
@@ -259810,7 +259842,7 @@ INSERT INTO "spell_tooltips" VALUES(16140,'es',X'8005952D040000000000007D94288C0
 INSERT INTO "spell_tooltips" VALUES(16140,'pt',X'800595CC030000000000007D94288C09436F6D6FC3A7C3A36F948C9443617573612064616E6F7320646520746572726120616F7320696E696D69676F2065206174726169206F7320616C766F732070617261206F2063656E74726F206461207A6F6E612E20412061747261C3A7C3A36F2073C3B3206166657461206F206C616EC3A761646F72207365206F206665697469C3A76F20666F722070726F6A657461646F20656D20756D20706F7274616C2E948C0A436F6E76756C73C3A36F948C5D496E666C6967652064616E6F7320646520746572726120616F7320696E696D69676F73206520656D7075727261206F7320616C766F7320656D207A6F6E6120656D2064697265C3A7C3A36F20C3A0732065787472656D6964616465732E948C0D5261696F2064652057616B6675948C3D43757261206F7320616C6961646F73206520696E666C6967652064616E6F7320646520666F676F20616F7320696E696D69676F7320656D207A6F6E612E948C054665697865948C81496E666C6967652064616E6F7320646520666F676F20656D207A6F6E612E204F732064616E6F7320736520746F726E616D20726F75626F2064652076696461207365206F206665697469C3A76F20666F722070726F6A657461646F20656D20756D20706F7274616C2E204EC3A36F206166657461206F206C616EC3A761646F722E948C074166726F6E7461948C87496E666C6967652064616E6F7320646520617220616F7320696E696D69676F73206520616661737461206F7320616C766F7320656D207A6F6E612E204F20656D70757272C3A36F206EC3A36F20C3A9206D6169732061706C696361646F207365206F206665697469C3A76F20666F722070726F6A657461646F20656D20756D20706F7274616C2E948C084465737072657A6F948C3B496E666C6967652064616E6F7320646520617220616F7320696E696D69676F73206520616661737461206F7320616C766F7320656D207A6F6E612E948C08417564C3A1636961948C934170726F78696D61206F206C616EC3A761646F7220646F20616C766F206520696E666C6967652064616E6F7320646520C3A167756120616F7320696E696D69676F732E2041206170726F78696D61C3A7C3A36F206EC3A36F20C3A9206D6169732061706C6963616461207365206F206665697469C3A76F20666F722070726F6A657461646F20656D20756D20706F7274616C2E948C0C54726962756C61C3A7C3A36F948C4B496E666C6967652064616E6F7320646520C3A167756120616F7320696E696D69676F732065206174726169206F7320616C766F732070617261206F2063656E74726F20656D207A6F6E612E94752E');
 INSERT INTO "spell_tooltips" VALUES(16140,'de',X'8005956F040000000000007D94288C065363686F636B948CAE46C3BC6774204765676E65726E204572647363686164656E207A7520756E64207A69656874205A69656C6520696E73205A656E7472756D20646573205769726B756E677362657265696368732E2044696520416E7A696568756E67207769726B742073696368206E7572206175662064656E205A61756265726E64656E206175732C2077656E6E20646572205A617562657220696E2065696E20506F7274616C2067657769726B7420776972642E948C064B72616D7066948C6346C3BC67742064656E204765676E65726E204572647363686164656E207A7520756E64207374C3B6C39F7420646965205A69656C6520696D205769726B756E67736265726569636820696E205269636874756E6720537069656C66656C6472616E642E948C0C57616B66752D53747261686C948C504865696C74206469652056657262C3BC6E646574656E20756E642066C3BC67742064656E204765676E65726E20696D205769726B756E6773626572656963682046657565727363686164656E207A752E948C0F5A7769656C6963687473747261686C948CA1566572757273616368742046657565727363686164656E20696D205769726B756E6773626572656963682E20446572205363686164656E2077697264207A75204C502D44696562737461686C2C2077656E6E20646572205A617562657220696E2065696E656D20506F7274616C2067657769726B7420776972642E20486174206B65696E65205769726B756E67206175662064656E205A61756265726E64656E2E948C07416666726F6E74948CA046C3BC67742064656E204765676E65726E204C7566747363686164656E207A7520756E64207374C3B6C39F7420646965205A69656C6520696D205769726B756E677362657265696368207A7572C3BC636B2E2057656E6E20646572205A617562657220696E2065696E20506F7274616C2067657769726B7420776972642C2077657264656E20646965205A69656C65206E69636874206765736368756273742E948C0A56657261636874756E67948C4A46C3BC6774204765676E65726E204C7566747363686164656E207A7520756E64207374C3B6C39F74205A69656C6520696D205769726B756E677362657265696368207A7572C3BC636B2E948C09546F6C6C6BC3BC686E948CAA4272696E67742064656E205A61756265726E64656E206EC3A468657220616E20646173205A69656C20686572616E20756E64207665727572736163687420626569204765676E65726E205761737365727363686164656E2E2057656E6E20646572205A617562657220696E2065696E20506F7274616C2067657769726B7420776972642C207769726420646572205A61756265726E6465206E6963687420616E67656EC3A4686572742E948C064C656964656E948C5D46C3BC6774204765676E65726E205761737365727363686164656E207A7520756E64207A69656874205A69656C6520696E205269636874756E6720646573205A656E7472756D7320646573205769726B756E677362657265696368732E94752E');
 INSERT INTO "spell_tooltips" VALUES(16141,'en',X'800595AA040000000000007D94288C074E65757472616C948C384465616374697661746573206120706F7274616C2E20546865207370656C6C277320415020636F7374206973207265696D6275727365642E948C0C496E74657272757074696F6E948C18446561637469766174657320616C6C20706F7274616C732E948C06506F7274616C945842010000506C61636573206120706F7274616C2E205768656E207365766572616C20706F7274616C7320617265206163746976652C20796F752063616E20757365207468656D20746F2074656C65706F7274206F722070726F6A656374207370656C6C732E20506F7274616C7320696E6372656173652070726F6A6563746564207370656C6C73272064616D61676520616E64206865616C696E672E205468652063617374657227732066696E616C2064616D61676520616E64206865616C696E6720696E637265617365207768656E207468657920636173742061207370656C6C207468726F756768206120706F7274616C2028737461636B61626C652031302074696D6573292E20456E656D792066696768746572732063616E6E6F7420676F207468726F756768206120706F7274616C206F6E20746865206669727374207475726E2E948C0957616E646572696E67945842010000506C61636573206120706F7274616C2E205768656E207365766572616C20706F7274616C7320617265206163746976652C20796F752063616E20757365207468656D20746F2074656C65706F7274206F722070726F6A656374207370656C6C732E20506F7274616C7320696E6372656173652070726F6A6563746564207370656C6C73272064616D61676520616E64206865616C696E672E205468652063617374657227732066696E616C2064616D61676520616E64206865616C696E6720696E637265617365207768656E207468657920636173742061207370656C6C207468726F756768206120706F7274616C2028737461636B61626C652031302074696D6573292E20456E656D792066696768746572732063616E6E6F7420676F207468726F756768206120706F7274616C206F6E20746865206669727374207475726E2E948C0D5472616E7363656E64656E6365948C874D616B6573207468652063617374657220556E6C6F636B61626C6520616E6420696E6372656173657320746865206E756D626572206F6620636173747320706572207475726E206F662074686520506F7274616C207370656C6C206F7220746865206D6178696D756D2052616E6765206F66207468652057616E646572696E67207370656C6C2E948C054578696C65948C2F506C6163657320616E6420616374697661746573206120706F7274616C20756E64657220746865207461726765742E948C06537475706F72948C57506C616365732074776F20706F7274616C7320756E646572207468652063617374657220616E64207468652074617267657420616E6420737769746368657320706C61636573207769746820746865207461726765742E948C0B43686F7070792057616B65948C49506C61636573206120706F7274616C20756E646572207468652063617374657220616E642074656C65706F727473207468656D20746F207468652074617267657465642063656C6C2E94752E');
-INSERT INTO "spell_tooltips" VALUES(16141,'fr',X'80059534050000000000007D94288C074E65757472616C948C3D44C3A97361637469766520756E20706F727461696C2E204C6520636FC3BB7420656E20504120647520736F7274206573742072656D626F757273C3A92E948C0C496E74657272757074696F6E948C1D44C3A97361637469766520746F7573206C657320706F727461696C732E948C07506F727461696C94588C010000506F736520756E20706F727461696C2E204C6F727371756520706C7573696575727320706F727461696C7320736F6E74206163746966732C20696C73207065726D657474656E742064652073652074C3A96CC3A9706F72746572206F752064652070726F6A657465722064657320736F7274732E204C657320646F6D6D6167657320657420736F696E732064657320736F7274732070726F6A6574C3A97320736F6E74206175676D656E74C3A97320706172206C657320706F727461696C732E204C657320646F6D6D6167657320657420736F696E732066696E617578206475206C616E6365757220736F6E74206175676D656E74C3A973206C6F7273717527696C2070726F6A6574746520756E20736F72742064616E7320756E20706F727461696C202863756D756C61626C6520313020666F6973292E204C657320636F6D62617474616E747320656E6E656D6973206E652070657576656E742070617320656D7072756E74657220756E20706F727461696C206175207072656D69657220746F7572206465206A65752E948C07457272616E636594588C010000506F736520756E20706F727461696C2E204C6F727371756520706C7573696575727320706F727461696C7320736F6E74206163746966732C20696C73207065726D657474656E742064652073652074C3A96CC3A9706F72746572206F752064652070726F6A657465722064657320736F7274732E204C657320646F6D6D6167657320657420736F696E732064657320736F7274732070726F6A6574C3A97320736F6E74206175676D656E74C3A97320706172206C657320706F727461696C732E204C657320646F6D6D6167657320657420736F696E732066696E617578206475206C616E6365757220736F6E74206175676D656E74C3A973206C6F7273717527696C2070726F6A6574746520756E20736F72742064616E7320756E20706F727461696C202863756D756C61626C6520313020666F6973292E204C657320636F6D62617474616E747320656E6E656D6973206E652070657576656E742070617320656D7072756E74657220756E20706F727461696C206175207072656D69657220746F7572206465206A65752E948C0D5472616E7363656E64616E6365948C7C52656E64206C65206C616E6365757220496E7461636C61626C65206574206175676D656E7465206C65206E6F6D627265206465206C616E636572732070617220746F757220647520736F727420506F727461696C206F75206C6120506F7274C3A965206D6178696D616C6520647520736F727420457272616E63652E948C044578696C948C29506F73652065742061637469766520756E20706F727461696C20736F757320756E65206369626C652E948C0753747570657572948C5C506F7365206465757820706F727461696C7320736F7573206C65206C616E63657572206574206C61206369626C6520657420C3A96368616E676520646520706F736974696F6E2061766563206365747465206465726E69C3A872652E948C0753696C6C616765948C46506F736520756E20706F727461696C20736F7573206C65206C616E63657572206574206C652074C3A96CC3A9706F72746520737572206C612063617365206369626CC3A9652E94752E');
+INSERT INTO "spell_tooltips" VALUES(16141,'fr',X'80059552050000000000007D94288C074E65757472616C948C3D44C3A97361637469766520756E20706F727461696C2E204C6520636FC3BB7420656E20504120647520736F7274206573742072656D626F757273C3A92E948C0C496E74657272757074696F6E948C1D44C3A97361637469766520746F7573206C657320706F727461696C732E948C07506F727461696C94589B010000506F736520756E20706F727461696C2E204C6F727371756520706C7573696575727320706F727461696C7320736F6E74206163746966732C20696C73207065726D657474656E742064652073652074C3A96CC3A9706F72746572206F752064652070726F6A657465722064657320736F7274732E204C657320646F6D6D6167657320657420736F696E732064657320736F7274732070726F6A6574C3A97320706172206C65206C616E6365757220736F6E74206175676D656E74C3A97320706172206C657320706F727461696C732E204C657320646F6D6D6167657320657420736F696E732066696E617578206475206C616E6365757220736F6E74206175676D656E74C3A973206C6F7273717527696C2070726F6A6574746520756E20736F72742064616E7320756E20706F727461696C202863756D756C61626C6520313020666F6973292E204C657320636F6D62617474616E747320656E6E656D6973206E652070657576656E742070617320656D7072756E74657220756E20706F727461696C206175207072656D69657220746F7572206465206A65752E948C07457272616E636594589B010000506F736520756E20706F727461696C2E204C6F727371756520706C7573696575727320706F727461696C7320736F6E74206163746966732C20696C73207065726D657474656E742064652073652074C3A96CC3A9706F72746572206F752064652070726F6A657465722064657320736F7274732E204C657320646F6D6D6167657320657420736F696E732064657320736F7274732070726F6A6574C3A97320706172206C65206C616E6365757220736F6E74206175676D656E74C3A97320706172206C657320706F727461696C732E204C657320646F6D6D6167657320657420736F696E732066696E617578206475206C616E6365757220736F6E74206175676D656E74C3A973206C6F7273717527696C2070726F6A6574746520756E20736F72742064616E7320756E20706F727461696C202863756D756C61626C6520313020666F6973292E204C657320636F6D62617474616E747320656E6E656D6973206E652070657576656E742070617320656D7072756E74657220756E20706F727461696C206175207072656D69657220746F7572206465206A65752E948C0D5472616E7363656E64616E6365948C7C52656E64206C65206C616E6365757220496E7461636C61626C65206574206175676D656E7465206C65206E6F6D627265206465206C616E636572732070617220746F757220647520736F727420506F727461696C206F75206C6120506F7274C3A965206D6178696D616C6520647520736F727420457272616E63652E948C044578696C948C29506F73652065742061637469766520756E20706F727461696C20736F757320756E65206369626C652E948C0753747570657572948C5C506F7365206465757820706F727461696C7320736F7573206C65206C616E63657572206574206C61206369626C6520657420C3A96368616E676520646520706F736974696F6E2061766563206365747465206465726E69C3A872652E948C0753696C6C616765948C46506F736520756E20706F727461696C20736F7573206C65206C616E63657572206574206C652074C3A96CC3A9706F72746520737572206C612063617365206369626CC3A9652E94752E');
 INSERT INTO "spell_tooltips" VALUES(16141,'es',X'80059542050000000000007D94288C074E65757472616C948C3C44657361637469766120756E20706F7274616C2E20456C20636F73746520656E2050412064656C2068656368697A6F2073652064657675656C76652E948C0D496E7465727275706369C3B36E948C1D44657361637469766120746F646F73206C6F7320706F7274616C65732E948C06506F7274616C945890010000436F6C6F636120756E20706F7274616C2E204375616E646F2068617920766172696F7320706F7274616C65732061637469766F732C2073652070756564656E207574696C697A617220706172612074656C657472616E73706F727461727365206F2070726F7965637461722068656368697A6F732E204C6F73206461C3B16F732079206C6173206375726173206465206C6F732068656368697A6F732070726F7965637461646F7320706F7220706F7274616C65732061756D656E74616E2E204C6F73206461C3B16F732079206C61732063757261732066696E616C65732064656C206C616E7A61646F722061756D656E74616E206375616E646F20657374652070726F796563746120756E2068656368697A6F20612074726176C3A97320646520756E20706F7274616C20286163756D756C61626C65203130207665636573292E204C6F73206C75636861646F72657320656E656D69676F73206E6F2070756564656E207573617220756E20706F7274616C20656E20656C207072696D6572207475726E6F206465206A7565676F2E948C08457272616E636961945890010000436F6C6F636120756E20706F7274616C2E204375616E646F2068617920766172696F7320706F7274616C65732061637469766F732C2073652070756564656E207574696C697A617220706172612074656C657472616E73706F727461727365206F2070726F7965637461722068656368697A6F732E204C6F73206461C3B16F732079206C6173206375726173206465206C6F732068656368697A6F732070726F7965637461646F7320706F7220706F7274616C65732061756D656E74616E2E204C6F73206461C3B16F732079206C61732063757261732066696E616C65732064656C206C616E7A61646F722061756D656E74616E206375616E646F20657374652070726F796563746120756E2068656368697A6F20612074726176C3A97320646520756E20706F7274616C20286163756D756C61626C65203130207665636573292E204C6F73206C75636861646F72657320656E656D69676F73206E6F2070756564656E207573617220756E20706F7274616C20656E20656C207072696D6572207475726E6F206465206A7565676F2E948C0D5472617363656E64656E636961948C795675656C766520616C206C616E7A61646F72204E6F20506C616361626C6520792061756D656E746120656C206EC3BA6D65726F206465206C616E7A616D69656E746F7320706F72207475726E6F20646520506F7274616C206F20656C20616C63616E6365206DC3A178696D6F20646520457272616E6369612E948C064578696C696F948C2B436F6C6F636120792061637469766120756E20706F7274616C2062616A6F20756E206F626A657469766F2E948C0745737475706F72948C5E506F6E6520646F7320706F7274616C65732062616A6F20656C206C616E7A61646F72207920656C206F626A657469766F2C206520696E74657263616D62696120646520706F73696369C3B36E20636F6E206573746520C3BA6C74696D6F2E948C06457374656C61948C4A506F6E6520756E20706F7274616C2062616A6F20656C206C616E7A61646F722079206C6F2074656C657472616E73706F7274612061206C6120636173696C6C61206F626A657469766F2E94752E');
 INSERT INTO "spell_tooltips" VALUES(16141,'pt',X'8005954F050000000000007D94288C074E65757472616C948C38446573617469766120756D20706F7274616C2E205265656D626F6C7361206F20637573746F20656D20504120646F206665697469C3A76F2E948C0D496E746572727570C3A7C3A36F948C1A446573617469766120746F646F73206F7320706F72746169732E948C06506F7274616C945897010000436F6C6F636120756D20706F7274616C2E205175616E646F206D61697320646520756D20706F7274616C206573746976657220617469766F2C20656C657320706F646572C3A36F2073657220757361646F7320706172612074656C657472616E73706F727465206F7520706172612070726F6A65746172206665697469C3A76F732E204F732064616E6F73206520617320637572617320646F73206665697469C3A76F732070726F6A657461646F732073C3A36F2061756D656E7461646F732070656C6F7320706F72746169732E204F732064616E6F7320652061732063757261732066696E61697320646F206C616EC3A761646F722061756D656E74616D207175616E646F20656C652070726F6A65746120756D206665697469C3A76F20656D20756D20706F7274616C20286163756D756C61206174C3A92031302076657A6573292E204F7320636F6D626174656E74657320696E696D69676F73206EC3A36F20706F64656D206174726176657373617220756D20706F7274616C206E6F207072696D6569726F207475726E6F206465206A6F676F2E948C09457272C3A26E636961945897010000436F6C6F636120756D20706F7274616C2E205175616E646F206D61697320646520756D20706F7274616C206573746976657220617469766F2C20656C657320706F646572C3A36F2073657220757361646F7320706172612074656C657472616E73706F727465206F7520706172612070726F6A65746172206665697469C3A76F732E204F732064616E6F73206520617320637572617320646F73206665697469C3A76F732070726F6A657461646F732073C3A36F2061756D656E7461646F732070656C6F7320706F72746169732E204F732064616E6F7320652061732063757261732066696E61697320646F206C616EC3A761646F722061756D656E74616D207175616E646F20656C652070726F6A65746120756D206665697469C3A76F20656D20756D20706F7274616C20286163756D756C61206174C3A92031302076657A6573292E204F7320636F6D626174656E74657320696E696D69676F73206EC3A36F20706F64656D206174726176657373617220756D20706F7274616C206E6F207072696D6569726F207475726E6F206465206A6F676F2E948C0F5472616E7363656E64C3AA6E636961948C90E280A2204465697861206F206C616EC3A761646F7220496D626C6F717565C3A176656C20652061756D656E7461206F206EC3BA6D65726F206465206C616EC3A7616D656E746F7320706F72207475726E6F20646F206665697469C3A76F20506F7274616C206F75206F20616C63616E6365206DC3A178696D6F20646F206665697469C3A76F20457272C3A26E6369612E948C074578C3AD6C696F948C25436F6C6F6361206520617469766120756D20706F7274616C20736F6220756D20616C766F2E948C0745737475706F72948C4F436F6C6F636120646F697320706F727461697320736F62206F206C616EC3A761646F722065206F20616C766F20652074726F6361206465206C7567617220636F6D206573746520C3BA6C74696D6F2E948C0652617374726F948C4A436F6C6F636120756D20706F7274616C20736F62206F206C616EC3A761646F722065206F2074656C657472616E73706F727461207061726120612063C3A96C756C61207669736164612E94752E');
 INSERT INTO "spell_tooltips" VALUES(16141,'de',X'8005957A050000000000007D94288C074E65757472616C948C434465616B746976696572742065696E20506F7274616C2E204469652041502D4B6F7374656E20646573205A6175626572732077657264656E206572737461747465742E948C0D556E7465726272656368756E67948C194465616B7469766965727420616C6C6520506F7274616C652E948C06506F7274616C94587E010000506C61747A696572742065696E20506F7274616C2E2057656E6E206D65687265726520506F7274616C6520616B7469762073696E642C206B616E6E206D616E206475726368207369652068696E64757263682074656C65706F7274696572656E206F646572205A6175626572207769726B656E2E20506F7274616C6520657268C3B668656E205363686164656E20756E64204865696C756E6720646572206475726368207369652067657769726B74656E205A61756265722E20456E647363686164656E20756E6420456E646865696C756E6720646573205A61756265726E64656E2077657264656E20657268C3B668742C2077656E6E2065722065696E656E205A61756265722064757263682065696E20506F7274616C207769726B74202831302D6D616C206B756D756C696572626172292E204765676E65726973636865204BC3A46D70666572206BC3B66E6E656E20696E206465722065727374656E20537069656C72756E6465206B65696E20506F7274616C206E75747A656E2E948C08497272666168727494587E010000506C61747A696572742065696E20506F7274616C2E2057656E6E206D65687265726520506F7274616C6520616B7469762073696E642C206B616E6E206D616E206475726368207369652068696E64757263682074656C65706F7274696572656E206F646572205A6175626572207769726B656E2E20506F7274616C6520657268C3B668656E205363686164656E20756E64204865696C756E6720646572206475726368207369652067657769726B74656E205A61756265722E20456E647363686164656E20756E6420456E646865696C756E6720646573205A61756265726E64656E2077657264656E20657268C3B668742C2077656E6E2065722065696E656E205A61756265722064757263682065696E20506F7274616C207769726B74202831302D6D616C206B756D756C696572626172292E204765676E65726973636865204BC3A46D70666572206BC3B66E6E656E20696E206465722065727374656E20537069656C72756E6465206B65696E20506F7274616C206E75747A656E2E948C0C5472616E737A656E64656E7A948CB3E280A2204D616368742064656E205A61756265726E64656E20E2809E556E626C6F636B626172E2809C20756E6420657268C3B668742064696520416E7A61686C20646572205A61756265722070726F2052756E646520646573205A61756265727370727563687320E2809E506F7274616CE2809C206F64657220646965206D6178696D616C65205265696368776569746520646573205A61756265727370727563687320E2809E4972726661687274E2809C2E948C044578696C948C37506C61747A696572742065696E20506F7274616C20756E7465722065696E656D205A69656C20756E6420616B746976696572742065732E948C06537475706F72948C65506C61747A69657274207A77656920506F7274616C6520756E7465722064656D205A61756265726E64656E20756E6420756E7465722064656D205A69656C20756E6420746175736368742064696520506F736974696F6E206D69742064656D205A69656C2E948C094E616368626562656E948C57506C61747A696572742065696E20506F7274616C20756E7465722064656D205A61756265726E64656E20756E642074656C65706F7274696572742069686E206175662064617320616E76697369657274652046656C642E94752E');
@@ -285036,7 +285068,7 @@ INSERT INTO "weapon_crit_bonus" VALUES(34730,6);
 INSERT INTO "weapon_crit_bonus" VALUES(34733,0);
 INSERT INTO "weapon_crit_bonus" VALUES(34736,15);
 INSERT INTO "weapon_crit_bonus" VALUES(34739,3);
-INSERT INTO "weapon_crit_bonus" VALUES(34742,8);
+INSERT INTO "weapon_crit_bonus" VALUES(34742,6);
 INSERT INTO "weapon_crit_bonus" VALUES(34745,10);
 INSERT INTO "weapon_crit_bonus" VALUES(34748,3);
 INSERT INTO "weapon_crit_bonus" VALUES(34751,0);
@@ -287155,8 +287187,8 @@ INSERT INTO "weapon_hits" VALUES(34733,1,16,17,1,0,'neut');
 INSERT INTO "weapon_hits" VALUES(34736,0,26,37,0,0,'water');
 INSERT INTO "weapon_hits" VALUES(34739,0,42,47,0,0,'neut');
 INSERT INTO "weapon_hits" VALUES(34739,1,6,7,0,0,'neut');
-INSERT INTO "weapon_hits" VALUES(34742,0,9,11,1,0,'neut');
-INSERT INTO "weapon_hits" VALUES(34742,1,9,11,1,0,'neut');
+INSERT INTO "weapon_hits" VALUES(34742,0,6,8,0,0,'neut');
+INSERT INTO "weapon_hits" VALUES(34742,1,14,16,1,0,'neut');
 INSERT INTO "weapon_hits" VALUES(34745,0,51,62,0,0,'neut');
 INSERT INTO "weapon_hits" VALUES(34748,0,7,9,1,0,'air');
 INSERT INTO "weapon_hits" VALUES(34748,1,7,9,1,0,'water');

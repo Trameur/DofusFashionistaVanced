@@ -593,11 +593,11 @@
     "pt": "Braseiro"
    },
    "per_turn": [
-    2
+    1
    ],
    "range": [
     [
-     1,
+     0,
      6
     ]
    ],
@@ -678,7 +678,7 @@
     "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu, verringert die Heilung, die sie erhalten, und versetzt sie in den Zustand „Scharlachroter Schmelztiegel“:\n• Fügt dem Ziel Schaden im besten Element des Zaubernden zu, wenn es AP oder BP verwendet.",
     "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura, reduces the healing they receive and applies the Scarlet Crucible state on them:\n• Inflicts damage on the target in the caster's best element when the target uses AP or MP.",
     "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura, reduce las curas que reciben y les aplica el estado Crisol Escarlata:\n• Ocasiona daños con el mejor elemento del lanzador al objetivo cuando utiliza PA o PM.",
-    "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura, réduit les soins qu'ils reçoivent et leur applique l'état Creuset Écarlate :\n• Occasionne des dommages dans le meilleur élément du lanceur à la cible lorsqu'elle utilise des PA ou des PM.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
+    "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura, réduit les soins qu'ils reçoivent et leur applique l'état Creuset Écarlate :\n• Occasionne des dommages dans le meilleur élément du lanceur à la cible lorsqu'elle utilise des PA.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
     "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura, reduz as curas que eles recebem e aplica neles o estado Crisol Escarlate:\n• Inflige danos no melhor elemento do lançador ao alvo quando este utiliza PA ou PM."
    },
    "id": 33220,
@@ -8302,7 +8302,7 @@
     "de": "Platziert ein Portal.\n\nWenn mehrere Portale aktiv sind, kann man durch sie hindurch teleportieren oder Zauber wirken.\nPortale erhöhen Schaden und Heilung der durch sie gewirkten Zauber.\n\nEndschaden und Endheilung des Zaubernden werden erhöht, wenn er einen Zauber durch ein Portal wirkt (10-mal kumulierbar).\nGegnerische Kämpfer können in der ersten Spielrunde kein Portal nutzen.",
     "en": "Places a portal.\n\nWhen several portals are active, you can use them to teleport or project spells.\nPortals increase projected spells' damage and healing.\n\nThe caster's final damage and healing increase when they cast a spell through a portal (stackable 10 times).\nEnemy fighters cannot go through a portal on the first turn.",
     "es": "Coloca un portal.\n\nCuando hay varios portales activos, se pueden utilizar para teletransportarse o proyectar hechizos.\nLos daños y las curas de los hechizos proyectados por portales aumentan.\n\nLos daños y las curas finales del lanzador aumentan cuando este proyecta un hechizo a través de un portal (acumulable 10 veces).\nLos luchadores enemigos no pueden usar un portal en el primer turno de juego.",
-    "fr": "Pose un portail.\n\nLorsque plusieurs portails sont actifs, ils permettent de se téléporter ou de projeter des sorts.\nLes dommages et soins des sorts projetés sont augmentés par les portails.\n\nLes dommages et soins finaux du lanceur sont augmentés lorsqu'il projette un sort dans un portail (cumulable 10 fois).\nLes combattants ennemis ne peuvent pas emprunter un portail au premier tour de jeu.",
+    "fr": "Pose un portail.\n\nLorsque plusieurs portails sont actifs, ils permettent de se téléporter ou de projeter des sorts.\nLes dommages et soins des sorts projetés par le lanceur sont augmentés par les portails.\n\nLes dommages et soins finaux du lanceur sont augmentés lorsqu'il projette un sort dans un portail (cumulable 10 fois).\nLes combattants ennemis ne peuvent pas emprunter un portail au premier tour de jeu.",
     "pt": "Coloca um portal.\n\nQuando mais de um portal estiver ativo, eles poderão ser usados para teletransporte ou para projetar feitiços.\nOs danos e as curas dos feitiços projetados são aumentados pelos portais.\n\nOs danos e as curas finais do lançador aumentam quando ele projeta um feitiço em um portal (acumula até 10 vezes).\nOs combatentes inimigos não podem atravessar um portal no primeiro turno de jogo."
    },
    "id": 14574,
@@ -9657,7 +9657,7 @@
     "de": "Platziert ein Portal.\n\nWenn mehrere Portale aktiv sind, kann man durch sie hindurch teleportieren oder Zauber wirken.\nPortale erhöhen Schaden und Heilung der durch sie gewirkten Zauber.\n\nEndschaden und Endheilung des Zaubernden werden erhöht, wenn er einen Zauber durch ein Portal wirkt (10-mal kumulierbar).\nGegnerische Kämpfer können in der ersten Spielrunde kein Portal nutzen.",
     "en": "Places a portal.\n\nWhen several portals are active, you can use them to teleport or project spells.\nPortals increase projected spells' damage and healing.\n\nThe caster's final damage and healing increase when they cast a spell through a portal (stackable 10 times).\nEnemy fighters cannot go through a portal on the first turn.",
     "es": "Coloca un portal.\n\nCuando hay varios portales activos, se pueden utilizar para teletransportarse o proyectar hechizos.\nLos daños y las curas de los hechizos proyectados por portales aumentan.\n\nLos daños y las curas finales del lanzador aumentan cuando este proyecta un hechizo a través de un portal (acumulable 10 veces).\nLos luchadores enemigos no pueden usar un portal en el primer turno de juego.",
-    "fr": "Pose un portail.\n\nLorsque plusieurs portails sont actifs, ils permettent de se téléporter ou de projeter des sorts.\nLes dommages et soins des sorts projetés sont augmentés par les portails.\n\nLes dommages et soins finaux du lanceur sont augmentés lorsqu'il projette un sort dans un portail (cumulable 10 fois).\nLes combattants ennemis ne peuvent pas emprunter un portail au premier tour de jeu.",
+    "fr": "Pose un portail.\n\nLorsque plusieurs portails sont actifs, ils permettent de se téléporter ou de projeter des sorts.\nLes dommages et soins des sorts projetés par le lanceur sont augmentés par les portails.\n\nLes dommages et soins finaux du lanceur sont augmentés lorsqu'il projette un sort dans un portail (cumulable 10 fois).\nLes combattants ennemis ne peuvent pas emprunter un portail au premier tour de jeu.",
     "pt": "Coloca um portal.\n\nQuando mais de um portal estiver ativo, eles poderão ser usados para teletransporte ou para projetar feitiços.\nOs danos e as curas dos feitiços projetados são aumentados pelos portais.\n\nOs danos e as curas finais do lançador aumentam quando ele projeta um feitiço em um portal (acumula até 10 vezes).\nOs combatentes inimigos não podem atravessar um portal no primeiro turno de jogo."
    },
    "id": 14604,
