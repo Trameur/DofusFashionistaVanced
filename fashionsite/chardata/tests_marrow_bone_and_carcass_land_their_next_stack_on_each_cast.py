@@ -90,3 +90,24 @@ class EachCastOnThePreyLandsTheNextStackTests(SimpleTestCase):
                     self.assertEqual(
                         'counted on Stack 1, if the target is the Prey',
                         _cast_note(_cast(spell), spell.name, {}, 10, version, 1))
+
+
+MODERN_BOOSTS = {MARROW_BONE: [4, 5, 6], CARCASS: [4, 5, 6]}
+MODERN_MAX_STACK = 4
+
+
+class Dofus3AndBetaGrowEveryGradeUpToStack4Tests(SimpleTestCase):
+
+    def test_each_grade_adds_its_boost_on_every_stack_up_to_4(self):
+        for version in ('dofus3', 'beta'):
+            for spell_id, boosts in MODERN_BOOSTS.items():
+                spell = _spell(version, spell_id)
+                digest = spell.get_effects_digest()
+                for grade, boost in enumerate(boosts):
+                    for ranks in (digest.non_crit_dams, digest.crit_dams):
+                        first = ranks[grade][0]
+                        with self.subTest(version=version, spell=spell.name, grade=grade + 1):
+                            self.assertEqual(
+                                [(row.min_dam, row.max_dam) for row in ranks[grade]],
+                                [(first.min_dam + boost * stack, first.max_dam + boost * stack)
+                                 for stack in range(MODERN_MAX_STACK + 1)])

@@ -318,6 +318,14 @@ def _target_states(effect):
                      if TARGET_STATE_TOKEN.match(token))
 
 
+CASTER_LINEAGE_TOKEN = re.compile(r'^\*Bl\d+$')
+
+
+def _caster_lineage_gated(effect):
+    return any(CASTER_LINEAGE_TOKEN.match(token)
+               for token in str(effect.get('targetMask') or '').split(','))
+
+
 # The second copy of a row, alike in every field but its place, is a hit of its own
 REPEATED_HIT_TOKEN = '%s_hit_%d'
 REPEATED_HIT = re.compile(r'^(.+)_hit_\d+$')
@@ -362,6 +370,12 @@ def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=
     def route(e):
         """(tokens, True when only allies take it) of a row read, else None."""
         eid = e.get('effectId')
+        if eid in CHARACTERISTIC_EFFECTS and _caster_lineage_gated(e):
+            return None
+        if ((eid in DAMAGE_EFFECTS or (eid == BEST_ELEMENT_EFFECT and best_element_rows))
+                and _caster_lineage_gated(e)):
+            raise SystemExit('a touch damage row lands only for one Bellaphone lineage (%s); '
+                             'that shape has no rule yet' % e.get('targetMask'))
         if eid == BEST_ELEMENT_EFFECT and best_element_rows:
             # One row per element, emit_aggregates groups them as one hit
             return BEST_ELEMENT_TOKENS, False
