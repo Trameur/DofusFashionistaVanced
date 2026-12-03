@@ -260,6 +260,9 @@ def load_spell_metadata(metadata_path: Path) -> List[SpellIconRecord]:
 def _load_constants_module(constants_path: Path) -> ModuleType:
     if not constants_path.exists():
         raise FileNotFoundError(f"dofus_constants.py not found: {constants_path}")
+    import fashionistapulp
+    if constants_path.resolve().parent == Path(fashionistapulp.__file__).resolve().parent:
+        return importlib.import_module("fashionistapulp." + constants_path.stem)
     spec = importlib.util.spec_from_file_location("fashionista_dofus_constants", constants_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Unable to load module spec from {constants_path}")
