@@ -335,8 +335,11 @@ class Castable(object):
         digest = spell.get_effects_digest()
         rows = digest.crit_dams if crit else digest.non_crit_dams
         self.effects = rows[level_index] if level_index < len(rows) else []
-        self.buffs = [effect for effect in self.effects
-                      if effect.element.startswith('buff')]
+        self.every_buff = [effect for effect in self.effects
+                           if effect.element.startswith('buff')]
+        waiting_buffs = getattr(spell, 'waiting_buffs', None) or {}
+        self.buffs = [effect for index, effect in enumerate(self.effects)
+                      if effect.element.startswith('buff') and index not in waiting_buffs]
         # A drawn face brings its buff with it: the cast lands one of them
         self.buff_faces = {
             id(self.effects[index]): faces for index, faces
@@ -481,10 +484,10 @@ class Castable(object):
         self.needs_states, self.forbids_states, self.gives_states, self.takes_states = (
             caster_states_at(spell, level_index))
 
-    def buff_deltas(self, count):
+    def buff_deltas(self, count, in_force=False):
         deltas = {}
         capped = min(count, self.stacks)
-        for effect in self.buffs:
+        for effect in self.every_buff if in_force else self.buffs:
             parts = effect.element.split('_')
             stat = parts[1]
             scaled_as = stat
@@ -756,7 +759,7 @@ def buffs_in_force(char_class, char_level, game_version, buff_state,
                                              game_version, buff_state):
         level_index = _chosen_level(levels, spell, char_level)
         castable = Castable(spell, level_index, crit)
-        for stat, delta in castable.buff_deltas(stacks).items():
+        for stat, delta in castable.buff_deltas(stacks, in_force=True).items():
             deltas[stat] = deltas.get(stat, 0) + delta
     return deltas
 
@@ -1074,8 +1077,8 @@ def _variant_partners(spells, game_version):
 # and NEXT_TURNS_COPIES in itemscraper/get_spells_touch.py
 ARMED_BY_ITS_OWN_CAST = frozenset(('cast_two_turns_later', 'later_cast_1_turn',
                                    'later_cast_2_turns', 'later_cast_3_turns',
-                                   'later_cast_4_turns', 'cast_after_two_casts',
-                                   'later_cast_within_3_turns'))
+                                   'later_cast_4_turns', 'later_cast_6_turns',
+                                   'cast_after_two_casts', 'later_cast_within_3_turns'))
 # Must match ON_A_TELEFRAG_TARGET in itemscraper/generate_damage_spells.py
 # and TARGET_STATE_COPY in itemscraper/get_spells_touch.py
 BOOSTED_COPIES = ARMED_BY_ITS_OWN_CAST | frozenset(('on_a_telefrag_target', 'target_in_a_state'))

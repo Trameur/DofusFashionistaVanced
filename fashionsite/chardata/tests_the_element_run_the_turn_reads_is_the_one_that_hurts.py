@@ -25,11 +25,11 @@ _MOITIE_QUI_FRAPPE = {
 }
 
 # Spells with a buff-only group, spells with several element runs
-_AVEC_GROUPE_DE_BUFF = 20
+_AVEC_GROUPE_DE_BUFF = 21
 _AVEC_PLUSIEURS_SERIES = 37
 
 _ZEROS_RESTANTS = {'dofus3': 52, 'beta': 54, 'dofus2': 26,
-                  'touch': 132, 'retro': 48}
+                  'touch': 66, 'retro': 48}
 _SORT_DES_ZEROS_RESTANTS = 'Ebony Dofus'
 _ATTENTES_DES_CHOSES_POSEES = {'trap', 'bomb', 'glyph', 'aura', 'state',
                                'flask_destroyed', 'enemy_enters_the_bellaura',

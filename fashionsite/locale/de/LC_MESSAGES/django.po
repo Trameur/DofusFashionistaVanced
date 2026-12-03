@@ -7727,6 +7727,27 @@ msgstr ""
 msgid "only if the target is healed"
 msgstr "nur wenn das Ziel geheilt wird"
 
+msgid "only if the target is unbewitched"
+msgstr "nur wenn das Ziel entzaubert wird"
+
+msgid "only if the target is attacked in close combat or unbewitched"
+msgstr "nur wenn das Ziel im Nahkampf angegriffen oder entzaubert wird"
+
+msgid "only when the target uses MP, for each MP used"
+msgstr "nur wenn das Ziel BP verwendet, für jeden verwendeten BP"
+
+msgid "only on the attacker, when the target suffers an Earth attack"
+msgstr "nur beim Angreifer, wenn das Ziel einen Erdangriff erleidet"
+
+msgid "only on the attacker, when the target suffers a Fire attack"
+msgstr "nur beim Angreifer, wenn das Ziel einen Feuerangriff erleidet"
+
+msgid "only on the attacker, when the target suffers a Water attack"
+msgstr "nur beim Angreifer, wenn das Ziel einen Wasserangriff erleidet"
+
+msgid "only on the attacker, when the target suffers an Air attack"
+msgstr "nur beim Angreifer, wenn das Ziel einen Luftangriff erleidet"
+
 msgid "only on an ally, never on an enemy"
 msgstr "nur bei einem Verbündeten, niemals bei einem Gegner"
 
@@ -7770,6 +7791,9 @@ msgstr "beim Wirken 3 Runden später"
 msgid "on its cast 4 turns later"
 msgstr "beim Wirken 4 Runden später"
 
+msgid "on its cast 6 turns later"
+msgstr "beim Wirken 6 Runden später"
+
 msgid "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 msgstr "nur bei einem Ziel im Zustand Telefrag, danach beim weiteren Wirken des Zaubers für 3 Runden"
 
@@ -7778,6 +7802,9 @@ msgstr "beim Wirken 2 Runden später, und nur wenn der Zauber in der nächsten R
 
 msgid "only on the enemy it hit first, when the spell is then cast on another target"
 msgstr "nur beim zuerst getroffenen Gegner, wenn der Zauber danach auf ein anderes Ziel gewirkt wird"
+
+msgid "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
+msgstr "nur beim ursprünglichen verbündeten Kämpfer und einem anderen verbündeten Kämpfer, wenn der Zauber danach auf diesen anderen Kämpfer gewirkt wird"
 
 msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"
 msgstr "nur wenn der Zauber auf ein Irrlicht des Zaubernden gewirkt wird, und nur bei den Gegnern um das Irrlicht herum"

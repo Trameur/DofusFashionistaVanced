@@ -105,13 +105,13 @@ class TheGuideSaysTheMeasuredNumberTests(SimpleTestCase):
 
 class TheDofus2SentenceStaysMeaningfulTests(SimpleTestCase):
 
-    def test_it_no_longer_opposes_two_equal_numbers(self):
+    def test_it_gives_both_counts_from_the_tables(self):
         from chardata.guides_content import get_guide
-        self.assertEqual(_compte('Iop', 'dofus2'), _compte('Iop', 'dofus3'),
-                         'the two counts diverged, reread the sentence')
+        dofus2, dofus3 = _compte('Iop', 'dofus2'), _compte('Iop', 'dofus3')
         corps = re.sub(r'\s+', ' ', re.sub(
             r'<[^>]+>', ' ', get_guide('best-turn-damage', 'en', 'dofus2')['body']))
-        self.assertIn('as many as on Dofus 3 but not the same ones', corps)
+        self.assertIn('%d usable spells on Dofus 2 and %d on Dofus 3, and not the same ones'
+                      % (dofus2, dofus3), corps)
         from chardata.guides_content import _differing_spell_names
         self.assertIn('%d spell names differ' % _differing_spell_names(), corps)
 

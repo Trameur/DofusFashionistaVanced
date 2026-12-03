@@ -26779,7 +26779,7 @@ class OnlyOneElementalCharacteristicIsGrantedTests(SimpleTestCase):
         the caster's active armours, and several can be active."""
         for char_class, name in (('Huppermage', 'Sublimation'),
                                  ('Feca', 'Reinforced Protection')):
-            deltas = self._castable('dofus3', char_class, name).buff_deltas(1)
+            deltas = self._castable('dofus3', char_class, name).buff_deltas(1, in_force=True)
             granted = {k: v for k, v in deltas.items() if k in self.ELEMENTAL}
             self.assertTrue(
                 granted,

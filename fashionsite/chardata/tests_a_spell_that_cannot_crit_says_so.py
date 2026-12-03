@@ -7,7 +7,7 @@ LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 
-_SANS_CRITIQUE = {'dofus3': 57, 'beta': 59, 'dofus2': 52, 'touch': 0,
+_SANS_CRITIQUE = {'dofus3': 50, 'beta': 51, 'dofus2': 45, 'touch': 12,
                   'retro': 0}
 
 _PHRASES = {
@@ -120,8 +120,8 @@ class TheGameSaysTwiceThatTheseSpellsCannotCritTests(SimpleTestCase):
         self.assertFalse(trouves, 'these would print an empty normal block: %s'
                          % trouves[:6])
 
-    def test_touch_and_retro_are_not_concerned(self):
-        for version in ('touch', 'retro'):
+    def test_retro_is_not_concerned(self):
+        for version in ('retro',):
             with self.subTest(version=version):
                 _vus, sans, _ni, _inverse, _disagreements = _etat_des_sorts(
                     version)

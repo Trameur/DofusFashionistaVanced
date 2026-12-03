@@ -7673,6 +7673,27 @@ msgstr ""
 msgid "only if the target is healed"
 msgstr "solo si el objetivo es curado"
 
+msgid "only if the target is unbewitched"
+msgstr "solo si el objetivo es desembrujado"
+
+msgid "only if the target is attacked in close combat or unbewitched"
+msgstr "solo si el objetivo es atacado cuerpo a cuerpo o desembrujado"
+
+msgid "only when the target uses MP, for each MP used"
+msgstr "solo cuando el objetivo utiliza PM, por cada PM utilizado"
+
+msgid "only on the attacker, when the target suffers an Earth attack"
+msgstr "solo en el atacante, cuando el objetivo sufre un ataque de Tierra"
+
+msgid "only on the attacker, when the target suffers a Fire attack"
+msgstr "solo en el atacante, cuando el objetivo sufre un ataque de Fuego"
+
+msgid "only on the attacker, when the target suffers a Water attack"
+msgstr "solo en el atacante, cuando el objetivo sufre un ataque de Agua"
+
+msgid "only on the attacker, when the target suffers an Air attack"
+msgstr "solo en el atacante, cuando el objetivo sufre un ataque de Aire"
+
 msgid "only on an ally, never on an enemy"
 msgstr "solo en un aliado, nunca en un enemigo"
 
@@ -7716,6 +7737,9 @@ msgstr "en su lanzamiento 3 turnos después"
 msgid "on its cast 4 turns later"
 msgstr "en su lanzamiento 4 turnos después"
 
+msgid "on its cast 6 turns later"
+msgstr "en su lanzamiento 6 turnos después"
+
 msgid "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 msgstr "solo en un objetivo que tenga Telefrag, y después en los siguientes lanzamientos del hechizo durante 3 turnos"
 
@@ -7724,6 +7748,9 @@ msgstr "en su lanzamiento 2 turnos después, y solo si el hechizo no vuelve a la
 
 msgid "only on the enemy it hit first, when the spell is then cast on another target"
 msgstr "solo en el enemigo alcanzado primero, cuando el hechizo se lanza después a otro objetivo"
+
+msgid "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
+msgstr "solo en el luchador aliado inicial y otro luchador aliado, cuando el hechizo se lanza después a este otro luchador"
 
 msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"
 msgstr "solo si se lanza sobre un fuego fatuo del lanzador, y solo en los enemigos a su alrededor"

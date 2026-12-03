@@ -10,27 +10,45 @@ from django.test import SimpleTestCase, TestCase
 from chardata.spell_buffs import compute_full_buff_stats, get_damage_spells_for_version
 
 CABAL = 14617
+FOCUS = 14591
 LEVEL = 200
-VERSIONS = ('dofus3', 'beta')
+# The spell of each version whose buff rows list a portal value beside a direct one
+PORTAL_SPELLS = {'dofus3': (CABAL, 'Cabal'), 'beta': (CABAL, 'Cabal'), 'dofus2': (FOCUS, 'Focus')}
+VERSIONS = tuple(PORTAL_SPELLS)
 LABELS = {'en': 'Through a portal', 'fr': 'Projeté dans un portail',
           'es': 'Proyectado a un portal', 'pt': 'Projetado em um portal',
           'de': 'In einem Portal gewirkt'}
 
 
-def _cabal(version):
+def _portal_spell(version):
     return next(spell for spell in get_damage_spells_for_version(version)['Eliotrope']
-                if spell.spell_id == CABAL)
+                if spell.spell_id == PORTAL_SPELLS[version][0])
+
+
+def _generator():
+    from chardata.tests import itemscraper_module
+    return itemscraper_module('generate_damage_spells')
+
+
+def _power(value, mask):
+    return {'effect_id': 138, 'triggers': 'I', 'target_mask': mask,
+            'dice': {'min': value, 'max': 0},
+            'effect_metadata': {'characteristic': 25, 'bonus_type': 1,
+                                'description': {'en': '#1{~1~2 to }#2 Power'}}}
+
+
+def _raw(*rows, card='La Puissance est plus importante si le sort est projeté dans un portail.'):
+    return {'ankama_id': 1, 'description_fr': card, 'levels': [{'effects': list(rows)}]}
 
 
 class TheCountStaysAtThePortalValueTests(SimpleTestCase):
 
-    def test_a_level_200_eliotrope_gets_200_power_from_cabal(self):
+    def test_a_level_200_eliotrope_gets_200_power_from_its_portal_spell(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                cabal = _cabal(version)
-                only_cabal = {'Eliotrope': [cabal], 'default': []}
+                only_it = {'Eliotrope': [_portal_spell(version)], 'default': []}
                 with mock.patch('chardata.spell_buffs.get_damage_spells_for_version',
-                                return_value=only_cabal):
+                                return_value=only_it):
                     stats = compute_full_buff_stats(
                         SimpleNamespace(char_class='Eliotrope', level=LEVEL), version)
                 self.assertEqual(200, stats['pow'])
@@ -38,15 +56,42 @@ class TheCountStaysAtThePortalValueTests(SimpleTestCase):
     def test_the_label_does_not_change_what_the_count_adds(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                cabal = _cabal(version)
+                spell = _portal_spell(version)
                 caster = SimpleNamespace(char_class='Eliotrope', level=LEVEL)
                 labelled = compute_full_buff_stats(caster, version)
-                aggregates, digest = cabal.aggregates, cabal.digest
-                self.addCleanup(setattr, cabal, 'aggregates', aggregates)
-                self.addCleanup(setattr, cabal, 'digest', digest)
-                cabal.aggregates = []
-                cabal.digest = None
+                aggregates, digest = spell.aggregates, spell.digest
+                self.addCleanup(setattr, spell, 'aggregates', aggregates)
+                self.addCleanup(setattr, spell, 'digest', digest)
+                spell.aggregates = []
+                spell.digest = None
                 self.assertEqual(labelled, compute_full_buff_stats(caster, version))
+
+
+class TheGeneratorReadsThePortalFromTheMaskTests(SimpleTestCase):
+
+    def test_a_buff_listed_through_a_portal_and_directly_is_labelled(self):
+        spell = _raw(_power(100, 'a,r'), _power(200, 'a,R'))
+        self.assertEqual({'buff_pow'}, _generator()._buffs_with_a_portal_twin(spell))
+        self.assertEqual([('Through a portal', [0])], _generator()._label_the_portal_buffs(
+            spell, [], ["'buff_pow'"], [['200']]))
+
+    def test_a_buff_without_its_direct_twin_is_left_alone(self):
+        for rows in ((_power(200, 'a,R'),), (_power(100, 'a,r'),), (_power(100, 'a'),)):
+            with self.subTest(rows=rows):
+                spell = _raw(*rows)
+                self.assertEqual(set(), _generator()._buffs_with_a_portal_twin(spell))
+                self.assertEqual([], _generator()._label_the_portal_buffs(
+                    spell, [], ["'buff_pow'"], [['200']]))
+
+    def test_the_generator_stops_when_the_card_no_longer_names_the_portal(self):
+        spell = _raw(_power(100, 'a,r'), _power(200, 'a,R'), card='Augmente la Puissance.')
+        with self.assertRaises(SystemExit):
+            _generator()._label_the_portal_buffs(spell, [], ["'buff_pow'"], [['200']])
+
+    def test_the_generator_stops_when_the_count_is_not_the_portal_value(self):
+        spell = _raw(_power(100, 'a,r'), _power(200, 'a,R'))
+        with self.assertRaises(SystemExit):
+            _generator()._label_the_portal_buffs(spell, [], ["'buff_pow'"], [['100']])
 
 
 class TheSpellsPageNamesThePortalTests(TestCase):
@@ -84,9 +129,10 @@ class TheSpellsPageNamesThePortalTests(TestCase):
         marker = 'var spellDigests = '
         start = html.index(marker) + len(marker)
         digests, _end = json.JSONDecoder().raw_decode(html[start:])
-        return next(digest for digest in digests if digest.get('canonical') == 'Cabal')
+        return next(digest for digest in digests
+                    if digest.get('canonical') == PORTAL_SPELLS[version][1])
 
-    def test_cabal_names_the_portal_in_every_language_on_dofus3_and_beta(self):
+    def test_cabal_and_focus_name_the_portal_in_every_language(self):
         for version in VERSIONS:
             for language, label in LABELS.items():
                 with self.subTest(version=version, language=language):

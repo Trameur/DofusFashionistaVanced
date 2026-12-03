@@ -6873,6 +6873,27 @@ msgstr ""
 msgid "only if the target is healed"
 msgstr ""
 
+msgid "only if the target is unbewitched"
+msgstr ""
+
+msgid "only if the target is attacked in close combat or unbewitched"
+msgstr ""
+
+msgid "only when the target uses MP, for each MP used"
+msgstr ""
+
+msgid "only on the attacker, when the target suffers an Earth attack"
+msgstr ""
+
+msgid "only on the attacker, when the target suffers a Fire attack"
+msgstr ""
+
+msgid "only on the attacker, when the target suffers a Water attack"
+msgstr ""
+
+msgid "only on the attacker, when the target suffers an Air attack"
+msgstr ""
+
 msgid "only on an ally, never on an enemy"
 msgstr ""
 
@@ -6916,6 +6937,9 @@ msgstr "on its cast 3 turns later"
 msgid "on its cast 4 turns later"
 msgstr "on its cast 4 turns later"
 
+msgid "on its cast 6 turns later"
+msgstr "on its cast 6 turns later"
+
 msgid "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 msgstr "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 
@@ -6924,6 +6948,9 @@ msgstr "on its cast 2 turns later, and only if the spell is not cast again on th
 
 msgid "only on the enemy it hit first, when the spell is then cast on another target"
 msgstr "only on the enemy it hit first, when the spell is then cast on another target"
+
+msgid "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
+msgstr "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
 
 msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"
 msgstr "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"

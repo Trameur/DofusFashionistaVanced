@@ -9,7 +9,7 @@ from chardata.spell_combo import Castable, best_turn
 from chardata.spell_reference import get_spell_reference
 
 PYGMACHIA = 13146
-VERSIONS = ('dofus3', 'beta')
+VERSIONS = ('dofus3', 'beta', 'dofus2')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 BOOST = 18
 CASTS = 4

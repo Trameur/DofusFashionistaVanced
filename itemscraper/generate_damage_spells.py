@@ -75,6 +75,9 @@ CASTER_BUFF_CHARACTERISTICS = {
 }
 CASTER_BUFF_TOKENS = frozenset(CASTER_BUFF_CHARACTERISTICS.values())
 
+# P with these letters: the caster's own summons ("a,P", "i,P,F5789"). "h,P" is the summoner, the caster
+OWN_SUMMONS_ONLY_MASK_LETTERS = frozenset("PagijU")
+
 # Client leaves bonus_type at 0 for 107 and 49, the sign is in the label
 ALWAYS_BUFF_TOKENS = {"buff_final", "buff_finalheals"}
 
@@ -120,6 +123,24 @@ CONDITIONAL_TRIGGERS = {
     frozenset(('XPD',)): 'pushback',
     frozenset(('P', 'MA')): 'attracted_or_pushed',
 }
+BUFF_TRIGGERS = {
+    **CONDITIONAL_TRIGGERS,
+    frozenset(('DIS',)): 'dispelled',
+    frozenset(('DIS', 'DM')): 'attacked_in_close_combat_or_dispelled',
+    frozenset(('CCMPARR',)): 'target_uses_mp',
+    frozenset(('DE',)): 'earth_attack_suffered',
+    frozenset(('DF',)): 'fire_attack_suffered',
+    frozenset(('DW',)): 'water_attack_suffered',
+    frozenset(('DA',)): 'air_attack_suffered',
+}
+
+# Per version: a buff row whose every effect has a delay or a trigger other than the cast does not land on it
+BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION = {
+    "dofus3": True,
+    "beta": True,
+    "dofus2": True,
+}
+BUFFS_WAIT_FOR_THEIR_TRIGGER = False
 
 
 def _trigger_tokens(triggers):
@@ -148,6 +169,10 @@ def _rows_that_wait(normal_rows):
 
 # An effect's delay is the number of turns before it lands
 LATER_TURN = "later_turn"
+# What a buff waits for when it needs a state only a later row of its own cast puts on the same allies
+INITIAL_ALLY = "initial_ally"
+# Mask letters of the caster and of the enemies
+CASTER_OR_ENEMY_MASK_LETTERS = frozenset("CA")
 
 # Per version: what a spell's text says about the turn its delayed rows land
 _MODERN_DELAYED_WHEN = {
@@ -425,6 +450,9 @@ RECAST_STACKS_BY_VERSION = {
     "dofus2": {
         13138: "sur le lanceur : augmente les dommages du sort",
         13074: "les dommages du sort sont augmentés après chaque lancer",   # Cra, Redemption Arrow
+        13146: "les dommages du sort sont augmentés après chaque lancer pour le tour en cours",   # Iop, Pygmachia
+        13762: "les dommages du sort sont augmentés après chaque lancer si la cible est la proie",   # Ouginak, Marrow Bone
+        13768: "les dommages du sort sont augmentés après chaque lancer si la cible est la proie",   # Ouginak, Carcass
     },
 }
 
@@ -455,17 +483,10 @@ AP_COST_GROWS = AP_COST_GROWS_BY_VERSION["dofus3"]
 
 # The spell lists the buff of a cast through a portal and the lower one beside it; the count keeps the higher
 PORTAL_BUFF_LABEL = "Through a portal"
-_MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL = {
-    14617: "est plus important si le sort est proj",   # Eliotrope, Cabal
-}
-
-BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION = {
-    "dofus3": _MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL,
-    "beta": _MODERN_BUFFS_COUNTED_THROUGH_A_PORTAL,
-    "dofus2": {},
-}
-
-BUFFS_COUNTED_THROUGH_A_PORTAL = BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION["dofus3"]
+# Target mask letters of a row cast through a portal, and of its twin cast directly
+THROUGH_A_PORTAL_MASK_LETTER = "R"
+NOT_THROUGH_A_PORTAL_MASK_LETTER = "r"
+PORTAL_CARD_WORDS = "si le sort est projeté dans un portail"
 
 # The boost gives the caster a state its own row forbids, so it lands once
 _MODERN_ONE_STACK_FROM_ITS_OWN_STATE = {
@@ -511,20 +532,8 @@ CAST_TWO_TURNS_LATER = "cast_two_turns_later"
 BOOST_DELAY = 2
 BOOST_DURATION = 1
 
-_MODERN_BOOSTS_ON_A_LATER_CAST = {
-    13111: "les dommages du sort sont augmentés à la récupération du sort",   # Iop, Sword of Fate
-    13124: "les dommages du sort sont augmentés à la récupération du sort",   # Iop, Iop's Wrath
-    32438: "les dommages du sort sont augmentés pour les prochains lancers",   # Cra, Atonement Arrow
-    32456: "les dommages du sort sont augmentés pour le prochain lancer",   # Cra, Punitive Arrow
-}
-
-BOOSTS_ON_A_LATER_CAST_BY_VERSION = {
-    "dofus3": _MODERN_BOOSTS_ON_A_LATER_CAST,
-    "beta": _MODERN_BOOSTS_ON_A_LATER_CAST,
-    "dofus2": {},
-}
-
-BOOSTS_ON_A_LATER_CAST = BOOSTS_ON_A_LATER_CAST_BY_VERSION["dofus3"]
+# Every card of a spell whose delayed boost of itself lands on its later casts says so
+LATER_CAST_CARD_WORDS = "les dommages du sort sont augmentés"
 
 # What the boosted copy of such a spell's rows waits for, by the turns its boost waits
 CAST_TURNS_LATER = {
@@ -532,6 +541,7 @@ CAST_TURNS_LATER = {
     2: "later_cast_2_turns",
     3: "later_cast_3_turns",
     4: "later_cast_4_turns",
+    6: "later_cast_6_turns",
 }
 
 _MODERN_BOOSTS_FROM_A_TARGET_STATE = {
@@ -639,6 +649,8 @@ class SpellEntry:
     conditional: Optional[Dict[int, str]] = None
     delayed: Optional[Dict[int, str]] = None
     delayed_crit: Optional[Dict[int, str]] = None
+    # Buff rows that do not land on the cast, with what each waits for
+    waiting_buffs: Optional[Dict[int, str]] = None
     # Why a chance on the damage rows could not be read as one draw; never rendered
     draw_problem: Optional[str] = None
     # Why a delay could not be put on its row; never rendered
@@ -1959,16 +1971,46 @@ def _stat_buff_gates(effect: Mapping[str, Any]) -> Tuple[Tuple[str, str, str], .
     return tuple(CASTER_COUNTER_BRANCH.findall(str(effect.get("target_mask") or "")))
 
 
+AURA_MASK_TOKEN = re.compile(r"^\*?(HCH|ICH|hch)\{?([\d,]+)\}?$")
+
+
+def _aura_tokens(effect: Mapping[str, Any]) -> List[Tuple[str, Set[int]]]:
+    tokens = []
+    for part in str(effect.get("target_mask") or "").split(","):
+        match = AURA_MASK_TOKEN.match(part.strip())
+        if match:
+            tokens.append((match.group(1), {int(aura) for aura in match.group(2).split(",") if aura}))
+    return tokens
+
+
+def _auras_named(spell: Mapping[str, Any]) -> Set[int]:
+    named: Set[int] = set()
+    for level in spell.get("levels") or []:
+        for key in ("effects", "critical_effects"):
+            for effect in level.get(key, []):
+                for _kind, auras in _aura_tokens(effect):
+                    named |= auras
+    return named
+
+
+def _one_aura_of_several(effect: Mapping[str, Any], named: Set[int]) -> bool:
+    """True when the row needs an aura the spell trades for others (Ovation: Power on the Crimson Bellaura only)."""
+    return any(kind == "HCH" and auras < named for kind, auras in _aura_tokens(effect))
+
+
 def _stat_buff_rows_by_gate(spell: Mapping[str, Any], level_count: int
                             ) -> Dict[Tuple[str, Tuple[Tuple[str, str, str], ...]], Dict[str, Any]]:
     """{(token, counter gates): row}, one row per stat and gate so a gated effect keeps its own value."""
     rows: Dict[Tuple[str, Tuple[Tuple[str, str, str], ...]], Dict[str, Any]] = {}
     rolled = set()
+    named = _auras_named(spell)
     for key in ("effects", "critical_effects"):
         for level_idx, level in enumerate(spell.get("levels") or []):
             for effect in level.get(key, []):
                 token = _stat_buff_token(effect)
                 if not token:
+                    continue
+                if _one_aura_of_several(effect, named):
                     continue
                 value = _format_buff_value(effect.get("dice"))
                 if not value:
@@ -1982,7 +2024,13 @@ def _stat_buff_rows_by_gate(spell: Mapping[str, Any], level_count: int
                     "critical": None,
                     "order": effect.get("order") or 0,
                     "group": _MISSING,
+                    "waits": set(),
                 })
+                if BUFFS_WAIT_FOR_THEIR_TRIGGER:
+                    row["waits"].add(
+                        INITIAL_ALLY if _lands_on_an_ally_an_earlier_cast_marked(
+                            effect, level.get(key) or [])
+                        else _what_a_buff_waits_for(effect))
                 group = effect.get("group") if effect.get("random") else None
                 row["group"] = group if row["group"] in (_MISSING, group) else None
                 if key == "effects":
@@ -2031,6 +2079,7 @@ def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
                 "critical": filled_crit,
                 "order": row["order"],
                 "group": None if row["group"] is _MISSING else row["group"],
+                "waits": _what_a_buff_row_waits_for(row["waits"]),
             }
         )
 
@@ -2038,7 +2087,53 @@ def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
     return supplemental
 
 
+def _lands_on_an_ally_an_earlier_cast_marked(effect: Mapping[str, Any],
+                                             effects: Sequence[Mapping[str, Any]]) -> bool:
+    """True when the row needs a state that only a later row of the same cast puts on the same allies (Loving Arrows)."""
+    tokens = [token for token in str(effect.get("target_mask") or "").split(",") if token]
+    required, forbidden = _gate_states(effect.get("target_mask"))
+    letters = {token for token in tokens if len(token) == 1 and token.isalpha()}
+    if (len(required) != 1 or forbidden or not letters or len(tokens) != len(letters) + 1
+            or letters & CASTER_OR_ENEMY_MASK_LETTERS):
+        return False
+    state = next(iter(required))
+    position = next(index for index, other in enumerate(effects) if other is effect)
+    setters = [index for index, other in enumerate(effects)
+               if other.get("effect_id") == APPLIES_STATE_EFFECT_ID and other.get("value") == state]
+    return (bool(setters) and min(setters) > position
+            and all(_lands_on_cast(effects[index].get("triggers")) and not effects[index].get("delay")
+                    and set(str(effects[index].get("target_mask") or "").split(",")) == letters
+                    for index in setters)
+            and not any(other.get("effect_id") in CASTS_A_SPELL_EFFECT_IDS
+                        and _lands_on_cast(other.get("triggers"))
+                        for other in effects[:position]))
+
+
+def _what_a_buff_waits_for(effect: Mapping[str, Any]) -> Optional[str]:
+    """None when the effect lands on the cast, else its token, "" for a trigger no token reads."""
+    triggers = effect.get("triggers")
+    if not _lands_on_cast(triggers):
+        codes = frozenset(code for code in str(triggers).split("|") if code)
+        delayed = DELAYED_TRIGGERS.get(next(iter(codes))) if len(codes) == 1 else None
+        return delayed or BUFF_TRIGGERS.get(codes, "")
+    return LATER_TURN if effect.get("delay") else None
+
+
+def _what_a_buff_row_waits_for(waits: Set[Optional[str]]) -> Optional[str]:
+    """None when a buff row lands on the cast, else its token, "" when no one token reads it."""
+    if not waits or None in waits:
+        return None
+    return next(iter(waits)) if len(waits) == 1 else ""
+
+
+def _on_the_casters_summons_only(effect: Mapping[str, Any]) -> bool:
+    letters = {token for token in str(effect.get("target_mask") or "").split(",") if len(token) == 1}
+    return "P" in letters and letters <= OWN_SUMMONS_ONLY_MASK_LETTERS
+
+
 def _stat_buff_token(effect: Mapping[str, Any]) -> Optional[str]:
+    if _on_the_casters_summons_only(effect):
+        return None
     metadata = effect.get("effect_metadata") or {}
     characteristic = metadata.get("characteristic")
     token = STAT_BUFF_CHARACTERISTICS.get(characteristic)
@@ -2143,6 +2238,32 @@ def _extract_stack_limit(spell: Mapping[str, Any]) -> Optional[int]:
     if declared:
         return None
     return _stack_limit_from_description(spell)
+
+
+def _stack_limit_of_a_buff_cast_on_each_hit(spell: Mapping[str, Any],
+                                            spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                                            ) -> Optional[int]:
+    """The stack cap of the grade a row casts on each fighter it hits, when it stacks a buff the spell counts."""
+    caps: List[int] = []
+    for level in spell.get("levels") or []:
+        counted = {(_stat_buff_token(effect), _format_buff_value(effect.get("dice")))
+                   for effect in level.get("effects") or []}
+        for effect in level.get("effects") or []:
+            if not _casts_now(effect) or not set(_mask_tokens(effect)) - {"C"}:
+                continue
+            dice = effect.get("dice") or {}
+            child = (spell_lookup or {}).get(dice.get("min")) or {}
+            for child_level in child.get("levels") or []:
+                cap = child_level.get("max_stack")
+                if (child_level.get("grade") != dice.get("max") or not isinstance(cap, int)
+                        or cap <= 1):
+                    continue
+                buffs = {(_stat_buff_token(row), _format_buff_value(row.get("dice")))
+                         for row in child_level.get("effects") or []
+                         if _stat_buff_token(row) and "C" in _mask_tokens(row)}
+                if buffs and buffs <= counted:
+                    caps.append(cap)
+    return max(caps) if caps else None
 
 
 def _fit_ranges(source: List[Optional[str]], target_len: int) -> List[str]:
@@ -2987,6 +3108,24 @@ def _one_stack_from_its_own_state(spell: Mapping[str, Any], damage: MutableMappi
     return None
 
 
+def _recast_caps_from_max_stack(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
+                                level_count: int) -> None:
+    """A listed growing spell's template with no stack cap, capped at each grade's max_stack."""
+    ankama_id = spell.get("ankama_id")
+    template = damage.get("stackable_damage")
+    if (ankama_id not in RECAST_STACKS or ankama_id in ONE_BOOST_RECASTS or not template
+            or any(cap is not None for cap in template.get("max_stacks") or [])):
+        return
+    levels = sorted(spell.get("levels") or [],
+                    key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
+    caps = [level.get("max_stack") for level in levels]
+    if (len(caps) != level_count or len(template.get("per_stack") or []) != level_count
+            or any(not isinstance(cap, int) or cap < 1 for cap in caps)):
+        raise SystemExit("spell %s: its grades no longer cap the boost each cast stacks"
+                         % ankama_id)
+    damage["stackable_damage"] = dict(template, max_stacks=caps)
+
+
 def _boosts_for_the_rest_of_the_turn(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
                                      level_count: int) -> None:
     """A listed spell's boost of its later casts this turn as a ladder of one Stack per cast."""
@@ -3029,22 +3168,19 @@ def _boosts_for_the_rest_of_the_turn(spell: Mapping[str, Any], damage: MutableMa
 
 def _boosts_on_a_later_cast(spell: Mapping[str, Any], damage: Mapping[str, Any],
                             level_count: int) -> Tuple[List[Tuple[str, List[int]]], Optional[str]]:
-    """([(trigger, boost per grade)] one cast of a listed spell leaves on its later casts; why an unlisted one misreads)."""
+    """([(trigger, boost per grade)] one cast leaves on the spell's later casts, read from its delayed boosts of itself; why they misread)."""
     ankama_id = spell.get("ankama_id")
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
-    quote = BOOSTS_ON_A_LATER_CAST.get(ankama_id)
-    if quote is None:
-        if (BOOSTS_ON_A_LATER_CAST and ankama_id not in BOOSTS_AFTER_A_SKIPPED_TURN
-                and any(effect.get("delay") and not _client_only(effect)
-                        for level in levels
-                        for effect in _own_base_damage_boosts(level.get("effects"), ankama_id))):
-            return [], "its later casts take a boost of its damage that no row lands"
+    if (ankama_id in BOOSTS_AFTER_A_SKIPPED_TURN
+            or not any(effect.get("delay") and not _client_only(effect)
+                       for level in levels
+                       for effect in _own_base_damage_boosts(level.get("effects"), ankama_id))):
         return [], None
-    if quote.lower() not in str(spell.get("description_fr") or "").lower():
-        raise SystemExit("spell %s no longer says %r; its rows were given boosted copies "
-                         "held for its later casts on that sentence" % (ankama_id, quote))
-    problem = "spell %s: its rows no longer boost only its later casts" % ankama_id
+    if LATER_CAST_CARD_WORDS not in str(spell.get("description_fr") or "").lower():
+        return [], ("its later casts take a boost of its damage its card does not name (%r)"
+                    % LATER_CAST_CARD_WORDS)
+    problem = "its rows no longer boost only its later casts"
     delays: Optional[List[int]] = None
     per_delay: Dict[int, List[int]] = {}
     for level in levels:
@@ -3070,16 +3206,18 @@ def _boosts_on_a_later_cast(spell: Mapping[str, Any], damage: Mapping[str, Any],
                 shape = None
             shapes.append(shape)
         if None in shapes or shapes[0] != shapes[1]:
-            raise SystemExit(problem)
+            return [], problem
         if delays is None:
             delays = sorted(shapes[0])
         if sorted(shapes[0]) != delays:
-            raise SystemExit(problem)
+            return [], problem
         for delay, value in shapes[0].items():
             per_delay.setdefault(delay, []).append(value)
-    if (not delays or len(levels) != level_count or damage.get("stackable_damage")
+    caps = (damage.get("stackable_damage") or {}).get("max_stacks") or []
+    if (not delays or len(levels) != level_count
+            or any(isinstance(cap, int) and cap > 1 for cap in caps)
             or len(damage.get("normal") or []) != 1 or len(damage.get("critical") or []) != 1):
-        raise SystemExit(problem)
+        return [], problem
     return [(CAST_TURNS_LATER[delay], per_delay[delay]) for delay in delays], None
 
 
@@ -3217,30 +3355,56 @@ def _label_the_recast_ladder(spell: Mapping[str, Any], aggregates, conditional):
     return labelled
 
 
+def _portal_buff_values(level: Mapping[str, Any], token: str) -> Tuple[List[int], List[int]]:
+    """(values through a portal, values cast directly) of one buff token on a level."""
+    through: List[int] = []
+    direct: List[int] = []
+    for effect in level.get("effects") or []:
+        if _stat_buff_token(effect) != token:
+            continue
+        value = _format_buff_value(effect.get("dice"))
+        if not value or not value.isdigit():
+            continue
+        letters = set(_mask_tokens(effect))
+        if THROUGH_A_PORTAL_MASK_LETTER in letters:
+            through.append(int(value))
+        elif NOT_THROUGH_A_PORTAL_MASK_LETTER in letters:
+            direct.append(int(value))
+    return through, direct
+
+
+def _buffs_with_a_portal_twin(spell: Mapping[str, Any]) -> Set[str]:
+    """Buff tokens a level lists both through a portal and cast directly."""
+    tokens = {_stat_buff_token(effect) for level in spell.get("levels") or []
+              for effect in level.get("effects") or []} - {None}
+    return {token for token in tokens
+            if any(all(_portal_buff_values(level, token))
+                   for level in spell.get("levels") or [])}
+
+
 def _label_the_portal_buffs(spell: Mapping[str, Any], aggregates, elements, non_crit):
-    """A listed spell's counted buff rows grouped under the label that says they are the portal's value."""
+    """The counted buff rows grouped under the label that says they are the portal's value."""
     ankama_id = spell.get("ankama_id")
-    quote = BUFFS_COUNTED_THROUGH_A_PORTAL.get(ankama_id)
-    if quote is None:
+    twins = _buffs_with_a_portal_twin(spell)
+    if not twins:
         return aggregates
-    if quote.lower() not in str(spell.get("description_fr") or "").lower():
-        raise SystemExit("spell %s no longer says %r; its buff was counted at the portal value "
-                         "on that sentence" % (ankama_id, quote))
+    if PORTAL_CARD_WORDS not in str(spell.get("description_fr") or "").lower():
+        raise SystemExit("spell %s lists a buff through a portal beside a direct one, but its "
+                         "card no longer says %r" % (ankama_id, PORTAL_CARD_WORDS))
     rows = [index for index, element in enumerate(elements)
             if str(element).strip("'\"").startswith("buff")]
-    if aggregates or not rows or len(rows) != len(non_crit):
-        raise SystemExit("spell %s: its rows are no longer only buffs with no group of their own"
-                         % ankama_id)
+    if (aggregates or not rows or len(rows) != len(non_crit)
+            or {str(elements[index]).strip("'\"") for index in rows} != twins):
+        raise SystemExit("spell %s: its rows are no longer only portal buffs with no group of "
+                         "their own" % ankama_id)
     for index in rows:
         token = str(elements[index]).strip("'\"")
         for level_index, counted in enumerate(non_crit[index]):
-            offered = [_format_buff_value(effect.get("dice"))
-                       for effect in (spell.get("levels") or [])[level_index].get("effects") or []
-                       if _stat_buff_token(effect) == token]
-            numbers = [int(value) for value in offered if value and value.isdigit()]
-            if len(numbers) < 2 or str(max(numbers)) != str(counted):
-                raise SystemExit("spell %s: the counted %s is no longer the higher of its rows"
-                                 % (ankama_id, token))
+            through, direct = _portal_buff_values((spell.get("levels") or [])[level_index], token)
+            if (len(through) != 1 or not direct or str(through[0]) != str(counted)
+                    or through[0] <= max(direct)):
+                raise SystemExit("spell %s: the counted %s is no longer the higher portal value "
+                                 "of its rows" % (ankama_id, token))
     return [(PORTAL_BUFF_LABEL, rows)]
 
 
@@ -3607,6 +3771,7 @@ def convert_spell(
     mp_stack_spec = _prepare_mp_stackable_damage(spell, damage, level_count)
     if not damage.get("stackable_damage"):
         _prepare_base_damage_stackable_damage(spell, damage, level_count)
+    _recast_caps_from_max_stack(spell, damage, level_count)
     _boosts_for_the_rest_of_the_turn(spell, damage, level_count)
     boost, boost_problem = _boost_after_a_skipped_turn(spell, damage, level_count)
     if boost:
@@ -3620,6 +3785,9 @@ def convert_spell(
     if state_boost:
         damage["stackable_damage"] = None
     stack_limit = _extract_stack_limit(spell)
+    each_hit = _stack_limit_of_a_buff_cast_on_each_hit(spell, spell_lookup)
+    if each_hit:
+        stack_limit = max(stack_limit or 0, each_hit)
 
     normal_rows = damage.get("normal") or []
     crit_rows = damage.get("critical") or []
@@ -3695,8 +3863,14 @@ def convert_spell(
     heals = heals_raw if any(heals_raw) else None
 
     buff_rows = _extract_stat_buff_rows(spell, len(level_requirements), spell_lookup)
+    waiting_buffs: Dict[int, str] = {}
+    buff_problem = None
     if buff_rows:
         for row in buff_rows:
+            if row["waits"] == "":
+                buff_problem = "its %s row waits on a trigger no token reads" % row["token"]
+            elif row["waits"]:
+                waiting_buffs[len(non_crit)] = row["waits"]
             non_crit.append(row["normal"])
             if row["critical"] is not None and len(row["critical"]) == len(level_requirements):
                 if crit is None:
@@ -3816,7 +3990,8 @@ def convert_spell(
             delayed_crit = dict(late_crit)
             delayed_crit.update(block_lands)
     trigger_problem = (
-        _unread_trigger(normal_rows, conditional or {}, delayed)
+        buff_problem
+        or _unread_trigger(normal_rows, conditional or {}, delayed)
         or _unread_trigger(crit_rows, conditional or {},
                            delayed if delayed_crit is None else delayed_crit))
     aggregates = _label_the_recast_ladder(spell, aggregates, conditional)
@@ -3845,6 +4020,7 @@ def convert_spell(
         conditional=conditional,
         delayed=delayed or None,
         delayed_crit=delayed_crit,
+        waiting_buffs=waiting_buffs or None,
         draw_problem=draw_problem,
         delay_problem=delay_problem,
         trigger_problem=trigger_problem,
@@ -4143,6 +4319,8 @@ def render_spell(entry: SpellEntry) -> List[str]:
         extra_args.append(f"delayed={entry.delayed!r}")
     if entry.delayed_crit is not None:
         extra_args.append(f"delayed_crit={entry.delayed_crit!r}")
+    if entry.waiting_buffs:
+        extra_args.append(f"waiting_buffs={entry.waiting_buffs!r}")
     if entry.stacks_on_recast:
         extra_args.append("stacks_on_recast=True")
     if entry.recast_needs_prey:
@@ -4216,8 +4394,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global CONDITIONAL_ROWS, NOT_A_SELF_BUFF, TARGET_CONDITIONS, SUMMON_MASK_LETTERS
     global ALLY_ONLY_MASKS, CARRIED_MASK_LETTER, ONE_ELEMENT_FACES, DELAYED_WHEN, DELAYED_ROWS
     global CLIENT_ONLY_EFFECTS, RAW_ZONES, BOMB_SPELLS, RECAST_STACKS, BOOSTS_AFTER_A_SKIPPED_TURN
-    global BOOSTS_ON_A_LATER_CAST, BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD
-    global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE, BUFFS_COUNTED_THROUGH_A_PORTAL
+    global BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD
+    global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE
+    global BUFFS_WAIT_FOR_THEIR_TRIGGER
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
@@ -4234,12 +4413,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     DELAYED_ROWS = DELAYED_ROWS_BY_VERSION[args.game_version]
     RECAST_STACKS = RECAST_STACKS_BY_VERSION[args.game_version]
     BOOSTS_AFTER_A_SKIPPED_TURN = BOOSTS_AFTER_A_SKIPPED_TURN_BY_VERSION[args.game_version]
-    BOOSTS_ON_A_LATER_CAST = BOOSTS_ON_A_LATER_CAST_BY_VERSION[args.game_version]
     BOOSTS_FROM_A_TARGET_STATE = BOOSTS_FROM_A_TARGET_STATE_BY_VERSION[args.game_version]
     MP_STACKS_FROM_THE_CARD = MP_STACKS_FROM_THE_CARD_BY_VERSION[args.game_version]
     AP_COST_GROWS = AP_COST_GROWS_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
-    BUFFS_COUNTED_THROUGH_A_PORTAL = BUFFS_COUNTED_THROUGH_A_PORTAL_BY_VERSION[args.game_version]
+    BUFFS_WAIT_FOR_THEIR_TRIGGER = BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION[args.game_version]
     dofus2_rows = _dofus2_effect_rows(args.game_version)
     CLIENT_ONLY_EFFECTS = _client_only_effects(dofus2_rows)
     RAW_ZONES = _raw_zones(dofus2_rows)

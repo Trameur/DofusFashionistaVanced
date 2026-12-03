@@ -11,7 +11,7 @@ from chardata.spell_combo import Castable, best_turn
 MARROW_BONE = 13762
 CARCASS = 13768
 GROWING = (MARROW_BONE, CARCASS)
-VERSIONS = ('dofus3', 'beta')
+VERSIONS = ('dofus3', 'beta', 'dofus2')
 SAYS_IT_GROWS = 'les dommages du sort sont augmentés après chaque lancer si la cible est la proie'
 
 _STATS = {'str': 100, 'int': 100, 'cha': 800, 'agi': 800, 'pow': 0, 'dam': 0,

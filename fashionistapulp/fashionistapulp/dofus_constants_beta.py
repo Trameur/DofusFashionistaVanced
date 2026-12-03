@@ -315,7 +315,7 @@ class Spell:
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False,
-                 recast_needs_prey=False):
+                 recast_needs_prey=False, waiting_buffs=None):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -335,6 +335,7 @@ class Spell:
         self.delayed = delayed or {}
         # Critical hits can have different rows
         self.delayed_crit = delayed_crit if delayed_crit is not None else None
+        self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
         self.recast_needs_prey = recast_needs_prey
 
@@ -759,11 +760,6 @@ DAMAGE_SPELLS = {
  ('', [5]),
  ('', [6]),
  ('', [7])], casting={'ap': [6], 'cooldown': [63], 'crit': [25]}, spell_id=33233, conditional={4: 'enemy_leaves_the_bellaura', 5: 'enemy_leaves_the_bellaura', 6: 'enemy_leaves_the_bellaura', 7: 'enemy_leaves_the_bellaura'}),
-        Spell('Ovation', [125, 192], Effects(
-            [['80', '80']],
-            None,
-            ['buff_pow'],
-        ), stacks=4, casting={'ap': [2, 2], 'cooldown': [5, 4]}, spell_id=33238),
         Spell('Pyrolysis', [105, 172], Effects(
             [['23-26', '29-32'], ['19-21', '23-26'], ['14-17', '18-21']],
             [['28-31', '35-38'], ['22-25', '28-31'], ['18-21', '22-25']],
@@ -1457,7 +1453,7 @@ DAMAGE_SPELLS = {
             [['100']],
             [['100']],
             ['buff_pow'],
-        ), is_linked=(2, 'Powerful Shots'), casting={'ap': [3], 'per_turn': [2], 'per_target': [1], 'crit': [10]}, spell_id=32618),
+        ), is_linked=(2, 'Powerful Shots'), casting={'ap': [3], 'per_turn': [2], 'per_target': [1], 'crit': [10]}, spell_id=32618, waiting_buffs={0: 'initial_ally'}),
         Spell('Plaguing Arrow', [100, 167], Effects(
             [['13-15', '17-19']],
             [['16-18', '20-23']],
@@ -2326,7 +2322,7 @@ DAMAGE_SPELLS = {
             [['150']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=14614),
+        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=14614, waiting_buffs={0: 'later_turn'}),
         Spell('Offence', [175], Effects(
             [['30-34']],
             [['36-41']],
@@ -2703,7 +2699,7 @@ DAMAGE_SPELLS = {
             [['50', '100', '150']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2, 2], 'cooldown': [3, 3, 3]}, spell_id=13342),
+        ), casting={'ap': [2, 2, 2], 'cooldown': [3, 3, 3]}, spell_id=13342, waiting_buffs={0: 'later_turn'}),
         Spell('Mound', [20, 87, 154], Effects(
             [['12-14', '16-18', '20-22'], ['16-18', '20-22', '25-27']],
             [['15-17', '19-21', '24-26'], ['19-21', '24-26', '30-32']],
@@ -2718,7 +2714,7 @@ DAMAGE_SPELLS = {
             [['20', '30', '50']],
             None,
             ['buff_pow'],
-        ), is_linked=(1, 'Decadence'), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4]}, spell_id=13362),
+        ), stacks=10, is_linked=(1, 'Decadence'), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4]}, spell_id=13362),
         Spell('Auriferous Shovel', [45, 112, 179], Effects(
             [['21-23', '27-31', '33-37']],
             [['25-28', '33-37', '40-44']],
@@ -2823,7 +2819,7 @@ DAMAGE_SPELLS = {
             [['200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13329),
+        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13329, waiting_buffs={0: 'later_turn'}),
         Spell('Last Resort', [165], Effects(
             [['30-34']],
             [['36-41']],
@@ -2857,7 +2853,7 @@ DAMAGE_SPELLS = {
         ), stacks=11, buff_scaling={'selection_count': 11,
  'stack_offset': 1,
  'stats': {'pow': {'base': 20, 'max_effective': 10, 'per_stack': 20}},
- 'type': 'mp_buff'}, casting={'ap': [3], 'cooldown': [4]}, spell_id=14274),
+ 'type': 'mp_buff'}, casting={'ap': [3], 'cooldown': [4]}, spell_id=14274, waiting_buffs={0: 'later_turn'}),
         Spell('Lucky Shovel', [195], Effects(
             [['40']],
             None,
@@ -2899,7 +2895,7 @@ DAMAGE_SPELLS = {
             [['100', '150', '200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2, 2], 'cooldown': [4, 4, 4]}, spell_id=12995),
+        ), casting={'ap': [2, 2, 2], 'cooldown': [4, 4, 4]}, spell_id=12995, waiting_buffs={0: 'attacked_in_close_combat_or_dispelled'}),
         Spell('Shiver', [30, 97, 164], Effects(
             [['16-18', '21-23', '26-29']],
             [['20-22', '25-28', '31-35']],
@@ -3629,7 +3625,7 @@ DAMAGE_SPELLS = {
             [['50'], ['50'], ['50'], ['50']],
             None,
             ['buff_str', 'buff_int', 'buff_cha', 'buff_agi'],
-        ), is_linked=(2, 'Runic Overcharge'), casting={'ap': [2], 'cooldown': [2]}, spell_id=13684),
+        ), is_linked=(2, 'Runic Overcharge'), casting={'ap': [2], 'cooldown': [2]}, spell_id=13684, waiting_buffs={0: 'earth_attack_suffered', 1: 'fire_attack_suffered', 2: 'water_attack_suffered', 3: 'air_attack_suffered'}),
         Spell('Arcane Torrent', [200], Effects(
             [['2'],
              ['2'],
@@ -3811,7 +3807,7 @@ DAMAGE_SPELLS = {
             [['15', '20']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2], 'cooldown': [2, 2]}, spell_id=13143),
+        ), casting={'ap': [2, 2], 'cooldown': [2, 2]}, spell_id=13143, waiting_buffs={0: 'target_uses_mp'}),
         Spell('Sentence', [125, 192], Effects(
             [['11-14', '13-16'], ['23-26', '26-30']],
             [['15-18', '17-20'], ['27-31', '32-36']],

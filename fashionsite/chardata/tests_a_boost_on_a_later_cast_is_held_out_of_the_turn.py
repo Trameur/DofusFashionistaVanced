@@ -8,14 +8,26 @@ from django.utils import translation
 from chardata.spell_buffs import get_damage_spells_for_version
 from chardata.spell_combo import Castable, best_turn, conditional_extras
 
-VERSIONS = ('dofus3', 'beta')
+VERSIONS = ('dofus3', 'beta', 'dofus2')
 SWORD_OF_FATE, IOPS_WRATH, ATONEMENT_ARROW, PUNITIVE_ARROW = 13111, 13124, 32438, 32456
+DOFUS2_ATONEMENT_ARROW, DOFUS2_PUNITIVE_ARROW = 13053, 13057
 # {spell: (class, {trigger: boost per grade})}, from the spells' own 293 rows
-LIVE = {
+MODERN = {
     SWORD_OF_FATE: ('Iop', {'later_cast_2_turns': [30, 40]}),
     IOPS_WRATH: ('Iop', {'later_cast_3_turns': [110]}),
     ATONEMENT_ARROW: ('Cra', {'later_cast_2_turns': [29, 36], 'later_cast_4_turns': [29, 36]}),
     PUNITIVE_ARROW: ('Cra', {'later_cast_1_turn': [17, 24], 'later_cast_2_turns': [25, 32]}),
+}
+LIVE_BY_VERSION = {
+    'dofus3': MODERN,
+    'beta': MODERN,
+    'dofus2': {
+        SWORD_OF_FATE: ('Iop', {'later_cast_2_turns': [30, 40]}),
+        IOPS_WRATH: ('Iop', {'later_cast_3_turns': [110]}),
+        DOFUS2_ATONEMENT_ARROW: ('Cra', {'later_cast_3_turns': [35, 43], 'later_cast_6_turns': [35, 43]}),
+        DOFUS2_PUNITIVE_ARROW: ('Cra', {'later_cast_2_turns': [23, 29, 36],
+                                        'later_cast_4_turns': [23, 29, 36]}),
+    },
 }
 RECOVERY = "Les dommages du sort sont augmentés à la récupération du sort."
 NEXT_CASTS = "Les dommages du sort sont augmentés pour les prochains lancers."
@@ -23,6 +35,9 @@ LABEL = {'en': {'later_cast_2_turns': 'on its cast 2 turns later',
                 'later_cast_3_turns': 'on its cast 3 turns later'},
          'fr': {'later_cast_2_turns': 'lors de son lancer 2 tours plus tard',
                 'later_cast_3_turns': 'lors de son lancer 3 tours plus tard'}}
+SIX_TURNS_LATER = {'en': 'on its cast 6 turns later', 'fr': 'lors de son lancer 6 tours plus tard',
+                   'es': 'en su lanzamiento 6 turnos después', 'pt': 'no seu lançamento 6 turnos depois',
+                   'de': 'beim Wirken 6 Runden später'}
 
 _STATS = {'str': 200, 'int': 200, 'cha': 200, 'agi': 200, 'pow': 0, 'dam': 0,
           'cridam': 0, 'heals': 0, 'perspedam': 0, 'perweadam': 0,
@@ -96,14 +111,13 @@ class TheGeneratorHoldsTheBoostedLaterCastsTests(SimpleTestCase):
         self.assertEqual(entry.conditional, {1: 'later_cast_1_turn', 2: 'later_cast_2_turns'})
         self.assertEqual(entry.non_crit_ranges, [['31-35'], ['48-52'], ['56-60']])
 
-    def test_a_boost_off_its_shape_stops_the_generator(self):
+    def test_a_boost_off_its_shape_is_flagged_and_gets_no_copy(self):
         cases = {
             'card lost the sentence': _raw(text='Occasionne des dommages.'),
             'boost lasts two turns': _raw(duration=2),
             'boost on every target': _raw(mask='a'),
             'boost lands before the spell is cast again': _raw(boosts=((1, 30),)),
             'boost waits five turns': _raw(boosts=((5, 30),), interval=5),
-            'boost is shown only': _raw(flags=16),
             'boost of zero': _raw(boosts=((2, 0),)),
             'two boosts for one cast': _raw(boosts=((2, 30), (2, 30))),
             'critical boost differs': _raw(crit_boosts=((2, 35),)),
@@ -115,22 +129,39 @@ class TheGeneratorHoldsTheBoostedLaterCastsTests(SimpleTestCase):
         }
         for case, raw in cases.items():
             with self.subTest(case=case):
-                with self.assertRaises(SystemExit):
-                    _generator().convert_spell(raw)
+                entry = _generator().convert_spell(raw)
+                self.assertTrue(entry.boost_problem)
+                self.assertFalse(entry.conditional)
 
-    def test_an_unlisted_spell_whose_own_boost_waits_is_flagged_and_a_shown_only_one_is_not(self):
+    def test_any_spell_whose_own_boost_waits_is_read_from_its_rows_and_a_shown_only_one_is_not(self):
         gen = _generator()
-        self.assertTrue(gen.convert_spell(_raw(spell_id=1)).boost_problem)
-        self.assertIsNone(gen.convert_spell(_raw(spell_id=1, flags=16)).boost_problem)
-        with mock.patch.object(gen, 'BOOSTS_ON_A_LATER_CAST', {}):
-            self.assertIsNone(gen.convert_spell(_raw(spell_id=1)).boost_problem)
+        entry = gen.convert_spell(_raw(spell_id=1))
+        self.assertIsNone(entry.boost_problem)
+        self.assertEqual(entry.conditional, {1: 'later_cast_2_turns'})
+        shown_only = gen.convert_spell(_raw(spell_id=1, flags=16))
+        self.assertIsNone(shown_only.boost_problem)
+        self.assertFalse(shown_only.conditional)
+
+    def test_a_boost_six_turns_later_gets_its_own_copy(self):
+        entry = _generator().convert_spell(_raw(DOFUS2_ATONEMENT_ARROW, 'Les dommages du sort sont augmentés '
+                                                'pour un tour au troisième tour après son lancer, et de '
+                                                'nouveau au sixième tour après son lancer.',
+                                                boosts=((3, 35), (6, 35)), interval=3))
+        self.assertIsNone(entry.boost_problem)
+        self.assertEqual(entry.conditional, {1: 'later_cast_3_turns', 2: 'later_cast_6_turns'})
+
+    def test_a_scraper_template_with_no_stack_cap_is_no_ladder(self):
+        entry = _generator().convert_spell(_raw(stackable={'per_stack': [30], 'max_stacks': [None]}))
+        self.assertIsNone(entry.boost_problem)
+        self.assertEqual(entry.conditional, {1: 'later_cast_2_turns'})
 
 
 class TheLiveSpellsHoldTheirBoostedCastsTests(SimpleTestCase):
 
     def test_each_boosted_cast_is_a_copy_of_the_hit_raised_by_its_boost_and_no_ladder_is_left(self):
         for version in VERSIONS:
-            for spell_id, (_class, boosts) in LIVE.items():
+            _in_version(self, version)
+            for spell_id, (_class, boosts) in LIVE_BY_VERSION[version].items():
                 spell = _spell(version, spell_id)
                 digest = spell.get_effects_digest()
                 with self.subTest(version=version, spell=spell_id):
@@ -148,7 +179,7 @@ class TheLiveSpellsHoldTheirBoostedCastsTests(SimpleTestCase):
     def test_the_cast_lands_the_base_hit_and_never_a_boosted_one(self):
         for version in VERSIONS:
             _in_version(self, version)
-            for spell_id in LIVE:
+            for spell_id in LIVE_BY_VERSION[version]:
                 cast = _cast(_spell(version, spell_id))
                 for alternatives in (cast.plain_alternatives, cast.crit_alternatives):
                     landed = {id(effect) for alternative in alternatives for effect in alternative}
@@ -159,7 +190,7 @@ class TheLiveSpellsHoldTheirBoostedCastsTests(SimpleTestCase):
     def test_the_turn_counts_the_base_hit_and_each_boosted_cast_shows_apart(self):
         for version in VERSIONS:
             _in_version(self, version)
-            for spell_id, (_class, boosts) in LIVE.items():
+            for spell_id, (_class, boosts) in LIVE_BY_VERSION[version].items():
                 spell = _spell(version, spell_id)
                 cast = _cast(spell)
                 total, order = best_turn(dict(_STATS), [cast], cast.cost, game_version=version,
@@ -197,6 +228,12 @@ class TheLiveSpellsHoldTheirBoostedCastsTests(SimpleTestCase):
                     self.assertEqual(sorted(entry['label'] for entry in combo['conditional']
                                             if entry['damage']),
                                      sorted(LABEL[language].values()))
+
+    def test_a_cast_six_turns_later_is_named_in_every_language(self):
+        from chardata import spells_view
+        for language, label in SIX_TURNS_LATER.items():
+            with translation.override(language), self.subTest(language=language):
+                self.assertEqual(label, str(spells_view._CONDITIONAL_LABELS['later_cast_6_turns']))
 
 
 class TheBlindGatePricesABoostedCastByItsBoostTests(SimpleTestCase):

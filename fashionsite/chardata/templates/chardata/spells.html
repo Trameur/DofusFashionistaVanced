@@ -926,7 +926,8 @@
     function whatRowWaitsFor(spell, index, isCrit) {
         var late = (isCrit && spell.delayed_crit) ? spell.delayed_crit
                                                   : (spell.delayed || {});
-        return (spell.conditional || {})[String(index)] || late[String(index)];
+        return (spell.conditional || {})[String(index)] || late[String(index)]
+               || (spell.waiting_buffs || {})[String(index)];
     }
 
     // Rows that always land outside the aggregate groups; the server names them so the table and the best turn agree.
@@ -1118,11 +1119,13 @@
             }
             
         } else {
+            var scaledWaitsFor = null;
             for (var i = 0; i < finalDamage.length; i++) {
                 if (isPaddingHit(damage[i])) {
                     continue;
                 }
                 if (shouldHideBuffHit(spell, finalDamage[i])) {
+                    scaledWaitsFor = scaledWaitsFor || whatRowWaitsFor(spell, i, isCrit);
                     continue;
                 }
                 writeDamageLine(finalDamage[i].element, finalDamage[i].min_dam,
@@ -1132,6 +1135,9 @@
             }
         }
         appendScalingBuffRows(spell, table);
+        if (scaledWaitsFor) {
+            writeWaitingNote(table, scaledWaitsFor);
+        }
         appendHpShareRows(spell, table, isCrit, rank);
         appendDamageTakenRows(spell, table, isCrit, rank);
         return table;
@@ -1208,12 +1214,16 @@
         str += "</span>";
         cell.append(str);
         if (waitsFor) {
-            var note = $("<tr></tr>");
-            var noteCell = $("<td align='center' class='waiting-row'></td>");
-            noteCell.text(waitsFor);
-            table.append(note);
-            note.append(noteCell);
+            writeWaitingNote(table, waitsFor);
         }
+    }
+
+    function writeWaitingNote(table, waitsFor) {
+        var note = $("<tr></tr>");
+        var noteCell = $("<td align='center' class='waiting-row'></td>");
+        noteCell.text(waitsFor);
+        table.append(note);
+        note.append(noteCell);
     }
 
     function appendScalingBuffRows(spell, table) {

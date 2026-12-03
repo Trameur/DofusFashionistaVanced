@@ -4,7 +4,8 @@
 from django.test import SimpleTestCase
 
 # Chance values whose two-line panel showed a total that was not the sum of its lines
-_CHANCES_TEMOINS = (550, 557, 662, 669, 704, 711)
+_CHANCES_TEMOINS = (192, 216, 244, 268, 288, 308)
+_PA_TEMOINS = 10
 
 _VERSION = 'dofus2'
 _CLASSE = 'Osamodas'
@@ -47,7 +48,7 @@ class TheDelayedRowsAddUpToTheirTotalTests(SimpleTestCase):
     def test_the_witnesses_still_show_two_rows(self):
         maigres = []
         for chance in _CHANCES_TEMOINS:
-            panneau = _panneau(chance)
+            panneau = _panneau(chance, _PA_TEMOINS)
             self.assertIsNotNone(panneau, chance)
             lignes = panneau.get('later') or []
             if len(lignes) < 2:
@@ -60,7 +61,7 @@ class TheDelayedRowsAddUpToTheirTotalTests(SimpleTestCase):
     def test_the_rows_add_up_to_the_total(self):
         faux = []
         for chance in _CHANCES_TEMOINS:
-            panneau = _panneau(chance)
+            panneau = _panneau(chance, _PA_TEMOINS)
             lignes = panneau.get('later') or []
             somme = sum(ligne['damage'] for ligne in lignes)
             if somme != panneau.get('later_total'):
@@ -72,9 +73,9 @@ class TheDelayedRowsAddUpToTheirTotalTests(SimpleTestCase):
             'which a reader checking the addition sees: %s' % faux)
 
     def test_the_total_keeps_the_accurate_value(self):
-        panneau = _panneau(550)
-        self.assertEqual(503, panneau['later_total'])
-        self.assertEqual([214, 289],
+        panneau = _panneau(192, _PA_TEMOINS)
+        self.assertEqual(264, panneau['later_total'])
+        self.assertEqual([115, 149],
                          [ligne['damage'] for ligne in panneau['later']])
 
     def test_a_single_row_still_says_the_whole_total(self):

@@ -1139,6 +1139,9 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
         {str(index): str(_DELAYED_LABELS.get(when, when))
          for index, when in crit_delayed.items()}
         if crit_delayed is not None else None)
+    web_digest['waiting_buffs'] = {
+        str(index): str(_CONDITIONAL_LABELS.get(token) or _DELAYED_LABELS.get(token, token))
+        for index, token in (getattr(spell, 'waiting_buffs', None) or {}).items()}
     web_digest['buff_scaling'] = spell.buff_scaling
     web_digest['hp_share'] = _hp_share_digest(hp_share, len(spell.level_req),
                                               current_language)
@@ -1555,6 +1558,17 @@ _CONDITIONAL_LABELS = {
         _lazy("at the end of the target's turn, and only if it landed no "
               "critical hit"),
     'healed': _lazy("only if the target is healed"),
+    'dispelled': _lazy("only if the target is unbewitched"),
+    'attacked_in_close_combat_or_dispelled':
+        _lazy("only if the target is attacked in close combat or unbewitched"),
+    'target_uses_mp': _lazy("only when the target uses MP, for each MP used"),
+    'earth_attack_suffered':
+        _lazy("only on the attacker, when the target suffers an Earth attack"),
+    'fire_attack_suffered':
+        _lazy("only on the attacker, when the target suffers a Fire attack"),
+    'water_attack_suffered':
+        _lazy("only on the attacker, when the target suffers a Water attack"),
+    'air_attack_suffered': _lazy("only on the attacker, when the target suffers an Air attack"),
     'displaced':
         _lazy("only if the target attracts, repels, switches places or "
               "deals pushback damage"),
@@ -1594,6 +1608,9 @@ _CONDITIONAL_LABELS = {
     'initial_enemy':
         _lazy("only on the enemy it hit first, when the spell is then cast on "
               "another target"),
+    'initial_ally':
+        _lazy("only on the initial allied fighter and another allied fighter, "
+              "when the spell is then cast on this other fighter"),
     'cast_two_turns_later':
         _lazy("on its cast 2 turns later, and only if the spell is not cast "
               "again on the following turn"),
@@ -1602,6 +1619,7 @@ _CONDITIONAL_LABELS = {
     'later_cast_2_turns': _lazy("on its cast 2 turns later"),
     'later_cast_3_turns': _lazy("on its cast 3 turns later"),
     'later_cast_4_turns': _lazy("on its cast 4 turns later"),
+    'later_cast_6_turns': _lazy("on its cast 6 turns later"),
     'cast_after_two_casts':
         _lazy("on its cast once 2 earlier casts stack their boost"),
     'on_a_telefrag_target':

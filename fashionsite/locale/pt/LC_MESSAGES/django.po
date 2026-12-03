@@ -7643,6 +7643,27 @@ msgstr ""
 msgid "only if the target is healed"
 msgstr "apenas se o alvo for curado"
 
+msgid "only if the target is unbewitched"
+msgstr "apenas se o alvo for desencantado"
+
+msgid "only if the target is attacked in close combat or unbewitched"
+msgstr "apenas se o alvo for atacado no corpo a corpo ou desencantado"
+
+msgid "only when the target uses MP, for each MP used"
+msgstr "apenas quando o alvo utiliza PM, para cada PM utilizado"
+
+msgid "only on the attacker, when the target suffers an Earth attack"
+msgstr "apenas no atacante, quando o alvo sofre um ataque de Terra"
+
+msgid "only on the attacker, when the target suffers a Fire attack"
+msgstr "apenas no atacante, quando o alvo sofre um ataque de Fogo"
+
+msgid "only on the attacker, when the target suffers a Water attack"
+msgstr "apenas no atacante, quando o alvo sofre um ataque de Água"
+
+msgid "only on the attacker, when the target suffers an Air attack"
+msgstr "apenas no atacante, quando o alvo sofre um ataque de Ar"
+
 msgid "only on an ally, never on an enemy"
 msgstr "apenas em um aliado, nunca em um inimigo"
 
@@ -7686,6 +7707,9 @@ msgstr "no seu lançamento 3 turnos depois"
 msgid "on its cast 4 turns later"
 msgstr "no seu lançamento 4 turnos depois"
 
+msgid "on its cast 6 turns later"
+msgstr "no seu lançamento 6 turnos depois"
+
 msgid "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 msgstr "apenas em um alvo que esteja Telefrag, e depois nos lançamentos seguintes do feitiço durante 3 turnos"
 
@@ -7694,6 +7718,9 @@ msgstr "no seu lançamento 2 turnos depois, e apenas se o feitiço não for lan�
 
 msgid "only on the enemy it hit first, when the spell is then cast on another target"
 msgstr "apenas no inimigo atingido primeiro, quando o feitiço é lançado depois em outro alvo"
+
+msgid "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
+msgstr "apenas no combatente aliado inicial e em outro combatente aliado, quando o feitiço é lançado depois nesse outro combatente"
 
 msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"
 msgstr "apenas se lançado em um Fogo-Fátuo do lançador, e apenas nos inimigos ao redor dele"

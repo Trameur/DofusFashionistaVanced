@@ -315,7 +315,8 @@ class Spell:
     def __init__(self, name, level_req, effects, aggregates=[],
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
-                 delayed=None, delayed_crit=None, stacks_on_recast=False):
+                 delayed=None, delayed_crit=None, stacks_on_recast=False,
+                 recast_needs_prey=False, waiting_buffs=None):
         # Ankama spell id from the 2.73 archive, None for hand-written specs
         self.spell_id = spell_id
         self.name = name
@@ -335,7 +336,10 @@ class Spell:
         self.delayed = delayed or {}
         # Critical hits can have different rows
         self.delayed_crit = delayed_crit if delayed_crit is not None else None
+        # {row index: what it waits for} for buff rows that do not land on the cast
+        self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
+        self.recast_needs_prey = recast_needs_prey
 
     def ap_cost(self, level_index=-1):
         """AP a cast costs at that spell level, or None if it is not known."""
@@ -647,10 +651,10 @@ DAMAGE_SPELLS = {
             ['buff_pow', 'buff_pshdam'],
         ), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4], 'crit': [25, 25, 25]}, spell_id=13052),
         Spell('Atonement Arrow', [75, 142], Effects(
-            [['28-30', '35-37']],
-            [['34-36', '42-44']],
-            [WATER],
-        ), is_linked=(1, 'Redemption Arrow'), casting={'ap': [4, 4], 'cooldown': [3, 3], 'crit': [25, 25]}, spell_id=13053),
+            [['28-30', '35-37'], ['63-65', '78-80'], ['63-65', '78-80']],
+            [['34-36', '42-44'], ['69-71', '85-87'], ['69-71', '85-87']],
+            [WATER, WATER, WATER],
+        ), is_linked=(1, 'Redemption Arrow'), casting={'ap': [4, 4], 'cooldown': [3, 3], 'crit': [25, 25]}, spell_id=13053, conditional={1: 'later_cast_3_turns', 2: 'later_cast_6_turns'}),
         Spell("Bat's Eye", [50, 117, 184], Effects(
             [['15-17', '21-23', '25-27']],
             [['18-21', '24-27', '29-32']],
@@ -668,10 +672,14 @@ DAMAGE_SPELLS = {
             steals=[True],
         ), is_linked=(1, 'Assailing Arrow'), casting={'ap': [2, 2, 2], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=13056),
         Spell('Punitive Arrow', [65, 131, 198], Effects(
-            [['21-23', '26-28', '29-31']],
-            [['26-28', '31-33', '35-37']],
-            [EARTH],
-        ), is_linked=(1, 'Arrow of Judgement'), casting={'ap': [4, 4, 4], 'cooldown': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13057),
+            [['21-23', '26-28', '29-31'],
+             ['44-46', '55-57', '65-67'],
+             ['44-46', '55-57', '65-67']],
+            [['26-28', '31-33', '35-37'],
+             ['49-51', '60-62', '71-73'],
+             ['49-51', '60-62', '71-73']],
+            [EARTH, EARTH, EARTH],
+        ), is_linked=(1, 'Arrow of Judgement'), casting={'ap': [4, 4, 4], 'cooldown': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13057, conditional={1: 'later_cast_2_turns', 2: 'later_cast_4_turns'}),
         Spell('Raining Arrows', [95, 162], Effects(
             [['19-21', '24-26']],
             [['23-25', '29-31']],
@@ -1460,7 +1468,7 @@ DAMAGE_SPELLS = {
             [['150', '200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2], 'per_turn': [2, 2], 'per_target': [1, 1]}, spell_id=14591),
+        ), aggregates=[('Through a portal', [0])], casting={'ap': [2, 2], 'per_turn': [2, 2], 'per_target': [1, 1]}, spell_id=14591),
         Spell('Bullying', [40, 107, 174], Effects(
             [['14-16', '18-20', '23-25']],
             [['17-19', '22-24', '28-30']],
@@ -1789,7 +1797,7 @@ DAMAGE_SPELLS = {
             [['200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13329),
+        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13329, waiting_buffs={0: 'later_turn'}),
         Spell('Expiry', [75, 142], Effects(
             [['33-35', '41-44'], ['33-35', '41-44']],
             [['39-42', '49-53'], ['39-42', '49-53']],
@@ -1814,7 +1822,7 @@ DAMAGE_SPELLS = {
             [['50', '100', '150']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2, 2], 'cooldown': [5, 4, 3]}, spell_id=13342),
+        ), casting={'ap': [2, 2, 2], 'cooldown': [5, 4, 3]}, spell_id=13342, waiting_buffs={0: 'later_turn'}),
         Spell('Auriferous Shovel', [45, 112, 179], Effects(
             [['21-23', '27-31', '33-37']],
             [['25-28', '33-37', '40-44']],
@@ -1884,7 +1892,7 @@ DAMAGE_SPELLS = {
             [['20', '30', '50']],
             None,
             ['buff_pow'],
-        ), is_linked=(1, 'Decadence'), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4]}, spell_id=13362),
+        ), stacks=10, is_linked=(1, 'Decadence'), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4]}, spell_id=13362),
         Spell('Placer Mining', [100, 167], Effects(
             [['23-26', '28-32'], ['7-9', '10-12']],
             [['27-31', '34-38'], ['10-12', '13-15']],
@@ -1938,7 +1946,7 @@ DAMAGE_SPELLS = {
         ), stacks=11, buff_scaling={'selection_count': 11,
  'stack_offset': 1,
  'stats': {'pow': {'base': 20, 'max_effective': 10, 'per_stack': 20}},
- 'type': 'mp_buff'}, casting={'ap': [3], 'cooldown': [4]}, spell_id=14274),
+ 'type': 'mp_buff'}, casting={'ap': [3], 'cooldown': [4]}, spell_id=14274, waiting_buffs={0: 'later_turn'}),
         Spell('Bankruptcy', [60, 127, 194], Effects(
             [['26-29', '32-36', '36-40'], ['30-33', '37-41', '41-45']],
             [['31-35', '39-44', '43-48'], ['35-39', '44-49', '49-54']],
@@ -2020,7 +2028,7 @@ DAMAGE_SPELLS = {
             [['100', '150', '200']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2, 2, 2], 'cooldown': [5, 5, 4]}, spell_id=12995),
+        ), casting={'ap': [2, 2, 2], 'cooldown': [5, 5, 4]}, spell_id=12995, waiting_buffs={0: 'dispelled'}),
         Spell("Shepherd's Crook", [45, 112, 179], Effects(
             [['15-17', '20-22', '24-27']],
             [['18-20', '24-27', '29-32']],
@@ -2922,10 +2930,10 @@ DAMAGE_SPELLS = {
             [EARTH],
         ), stacks=2, is_linked=(1, 'Fracture'), casting={'ap': [3, 3, 3], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13106),
         Spell('Sword of Fate', [80, 147], Effects(
-            [['31-34', '38-42']],
-            [['37-40', '46-50']],
-            [FIRE],
-        ), is_linked=(1, 'Tumult'), casting={'ap': [4, 4], 'cooldown': [2, 2], 'crit': [25, 25]}, spell_id=13111),
+            [['31-34', '38-42'], ['61-64', '78-82']],
+            [['37-40', '46-50'], ['67-70', '86-90']],
+            [FIRE, FIRE],
+        ), is_linked=(1, 'Tumult'), casting={'ap': [4, 4], 'cooldown': [2, 2], 'crit': [25, 25]}, spell_id=13111, conditional={1: 'later_cast_2_turns'}),
         Spell('Blow', [30, 97, 164], Effects(
             [['8-10', '10-12', '13-15']],
             [['11-13', '13-15', '16-18']],
@@ -2966,10 +2974,10 @@ DAMAGE_SPELLS = {
             [EARTH, EARTH],
         ), aggregates=[('Target that is not a summon', [0]), ('Target that is a summon', [1])], is_linked=(1, 'Sentence'), casting={'ap': [2, 2, 2], 'per_turn': [3, 3, 4], 'per_target': [2, 2, 3], 'crit': [5, 5, 5]}, spell_id=13123),
         Spell("Iop's Wrath", [200], Effects(
-            [['81-100']],
-            [['97-120']],
-            [EARTH],
-        ), is_linked=(2, 'Fit of Rage'), casting={'ap': [7], 'cooldown': [3], 'crit': [25]}, spell_id=13124),
+            [['81-100'], ['191-210']],
+            [['97-120'], ['207-230']],
+            [EARTH, EARTH],
+        ), is_linked=(2, 'Fit of Rage'), casting={'ap': [7], 'cooldown': [3], 'crit': [25]}, spell_id=13124, conditional={1: 'later_cast_3_turns'}),
         Spell('Sword of Iop', [60, 127, 194], Effects(
             [['27-30', '33-37', '37-41']],
             [['32-36', '40-44', '44-49']],
@@ -3036,10 +3044,10 @@ DAMAGE_SPELLS = {
             [AIR, AIR],
         ), is_linked=(2, 'Celestial Sword'), casting={'ap': [5], 'per_turn': [1], 'crit': [25]}, spell_id=13145),
         Spell('Pygmachia', [160], Effects(
-            [['9-11']],
-            [['12-14']],
-            [EARTH],
-        ), is_linked=(2, 'Endurance'), casting={'ap': [2], 'per_turn': [4], 'per_target': [1], 'crit': [5]}, spell_id=13146),
+            [['9-11'], ['27-29'], ['45-47'], ['63-65']],
+            [['12-14'], ['30-32'], ['48-50'], ['66-68']],
+            [EARTH, EARTH, EARTH, EARTH],
+        ), aggregates=[('Stack 0', [0]), ('Stack 1', [1]), ('Stack 2', [2]), ('Stack 3', [3])], is_linked=(2, 'Endurance'), casting={'ap': [2], 'per_turn': [4], 'per_target': [1], 'crit': [5]}, spell_id=13146, stacks_on_recast=True),
         Spell('Sentence', [125, 192], Effects(
             [['11-14', '13-16'], ['23-26', '26-30']],
             [['15-18', '17-20'], ['27-31', '32-36']],
@@ -3258,11 +3266,6 @@ DAMAGE_SPELLS = {
             [FIRE, FIRE],
             heals=[False, True],
         ), aggregates=[('', [0])], is_linked=(1, 'Constriction'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [20, 20, 20]}, spell_id=12551),
-        Spell('High-Energy Shot', [45, 112, 179], Effects(
-            [['30', '40', '50'], ['15', '20', '25']],
-            None,
-            ['buff_final', 'buff_finalheals'],
-        ), casting={'ap': [3, 3, 3], 'cooldown': [4, 4, 4]}, spell_id=12554),
         Spell('Duster', [50, 117, 184], Effects(
             [['21-24', '24-27', '29-33']],
             [['25-28', '29-32', '35-40']],
@@ -3310,11 +3313,6 @@ DAMAGE_SPELLS = {
             [EARTH],
             steals=[True],
         ), is_linked=(2, "Dragon's Breath"), casting={'ap': [3], 'per_turn': [3], 'per_target': [2], 'crit': [15]}, spell_id=12614),
-        Spell('Favouritism', [115, 182], Effects(
-            [['15', '15'], ['5', '5']],
-            None,
-            ['buff_final', 'buff_finalheals'],
-        ), stacks=6, casting={'ap': [3, 3], 'cooldown': [4, 3]}, spell_id=12618),
         Spell('Gambol', [105, 172], Effects(
             [['15-17', '19-21']],
             [['18-20', '23-25']],
@@ -3367,12 +3365,7 @@ DAMAGE_SPELLS = {
             [['110', '150']],
             None,
             ['buff_pow'],
-        ), is_linked=(1, 'Nature Preserve'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'per_target': [1, 1]}, spell_id=18535),
-        Spell('Nature Preserve', [190], Effects(
-            [['200']],
-            None,
-            ['buff_pow'],
-        ), is_linked=(2, 'Animal Tandem'), casting={'ap': [2], 'cooldown': [2]}, spell_id=18656),
+        ), casting={'ap': [3, 3], 'per_turn': [2, 2], 'per_target': [1, 1]}, spell_id=18535),
         Spell('Geyser', [1, 67, 133], Effects(
             [['15-17', '20-22', '25-28']],
             [['18-20', '23-26', '30-33']],
@@ -3451,10 +3444,22 @@ DAMAGE_SPELLS = {
             [AIR],
         ), is_linked=(1, 'Tetanisation'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [10, 10]}, spell_id=13765),
         Spell('Carcass', [40, 107, 174], Effects(
-            [['5-7', '7-9', '9-11']],
-            [['6-8', '9-11', '11-13']],
-            [AIR],
-        ), stacks=4, is_linked=(1, 'Beaten'), casting={'ap': [2, 2, 2], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=13768),
+            [['5-7', '7-9', '9-11'],
+             ['9-11', '12-14', '15-17'],
+             ['13-15', '17-19', '21-23'],
+             ['13-15', '22-24', '27-29'],
+             ['13-15', '22-24', '33-35']],
+            [['6-8', '9-11', '11-13'],
+             ['10-12', '14-16', '17-19'],
+             ['14-16', '19-21', '23-25'],
+             ['14-16', '24-26', '29-31'],
+             ['14-16', '24-26', '35-37']],
+            [AIR, AIR, AIR, AIR, AIR],
+        ), aggregates=[('Stack 0', [0]),
+ ('Stack 1', [1]),
+ ('Stack 2', [2]),
+ ('Stack 3', [3]),
+ ('Stack 4', [4])], stacks=4, is_linked=(1, 'Beaten'), casting={'ap': [2, 2, 2], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=13768, stacks_on_recast=True, recast_needs_prey=True),
         Spell('R-Canine', [30, 97, 164], Effects(
             [['50', '70', '100']],
             None,
@@ -3535,10 +3540,22 @@ DAMAGE_SPELLS = {
             [AIR],
         ), is_linked=(2, 'Tracking'), casting={'ap': [4, 4], 'per_turn': [2, 2], 'crit': [25, 25]}, spell_id=13804),
         Spell('Marrow Bone', [1, 67, 133], Effects(
-            [['12-14', '16-19', '21-24']],
-            [['15-17', '20-22', '25-29']],
-            [WATER],
-        ), stacks=4, is_linked=(1, 'Muzzle'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13762),
+            [['12-14', '16-19', '21-24'],
+             ['18-20', '23-26', '29-32'],
+             ['24-26', '30-33', '37-40'],
+             ['24-26', '37-40', '45-48'],
+             ['24-26', '37-40', '53-56']],
+            [['15-17', '20-22', '25-29'],
+             ['21-23', '27-29', '33-37'],
+             ['27-29', '34-36', '41-45'],
+             ['27-29', '41-43', '49-53'],
+             ['27-29', '41-43', '57-61']],
+            [WATER, WATER, WATER, WATER, WATER],
+        ), aggregates=[('Stack 0', [0]),
+ ('Stack 1', [1]),
+ ('Stack 2', [2]),
+ ('Stack 3', [3]),
+ ('Stack 4', [4])], stacks=4, is_linked=(1, 'Muzzle'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13762, stacks_on_recast=True, recast_needs_prey=True),
         Spell('Carrion', [1, 68, 134], Effects(
             [['18-20', '25-27', '29-32']],
             [['22-24', '30-33', '35-38']],

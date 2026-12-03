@@ -7781,6 +7781,27 @@ msgstr ""
 msgid "only if the target is healed"
 msgstr "seulement si la cible est soignée"
 
+msgid "only if the target is unbewitched"
+msgstr "seulement si la cible est désenvoûtée"
+
+msgid "only if the target is attacked in close combat or unbewitched"
+msgstr "seulement si la cible est attaquée en mêlée ou désenvoûtée"
+
+msgid "only when the target uses MP, for each MP used"
+msgstr "seulement quand la cible utilise des PM, pour chaque PM utilisé"
+
+msgid "only on the attacker, when the target suffers an Earth attack"
+msgstr "seulement sur l'attaquant, quand la cible subit une attaque Terre"
+
+msgid "only on the attacker, when the target suffers a Fire attack"
+msgstr "seulement sur l'attaquant, quand la cible subit une attaque Feu"
+
+msgid "only on the attacker, when the target suffers a Water attack"
+msgstr "seulement sur l'attaquant, quand la cible subit une attaque Eau"
+
+msgid "only on the attacker, when the target suffers an Air attack"
+msgstr "seulement sur l'attaquant, quand la cible subit une attaque Air"
+
 msgid "only on an ally, never on an enemy"
 msgstr "seulement sur un allié, jamais sur un ennemi"
 
@@ -7824,6 +7845,9 @@ msgstr "lors de son lancer 3 tours plus tard"
 msgid "on its cast 4 turns later"
 msgstr "lors de son lancer 4 tours plus tard"
 
+msgid "on its cast 6 turns later"
+msgstr "lors de son lancer 6 tours plus tard"
+
 msgid "only on a target that has Telefrag, then on the spell's next casts for 3 turns"
 msgstr "seulement sur une cible Téléfrag, puis sur les lancers suivants du sort pendant 3 tours"
 
@@ -7832,6 +7856,9 @@ msgstr "lors de son lancer 2 tours plus tard, et seulement si le sort n'est pas 
 
 msgid "only on the enemy it hit first, when the spell is then cast on another target"
 msgstr "seulement sur l'ennemi touché en premier, quand le sort est ensuite lancé sur une autre cible"
+
+msgid "only on the initial allied fighter and another allied fighter, when the spell is then cast on this other fighter"
+msgstr "seulement sur le combattant allié initial et un autre combattant allié, quand le sort est ensuite lancé sur cet autre combattant"
 
 msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the enemies around it"
 msgstr "seulement si le sort est lancé sur un Feu Follet du lanceur, et seulement sur les ennemis autour de lui"
