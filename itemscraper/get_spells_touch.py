@@ -1059,7 +1059,16 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
         'delayed': delayed or None,
         'delayed_crit': delayed_crit,
     }
-    return grown_by_its_casts(spell, ranks, entry, spells, spell_levels)
+    entry = grown_by_its_casts(spell, ranks, entry, spells, spell_levels)
+    if _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
+        entry = dict(entry, crit_ranges=None, delayed_crit=None)
+    return entry
+
+
+def _never_crits(ranks):
+    """No critical row and a 0 critical rate on every rank: the game says twice it never lands one."""
+    return not any(rank.get('criticalEffect') or int(rank.get('criticalHitProbability') or 0)
+                   for rank in ranks)
 
 
 # The moments a row waits for instead of landing, on the cast or later
@@ -1411,7 +1420,8 @@ def emit_module(by_class, spell_names, path, taken_by_class=None):
             lines.append("        Spell(%s, %s, Effects(" % (
                 json.dumps(s['name'], ensure_ascii=False), s['levels_req']))
             lines.append("            %s," % json.dumps(s['non_crit_ranges']))
-            lines.append("            %s," % json.dumps(s['crit_ranges']))
+            lines.append("            %s," % (None if s['crit_ranges'] is None
+                                                else json.dumps(s['crit_ranges'])))
             lines.append("            [%s]," % elems)
             steals = [str(token).startswith(STEAL_TOKEN % '') for token in s['elements']]
             if any(steals):

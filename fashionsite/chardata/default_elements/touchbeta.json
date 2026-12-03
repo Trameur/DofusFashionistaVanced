@@ -13,26 +13,26 @@
   "Bellaphone": {
    "20": {"element": "str", "inputs": "b39d87538a9c", "turns": {"agi": 134.0, "cha": 141.6, "int": 87.1, "str": 168.0}},
    "50": {"element": "str", "inputs": "3215bd30598d", "turns": {"agi": 256.1, "cha": 238.6, "int": 102.0, "str": 267.8}},
-   "100": {"element": "str", "inputs": "53b18a5ad2fa", "turns": {"agi": 495.2, "cha": 532.9, "int": 458.1, "str": 586.2}},
-   "150": {"element": "str", "inputs": "66fb293ee040", "turns": {"agi": 784.5, "cha": 780.5, "int": 636.7, "str": 852.5}},
-   "180": {"element": "str", "inputs": "b233ac677e0a", "turns": {"agi": 1075.1, "cha": 1055.6, "int": 779.0, "str": 1139.0}},
-   "200": {"element": "str", "inputs": "93023581ef52", "turns": {"agi": 1450.4, "cha": 1466.9, "int": 1188.3, "str": 1540.5}}
+   "100": {"element": "str", "inputs": "1681c9c49a35", "turns": {"agi": 495.2, "cha": 532.9, "int": 458.1, "str": 586.2}},
+   "150": {"element": "str", "inputs": "9bb615cce79a", "turns": {"agi": 784.5, "cha": 780.5, "int": 636.7, "str": 852.5}},
+   "180": {"element": "str", "inputs": "ae6f9031b15e", "turns": {"agi": 1075.1, "cha": 1055.6, "int": 779.0, "str": 1139.0}},
+   "200": {"element": "str", "inputs": "1d87d25f68d7", "turns": {"agi": 1450.4, "cha": 1466.9, "int": 1188.3, "str": 1540.5}}
   },
   "Cra": {
    "20": {"element": "str", "inputs": "c37348a2bea7", "turns": {"agi": 133.3, "cha": 97.0, "int": 135.5, "str": 163.4}},
    "50": {"element": "str", "inputs": "27b70e21773c", "turns": {"agi": 206.8, "cha": 104.5, "int": 246.5, "str": 274.2}},
-   "100": {"element": "str", "inputs": "ebcaee70dfa2", "turns": {"agi": 462.1, "cha": 302.9, "int": 484.6, "str": 586.5}},
-   "150": {"element": "str", "inputs": "5b27a35bf26a", "turns": {"agi": 757.6, "cha": 465.3, "int": 839.7, "str": 901.2}},
-   "180": {"element": "str", "inputs": "2029d264f8a4", "turns": {"agi": 1050.2, "cha": 644.5, "int": 1120.7, "str": 1182.8}},
-   "200": {"element": "str", "inputs": "7413970489d9", "turns": {"agi": 1412.7, "cha": 754.1, "int": 1479.7, "str": 1614.4}}
+   "100": {"element": "str", "inputs": "b05a6726d31c", "turns": {"agi": 462.1, "cha": 302.9, "int": 484.6, "str": 586.5}},
+   "150": {"element": "str", "inputs": "ffcdff204cc9", "turns": {"agi": 757.6, "cha": 465.3, "int": 839.7, "str": 901.2}},
+   "180": {"element": "str", "inputs": "6b4f5c644388", "turns": {"agi": 1050.2, "cha": 644.5, "int": 1120.7, "str": 1182.8}},
+   "200": {"element": "str", "inputs": "6c88e21b801a", "turns": {"agi": 1412.7, "cha": 754.1, "int": 1479.7, "str": 1614.4}}
   },
   "Ecaflip": {
    "20": {"element": "str", "inputs": "8c88b3b5b81a", "turns": {"agi": 201.8, "cha": 146.7, "int": 114.5, "str": 216.3}},
    "50": {"element": "agi", "inputs": "65fa2b267f70", "turns": {"agi": 351.4, "cha": 258.7, "int": 127.8, "str": 340.3}},
-   "100": {"element": "str", "inputs": "f271726eaaac", "turns": {"agi": 650.2, "cha": 584.4, "int": 266.7, "str": 679.9}},
-   "150": {"element": "str", "inputs": "7be4d05d9f56", "turns": {"agi": 995.8, "cha": 909.1, "int": 411.6, "str": 1051.3}},
-   "180": {"element": "str", "inputs": "7a8effdd3711", "turns": {"agi": 1307.6, "cha": 1203.8, "int": 485.7, "str": 1340.8}},
-   "200": {"element": "str", "inputs": "d8f744db7f6d", "turns": {"agi": 1699.3, "cha": 1580.2, "int": 566.2, "str": 1766.5}}
+   "100": {"element": "str", "inputs": "24fe3c70f69c", "turns": {"agi": 650.2, "cha": 584.4, "int": 266.7, "str": 679.9}},
+   "150": {"element": "str", "inputs": "37125ee1d527", "turns": {"agi": 995.8, "cha": 909.1, "int": 411.6, "str": 1051.3}},
+   "180": {"element": "str", "inputs": "ddb7a4536db2", "turns": {"agi": 1307.6, "cha": 1203.8, "int": 485.7, "str": 1340.8}},
+   "200": {"element": "str", "inputs": "a3c2daf08a27", "turns": {"agi": 1699.3, "cha": 1580.2, "int": 566.2, "str": 1766.5}}
   },
   "Eniripsa": {
    "20": {"element": "int", "inputs": "d50f6634b54c", "kept_for_heals": true, "turns": {"agi": 153.5, "cha": 128.2, "int": 111.2, "str": 79.5}},
@@ -51,12 +51,12 @@
    "200": {"element": "cha", "inputs": "92d557891d98", "turns": {"agi": 303.3, "cha": 1469.7, "int": 1362.0, "str": 1388.9}}
   },
   "Feca": {
-   "20": {"element": "cha", "inputs": "b0f6cc26f147", "turns": {"agi": 97.8, "cha": 176.2, "int": 117.9, "str": 147.8}},
-   "50": {"element": "int", "inputs": "04bd2c566e0f", "turns": {"agi": 125.3, "cha": 276.1, "int": 322.3, "str": 255.3}},
-   "100": {"element": "int", "inputs": "c172539e8d25", "turns": {"agi": 217.3, "cha": 553.8, "int": 604.3, "str": 589.4}},
-   "150": {"element": "str", "inputs": "48172d7f0f12", "turns": {"agi": 309.8, "cha": 928.2, "int": 929.3, "str": 986.9}},
-   "180": {"element": "str", "inputs": "11ae7534697a", "turns": {"agi": 395.2, "cha": 1152.0, "int": 1252.2, "str": 1306.5}},
-   "200": {"element": "str", "inputs": "fd0f37033856", "turns": {"agi": 444.9, "cha": 1409.6, "int": 1566.8, "str": 1710.9}}
+   "20": {"element": "cha", "inputs": "36de5138ead4", "turns": {"agi": 97.8, "cha": 176.2, "int": 117.9, "str": 147.8}},
+   "50": {"element": "int", "inputs": "a710d24a1473", "turns": {"agi": 125.3, "cha": 276.1, "int": 322.3, "str": 255.3}},
+   "100": {"element": "int", "inputs": "4b4a13ffdeb4", "turns": {"agi": 217.3, "cha": 553.8, "int": 604.3, "str": 589.4}},
+   "150": {"element": "str", "inputs": "51dd0e5d5439", "turns": {"agi": 309.8, "cha": 928.2, "int": 929.3, "str": 986.9}},
+   "180": {"element": "str", "inputs": "f89e23ffa399", "turns": {"agi": 395.2, "cha": 1152.0, "int": 1252.2, "str": 1306.5}},
+   "200": {"element": "str", "inputs": "de9bc0586942", "turns": {"agi": 444.9, "cha": 1409.6, "int": 1566.8, "str": 1710.9}}
   },
   "Foggernaut": {
    "20": {"element": "str", "inputs": "b91d1d876e5f", "turns": {"agi": 89.9, "cha": 135.6, "int": 127.7, "str": 156.6}},

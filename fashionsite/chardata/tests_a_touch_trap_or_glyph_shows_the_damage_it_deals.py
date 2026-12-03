@@ -42,8 +42,7 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
         self.assertEqual('Piège Sournois', trap.name)
         self.assertEqual([[(13, 15), (14, 16), (15, 17), (16, 18), (18, 20),
                            (21, 23)]], _rows(trap.effects.non_crit_ranges))
-        self.assertEqual(_rows(trap.effects.non_crit_ranges),
-                         _rows(trap.effects.crit_ranges))
+        self.assertIsNone(trap.effects.crit_ranges)
         self.assertEqual([FIRE], trap.effects.elements)
         self.assertEqual([('Trap damage', [0])], trap.aggregates)
         self.assertEqual({0: 'trap'}, trap.conditional)
