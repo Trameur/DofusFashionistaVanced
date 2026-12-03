@@ -4802,8 +4802,8 @@ msgstr ""
 "Google AdSense e Analytics, consentimento e seus direitos de privacidade."
 
 #: .\chardata\templates\chardata\privacy.html:21
-msgid "Last updated: November 2026"
-msgstr "Última atualização: novembro de 2026"
+msgid "Last updated: December 2026"
+msgstr "Última atualização: dezembro de 2026"
 
 #: .\chardata\templates\chardata\privacy.html:23
 msgid "The Dofus Fashionista (\"we\", \"the site\") is a free, open-source fan site that automatically optimizes equipment sets for the game Dofus. This page explains what data we collect, why, and the choices you have. We are not affiliated with Ankama Games."
@@ -4863,6 +4863,10 @@ msgstr "As importações coladas que não viraram um build completo são apagada
 
 msgid "<b>Exports.</b> When you export one of your builds, or another site fetches a shared build through our API, we count, per day and game version, where each export goes (a JSON file, another build site, or the domain name of the site that fetched it), so we know which exports are used. We never keep which build it was or anything that identifies you."
 msgstr "<b>Exportações.</b> Quando você exporta um dos seus builds, ou quando outro site busca um build compartilhado pela nossa API, contamos, por dia e por versão do jogo, para onde vai cada exportação (um arquivo JSON, outro site de builds ou o nome de domínio do site que buscou o build), para saber quais exportações são usadas. Nunca guardamos qual build era nem nada que identifique você."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
+msgstr "<b>Preferências de exibição.</b> Quando uma página é mostrada a você, contamos, por dia, idioma da página e versão do jogo, em qual design e tema ela foi exibida (e se o tema segue o seu sistema ou foi escolhido no site) e uma categoria de tela (celular, tablet ou computador) deduzida da largura da janela, para saber quais designs continuar melhorando. Nada que identifique você é guardado junto: nem endereço, nem navegador, nem conta."
 
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
