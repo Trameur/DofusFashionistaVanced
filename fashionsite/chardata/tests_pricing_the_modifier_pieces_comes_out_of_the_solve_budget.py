@@ -27,7 +27,7 @@ class _Pricing(_BuildMixin, TestCase):
         model.setup = record
 
         def priced(game_version, char_class, level, weights, stats, temporix=False,
-                   weapon=None, reach=None):
+                   weapon=None, reach=None, distance=None):
             clock.now += pricing_seconds
             return dict(PRICED), {}
         with mock.patch('chardata.fashion_action.MEMORY', _EmptyMemory()), \

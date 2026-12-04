@@ -43,10 +43,13 @@ function $(arg) {
     }
     if (arg.charAt(0) === '.') {
         return {prop: function(name, value) { if (name === 'disabled') { disabled.push(arg); } return this; },
-                css: function() { return this; }, attr: function() { return this; }};
+                css: function() { return this; }, attr: function() { return this; },
+                toggleClass: function() { return this; },
+                find: function() { return {prop: function() { return this; }}; }};
     }
     var none = {length: 0, prop: function() { return none; }, val: function() { return none; },
-                filter: function() { return none; }, each: function() { return none; }};
+                filter: function() { return none; }, each: function() { return none; },
+                on: function() { return none; }, off: function() { return none; }};
     return none;
 }
 function gettext(s) { return s; }

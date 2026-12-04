@@ -43,7 +43,7 @@ from chardata.spell_buffs import (_buff_share, _buff_value, _decide_spell_level,
 from chardata.spell_modifiers import (SpellModifier, base_damage_bonus,
                                       bonus_stats, modified_cast, modified_range, raised_row)
 from chardata.spell_variants import variant_of
-from chardata.turn_reach import MIXED, within_reach
+from chardata.turn_reach import MIN_DISTANCE, MIXED, range_of, within_reach
 
 MAX_CASTS = 8
 CEILING_SCORES = 4096
@@ -333,6 +333,9 @@ class Castable(object):
     worst_faces = 1
     # Longest cast range, filled in by castable_spells
     reach = None
+    # Set by castable_spells when the range stat lengthens the cast, with its shortest range
+    modifiable_range = False
+    min_reach = 0
 
     def __init__(self, spell, level_index, crit):
         self.spell = spell
@@ -1058,9 +1061,15 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             game_version, spell.spell_id, level_index)
         castable.strips_pushback_resist = strips_pushback_resist(
             game_version, spell.spell_id, level_index)
-        span = _rank_of(reference.get(spell.spell_id) or {}, 'range', level_index)
+        entry = reference.get(spell.spell_id) or {}
+        span = _rank_of(entry, 'range', level_index)
         if span:
-            castable.reach = modified_range(span, castable.modifiers)[-1]
+            low, castable.reach = modified_range(span, castable.modifiers)
+            if (_rank_of(entry, 'modifiable_range', level_index)
+                    or any(modifier.kind == 'modifiable_range'
+                           for modifier in castable.modifiers or ())):
+                castable.modifiable_range = True
+                castable.min_reach = low
         out.append(castable)
     return out
 
@@ -1926,9 +1935,10 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
 
 
 def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
-              pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED):
+              pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED,
+              distance=MIN_DISTANCE):
     """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need."""
-    spells = within_reach(spells, reach)
+    spells = within_reach(spells, reach, distance, range_of(stats))
     key = None
     if type(spells) in (list, tuple) and type(stats) is dict:
         try:

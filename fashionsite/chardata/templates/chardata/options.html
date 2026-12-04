@@ -152,6 +152,7 @@
             <span id="turn-reach-name">{% trans "Best turn reach" %}</span><br>
             {% for value, label in turn_reaches %}<label><input type="radio" name="turn_reach" class="change-modifies-state" value="{{ value }}"{% if value == options_dict.turn_reach %} checked{% endif %}>{{ label }}</label>
             {% endfor %}
+            <label class="turn-distance{% if options_dict.turn_reach != 'ranged' %} turn-distance-off{% endif %}">{% trans "Minimum cast distance (cells)" %} <input class="pretty-input change-modifies-state exo-count-input" type="number" name="turn_distance" min="{{ turn_distance_bounds.0 }}" max="{{ turn_distance_bounds.1 }}" step="1" inputmode="numeric" value="{{ options_dict.turn_distance }}" autocomplete="off"{% if options_dict.turn_reach != 'ranged' %} disabled{% endif %}></label>
             <p class="small-explain">{% trans "The casts the best turn counts, and so the weapon the search favours; your buffs always count." %}</p>
         </div>
     </div>

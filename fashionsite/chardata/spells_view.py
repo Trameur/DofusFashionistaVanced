@@ -30,7 +30,8 @@ from chardata.spell_modifiers import (base_damage_bonus, bonus_stats,
 from chardata.spell_reference import (get_spell_reference, lasting_target_states,
                                       localized, reference_by_spell_id, state_name,
                                       target_state_name)
-from chardata.turn_reach import MELEE, MIXED, RANGED, turn_reach, within_reach
+from chardata.turn_reach import (MELEE, MIN_DISTANCE, MIXED, RANGED, range_of, turn_distance,
+                                 turn_reach, within_reach)
 from chardata.util import set_response, get_char_or_raise
 from chardata.weapon_forge_text import conversion_lines
 from django.core.exceptions import PermissionDenied
@@ -449,7 +450,7 @@ def _spell_image_url(spell_name, game_version):
     return static(spell_dir + stem + '.png')
 
 
-def _weapon_castable(solution, reach=MIXED):
+def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
     """The equipped weapon as one more thing the turn can spend its AP on, None when out of reach."""
     from chardata.spell_combo import WeaponCastable
     weapons = (getattr(solution, 'items', None) or {}).get('Weapon') or []
@@ -461,7 +462,7 @@ def _weapon_castable(solution, reach=MIXED):
     if not getattr(weapon, 'ap', 0):
         return None
     castable = WeaponCastable(weapon)
-    if not castable.alternatives or not within_reach([castable], reach):
+    if not castable.alternatives or not within_reach([castable], reach, distance):
         return None
     return castable
 
@@ -483,13 +484,13 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     from chardata.temporix_mode import solution_uses_temporix
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
-    reach = turn_reach(char)
+    reach, distance = turn_reach(char), turn_distance(char)
     spells = within_reach(castable_spells(char.char_class, char.level, game_version,
                                           levels=levels,
                                           modifiers=worn_spell_modifiers(solution,
                                                                          game_version)),
-                          reach)
-    weapon = _weapon_castable(solution, reach)
+                          reach, distance, range_of(stats))
+    weapon = _weapon_castable(solution, reach, distance)
     if weapon is not None:
         spells = spells + [weapon]
     if not ap or not spells:
@@ -504,7 +505,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     total, order = best_turn(stats, spells, ap, standing=standing,
                              game_version=game_version, pushback=pushback,
                              caster_level=char.level, target=target, target_states=marked,
-                             reach=reach)
+                             reach=reach, distance=distance)
     if not order and target is None:
         return None
     language = get_supported_language()
@@ -615,7 +616,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         _raw, raw_order = best_turn(stats, spells, ap, standing=standing,
                                     game_version=game_version, pushback=pushback,
                                     caster_level=char.level, target_states=marked,
-                                    reach=reach)
+                                    reach=reach, distance=distance)
         on_target = _target_fields(
             target, shown_total,
             _burst_total(stats, spells, raw_order, standing, game_version)
@@ -631,7 +632,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'buff_note': str(_BUFF_NOTES['on' if standing else 'off']),
             'melee_note': _melee_note(stats),
             'reach': reach,
-            'reach_note': str(_REACH_NOTES[reach]) if reach in _REACH_NOTES else '',
+            'reach_note': _reach_note(reach, distance),
             'item_effects_note': _item_effects_note([solution], game_version),
             'crit_failure_note': (str(_CRIT_FAILURE_NOTE)
                                   if main_game(game_version) == 'retro' else ''),
@@ -1459,6 +1460,16 @@ _REACH_NOTES = {
     MELEE: _lazy('Melee turn: spells with a range above 1 and ranged weapons are left out, '
                  'only their buffs on you count.'),
 }
+
+_DISTANCE_NOTE = _lazy('Ranged turn from %(distance)s cells: spells and weapons that do not reach '
+                       'that far, your range included, are left out, only their buffs on you '
+                       'count.')
+
+
+def _reach_note(reach, distance):
+    if reach == RANGED and distance > MIN_DISTANCE:
+        return str(_DISTANCE_NOTE) % {'distance': distance}
+    return str(_REACH_NOTES[reach]) if reach in _REACH_NOTES else ''
 
 _ITEM_EFFECTS_NOTE = _lazy('Special effects of worn items are not counted '
                            'here: %(items)s.')

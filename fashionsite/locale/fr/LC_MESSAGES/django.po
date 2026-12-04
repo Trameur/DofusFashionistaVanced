@@ -10729,6 +10729,15 @@ msgstr "Tour à distance : les sorts de portée 1 ou moins et les armes de corps
 msgid "Melee turn: spells with a range above 1 and ranged weapons are left out, only their buffs on you count."
 msgstr "Tour au corps à corps : les sorts de portée supérieure à 1 et les armes à distance sont laissés de côté, seuls leurs buffs sur toi comptent."
 
+#: chardata/templates/chardata/options.html
+msgid "Minimum cast distance (cells)"
+msgstr "Distance minimale de lancer (cases)"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "Ranged turn from %(distance)s cells: spells and weapons that do not reach that far, your range included, are left out, only their buffs on you count."
+msgstr "Tour à distance depuis %(distance)s cases : les sorts et les armes qui ne portent pas aussi loin, ta portée comprise, sont laissés de côté, seuls leurs buffs sur toi comptent."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 

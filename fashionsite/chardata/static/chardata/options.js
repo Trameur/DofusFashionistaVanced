@@ -29,6 +29,12 @@ function exoCount(value) {
     return Math.floor(value);
 }
 
+function showTurnDistance() {
+    var ranged = $('input:radio[name=turn_reach]:checked').val() === 'ranged';
+    $('.turn-distance').toggleClass('turn-distance-off', !ranged)
+        .find('input').prop('disabled', !ranged);
+}
+
 function optionsInit(options) {
     $('input[type=number][name$=_exo]').each(function() {
         $(this).val(exoCount(options[this.name]));
@@ -47,6 +53,10 @@ function optionsInit(options) {
 
     $('input:radio[name=turn_reach]').filter('[value=' + (options.turn_reach || 'mixed') + ']')
         .prop('checked', true);
+    $('input[type=number][name=turn_distance]').val(options.turn_distance || 2);
+    showTurnDistance();
+    $('input:radio[name=turn_reach]').off('change.turnDistance')
+        .on('change.turnDistance', showTurnDistance);
 
     var $mpExoRadios = $('input:radio[name=mp_exo]');
     $mpExoRadios.filter('[value=' + optionsBooleanGelanoToYesNo(options['mp_exo']) + ']')

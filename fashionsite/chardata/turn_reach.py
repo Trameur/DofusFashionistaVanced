@@ -5,16 +5,19 @@ import copy
 from django.utils.translation import gettext_lazy as _
 
 from chardata.char_blobs import read_char_blob
+from chardata.spell_reference import get_spell_reference
 from fashionistapulp.game_versions import get_game_version
 from fashionistapulp.structure import get_current_game_version, get_structure
 
 MELEE_REACH = 1
+MIN_DISTANCE = MELEE_REACH + 1
 
 RANGED = 'ranged'
 MIXED = 'mixed'
 MELEE = 'melee'
 REACHES = (RANGED, MIXED, MELEE)
 OPTION = 'turn_reach'
+DISTANCE_OPTION = 'turn_distance'
 LABELS = ((RANGED, _('Ranged')), (MIXED, _('Mixed')), (MELEE, _('Melee')))
 
 _DAMAGE_FIELDS = ('plain_alternatives', 'crit_alternatives', 'waiting_plain', 'waiting_crit',
@@ -27,7 +30,10 @@ _offered = {}
 def reach_offered(game_version=None):
     """Whether the version's game data gives weapon ranges: without them every weapon would count in every mode."""
     game_version = game_version or get_current_game_version()
-    if not get_game_version(game_version).dofus:
+    try:
+        if not get_game_version(game_version).dofus:
+            return False
+    except KeyError:
         return False
     structure = get_structure(game_version)
     cached = _offered.get(game_version)
@@ -47,13 +53,68 @@ def reach_label(reach):
     return '' if reach not in (RANGED, MELEE) else str(dict(LABELS)[reach])
 
 
-def turn_reach(char):
-    """The build's choice, Mixed for a build that never made one or whose version does not offer it."""
+def _offered_options(char):
+    """The build's options blob, {} when the version does not offer the choice."""
     blob = getattr(char, 'options', None)
     if not blob or not reach_offered(getattr(char, 'game_version', None)):
-        return MIXED
+        return {}
     options = read_char_blob(blob, {}, 'options', char)
-    return read_reach(options.get(OPTION) if isinstance(options, dict) else None)
+    return options if isinstance(options, dict) else {}
+
+
+def turn_reach(char):
+    """The build's choice, Mixed for a build that never made one or whose version does not offer it."""
+    return read_reach(_offered_options(char).get(OPTION))
+
+
+_longest = {}
+
+
+def longest_distance(game_version=None):
+    """The longest spell range of the version's data, the farthest a Ranged turn can ask."""
+    game_version = game_version or get_current_game_version()
+    if game_version not in _longest:
+        _longest[game_version] = max(
+            [span[1] for entries in get_spell_reference(game_version).values()
+             for entry in entries or () for span in entry.get('range') or ()
+             if span and isinstance(span[1], int)] + [MIN_DISTANCE])
+    return _longest[game_version]
+
+
+def read_distance(value, game_version=None):
+    """A whole number of cells within the game's bounds, None otherwise."""
+    if isinstance(value, bool):
+        return None
+    try:
+        distance = int(value)
+    except (TypeError, ValueError):
+        return None
+    if str(distance) != str(value).strip():
+        return None
+    return distance if MIN_DISTANCE <= distance <= longest_distance(game_version) else None
+
+
+def turn_distance(char):
+    """How far from the target every cast of a Ranged turn is made, MIN_DISTANCE in the other modes."""
+    options = _offered_options(char)
+    if read_reach(options.get(OPTION)) != RANGED:
+        return MIN_DISTANCE
+    return (read_distance(options.get(DISTANCE_OPTION), getattr(char, 'game_version', None))
+            or MIN_DISTANCE)
+
+
+def range_of(stats):
+    """The range stat of a set of stats, 0 when it has none."""
+    getter = getattr(stats, 'get', None)
+    return (getter('range', 0) or 0) if getter is not None else 0
+
+
+def cast_reach(castable, range_total=0):
+    """The farthest cell the cast reaches: its longest range, lengthened by the range stat when the game allows it."""
+    reach = getattr(castable, 'reach', None)
+    if reach is None or not getattr(castable, 'modifiable_range', False):
+        return reach
+    return max(getattr(castable, 'min_reach', 0) or 0, reach + range_total)
 
 
 def is_melee(castable):
@@ -89,14 +150,23 @@ def buffs_only(castable):
     return kept
 
 
-def within_reach(castables, reach):
-    """The castables the turn counts in this mode; a cast out of reach keeps only its buffs."""
+def in_reach(castable, reach, distance=MIN_DISTANCE, range_total=0):
+    """Whether the cast counts for its damage: Ranged asks it to be made from distance cells or more."""
+    if reach == MELEE:
+        return is_melee(castable) is not False
+    if reach != RANGED:
+        return True
+    far = cast_reach(castable, range_total)
+    return far is None or far >= distance
+
+
+def within_reach(castables, reach, distance=MIN_DISTANCE, range_total=0):
+    """The castables the turn counts in this mode, on a set of range_total range; a cast out of reach keeps only its buffs."""
     if reach not in (RANGED, MELEE):
         return castables
     kept = []
     for castable in castables:
-        melee = is_melee(castable)
-        if melee is None or melee == (reach == MELEE) or not deals_damage(castable):
+        if in_reach(castable, reach, distance, range_total) or not deals_damage(castable):
             kept.append(castable)
         elif getattr(castable, 'buffs', None):
             kept.append(buffs_only(castable))

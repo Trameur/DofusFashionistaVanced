@@ -11,7 +11,9 @@ _CACHE = {}
 
 APPLIED_KINDS = ('ap_cost', 'per_turn', 'per_target', 'cooldown',
                  'cooldown_set', 'critical', 'damage', 'base_damage', 'heals',
-                 'min_range', 'max_range')
+                 'min_range', 'max_range', 'modifiable_range')
+# Kinds the game gives no number for: the row is there or not
+FLAG_KINDS = ('modifiable_range',)
 
 STAT_OF_KIND = {'critical': 'ch', 'damage': 'dam', 'heals': 'heals'}
 
@@ -53,6 +55,8 @@ def item_spell_modifiers(game_version, ankama_id):
                                        .get(str(ankama_id)) or []):
         entry = effects.get(str(effect_id)) or {}
         kind = entry.get('kind')
+        if value is None and kind in FLAG_KINDS:
+            value = 1
         if kind not in APPLIED_KINDS or value is None:
             continue
         sign = entry.get('sign') or 0

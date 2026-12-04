@@ -10621,6 +10621,15 @@ msgstr "Turno a distancia: se dejan fuera los hechizos de alcance 1 o menos y la
 msgid "Melee turn: spells with a range above 1 and ranged weapons are left out, only their buffs on you count."
 msgstr "Turno cuerpo a cuerpo: se dejan fuera los hechizos de alcance mayor que 1 y las armas a distancia, solo cuentan sus buffs sobre ti."
 
+#: chardata/templates/chardata/options.html
+msgid "Minimum cast distance (cells)"
+msgstr "Distancia mínima de lanzamiento (casillas)"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "Ranged turn from %(distance)s cells: spells and weapons that do not reach that far, your range included, are left out, only their buffs on you count."
+msgstr "Turno a distancia desde %(distance)s casillas: se dejan fuera los hechizos y las armas que no llegan tan lejos, contando tu alcance, solo cuentan sus buffs sobre ti."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este juego no tiene exos: se quedan fuera."
 

@@ -10,7 +10,8 @@ from itertools import combinations
 
 from chardata.presets import ELEMENT_DAMAGE
 from chardata.spell_combo import best_turn, castable_spells, combat_ap
-from chardata.turn_reach import MIXED, turn_reach, within_reach
+from chardata.turn_reach import (MIN_DISTANCE, MIXED, range_of, turn_distance, turn_reach,
+                                 within_reach)
 from chardata.spell_modifiers import item_modifiers_by_spell, spell_modifier_table
 from fashionistapulp.dofus_constants import get_stat_maximum
 from fashionistapulp.structure import (fits_the_class, get_current_game_version, get_structure,
@@ -87,9 +88,11 @@ def turn_changers(game_version, char_class, level):
     return out
 
 
-def _castables(game_version, char_class, level, weapon, modifiers=None, reach=MIXED):
+def _castables(game_version, char_class, level, weapon, modifiers=None, reach=MIXED,
+               distance=MIN_DISTANCE, range_total=0):
     spells = castable_spells(char_class, level, game_version, modifiers=modifiers)
-    return within_reach(spells + [weapon] if weapon is not None else spells, reach)
+    return within_reach(spells + [weapon] if weapon is not None else spells, reach, distance,
+                        range_total)
 
 
 def _raises(elements):
@@ -100,12 +103,13 @@ def _raises(elements):
 
 
 def turn_prices(game_version, char_class, level, stats, elements, ap, weapon=None,
-                reach=MIXED):
+                reach=MIXED, distance=MIN_DISTANCE):
     """(best turn, {stat keys: its gain per unit}), the gains read on the casts of that turn;
     the played characteristics are raised together."""
-    spells = _castables(game_version, char_class, level, weapon, reach=reach)
+    spells = _castables(game_version, char_class, level, weapon, reach=reach, distance=distance,
+                        range_total=range_of(stats))
     base, order = best_turn(stats, spells, ap, game_version=game_version, caster_level=level,
-                            reach=reach)
+                            reach=reach, distance=distance)
     cast = [spell for spell in spells if spell.name in {name for name, _damage in order}]
     per_unit = {}
     for keys, step in _raises(elements):
@@ -113,7 +117,8 @@ def turn_prices(game_version, char_class, level, stats, elements, ap, weapon=Non
         for key in keys:
             raised[key] = raised.get(key, 0) + step
         per_unit[keys] = (best_turn(raised, cast, ap, game_version=game_version,
-                                    caster_level=level, reach=reach)[0] - base) / step
+                                    caster_level=level, reach=reach,
+                                    distance=distance)[0] - base) / step
     return base, per_unit
 
 
@@ -134,26 +139,26 @@ def _modifiers(*changers):
 
 
 def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None,
-               reach=MIXED):
+               reach=MIXED, distance=MIN_DISTANCE):
     """({item id: turn gain}, {(item id, item id): turn lost worn together}, the per unit gains
     of turn_prices) at one AP total."""
     worn_weapon = getattr(weapon, 'weapon', None)
     key = (game_version, char_class, level, tuple(sorted(stats.items())), elements, ap,
            getattr(worn_weapon, 'id', None), getattr(worn_weapon, 'element_maged', None),
-           getattr(worn_weapon, 'forge_key', ()), reach)
+           getattr(worn_weapon, 'forge_key', ()), reach, distance)
     if key in _GAINS:
         return _GAINS[key]
     gains, overlaps, per_unit = {}, {}, {}
     changers = turn_changers(game_version, char_class, level)
     if changers:
         base, per_unit = turn_prices(game_version, char_class, level, stats, elements, ap,
-                                     weapon, reach)
+                                     weapon, reach, distance)
 
         def gain(*pieces):
             worn = _castables(game_version, char_class, level, weapon, _modifiers(*pieces),
-                              reach)
+                              reach, distance, range_of(stats))
             total, _order = best_turn(stats, worn, ap, game_version=game_version,
-                                      caster_level=level, reach=reach)
+                                      caster_level=level, reach=reach, distance=distance)
             return total - base
         paying = []
         for changer in changers:
@@ -175,7 +180,7 @@ def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None
 
 
 def modifier_values(game_version, char_class, level, weights, stats, temporix=False,
-                    weapon=None, reach=MIXED):
+                    weapon=None, reach=MIXED, distance=MIN_DISTANCE):
     """({item id: {AP: objective value}}, {(item id, item id): {AP: objective value}}) on stats,
     the stats of a set of the build, and weapon, its WeaponCastable or None."""
     if not char_class or not level or not stats:
@@ -185,7 +190,7 @@ def modifier_values(game_version, char_class, level, weights, stats, temporix=Fa
     reached = combat_ap(stats.get('ap'), game_version, temporix=temporix)
     for ap in ap_tiers(game_version, reached, temporix):
         gains, lost, per_unit = item_gains(game_version, char_class, level, stats, elements, ap,
-                                           weapon, reach)
+                                           weapon, reach, distance)
         price = turn_price(weights, per_unit) if gains else 0.0
         for item_id, gained in gains.items():
             value = int(round(gained * price))
@@ -253,11 +258,12 @@ def pays_at_the_true_turn(char, priced_input, found, reference):
     if credit <= 0:
         return False
     elements = played_characteristics(priced_input.objective_values)
-    reach = turn_reach(char)
+    reach, distance = turn_reach(char), turn_distance(char)
     _gains, _lost, per_unit = item_gains(game_version, priced_input.char_class,
                                          priced_input.char_level,
                                          dict(reference.get_stats_total()), elements, ap,
-                                         _weapon_castable(reference, reach), reach)
+                                         _weapon_castable(reference, reach, distance), reach,
+                                         distance)
     price = turn_price(priced_input.objective_values, per_unit)
     gain = true_gain(char, found, game_version, worn)
     return (gain + PANEL_ROUNDING) * price >= credit

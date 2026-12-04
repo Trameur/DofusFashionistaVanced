@@ -9639,6 +9639,15 @@ msgstr ""
 msgid "Melee turn: spells with a range above 1 and ranged weapons are left out, only their buffs on you count."
 msgstr ""
 
+#: chardata/templates/chardata/options.html
+msgid "Minimum cast distance (cells)"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "Ranged turn from %(distance)s cells: spells and weapons that do not reach that far, your range included, are left out, only their buffs on you count."
+msgstr ""
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "This game has no exos: they are left out."
 

@@ -29,8 +29,9 @@ from fashionistapulp.exo_options import EXO_OPTIONS
 from fashionistapulp.model import TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 from chardata.temporix_mode import temporix_window
-from chardata.turn_reach import (LABELS as TURN_REACHES, MIXED, OPTION as TURN_REACH, REACHES,
-                                 reach_offered, turn_reach)
+from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
+                                 MIN_DISTANCE, MIXED, OPTION as TURN_REACH, RANGED, REACHES,
+                                 longest_distance, reach_offered, read_distance, turn_reach)
 from chardata.views import forbidden
 
 
@@ -84,6 +85,8 @@ def options_state(char):
     state['inventory_mode'] = get_inventory_mode(saved)
     state['inventory_folder'] = saved.get('inventory_folder')
     state[TURN_REACH] = turn_reach(char)
+    state[TURN_DISTANCE] = (read_distance(saved.get(TURN_DISTANCE), char.game_version)
+                            or MIN_DISTANCE)
     return state
 
 
@@ -98,6 +101,7 @@ def options(request, char_id):
                'dracorune_locked': locks_above_count(char, options),
                'version_options': get_available_options(),
                'turn_reaches': TURN_REACHES,
+               'turn_distance_bounds': (MIN_DISTANCE, longest_distance(char.game_version)),
                'char_id': char_id}
     context.update(temporix_window())
     context.update(inventory_source_context(request, char))
@@ -189,6 +193,10 @@ def parse_options_post(request, char=None):
     if reach is not None:
         options[TURN_REACH] = reach
 
+    distance = _posted_turn_distance(request.POST, char)
+    if distance is not None:
+        options[TURN_DISTANCE] = distance
+
     return options
 
 
@@ -201,6 +209,20 @@ def _posted_turn_reach(post, char):
     if reach == MIXED and TURN_REACH not in stored:
         return None
     return reach
+
+
+def _posted_turn_distance(post, char):
+    """The posted distance, None when nothing is to be stored: outside Ranged, out of bounds, or the default on a build that never chose one."""
+    version = getattr(char, 'game_version', None)
+    if post.get(TURN_REACH) != RANGED or not reach_offered(version):
+        return None
+    distance = read_distance(post.get(TURN_DISTANCE), version)
+    if distance is None:
+        return None
+    stored = read_char_blob(char.options, {}, 'options', char) if char is not None and char.options else {}
+    if distance == MIN_DISTANCE and TURN_DISTANCE not in stored:
+        return None
+    return distance
 
 
 def _posted_dracorunes(post, slots, char):

@@ -733,3 +733,12 @@ div.setup-choice-box {
     margin: 0 0.5em;
     white-space: nowrap;
 }
+
+.turn-reach-box .turn-distance-off {
+    visibility: hidden;
+}
+
+html.fm-modern .turn-reach-box .turn-distance .exo-count-input {
+    width: 5rem;
+    box-sizing: border-box;
+}
