@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from django.test import SimpleTestCase
 
 from chardata.dracorune_fixtures import BetaModelTestCase, SmallModel, build_input, piece, stat_value
-from chardata.range_hinges import hinges_on, range_bounds, range_thresholds
+from chardata.range_hinges import hinges_on, lowest_range, range_bounds, range_thresholds
 from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp.model import MAXIMUM_ABSOLUTE, Model, ModelInput
 from fashionistapulp.structure import set_current_game_version
@@ -13,6 +13,8 @@ from fashionistapulp.structure import set_current_game_version
 STRENGTH = 100
 WITH_RANGE = 60
 RANGE = 4
+MIDDLE_STRENGTH = 80
+MIDDLE_RANGE = 2
 SLOPE = 1.0
 KEY_WITHOUT_HINGES = 716856835884310526
 OPTIONS = {'ap_exo': False, 'mp_exo': False, 'range_exo': False, 'dofus': True, 'trophies': True,
@@ -46,8 +48,8 @@ class TheSolverBuysTheRangeTheTurnPaysForTests(BetaModelTestCase):
         self.strong = piece('Amulet', {'str': STRENGTH}, 0)
         self.far = piece('Amulet', {'str': WITH_RANGE, 'range': RANGE}, 1)
 
-    def solved(self, hinges=(), minimums=None):
-        model = SmallModel([self.strong, self.far])
+    def solved(self, hinges=(), minimums=None, pieces=None):
+        model = SmallModel(pieces or [self.strong, self.far])
         model_input = build_input({'str': 1}, minimums=minimums)
         if hinges:
             model_input.range_hinges = tuple(hinges)
@@ -80,15 +82,50 @@ class TheSolverBuysTheRangeTheTurnPaysForTests(BetaModelTestCase):
         self.assertEqual(self.strong.id, amulet)
 
     def test_a_hinge_never_lowers_a_range_floor(self):
-        for hinges in ((), ((RANGE, 30.0),), ((2, 1.0),)):
+        middle = piece('Amulet', {'str': MIDDLE_STRENGTH, 'range': MIDDLE_RANGE}, 2)
+        for hinges, worn, total in (((), middle, MIDDLE_RANGE),
+                                    (((RANGE, 30.0),), self.far, RANGE),
+                                    (((RANGE, 10.0),), middle, MIDDLE_RANGE),
+                                    (((1, 1000.0),), middle, MIDDLE_RANGE)):
             with self.subTest(hinges=hinges):
-                amulet, reached, _model = self.solved(hinges, minimums={'Range': RANGE})
-                self.assertEqual(self.far.id, amulet)
-                self.assertEqual(RANGE, reached)
+                amulet, reached, _model = self.solved(hinges, {'Range': MIDDLE_RANGE},
+                                                      [self.strong, middle, self.far])
+                self.assertEqual(worn.id, amulet)
+                self.assertEqual(total, reached)
 
     def test_a_costing_hinge_is_refused(self):
         with self.assertRaises(ValueError):
             self.solved(((RANGE, -1.0),))
+
+
+class AHingeAtZeroOrBelowPricesTheCellALowerRangeLosesTests(BetaModelTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.shortening = piece('Amulet', {'str': STRENGTH, 'range': -1}, 0)
+        self.plain = piece('Amulet', {'str': WITH_RANGE}, 1)
+
+    def solved(self, hinges):
+        model = SmallModel([self.shortening, self.plain])
+        model_input = build_input({'str': 1})
+        model_input.range_hinges = tuple(hinges)
+        result = self.solve(model, model_input)
+        reached = {variable.name: round(variable.varValue) for variable in model.problem.pulp_lp.variables()
+                   if variable.name.startswith('rangehinge')}
+        return result.item_per_slot['amulet'], round(stat_value(model, 'range')), reached
+
+    def test_a_hinge_at_zero_keeps_the_range_when_it_pays_more_than_the_strength(self):
+        amulet, reached, columns = self.solved(((0, 50.0),))
+        self.assertEqual((self.plain.id, 0, {'rangehinge_0': 1}), (amulet, reached, columns))
+
+    def test_a_hinge_at_zero_lets_the_range_go_when_it_pays_less(self):
+        amulet, reached, columns = self.solved(((0, 30.0),))
+        self.assertEqual((self.shortening.id, -1, {'rangehinge_0': 0}), (amulet, reached, columns))
+
+    def test_a_hinge_the_lowest_range_reaches_is_always_earned(self):
+        amulet, reached, columns = self.solved(((-1, 30.0), (0, 30.0)))
+        self.assertEqual((self.shortening.id, -1, {'rangehinge_0': 1, 'rangehinge_1': 0}),
+                         (amulet, reached, columns))
 
 
 class TheModelForgetsTheRangeHingesOfItsLastSetupTests(SimpleTestCase):
@@ -180,11 +217,11 @@ class TheThresholdsStayWithinWhatTheGearCanGiveTests(SimpleTestCase):
     def spell(self, reach, modifiable=True, damage=True):
         return SimpleNamespace(reach=reach, modifiable_range=modifiable, is_spell=False if damage else True)
 
-    def bounds(self, minimum=None, maximum=None, temporix=False):
+    def bounds(self, minimum=None, maximum=None, temporix=False, distance=2):
         return range_bounds('dofus3', SimpleNamespace(
             minimum_stats={} if minimum is None else {'Range': minimum},
             maximum_stats={} if maximum is None else {'Range': (maximum, MAXIMUM_ABSOLUTE)},
-            options={'temporix': temporix}))
+            options={'temporix': temporix}), distance)
 
     def test_a_threshold_is_the_range_one_more_spell_needs(self):
         spells = [self.spell(6), self.spell(8), self.spell(9), self.spell(6, modifiable=False),
@@ -202,6 +239,37 @@ class TheThresholdsStayWithinWhatTheGearCanGiveTests(SimpleTestCase):
         spells = [self.spell(6), self.spell(8), self.spell(9)]
         self.assertEqual([4], range_thresholds(spells, 10, *self.bounds(minimum=2)))
         self.assertEqual([], range_thresholds(spells, 10, *self.bounds(maximum=0)))
+
+    def test_past_two_cells_the_thresholds_go_down_to_what_the_gear_can_lose(self):
+        lowest = lowest_range('dofus3')
+        self.assertLess(lowest, 0)
+        self.assertEqual((lowest + 1, 6), self.bounds(distance=3))
+        self.assertEqual((4, 6), self.bounds(minimum=3, distance=3))
+        self.assertEqual((1, 6), self.bounds(minimum=0, distance=3))
+        spells = [self.spell(7), self.spell(9), self.spell(6)]
+        self.assertEqual([-2, 0, 1], range_thresholds(spells, 7, *self.bounds(distance=7)))
+        self.assertEqual([1], range_thresholds(spells, 7, *self.bounds(minimum=0, distance=7)))
+
+    def test_a_spell_whose_shortest_range_reaches_the_distance_gives_no_threshold(self):
+        kept = self.spell(9)
+        kept.min_reach = 7
+        self.assertEqual([], range_thresholds([kept], 7, *self.bounds(distance=7)))
+        kept.min_reach = 6
+        self.assertEqual([-2], range_thresholds([kept], 7, *self.bounds(distance=7)))
+
+    def test_the_gear_lowest_range_counts_each_slot_and_set_once(self):
+        from fashionistapulp.dofus_constants import TYPE_NAME_TO_SLOT_NUMBER
+        from fashionistapulp.structure import get_structure
+        structure = get_structure('dofus3')
+        range_id = structure.get_stat_by_key('range').id
+        pieces = [sum(value for line_id, value in item.stats if line_id == range_id)
+                  for item in structure.get_available_items_list()]
+        sets = [min([0] + [value for _count, line_id, value in item_set.bonus if line_id == range_id])
+                for item_set in structure.get_sets_list()]
+        slots = sum(TYPE_NAME_TO_SLOT_NUMBER.values())
+        self.assertLessEqual(min(pieces) * slots + sum(sets), lowest_range('dofus3'))
+        self.assertGreaterEqual(min(pieces) + min(sets), lowest_range('dofus3'))
+        self.assertLessEqual(lowest_range('dofus3'), lowest_range('dofus3', 1))
 
     def test_a_spell_that_deals_no_damage_gives_no_threshold(self):
         bare = SimpleNamespace(reach=6, modifiable_range=True, is_spell=True)

@@ -5,9 +5,9 @@ import logging
 import math
 import pickle
 
-from chardata.turn_reach import RANGED, deals_damage, turn_distance, turn_reach
+from chardata.turn_reach import MIN_DISTANCE, RANGED, deals_damage, turn_distance, turn_reach
 from chardata.weapon_terms import CHARACTERISTIC_STEP, VERSIONS, TurnReader
-from fashionistapulp.dofus_constants import get_stat_maximum
+from fashionistapulp.dofus_constants import TYPE_NAME_TO_SLOT_NUMBER, get_stat_maximum
 from fashionistapulp.item_effects import played_characteristics
 from fashionistapulp.model import MAXIMUM_ABSOLUTE
 
@@ -22,10 +22,37 @@ def _number(value):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
-def range_bounds(game_version, model_input):
-    """(lowest, highest) total range a hinge can ask: above the player's floor, within the cap and the player's maximum."""
+def lowest_range(game_version, level=None, forbidden=()):
+    """The lowest total range the gear can sum to: the most negative pieces each slot takes and the most negative tier of each set."""
+    from fashionistapulp.structure import get_structure
+    structure = get_structure(game_version)
+    stat_id = structure.get_stat_by_key('range').id
+    by_type = {}
+    for item in structure.get_available_items_list():
+        if (level is not None and item.level > level) or item.id in forbidden:
+            continue
+        value = sum(amount for line_id, amount in item.stats if line_id == stat_id)
+        if value < 0:
+            type_name = structure.get_type_name_by_id(item.type)
+            by_type.setdefault(type_name, []).extend([value] * (2 if type_name == 'Ring' else 1))
+    total = sum(sum(sorted(values)[:TYPE_NAME_TO_SLOT_NUMBER.get(type_name, 1)])
+                for type_name, values in by_type.items())
+    for item_set in structure.get_sets_list():
+        total += min([0] + [amount for _count, line_id, amount in item_set.bonus
+                            if line_id == stat_id])
+    return total
+
+
+def range_bounds(game_version, model_input, distance=MIN_DISTANCE):
+    """(lowest, highest) total range a hinge can ask: above the player's floor, from 1 at 2 cells and from above the gear's lowest range farther, within the cap and the player's maximum."""
     floor = _number((model_input.minimum_stats or {}).get(RANGE))
-    lowest = max(1, math.ceil(floor) + 1) if floor is not None else 1
+    if distance <= MIN_DISTANCE:
+        lowest = max(1, math.ceil(floor) + 1) if floor is not None else 1
+    else:
+        lowest = lowest_range(game_version, getattr(model_input, 'char_level', None),
+                              set(getattr(model_input, 'forbidden_equips', None) or ())) + 1
+        if floor is not None:
+            lowest = max(lowest, math.ceil(floor) + 1)
     options = getattr(model_input, 'options', None) or {}
     highest = get_stat_maximum(game_version, temporix=bool(options.get('temporix'))).get(RANGE)
     entry = (getattr(model_input, 'maximum_stats', None) or {}).get(RANGE)
@@ -41,7 +68,7 @@ def range_thresholds(spells, distance, lowest=1, highest=None):
         reach = getattr(castable, 'reach', None)
         if reach is None or not getattr(castable, 'modifiable_range', False):
             continue
-        if not deals_damage(castable):
+        if not deals_damage(castable) or (getattr(castable, 'min_reach', 0) or 0) >= distance:
             continue
         needed = distance - reach
         if needed >= lowest and (highest is None or needed <= highest):
@@ -99,7 +126,8 @@ def range_hinges(char, result, model_input):
                              modifiers=worn_spell_modifiers(solution, game_version))
     if not ap or not spells:
         return ()
-    thresholds = range_thresholds(spells, distance, *range_bounds(game_version, model_input))
+    thresholds = range_thresholds(spells, distance,
+                                  *range_bounds(game_version, model_input, distance))
 
     def reader_at(total):
         return TurnReader(dict(stats, range=total), spells, ap, game_version, char.level, RANGED,
