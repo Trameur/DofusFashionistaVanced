@@ -303,6 +303,10 @@ def build_equipment(items_by_lang, effects, shield_levels=None, super_types=None
                 rec['crit_bonus'] = int(it['criticalHitBonus'])
             if it.get('maxCastPerTurn'):
                 rec['uses_per_turn'] = int(it['maxCastPerTurn'])
+            lowest, farthest = it.get('minRange'), it.get('range')
+            if (isinstance(lowest, int) and isinstance(farthest, int)
+                    and 0 <= lowest <= farthest):
+                rec['range'] = [lowest, farthest]
         out.append(rec)
     return out
 
