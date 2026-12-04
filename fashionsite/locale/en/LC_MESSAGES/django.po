@@ -4471,7 +4471,7 @@ msgid ""
 msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:21
-msgid "Last updated: November 2026"
+msgid "Last updated: December 2026"
 msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:23
@@ -4518,6 +4518,10 @@ msgid "Pasted imports that did not become a complete build are deleted after 90 
 msgstr ""
 
 msgid "<b>Exports.</b> When you export one of your builds, or another site fetches a shared build through our API, we count, per day and game version, where each export goes (a JSON file, another build site, or the domain name of the site that fetched it), so we know which exports are used. We never keep which build it was or anything that identifies you."
+msgstr ""
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
 msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:33

@@ -28,6 +28,20 @@
         }
     }
 
+    // Only what the page already wears: the design, the theme and whether it was chosen, a screen class
+    function look(fields) {
+        var html = document.documentElement.classList;
+        var stored = (document.cookie.match(/(?:^|;\s*)theme=([^;]+)/) || [])[1];
+        var width = window.innerWidth || document.documentElement.clientWidth;
+        if (!html.contains('fm-light') && !html.contains('fm-dark')) {
+            return;
+        }
+        fields.set('d', html.contains('fm-modern') ? 'atelier' : (html.contains('fm-enhanced') ? 'enhanced' : 'classic'));
+        fields.set('th', html.contains('fm-dark') ? 'dark' : 'light');
+        fields.set('tm', stored === 'lighttheme' || stored === 'darktheme' ? 'chosen' : 'auto');
+        fields.set('dv', width <= 760 ? 'phone' : (width <= 1024 ? 'tablet' : 'desktop'));
+    }
+
     function report() {
         if (!onScreen()) {
             return;
@@ -45,6 +59,7 @@
         Object.keys(CAMPAIGN_FIELDS).forEach(function (field) {
             fields.set(field, query.get(CAMPAIGN_FIELDS[field]) || '');
         });
+        look(fields);
         navigator.sendBeacon('/seen/', fields);
     }
 

@@ -4,6 +4,7 @@ import logging
 from datetime import timedelta
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.db.models import F
 from django.http import HttpResponse
 from django.utils import timezone
@@ -13,7 +14,7 @@ from django.views.decorators.http import require_POST
 from chardata.encoded_char_id import decode_char_id
 from chardata.middleware import (arrival_source, looks_like_a_robot,
                                  read_seen_token, record_arrival)
-from chardata.models import BuildView, Char, PageHit
+from chardata.models import BuildView, Char, PageHit, UsageHit
 from chardata.solution_view import get_client_ip
 
 logger = logging.getLogger(__name__)
@@ -22,6 +23,13 @@ logger = logging.getLogger(__name__)
 MAX_BODY = 4096
 
 ONE_VIEW_PER_ADDRESS_EVERY = timedelta(hours=24)
+
+# Field sent by seen.js -> (model field, the only values kept)
+USAGE_FIELDS = (('d', 'design', ('classic', 'enhanced', 'atelier')),
+                ('th', 'theme', ('light', 'dark')),
+                ('tm', 'theme_mode', ('auto', 'chosen')),
+                ('dv', 'device', ('phone', 'tablet', 'desktop')))
+LANGUAGES = frozenset(code for code, _name in settings.LANGUAGES)
 
 
 def _from_our_own_page(request):
@@ -45,6 +53,20 @@ def _count_the_arrival(request, claim):
                        request.POST.get('uc'), request.POST.get('r'),
                        request.get_host()),
         claim['l'], request.META.get('HTTP_CF_IPCOUNTRY') or '')
+
+
+def _count_the_usage(request, claim):
+    """One more page shown in this look; a value off the lists drops the whole line."""
+    key = {'day': timezone.localdate(), 'game_version': claim['v'],
+           'language': claim['l'] if claim['l'] in LANGUAGES else ''}
+    for field, column, allowed in USAGE_FIELDS:
+        value = request.POST.get(field, '')
+        if value not in allowed:
+            return
+        key[column] = value
+    updated = UsageHit.objects.filter(**key).update(count=F('count') + 1)
+    if not updated:
+        UsageHit.objects.get_or_create(defaults={'count': 1}, **key)
 
 
 def _count_the_build_view(request, claim):
@@ -75,7 +97,8 @@ def _count(request):
     claim = read_seen_token(request.POST.get('t', ''))
     if claim is None:
         return
-    for counter in (_count_the_page, _count_the_arrival, _count_the_build_view):
+    for counter in (_count_the_page, _count_the_arrival, _count_the_usage,
+                    _count_the_build_view):
         try:
             counter(request, claim)
         except Exception:

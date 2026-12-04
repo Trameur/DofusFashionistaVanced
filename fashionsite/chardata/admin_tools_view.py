@@ -9,6 +9,7 @@
 
 A non-admin gets a plain 404 on every entry point, not a 403.
 """
+import hashlib
 from collections import defaultdict
 from datetime import timedelta
 
@@ -50,13 +51,13 @@ def _build_url(build):
 
 TABS = (('history', 'History'), ('overview', 'Overview'),
         ('versions', 'Game versions'), ('community', 'Community'),
-        ('pages', 'Pages'), ('imports', 'Import and export'),
+        ('pages', 'Pages'), ('usage', 'Usage'), ('imports', 'Import and export'),
         ('import_failures', 'Import failures'), ('solver', 'Solver'),
         ('moderation', 'Moderation'), ('ads', 'Ads'))
 DEFAULT_TAB = 'history'
 #: The sections each tab computes, and only those
 TAB_SECTIONS = {'overview': ('overview',), 'versions': ('versions',),
-                'community': ('community',), 'pages': ('pages',),
+                'community': ('community',), 'pages': ('pages',), 'usage': ('usage',),
                 'imports': ('imports', 'exports'), 'solver': ('solver',)}
 
 
@@ -145,7 +146,7 @@ def admin_tools(request, char_id=0):
     for name in TAB_SECTIONS.get(tab, ()):
         dash[name], made = admin_stats.section(name, period, version, refresh)
         generated = generated or made
-    dash['generated'] = generated or timezone.localtime(now).strftime('%d/%m %H:%M')
+    dash['generated'] = generated or admin_stats.stamp(now)
 
     context = {
         'request': request,
@@ -159,7 +160,7 @@ def admin_tools(request, char_id=0):
     if tab == 'history':
         context['history_loaded'] = admin_history.is_loaded()
     elif tab == 'overview':
-        context['preview_cache'] = _preview_cache()
+        context['preview_cache'] = _preview_cache(refresh)
         fill = _estimated_months(period, version)
         context['charts'] = _charts(tab, dash, fill)
         context['estimates_note'] = bool(fill)
@@ -199,13 +200,26 @@ def admin_history_json(request):
     return response
 
 
-def _preview_cache():
-    from chardata.character_assets import cache_report
+PREVIEW_CACHE_KEY = 'admin_preview_cache'
+PREVIEW_CACHE_SECONDS = 300
+
+
+def _preview_cache(refresh=False):
+    """Live, kept a few minutes in this process: the report describes this machine's cache, which a deploy rebakes."""
+    from chardata.character_assets import bundle_dir, cache_dir, cache_report
+    key = '%s:%s' % (PREVIEW_CACHE_KEY, hashlib.sha1(
+        ('%s|%s' % (cache_dir(), bundle_dir())).encode('utf-8')).hexdigest())
+    if not refresh:
+        kept = cache.get(key)
+        if kept is not None:
+            return kept
     try:
         report = cache_report()
     except Exception:
         return None
     report['ok'] = not report.get('missing_total')
+    if report.get('expected') is not None:
+        cache.set(key, report, PREVIEW_CACHE_SECONDS)
     return report
 
 
@@ -257,14 +271,16 @@ def _with_estimates(series, estimates):
 
 def _charts(tab, data, fill=None):
     fill = fill or {}
+    part = lambda name: data.get(name) or {}
     if tab == 'overview':
+        overview = part('overview')
         versions = {admin_stats.VERSION_LABELS.get(slug, slug): series
-                    for slug, series in data['overview']['builds_by_version'].items()}
+                    for slug, series in (overview.get('builds_by_version') or {}).items()}
         colours = {admin_stats.VERSION_LABELS.get(slug, slug): colour
                    for slug, colour in VERSION_COLOURS.items()}
-        accounts = admin_stats.bar_chart(data['overview']['accounts'])
+        accounts = admin_stats.bar_chart(overview.get('accounts') or [])
         if 'accounts' in fill:
-            measured, estimated = _with_estimates(data['overview']['accounts'],
+            measured, estimated = _with_estimates(overview.get('accounts') or [],
                                                   fill['accounts'])
             accounts = admin_stats.stacked_chart(
                 {'measured': measured, ESTIMATE_NAME: estimated},
@@ -285,23 +301,41 @@ def _charts(tab, data, fill=None):
     if tab == 'versions':
         return {'levels': {
             admin_stats.VERSION_LABELS.get(slug, slug): admin_stats.bar_chart(bands, height=90)
-            for slug, bands in data['versions']['levels'].items()}}
+            for slug, bands in (part('versions').get('levels') or {}).items()}}
     if tab == 'community':
+        community = part('community')
         return {
-            'comments': admin_stats.bar_chart(data['community']['comments']),
-            'votes': admin_stats.bar_chart(data['community']['votes'], colour='var(--ad-s2)'),
-            'engagement': admin_stats.bar_chart(data['community']['engagement']),
+            'comments': admin_stats.bar_chart(community.get('comments') or []),
+            'votes': admin_stats.bar_chart(community.get('votes') or [], colour='var(--ad-s2)'),
+            'engagement': admin_stats.bar_chart(community.get('engagement') or []),
         }
     if tab == 'pages':
-        return {'pages_per_week': admin_stats.bar_chart(data['pages']['per_week'])}
+        return {'pages_per_week': admin_stats.bar_chart(part('pages').get('per_week') or [])}
+    if tab == 'usage':
+        usage = part('usage')
+        labels = dict(admin_stats.DESIGNS)
+        split = lambda name, colours=None: admin_stats.split_bar(usage.get(name) or [], colours)
+        return {
+            'designs': split('designs', admin_stats.DESIGN_COLOURS),
+            'themes': split('themes', admin_stats.THEME_COLOURS),
+            'theme_modes': split('theme_modes'),
+            'devices': split('devices'),
+            'languages': split('languages'),
+            'versions': split('versions', VERSION_COLOURS),
+            'per_bucket': admin_stats.stacked_chart(
+                {labels.get(key, key): series
+                 for key, series in (usage.get('per_bucket') or {}).items()},
+                {labels[key]: colour for key, colour in admin_stats.DESIGN_COLOURS.items()}),
+        }
     if tab == 'imports':
         return {
-            'imports_per_bucket': admin_stats.bar_chart(data['imports']['per_bucket']),
-            'exports_per_bucket': admin_stats.bar_chart(data['exports']['per_bucket']),
+            'imports_per_bucket': admin_stats.bar_chart(part('imports').get('per_bucket') or []),
+            'exports_per_bucket': admin_stats.bar_chart(part('exports').get('per_bucket') or []),
         }
     if tab == 'solver':
+        solver = part('solver')
         return {'solver_hits': admin_stats.stacked_chart(
-            {'cache hit': data['solver']['hits'], 'cache miss': data['solver']['misses']},
+            {'cache hit': solver.get('hits') or [], 'cache miss': solver.get('misses') or []},
             {'cache hit': 'var(--ad-s3)', 'cache miss': 'var(--ad-s2)'})}
     return {}
 

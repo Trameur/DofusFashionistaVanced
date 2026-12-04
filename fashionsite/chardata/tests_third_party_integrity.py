@@ -186,7 +186,7 @@ class ThePrivacyPolicyNamesEveryThirdPartyTests(SimpleTestCase):
     def test_the_policy_carries_a_date_it_can_still_honour(self):
         corps = self._politique()
         self.assertIn('Last updated:', corps)
-        for perime in ('June 2026', 'July 2026', 'August 2026'):
+        for perime in ('June 2026', 'July 2026', 'August 2026', 'November 2026'):
             self.assertNotIn(
                 'Last updated: %s' % perime, corps,
                 'the policy changed since %s but still says it did not'
@@ -201,23 +201,23 @@ class ThePrivacyPolicyRendersInEveryLanguageTests(TestCase):
         'en': ('reCAPTCHA to tell people apart from bots',
                'is fetched from Google Hosted Libraries and jsDelivr',
                'when the server restarts',
-               'Last updated: November 2026'),
+               'Last updated: December 2026'),
         'fr': ('pour distinguer les humains des robots',
                'depuis Google Hosted Libraries et jsDelivr',
                'au red\u00e9marrage du serveur',
-               'novembre 2026'),
+               'décembre 2026'),
         'es': ('para distinguir a las personas de los bots',
                'desde Google Hosted Libraries y jsDelivr',
                'al reiniciarse el servidor',
-               'noviembre de 2026'),
+               'diciembre de 2026'),
         'pt': ('para distinguir pessoas de bots',
                'do Google Hosted Libraries e do jsDelivr',
                'ao reiniciar o servidor',
-               'novembro de 2026'),
+               'dezembro de 2026'),
         'de': ('um Menschen von Bots zu unterscheiden',
                'von Google Hosted Libraries und jsDelivr geladen',
                'beim Neustart des Servers',
-               'November 2026'),
+               'Dezember 2026'),
     }
 
     def test_the_policy_is_served_translated_in_all_five_languages(self):

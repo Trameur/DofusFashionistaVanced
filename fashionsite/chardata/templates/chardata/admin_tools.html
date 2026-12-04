@@ -9,7 +9,7 @@
 {% block main %}
 <div class="admin-tools text" id="admin-root" data-tab="{{ tab }}" data-csrf="{{ csrf_token }}" data-comment-url="{% url 'admin_comment_action' %}" data-ads-url="{% url 'admin_ads_action' %}">
     <h1 class="admin-title">Admin tools
-        <span class="admin-generated">data <span id="admin-generated">{{ dash.generated }}</span> &middot;
+        <span class="admin-generated" title="Each tab is stored once a day and read from there until the day changes (UTC, like the periods). Times are Paris time. Refresh computes the tab again.">data <span id="admin-generated">{{ dash.generated }}</span> &middot;
             <a href="{{ dash.filters.refresh_url }}" id="admin-refresh">refresh</a> &middot;
             <a href="{% url 'provenance' %}">provenance</a></span>
     </h1>

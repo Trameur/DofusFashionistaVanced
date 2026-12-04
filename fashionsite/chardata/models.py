@@ -397,6 +397,29 @@ class ExportHit(models.Model):
         unique_together = ('day', 'destination', 'host', 'game_version')
 
 
+class UsageHit(models.Model):
+    """Pages shown per day, look and screen class; every field comes from a short whitelist, nothing about the reader."""
+    day = models.DateField(db_index=True)
+    design = models.CharField(max_length=10)
+    theme = models.CharField(max_length=5)
+    theme_mode = models.CharField(max_length=6)
+    device = models.CharField(max_length=7)
+    language = models.CharField(max_length=8, blank=True)
+    game_version = models.CharField(max_length=20, default='dofus3')
+    count = models.BigIntegerField(default=0)
+
+    class Meta:
+        unique_together = ('day', 'design', 'theme', 'theme_mode', 'device',
+                           'language', 'game_version')
+
+
+class AdminSnapshot(models.Model):
+    """One admin dashboard section as last computed, so the page reads it instead of recomputing."""
+    key = models.CharField(max_length=120, unique=True)
+    made = models.DateTimeField()
+    payload = models.TextField()
+
+
 class SiteSetting(models.Model):
     """Settings changed from the admin page; gen_config.json is read at boot."""
     key = models.CharField(max_length=60, unique=True)
