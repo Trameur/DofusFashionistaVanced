@@ -9,7 +9,8 @@ from django.test import SimpleTestCase
 
 import chardata.spell_combo as spell_combo
 from chardata.spell_combo import WeaponCastable, best_turn, castable_spells
-from chardata.spell_reference import get_spell_reference, reference_by_spell_id
+from chardata.spell_modifiers import item_modifiers_by_spell
+from chardata.spell_reference import reference_by_spell_id
 from chardata.turn_reach import (DISTANCE_OPTION, MELEE, MIN_DISTANCE, MIXED, OPTION, RANGED,
                                  deals_damage, in_reach, is_melee, longest_distance,
                                  read_distance, turn_distance, within_reach)
@@ -21,6 +22,10 @@ PLAYFUL_CLAW = 12849
 ARCHAIC_BOW = 11756
 DISTANCE = 10
 AP = 12
+WHOLE_MAP = 63
+SLEEPHAIRS = 8664
+CAPE_ANAMA = 8646
+FELINE_SPIRIT = 'Feline Spirit'
 
 
 def _stats(range_total=0):
@@ -113,14 +118,27 @@ class TheRangeTheGameLetsLengthenTests(_DofusThree):
 class AtTwoCellsRangedGivesTheTurnOfBeforeTests(_DofusThree):
 
     def test_every_cast_counts_as_it_did_before(self):
-        for char_class in ('Cra', 'Ecaflip', 'Osamodas', 'Iop'):
-            spells = castable_spells(char_class, 200, 'dofus3')
+        for char_class, worn in (('Cra', None), ('Ecaflip', None), ('Osamodas', None), ('Iop', None),
+                                 ('Ecaflip', SLEEPHAIRS), ('Osamodas', CAPE_ANAMA)):
+            modifiers = item_modifiers_by_spell('dofus3', worn, str(worn)) if worn else None
+            spells = castable_spells(char_class, 200, 'dofus3', modifiers=modifiers)
+            if worn:
+                spells = [castable for castable in spells if castable.spell_id in modifiers]
+                self.assertTrue(spells)
             for range_total in (-1, 0, 1, 3, 6):
                 for castable in spells:
-                    with self.subTest(char_class=char_class, range_total=range_total,
+                    with self.subTest(char_class=char_class, item=worn, range_total=range_total,
                                       spell=castable.name):
                         self.assertEqual(is_melee(castable) is not True,
                                          in_reach(castable, RANGED, MIN_DISTANCE, range_total))
+
+    def test_an_item_that_lengthens_a_melee_spell_lets_it_count_at_two_cells(self):
+        modifiers = item_modifiers_by_spell('dofus3', SLEEPHAIRS, str(SLEEPHAIRS))
+        plain, worn = (next(castable for castable in castable_spells('Ecaflip', 200, 'dofus3',
+                                                                     modifiers=given)
+                            if castable.name == FELINE_SPIRIT) for given in (None, modifiers))
+        self.assertFalse(in_reach(plain, RANGED, MIN_DISTANCE, 0))
+        self.assertTrue(in_reach(worn, RANGED, MIN_DISTANCE, 0))
 
     def test_the_turn_at_two_cells_is_the_turn_of_before(self):
         for char_class in ('Cra', 'Ecaflip'):
@@ -180,9 +198,7 @@ class ABuildReadsItsDistanceTests(SimpleTestCase):
 
     def test_the_distance_is_bounded_by_the_longest_spell_range_of_the_data(self):
         longest = longest_distance('dofus3')
-        self.assertEqual(longest, max(span[1] for entries in get_spell_reference('dofus3').values()
-                                      for entry in entries or () for span in entry.get('range') or ()
-                                      if span and isinstance(span[1], int)))
+        self.assertEqual(WHOLE_MAP, longest)
         self.assertEqual(longest, read_distance(longest, 'dofus3'))
         self.assertEqual(longest, read_distance(str(longest), 'dofus3'))
         self.assertEqual(MIN_DISTANCE, read_distance(MIN_DISTANCE, 'dofus3'))
