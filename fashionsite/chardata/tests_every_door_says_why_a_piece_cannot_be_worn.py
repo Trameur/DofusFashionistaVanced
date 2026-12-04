@@ -2,7 +2,6 @@
 """The solution page, the picker, the lock, the imports and the quick start say why a build cannot wear a piece, and keep what the player stored."""
 
 import html
-import json
 import pickle
 import re
 import tempfile
@@ -26,8 +25,6 @@ from fashionistapulp.modelresult import ModelResultItem
 from fashionistapulp.structure import get_structure, set_current_game_version
 
 TATTY_BIM_BONNET = 11603
-
-_ITEMS_PER_TYPE = re.compile(r'var allItemsPerType = (\{.*?\});', re.S)
 
 
 class _Stored(_Build):
@@ -160,19 +157,6 @@ class TheLockButtonSaysWhyTests(_Build):
 
 
 class TheLockPageSaysWhyAndKeepsStoredLocksTests(_Build):
-
-    def _listed(self, char):
-        page = self.client.get('/inclusions/%d/' % char.id, follow=True)
-        self.assertEqual(200, page.status_code)
-        found = _ITEMS_PER_TYPE.search(page.content.decode('utf-8'))
-        self.assertIsNotNone(found)
-        return {int(item_id) for per_type in json.loads(found.group(1)).values()
-                for item_id in per_type}
-
-    def test_the_pilgrim_staff_is_listed_up_to_level_five_only(self):
-        staff = self._piece('dofus3', APPRENTICE_PILGRIM_STAFF)
-        self.assertIn(staff.id, self._listed(self._char('dofus3', level=5)))
-        self.assertNotIn(staff.id, self._listed(self._char('dofus3', level=6)))
 
     def test_saving_another_lock_keeps_a_stored_worn_koolich_headgear_and_says_why(self):
         headgear = self._piece('touch', WORN_KOOLICH_HEADGEAR)

@@ -131,11 +131,8 @@ $.ajaxSetup({
 var apiBase = '{{ api_base }}';
 var MAX_STAT_VALUE = {{ max_stat_value|stringformat:"d" }};
 
-var allItemsPerType = {{ types_json | safe }};
-var allItemsPerTypeAndName = {{ names_and_types_json | safe }};
 var inclusionsInitial = {{ inclusions_json | safe }};
 inclusionsInitial._notes = {{ notes_json | safe }};
-var slotToType = {{ slot_to_type_json | safe }};
 var slotImages = {{ images_json | safe }};
 var loader = {{ ajax_loader | safe }};
 var statOverrides = {{ stat_overrides_json | safe }};
@@ -143,7 +140,7 @@ var charId = {{ char_id }};
 
 function lockItem(itemId, slot, char_id) {
     $("#item-id-" + slot).val(itemId);
-    inclusionsUpdateLine(itemId, slot, allItemsPerType, slotToType);
+    inclusionsUpdateLine(itemId, slot);
     $("#item-id-" + slot).change();
     $("#blanket").click();
 }
@@ -213,7 +210,7 @@ function inclusionsSlots(inclusionsData) {
 
 function inclusionsInitStateEngine(inclusionsData) {
     var slots = inclusionsSlots(inclusionsData);
-    inclusionsInit(slots, allItemsPerType, allItemsPerTypeAndName, slotToType, slotImages);
+    inclusionsInit(slots, slotImages);
     var notes = inclusionsData._notes || {};
     $.each(slots, function(slot, equip) {
         if (equip === '' || equip === null) {

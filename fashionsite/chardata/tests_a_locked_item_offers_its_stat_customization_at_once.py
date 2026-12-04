@@ -22,9 +22,6 @@ var ready = [];
 var rendered = [];
 var document = {};
 var apiBase = '';
-var allItemsPerType = {hat: {20359: 'Crown', 19075: 'Mask'}};
-var allItemsPerTypeAndName = {};
-var slotToType = {hat: 'hat'};
 var slotImages = {hat: 'hat.png'};
 var inclusionsInitial = {};
 function gettext(text) { return text; }
@@ -95,7 +92,7 @@ function load(initial) {
     inclusionsInitial = initial;
     inclusionsInitStateEngine(inclusionsInitial);
     ready.forEach(function(run) { run(); });
-    answer({level: 200, file: 'hat.png'});
+    answer({name: 'Crown', level: 200, file: 'hat.png'});
 }
 function customize() {
     $('#stat-override-link-hat').trigger('click');
@@ -138,6 +135,11 @@ class ALockedItemOffersItsStatCustomizationTests(SimpleTestCase):
             os.unlink(name)
         self.assertEqual(0, done.returncode, done.stderr[-800:])
         return json.loads(done.stdout)
+
+    def test_a_locked_item_shows_the_name_its_details_carry(self):
+        self.assertEqual('Crown', self.run_script("""
+            load({hat: %d});
+            return $('#hat-name').text();""" % CROWN))
 
     def test_a_picked_item_is_customizable_before_its_details_arrive(self):
         self.assertEqual({'empty': False, 'picked': True, 'asked': [str(CROWN)]},

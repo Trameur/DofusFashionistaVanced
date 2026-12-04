@@ -3714,6 +3714,10 @@ msgid "Forbid an item or a set"
 msgstr "Proibir um item ou conjunto"
 
 #: chardata/templates/chardata/exclusions.html
+msgid "The item list could not be loaded. Try again in a moment."
+msgstr "Não foi possível carregar a lista de itens. Tente de novo em instantes."
+
+#: chardata/templates/chardata/exclusions.html
 msgid "Forbid by resource"
 msgstr "Proibir por recurso"
 

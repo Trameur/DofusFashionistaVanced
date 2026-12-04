@@ -181,14 +181,15 @@ class TheSetPathStillWorksTests(SimpleTestCase):
                     for nom in repli:
                         self.assertNotIn(nom, portes)
 
-    def test_the_page_receives_both_maps(self):
+    def test_the_catalogue_carries_both_maps(self):
         import io
         import os
         gabarit = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                'templates', 'chardata', 'exclusions.html')
         with io.open(gabarit, encoding='utf-8') as fichier:
             source = fichier.read()
-        self.assertIn('ids_by_plain_name_json', source)
+        self.assertIn('data.plain_names', source)
+        self.assertIn('data.names', source)
         self.assertIn('idsByPlainName[item] || allItemsNames[item]', source)
 
 

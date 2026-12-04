@@ -20,7 +20,7 @@ import jsonpickle
 from chardata.translation_util import localized_stat_name, singular_stat_label
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import (get_inclusions_dict,
-    set_inclusions_dict_and_check_exclusions, the_build_can_wear,
+    set_inclusions_dict_and_check_exclusions,
     get_stat_overrides, set_item_stat_override, remove_item_stat_override)
 from chardata.wear_conditions import (not_locked_text,
                                       reasons_the_build_cannot_wear,
@@ -41,19 +41,6 @@ def inclusions(request, char_id):
     char = get_char_or_raise(request, char_id)
 
     structure = get_structure()
-    types_list = structure.get_types_list()
-    items_by_type = {}
-    items_by_type_and_name = {}
-    for item_type in types_list:
-        items_by_type[item_type] = {}
-        items_by_type_and_name[item_type] = {}
-    for item_type in items_by_type:
-        for item in structure.get_unique_items_by_type_and_level(item_type, char.level):
-            if not the_build_can_wear(char, item):
-                continue
-            item_name = structure.get_item_name_in_language(item, get_supported_language())
-            items_by_type[item_type][item.id] = item_name
-            items_by_type_and_name[item_type][item_name] = item.id
 
     images_urls = {}
     for item_slot in SLOT_NAME_TO_TYPE:
@@ -63,13 +50,6 @@ def inclusions(request, char_id):
     inclusions = get_inclusions_dict(char)
     for slot in slots:
         inclusions.setdefault(slot, '')
-    for slot, item_id in inclusions.items():
-        item = structure.get_item_by_id(item_id) if item_id != '' else None
-        item_type = SLOT_NAME_TO_TYPE.get(slot)
-        if item is not None and item_type in items_by_type:
-            item_name = structure.get_item_name_in_language(item, get_supported_language())
-            items_by_type[item_type][item.id] = item_name
-            items_by_type_and_name[item_type][item_name] = item.id
 
     # Convert stat_overrides keys to strings for JSON (item_id: {stat_id: value})
     raw_overrides = get_stat_overrides(char)
@@ -81,14 +61,10 @@ def inclusions(request, char_id):
                         {'char_id': char_id,
                          'advanced': True,
                          'has_emblem_slots': 'emblem1' in slots,
-                         'types': items_by_type,
-                         'types_json': jsonpickle.encode(items_by_type, unpicklable=False),
-                         'names_and_types_json': jsonpickle.encode(items_by_type_and_name, unpicklable=False),
                          'inclusions_json': json.dumps(inclusions),
                          'notes_json': json.dumps(
                              _lock_notes(char, structure, inclusions)).replace('<', '\\u003c'),
                          'images_json': json.dumps(images_urls),
-                         'slot_to_type_json': json.dumps(SLOT_NAME_TO_TYPE),
                          'ajax_loader': json.dumps(get_ajax_loader_URL(request)),
                          'stat_overrides_json': json.dumps(stat_overrides_json),
                          'max_stat_value': MAX_STAT_VALUE},
@@ -108,6 +84,7 @@ def get_item_details(request):
     else:
         item = None
     if item is not None:
+        info['name'] = structure.get_item_name_in_language(item, get_supported_language())
         info['level'] = item.level
         info['file'] = static(get_image_url(structure.get_type_name_by_id(item.type), item.name))
         info['stats'] = []

@@ -1,7 +1,6 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A seal is worn when locked, by its own class, once, and from the level its spell rank needs."""
 
-import json
 import pickle
 import re
 
@@ -110,18 +109,10 @@ class OnlyTheClassSealsAreOfferedTests(_Touch):
         self.assertFalse([number for number in offered
                           if self.structure.get_item_by_id(number).removed])
 
-    def test_the_lock_page_lists_the_same_pieces(self):
+    def test_the_lock_page_draws_both_seal_rows(self):
         char = self._char()
         page = self.client.get('/touch/inclusions/%d/' % char.id)
         self.assertEqual(200, page.status_code)
-        listed = {int(number) for number in
-                  json.loads(page.context['types_json'])['Emblem']}
-        self.assertLessEqual({self.power.id, self.jump.id, self.insignia.id},
-                             listed)
-        self.assertEqual({'Iop'}, {char_class for number in listed
-                                   for char_class in getattr(
-                                       self.structure.get_item_by_id(number),
-                                       'classes', ())})
         html = page.content.decode('utf-8')
         self.assertIn('id="table-emblem1"', html)
         self.assertIn('id="table-emblem2"', html)
