@@ -29,6 +29,8 @@ from fashionistapulp.exo_options import EXO_OPTIONS
 from fashionistapulp.model import TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 from chardata.temporix_mode import temporix_window
+from chardata.turn_reach import (LABELS as TURN_REACHES, MIXED, OPTION as TURN_REACH, REACHES,
+                                 turn_reach)
 from chardata.views import forbidden
 
 
@@ -81,6 +83,7 @@ def options_state(char):
     saved = read_char_blob(char.options, {}, 'options', char)
     state['inventory_mode'] = get_inventory_mode(saved)
     state['inventory_folder'] = saved.get('inventory_folder')
+    state[TURN_REACH] = turn_reach(char)
     return state
 
 
@@ -94,6 +97,7 @@ def options(request, char_id):
                'options_dict': options,
                'dracorune_locked': locks_above_count(char, options),
                'version_options': get_available_options(),
+               'turn_reaches': TURN_REACHES,
                'char_id': char_id}
     context.update(temporix_window())
     context.update(inventory_source_context(request, char))
@@ -181,7 +185,22 @@ def parse_options_post(request, char=None):
     if count is not None:
         options[TRANSCENDENCE_OPTION] = count
 
+    reach = _posted_turn_reach(request.POST, char)
+    if reach is not None:
+        options[TURN_REACH] = reach
+
     return options
+
+
+def _posted_turn_reach(post, char):
+    """The posted mode, None when nothing is to be stored: Mixed on a build that never chose one."""
+    reach = post.get(TURN_REACH)
+    if reach not in REACHES:
+        return None
+    stored = read_char_blob(char.options, {}, 'options', char) if char is not None and char.options else {}
+    if reach == MIXED and TURN_REACH not in stored:
+        return None
+    return reach
 
 
 def _posted_dracorunes(post, slots, char):

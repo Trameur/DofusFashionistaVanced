@@ -45,6 +45,9 @@ function optionsInit(options) {
     $rangeExoRadios.filter('[value=' + optionsBooleanToYesNo(options['range_exo']) + ']')
         .prop('checked', true);
 
+    $('input:radio[name=turn_reach]').filter('[value=' + (options.turn_reach || 'mixed') + ']')
+        .prop('checked', true);
+
     var $mpExoRadios = $('input:radio[name=mp_exo]');
     $mpExoRadios.filter('[value=' + optionsBooleanGelanoToYesNo(options['mp_exo']) + ']')
         .prop('checked', true);

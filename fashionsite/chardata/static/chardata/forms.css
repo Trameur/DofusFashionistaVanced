@@ -727,3 +727,9 @@ div.setup-choice-box {
 .register td.setup-level-cell {
     padding: 0px 3px;
 }
+
+.turn-reach-box label {
+    display: inline-block;
+    margin: 0 0.5em;
+    white-space: nowrap;
+}

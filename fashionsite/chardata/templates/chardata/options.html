@@ -145,6 +145,16 @@
     {% include "chardata/dracorune_option.html" with slots=version_options.dracorune_slots locked=dracorune_locked %}
     {% include "chardata/transcendence_option.html" with slots=version_options.transcendence_slots %}
 
+    <div class="big-text" align="center">
+        <br>
+        <div class="brown-box turn-reach-box" align="center" role="radiogroup" aria-labelledby="turn-reach-name">
+            <span id="turn-reach-name">{% trans "Best turn reach" %}</span><br>
+            {% for value, label in turn_reaches %}<label><input type="radio" name="turn_reach" class="change-modifies-state" value="{{ value }}"{% if value == options_dict.turn_reach %} checked{% endif %}>{{ label }}</label>
+            {% endfor %}
+            <p class="small-explain">{% trans "The casts the best turn counts, and so the weapon the search favours; your buffs always count." %}</p>
+        </div>
+    </div>
+
     {% if inventory_folders %}
     <div class='big-text' align="center">
         <br>

@@ -10647,6 +10647,34 @@ msgstr "Set, das deinen Grenzen am nächsten kommt: Es hält nicht alle ein. Die
 msgid "Closest set to your limits the solver found before it ran out of time: it does not meet all of them, and a closer one may exist. The ones it misses are marked below."
 msgstr "Set, das deinen Grenzen am nächsten kommt, soweit der Solver es fand, bevor ihm die Zeit ausging: Es hält nicht alle ein, und ein näheres kann existieren. Die verfehlten sind unten markiert."
 
+#: chardata/turn_reach.py
+msgid "Ranged"
+msgstr "Fernkampf"
+
+#: chardata/turn_reach.py
+msgid "Mixed"
+msgstr "Gemischt"
+
+#: chardata/turn_reach.py
+msgid "Melee"
+msgstr "Nahkampf"
+
+#: chardata/templates/chardata/options.html
+msgid "Best turn reach"
+msgstr "Reichweite der besten Runde"
+
+#: chardata/templates/chardata/options.html
+msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
+msgstr "Die Zauber und Waffenschläge, die die beste Runde zählt, und damit die Waffe, die die Suche bevorzugt; deine Buffs zählen immer."
+
+#: chardata/spells_view.py
+msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
+msgstr "Fernkampfrunde: Zauber mit Reichweite 1 oder weniger und Nahkampfwaffen bleiben außen vor, nur ihre Buffs auf dich zählen."
+
+#: chardata/spells_view.py
+msgid "Melee turn: spells with a range above 1 and ranged weapons are left out, only their buffs on you count."
+msgstr "Nahkampfrunde: Zauber mit Reichweite über 1 und Fernkampfwaffen bleiben außen vor, nur ihre Buffs auf dich zählen."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."
 

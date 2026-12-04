@@ -10701,6 +10701,34 @@ msgstr "Set le plus proche de tes limites : il ne les respecte pas toutes. Celle
 msgid "Closest set to your limits the solver found before it ran out of time: it does not meet all of them, and a closer one may exist. The ones it misses are marked below."
 msgstr "Set le plus proche de tes limites que le solveur a trouvé avant de manquer de temps : il ne les respecte pas toutes, et un set plus proche peut exister. Celles qu'il ne respecte pas sont signalées ci-dessous."
 
+#: chardata/turn_reach.py
+msgid "Ranged"
+msgstr "Distance"
+
+#: chardata/turn_reach.py
+msgid "Mixed"
+msgstr "Mixte"
+
+#: chardata/turn_reach.py
+msgid "Melee"
+msgstr "Corps à corps"
+
+#: chardata/templates/chardata/options.html
+msgid "Best turn reach"
+msgstr "Portée du meilleur tour"
+
+#: chardata/templates/chardata/options.html
+msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
+msgstr "Les lancers que compte le meilleur tour, et donc l’arme que la recherche favorise ; tes buffs comptent toujours."
+
+#: chardata/spells_view.py
+msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
+msgstr "Tour à distance : les sorts de portée 1 ou moins et les armes de corps à corps sont laissés de côté, seuls leurs buffs sur toi comptent."
+
+#: chardata/spells_view.py
+msgid "Melee turn: spells with a range above 1 and ranged weapons are left out, only their buffs on you count."
+msgstr "Tour au corps à corps : les sorts de portée supérieure à 1 et les armes à distance sont laissés de côté, seuls leurs buffs sur toi comptent."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 
