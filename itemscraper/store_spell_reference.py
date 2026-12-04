@@ -33,6 +33,8 @@ NEVER_CAST_BY_THE_PLAYER = frozenset(
     spec.ankama_id for spec in DEFAULT_DAMAGE_SPELL_SPECS
     if spec.item_effect is not None and not spec.item_effect.cast_by_the_player)
 CAST_NUMBERS = ('ap', 'range', 'per_turn', 'per_target', 'cooldown', 'crit')
+# Bit of a spell level's flags the Dofus 2 tables call rangeCanBeBoosted
+RANGE_CAN_BE_BOOSTED = 64
 
 
 def _shared_block(entries):
@@ -430,6 +432,8 @@ def read_modern(path, tag=None, dump_name='transformed_spells.json'):
                 'range': [[(level.get('range') or {}).get('min'),
                            (level.get('range') or {}).get('max')]
                           for level in levels] or None,
+                'modifiable_range': _rank_values(
+                    levels, 'flags', lambda flags: bool((flags or 0) & RANGE_CAN_BE_BOOSTED)),
                 'per_turn': _rank_values(levels, 'max_cast_per_turn'),
                 'per_target': _rank_values(levels, 'max_cast_per_target'),
                 'cooldown': _rank_values(levels, 'min_cast_interval'),

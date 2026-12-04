@@ -31,6 +31,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Rückstoßpfeil",
     "en": "Retreat Arrow",
@@ -114,6 +119,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Peitschender Pfeil",
     "en": "Lashing Arrow",
@@ -182,6 +192,11 @@
     40,
     107,
     174
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Zerstreuungspfeil",
@@ -258,6 +273,10 @@
     80,
     147
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Durchdringender Pfeil",
     "en": "Piercing Arrow",
@@ -320,6 +339,9 @@
    "levels": [
     160
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Pfeilregen",
     "en": "Raining Arrows",
@@ -365,6 +387,9 @@
    },
    "levels": [
     190
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Boomerangpfeil",
@@ -417,6 +442,10 @@
    "levels": [
     130,
     197
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Heimsuchender Pfeil",
@@ -479,6 +508,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Eispfeil",
@@ -549,6 +583,11 @@
     97,
     164
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Lähmpfeil",
     "en": "Immobilising Arrow",
@@ -618,6 +657,11 @@
     117,
     184
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Maulwurfssicht",
     "en": "Bat's Eye",
@@ -683,6 +727,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Sühnepfeil",
     "en": "Atonement Arrow",
@@ -729,6 +777,10 @@
    "levels": [
     125,
     192
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Verlangsamungspfeil",
@@ -782,6 +834,9 @@
    "levels": [
     165
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Lähmender Pfeil",
     "en": "Paralysing Arrow",
@@ -827,6 +882,9 @@
    },
    "levels": [
     185
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Erlösungspfeil",
@@ -879,6 +937,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Sperrpfeil",
@@ -958,6 +1021,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Detonationspfeil",
     "en": "Exploding Arrow",
@@ -1027,6 +1095,11 @@
     112,
     179
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Explosionspfeil",
     "en": "Explosive Arrow",
@@ -1087,6 +1160,10 @@
    "levels": [
     85,
     152
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Verheerender Pfeil",
@@ -1189,6 +1266,9 @@
    "levels": [
     140
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Tyrannischer Pfeil",
     "en": "Tyrannical Arrow",
@@ -1237,6 +1317,10 @@
    "levels": [
     95,
     162
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Leuchtpfeil",
@@ -1300,6 +1384,9 @@
    "levels": [
     195
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Tobender Pfeil",
     "en": "Fulminating Arrow",
@@ -1351,6 +1438,11 @@
     20,
     87,
     154
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Pfeil der Abschaffung",
@@ -1416,6 +1508,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Auge um Auge",
     "en": "Eye for Eye",
@@ -1480,6 +1577,11 @@
     69,
     136
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Landstreicherpfeil",
     "en": "Vagabond Arrow",
@@ -1536,6 +1638,10 @@
     70,
     137
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Strafender Pfeil",
     "en": "Punitive Arrow",
@@ -1587,6 +1693,9 @@
    },
    "levels": [
     155
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Mörderpfeil",
@@ -1750,6 +1859,9 @@
    },
    "levels": [
     180
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Pfeil der Verurteilung",
@@ -1985,6 +2097,10 @@
     115,
     182
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Taktische Markierung",
     "en": "Tactical Beacon",
@@ -2095,6 +2211,11 @@
     131,
     198
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Rückzugsschuss",
     "en": "Withdrawal Shot",
@@ -2157,6 +2278,10 @@
     120,
     187
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Durchbohrender Schuss",
     "en": "Piercing Shot",
@@ -2216,6 +2341,9 @@
    "levels": [
     170
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Vergeltungsmaßnahmen",
     "en": "Reprisal",
@@ -2255,6 +2383,9 @@
    },
    "levels": [
     175
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Vendetta",
@@ -2407,6 +2538,10 @@
     110,
     177
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Ausweichpfeil",
     "en": "Evasive Arrow",
@@ -2472,6 +2607,9 @@
    },
    "levels": [
     145
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Liebespfeile",
@@ -2589,6 +2727,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Reflexe",
     "en": "Reflex",
@@ -2657,6 +2800,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Yams",
@@ -2727,6 +2875,11 @@
     68,
     134
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Topkaj",
     "en": "Topkaj",
@@ -2790,6 +2943,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Kopf oder Zahl",
@@ -2983,6 +3141,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Jass",
     "en": "Jass",
@@ -3116,6 +3279,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Segenskraft",
     "en": "Luck",
@@ -3243,6 +3411,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Blakjak",
@@ -3372,6 +3545,11 @@
     112,
     179
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Belote",
     "en": "Belote",
@@ -3440,6 +3618,11 @@
     50,
     117,
     184
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Blendwerk",
@@ -3741,6 +3924,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Kleine Polster",
     "en": "Pawpads",
@@ -3806,6 +3993,10 @@
     80,
     147
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Zweite Chance",
     "en": "Second Chance",
@@ -3852,6 +4043,10 @@
    "levels": [
     85,
     152
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Felienchen",
@@ -3903,6 +4098,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Bluff",
@@ -3959,6 +4158,10 @@
     95,
     162
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Schlecken",
     "en": "Lapping Up",
@@ -4013,6 +4216,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Raue Zunge",
@@ -4123,6 +4330,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Prahlerei",
@@ -4865,6 +5076,9 @@
    "levels": [
     185
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Fauchen",
     "en": "Yowling",
@@ -5006,6 +5220,9 @@
    "levels": [
     200
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Rekop",
     "en": "Rekop",
@@ -5059,6 +5276,11 @@
     1,
     66,
     132
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Affront",
@@ -5271,6 +5493,11 @@
     69,
     136
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Wakfu-Strahl",
     "en": "Wakfu Ray",
@@ -5448,6 +5675,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Persiflage",
     "en": "Persiflage",
@@ -5581,6 +5813,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Beleidigung",
     "en": "Affront",
@@ -5713,6 +5950,11 @@
     102,
     169
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Unverfrorenheit",
     "en": "Insolence",
@@ -5776,6 +6018,11 @@
     40,
     107,
     174
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Kabbal",
@@ -5978,6 +6225,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Therapie",
     "en": "Therapy",
@@ -6047,6 +6299,11 @@
     127,
     194
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Verteilung",
     "en": "Distribution",
@@ -6105,6 +6362,11 @@
     65,
     131,
     198
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Heimsuchung",
@@ -6223,6 +6485,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Gespött",
     "en": "Ridicule",
@@ -6332,6 +6598,10 @@
    "levels": [
     85,
     152
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Auslöschung",
@@ -6443,6 +6713,10 @@
     95,
     162
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Verachtung",
     "en": "Contempt",
@@ -6507,6 +6781,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Leiden",
@@ -6627,6 +6905,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Zwielichtstrahl",
@@ -6785,6 +7067,10 @@
     125,
     192
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Zuckerschlecken",
     "en": "Sinecure",
@@ -6896,6 +7182,9 @@
    "levels": [
     135
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Dreistigkeit",
     "en": "Composure",
@@ -6988,6 +7277,9 @@
    "levels": [
     145
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Schmach",
     "en": "Snub",
@@ -7033,6 +7325,9 @@
    },
    "levels": [
     150
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Widerstandsfähigkeit",
@@ -7448,6 +7743,9 @@
    "levels": [
     195
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Predigt",
     "en": "Sermon",
@@ -7554,6 +7852,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Neckisches Wort",
     "en": "Mischievous Word",
@@ -7623,6 +7926,11 @@
     67,
     133
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Lärmendes Wort",
     "en": "Raucous Word",
@@ -7686,6 +7994,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Vampirhaftes Wort",
@@ -7755,6 +8068,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Schimpfwort",
@@ -8030,6 +8348,11 @@
     87,
     154
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Wehklagen",
     "en": "Lamentations",
@@ -8093,6 +8416,11 @@
     25,
     92,
     159
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Ungestümes Wort",
@@ -8231,6 +8559,11 @@
     102,
     169
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Schelmisches Wort",
     "en": "Prankster's Word",
@@ -8294,6 +8627,11 @@
     40,
     107,
     174
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Kriegsgemälde",
@@ -8624,6 +8962,11 @@
     131,
     198
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Diebstahl",
     "en": "Pilfering",
@@ -8684,6 +9027,10 @@
    "levels": [
     70,
     137
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Blumiges Wort",
@@ -8850,6 +9197,10 @@
     85,
     152
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Kryotherapie",
     "en": "Cryotherapy",
@@ -8909,6 +9260,10 @@
     90,
     157
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Wort der Genesung",
     "en": "Word of Recovery",
@@ -8959,6 +9314,10 @@
    "levels": [
     95,
     162
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Tückisches Wort",
@@ -9018,6 +9377,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Ohrenbetäubender Schrei",
@@ -9124,6 +9487,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Salbe der Ahnen",
@@ -9337,6 +9704,10 @@
     130,
     197
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Gebrause",
     "en": "Commotion",
@@ -9530,6 +9901,9 @@
    "levels": [
     150
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Geheimes Wort",
     "en": "Secret Word",
@@ -9665,6 +10039,9 @@
    "levels": [
     165
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Blutleeres Wort",
     "en": "Bloodless Word",
@@ -9754,6 +10131,9 @@
    "levels": [
     175
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Unterhaltsames Wort",
     "en": "Distracting Word",
@@ -9799,6 +10179,9 @@
    },
    "levels": [
     180
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Verzaubertes Wäldchen",
@@ -9889,6 +10272,9 @@
    "levels": [
     190
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Schriller Chor",
     "en": "Shrill Choir",
@@ -9935,6 +10321,9 @@
    "levels": [
     195
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Murmeln",
     "en": "Murmur",
@@ -9977,6 +10366,9 @@
    },
    "levels": [
     200
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Solidarisches Wort",
@@ -10034,6 +10426,11 @@
     1,
     66,
     132
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Münzenwurf",
@@ -10098,6 +10495,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Kraft des Alters",
@@ -10168,6 +10570,11 @@
     68,
     134
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Herumwirbelnde Schaufel",
     "en": "Shovel Kiss",
@@ -10231,6 +10638,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Gelegenheit",
@@ -10355,6 +10767,11 @@
     77,
     144
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Goldrausch",
     "en": "Goldrush",
@@ -10478,6 +10895,11 @@
     87,
     154
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Aufhäufen",
     "en": "Mound",
@@ -10542,6 +10964,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Schlüssel zum Schatz",
     "en": "Treasure Key",
@@ -10600,6 +11027,11 @@
     30,
     97,
     164
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Schlag lass nach!",
@@ -10783,6 +11215,11 @@
     112,
     179
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Goldschaufel",
     "en": "Auriferous Shovel",
@@ -10846,6 +11283,11 @@
     50,
     117,
     184
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Ungeschicklichkeit",
@@ -10916,6 +11358,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Phantomschaufel",
     "en": "Ghostly Shovel",
@@ -10979,6 +11426,11 @@
     60,
     127,
     194
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Bankrott",
@@ -11115,6 +11567,10 @@
     70,
     137
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Schaufel der Alten",
     "en": "Shovel of the Ancients",
@@ -11184,6 +11640,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Verfall",
     "en": "Expiry",
@@ -11238,6 +11698,10 @@
    "levels": [
     80,
     147
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Bestechung",
@@ -11384,6 +11848,10 @@
     95,
     162
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Klingende Münze",
     "en": "Hard Cash",
@@ -11439,6 +11907,10 @@
     100,
     167
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Goldwaschen",
     "en": "Placer Mining",
@@ -11493,6 +11965,10 @@
    "levels": [
     105,
     172
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Erdrutsch",
@@ -11651,6 +12127,10 @@
     120,
     187
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Schlendern",
     "en": "Wandering",
@@ -11702,6 +12182,10 @@
     125,
     192
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Werkzeugkasten",
     "en": "Toolbox",
@@ -11752,6 +12236,10 @@
    "levels": [
     130,
     197
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Minenfeuer",
@@ -11806,6 +12294,9 @@
    "levels": [
     135
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Armschlüssel",
     "en": "Armlock",
@@ -11854,6 +12345,9 @@
    },
    "levels": [
     140
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Veralterung",
@@ -11944,6 +12438,9 @@
    "levels": [
     150
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Dekadenz",
     "en": "Decadence",
@@ -11993,6 +12490,9 @@
    "levels": [
     155
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Moor",
     "en": "Peat Bog",
@@ -12038,6 +12538,9 @@
    },
    "levels": [
     160
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Goldenes Zeitalter",
@@ -12127,6 +12630,9 @@
    },
    "levels": [
     170
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Schaufelwurf",
@@ -12275,6 +12781,9 @@
    "levels": [
     185
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Sieben",
     "en": "Sieving",
@@ -12360,6 +12869,9 @@
    },
    "levels": [
     195
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Glücksschaufel",
@@ -12458,6 +12970,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Gegenangriff",
     "en": "Backlash",
@@ -12526,6 +13043,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Mattheit",
@@ -12596,6 +13118,11 @@
     68,
     134
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Nimbus",
     "en": "Nimbus",
@@ -12659,6 +13186,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Taifun",
@@ -12842,6 +13374,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Schlaftrunkenheit",
     "en": "Drowsiness",
@@ -12905,6 +13442,11 @@
     20,
     87,
     154
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Lethargie",
@@ -13098,6 +13640,11 @@
     102,
     169
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Blase",
     "en": "Bubble",
@@ -13279,6 +13826,11 @@
     50,
     117,
     184
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Tal",
@@ -13683,6 +14235,10 @@
     85,
     152
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Argwohn",
     "en": "Distrust",
@@ -13899,6 +14455,10 @@
     105,
     172
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Stratus",
     "en": "Stratus",
@@ -13953,6 +14513,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Windstoß",
@@ -14268,6 +14832,9 @@
    "levels": [
     140
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Schauer",
     "en": "Sudden Shower",
@@ -14322,6 +14889,9 @@
    },
    "levels": [
     145
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Glöckchen",
@@ -14412,6 +14982,9 @@
    "levels": [
     155
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Weide",
     "en": "Pastureland",
@@ -14457,6 +15030,9 @@
    },
    "levels": [
     160
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Glatteis",
@@ -14504,6 +15080,9 @@
    "levels": [
     165
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Schutzhütte",
     "en": "Refuge",
@@ -14549,6 +15128,9 @@
    },
    "levels": [
     170
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Ausguck",
@@ -14642,6 +15224,9 @@
    "levels": [
     180
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Hirtenstab",
     "en": "Shepherd's Crook",
@@ -14690,6 +15275,9 @@
    },
    "levels": [
     185
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Spritztour",
@@ -14877,6 +15465,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Fernrohr",
     "en": "Spyglass",
@@ -15014,6 +15607,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Torpedo",
@@ -15477,6 +16075,11 @@
     97,
     164
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Turbine",
     "en": "Turbine",
@@ -15844,6 +16447,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Sonar",
     "en": "Sonar",
@@ -15926,6 +16534,11 @@
     60,
     127,
     194
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Strömung",
@@ -16021,6 +16634,11 @@
     65,
     131,
     198
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Erste Hilfe",
@@ -16139,6 +16757,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Tauchgang",
     "en": "Dive",
@@ -16193,6 +16815,10 @@
    "levels": [
     80,
     147
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Kompass",
@@ -16300,6 +16926,10 @@
     90,
     157
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Wellenbrecher",
     "en": "Breakwater",
@@ -16350,6 +16980,10 @@
    "levels": [
     95,
     162
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Korrosion",
@@ -16413,6 +17047,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Ventil",
@@ -16848,6 +17486,9 @@
    "levels": [
     140
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Bukanier",
     "en": "Pilfer",
@@ -17032,6 +17673,9 @@
    "levels": [
     160
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Gischt",
     "en": "Froth",
@@ -17133,6 +17777,9 @@
    },
    "levels": [
     170
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Harmattan",
@@ -17473,6 +18120,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Dreizack des Meeres",
     "en": "Biting Trident",
@@ -17678,6 +18330,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Einen Schwung Erz",
@@ -17893,6 +18550,11 @@
     15,
     82,
     149
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Wurfspeer des Sees",
@@ -18149,6 +18811,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Wurfspeer von Myr",
@@ -18650,6 +19317,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Jormun",
     "en": "Jormun",
@@ -18814,6 +19485,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Sonnenfinsternis",
@@ -19276,6 +19951,10 @@
    "levels": [
     130,
     197
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Wurfspeer-Blitz",
@@ -19747,6 +20426,9 @@
    "levels": [
     180
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Renommiert",
     "en": "Renown",
@@ -19885,6 +20567,9 @@
    "levels": [
     195
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Elding",
     "en": "Elding",
@@ -19979,6 +20664,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Äther",
     "en": "Ether",
@@ -20047,6 +20737,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Seismische Schockwelle",
@@ -20145,6 +20840,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Flammenwerfer",
@@ -20278,6 +20978,11 @@
     5,
     72,
     139
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Runifizierung",
@@ -20440,6 +21145,11 @@
     15,
     82,
     149
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "„Meteor“",
@@ -20962,6 +21672,11 @@
     117,
     184
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Feuriger Zug",
     "en": "Burning Stroke",
@@ -21167,6 +21882,11 @@
     65,
     132,
     199
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Gewitter",
@@ -21479,6 +22199,10 @@
     85,
     152
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Ausbreitung",
     "en": "Propagation",
@@ -21561,6 +22285,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Supernova",
@@ -21700,6 +22428,10 @@
     110,
     177
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Himmlische Welle",
     "en": "Celestial Wave",
@@ -21758,6 +22490,10 @@
    "levels": [
     105,
     172
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Tellurische Wurfspeere",
@@ -21893,6 +22629,10 @@
     115,
     182
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Erscheinung",
     "en": "Manifestation",
@@ -21977,6 +22717,10 @@
    "levels": [
     120,
     187
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Tribut",
@@ -22249,6 +22993,9 @@
    "levels": [
     145
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Asteroid",
     "en": "Asteroid",
@@ -22508,6 +23255,9 @@
    "levels": [
     170
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Bresche",
     "en": "Breach",
@@ -22567,6 +23317,9 @@
    },
    "levels": [
     165
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Vulkan",
@@ -22762,6 +23515,9 @@
    },
    "levels": [
     195
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Runenprisma",
@@ -23006,6 +23762,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Fleischerbeil",
@@ -24585,6 +25346,10 @@
     125,
     192
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Urteil",
     "en": "Sentence",
@@ -24882,6 +25647,9 @@
    },
    "levels": [
     155
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Dresche",
@@ -25344,6 +26112,11 @@
     1,
     66,
     132
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Brincadeira",
@@ -25866,6 +26639,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Ponteira",
     "en": "Ponteira",
@@ -26062,6 +26840,11 @@
     40,
     107,
     174
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Tortoruga",
@@ -26378,6 +27161,11 @@
     131,
     198
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Apathie",
     "en": "Apathy",
@@ -26512,6 +27300,10 @@
    "levels": [
     75,
     142
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Schwung",
@@ -26749,6 +27541,10 @@
     95,
     162
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Picada",
     "en": "Picada",
@@ -26807,6 +27603,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Apostasie",
@@ -26876,6 +27676,10 @@
    "levels": [
     105,
     172
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Einbläuen",
@@ -27200,6 +28004,9 @@
    "levels": [
     135
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Agular",
     "en": "Agular",
@@ -27341,6 +28148,9 @@
    "levels": [
     150
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Armadur",
     "en": "Armadur",
@@ -27433,6 +28243,9 @@
    "levels": [
     160
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Komödie",
     "en": "Comedy",
@@ -27484,6 +28297,9 @@
    },
    "levels": [
     165
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Abstand",
@@ -27855,6 +28671,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Schrei des Rablings",
     "en": "Crobak Call",
@@ -27923,6 +28744,11 @@
     1,
     67,
     133
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Prespikstacheln",
@@ -29317,6 +30143,10 @@
     100,
     167
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Rupfen",
     "en": "Plucking",
@@ -29595,6 +30425,10 @@
    "levels": [
     125,
     192
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Geierfänge",
@@ -32947,6 +33781,11 @@
     68,
     134
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Schnaps",
     "en": "Schnaps",
@@ -33015,6 +33854,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Ethyllo",
@@ -33202,6 +34046,11 @@
     15,
     82,
     149
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Grusel",
@@ -33484,6 +34333,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Stabilisierung",
@@ -33975,6 +34829,10 @@
     75,
     142
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Übelkeit",
     "en": "Nausea",
@@ -34117,6 +34975,10 @@
     85,
     152
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Spirituelle Verbindung",
     "en": "Spirit Bond",
@@ -34163,6 +35025,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Pandaqwahl",
@@ -34384,6 +35250,10 @@
     110,
     177
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Benommenheit",
     "en": "Numbness",
@@ -34596,6 +35466,10 @@
     130,
     197
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Alkoshu",
     "en": "Alcoshu",
@@ -34647,6 +35521,9 @@
    },
    "levels": [
     135
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Likör",
@@ -35536,6 +36413,11 @@
     72,
     139
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Zünder",
     "en": "Detonator",
@@ -35741,6 +36623,11 @@
     87,
     154
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Stiefeln",
     "en": "Kickback",
@@ -35888,6 +36775,11 @@
     97,
     164
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Bombarde",
     "en": "Bombard",
@@ -35961,6 +36853,11 @@
     102,
     169
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Magnetisierung",
     "en": "Magnet",
@@ -36029,6 +36926,11 @@
     40,
     107,
     174
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Fauler Trick",
@@ -36256,6 +37158,11 @@
     127,
     194
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Extrahieren",
     "en": "Extraction",
@@ -36390,6 +37297,10 @@
     70,
     137
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Mus Kete",
     "en": "Musket",
@@ -36436,6 +37347,10 @@
    "levels": [
     75,
     142
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Pulverladung",
@@ -36593,6 +37508,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Kaboom",
@@ -36841,6 +37760,10 @@
     115,
     182
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Leitfeuer",
     "en": "Fuze",
@@ -36895,6 +37818,10 @@
    "levels": [
     120,
     187
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Schrapnell",
@@ -37058,6 +37985,9 @@
    "levels": [
     135
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Plombe",
     "en": "Weigh Down",
@@ -37100,6 +38030,9 @@
    },
    "levels": [
     140
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Kugelschauer",
@@ -37322,6 +38255,9 @@
    "levels": [
     165
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "List und Tücke",
     "en": "Strategy",
@@ -37371,6 +38307,9 @@
    "levels": [
     170
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Sprengrhythmus",
     "en": "Cadence",
@@ -37416,6 +38355,9 @@
    },
    "levels": [
     175
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Kasematte",
@@ -37503,6 +38445,9 @@
    "levels": [
     185
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Klebrige Bombe",
     "en": "Sticky Bomb",
@@ -37549,6 +38494,9 @@
    "levels": [
     190
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Hakenbüchse",
     "en": "Arquebus",
@@ -37594,6 +38542,9 @@
    },
    "levels": [
     195
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Magnetische Falle",
@@ -40088,6 +41039,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Ranken",
     "en": "Bramble",
@@ -40157,6 +41113,11 @@
     67,
     133
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Sadida-Träne",
     "en": "Sadida's Tear",
@@ -40220,6 +41181,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Brennender Dornbusch",
@@ -40289,6 +41255,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Schierling",
@@ -40472,6 +41443,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Lähmharz",
     "en": "Paralysing Sap",
@@ -40535,6 +41511,11 @@
     20,
     87,
     154
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Ansteckung",
@@ -40727,6 +41708,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Aggressive Ranken",
@@ -40984,6 +41970,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Wuchernde Gräser",
     "en": "Wild Grass",
@@ -41047,6 +42038,11 @@
     60,
     127,
     194
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Wuddu-Opfer",
@@ -41287,6 +42283,10 @@
     80,
     147
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Impfung",
     "en": "Inoculation",
@@ -41452,6 +42452,10 @@
     95,
     162
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Bodenlose Rankenheit",
     "en": "Insolent Bramble",
@@ -41506,6 +42510,10 @@
    "levels": [
     100,
     167
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Harzstoß",
@@ -41562,6 +42570,10 @@
     105,
     172
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Buschfeuer",
     "en": "Bush Fire",
@@ -41612,6 +42624,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Giftiger Windstrom",
@@ -41821,6 +42837,10 @@
     130,
     197
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Mangrove",
     "en": "Mangrove",
@@ -41958,6 +42978,9 @@
    },
    "levels": [
     145
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Verkohlte Glücksbringer",
@@ -42137,6 +43160,9 @@
    "levels": [
     165
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Wuddu-Fluch",
     "en": "Voodoo Curse",
@@ -42179,6 +43205,9 @@
    },
    "levels": [
     170
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Brennende Disteln",
@@ -42314,6 +43343,9 @@
    },
    "levels": [
     185
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Alraune",
@@ -42507,6 +43539,11 @@
     66,
     132
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Gaunerei",
     "en": "Gangsterdom",
@@ -42654,6 +43691,11 @@
     68,
     134
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Arsen",
     "en": "Arsenic",
@@ -42722,6 +43764,11 @@
     1,
     69,
     136
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Grausamkeiten",
@@ -42900,6 +43947,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Tückische Falle",
     "en": "Tricky Trap",
@@ -42953,6 +44005,11 @@
     20,
     87,
     154
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Schlammfalle",
@@ -43013,6 +44070,11 @@
     92,
     159
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Elende Falle",
     "en": "Malevolent Trap",
@@ -43072,6 +44134,11 @@
     97,
     164
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Rückstoßfalle",
     "en": "Repelling Trap",
@@ -43130,6 +44197,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Lähmfalle",
@@ -43510,6 +44582,11 @@
     131,
     198
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Drift-Falle",
     "en": "Drift Trap",
@@ -43566,6 +44643,10 @@
    "levels": [
     70,
     137
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Heimtückische Falle",
@@ -43668,6 +44749,10 @@
    "levels": [
     80,
     147
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Todesfalle",
@@ -43774,6 +44859,10 @@
    "levels": [
     90,
     157
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Entrinnen",
@@ -43950,6 +45039,10 @@
     105,
     172
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Giftstoffe",
     "en": "Toxines",
@@ -44004,6 +45097,10 @@
    "levels": [
     110,
     177
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Pech",
@@ -44162,6 +45259,10 @@
     125,
     192
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Auflauern",
     "en": "Waylaying",
@@ -44216,6 +45317,10 @@
    "levels": [
     130,
     197
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Epidemie",
@@ -44322,6 +45427,9 @@
    "levels": [
     140
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Erschreckende Falle",
     "en": "Frightful Trap",
@@ -44364,6 +45472,9 @@
    },
    "levels": [
     145
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Massengrab",
@@ -44645,6 +45756,9 @@
    "levels": [
     175
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Hinterhältige Falle",
     "en": "Insidious Trap",
@@ -44688,6 +45802,9 @@
    "levels": [
     180
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Fragmentierungsfalle",
     "en": "Fragmentation Trap",
@@ -44730,6 +45847,9 @@
    },
    "levels": [
     185
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Machenschaften",
@@ -44776,6 +45896,9 @@
    },
    "levels": [
     190
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Verhängnis",
@@ -44995,6 +46118,11 @@
     67,
     133
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Einfrieren",
     "en": "Frostbite",
@@ -45063,6 +46191,11 @@
     1,
     68,
     134
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Souvenir",
@@ -45315,6 +46448,11 @@
     82,
     149
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Verwelken",
     "en": "Shrivelling",
@@ -45442,6 +46580,11 @@
     25,
     92,
     159
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Zeitleck",
@@ -45575,6 +46718,11 @@
     35,
     102,
     169
+   ],
+   "modifiable_range": [
+    true,
+    true,
+    true
    ],
    "name": {
     "de": "Verlangsamen",
@@ -45827,6 +46975,11 @@
     122,
     189
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Refraktion",
     "en": "Refraction",
@@ -46011,6 +47164,10 @@
     70,
     137
    ],
+   "modifiable_range": [
+    true,
+    true
+   ],
    "name": {
     "de": "Versteinerung",
     "en": "Petrification",
@@ -46120,6 +47277,10 @@
    "levels": [
     80,
     147
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Desynchronisation",
@@ -47123,6 +48284,9 @@
    "levels": [
     180
    ],
+   "modifiable_range": [
+    true
+   ],
    "name": {
     "de": "Taschenzauber",
     "en": "Harmpit",
@@ -47171,6 +48335,9 @@
    },
    "levels": [
     185
+   ],
+   "modifiable_range": [
+    true
    ],
    "name": {
     "de": "Sande der Zeit",
@@ -47601,6 +48768,11 @@
     107,
     174
    ],
+   "modifiable_range": [
+    true,
+    true,
+    true
+   ],
    "name": {
     "de": "Kanniblase",
     "en": "Kannibubble",
@@ -47889,6 +49061,10 @@
    "levels": [
     80,
     147
+   ],
+   "modifiable_range": [
+    true,
+    true
    ],
    "name": {
     "de": "Darkli Moons Hammer",
