@@ -52,7 +52,7 @@ from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_tu
                                             turn_changers)
 from chardata.stats_weights import get_stats_weights
 from chardata.range_hinges import range_hinges
-from chardata.turn_reach import turn_distance, turn_reach
+from chardata.turn_reach import MIN_DISTANCE, MIXED, turn_distance, turn_reach
 from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
     remove_cache_for_char, version_reverse
 from chardata.util_views import error
@@ -384,7 +384,7 @@ def _fashion(request, char_id, char, spells, seed):
                               int(round(time.monotonic() - started)), seed,
                               started + GUARD_BUDGET_SECONDS, spells)
 
-    _bind_search(result, model_input, plan)
+    _bind_search(result, model_input, plan, search_turn(char))
     _store_set(char, stats, result)
     return _to_the_set(request, char, spells)
 
@@ -484,7 +484,7 @@ def _answer_of(char, model_input, closest):
             if dracorune_count(model_input.options):
                 search['for_minimums'] = True
             result.search = search
-            _bind_search(result, model_input, guard_plan(char))
+            _bind_search(result, model_input, guard_plan(char), search_turn(char))
     return result
 
 
@@ -555,17 +555,21 @@ def _closest_found(model, shortfalls):
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
     """A second solve with the weapons' hits, the crit prices and the range hinges read on the first set, when the version has them."""
     solved = solve_once(model_input, deadline, longest)
-    terms = weapon_hit_terms(char, solved[2], model_input)
-    try:
-        reading = crit_hinges(char, solved[2], model_input, terms)
-    except Exception:
-        logger.exception('could not read the crit curve of char %s', getattr(char, 'id', '?'))
-        reading = None
     try:
         reach_hinges = range_hinges(char, solved[2], model_input)
     except Exception:
         logger.exception('could not read the range hinges of char %s', getattr(char, 'id', '?'))
         reach_hinges = ()
+    if reach_hinges:
+        terms = weapon_hit_terms(char, solved[2], model_input,
+                                 range_total=max(total for total, _value in reach_hinges))
+    else:
+        terms = weapon_hit_terms(char, solved[2], model_input)
+    try:
+        reading = crit_hinges(char, solved[2], model_input, terms)
+    except Exception:
+        logger.exception('could not read the crit curve of char %s', getattr(char, 'id', '?'))
+        reading = None
     if not terms and reading is None and not reach_hinges:
         return solved
     if deadline is not None and deadline - time.monotonic() < MIN_SOLVE_SECONDS:
@@ -725,12 +729,22 @@ def _new_search(state, solve_input, limit):
     return search
 
 
-def _bind_search(result, model_input, plan):
+PLAIN_TURN = (MIXED, MIN_DISTANCE)
+
+
+def search_turn(char):
+    """(reach, distance) of the build's best turn, which the solve key leaves out."""
+    return turn_reach(char), turn_distance(char)
+
+
+def _bind_search(result, model_input, plan, turn=PLAIN_TURN):
     """Ties a stopped solve's search to the build settings it answers, keeping only what differs from them."""
     search = getattr(result, 'search', None)
     if not search:
         return
     search = dict(search, key=model_input.cache_key(), plan=plan)
+    if tuple(turn) != PLAIN_TURN:
+        search['turn'] = tuple(turn)
     for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges'):
         if search.get(field) == getattr(model_input, field, None):
             search[field] = None
@@ -761,6 +775,8 @@ def continuation_input(request, char, minimal):
         return None
     model_input = _model_input(request, char, weights)
     if model_input.cache_key() != search['key'] or guard_plan(char) != search.get('plan'):
+        return None
+    if tuple(search.get('turn', PLAIN_TURN)) != search_turn(char):
         return None
     solve_input = copy.copy(model_input)
     for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges',

@@ -162,8 +162,8 @@ def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searc
     return {item_id: gain / per_point * paid for item_id, gain in gains.items() if gain > 0}
 
 
-def weapon_hit_terms(char, result, model_input):
-    """{weapon item id: objective term}, read on the set `result` wears; {} when weapon hits do not apply."""
+def weapon_hit_terms(char, result, model_input, range_total=None):
+    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total when given; {} when weapon hits do not apply."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS:
         return {}
@@ -186,6 +186,8 @@ def weapon_hit_terms(char, result, model_input):
         logger.exception('could not read the first set of char %s for weapon hit terms',
                          getattr(char, 'id', '?'))
         return {}
+    if range_total is not None and range_total > range_of(stats):
+        stats['range'] = range_total
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
     reach, distance = turn_reach(char), turn_distance(char)
