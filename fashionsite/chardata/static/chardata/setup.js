@@ -929,8 +929,9 @@ $(document).ready(function() {
     cardStyle.appendChild(rowOf('guard-percent'));
     var reachRow = rowOf('turn-reach-name');
     if (reachRow) {
+        var reachBox = reachRow.parentNode;
         cardStyle.appendChild(reachRow);
-        $('#turn-reach-setup').remove();
+        reachBox.parentNode.removeChild(reachBox);
     }
 
     var details = byId('advanced-options');
