@@ -88,7 +88,8 @@ class _Flow(_BuildMixin, TestCase):
     def fashion(self, char, rule, pays=True):
         references = []
 
-        def priced(game_version, char_class, level, weights, stats, temporix=False, weapon=None):
+        def priced(game_version, char_class, level, weights, stats, temporix=False, weapon=None,
+                   reach=None):
             references.append(stats)
             return dict(PRICED), {}
         with mock.patch('chardata.fashion_action.modifier_values', side_effect=priced), \

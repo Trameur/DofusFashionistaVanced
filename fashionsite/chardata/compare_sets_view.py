@@ -305,10 +305,13 @@ def _best_turn_rows(builds, game_version, target=None):
         first_combo = combos[0]
         melee_note = next((combo['melee_note'] for combo in combos
                            if combo.get('melee_note')), '')
+        reach_notes = {combo.get('reach_note') or '' for combo in combos}
+        reach_note = reach_notes.pop() if len(reach_notes) == 1 else ''
         effects_note = _item_effects_note(
             [build.solution for build in builds if valeurs[build.id] is not None],
             game_version)
-        note = ' '.join(part for part in (first_combo.get('buff_note'),
+        note = ' '.join(part for part in (reach_note,
+                                          first_combo.get('buff_note'),
                                           first_combo.get('rank_note'),
                                           melee_note,
                                           effects_note,

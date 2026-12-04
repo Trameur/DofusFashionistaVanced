@@ -956,6 +956,7 @@ class ModelResultItem():
     undraconized_stats = None
     transcendence_rune = None
     untranscended_stats = None
+    weapon_range = None
 
     def __init__(self, item, stat_overrides=None, dracorune=None, transcendence=None):
         # Legacy pickles can be missing the newer weapon fields.
@@ -1075,6 +1076,7 @@ class ModelResultItem():
                     self.crit_chance = weapon.crit_chance_percent
                     self.ap = weapon.ap
                     self.uses_per_turn = weapon.uses_per_turn
+                    self.weapon_range = getattr(weapon, 'range', None)
                     weapon_type = structure.get_weapon_type_by_id(weapon.weapon_type)
                     self.weapon_type = weapon_type.name if weapon_type is not None else "DefaultName"
                 else:

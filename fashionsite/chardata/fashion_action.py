@@ -51,6 +51,7 @@ from chardata.solution_memory import DatabaseSolutionMemory
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
                                             turn_changers)
 from chardata.stats_weights import get_stats_weights
+from chardata.turn_reach import turn_reach
 from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
     remove_cache_for_char, version_reverse
 from chardata.util_views import error
@@ -219,11 +220,12 @@ def _priced_input(char, solve_input, reference):
                                               solve_input.char_level):
         return None
     from chardata.spells_view import _weapon_castable
+    reach = turn_reach(char)
     values, overlaps = modifier_values(game_version, solve_input.char_class,
                                        solve_input.char_level, solve_input.objective_values,
                                        dict(reference.get_stats_total()),
                                        temporix=bool(solve_input.options.get('temporix')),
-                                       weapon=_weapon_castable(reference))
+                                       weapon=_weapon_castable(reference, reach), reach=reach)
     if not values:
         return None
     priced = copy.copy(solve_input)

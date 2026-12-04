@@ -41,8 +41,9 @@ from chardata.pushback import pushback_damage
 from chardata.spell_buffs import (_buff_share, _buff_value, _decide_spell_level,
                                   get_damage_spells_for_version, touch_spell_module)
 from chardata.spell_modifiers import (SpellModifier, base_damage_bonus,
-                                      bonus_stats, modified_cast, raised_row)
+                                      bonus_stats, modified_cast, modified_range, raised_row)
 from chardata.spell_variants import variant_of
+from chardata.turn_reach import MIXED, within_reach
 
 MAX_CASTS = 8
 CEILING_SCORES = 4096
@@ -294,11 +295,15 @@ class WeaponCastable(object):
     stacks = 1
     spell_id = None
     taken = None
+    reach = None
 
     def __init__(self, weapon, crit=False):
         self.weapon = weapon
         self.name = weapon.name
         self.cost = weapon.ap
+        span = getattr(weapon, 'weapon_range', None)
+        if span:
+            self.reach = span[-1]
         # Retro weapons have no uses per turn
         self.limit = getattr(weapon, 'uses_per_turn', None)
         element = getattr(weapon, 'element_maged', None) or NEUTRAL
@@ -326,6 +331,8 @@ class Castable(object):
     # DamageTaken the cast puts on the target, filled in by castable_spells
     taken = None
     worst_faces = 1
+    # Longest cast range, filled in by castable_spells
+    reach = None
 
     def __init__(self, spell, level_index, crit):
         self.spell = spell
@@ -1003,9 +1010,9 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                     levels=None, modifiers=None):
     """Class spells only; `levels` is {spell name: rank index}, `modifiers`
     {spell id: [SpellModifier]} from the worn items."""
-    from chardata.spell_reference import (push_info, pushing_spell_ids,
-                                          strips_pushback_resist, target_state_moves,
-                                          target_state_push)
+    from chardata.spell_reference import (_rank_of, push_info, pushing_spell_ids,
+                                          reference_by_spell_id, strips_pushback_resist,
+                                          target_state_moves, target_state_push)
     by_class = get_damage_spells_for_version(game_version)
     pushing = pushing_spell_ids(game_version)
     spells = by_class.get(char_class, [])
@@ -1013,6 +1020,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
     taken_by_id = {entry['spell_id']: entry for entry in
                    damage_taken_for_version(game_version).get(char_class, [])}
     hp_share_by_id = hp_share_hits_for_version(game_version).get(char_class, {})
+    reference = reference_by_spell_id(game_version, char_class)
     known = {spell.spell_id for spell in spells}
     # A debuff that hits nothing is not in DAMAGE_SPELLS: cast it from its own entry
     spells = list(spells) + [
@@ -1050,6 +1058,9 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             game_version, spell.spell_id, level_index)
         castable.strips_pushback_resist = strips_pushback_resist(
             game_version, spell.spell_id, level_index)
+        span = _rank_of(reference.get(spell.spell_id) or {}, 'range', level_index)
+        if span:
+            castable.reach = modified_range(span, castable.modifiers)[-1]
         out.append(castable)
     return out
 
@@ -1891,7 +1902,7 @@ class _TurnKey(object):
 
 
 def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
-              target=None, target_states=None):
+              target=None, target_states=None, reach=MIXED):
     kept = [spell for spell in spells if spell.cost and spell.cost <= ap]
     key = _TurnKey()
     key.parts.append(('best_turn', 1))
@@ -1910,17 +1921,19 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
         key.add(('target', target.key_parts(), load_rules(target.version).key()))
     if target_states:
         key.add(('target_states', sorted(target_states)))
+    key.add(('reach', reach))
     return 'best_turn:' + hashlib.sha256(repr(key.parts).encode('utf-8')).hexdigest()
 
 
 def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
-              pushback=False, caster_level=0, target=None, target_states=None):
+              pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED):
     """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need."""
+    spells = within_reach(spells, reach)
     key = None
     if type(spells) in (list, tuple) and type(stats) is dict:
         try:
             key = _turn_key(stats, spells, ap, crit, standing, game_version, pushback,
-                            caster_level, target, target_states)
+                            caster_level, target, target_states, reach)
         except Exception:
             key = None
     if key is None:

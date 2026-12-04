@@ -19,6 +19,7 @@
 import logging
 import pickle
 
+from chardata.turn_reach import MIXED, turn_reach, within_reach
 from fashionistapulp.item_effects import played_characteristics
 
 logger = logging.getLogger(__name__)
@@ -49,14 +50,15 @@ def candidate_weapons(structure, level, forbidden):
 class TurnReader(object):
     """best_turn on one set of stats and spells; spell-only turns kept by AP."""
 
-    def __init__(self, stats, spells, ap, game_version, level):
+    def __init__(self, stats, spells, ap, game_version, level, reach=MIXED):
         from chardata.spell_combo import best_turn
         self.best_turn = best_turn
         self.stats = stats
-        self.spells = spells
+        self.spells = within_reach(spells, reach)
         self.ap = ap
         self.game_version = game_version
         self.level = level
+        self.reach = reach
         self._spells_only = {}
         self._swings = {}
 
@@ -65,7 +67,7 @@ class TurnReader(object):
         for key, value in (deltas or {}).items():
             used[key] = used.get(key, 0) + value
         return self.best_turn(used, castables, ap, standing={}, game_version=self.game_version,
-                              pushback=False, caster_level=self.level)
+                              pushback=False, caster_level=self.level, reach=self.reach)
 
     def cast(self, weapon=None, deltas=None, ap=None):
         """(best turn, its cast order) on the spells and the weapon, on `ap` when given."""
@@ -182,8 +184,10 @@ def weapon_hit_terms(char, result, model_input):
         return {}
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
-    spells = castable_spells(char.char_class, char.level, game_version,
-                             modifiers=worn_spell_modifiers(solution, game_version))
+    reach = turn_reach(char)
+    spells = within_reach(castable_spells(char.char_class, char.level, game_version,
+                                          modifiers=worn_spell_modifiers(solution, game_version)),
+                          reach)
     if not ap or not spells:
         return {}
     structure = get_structure(game_version)
@@ -191,9 +195,9 @@ def weapon_hit_terms(char, result, model_input):
     for item in candidate_weapons(structure, char.level, model_input.forbidden_equips or ()):
         swing = weapon_swing(item, stats)
         # Without a uses-per-turn value the swings would fill the whole turn
-        if swing is not None and swing.limit:
+        if swing is not None and swing.limit and within_reach([swing], reach):
             weapons[item.id] = swing
-    reader = TurnReader(stats, spells, ap, game_version, char.level)
+    reader = TurnReader(stats, spells, ap, game_version, char.level, reach)
     line_values = {item_id: stat_lines_value(structure.get_item_by_id(item_id), weights, structure)
                    for item_id in weapons}
-    return terms_on_stats(reader, weights, _weapon_castable(solution), weapons, line_values)
+    return terms_on_stats(reader, weights, _weapon_castable(solution, reach), weapons, line_values)

@@ -4,8 +4,8 @@ from chardata.management.commands.store_default_elements import (
 from chardata.presets import ELEMENT_DAMAGE
 from chardata.spell_combo import best_turn, castable_spells
 from chardata.spell_reference import get_spell_reference
+from chardata.turn_reach import MELEE_REACH
 
-MELEE_REACH = 1
 RANGED_REACH = 4
 
 

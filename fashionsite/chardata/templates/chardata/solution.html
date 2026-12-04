@@ -583,6 +583,7 @@
                         <span class="solution-build-score-label">{% trans "Best turn" %}</span>
                         <span class="solution-build-score-value">
                             {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn }}</a>{% endif %}
+                            {% if best_turn_reach %}<span class="solution-turn-reach">({{ best_turn_reach }})</span>{% endif %}
                         </span>
                     </div>
                 </td>

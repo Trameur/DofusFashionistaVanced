@@ -221,16 +221,18 @@ def _set_view(char, solution):
     from chardata.spell_modifiers import worn_spell_modifiers
     from chardata.spells_view import _weapon_castable
     from chardata.temporix_mode import solution_uses_temporix
+    from chardata.turn_reach import turn_reach
     stats = dict(solution.get_stats_total())
     game_version = char.game_version
+    reach = turn_reach(char)
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
     spells = castable_spells(char.char_class, char.level, game_version,
                              modifiers=worn_spell_modifiers(solution, game_version))
     if not ap or not spells:
         return None
-    return SetView(TurnReader(stats, spells, ap, game_version, char.level),
-                   _weapon_castable(solution), stats)
+    return SetView(TurnReader(stats, spells, ap, game_version, char.level, reach),
+                   _weapon_castable(solution, reach), stats)
 
 
 def ranked_weapons(terms, model_input, game_version):

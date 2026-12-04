@@ -56,6 +56,7 @@ from chardata.data_versions import build_patch_info
 from chardata.model_wrappers import WrappedChar
 from chardata.models import Char, BuildVote, SolutionGeneration
 from chardata.transcendence_result import theoretical_build
+from chardata.turn_reach import reach_label
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from chardata.url_language import SITE_URL
 import chardata.smart_build
@@ -866,6 +867,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     best_turn_casts = []
     best_turn_ap_used = None
     best_turn_ap_available = None
+    best_turn_reach = ''
     try:
         # Local import: spells_view imports this module
         from chardata.spells_view import _best_combo
@@ -880,9 +882,11 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 best_turn_casts = _combo['casts']
                 best_turn_ap_used = _combo['ap_used']
                 best_turn_ap_available = _combo['ap_available']
+                best_turn_reach = reach_label(_combo.get('reach'))
                 # Same notes as the spell and compare pages
                 best_turn_note = ' '.join(
-                    part for part in (_combo.get('buff_note'),
+                    part for part in (_combo.get('reach_note'),
+                                      _combo.get('buff_note'),
                                       _combo.get('rank_note'),
                                       _combo.get('melee_note'),
                                       _combo.get('item_effects_note'),
@@ -895,6 +899,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         best_turn_casts = []
         best_turn_ap_used = None
         best_turn_ap_available = None
+        best_turn_reach = ''
 
     params = {'char_id': char_id,
               'best_turn': best_turn,
@@ -902,6 +907,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'best_turn_casts': best_turn_casts,
               'best_turn_ap_used': best_turn_ap_used,
               'best_turn_ap_available': best_turn_ap_available,
+              'best_turn_reach': best_turn_reach,
               'resist_cap': percent_resist_cap(getattr(request, 'game_version', 'dofus3')),
               'lock_item': static('chardata/lock-icon.png'),
               'switch_item': static('chardata/1412645636_Left-right.png'),
