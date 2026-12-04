@@ -13,7 +13,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ITEMSCRAPER = os.path.join(ROOT, 'itemscraper')
 EROTEGG_BOW = 32235
 CHAOTIC_SCYTHE = 26011
-OTHER_VERSIONS = ('beta', 'dofus2', 'touch', 'retro')
 
 
 def _transformed():
@@ -28,11 +27,6 @@ def _read(version, query):
         return list(conn.execute(query))
     finally:
         conn.close()
-
-
-def _has_range_table(version):
-    return bool(_read(version, "SELECT name FROM sqlite_master WHERE type = 'table'"
-                               " AND name = 'weapon_range'"))
 
 
 class TheDumpWritesEachWeaponRangeTests(SimpleTestCase):
@@ -94,17 +88,26 @@ class TheDofus3DatabaseHoldsEveryWeaponRangeTests(SimpleTestCase):
                 self.assertEqual(expected, weapon.range)
 
 
-class AVersionWithoutTheTableReadsNoRangeTests(SimpleTestCase):
+class ADatabaseWithoutTheTableReadsNoRangeTests(SimpleTestCase):
 
     def test_a_database_without_the_table_gives_no_weapon_a_range(self):
-        from fashionistapulp.structure import get_structure
-        without = [version for version in OTHER_VERSIONS if not _has_range_table(version)]
-        self.assertTrue(without)
-        for version in without:
-            with self.subTest(version=version):
-                structure = get_structure(version)
-                ranged = [item.id for item in structure.get_available_items_list()
-                          if structure.get_type_name_by_id(item.type) == 'Weapon'
-                          and getattr(structure.get_weapon_for_item(item), 'range', None)
-                          is not None]
-                self.assertEqual([], ranged)
+        from unittest import mock
+        from fashionistapulp import structure as structure_module
+        from fashionistapulp.fashionista_config import get_items_db_path
+        with tempfile.TemporaryDirectory() as directory:
+            copy = os.path.join(directory, 'items.db')
+            source = sqlite3.connect(get_items_db_path('dofus2'))
+            target = sqlite3.connect(copy)
+            source.backup(target)
+            source.close()
+            target.execute('DROP TABLE weapon_range')
+            target.commit()
+            target.close()
+            with mock.patch.object(structure_module, 'get_items_db_path', return_value=copy):
+                structure = structure_module.Structure('dofus2')
+        weapons = [item for item in structure.get_available_items_list()
+                   if structure.get_type_name_by_id(item.type) == 'Weapon']
+        self.assertTrue(weapons)
+        ranged = [item.id for item in weapons
+                  if getattr(structure.get_weapon_for_item(item), 'range', None) is not None]
+        self.assertEqual([], ranged)
