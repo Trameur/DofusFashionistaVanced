@@ -1,0 +1,108 @@
+# Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
+"""What reaching each total range adds to the best turn of a Ranged build, read on the first set of a two-solve run."""
+
+import logging
+import math
+import pickle
+
+from chardata.turn_reach import RANGED, deals_damage, turn_distance, turn_reach
+from chardata.weapon_terms import CHARACTERISTIC_STEP, VERSIONS, TurnReader
+from fashionistapulp.dofus_constants import get_stat_maximum
+from fashionistapulp.item_effects import played_characteristics
+from fashionistapulp.model import MAXIMUM_ABSOLUTE
+
+logger = logging.getLogger(__name__)
+
+RANGE = 'Range'
+DIGITS = 6
+TOLERANCE = 1e-9
+
+
+def _number(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def range_bounds(game_version, model_input):
+    """(lowest, highest) total range a hinge can ask: above the player's floor, within the cap and the player's maximum."""
+    floor = _number((model_input.minimum_stats or {}).get(RANGE))
+    lowest = max(1, math.ceil(floor) + 1) if floor is not None else 1
+    options = getattr(model_input, 'options', None) or {}
+    highest = get_stat_maximum(game_version, temporix=bool(options.get('temporix'))).get(RANGE)
+    entry = (getattr(model_input, 'maximum_stats', None) or {}).get(RANGE)
+    if entry and entry[1] == MAXIMUM_ABSOLUTE and _number(entry[0]) is not None:
+        highest = entry[0] if highest is None else min(highest, entry[0])
+    return lowest, highest
+
+
+def range_thresholds(spells, distance, lowest=1, highest=None):
+    """The total ranges, ascending, at which one more damaging spell the range stat lengthens reaches distance."""
+    out = set()
+    for castable in spells:
+        reach = getattr(castable, 'reach', None)
+        if reach is None or not getattr(castable, 'modifiable_range', False):
+            continue
+        if not deals_damage(castable):
+            continue
+        needed = distance - reach
+        if needed >= lowest and (highest is None or needed <= highest):
+            out.add(needed)
+    return sorted(out)
+
+
+def hinges_on(reader_at, worn, stats, weights, thresholds):
+    """((total range, objective value), ...) where the turn rises, priced like the weapon terms: per point of the played characteristics, read where every threshold is reached."""
+    played = played_characteristics(weights)
+    if not played or not thresholds:
+        return ()
+    reached = reader_at(max(stats.get('range', 0) or 0, thresholds[-1]))
+    with_worn = reached.full(worn)
+    raised = reached.full(worn, {key: CHARACTERISTIC_STEP for key in played})
+    per_point = (raised - with_worn) / float(CHARACTERISTIC_STEP * len(played))
+    if per_point <= 0:
+        return ()
+    paid = sum(weights.get(key, 0) for key in played) / float(len(played))
+    below = reader_at(thresholds[0] - 1).full(worn)
+    hinges = []
+    for total in thresholds:
+        turn = reader_at(total).full(worn)
+        if turn > below + TOLERANCE * max(1.0, abs(below)):
+            hinges.append((total, round((turn - below) / per_point * paid, DIGITS)))
+            below = turn
+    return tuple(hinges)
+
+
+def range_hinges(char, result, model_input):
+    """The range hinges of the second solve, read on the first set `result`; () unless the build plays a Ranged turn its range can lengthen."""
+    game_version = getattr(char, 'game_version', None)
+    if result is None or game_version not in VERSIONS or turn_reach(char) != RANGED:
+        return ()
+    weights = model_input.objective_values
+    if not played_characteristics(weights):
+        return ()
+    from chardata.solution import get_solution_from_minimal
+    from chardata.spell_combo import castable_spells, combat_ap
+    from chardata.spell_modifiers import worn_spell_modifiers
+    from chardata.spells_view import _weapon_castable
+    from chardata.temporix_mode import solution_uses_temporix
+    try:
+        solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(result)),
+                                             refresh_base_stats=False)
+        stats = dict(solution.get_stats_total())
+    except Exception:
+        logger.exception('could not read the first set of char %s for range hinges',
+                         getattr(char, 'id', '?'))
+        return ()
+    distance = turn_distance(char)
+    ap = combat_ap(stats.get('ap'), game_version,
+                   temporix=solution_uses_temporix(solution, game_version))
+    spells = castable_spells(char.char_class, char.level, game_version,
+                             modifiers=worn_spell_modifiers(solution, game_version))
+    if not ap or not spells:
+        return ()
+    thresholds = range_thresholds(spells, distance, *range_bounds(game_version, model_input))
+
+    def reader_at(total):
+        return TurnReader(dict(stats, range=total), spells, ap, game_version, char.level, RANGED,
+                          distance)
+    return hinges_on(reader_at, _weapon_castable(solution, RANGED, distance), stats, weights,
+                     thresholds)

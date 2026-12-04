@@ -919,6 +919,10 @@ class Model:
                                               or {}).items()):
             self.problem.add_to_of(category, key, value)
 
+        for (category, key), value in sorted((getattr(self, '_range_hinge_terms', None)
+                                              or {}).items()):
+            self.problem.add_to_of(category, key, value)
+
         self.problem.finish_objective_function()
         shortfalls = getattr(self, '_shortfall_objective', None)
         if shortfalls:
@@ -1026,6 +1030,31 @@ class Model:
             lp.addConstraint(over - crit >= -breakpoint, constraint_name)
             self._crit_hinge_constraints.append(constraint_name)
             self._crit_hinge_terms[('crithinge', number)] = -drop
+
+    def modify_range_hinges(self, hinges):
+        """hinges is ((total range, value), ...): a set whose range reaches a total earns its value."""
+        self._drop_rune_entries((), getattr(self, '_range_hinge_constraints', ()),
+                                getattr(self, '_range_hinge_variables', ()))
+        self._range_hinge_constraints = []
+        self._range_hinge_variables = []
+        self._range_hinge_terms = {}
+
+        if not hinges:
+            return
+        if any(value < 0 for _total, value in hinges):
+            raise ValueError('a range hinge must not cost')
+        lp = self.problem.pulp_lp
+        reached_range = self.problem.pulp_vars['stat_%s' % self.structure.get_stat_by_key('range').id]
+        big_m = self._AP_TIER_BIG_M
+        for number, (total, value) in enumerate(hinges):
+            name = 'rangehinge_%d' % number
+            reached = pulp.LpVariable(name, 0, 1, pulp.LpInteger)
+            self.problem.pulp_vars[name] = reached
+            self._range_hinge_variables.append(name)
+            constraint_name = 'range_hinge_%d' % number
+            lp.addConstraint(reached_range - (total + big_m) * reached >= -big_m, constraint_name)
+            self._range_hinge_constraints.append(constraint_name)
+            self._range_hinge_terms[('rangehinge', number)] = value
 
     def _drop_rune_entries(self, terms, constraints, variables):
         """Takes these row terms, named rows and columns out of the LP."""
@@ -1142,6 +1171,8 @@ class Model:
             both.add(structure.get_stat_by_key('ap').id)
         if getattr(self, '_crit_hinge_terms', None):
             both.add(structure.get_stat_by_key('ch').id)
+        if getattr(self, '_range_hinge_terms', None):
+            both.add(structure.get_stat_by_key('range').id)
         capped = {stat.id for stat in self.stats_list if stat.name in self.stat_maximum}
         capped |= capped_by_the_build
         return dracorune_terms.build_context(weights, lower | both, upper | both, capped)
@@ -1697,6 +1728,7 @@ class Model:
         self.modify_spell_modifier_terms(modifier_values,
                                          getattr(model_input, 'modifier_overlaps', None))
         self.modify_crit_hinges(getattr(model_input, 'crit_hinges', None))
+        self.modify_range_hinges(getattr(model_input, 'range_hinges', None))
         self._rebuild_rune_terms(dracorune_count(model_input.options), model_input)
 
         self.item_terms = dict(getattr(model_input, 'item_terms', None) or {})
@@ -2851,7 +2883,7 @@ class ModelInput(object):
                  stat_points_to_distribute, empty_slot_types=None, stat_overrides=None,
                  modifier_values=None, modifier_overlaps=None, gender=None,
                  char_name=None, item_terms=None, crit_hinges=None, gap=0,
-                 maximum_stats=None):
+                 maximum_stats=None, range_hinges=None):
         self.char_level = char_level
         self.base_stats_by_attr = base_stats_by_attr
         self.minimum_stats = minimum_stats
@@ -2876,6 +2908,8 @@ class ModelInput(object):
         self.gap = gap or 0
         # {stat name: (value, mode)}, see Model.modify_maximum_stats
         self.maximum_stats = dict(maximum_stats or {})
+        # ((total range, value), ...), see Model.modify_range_hinges
+        self.range_hinges = tuple(tuple(hinge) for hinge in range_hinges or ())
 
     def _maximum_items(self):
         return sorted((name, tuple(entry))
@@ -2966,6 +3000,9 @@ class ModelInput(object):
         crit_hinges = getattr(self, 'crit_hinges', None)
         if crit_hinges:
             parts.append(['crit hinges', crit_hinges])
+        range_hinges = getattr(self, 'range_hinges', None)
+        if range_hinges:
+            parts.append(['range hinges', range_hinges])
         gap = getattr(self, 'gap', 0)
         if gap:
             parts.append(['gap', gap])
@@ -3010,6 +3047,9 @@ class ModelInput(object):
         crit_hinges = getattr(self, 'crit_hinges', None)
         if crit_hinges:
             key += (('crit hinges', tuple(crit_hinges)),)
+        range_hinges = getattr(self, 'range_hinges', None)
+        if range_hinges:
+            key += (('range hinges', tuple(range_hinges)),)
         gap = getattr(self, 'gap', 0)
         if gap:
             key += (('gap', gap),)

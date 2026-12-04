@@ -51,7 +51,8 @@ from chardata.solution_memory import DatabaseSolutionMemory
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
                                             turn_changers)
 from chardata.stats_weights import get_stats_weights
-from chardata.turn_reach import turn_reach
+from chardata.range_hinges import range_hinges
+from chardata.turn_reach import turn_distance, turn_reach
 from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
     remove_cache_for_char, version_reverse
 from chardata.util_views import error
@@ -220,12 +221,13 @@ def _priced_input(char, solve_input, reference):
                                               solve_input.char_level):
         return None
     from chardata.spells_view import _weapon_castable
-    reach = turn_reach(char)
+    reach, distance = turn_reach(char), turn_distance(char)
     values, overlaps = modifier_values(game_version, solve_input.char_class,
                                        solve_input.char_level, solve_input.objective_values,
                                        dict(reference.get_stats_total()),
                                        temporix=bool(solve_input.options.get('temporix')),
-                                       weapon=_weapon_castable(reference, reach), reach=reach)
+                                       weapon=_weapon_castable(reference, reach, distance),
+                                       reach=reach, distance=distance)
     if not values:
         return None
     priced = copy.copy(solve_input)
@@ -551,7 +553,7 @@ def _closest_found(model, shortfalls):
             'values': model.get_search_state()['values']}
 
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
-    """A second solve with the weapons' hits and the crit prices read on the first set, when the version has them."""
+    """A second solve with the weapons' hits, the crit prices and the range hinges read on the first set, when the version has them."""
     solved = solve_once(model_input, deadline, longest)
     terms = weapon_hit_terms(char, solved[2], model_input)
     try:
@@ -559,7 +561,12 @@ def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest
     except Exception:
         logger.exception('could not read the crit curve of char %s', getattr(char, 'id', '?'))
         reading = None
-    if not terms and reading is None:
+    try:
+        reach_hinges = range_hinges(char, solved[2], model_input)
+    except Exception:
+        logger.exception('could not read the range hinges of char %s', getattr(char, 'id', '?'))
+        reach_hinges = ()
+    if not terms and reading is None and not reach_hinges:
         return solved
     if deadline is not None and deadline - time.monotonic() < MIN_SOLVE_SECONDS:
         return solved
@@ -574,6 +581,8 @@ def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest
         if reading.cridam is not None:
             objective['cridam'] = reading.cridam
         weighed_input.objective_values = objective
+    if reach_hinges:
+        weighed_input.range_hinges = reach_hinges
     weighed = solve_once(weighed_input, deadline, longest)
     return weighed if weighed[2] is not None else solved
 
@@ -704,12 +713,16 @@ def _new_search(state, solve_input, limit):
     """What continuing a solve stopped on time needs, None when the model gave nothing to start from."""
     if not state or state.get('objective') is None:
         return None
-    return {'objective': state['objective'], 'bound': state['bound'],
-            'start': _pack_start(state['values']), 'limit': limit,
-            'minimum_stats': solve_input.minimum_stats,
-            'objective_values': solve_input.objective_values,
-            'item_terms': getattr(solve_input, 'item_terms', None) or None,
-            'crit_hinges': getattr(solve_input, 'crit_hinges', None) or None}
+    search = {'objective': state['objective'], 'bound': state['bound'],
+              'start': _pack_start(state['values']), 'limit': limit,
+              'minimum_stats': solve_input.minimum_stats,
+              'objective_values': solve_input.objective_values,
+              'item_terms': getattr(solve_input, 'item_terms', None) or None,
+              'crit_hinges': getattr(solve_input, 'crit_hinges', None) or None}
+    range_hinges = getattr(solve_input, 'range_hinges', None)
+    if range_hinges:
+        search['range_hinges'] = range_hinges
+    return search
 
 
 def _bind_search(result, model_input, plan):
@@ -721,6 +734,9 @@ def _bind_search(result, model_input, plan):
     for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges'):
         if search.get(field) == getattr(model_input, field, None):
             search[field] = None
+    if (search.get('range_hinges')
+            and search['range_hinges'] == getattr(model_input, 'range_hinges', None)):
+        del search['range_hinges']
     result.search = search
 
 
@@ -747,7 +763,8 @@ def continuation_input(request, char, minimal):
     if model_input.cache_key() != search['key'] or guard_plan(char) != search.get('plan'):
         return None
     solve_input = copy.copy(model_input)
-    for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges'):
+    for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges',
+                  'range_hinges'):
         if search.get(field) is not None:
             setattr(solve_input, field, search[field])
     return solve_input
