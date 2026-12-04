@@ -18,6 +18,11 @@ def _texte(html):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', html)).strip()
 
 
+def _nombre(cellule):
+    """The total of a cell, without the later part that can follow it."""
+    return re.match(r'\d+|-', cellule).group(0)
+
+
 class _AvecDeuxSets(TestCase):
 
     def setUp(self):
@@ -67,17 +72,18 @@ class TheRowIsThereTests(_AvecDeuxSets):
         self.assertEqual(5, len(cellules), cellules)
         self.assertEqual(gettext('Best turn'), cellules[1])
         for valeur in cellules[2:4]:
+            valeur = _nombre(valeur)
             self.assertTrue(valeur.isdigit() or valeur == '-', valeur)
 
     def test_the_richer_set_hits_harder(self):
         premier, second = self._deux()
         cellules = self._cellules(self._page(premier, second))
-        self.assertGreater(int(cellules[2]), int(cellules[3]))
+        self.assertGreater(int(_nombre(cellules[2])), int(_nombre(cellules[3])))
 
     def test_the_diff_is_the_second_set_minus_the_first(self):
         premier, second = self._deux()
         cellules = self._cellules(self._page(premier, second))
-        attendu = int(cellules[3]) - int(cellules[2])
+        attendu = int(_nombre(cellules[3])) - int(_nombre(cellules[2]))
         self.assertEqual(attendu, int(cellules[4]))
         self.assertLess(attendu, 0)
 

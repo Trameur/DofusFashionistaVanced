@@ -323,6 +323,13 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     font-weight: bold;
 }
 
+.solution-turn-later {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    opacity: 0.75;
+}
+
 .solution-item-actions-disabled {
     display: inline-block;
     font-size: 12px;

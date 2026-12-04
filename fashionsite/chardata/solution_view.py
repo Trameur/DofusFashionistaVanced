@@ -863,6 +863,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     # Best turn
     best_turn = None
+    best_turn_later = 0
     best_turn_note = ''
     best_turn_casts = []
     best_turn_ap_used = None
@@ -879,6 +880,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                                  note_without_buffs=False)
             best_turn = _combo['total'] if _combo else None
             if _combo:
+                best_turn_later = _combo.get('later_total') or 0
                 best_turn_casts = _combo['casts']
                 best_turn_ap_used = _combo['ap_used']
                 best_turn_ap_available = _combo['ap_available']
@@ -895,6 +897,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     except Exception:
         logger.exception('Failed to build the best turn (char %s)', char.id)
         best_turn = None
+        best_turn_later = 0
         best_turn_note = ''
         best_turn_casts = []
         best_turn_ap_used = None
@@ -903,6 +906,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     params = {'char_id': char_id,
               'best_turn': best_turn,
+              'best_turn_later': best_turn_later,
               'best_turn_note': best_turn_note,
               'best_turn_casts': best_turn_casts,
               'best_turn_ap_used': best_turn_ap_used,

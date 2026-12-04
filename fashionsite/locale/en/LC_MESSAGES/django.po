@@ -5502,6 +5502,12 @@ msgstr ""
 msgid "Resistances"
 msgstr ""
 
+#: chardata/templates/chardata/compare_sets.html
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "+%(damage)s on a later turn"
+msgstr ""
+
 #: chardata/templates/chardata/solution.html
 #, python-format
 msgid "average damage on one target, %(used)s AP out of %(available)s"

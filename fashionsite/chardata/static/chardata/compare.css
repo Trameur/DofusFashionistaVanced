@@ -12,6 +12,13 @@
     opacity: 0.75;
 }
 
+.compare-best-turn-later {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    opacity: 0.75;
+}
+
 /* what each compared build costs to assemble, under its item column */
 .compare-acquisition {
     margin: 8px auto 0;

@@ -236,9 +236,12 @@ def compare_sets(request, sets_params):
                                       .get(game_version, {})
                                       .get('zero_stats', ()))}
     target, target_refused = _compare_target(request, game_version)
+    best_turn_later = {}
     best_turns, best_turn_diff, best_turn_note = _best_turn_rows(chars,
-                                                                 game_version, target)
+                                                                 game_version, target,
+                                                                 later=best_turn_later)
     params['best_turn_by_char'] = best_turns
+    params['best_turn_later_by_char'] = best_turn_later
     params['best_turn_diff'] = best_turn_diff
     params['best_turn_note'] = best_turn_note
     params['target_picker_version'] = target_version(game_version)
@@ -278,8 +281,10 @@ def _target_notes(combo):
             _('The spell rows below show raw damage, before any resistance.'))
 
 
-def _best_turn_rows(builds, game_version, target=None):
-    """The best-turn row, one value per set, a dash when it cannot be computed; every set on the same target when one is given."""
+def _best_turn_rows(builds, game_version, target=None, later=None):
+    """The best-turn row, one value per set, a dash when it cannot be computed; every set on the same target when one is given.
+
+    A dict passed as later is filled with the damage each set lands on a later turn, which the value leaves out."""
     valeurs = {}
     combos = []
     for build in builds:
@@ -296,6 +301,8 @@ def _best_turn_rows(builds, game_version, target=None):
             logger.exception('best turn failed for compared build %s', build.id)
             combo = None
         valeurs[build.id] = combo['total'] if combo else None
+        if later is not None:
+            later[build.id] = (combo.get('later_total') or 0) if combo else 0
         if combo:
             combos.append(combo)
     note = ''
