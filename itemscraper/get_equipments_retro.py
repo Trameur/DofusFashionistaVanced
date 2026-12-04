@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import item_criteria  # noqa: E402
 import record_retired_sets  # noqa: E402
+from weapon_range_report import report_weapons_without_range  # noqa: E402
 from get_spells_retro import CLASS_ID_TO_NAME  # noqa: E402
 
 # Retro item type id -> (slot, weapon subtype or None); equippable types only
@@ -582,6 +583,7 @@ def main(argv=None):
     forgeable = sum(1 for e in equipment if e.get('forgeable'))
     print(f"Wrote {len(equipment)} equipment ({with_stats} with stats, "
           f"{forgeable} forgeable) and {len(sets)} sets to {out}/")
+    report_weapons_without_range(equipment)
     if retired:
         print(f"Warning: {len(retired)} sets left the game files, recorded in {record_retired_sets.RETIRED_SETS_FILE}: {retired}")
     return 0

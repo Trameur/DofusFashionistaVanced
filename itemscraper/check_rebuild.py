@@ -14,7 +14,7 @@ committed catches any of that.
     python itemscraper/check_rebuild.py --tolerance 0.05
     python itemscraper/check_rebuild.py --since HEAD~20   # before a bad commit
 
-Two questions are asked of each version:
+Three questions are asked of each version:
 
   rows     did any table lose more than the tolerance? A table that empties is
            the shape the drop scrape failed in.
@@ -22,8 +22,15 @@ Two questions are asked of each version:
            build stores row ids, and one that no longer resolves empties that
            slot without a word. A move the new data carries in legacy_item_ids
            still resolves, and is counted apart.
+  ranges   does weapon_range hold at least 99% as many rows as weapon_ap? A
+           transform drops a weapon whose range is not 0 <= min <= max, and
+           that is a silent loss when the source changes its fields. Today
+           no version has fewer ranges than costs (Retro 4342 ranges for 4341
+           costs, the others equal) and the transform leaves 3 of 4345 Retro
+           weapons without a range, so 1% is 14 times what is lost now and a
+           field gone empty trips it.
 
-Exit code is 1 when either question has an answer.
+Exit code is 1 when any question has an answer.
 """
 from __future__ import annotations
 
@@ -59,6 +66,7 @@ COMMITTED = {
     'retro': 'fashionistapulp/fashionistapulp/items_retro.db',
     'retrobeta': 'fashionistapulp/fashionistapulp/items_retrobeta.db',
 }
+RANGE_SHARE = 0.99
 INSERT = re.compile(r'INSERT INTO "?(\w+)"? VALUES\((\d+)')
 
 
@@ -190,6 +198,28 @@ def read_legacy_ids(path):
         connection.close()
 
 
+def weapon_row_counts(path):
+    """(weapon_ap rows, weapon_range rows) of a database; a missing table counts 0."""
+    connection = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
+    try:
+        counts = []
+        for table in ('weapon_ap', 'weapon_range'):
+            if connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    (table,)).fetchone() is None:
+                counts.append(0)
+            else:
+                counts.append(connection.execute(
+                    'SELECT COUNT(*) FROM "%s"' % table).fetchone()[0])
+        return tuple(counts)
+    finally:
+        connection.close()
+
+
+def ranges_short(aps, ranges, share=RANGE_SHARE):
+    return bool(aps) and ranges < aps * share
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--only', help='one game version')
@@ -247,6 +277,16 @@ def main(argv=None):
         for name, before, after in moved[:8]:
             print('         %-28s id %s -> %s' % (name[:28], before, after))
         findings += len(lost) + len(moved)
+
+    for version in versions:
+        path = get_items_db_path(version)
+        if not os.path.exists(path):
+            continue
+        aps, ranges = weapon_row_counts(path)
+        short = ranges_short(aps, ranges)
+        print('%-8s weapon_range rows: %d of %d weapon_ap%s'
+              % (version, ranges, aps, '  SHORT' if short else ''))
+        findings += short
 
     print()
     print('%d thing(s) a rebuild changed on its own' % findings)
