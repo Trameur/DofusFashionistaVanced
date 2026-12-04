@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The options page stores the best turn reach, and a build that never chose one keeps its options."""
 import pickle
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
@@ -80,22 +81,24 @@ class TheChoiceIsOfferedWhereTheGameGivesWeaponRangesTests(TestCase):
         self.assertTrue(get_available_options()['turn_reach'])
 
     def test_a_version_without_weapon_ranges_reads_a_stored_ranged_as_mixed(self):
-        self.assertFalse(reach_offered('retro'))
         char = self.build('retro')
         char.options = pickle.dumps(dict(read_char_blob(char.options, {}, 'options', char),
                                          **{OPTION: RANGED}))
         char.save()
-        char = Char.objects.get(id=char.id)
-        self.assertEqual(MIXED, turn_reach(char))
-        self.assertFalse(get_available_options()['turn_reach'])
-        page = self.client.get('/retro/options/%d/' % char.id)
-        self.assertEqual(200, page.status_code)
-        self.assertNotContains(page, 'name="turn_reach"')
-        self.client.post('/retro/optionspost/%d/' % char.id,
-                         {'ap_exo': '0', 'mp_exo': '0', OPTION: MELEE})
-        char = Char.objects.get(id=char.id)
-        self.assertEqual(RANGED, read_char_blob(char.options, {}, 'options', char)[OPTION])
-        self.assertEqual(MIXED, turn_reach(char))
+        with mock.patch('chardata.turn_reach.reach_offered', return_value=False), \
+                mock.patch('chardata.options.reach_offered', return_value=False), \
+                mock.patch('chardata.options_view.reach_offered', return_value=False):
+            char = Char.objects.get(id=char.id)
+            self.assertEqual(MIXED, turn_reach(char))
+            self.assertFalse(get_available_options()['turn_reach'])
+            page = self.client.get('/retro/options/%d/' % char.id)
+            self.assertEqual(200, page.status_code)
+            self.assertNotContains(page, 'name="turn_reach"')
+            self.client.post('/retro/optionspost/%d/' % char.id,
+                             {'ap_exo': '0', 'mp_exo': '0', OPTION: MELEE})
+            char = Char.objects.get(id=char.id)
+            self.assertEqual(RANGED, read_char_blob(char.options, {}, 'options', char)[OPTION])
+            self.assertEqual(MIXED, turn_reach(char))
 
     def test_wakfu_is_not_offered_the_choice(self):
         self.assertFalse(reach_offered('wakfu'))

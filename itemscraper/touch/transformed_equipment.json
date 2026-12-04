@@ -26,7 +26,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 47,
@@ -73,7 +77,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 53,
@@ -120,7 +128,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 58,
@@ -157,7 +169,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 60,
@@ -200,7 +216,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 65,
@@ -249,7 +269,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 66,
@@ -291,7 +315,11 @@
         "ap": 2,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 67,
@@ -335,7 +363,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 74,
@@ -402,7 +434,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 95,
@@ -434,7 +470,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 101,
@@ -635,7 +675,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 138,
@@ -667,7 +711,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 145,
@@ -700,7 +748,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 151,
@@ -733,7 +785,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 156,
@@ -954,7 +1010,11 @@
         "ap": 5,
         "crit_chance": 50,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 180,
@@ -1012,7 +1072,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 181,
@@ -1076,7 +1140,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 183,
@@ -1110,7 +1178,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 188,
@@ -1142,7 +1214,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 194,
@@ -1181,7 +1257,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 200,
@@ -1235,7 +1315,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 201,
@@ -1282,7 +1366,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 202,
@@ -1356,7 +1444,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 203,
@@ -1439,7 +1531,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 206,
@@ -1473,7 +1569,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 212,
@@ -1507,7 +1607,11 @@
         "ap": 2,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 218,
@@ -1544,7 +1648,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 219,
@@ -1596,7 +1704,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 220,
@@ -1649,7 +1761,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 222,
@@ -1683,7 +1799,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 228,
@@ -1732,7 +1852,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 233,
@@ -1791,7 +1915,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 20,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 234,
@@ -1840,7 +1968,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 235,
@@ -1878,7 +2010,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 236,
@@ -1912,7 +2048,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 237,
@@ -1956,7 +2096,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 239,
@@ -1990,7 +2134,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 245,
@@ -2029,7 +2177,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 250,
@@ -2086,7 +2238,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 251,
@@ -2125,7 +2281,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 253,
@@ -2236,7 +2396,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 270,
@@ -2295,7 +2459,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            9
+        ]
     },
     {
         "ankama_id": 271,
@@ -2334,7 +2502,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 272,
@@ -2388,7 +2560,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            12
+        ]
     },
     {
         "ankama_id": 273,
@@ -2427,7 +2603,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 278,
@@ -2543,7 +2723,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 298,
@@ -2630,7 +2814,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 323,
@@ -2770,7 +2958,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 328,
@@ -2804,7 +2996,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 329,
@@ -2863,7 +3059,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            10
+        ]
     },
     {
         "ankama_id": 331,
@@ -2897,7 +3097,11 @@
         "ap": 2,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            11
+        ]
     },
     {
         "ankama_id": 332,
@@ -2931,7 +3135,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            9
+        ]
     },
     {
         "ankama_id": 333,
@@ -2980,7 +3188,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 334,
@@ -3019,7 +3231,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 335,
@@ -3073,7 +3289,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 336,
@@ -3112,7 +3332,11 @@
         "ap": 2,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 337,
@@ -3151,7 +3375,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 339,
@@ -3195,7 +3423,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 20,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 340,
@@ -3229,7 +3461,11 @@
         "ap": 2,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 341,
@@ -3261,7 +3497,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 342,
@@ -3295,7 +3535,11 @@
         "ap": 3,
         "crit_chance": 40,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 346,
@@ -3368,7 +3612,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 348,
@@ -3451,7 +3699,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 355,
@@ -3547,7 +3799,11 @@
         "ap": 5,
         "crit_chance": 10,
         "crit_bonus": 20,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 358,
@@ -3591,7 +3847,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 20,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 359,
@@ -3659,7 +3919,11 @@
         "ap": 2,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 454,
@@ -3688,7 +3952,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 455,
@@ -3731,7 +3999,11 @@
         "ap": 2,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 456,
@@ -3770,7 +4042,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 458,
@@ -3847,7 +4123,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 469,
@@ -3901,7 +4181,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 478,
@@ -3955,7 +4239,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 482,
@@ -3994,7 +4282,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 497,
@@ -4018,7 +4310,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 502,
@@ -4047,7 +4343,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 515,
@@ -4096,7 +4396,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 592,
@@ -4144,7 +4448,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 610,
@@ -4275,7 +4583,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 620,
@@ -4319,7 +4631,11 @@
         "ap": 6,
         "crit_chance": 35,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 629,
@@ -4450,7 +4766,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            10
+        ]
     },
     {
         "ankama_id": 657,
@@ -4499,7 +4819,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 658,
@@ -4538,7 +4862,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 674,
@@ -4590,7 +4918,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 675,
@@ -4637,7 +4969,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 676,
@@ -4679,7 +5015,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 677,
@@ -5346,7 +5686,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 744,
@@ -5544,7 +5888,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 766,
@@ -5940,7 +6288,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 783,
@@ -6182,7 +6534,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 819,
@@ -6216,7 +6572,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 822,
@@ -6255,7 +6615,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 825,
@@ -6304,7 +6668,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 828,
@@ -6338,7 +6706,11 @@
         "ap": 2,
         "crit_chance": 20,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 829,
@@ -6372,7 +6744,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 830,
@@ -6421,7 +6797,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 833,
@@ -6488,7 +6868,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 836,
@@ -6903,7 +7287,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 898,
@@ -6957,7 +7345,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 903,
@@ -7260,7 +7652,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 923,
@@ -7328,7 +7724,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 927,
@@ -7386,7 +7786,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 928,
@@ -7420,7 +7824,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 933,
@@ -8002,7 +8410,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 971,
@@ -8210,7 +8622,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1030,
@@ -8254,7 +8670,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1031,
@@ -8301,7 +8721,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1033,
@@ -8355,7 +8779,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 13,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1039,
@@ -8419,7 +8847,11 @@
         "ap": 2,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1040,
@@ -8472,7 +8904,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1041,
@@ -8516,7 +8952,11 @@
         "ap": 4,
         "crit_chance": 1,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1043,
@@ -8579,7 +9019,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1047,
@@ -8643,7 +9087,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1053,
@@ -8706,7 +9154,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1054,
@@ -8758,7 +9210,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1056,
@@ -8807,7 +9263,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1059,
@@ -8841,7 +9301,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1061,
@@ -8885,7 +9349,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1065,
@@ -8924,7 +9392,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1069,
@@ -8983,7 +9455,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1073,
@@ -9032,7 +9508,11 @@
         "ap": 6,
         "crit_chance": 35,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1075,
@@ -9079,7 +9559,11 @@
         "ap": 6,
         "crit_chance": 35,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1077,
@@ -9128,7 +9612,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1079,
@@ -9172,7 +9660,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1083,
@@ -9225,7 +9717,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1084,
@@ -9279,7 +9775,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1085,
@@ -9328,7 +9828,11 @@
         "ap": 6,
         "crit_chance": 40,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1087,
@@ -9400,7 +9904,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 1097,
@@ -9444,7 +9952,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1102,
@@ -9478,7 +9990,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 1107,
@@ -9522,7 +10038,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1110,
@@ -9556,7 +10076,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1116,
@@ -9600,7 +10124,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1118,
@@ -9639,7 +10167,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1122,
@@ -9703,7 +10235,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1128,
@@ -9752,7 +10288,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 14,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1132,
@@ -9796,7 +10336,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1134,
@@ -9840,7 +10384,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 1138,
@@ -9887,7 +10435,11 @@
         "ap": 2,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1146,
@@ -9944,7 +10496,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1149,
@@ -9998,7 +10554,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1153,
@@ -10042,7 +10602,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1163,
@@ -10109,7 +10673,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1330,
@@ -10207,7 +10775,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 1351,
@@ -10246,7 +10818,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 1352,
@@ -10320,7 +10896,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1353,
@@ -10369,7 +10949,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 1354,
@@ -10418,7 +11002,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 1355,
@@ -10467,7 +11055,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 1356,
@@ -10501,7 +11093,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 1357,
@@ -10563,7 +11159,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 1359,
@@ -10627,7 +11227,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1360,
@@ -10681,7 +11285,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1361,
@@ -10730,7 +11338,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 1362,
@@ -10782,7 +11394,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 1363,
@@ -10839,7 +11455,11 @@
         "ap": 5,
         "crit_chance": 40,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1364,
@@ -10891,7 +11511,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1365,
@@ -10930,7 +11554,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1366,
@@ -10969,7 +11597,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1367,
@@ -11016,7 +11648,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1368,
@@ -11055,7 +11691,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1369,
@@ -11099,7 +11739,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1370,
@@ -11138,7 +11782,11 @@
         "ap": 2,
         "crit_chance": 35,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1371,
@@ -11195,7 +11843,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1372,
@@ -11237,7 +11889,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1373,
@@ -11281,7 +11937,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1374,
@@ -11340,7 +12000,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1375,
@@ -11369,7 +12033,11 @@
         "ap": 2,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1376,
@@ -11421,7 +12089,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1377,
@@ -11460,7 +12132,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1378,
@@ -11499,7 +12175,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1383,
@@ -11573,7 +12253,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1393,
@@ -11617,7 +12301,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1399,
@@ -11651,7 +12339,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1403,
@@ -11698,7 +12390,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1404,
@@ -11745,7 +12441,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1426,
@@ -11789,7 +12489,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1427,
@@ -11848,7 +12552,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1430,
@@ -11921,7 +12629,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1432,
@@ -11970,7 +12682,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1433,
@@ -12027,7 +12743,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1435,
@@ -12094,7 +12814,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1436,
@@ -12148,7 +12872,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1438,
@@ -12185,7 +12913,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1439,
@@ -12219,7 +12951,11 @@
         "ap": 6,
         "crit_chance": 5,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1474,
@@ -12316,7 +13052,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1476,
@@ -12501,7 +13241,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1480,
@@ -13189,7 +13933,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 1504,
@@ -13228,7 +13976,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1511,
@@ -13297,7 +14049,11 @@
         "ap": 9,
         "crit_chance": 25,
         "crit_bonus": 9,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1559,
@@ -13395,7 +14151,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1602,
@@ -13532,7 +14292,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 1621,
@@ -13861,7 +14625,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1651,
@@ -13915,7 +14683,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 1656,
@@ -14892,7 +15664,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 1748,
@@ -15149,7 +15925,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2070,
@@ -15555,7 +16335,11 @@
         "ap": 6,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            20,
+            21
+        ]
     },
     {
         "ankama_id": 2361,
@@ -15584,7 +16368,11 @@
         "ap": 6,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            17,
+            23
+        ]
     },
     {
         "ankama_id": 2367,
@@ -16006,7 +16794,11 @@
         "ap": 6,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2380,
@@ -17090,7 +17882,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2416,
@@ -17134,7 +17930,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2417,
@@ -17193,7 +17993,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2418,
@@ -17768,7 +18572,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2441,
@@ -18872,7 +19680,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2545,
@@ -19018,7 +19830,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2589,
@@ -19052,7 +19868,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2590,
@@ -19086,7 +19906,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2592,
@@ -19130,7 +19954,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2593,
@@ -19179,7 +20007,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2595,
@@ -19228,7 +20060,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2597,
@@ -19277,7 +20113,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2600,
@@ -19326,7 +20166,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2601,
@@ -19390,7 +20234,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2603,
@@ -19444,7 +20292,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2604,
@@ -19508,7 +20360,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2606,
@@ -19577,7 +20433,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2608,
@@ -19640,7 +20500,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2612,
@@ -19703,7 +20567,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2614,
@@ -19767,7 +20635,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2615,
@@ -19831,7 +20703,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2616,
@@ -19895,7 +20771,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2629,
@@ -20013,7 +20893,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2638,
@@ -20072,7 +20956,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2639,
@@ -20136,7 +21024,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2640,
@@ -20175,7 +21067,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 2641,
@@ -21128,7 +22024,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3357,
@@ -21177,7 +22077,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3647,
@@ -21235,7 +22139,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3648,
@@ -21294,7 +22202,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3649,
@@ -21358,7 +22270,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3650,
@@ -21426,7 +22342,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3651,
@@ -21485,7 +22405,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 3652,
@@ -21554,7 +22478,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 4241,
@@ -21621,7 +22549,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 4242,
@@ -21670,7 +22602,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 4381,
@@ -21788,7 +22724,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 4684,
@@ -21945,7 +22885,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 6438,
@@ -22007,7 +22951,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 6439,
@@ -22075,7 +23023,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 6440,
@@ -22134,7 +23086,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 6442,
@@ -22192,7 +23148,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6443,
@@ -22347,7 +23307,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 6446,
@@ -22406,7 +23370,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 6449,
@@ -22572,7 +23540,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            10
+        ]
     },
     {
         "ankama_id": 6452,
@@ -22635,7 +23607,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 6453,
@@ -22688,7 +23664,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 6454,
@@ -22746,7 +23726,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6459,
@@ -23766,7 +24750,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 6485,
@@ -23828,7 +24816,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 6491,
@@ -23877,7 +24869,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 6492,
@@ -23926,7 +24922,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6493,
@@ -24028,7 +25028,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 6495,
@@ -24112,7 +25116,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 6496,
@@ -24180,7 +25188,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 6497,
@@ -24234,7 +25246,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 6498,
@@ -24449,7 +25465,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6504,
@@ -24512,7 +25532,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6505,
@@ -24576,7 +25600,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6506,
@@ -24708,7 +25736,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6508,
@@ -24747,7 +25779,11 @@
         "ap": 2,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6509,
@@ -24816,7 +25852,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6510,
@@ -24903,7 +25943,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6511,
@@ -24981,7 +26025,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6512,
@@ -25039,7 +26087,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6513,
@@ -25093,7 +26145,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6516,
@@ -25157,7 +26213,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6517,
@@ -25220,7 +26280,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6518,
@@ -25288,7 +26352,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 6519,
@@ -25347,7 +26415,11 @@
         "ap": 2,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 6520,
@@ -25406,7 +26478,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 6521,
@@ -25469,7 +26545,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6522,
@@ -25543,7 +26623,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6523,
@@ -25606,7 +26690,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6524,
@@ -25650,7 +26738,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6525,
@@ -25714,7 +26806,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6526,
@@ -25773,7 +26869,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6527,
@@ -25826,7 +26926,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6528,
@@ -25905,7 +27009,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6535,
@@ -25965,7 +27073,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 2,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6536,
@@ -26034,7 +27146,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6537,
@@ -26093,7 +27209,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6538,
@@ -26142,7 +27262,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6539,
@@ -26205,7 +27329,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6540,
@@ -26273,7 +27401,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6604,
@@ -26370,7 +27502,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 1,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6713,
@@ -26428,7 +27564,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6716,
@@ -26707,7 +27847,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6731,
@@ -27150,7 +28294,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6751,
@@ -27198,7 +28346,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6752,
@@ -27246,7 +28398,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6753,
@@ -27640,7 +28796,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6763,
@@ -27924,7 +29084,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6771,
@@ -28241,7 +29405,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6781,
@@ -28275,7 +29443,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 6782,
@@ -28309,7 +29481,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6783,
@@ -28343,7 +29519,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 6784,
@@ -28377,7 +29557,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6785,
@@ -28411,7 +29595,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6786,
@@ -28445,7 +29633,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6789,
@@ -28562,7 +29754,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6793,
@@ -28811,7 +30007,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6800,
@@ -29364,7 +30564,11 @@
         "ap": 6,
         "crit_chance": 40,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6825,
@@ -29955,7 +31159,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6915,
@@ -30355,7 +31563,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6925,
@@ -31643,7 +32855,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6961,
@@ -31767,7 +32983,11 @@
         "ap": 3,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6982,
@@ -31816,7 +33036,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6983,
@@ -31884,7 +33108,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6984,
@@ -31942,7 +33170,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 6988,
@@ -32847,7 +34079,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7029,
@@ -33041,7 +34277,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7038,
@@ -33168,7 +34408,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 7043,
@@ -33373,7 +34617,11 @@
         "ap": 2,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7103,
@@ -33436,7 +34684,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 7104,
@@ -33700,7 +34952,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 7112,
@@ -34918,7 +36174,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7154,
@@ -34977,7 +36237,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7155,
@@ -35050,7 +36314,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7156,
@@ -35103,7 +36371,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7157,
@@ -35185,7 +36457,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7158,
@@ -35247,7 +36523,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7159,
@@ -35315,7 +36595,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7160,
@@ -35392,7 +36676,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 7161,
@@ -35460,7 +36748,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 7162,
@@ -35518,7 +36810,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 7163,
@@ -35575,7 +36871,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 7164,
@@ -35644,7 +36944,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 7165,
@@ -35721,7 +37025,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 7167,
@@ -35768,7 +37076,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 7168,
@@ -35830,7 +37142,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 7169,
@@ -35897,7 +37213,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 7170,
@@ -35960,7 +37280,11 @@
         "ap": 2,
         "crit_chance": 35,
         "crit_bonus": 3,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            3,
+            4
+        ]
     },
     {
         "ankama_id": 7171,
@@ -36028,7 +37352,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 7172,
@@ -36081,7 +37409,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 7173,
@@ -36120,7 +37452,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 7174,
@@ -36209,7 +37545,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7177,
@@ -36300,7 +37640,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7181,
@@ -36378,7 +37722,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7182,
@@ -36440,7 +37788,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 15,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7183,
@@ -36502,7 +37854,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7184,
@@ -36551,7 +37907,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7185,
@@ -36609,7 +37969,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7187,
@@ -36651,7 +38015,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            8
+        ]
     },
     {
         "ankama_id": 7188,
@@ -36714,7 +38082,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7189,
@@ -36791,7 +38163,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7190,
@@ -36854,7 +38230,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7191,
@@ -36927,7 +38307,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7192,
@@ -36980,7 +38364,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7193,
@@ -37048,7 +38436,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7194,
@@ -37117,7 +38509,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 7195,
@@ -37185,7 +38581,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7197,
@@ -37268,7 +38668,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7198,
@@ -37321,7 +38725,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7199,
@@ -37395,7 +38803,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7200,
@@ -37437,7 +38849,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7201,
@@ -37486,7 +38902,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7202,
@@ -37538,7 +38958,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7203,
@@ -37610,7 +39034,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7204,
@@ -37658,7 +39086,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7205,
@@ -37702,7 +39134,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7206,
@@ -37770,7 +39206,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7207,
@@ -37832,7 +39272,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7208,
@@ -37881,7 +39325,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7209,
@@ -37920,7 +39368,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 13,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7210,
@@ -37974,7 +39426,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7211,
@@ -38038,7 +39494,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7212,
@@ -38077,7 +39537,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7213,
@@ -38135,7 +39599,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7214,
@@ -39446,7 +40914,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7255,
@@ -39505,7 +40977,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7256,
@@ -39563,7 +41039,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7257,
@@ -39626,7 +41106,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7339,
@@ -39830,7 +41314,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 7414,
@@ -40401,7 +41889,11 @@
         "ap": 6,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7680,
@@ -40654,7 +42146,11 @@
         "ap": 2,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            5,
+            5
+        ]
     },
     {
         "ankama_id": 7754,
@@ -40780,7 +42276,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7883,
@@ -41225,7 +42725,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7891,
@@ -41334,7 +42838,11 @@
         "ap": 6,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 7921,
@@ -41523,7 +43031,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 8006,
@@ -41771,7 +43283,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 8089,
@@ -41866,7 +43382,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 8090,
@@ -41939,7 +43459,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8091,
@@ -42032,7 +43556,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8092,
@@ -42115,7 +43643,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8094,
@@ -42169,7 +43701,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8095,
@@ -42232,7 +43768,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8096,
@@ -42305,7 +43845,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8097,
@@ -42372,7 +43916,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8098,
@@ -42441,7 +43989,11 @@
         "ap": 5,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8099,
@@ -42529,7 +44081,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8100,
@@ -42612,7 +44168,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8101,
@@ -42680,7 +44240,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8103,
@@ -42756,7 +44320,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 8104,
@@ -42830,7 +44398,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 8108,
@@ -42942,7 +44514,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 8111,
@@ -43225,7 +44801,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 8119,
@@ -43556,7 +45136,11 @@
         "ap": 3,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8128,
@@ -43683,7 +45267,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8131,
@@ -44015,7 +45603,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8149,
@@ -45500,7 +47092,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8256,
@@ -46592,7 +48188,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8275,
@@ -46661,7 +48261,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8276,
@@ -47698,7 +49302,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8293,
@@ -47781,7 +49389,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8294,
@@ -47854,7 +49466,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8295,
@@ -47922,7 +49538,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 8296,
@@ -47995,7 +49615,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 8297,
@@ -48069,7 +49693,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8298,
@@ -48241,7 +49869,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8301,
@@ -48667,7 +50299,11 @@
         "ap": 1,
         "crit_chance": 50,
         "crit_bonus": 1,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8341,
@@ -48808,7 +50444,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8417,
@@ -48896,7 +50536,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8419,
@@ -48948,7 +50592,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8420,
@@ -49021,7 +50669,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8441,
@@ -49237,7 +50889,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8445,
@@ -49517,7 +51173,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8451,
@@ -51058,7 +52718,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8521,
@@ -51478,7 +53142,11 @@
         "ap": 3,
         "crit_chance": 13,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            2
+        ]
     },
     {
         "ankama_id": 8596,
@@ -51541,7 +53209,11 @@
         "ap": 6,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8598,
@@ -51590,7 +53262,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8599,
@@ -51634,7 +53310,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 15,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8604,
@@ -51696,7 +53376,11 @@
         "ap": 8,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8605,
@@ -51760,7 +53444,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8607,
@@ -51838,7 +53526,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8608,
@@ -51892,7 +53584,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8609,
@@ -51949,7 +53645,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            7
+        ]
     },
     {
         "ankama_id": 8610,
@@ -52002,7 +53702,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            9
+        ]
     },
     {
         "ankama_id": 8611,
@@ -52060,7 +53764,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 8612,
@@ -52112,7 +53820,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 8613,
@@ -52166,7 +53878,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8614,
@@ -52220,7 +53936,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8615,
@@ -52278,7 +53998,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8616,
@@ -52341,7 +54065,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8617,
@@ -52380,7 +54108,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8618,
@@ -52447,7 +54179,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8619,
@@ -52486,7 +54222,11 @@
         "ap": 6,
         "crit_chance": 1,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 8628,
@@ -53185,7 +54925,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8677,
@@ -53299,7 +55043,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 15,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8699,
@@ -53442,7 +55190,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8704,
@@ -54252,7 +56004,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8826,
@@ -54320,7 +56076,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8827,
@@ -54388,7 +56148,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8829,
@@ -54506,7 +56270,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8834,
@@ -54574,7 +56342,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 8835,
@@ -54647,7 +56419,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 8836,
@@ -54715,7 +56491,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8837,
@@ -54783,7 +56563,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8838,
@@ -54861,7 +56645,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8839,
@@ -55598,7 +57386,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8850,
@@ -55647,7 +57439,11 @@
         "ap": 2,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8856,
@@ -56142,7 +57938,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            5,
+            10
+        ]
     },
     {
         "ankama_id": 8865,
@@ -56338,7 +58138,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8869,
@@ -56824,7 +58628,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8879,
@@ -57078,7 +58886,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 8925,
@@ -57161,7 +58973,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            8
+        ]
     },
     {
         "ankama_id": 8926,
@@ -57259,7 +59075,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8927,
@@ -57347,7 +59167,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8928,
@@ -57409,7 +59233,11 @@
         "ap": 2,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 3
+        "uses_per_turn": 3,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8929,
@@ -57502,7 +59330,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8930,
@@ -57575,7 +59407,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8931,
@@ -57664,7 +59500,11 @@
         "ap": 5,
         "crit_chance": 10,
         "crit_bonus": 9,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8932,
@@ -57743,7 +59583,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8933,
@@ -57821,7 +59665,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8934,
@@ -57910,7 +59758,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8935,
@@ -57993,7 +59845,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8936,
@@ -58076,7 +59932,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8937,
@@ -58155,7 +60015,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8941,
@@ -58197,7 +60061,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8956,
@@ -58239,7 +60107,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8957,
@@ -58281,7 +60153,11 @@
         "ap": 6,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8958,
@@ -58323,7 +60199,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8959,
@@ -58365,7 +60245,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8960,
@@ -58407,7 +60291,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8961,
@@ -58449,7 +60337,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8962,
@@ -58491,7 +60383,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8963,
@@ -58533,7 +60429,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8964,
@@ -58575,7 +60475,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8965,
@@ -58617,7 +60521,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8966,
@@ -58659,7 +60567,11 @@
         "ap": 6,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8989,
@@ -58886,7 +60798,11 @@
         "ap": 6,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 8993,
@@ -58985,7 +60901,11 @@
         "ap": 7,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9004,
@@ -59149,7 +61069,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9122,
@@ -59800,7 +61724,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 9135,
@@ -59913,7 +61841,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 9136,
@@ -60011,7 +61943,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9137,
@@ -60118,7 +62054,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9138,
@@ -60190,7 +62130,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9139,
@@ -62087,7 +64031,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9177,
@@ -62662,7 +64610,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9192,
@@ -63553,7 +65505,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9469,
@@ -63631,7 +65587,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9471,
@@ -63938,7 +65898,11 @@
         "ap": 42,
         "crit_chance": 13,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9655,
@@ -64155,7 +66119,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9707,
@@ -64183,7 +66151,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9708,
@@ -64211,7 +66183,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9709,
@@ -64239,7 +66215,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9710,
@@ -64285,7 +66265,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9711,
@@ -64313,7 +66297,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9712,
@@ -64341,7 +66329,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9713,
@@ -64369,7 +66361,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9716,
@@ -64397,7 +66393,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 12,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9717,
@@ -64443,7 +66443,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9724,
@@ -64471,7 +66475,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9725,
@@ -64499,7 +66507,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9726,
@@ -64527,7 +66539,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9727,
@@ -64555,7 +66571,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9728,
@@ -64601,7 +66621,11 @@
         "ap": 5,
         "crit_chance": 40,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9729,
@@ -64629,7 +66653,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9730,
@@ -64657,7 +66685,11 @@
         "ap": 3,
         "crit_chance": 40,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9731,
@@ -64685,7 +66717,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9735,
@@ -64713,7 +66749,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9736,
@@ -64759,7 +66799,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9739,
@@ -64787,7 +66831,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 9741,
@@ -64815,7 +66863,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 9742,
@@ -64843,7 +66895,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 9743,
@@ -64871,7 +66927,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 9744,
@@ -64917,7 +66977,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            6
+        ]
     },
     {
         "ankama_id": 9745,
@@ -64945,7 +67009,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            2
+        ]
     },
     {
         "ankama_id": 9746,
@@ -64973,7 +67041,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 9747,
@@ -65001,7 +67073,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            3
+        ]
     },
     {
         "ankama_id": 9748,
@@ -65029,7 +67105,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 9749,
@@ -65075,7 +67155,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 9750,
@@ -65103,7 +67187,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9751,
@@ -65131,7 +67219,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9752,
@@ -65159,7 +67251,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9753,
@@ -65187,7 +67283,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9754,
@@ -65233,7 +67333,11 @@
         "ap": 4,
         "crit_chance": 40,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9755,
@@ -65261,7 +67365,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9756,
@@ -65289,7 +67397,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9757,
@@ -65317,7 +67429,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9758,
@@ -65345,7 +67461,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9759,
@@ -65391,7 +67511,11 @@
         "ap": 5,
         "crit_chance": 35,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9785,
@@ -65756,7 +67880,11 @@
         "ap": 4,
         "crit_chance": 1,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 9972,
@@ -65781,7 +67909,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10054,
@@ -66077,7 +68209,11 @@
         "ap": 6,
         "crit_chance": 15,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 10126,
@@ -66117,7 +68253,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10127,
@@ -66157,7 +68297,11 @@
         "ap": 6,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10133,
@@ -66197,7 +68341,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 10155,
@@ -66905,7 +69053,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10623,
@@ -67027,7 +69179,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10627,
@@ -67144,7 +69300,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10631,
@@ -67256,7 +69416,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            5
+        ]
     },
     {
         "ankama_id": 10635,
@@ -67368,7 +69532,11 @@
         "ap": 5,
         "crit_chance": 25,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10639,
@@ -67480,7 +69648,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10643,
@@ -67769,7 +69941,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10798,
@@ -67927,7 +70103,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10828,
@@ -68405,7 +70585,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10857,
@@ -68430,7 +70614,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10858,
@@ -68455,7 +70643,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 10863,
@@ -68532,7 +70724,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10904,
@@ -68694,7 +70890,11 @@
         "ap": 3,
         "crit_chance": 5,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10963,
@@ -68815,7 +71015,11 @@
         "ap": 6,
         "crit_chance": 15,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10976,
@@ -68914,7 +71118,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 10980,
@@ -69631,7 +71839,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11343,
@@ -69885,7 +72097,11 @@
         "ap": 5,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11350,
@@ -70016,7 +72232,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11354,
@@ -70143,7 +72363,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11358,
@@ -70270,7 +72494,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 11362,
@@ -70427,7 +72655,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11366,
@@ -70452,7 +72684,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11374,
@@ -71526,7 +73762,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11563,
@@ -72920,7 +75160,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11598,
@@ -74470,7 +76714,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11625,
@@ -74568,7 +76816,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11626,
@@ -74665,7 +76917,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11627,
@@ -74764,7 +77020,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            8
+        ]
     },
     {
         "ankama_id": 11628,
@@ -74867,7 +77127,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11629,
@@ -74961,7 +77225,11 @@
         "ap": 3,
         "crit_chance": 10,
         "crit_bonus": 2,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11630,
@@ -75064,7 +77332,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11631,
@@ -75152,7 +77424,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11632,
@@ -75255,7 +77531,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 11633,
@@ -75352,7 +77632,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11634,
@@ -75450,7 +77734,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11635,
@@ -75548,7 +77836,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11667,
@@ -76229,7 +78521,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11712,
@@ -78801,7 +81097,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11743,
@@ -78893,7 +81193,11 @@
         "ap": 5,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11744,
@@ -78996,7 +81300,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11745,
@@ -79094,7 +81402,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11746,
@@ -79192,7 +81504,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11747,
@@ -79301,7 +81617,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11748,
@@ -79321,7 +81641,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11749,
@@ -79414,7 +81738,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11750,
@@ -79522,7 +81850,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11751,
@@ -79610,7 +81942,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11752,
@@ -79707,7 +82043,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11753,
@@ -79805,7 +82145,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11754,
@@ -79912,7 +82256,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            7
+        ]
     },
     {
         "ankama_id": 11755,
@@ -80005,7 +82353,11 @@
         "ap": 5,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            8
+        ]
     },
     {
         "ankama_id": 11756,
@@ -80114,7 +82466,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            8
+        ]
     },
     {
         "ankama_id": 11757,
@@ -80217,7 +82573,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 11758,
@@ -80330,7 +82690,11 @@
         "ap": 5,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 11759,
@@ -80429,7 +82793,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 11760,
@@ -80528,7 +82896,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11761,
@@ -80641,7 +83013,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11762,
@@ -80738,7 +83114,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11763,
@@ -80845,7 +83225,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11765,
@@ -81213,7 +83597,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11820,
@@ -81327,7 +83715,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11850,
@@ -81523,7 +83915,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11858,
@@ -81563,7 +83959,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11873,
@@ -81595,7 +83995,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11874,
@@ -81622,7 +84026,11 @@
         "ap": 6,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11875,
@@ -81654,7 +84062,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11947,
@@ -81747,7 +84159,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 11950,
@@ -82094,7 +84510,11 @@
         "ap": 4,
         "crit_chance": 35,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12009,
@@ -82175,7 +84595,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12019,
@@ -82332,7 +84756,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12023,
@@ -82469,7 +84897,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12027,
@@ -82596,7 +85028,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12031,
@@ -82723,7 +85159,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12035,
@@ -82860,7 +85300,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12039,
@@ -82997,7 +85441,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12043,
@@ -83217,7 +85665,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12068,
@@ -83570,7 +86022,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12085,
@@ -83839,7 +86295,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            4
+        ]
     },
     {
         "ankama_id": 12089,
@@ -84740,7 +87200,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12100,
@@ -85070,7 +87534,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            8
+        ]
     },
     {
         "ankama_id": 12104,
@@ -85799,7 +88267,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12113,
@@ -86051,7 +88523,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12116,
@@ -88297,7 +90773,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12622,
@@ -89388,7 +91868,11 @@
         "ap": 5,
         "crit_chance": 40,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12678,
@@ -91222,7 +93706,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 12882,
@@ -91797,7 +94285,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13064,
@@ -91992,7 +94484,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13093,
@@ -92518,7 +95014,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13120,
@@ -93926,7 +96426,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13252,
@@ -94073,7 +96577,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13296,
@@ -94094,7 +96602,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13297,
@@ -94554,7 +97066,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13344,
@@ -94923,7 +97439,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 13584,
@@ -95301,7 +97821,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13632,
@@ -96878,7 +99402,11 @@
         "ap": 4,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13657,
@@ -99422,7 +101950,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13850,
@@ -99771,7 +102303,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13896,
@@ -99879,7 +102415,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 13897,
@@ -101123,7 +103663,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14056,
@@ -103217,7 +105761,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14085,
@@ -104532,7 +107080,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14132,
@@ -104629,7 +107181,11 @@
         "ap": 3,
         "crit_chance": 5,
         "crit_bonus": 7,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14133,
@@ -104727,7 +107283,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14135,
@@ -104840,7 +107400,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14146,
@@ -104874,7 +107438,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14156,
@@ -104971,7 +107539,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14159,
@@ -105508,7 +108080,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            8
+        ]
     },
     {
         "ankama_id": 14166,
@@ -105597,7 +108173,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14167,
@@ -105710,7 +108290,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14168,
@@ -106257,7 +108841,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14277,
@@ -106809,7 +109397,11 @@
         "ap": 3,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            3,
+            5
+        ]
     },
     {
         "ankama_id": 14289,
@@ -106888,7 +109480,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 20,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14300,
@@ -107610,7 +110206,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 14545,
@@ -109735,7 +112335,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15028,
@@ -109846,7 +112450,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15057,
@@ -110181,7 +112789,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 14,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15064,
@@ -113108,7 +115720,11 @@
         "ap": 6,
         "crit_chance": 15,
         "crit_bonus": 15,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            8
+        ]
     },
     {
         "ankama_id": 15610,
@@ -113196,7 +115812,11 @@
         "ap": 5,
         "crit_chance": 30,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15615,
@@ -113285,7 +115905,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15616,
@@ -113383,7 +116007,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15617,
@@ -113487,7 +116115,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15618,
@@ -113560,7 +116192,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15620,
@@ -113770,7 +116406,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15637,
@@ -114499,7 +117139,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 15753,
@@ -114568,7 +117212,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15754,
@@ -115410,7 +118058,11 @@
         "ap": 3,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 15792,
@@ -117248,7 +119900,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16032,
@@ -117411,7 +120067,11 @@
         "ap": 3,
         "crit_chance": 30,
         "crit_bonus": 5,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16036,
@@ -118167,7 +120827,11 @@
         "ap": 5,
         "crit_chance": 20,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16126,
@@ -120977,7 +123641,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            2,
+            5
+        ]
     },
     {
         "ankama_id": 16193,
@@ -121105,7 +123773,11 @@
         "ap": 4,
         "crit_chance": 20,
         "crit_bonus": 7,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16196,
@@ -122369,7 +125041,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            7
+        ]
     },
     {
         "ankama_id": 16330,
@@ -122453,7 +125129,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 8,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            6
+        ]
     },
     {
         "ankama_id": 16332,
@@ -122537,7 +125217,11 @@
         "ap": 3,
         "crit_chance": 25,
         "crit_bonus": 6,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16334,
@@ -122640,7 +125324,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 12,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16336,
@@ -122724,7 +125412,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16338,
@@ -122823,7 +125515,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16344,
@@ -125923,7 +128619,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 16460,
@@ -126897,7 +129597,11 @@
         "ap": 4,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            3,
+            7
+        ]
     },
     {
         "ankama_id": 16688,
@@ -127576,7 +130280,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17756,
@@ -127615,7 +130323,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17758,
@@ -127654,7 +130366,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17760,
@@ -127693,7 +130409,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17766,
@@ -128083,7 +130803,11 @@
         "ap": 4,
         "crit_chance": 25,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17776,
@@ -128249,7 +130973,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            2,
+            6
+        ]
     },
     {
         "ankama_id": 17780,
@@ -128515,7 +131243,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 2,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17786,
@@ -128717,7 +131449,11 @@
         "ap": 4,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17790,
@@ -128805,7 +131541,11 @@
         "ap": 3,
         "crit_chance": 5,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 17792,
@@ -129716,7 +132456,11 @@
         "ap": 3,
         "crit_chance": 15,
         "crit_bonus": 3,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 18600,
@@ -130089,7 +132833,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 18846,
@@ -130365,7 +133113,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 18864,
@@ -131087,7 +133839,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 18910,
@@ -131126,7 +133882,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 18912,
@@ -131165,7 +133925,11 @@
         "ap": 3,
         "crit_chance": 35,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 19001,
@@ -131963,7 +134727,11 @@
         "ap": 4,
         "crit_chance": 10,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 19115,
@@ -132461,7 +135229,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 6,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            4,
+            7
+        ]
     },
     {
         "ankama_id": 19145,
@@ -133517,7 +136289,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 4,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 19187,
@@ -133625,7 +136401,11 @@
         "ap": 5,
         "crit_chance": 5,
         "crit_bonus": 5,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 19189,
@@ -133886,7 +136666,11 @@
         "ap": 3,
         "crit_chance": 0,
         "crit_bonus": 0,
-        "uses_per_turn": 2
+        "uses_per_turn": 2,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 19195,
@@ -138871,7 +141655,11 @@
         "ap": 5,
         "crit_chance": 15,
         "crit_bonus": 10,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 21611,
@@ -139528,7 +142316,11 @@
         "ap": 4,
         "crit_chance": 30,
         "crit_bonus": 3,
-        "uses_per_turn": 1
+        "uses_per_turn": 1,
+        "range": [
+            1,
+            1
+        ]
     },
     {
         "ankama_id": 23879,

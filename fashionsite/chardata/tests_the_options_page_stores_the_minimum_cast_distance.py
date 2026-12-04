@@ -104,7 +104,7 @@ class TheDistanceFollowsTheReachGateTests(TestCase):
         self.owner = User.objects.create_user('distanceretro', 'distanceretro@test.local', 'pw-1234')
         self.client.force_login(self.owner)
 
-    def test_a_version_without_weapon_ranges_stores_and_reads_no_distance(self):
+    def test_retro_whose_search_does_not_seek_range_stores_and_reads_no_distance(self):
         set_current_game_version('retro')
         request = RequestFactory().post('/')
         request.user = self.owner

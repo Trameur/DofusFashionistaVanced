@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import item_criteria  # noqa: E402
+from weapon_range_report import report_weapons_without_range  # noqa: E402
 from untranslated_tag import clean_display_name  # noqa: E402
 
 # typeId -> (w_type, weapon subtype), subtypes as in WEAPON_TYPES of get_equipments3.py
@@ -303,6 +304,10 @@ def build_equipment(items_by_lang, effects, shield_levels=None, super_types=None
                 rec['crit_bonus'] = int(it['criticalHitBonus'])
             if it.get('maxCastPerTurn'):
                 rec['uses_per_turn'] = int(it['maxCastPerTurn'])
+            lowest, farthest = it.get('minRange'), it.get('range')
+            if (isinstance(lowest, int) and isinstance(farthest, int)
+                    and 0 <= lowest <= farthest):
+                rec['range'] = [lowest, farthest]
         out.append(rec)
     return out
 
@@ -417,6 +422,7 @@ def main(argv=None):
 
     print('wrote %d equipment (incl. %d mounts), %d sets to %s/'
           % (len(equipment), len(mounts), len(sets), out_dir))
+    report_weapons_without_range(equipment)
     return 0
 
 

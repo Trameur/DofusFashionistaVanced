@@ -10675,6 +10675,10 @@ msgstr "Reichweite der besten Runde"
 msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
 msgstr "Die Zauber und Waffenschläge, die die beste Runde zählt, und damit die Waffe, die die Suche bevorzugt; deine Buffs zählen immer."
 
+#: chardata/templates/chardata/turn_reach_option.html
+msgid "The casts the best turn counts; your buffs always count. On this version the search does not pick the weapon by reach yet."
+msgstr "Die Zauber und Waffenschläge, die die beste Runde zählt; deine Buffs zählen immer. In dieser Version wählt die Suche die Waffe noch nicht nach der Reichweite."
+
 #: chardata/spells_view.py
 msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
 msgstr "Fernkampfrunde: Zauber mit Reichweite 1 oder weniger und Nahkampfwaffen bleiben außen vor, nur ihre Buffs auf dich zählen."

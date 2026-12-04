@@ -62,15 +62,17 @@ class _SetupPage(TestCase):
 
 class TheCreationPageShowsTheChoiceWhereTheVersionOffersItTests(_SetupPage):
 
-    def test_the_creation_page_shows_the_choice_on_dofus3_and_not_on_dofus2(self):
-        for version, offered in (('dofus3', True), ('dofus2', False), ('retro', False)):
+    def test_the_creation_page_shows_the_choice_on_every_dofus_version_and_the_distance_on_dofus3(self):
+        for version in ('dofus3', 'dofus2', 'touch', 'retro'):
             with self.subTest(version=version):
-                self.assertEqual(offered, reach_offered(version))
+                self.assertTrue(reach_offered(version))
                 set_current_game_version(version)
                 page = self.page(_path(version, '/setup/'))
-                self.assertEqual(3 if offered else 0, page.count('name="turn_reach"'))
-                self.assertEqual(1 if offered else 0, page.count('name="turn_distance"'))
-                self.assertEqual(1 if offered else 0, page.count('id="turn-reach-setup"'))
+                self.assertEqual(3, page.count('name="turn_reach"'))
+                self.assertEqual(1, page.count('id="turn-reach-setup"'))
+                self.assertEqual(1 if version == 'dofus3' else 0, page.count('name="turn_distance"'))
+                self.assertEqual(version != 'dofus3',
+                                 'the search does not pick the weapon by reach yet' in page)
 
     def test_the_creation_page_starts_on_mixed_with_the_distance_field_disabled_in_its_place(self):
         page = self.page('/setup/')
@@ -112,14 +114,15 @@ class TheCreationPageStoresWhatTheOptionsPageStoresTests(_SetupPage):
         self.assertEqual(RANGED, stored[OPTION])
         self.assertNotIn(DISTANCE_OPTION, stored)
 
-    def test_a_version_without_weapon_ranges_stores_nothing_from_the_creation_page(self):
+    def test_retro_stores_the_mode_but_not_the_distance_from_the_creation_page(self):
         set_current_game_version('retro')
         fields = {'project': 'Reach', 'charname': 'Reach', 'level': '200', 'class': 'Cra',
                   'check_agi': 'on', 'byhand': 'byhand', OPTION: RANGED, DISTANCE_OPTION: str(DISTANCE)}
         self.assertEqual(302, self.client.post('/retro/createproject/', fields).status_code)
         char = Char.objects.filter(owner=self.owner).order_by('-id').first()
         self.assertEqual('retro', char.game_version)
-        self.assertNotIn(OPTION, self.stored(char))
+        self.assertEqual(RANGED, self.stored(char)[OPTION])
+        self.assertNotIn(DISTANCE_OPTION, self.stored(char))
 
 
 class TheEditPageAndTheOptionsPageShareTheValueTests(_SetupPage):

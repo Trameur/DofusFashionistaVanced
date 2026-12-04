@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import item_criteria  # noqa: E402
 import record_retired_sets  # noqa: E402
+from weapon_range_report import report_weapons_without_range  # noqa: E402
 from get_spells_retro import CLASS_ID_TO_NAME  # noqa: E402
 
 # Retro item type id -> (slot, weapon subtype or None); equippable types only
@@ -361,11 +362,15 @@ def decode_stats(ista_string, is_weapon=False):
 
 
 def decode_weapon_e(e):
-    """Retro weapon 'e' array -> {ap, crit_chance, crit_bonus}."""
+    """Retro weapon 'e' array -> {ap, crit_chance, crit_bonus, range}."""
     # e = [twoHanded, _, crit_chance, crit_failure, maxRange, minRange, ap, crit_bonus]
     out = {}
     if isinstance(e, list) and len(e) >= 8:
         ap, crit, cbonus = e[6], e[2], e[7]
+        farthest, lowest = e[4], e[5]
+        if (isinstance(lowest, int) and isinstance(farthest, int)
+                and 0 <= lowest <= farthest):
+            out['range'] = [lowest, farthest]
         # -1 means the game has no weapon data for the item, not a cost.
         if isinstance(ap, (int, float)) and ap > 0:
             out['ap'] = int(ap)
@@ -578,6 +583,7 @@ def main(argv=None):
     forgeable = sum(1 for e in equipment if e.get('forgeable'))
     print(f"Wrote {len(equipment)} equipment ({with_stats} with stats, "
           f"{forgeable} forgeable) and {len(sets)} sets to {out}/")
+    report_weapons_without_range(equipment)
     if retired:
         print(f"Warning: {len(retired)} sets left the game files, recorded in {record_retired_sets.RETIRED_SETS_FILE}: {retired}")
     return 0

@@ -192,7 +192,7 @@ class ABuildReadsItsDistanceTests(SimpleTestCase):
                 self.assertEqual(MIN_DISTANCE,
                                  turn_distance(_char({OPTION: reach, DISTANCE_OPTION: DISTANCE})))
 
-    def test_a_version_without_the_choice_reads_two(self):
+    def test_a_version_whose_search_does_not_seek_range_reads_two(self):
         self.assertEqual(MIN_DISTANCE, turn_distance(
             _char({OPTION: RANGED, DISTANCE_OPTION: DISTANCE}, 'retro')))
 
