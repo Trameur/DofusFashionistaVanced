@@ -14,6 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+from django.conf import settings
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_POST, require_safe
 from django.utils import translation
@@ -22,7 +23,6 @@ from django.utils.translation import gettext, gettext_lazy, ngettext
 
 import json
 import re
-from functools import lru_cache
 
 from chardata import resource_ban
 from chardata.data_versions import current_data_version
@@ -183,9 +183,13 @@ def _forbiddable_id_of(structure, all_items):
     return forbiddable_id
 
 
-@lru_cache(maxsize=CATALOGUE_CACHE_ENTRIES)
 def _forbiddable_id_for(structure):
-    return _forbiddable_id_of(structure, structure.get_all_unique_items_ids_with_type())
+    """Cached on the structure itself, so it goes when invalidate_structure drops it."""
+    cached = vars(structure).get('_forbiddable_id_cache')
+    if cached is None:
+        cached = _forbiddable_id_of(structure, structure.get_all_unique_items_ids_with_type())
+        structure._forbiddable_id_cache = cached
+    return cached
 
 
 def _exclusions_the_page_draws(char, language, forbiddable_id, all_items):
@@ -220,9 +224,24 @@ def _catalogue_stamp(game_version):
     return re.sub(r'[^0-9A-Za-z._+-]', '_', current_data_version(game_version))[:40] or '0'
 
 
-@lru_cache(maxsize=CATALOGUE_CACHE_ENTRIES)
+def _catalogue_bodies(structure):
+    return vars(structure).setdefault('_forbid_catalogue_cache', {})
+
+
 def _catalogue_body(structure, language, data_version):
-    """The forbid catalogue as JSON bytes: it depends on the version, the language and the data, never on a build."""
+    """The forbid catalogue as JSON bytes, kept on the structure by language and data version."""
+    bodies = _catalogue_bodies(structure)
+    key = (language, data_version)
+    body = bodies.get(key)
+    if body is None:
+        if len(bodies) >= CATALOGUE_CACHE_ENTRIES:
+            bodies.clear()
+        body = bodies[key] = _build_catalogue_body(structure, language)
+    return body
+
+
+def _build_catalogue_body(structure, language):
+    """It depends on the version, the language and the data, never on a build."""
     all_items = structure.get_all_unique_items_ids_with_type()
     forbiddable_id = _forbiddable_id_for(structure)
 
@@ -256,10 +275,13 @@ def forbid_catalogue(request):
     if set(request.GET) != {'v'} or len(stamp) != 1 or not _STAMP.fullmatch(stamp[0]):
         return JsonResponse({'error': 'invalid'}, status=400)
     structure = get_structure()
-    response = HttpResponse(
-        _catalogue_body(structure, get_supported_language(),
-                        current_data_version(structure.game_version)),
-        content_type='application/json')
+    # Unprefixed, the language would come from the cookie or the header, which a
+    # public cache does not see: the URL alone names the language.
+    prefixed = translation.get_language_from_path(request.path_info)
+    with translation.override(translation.get_language() if prefixed else settings.LANGUAGE_CODE):
+        body = _catalogue_body(structure, get_supported_language(),
+                               current_data_version(structure.game_version))
+    response = HttpResponse(body, content_type='application/json')
     patch_cache_control(response, public=True, max_age=CATALOGUE_CACHE_SECONDS)
     return response
 

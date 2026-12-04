@@ -12,7 +12,7 @@ from django.test import TestCase
 from chardata import exclusions_view, resource_ban
 from chardata.models import Char
 from fashionistapulp.game_versions import GAME_VERSIONS
-from fashionistapulp.structure import set_current_game_version
+from fashionistapulp.structure import get_structure, set_current_game_version
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 HOSTILE = '</script><b>injected</b>'
@@ -93,8 +93,9 @@ class AResourceNameCannotInjectMarkupTests(_AForbidPage):
         key = '12737:resources'
         char = self.build('dofus3', [key])
 
-        exclusions_view._catalogue_body.cache_clear()
-        self.addCleanup(exclusions_view._catalogue_body.cache_clear)
+        bodies = exclusions_view._catalogue_bodies(get_structure('dofus3'))
+        bodies.clear()
+        self.addCleanup(bodies.clear)
 
         with mock.patch.object(resource_ban, '_resource_labels',
                                return_value={key: HOSTILE}):

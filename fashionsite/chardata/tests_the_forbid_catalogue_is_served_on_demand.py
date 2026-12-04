@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The forbid page carries only the build's own forbids, and the catalogue of names, sets and resources comes from a cacheable route."""
 
+import gc
 import json
 import os
 import pickle
@@ -8,6 +9,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import weakref
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
@@ -16,7 +19,8 @@ from chardata import exclusions_view, resource_ban
 from chardata.models import Char
 from chardata.solution_view import RESERVED_PATH_WORDS
 from fashionistapulp.game_versions import GAME_VERSIONS
-from fashionistapulp.structure import get_structure, set_current_game_version
+from fashionistapulp import structure as structure_module
+from fashionistapulp.structure import get_structure, invalidate_structure, set_current_game_version
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
@@ -25,6 +29,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, 'templates', 'chardata', 'exclusions.html')
 ROBOTS = os.path.join(HERE, 'templates', 'chardata', 'robots.txt')
 NO_SUCH_ITEM = 987654321
+GELANO, GELANO_OR_ROW = 2469, 990000001
+# Read from the game data on 2026-12-04, the same in the five versions unless named.
+KNOWN_DOORS = {'Gelano': (GELANO, 'Ring'), 'Crimson Dofus': (694, 'Dofus'),
+               'Gobball Headgear': (2411, 'Hat')}
+KNOWN_FRENCH_DOORS = {'Gelano': (GELANO, 'Ring'), 'Coiffe du Bouftou': (2411, 'Hat'),
+                      'Anneau de Satisfaction': (841, 'Ring')}
+GOBBALL_SET_START = ['Gobball Headgear', 'Gobball Cape', 'Gobball Hammer']
+GOBBALL_SET_SIZE = {'dofus3': 8, 'beta': 8, 'dofus2': 7, 'touch': 7, 'retro': 7}
+TOUCH_EMBLEM = ('Iop Seal: Power', 19017)
 
 
 def _prefix(version, language='en'):
@@ -123,6 +136,38 @@ class TheCatalogueRouteAnswersWhatThePageHadTests(_Forbid):
                     self.assertEqual(200, answer.status_code)
                     self.assertEqual(self.expected(version, language), json.loads(answer.content))
 
+    def test_known_doors_and_sets_of_each_version_answer_their_fixed_ids(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                data = json.loads(self.catalogue(version).content)
+                for name, (item_id, type_name) in KNOWN_DOORS.items():
+                    self.assertEqual(item_id, data['names'][name], name)
+                    self.assertEqual(type_name, data['items'][str(item_id)], name)
+                self.assertIsNone(data['names']['Gobball Set'])
+                pieces = data['sets']['Gobball Set']
+                self.assertEqual(GOBBALL_SET_SIZE[version], len(pieces))
+                if version != 'retro':
+                    self.assertEqual(GOBBALL_SET_START, pieces[:3])
+                french = json.loads(self.catalogue(version, 'fr').content)
+                for name, (item_id, type_name) in KNOWN_FRENCH_DOORS.items():
+                    self.assertEqual(item_id, french['names'][name], name)
+                    self.assertEqual(type_name, french['items'][str(item_id)], name)
+                self.assertEqual('Coiffe du Bouftou', french['sets']['Panoplie du Bouftou'][0])
+
+    def test_the_gelano_or_row_has_no_door_of_its_own(self):
+        data = json.loads(self.catalogue('dofus3').content)
+        self.assertEqual(GELANO, data['names']['Gelano'])
+        self.assertNotIn(str(GELANO_OR_ROW), data['items'])
+        doors = [door if isinstance(door, list) else [door] for door in data['names'].values() if door is not None]
+        self.assertNotIn(GELANO_OR_ROW, [item_id for door in doors for item_id in door])
+        self.assertNotIn(GELANO_OR_ROW, [item_id for ids in data['plain_names'].values() for item_id in ids])
+
+    def test_a_touch_emblem_is_its_own_door(self):
+        name, item_id = TOUCH_EMBLEM
+        data = json.loads(self.catalogue('touch').content)
+        self.assertEqual(item_id, data['names'][name])
+        self.assertEqual('Emblem', data['items'][str(item_id)])
+
     def test_gelano_is_one_door_and_a_touch_seal_is_a_piece_of_its_own_type(self):
         dofus3 = json.loads(self.catalogue('dofus3').content)
         self.assertIn(str(dofus3['names']['Gelano']), dofus3['items'])
@@ -147,11 +192,31 @@ class TheCatalogueRouteIsCacheableAndWritesNothingTests(_Forbid):
         control = {part.strip() for part in answer['Cache-Control'].split(',')}
         self.assertLessEqual({'public', 'max-age=3600'}, control)
 
-    def test_a_second_call_is_served_from_the_process_cache(self):
+    def test_a_second_call_is_served_from_the_structure_cache(self):
         self.catalogue('retro', 'fr')
-        before = exclusions_view._catalogue_body.cache_info().hits
-        self.catalogue('retro', 'fr')
-        self.assertEqual(before + 1, exclusions_view._catalogue_body.cache_info().hits)
+        with mock.patch.object(exclusions_view, '_build_catalogue_body',
+                               wraps=exclusions_view._build_catalogue_body) as build:
+            self.assertEqual(200, self.catalogue('retro', 'fr').status_code)
+        build.assert_not_called()
+
+    def test_an_unprefixed_url_answers_english_whatever_the_cookie_or_header(self):
+        english = self.catalogue('dofus3').content
+        self.assertNotEqual(english, self.catalogue('dofus3', 'fr').content)
+        self.client.cookies['django_language'] = 'fr'
+        self.assertEqual(english, self.catalogue('dofus3').content)
+        self.assertEqual(english, self.client.get('/forbidcatalogue/?v=1.0', HTTP_X_PAGE_LANGUAGE='fr',
+                                                  HTTP_ACCEPT_LANGUAGE='fr').content)
+        retro = self.catalogue('retro').content
+        del self.client.cookies['django_language']
+        self.assertEqual(retro, self.catalogue('retro').content)
+
+    def test_a_page_read_in_french_on_an_unprefixed_url_points_at_the_french_route(self):
+        char = self.build('dofus3')
+        self.client.cookies['django_language'] = 'fr'
+        html = self.page('dofus3', char).content.decode('utf-8')
+        self.assertIn('"/fr/forbidcatalogue/"', html)
+        self.assertNotIn('"/forbidcatalogue/"', html)
+
 
     def test_each_language_and_version_has_its_own_entry(self):
         english = self.catalogue('dofus3', 'en').content
@@ -192,6 +257,32 @@ class TheCatalogueRouteIsCacheableAndWritesNothingTests(_Forbid):
         char = self.build('retro')
         html = self.page('retro', char, 'fr').content.decode('utf-8')
         self.assertIn('/fr/retro/forbidcatalogue/', html)
+
+
+class TheCatalogueDiesWithItsStructureTests(_Forbid):
+
+    def test_a_new_structure_builds_its_own_catalogue_and_the_old_one_is_not_kept(self):
+        self.assertFalse(hasattr(exclusions_view._catalogue_body, 'cache_info'))
+        self.assertFalse(hasattr(exclusions_view._forbiddable_id_for, 'cache_info'))
+        old = get_structure('touch')
+        self.addCleanup(structure_module._structure_singletons.__setitem__, 'touch', old)
+        self.catalogue('touch')
+        self.assertTrue(exclusions_view._catalogue_bodies(old))
+
+        invalidate_structure('touch')
+        fresh = get_structure('touch')
+        self.assertIsNot(old, fresh)
+        self.assertEqual({}, exclusions_view._catalogue_bodies(fresh))
+        self.assertEqual(200, self.catalogue('touch').status_code)
+        self.assertEqual(200, self.page('touch', self.build('touch')).status_code)
+        self.assertTrue(exclusions_view._catalogue_bodies(fresh))
+        self.assertIsNot(exclusions_view._catalogue_bodies(old), exclusions_view._catalogue_bodies(fresh))
+
+        gone = weakref.ref(fresh)
+        invalidate_structure('touch')
+        del fresh
+        gc.collect()
+        self.assertIsNone(gone())
 
 
 _PAGE_STUB = r"""
