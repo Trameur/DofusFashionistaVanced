@@ -32,7 +32,7 @@ from chardata.temporix_mode import temporix_window
 from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
                                  MIN_DISTANCE, MIXED, OPTION as TURN_REACH, RANGED, REACHES,
                                  distance_offered, longest_distance, reach_offered, read_distance,
-                                 turn_reach)
+                                 read_reach, turn_reach)
 from chardata.views import forbidden
 
 
@@ -190,15 +190,33 @@ def parse_options_post(request, char=None):
     if count is not None:
         options[TRANSCENDENCE_OPTION] = count
 
-    reach = _posted_turn_reach(request.POST, char)
-    if reach is not None:
-        options[TURN_REACH] = reach
-
-    distance = _posted_turn_distance(request.POST, char)
-    if distance is not None:
-        options[TURN_DISTANCE] = distance
+    options.update(posted_turn_choice(request.POST, char))
 
     return options
+
+
+def posted_turn_choice(post, char):
+    """The Best turn reach keys a posted form stores, the same from the options page and the setup page."""
+    choice = {}
+    reach = _posted_turn_reach(post, char)
+    if reach is not None:
+        choice[TURN_REACH] = reach
+    distance = _posted_turn_distance(post, char)
+    if distance is not None:
+        choice[TURN_DISTANCE] = distance
+    return choice
+
+
+def turn_reach_choice(char, game_version):
+    """What the Best turn reach control shows for the build, None where the version does not offer it."""
+    if not reach_offered(game_version):
+        return None
+    saved = read_char_blob(char.options, {}, 'options', char) if char.options else {}
+    return {'reach': read_reach(saved.get(TURN_REACH)),
+            'distance': read_distance(saved.get(TURN_DISTANCE), game_version) or MIN_DISTANCE,
+            'reaches': TURN_REACHES,
+            'bounds': (MIN_DISTANCE, longest_distance(game_version)),
+            'distance_offered': distance_offered(game_version)}
 
 
 def _posted_turn_reach(post, char):

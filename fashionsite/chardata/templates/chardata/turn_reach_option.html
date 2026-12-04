@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if as_row %}
+<div class="advanced-options-row turn-reach-row" role="radiogroup" aria-labelledby="turn-reach-name">
+    <span id="turn-reach-name" class="advanced-options-name">{% trans "Best turn reach" %}</span>
+    <div class="advanced-options-field">
+        {% for value, label in reaches %}<label><input type="radio" name="turn_reach" class="change-modifies-state" value="{{ value }}"{% if value == reach %} checked{% endif %} autocomplete="off"> {{ label }}</label>
+        {% endfor %}{% if distance_offered %}<label class="turn-distance setup-more-count{% if reach != 'ranged' %} turn-distance-off{% endif %}"><span>{% trans "Minimum cast distance (cells)" %}</span> <input class="pretty-input change-modifies-state exo-count-input" type="number" name="turn_distance" min="{{ bounds.0 }}" max="{{ bounds.1 }}" step="1" inputmode="numeric" value="{{ distance }}" autocomplete="off"{% if reach != 'ranged' %} disabled{% endif %}></label>{% endif %}
+        <div class="small-explain">{% trans "The casts the best turn counts, and so the weapon the search favours; your buffs always count." %}</div>
+    </div>
+</div>
+{% else %}
+<div class="big-text" align="center">
+    <br>
+    <div class="brown-box turn-reach-box" align="center" role="radiogroup" aria-labelledby="turn-reach-name">
+        <span id="turn-reach-name">{% trans "Best turn reach" %}</span><br>
+        {% for value, label in reaches %}<label><input type="radio" name="turn_reach" class="change-modifies-state" value="{{ value }}"{% if value == reach %} checked{% endif %}>{{ label }}</label>
+        {% endfor %}
+        {% if distance_offered %}<label class="turn-distance{% if reach != 'ranged' %} turn-distance-off{% endif %}">{% trans "Minimum cast distance (cells)" %} <input class="pretty-input change-modifies-state exo-count-input" type="number" name="turn_distance" min="{{ bounds.0 }}" max="{{ bounds.1 }}" step="1" inputmode="numeric" value="{{ distance }}" autocomplete="off"{% if reach != 'ranged' %} disabled{% endif %}></label>{% endif %}
+        <p class="small-explain">{% trans "The casts the best turn counts, and so the weapon the search favours; your buffs always count." %}</p>
+    </div>
+</div>
+{% endif %}

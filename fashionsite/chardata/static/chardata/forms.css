@@ -734,8 +734,21 @@ div.setup-choice-box {
     white-space: nowrap;
 }
 
-.turn-reach-box .turn-distance-off {
+.turn-reach-box .turn-distance-off,
+.turn-reach-row .turn-distance-off {
     visibility: hidden;
+}
+
+.turn-reach-row .turn-distance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.turn-reach-row .turn-distance input {
+    width: 5rem;
+    box-sizing: border-box;
 }
 
 html.fm-modern .turn-reach-box .turn-distance .exo-count-input {

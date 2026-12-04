@@ -33,6 +33,7 @@ from chardata.build_name import cleaned_at_creation
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.options import initial_build_options, set_options
+from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS,
                               apply_setup_choices, mode_boxes, option_column_modes,
                               posted_choices, posted_guard, priorities, setup_boxes,
@@ -57,6 +58,7 @@ logger = logging.getLogger(__name__)
 from fashionistapulp.dofus_constants import (STATS_NAMES, CHARACTER_CLASSES,
                                              max_scroll_for_version)
 from chardata.temporix_mode import temporix_window
+from chardata.turn_reach import DISTANCE_OPTION, MIN_DISTANCE, MIXED, OPTION as REACH_OPTION
 from chardata.themes import get_questionmark_URL
 
 
@@ -154,6 +156,7 @@ def setup(request, char_id=0):
                          **temporix_window(),
                          **preview_panel,
                          'more': more,
+                         'turn_choice': turn_reach_choice(char, game_version) if can_create else None,
                          'is_new_char': is_new_char},
                         char)
 
@@ -223,6 +226,7 @@ def save_project(request, char_id=0):
     # TODO: Make clear we are resetting weights and mins.
     apply_setup_choices(char, state['char_build_aspects_set'], priority, play_mode,
                         request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
+    _store_turn_choice(request, char)
 
     char.save()
     if char_id > 0:
@@ -302,6 +306,7 @@ def create_project(request):
         initial_options['temporix'] = request.POST.get('temporix') == 'on'
     set_options(char, initial_options)
     apply_option_groups(request, char)
+    _store_turn_choice(request, char)
     apply_touched_fields(char, request.POST)
 
     char.save()
@@ -349,11 +354,17 @@ def create_project(request):
         return HttpResponseRedirect(version_reverse(request, 'tailoring', char.id))
     return HttpResponseRedirect(version_reverse(request, 'solution', char.id, True))
 
+def _store_turn_choice(request, char):
+    choice = posted_turn_choice(request.POST, char)
+    if choice:
+        set_options(char, choice)
+
 # TODO: This state should be a class.
 def _get_state_from_char(char):
     aspect_list = get_char_aspects(char)
     aspects_checklist = _get_aspect_checklist(aspect_list)
     priority, play_mode = stored_choices(char)
+    turn_choice = turn_reach_choice(char, getattr(char, 'game_version', None) or 'dofus3')
     return {'proj_name': char.name,
             'char_name': char.char_name,
             'char_level': char.level,
@@ -363,7 +374,9 @@ def _get_state_from_char(char):
             'play_mode': play_mode,
             'shown_mode': shown_play_mode(aspect_list, play_mode,
                                           getattr(char, 'game_version', None) or 'dofus3'),
-            'guard_pct': stored_guard(char)}
+            'guard_pct': stored_guard(char),
+            REACH_OPTION: turn_choice['reach'] if turn_choice else MIXED,
+            DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
 
 def _get_state_from_post(request, game_version):
     

@@ -927,6 +927,11 @@ $(document).ready(function() {
     cardStyle.appendChild(modePills);
     cardStyle.appendChild(rowOf('priority-name'));
     cardStyle.appendChild(rowOf('guard-percent'));
+    var reachRow = rowOf('turn-reach-name');
+    if (reachRow) {
+        cardStyle.appendChild(reachRow);
+        $('#turn-reach-setup').remove();
+    }
 
     var details = byId('advanced-options');
     if (details) {

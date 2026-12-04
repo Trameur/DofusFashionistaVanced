@@ -146,6 +146,7 @@
                 </tr>
             </table>
             <p id="no-element-warning" class="red-text" role="alert" style="display: none;">{% trans "No element checked: the build will not look for any damage. Click again to continue anyway." %}</p>
+            {% if turn_choice %}<div id="turn-reach-setup" class="advanced-options turn-reach-setup">{% include "chardata/turn_reach_option.html" with as_row=True reach=turn_choice.reach distance=turn_choice.distance reaches=turn_choice.reaches bounds=turn_choice.bounds distance_offered=turn_choice.distance_offered %}</div>{% endif %}
             <input type="hidden" name="play_mode" id="play-mode" value="general">
             <br>
             </div>
@@ -270,6 +271,7 @@
 </div>
 
 <script src="{% static "chardata/stateengine.js" %}"></script>
+{% if turn_choice %}<script src="{% static "chardata/options.js" %}"></script>{% endif %}
 <script>
 $.ajaxSetup({
   data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
@@ -359,6 +361,13 @@ function initChoices(state) {
     $("#play-mode").val(state["play_mode"]);
     showMode(state["shown_mode"]);
     $("#guard-percent").val(String(state["guard_pct"]));
+    if ($("input[name='turn_reach']").length) {
+        $("input[name='turn_reach']").filter(function() {
+            return this.value === state["turn_reach"];
+        }).prop('checked', true);
+        $("input[name='turn_distance']").val(state["turn_distance"]);
+        showTurnDistance();
+    }
     showChosenOptions();
     keepRestartForChoices();
 }
@@ -435,6 +444,9 @@ function setupChoices() {
         });
     });
     $("#guard-percent").change(showChosenOptions);
+    if ($("input[name='turn_reach']").length) {
+        $("input[name='turn_reach']").change(showTurnDistance);
+    }
     $("#reapply-cb").change(keepRestartForChoices);
 }
 
