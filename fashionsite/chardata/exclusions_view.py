@@ -14,14 +14,18 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-from django.http import HttpResponseBadRequest
-from django.views.decorators.http import require_POST
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django.views.decorators.http import require_POST, require_safe
 from django.utils import translation
+from django.utils.cache import patch_cache_control
 from django.utils.translation import gettext, gettext_lazy, ngettext
 
 import json
+import re
+from functools import lru_cache
 
 from chardata import resource_ban
+from chardata.data_versions import current_data_version
 from chardata.lock_forbid import (get_all_exclusions_ids, get_all_exclusions_with_names,
                                   set_exclusions_list_and_check_inclusions)
 from chardata.translation_util import localized_stat_name
@@ -30,6 +34,10 @@ from fashionistapulp.dofus_constants import TYPE_NAMES, type_names_for
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 
+
+CATALOGUE_CACHE_ENTRIES = 40
+CATALOGUE_CACHE_SECONDS = 3600
+_STAMP = re.compile(r'[0-9A-Za-z._+-]{1,40}')
 
 TYPE_COLUMNS = [
     [{'id': 'Weapon', 'name': gettext_lazy('Weapon')}, 
@@ -175,14 +183,19 @@ def _forbiddable_id_of(structure, all_items):
     return forbiddable_id
 
 
-def _exclusions_the_page_draws(char, language, forbiddable_id):
+@lru_cache(maxsize=CATALOGUE_CACHE_ENTRIES)
+def _forbiddable_id_for(structure):
+    return _forbiddable_id_of(structure, structure.get_all_unique_items_ids_with_type())
+
+
+def _exclusions_the_page_draws(char, language, forbiddable_id, all_items):
     """The stored exclusions named, each on the row the page can draw, in stored order, once."""
     entries, seen = [], set()
     for entry in get_all_exclusions_with_names(char, language):
         item_id = forbiddable_id(int(entry['id']))
         if item_id not in seen:
             seen.add(item_id)
-            entries.append(dict(entry, id=item_id))
+            entries.append(dict(entry, id=item_id, type=all_items.get(item_id)))
     return entries
 
 
@@ -197,24 +210,23 @@ def _total_text(total):
 def _page_state(char, structure, language, forbiddable_id):
     """{items, resources, total_text}: what the page draws and what a save answers."""
     resources, total = resource_ban.ban_state(char, structure, language)
-    return {'items': _exclusions_the_page_draws(char, language, forbiddable_id),
+    all_items = structure.get_all_unique_items_ids_with_type()
+    return {'items': _exclusions_the_page_draws(char, language, forbiddable_id, all_items),
             'resources': resources,
             'total_text': _total_text(total)}
 
 
-def exclusions(request, char_id):
-    char = get_char_or_raise(request, char_id) 
-    s = get_structure()
-    language = get_supported_language()
-    
-    sets_names = s.get_set_names(language)
-    sets_names_dicts = {set_name: None for set_name in sets_names}
+def _catalogue_stamp(game_version):
+    return re.sub(r'[^0-9A-Za-z._+-]', '_', current_data_version(game_version))[:40] or '0'
 
-    all_items = s.get_all_unique_items_ids_with_type()
 
-    forbiddable_id = _forbiddable_id_of(s, all_items)
+@lru_cache(maxsize=CATALOGUE_CACHE_ENTRIES)
+def _catalogue_body(structure, language, data_version):
+    """The forbid catalogue as JSON bytes: it depends on the version, the language and the data, never on a build."""
+    all_items = structure.get_all_unique_items_ids_with_type()
+    forbiddable_id = _forbiddable_id_for(structure)
 
-    doors = _one_door_per_piece(s, language, forbiddable_id)
+    doors = _one_door_per_piece(structure, language, forbiddable_id)
     # A set is forbidden through the plain name of each of its pieces, which
     # is what get_complete_sets_list hands out. A plain name that is still a
     # door needs no entry here, so this map only carries the few that lost
@@ -223,27 +235,48 @@ def exclusions(request, char_id):
     ids_by_plain_name = {
         name: [forbiddable_id(item_id) for item_id in item_ids]
         for name, item_ids
-        in s.get_all_unique_items_ids_by_name(language).items()
+        in structure.get_all_unique_items_ids_by_name(language).items()
         if name not in doors}
 
-    all_names = sets_names_dicts.copy()
+    all_names = {set_name: None for set_name in structure.get_set_names(language)}
     all_names.update(doors)
-    
-    complete_sets = s.get_complete_sets_list(language)
-    state = _page_state(char, s, language, forbiddable_id)
 
-    return set_response(request, 
-                        'chardata/exclusions.html', 
+    return json.dumps({
+        'items': all_items,
+        'names': all_names,
+        'plain_names': ids_by_plain_name,
+        'sets': structure.get_complete_sets_list(language),
+        'resources': resource_ban.picker_index(structure.game_version, language),
+    }, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+
+
+@require_safe
+def forbid_catalogue(request):
+    stamp = request.GET.getlist('v')
+    if set(request.GET) != {'v'} or len(stamp) != 1 or not _STAMP.fullmatch(stamp[0]):
+        return JsonResponse({'error': 'invalid'}, status=400)
+    structure = get_structure()
+    response = HttpResponse(
+        _catalogue_body(structure, get_supported_language(),
+                        current_data_version(structure.game_version)),
+        content_type='application/json')
+    patch_cache_control(response, public=True, max_age=CATALOGUE_CACHE_SECONDS)
+    return response
+
+
+def exclusions(request, char_id):
+    char = get_char_or_raise(request, char_id)
+    structure = get_structure()
+    state = _page_state(char, structure, get_supported_language(),
+                        _forbiddable_id_for(structure))
+
+    return set_response(request,
+                        'chardata/exclusions.html',
                         {'char_id': char_id,
                          'advanced': True,
                          'type_columns': _type_columns(char.game_version),
-                         'all_items_json': json.dumps(all_items),
-                         'all_items_names_json': json.dumps(all_names),
-                         'ids_by_plain_name_json': json.dumps(ids_by_plain_name),
-                         'sets_with_items_json': json.dumps(complete_sets),
                          'exclusions_state': state,
-                         'resource_picker': resource_ban.picker_index(
-                             char.game_version, language),
+                         'catalogue_stamp': _catalogue_stamp(char.game_version),
                          'resource_icon_base': resource_ban.icon_url_base(
                              char.game_version)},
                         char)
@@ -269,7 +302,7 @@ def exclusions_post(request, char_id):
         return HttpResponseBadRequest('resources list not understood')
     structure = get_structure()
     all_items = structure.get_all_unique_items_ids_with_type()
-    forbiddable_id = _forbiddable_id_of(structure, all_items)
+    forbiddable_id = _forbiddable_id_for(structure)
     kept_unseen = [item_id for item_id in get_all_exclusions_ids(char)
                    if forbiddable_id(item_id) not in all_items
                    and item_id not in actual_exclusions]
@@ -283,7 +316,7 @@ def exclusions_post(request, char_id):
     language = get_supported_language()
     if resources is None:
         return HttpResponseJson(json.dumps(
-            _exclusions_the_page_draws(char, language, forbiddable_id)))
+            _exclusions_the_page_draws(char, language, forbiddable_id, all_items)))
     return HttpResponseJson(json.dumps(
         _page_state(char, structure, language, forbiddable_id)))
 

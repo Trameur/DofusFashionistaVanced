@@ -87,46 +87,72 @@ if (document.documentElement.classList.contains("fm-modern")) {
 }
 </script>
 {{ exclusions_state|json_script:"exclusions-state" }}
-{{ resource_picker|json_script:"resource-picker" }}
 {{ resource_icon_base|json_script:"resource-icon-base" }}
+{% game_url 'forbid_catalogue' as catalogue_path %}
+{{ catalogue_path|json_script:"catalogue-path" }}
+{{ catalogue_stamp|json_script:"catalogue-stamp" }}
 <script src="{% static "chardata/stateengine.js" %}"></script>
 <script>
     $.ajaxSetup({
         data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
     });
            
-    var allItems = {{all_items_json | safe}};
-    var allItemsNames = {{all_items_names_json | safe}};
-    var idsByPlainName = {{ids_by_plain_name_json | safe}};
-    var allSets = {{sets_with_items_json | safe}};
+    var allItems = {};
+    var allItemsNames = {};
+    var idsByPlainName = {};
+    var allSets = {};
+    var resourcePicker = {};
     var excludedItemsInput = JSON.parse(document.getElementById("exclusions-state").textContent);
-    var resourcePicker = JSON.parse(document.getElementById("resource-picker").textContent);
     var resourceIconBase = JSON.parse(document.getElementById("resource-icon-base").textContent);
+    var catalogueUrl = JSON.parse(document.getElementById("catalogue-path").textContent)
+        + "?v=" + encodeURIComponent(JSON.parse(document.getElementById("catalogue-stamp").textContent));
     var MAX_FORBIDDEN_RESOURCES = 50;
 
-    var itemSet;
-    var itemsNotExcludedSet;
+    var catalogueLoaded = false;
+    var cataloguePending = null;
+
     var itemsExcludedSet;
     var itemsExcludedSetByType;
-    var itemList;
     
     var resourcesExcluded;
     var resourceKeysInOrder;
 
+    function loadCatalogue() {
+        if (cataloguePending === null) {
+            cataloguePending = fetch(catalogueUrl).then(function (answer) {
+                if (!answer.ok) {
+                    throw new Error("catalogue " + answer.status);
+                }
+                return answer.json();
+            }).then(function (data) {
+                allItems = data.items;
+                allItemsNames = data.names;
+                idsByPlainName = data.plain_names;
+                allSets = data.sets;
+                resourcePicker = data.resources;
+                catalogueLoaded = true;
+            }).catch(function (error) {
+                cataloguePending = null;
+                throw error;
+            });
+        }
+        return cataloguePending;
+    }
+
+    function whenCatalogue(run, failed) {
+        if (catalogueLoaded) {
+            run();
+        } else {
+            loadCatalogue().then(run, failed || function () {});
+        }
+    }
+
     function init(state) {
         var excludedItems = $.isArray(state) ? state : (state.items || []);
         var excludedResources = $.isArray(state) ? [] : (state.resources || []);
-        itemSet = {};
-        itemsNotExcludedSet = {};
         itemsExcludedSet = {};
         itemsExcludedSetByType = {};
-        itemList = [];
         $(".excluded-items-for-type-container").empty();
-        $.each(allItems, function (itemId, itemType) {
-            itemList.push(itemId);
-            itemSet[itemId] = true;
-            itemsNotExcludedSet[itemId] = true;
-        });
         $.each(excludedItems, function (i, excludedItem) {
             forbidItem(excludedItem, false);
         });
@@ -150,29 +176,30 @@ if (document.documentElement.classList.contains("fm-modern")) {
         // A door that closes one piece is sent as a bare number; the brackets
         // on every catalogue entry would cost kilobytes on each load.
         $.each($.isArray(ids) ? ids : [ids], function (i, itemId) {
-            forbidItem({'id': itemId, 'name': label}, true);
+            forbidItem({'id': itemId, 'name': label, 'type': allItems[itemId]}, true);
         });
     }
 
     function onForbidButtonClick(event) {
         event.preventDefault();
         var itemName = $("#input-item-to-forbid").val();
-        if (allItemsNames[itemName] == null) {
-            // A set is named by its pieces' plain names, not by their doors.
-            items = allSets[itemName];
-            $.each(items, function (i, item) {
-                forbidEveryPieceBehind(
-                    item, idsByPlainName[item] || allItemsNames[item] || []);
-            });
-        } else {
-            forbidEveryPieceBehind(itemName, allItemsNames[itemName]);
-        }
+        whenCatalogue(function () {
+            if (allItemsNames[itemName] == null) {
+                // A set is named by its pieces' plain names, not by their doors.
+                var items = allSets[itemName];
+                $.each(items, function (i, item) {
+                    forbidEveryPieceBehind(
+                        item, idsByPlainName[item] || allItemsNames[item] || []);
+                });
+            } else {
+                forbidEveryPieceBehind(itemName, allItemsNames[itemName]);
+            }
+        });
     }
 
     function forbidItem(item, changeState) {
-        if (item.id in itemSet && !(item.id in itemsExcludedSet)) {
-            var itemType = allItems[item.id];
-            delete itemsNotExcludedSet[item.id];
+        if (item.type && !(item.id in itemsExcludedSet)) {
+            var itemType = item.type;
             itemsExcludedSet[item.id] = true;
             if (!(itemType in itemsExcludedSetByType)) {
                 itemsExcludedSetByType[itemType] = {};
@@ -191,8 +218,7 @@ if (document.documentElement.classList.contains("fm-modern")) {
     }
 
     function unforbidItem(item, changeState) {
-        var itemType = allItems[item.id];
-        itemsNotExcludedSet[item.id] = true;
+        var itemType = item.type;
         delete itemsExcludedSet[item.id];
         delete itemsExcludedSetByType[itemType][item.id];
         updateContainer(itemType);
@@ -299,17 +325,19 @@ if (document.documentElement.classList.contains("fm-modern")) {
     }
 
     function forbidResourceByLabel(label) {
-        var entry = resourcePicker[label];
-        if (entry == null) {
-            return;
-        }
-        forbidResource({
-            key: entry[0],
-            name: label,
-            count: null,
-            image_url: entry[2] && resourceIconBase
-                ? resourceIconBase + entry[0].split(":")[0] + "-60-60.png" : null
-        }, true);
+        whenCatalogue(function () {
+            var entry = resourcePicker[label];
+            if (entry == null) {
+                return;
+            }
+            forbidResource({
+                key: entry[0],
+                name: label,
+                count: null,
+                image_url: entry[2] && resourceIconBase
+                    ? resourceIconBase + entry[0].split(":")[0] + "-60-60.png" : null
+            }, true);
+        });
     }
 
     function onForbidResourceButtonClick(event) {
@@ -323,6 +351,9 @@ if (document.documentElement.classList.contains("fm-modern")) {
     }
 
     $(document).ready(function() {
+        $("#input-item-to-forbid, #input-resource-to-forbid").one("focus", function () {
+            loadCatalogue().catch(function () {});
+        });
         $("#button-forbid").click(onForbidButtonClick);
         $("#button-forbid-resource").click(onForbidResourceButtonClick);
         $("#input-resource-to-forbid").keydown(function(event) {
@@ -345,8 +376,12 @@ if (document.documentElement.classList.contains("fm-modern")) {
 
         var forbidInput = $("#input-item-to-forbid").autocomplete({
             source: function(request, response) {
-                var results = $.ui.autocomplete.filter(Object.keys(allItemsNames), request.term);
-                response(results.slice(0, 10));
+                whenCatalogue(function () {
+                    var results = $.ui.autocomplete.filter(Object.keys(allItemsNames), request.term);
+                    response(results.slice(0, 10));
+                }, function () {
+                    response([]);
+                });
             },
             open: function() { 
                 $('#input-item-to-forbid').autocomplete("widget").width(250);
@@ -355,8 +390,12 @@ if (document.documentElement.classList.contains("fm-modern")) {
 
         $("#input-resource-to-forbid").autocomplete({
             source: function(request, response) {
-                var results = $.ui.autocomplete.filter(Object.keys(resourcePicker), request.term);
-                response(results.slice(0, 10));
+                whenCatalogue(function () {
+                    var results = $.ui.autocomplete.filter(Object.keys(resourcePicker), request.term);
+                    response(results.slice(0, 10));
+                }, function () {
+                    response([]);
+                });
             },
             open: function() {
                 var menu = $('#input-resource-to-forbid').autocomplete("widget");

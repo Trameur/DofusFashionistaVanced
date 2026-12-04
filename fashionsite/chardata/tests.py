@@ -11984,10 +11984,10 @@ class ExclusionsForbidTests(TestCase):
         self.client.force_login(owner)
         resp = self.client.get('/exclusions/%d/' % char.pk)
         self.assertEqual(resp.status_code, 200)
-        html = resp.content.decode('utf-8')
-        items = json.loads(re.search(r'var allItems = (\{.*\});', html).group(1))
-        names = json.loads(re.search(r'var allItemsNames = (\{.*\});', html).group(1))
-        return set(items.keys()), names
+        catalogue = self.client.get('/forbidcatalogue/?v=test')
+        self.assertEqual(catalogue.status_code, 200)
+        data = json.loads(catalogue.content)
+        return set(data['items'].keys()), data['names']
 
     def test_every_forbiddable_name_maps_into_the_item_set(self):
         item_ids, names = self._load_forbid_data()
@@ -12111,7 +12111,8 @@ class RobotsTxtTests(TestCase):
         'duplicatesomeonesproject/', 'copytoversion/', 'copysharedtoversion/',
         'deleteprojects/', 'project/', 'initbasestats/', 'initbasestatspost/',
         'statspost/', 'minstatspost/', 'weightsminspost/', 'inclusions/',
-        'inclusionspost/', 'exclusions/', 'exclusionspost/', 'options/',
+        'inclusionspost/', 'exclusions/', 'exclusionspost/', 'forbidcatalogue/',
+        'options/',
         'optionspost/', 'exchange/', 'itemexchange/', 'remove/',
         'setitemlocked/', 'setitemforbidden/', 'setslotlockempty/',
         'setitemstatoverride/', 'getitemdetails/', 'get_item_stats_compare/',

@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The resource picker lists every resource a recipe uses, once per label in the reader's language, and the page hands it to the template."""
+"""The resource picker lists every resource a recipe uses, once per label in the reader's language, and the catalogue route hands it to the page."""
+import json
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 
@@ -42,9 +44,9 @@ class ThePickerIndexTests(TestCase):
             self.assertTrue(label.endswith('(#%s)' % picker[label][0].split(':')[0]))
 
 
-class ThePageEmbedsThePickerTests(TestCase):
+class TheCatalogueCarriesThePickerTests(TestCase):
 
-    def test_the_page_context_carries_the_picker_and_the_state(self):
+    def test_the_catalogue_carries_the_picker_and_the_page_carries_the_state(self):
         set_current_game_version('dofus3')
         self.addCleanup(set_current_game_version, 'dofus3')
         owner = User.objects.create_user('pickban', 'pk@test.local', 'pw-pick-ban-1')
@@ -58,5 +60,8 @@ class ThePageEmbedsThePickerTests(TestCase):
         page = self.client.get('/exclusions/%d/' % char.pk)
 
         self.assertEqual(200, page.status_code)
-        self.assertEqual(resource_ban.picker_index('dofus3', 'en'), page.context['resource_picker'])
+        self.assertNotIn('resource_picker', page.context)
         self.assertEqual({'items', 'resources', 'total_text'}, set(page.context['exclusions_state']))
+        catalogue = self.client.get('/forbidcatalogue/?v=test')
+        self.assertEqual(resource_ban.picker_index('dofus3', 'en'),
+                         json.loads(catalogue.content)['resources'])

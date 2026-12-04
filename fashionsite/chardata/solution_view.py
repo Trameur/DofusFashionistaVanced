@@ -1097,7 +1097,7 @@ RESERVED_PATH_WORDS = frozenset((
     'duplicatesomeonesproject', 'edit_item', 'edit_set', 'email_change',
     'email_confirmed',
     'exchange', 'exclusions', 'exclusionspost', 'fashion', 'feed',
-    'follow', 'get_compare_sharing_link', 'get_item_stats_compare',
+    'follow', 'forbidcatalogue', 'get_compare_sharing_link', 'get_item_stats_compare',
     'getitemdetails', 'getsharinglink', 'hidesharinglink', 'inclusions',
     'inclusionspost', 'initbasestats', 'initbasestatspost', 'inventory',
     'itemadd', 'itemexchange', 'loadproject', 'local_login', 'login',

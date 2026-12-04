@@ -9,7 +9,7 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.test import TestCase
 
-from chardata import resource_ban
+from chardata import exclusions_view, resource_ban
 from chardata.models import Char
 from fashionistapulp.game_versions import GAME_VERSIONS
 from fashionistapulp.structure import set_current_game_version
@@ -42,6 +42,10 @@ class _AForbidPage(TestCase):
             inclusions=b'', exclusions=b'', owner=self.owner,
             link_shared=False, game_version=version)
 
+    def catalogue(self, version):
+        prefix = GAME_VERSIONS[version].prefix
+        return self.client.get('%s/forbidcatalogue/?v=test' % ('/' + prefix if prefix else ''))
+
     def get(self, version, char):
         prefix = GAME_VERSIONS[version].prefix
         return self.client.get('%s/exclusions/%d/' % ('/' + prefix if prefix else '', char.pk))
@@ -68,7 +72,7 @@ class TheResourceRowIsDrawnInEveryVersionTests(_AForbidPage):
                 self.assertEqual([key], [row['key'] for row in state['resources']])
                 self.assertTrue(state['resources'][0]['image_url'])
                 self.assertTrue(state['total_text'])
-                picker = _json_script(page, 'resource-picker')
+                picker = json.loads(self.catalogue(version).content)['resources']
                 self.assertIn(key, [entry[0] for entry in picker.values()])
                 self.assertTrue(_json_script(page, 'resource-icon-base'))
 
@@ -80,7 +84,7 @@ class TheResourceRowIsDrawnInEveryVersionTests(_AForbidPage):
         state = _json_script(page, 'exclusions-state')
         self.assertEqual([], state['resources'])
         self.assertEqual('', state['total_text'])
-        self.assertTrue(_json_script(page, 'resource-picker'))
+        self.assertTrue(json.loads(self.catalogue('dofus3').content)['resources'])
 
 
 class AResourceNameCannotInjectMarkupTests(_AForbidPage):
@@ -89,15 +93,20 @@ class AResourceNameCannotInjectMarkupTests(_AForbidPage):
         key = '12737:resources'
         char = self.build('dofus3', [key])
 
+        exclusions_view._catalogue_body.cache_clear()
+        self.addCleanup(exclusions_view._catalogue_body.cache_clear)
+
         with mock.patch.object(resource_ban, '_resource_labels',
                                return_value={key: HOSTILE}):
             page = self.get('dofus3', char).content.decode('utf-8')
+            catalogue = self.catalogue('dofus3')
 
         self.assertNotIn(HOSTILE, page)
         self.assertNotIn('<b>injected', page)
         self.assertIn('\\u003C/script\\u003E\\u003Cb\\u003Einjected', page)
         self.assertEqual(HOSTILE, _json_script(page, 'exclusions-state')['resources'][0]['name'])
-        self.assertEqual([HOSTILE], list(_json_script(page, 'resource-picker')))
+        self.assertEqual('application/json', catalogue['Content-Type'])
+        self.assertEqual([HOSTILE], list(json.loads(catalogue.content)['resources']))
 
     def test_the_page_script_never_writes_a_name_as_html(self):
         with open(TEMPLATE, encoding='utf-8') as handle:

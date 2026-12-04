@@ -173,6 +173,8 @@ Disallow: /exclusions/
 Disallow: /*/exclusions/
 Disallow: /exclusionspost/
 Disallow: /*/exclusionspost/
+Disallow: /forbidcatalogue/
+Disallow: /*/forbidcatalogue/
 Disallow: /options/
 Disallow: /*/options/
 Disallow: /optionspost/
