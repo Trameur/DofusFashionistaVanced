@@ -30,6 +30,7 @@ from fashionistapulp.model import (dracorune_count, readable_runes, readable_tra
 from fashionistapulp.structure import get_structure
 from fashionistapulp.temporix import version_has_temporix
 from fashionistapulp.translation import get_supported_language
+from chardata.turn_reach import reach_offered
 
 # Display order. The icon is always chardata/<key>.png; the English label is kept
 # so _dofus_label can tell a real translation from an untranslated string.
@@ -135,7 +136,8 @@ def get_available_options(structure=None):
     return dict(_cached_available_options(s),
                 dracorune_slots=slot_count(s.game_version, readable_runes(s.game_version)),
                 transcendence_slots=(transcendence_slot_count(s.game_version)
-                                     if readable_transcendence_runes(s.game_version) else 0))
+                                     if readable_transcendence_runes(s.game_version) else 0),
+                turn_reach=reach_offered(s.game_version))
 
 
 def _cached_available_options(s):

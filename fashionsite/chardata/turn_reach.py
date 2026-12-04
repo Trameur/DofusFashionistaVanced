@@ -5,6 +5,8 @@ import copy
 from django.utils.translation import gettext_lazy as _
 
 from chardata.char_blobs import read_char_blob
+from fashionistapulp.game_versions import get_game_version
+from fashionistapulp.structure import get_current_game_version, get_structure
 
 MELEE_REACH = 1
 
@@ -19,6 +21,23 @@ _DAMAGE_FIELDS = ('plain_alternatives', 'crit_alternatives', 'waiting_plain', 'w
                   'delayed_plain', 'delayed_crit')
 
 
+_offered = {}
+
+
+def reach_offered(game_version=None):
+    """Whether the version's game data gives weapon ranges: without them every weapon would count in every mode."""
+    game_version = game_version or get_current_game_version()
+    if not get_game_version(game_version).dofus:
+        return False
+    structure = get_structure(game_version)
+    cached = _offered.get(game_version)
+    if cached is None or cached[0] is not structure:
+        cached = (structure, any(getattr(weapon, 'range', None)
+                                 for weapon in structure.weapons_by_key.values()))
+        _offered[game_version] = cached
+    return cached[1]
+
+
 def read_reach(value):
     return value if value in REACHES else MIXED
 
@@ -29,9 +48,9 @@ def reach_label(reach):
 
 
 def turn_reach(char):
-    """The build's choice, Mixed for a build that never made one."""
+    """The build's choice, Mixed for a build that never made one or whose version does not offer it."""
     blob = getattr(char, 'options', None)
-    if not blob:
+    if not blob or not reach_offered(getattr(char, 'game_version', None)):
         return MIXED
     options = read_char_blob(blob, {}, 'options', char)
     return read_reach(options.get(OPTION) if isinstance(options, dict) else None)

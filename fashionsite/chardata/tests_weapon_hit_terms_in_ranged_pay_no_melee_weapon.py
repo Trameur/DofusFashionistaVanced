@@ -12,6 +12,7 @@ from chardata.spells_view import _best_combo, _localized_spell_name
 from chardata.turn_reach import MELEE_REACH, MIXED, RANGED
 from chardata.weapon_terms import candidate_weapons, weapon_hit_terms
 from fashionistapulp.dofus_constants import STAT_NAME_TO_KEY
+from fashionistapulp.modelresult import ModelResultItem
 from fashionistapulp.structure import get_structure, set_current_game_version
 from fashionistapulp.translation import get_supported_language
 
@@ -35,8 +36,8 @@ def _stats():
 
 class _Solution(object):
 
-    def __init__(self, stats):
-        self.items = {'Weapon': []}
+    def __init__(self, stats, weapon=None):
+        self.items = {'Weapon': [weapon] if weapon is not None else []}
         self.input = {}
         self._stats = stats
 
@@ -88,16 +89,21 @@ class TheWeaponTermsFollowTheReachTests(_DofusThree):
 class TheBestTurnPanelFollowsTheReachTests(_DofusThree):
 
     def test_the_panel_in_ranged_counts_no_melee_damage_and_names_its_reach(self):
+        structure = get_structure('dofus3')
+        daggers = ModelResultItem(structure.get_item_by_id(FLINTY_DAGGERS))
+        self.assertLessEqual(daggers.weapon_range[-1], MELEE_REACH)
         reach = {_localized_spell_name(castable.name, get_supported_language(), 'dofus3',
                                        castable.spell_id): castable.reach
                  for castable in castable_spells('Osamodas', 200, 'dofus3')}
-        mixed = _best_combo(_osamodas(MIXED), _Solution(_stats()), 'dofus3')
+        mixed = _best_combo(_osamodas(MIXED), _Solution(_stats(), daggers), 'dofus3')
         self.assertEqual('', mixed['reach_note'])
+        self.assertIn(daggers.localized_name, [cast['name'] for cast in mixed['casts']])
         self.assertTrue(any((reach.get(cast['name']) or 0) <= MELEE_REACH and cast['damage'] > 0
                             for cast in mixed['casts'] if cast['name'] in reach))
-        ranged = _best_combo(_osamodas(RANGED), _Solution(_stats()), 'dofus3')
+        ranged = _best_combo(_osamodas(RANGED), _Solution(_stats(), daggers), 'dofus3')
         self.assertTrue(ranged['reach_note'])
         self.assertEqual(RANGED, ranged['reach'])
+        self.assertNotIn(daggers.localized_name, [cast['name'] for cast in ranged['casts']])
         names = {cast['name']: cast['damage'] for cast in ranged['casts']}
         for name, cells in reach.items():
             if cells is not None and cells <= MELEE_REACH and name in names:
