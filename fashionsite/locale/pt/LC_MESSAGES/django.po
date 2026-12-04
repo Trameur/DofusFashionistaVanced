@@ -10587,6 +10587,10 @@ msgstr "Alcance do melhor turno"
 msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
 msgstr "Os lançamentos que o melhor turno conta e, portanto, a arma que a busca favorece; os seus buffs contam sempre."
 
+#: chardata/templates/chardata/turn_reach_option.html
+msgid "The casts the best turn counts; your buffs always count. On this version the search does not pick the weapon by reach yet."
+msgstr "Os lançamentos que o melhor turno conta; os seus buffs contam sempre. Nesta versão, a busca ainda não escolhe a arma pelo alcance."
+
 #: chardata/spells_view.py
 msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
 msgstr "Turno à distância: feitiços com alcance de 1 ou menos e armas corpo a corpo ficam de fora, só contam os buffs que dão a você."

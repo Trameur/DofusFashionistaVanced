@@ -10725,6 +10725,10 @@ msgstr "Portée du meilleur tour"
 msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
 msgstr "Les lancers que compte le meilleur tour, et donc l’arme que la recherche favorise ; tes buffs comptent toujours."
 
+#: chardata/templates/chardata/turn_reach_option.html
+msgid "The casts the best turn counts; your buffs always count. On this version the search does not pick the weapon by reach yet."
+msgstr "Les lancers que compte le meilleur tour ; tes buffs comptent toujours. Sur cette version, la recherche ne choisit pas encore l’arme selon la portée."
+
 #: chardata/spells_view.py
 msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
 msgstr "Tour à distance : les sorts de portée 1 ou moins et les armes de corps à corps sont laissés de côté, seuls leurs buffs sur toi comptent."
