@@ -54,7 +54,8 @@ class TheBestTurnCardTests(TestCase):
         self.assertIsNotNone(response.context['best_turn'])
         with translation.override('en'):
             shown = floatformat(response.context['best_turn'], '0g')
-        self.assertIn('<div class="fm-sol-turn-total fm-num">%s</div>' % shown, page)
+        card = re.search(r'<div class="fm-sol-turn-total fm-num">%s(?: <span[^>]*>[^<]*</span>)?</div>' % shown, page)
+        self.assertIsNotNone(card, shown)
         self.assertEqual(len(response.context['best_turn_casts']), page.count('class="fm-sol-cast"'))
 
     def test_the_resistance_cap_reaches_the_page(self):

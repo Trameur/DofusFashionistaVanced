@@ -64,7 +64,7 @@
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{{ build_score|floatformat:"0g" }}</span></div>
             {% endif %}
             {% if best_turn %}
-            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span></div>
+            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
             <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/AP.png' %}" alt="">{% trans "AP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="ap"></span></div>
             <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/MP.png' %}" alt="">{% trans "MP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="mp"></span></div>
@@ -584,6 +584,7 @@
                         <span class="solution-build-score-value">
                             {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn }}</a>{% endif %}
                             {% if best_turn_reach %}<span class="solution-turn-reach">({{ best_turn_reach }})</span>{% endif %}
+                            {% if best_turn_later %}<span class="solution-turn-later">{% blocktrans with damage=best_turn_later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
                         </span>
                     </div>
                 </td>
@@ -763,7 +764,7 @@
     {% if best_turn and best_turn_casts %}
     <section class="fm-sol-turn fm-card" aria-labelledby="fm-sol-turn-title">
         <h2 class="fm-sol-card-title" id="fm-sol-turn-title">{% trans "Best turn" %}</h2>
-        <div class="fm-sol-turn-total fm-num">{{ best_turn|floatformat:"0g" }}</div>
+        <div class="fm-sol-turn-total fm-num">{{ best_turn|floatformat:"0g" }}{% if best_turn_later %} <span class="fm-sol-turn-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
         <p class="fm-sol-turn-sub">{% blocktrans with used=best_turn_ap_used available=best_turn_ap_available %}average damage on one target, {{ used }} AP out of {{ available }}{% endblocktrans %}</p>
         <ol class="fm-sol-casts">
             {% for cast in best_turn_casts %}

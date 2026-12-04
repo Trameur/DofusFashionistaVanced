@@ -290,7 +290,7 @@
                     {% if char_id == 'diff' %}
                         {% if best_turn_diff is None %}-{% elif best_turn_diff < 0 %}<span class="red-text">{{ best_turn_diff }}</span>{% elif best_turn_diff > 0 %}<span class="green-text">{{ best_turn_diff }}</span>{% else %}0{% endif %}
                     {% else %}
-                        {% with valeur=best_turn_by_char|get_item:char_id %}{% if valeur is None %}-{% else %}{{ valeur }}{% endif %}{% endwith %}
+                        {% with valeur=best_turn_by_char|get_item:char_id later=best_turn_later_by_char|get_item:char_id %}{% if valeur is None %}-{% else %}{{ valeur }}{% if later %}<span class="compare-best-turn-later">{% blocktrans with damage=later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}{% endif %}{% endwith %}
                     {% endif %}
                 </td>
                 {% endfor %}

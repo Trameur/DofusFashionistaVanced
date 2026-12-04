@@ -1278,6 +1278,7 @@ html.fm-modern .fm-sol-num-k{
 html.fm-modern .fm-sol-num-k img{ width:16px; height:16px; }
 html.fm-modern .fm-sol-num-v{ display:block; min-height:33px; font-size:30px; line-height:1.1; color:var(--fm-head); }
 html.fm-modern .fm-sol-num-big .fm-sol-num-v, html.fm-modern .fm-sol-num-big .fm-sol-num-v a{ color:var(--fm-goldtext); text-decoration:none; }
+html.fm-modern .fm-sol-num-later{ display:block; contain:inline-size; overflow-wrap:anywhere; font-size:12px; line-height:1.2; color:var(--fm-muted); }
 html.fm-modern .fm-sol-actions{ margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; max-width:100%; }
 html.fm-modern .fm-sol-actions > div, html.fm-modern .fm-sol-actions-row > div{ display:contents !important; }
 html.fm-modern .fm-sol-actions .button-generic, html.fm-modern .fm-sol-actions .submit-button, html.fm-modern .fm-sol-actions .rerun-button{
@@ -1387,6 +1388,7 @@ html.fm-modern .fm-sol-card-title, html.fm-modern .solver-why-title{
   font-family:var(--fm-font-display); font-weight:400; font-size:24px; line-height:1.15; margin:0 0 14px; color:var(--fm-head); text-align:left;
 }
 html.fm-modern .fm-sol-turn-total{ font-size:54px; line-height:1; font-weight:700; color:var(--fm-goldtext); }
+html.fm-modern .fm-sol-turn-later{ font-size:16px; font-weight:400; color:var(--fm-muted); }
 html.fm-modern .fm-sol-turn-sub{ margin:8px 0 16px; color:var(--fm-muted); font-size:14px; text-align:left; }
 html.fm-modern .fm-sol-casts{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:8px; }
 html.fm-modern .fm-sol-cast{ display:grid; grid-template-columns:26px 44px minmax(0,1fr) auto; align-items:center; gap:10px; }
