@@ -29,6 +29,7 @@
         <input id="input-item-to-forbid">
         <button id="button-forbid" class="button-generic">{% trans "Forbid" %}</button>
     </div>  
+    <p id="catalogue-failed-note" align="center" class="small-explain" hidden>{% trans "The item list could not be loaded. Try again in a moment." %}</p>
 
     <div align="center" id="resource_form_container">
         <label for="input-resource-to-forbid">{% trans "Forbid by resource" %}</label>
@@ -110,6 +111,7 @@ if (document.documentElement.classList.contains("fm-modern")) {
 
     var catalogueLoaded = false;
     var cataloguePending = null;
+    var forbidsWaiting = 0;
 
     var itemsExcludedSet;
     var itemsExcludedSetByType;
@@ -131,8 +133,10 @@ if (document.documentElement.classList.contains("fm-modern")) {
                 allSets = data.sets;
                 resourcePicker = data.resources;
                 catalogueLoaded = true;
+                $("#catalogue-failed-note").prop("hidden", true);
             }).catch(function (error) {
                 cataloguePending = null;
+                $("#catalogue-failed-note").prop("hidden", false);
                 throw error;
             });
         }
@@ -144,6 +148,38 @@ if (document.documentElement.classList.contains("fm-modern")) {
             run();
         } else {
             loadCatalogue().then(run, failed || function () {});
+        }
+    }
+
+    // A save or a discard answered after a waiting forbid lands would draw over it.
+    function setForbidsWaiting(change) {
+        forbidsWaiting += change;
+        var waiting = forbidsWaiting > 0;
+        $("#button-forbid, #button-forbid-resource, #button-save-and-tailor").prop("disabled", waiting);
+        if (waiting) {
+            $("#button-save, #button-discard-changes").prop("disabled", true);
+        } else {
+            setChangesPendingStateEngine(changesPendingStateEngine);
+        }
+    }
+
+    function forbidWhenCatalogue(run) {
+        if (catalogueLoaded) {
+            run();
+            return;
+        }
+        setForbidsWaiting(1);
+        whenCatalogue(function () {
+            setForbidsWaiting(-1);
+            run();
+        }, function () {
+            setForbidsWaiting(-1);
+        });
+    }
+
+    function clearIfStill(input, typed) {
+        if ($(input).val() === typed) {
+            $(input).val("");
         }
     }
 
@@ -183,10 +219,13 @@ if (document.documentElement.classList.contains("fm-modern")) {
     function onForbidButtonClick(event) {
         event.preventDefault();
         var itemName = $("#input-item-to-forbid").val();
-        whenCatalogue(function () {
+        forbidWhenCatalogue(function () {
             if (allItemsNames[itemName] == null) {
                 // A set is named by its pieces' plain names, not by their doors.
                 var items = allSets[itemName];
+                if (items == null) {
+                    return;
+                }
                 $.each(items, function (i, item) {
                     forbidEveryPieceBehind(
                         item, idsByPlainName[item] || allItemsNames[item] || []);
@@ -194,6 +233,7 @@ if (document.documentElement.classList.contains("fm-modern")) {
             } else {
                 forbidEveryPieceBehind(itemName, allItemsNames[itemName]);
             }
+            clearIfStill("#input-item-to-forbid", itemName);
         });
     }
 
@@ -205,7 +245,6 @@ if (document.documentElement.classList.contains("fm-modern")) {
                 itemsExcludedSetByType[itemType] = {};
             }
             itemsExcludedSetByType[itemType][item.id] = true;
-            $("#input-item-to-forbid").val("");
             var newEntry = createForbiddenEntry(item);
             $("#table-forbidden-gear-" + itemType).append(newEntry);
             updateContainer(itemType);
@@ -293,7 +332,6 @@ if (document.documentElement.classList.contains("fm-modern")) {
         }
         if (resourceKeysInOrder.length >= MAX_FORBIDDEN_RESOURCES) {
             if (changeState) {
-                $("#input-resource-to-forbid").val("");
                 $("#resources-limit-note").text(interpolate(
                     gettext("You can forbid at most %(count)s resources."),
                     {count: MAX_FORBIDDEN_RESOURCES}, true)).prop("hidden", false);
@@ -303,7 +341,6 @@ if (document.documentElement.classList.contains("fm-modern")) {
         $("#resources-limit-note").prop("hidden", true);
         resourcesExcluded[resource.key] = true;
         resourceKeysInOrder.push(resource.key);
-        $("#input-resource-to-forbid").val("");
         $("#table-forbidden-resources").append(createForbiddenResourceEntry(resource));
         updateResourceContainer();
         if (changeState) {
@@ -325,11 +362,13 @@ if (document.documentElement.classList.contains("fm-modern")) {
     }
 
     function forbidResourceByLabel(label) {
-        whenCatalogue(function () {
+        var typed = $("#input-resource-to-forbid").val();
+        forbidWhenCatalogue(function () {
             var entry = resourcePicker[label];
             if (entry == null) {
                 return;
             }
+            clearIfStill("#input-resource-to-forbid", typed);
             forbidResource({
                 key: entry[0],
                 name: label,
@@ -367,7 +406,12 @@ if (document.documentElement.classList.contains("fm-modern")) {
                 forbidResourceByLabel(highlighted || $(this).val());
             }
         });
-        
+
+        $("#button-save, #button-save-and-tailor, #button-discard-changes").click(function (event) {
+            if (forbidsWaiting > 0) {
+                event.stopImmediatePropagation();
+            }
+        });
         setupStateEngine(init,
             "{% game_url 'exclusions_post' char_id %}",
              excludedItemsInput,

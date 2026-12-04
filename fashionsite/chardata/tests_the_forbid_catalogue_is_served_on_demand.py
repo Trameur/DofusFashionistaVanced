@@ -291,6 +291,7 @@ var mode = 'ok';
 var catalogueUrl = '/forbidcatalogue/?v=1.0';
 var catalogueLoaded = false;
 var cataloguePending = null;
+var forbidsWaiting = 0;
 var allItems = {}, allItemsNames = {}, idsByPlainName = {}, allSets = {}, resourcePicker = {};
 function fetch(url) {
     calls.push(url);
@@ -301,6 +302,43 @@ function fetch(url) {
     }});
 }
 function later(run) { setTimeout(run, 10); }
+var dom = {}, clicks = [], pendingCalls = [];
+var changesPendingStateEngine = false;
+function setChangesPendingStateEngine(value) {
+    changesPendingStateEngine = value;
+    pendingCalls.push(value);
+    $("#button-save").prop("disabled", !value);
+    $("#button-discard-changes").prop("disabled", !value);
+}
+function gettext(text) { return text; }
+function ngettext(one, many, count) { return count === 1 ? one : many; }
+function interpolate(text) { return text; }
+function $(selector) {
+    var nodes = selector.split(/\s*,\s*/).map(function (one) {
+        return dom[one] = dom[one] || {value: ''};
+    });
+    var wrapper = {
+        val: function (value) {
+            if (value === undefined) { return nodes[0].value; }
+            nodes.forEach(function (node) { node.value = value; });
+            return wrapper;
+        },
+        prop: function (key, value) {
+            nodes.forEach(function (node) { node[key] = value; });
+            return wrapper;
+        },
+        click: function (handler) { clicks.push(handler); return wrapper; }
+    };
+    ['text', 'empty', 'css', 'append', 'remove', 'attr', 'find'].forEach(function (name) {
+        wrapper[name] = function () { return wrapper; };
+    });
+    return wrapper;
+}
+$.isArray = Array.isArray;
+$.each = function (list, run) {
+    Object.keys(list || {}).forEach(function (key) { run(key, list[key]); });
+};
+$.grep = function (list, keep) { return list.filter(keep); };
 function report(extra) {
     console.log(JSON.stringify(Object.assign({calls: calls.length, loaded: catalogueLoaded}, extra)));
 }
@@ -309,13 +347,14 @@ function report(extra) {
 
 class TheCatalogueIsFetchedOnlyWhenNeededTests(SimpleTestCase):
 
-    def run_script(self, body):
+    def run_script(self, body, until=r'\n    function init\('):
         node = shutil.which('node')
         if node is None:
             self.skipTest('node is not installed')
         with open(TEMPLATE, encoding='utf-8') as handle:
             page = handle.read()
-        functions = re.search(r'function loadCatalogue\(\).*?(?=\n    function init\()', page, re.S).group(0)
+        functions = re.search(r'function loadCatalogue\(\).*?(?=%s)' % until, page, re.S).group(0)
+        functions = re.sub(r'\{%.*?%\}', '', functions)
         source = '\n'.join([_PAGE_STUB, functions, body])
         with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8', delete=False) as handle:
             handle.write(source)
@@ -360,3 +399,60 @@ class TheCatalogueIsFetchedOnlyWhenNeededTests(SimpleTestCase):
         self.assertEqual(1, page.count('fetch('))
 
 
+
+    def run_page(self, body):
+        return self.run_script(body, until=r'\n    \$\(document\)\.ready')
+
+    def test_a_stored_forbid_is_removed_and_saved_with_the_catalogue_never_loaded(self):
+        self.assertEqual({'calls': 0, 'loaded': False, 'posted': [], 'pending': [True]},
+                         self.run_page("""
+            init({items: [{id: 7, name: 'Crown', type: 'Hat'}], resources: []});
+            clicks[0]();
+            report({posted: JSON.parse(postData().exclusions), pending: pendingCalls});"""))
+
+    def test_a_waiting_forbid_holds_the_buttons_and_keeps_what_was_typed_since(self):
+        self.assertEqual({'calls': 1, 'loaded': True, 'held': [True] * 5, 'released': [False] * 3,
+                          'posted': ['1'], 'input': 'Other'},
+                         self.run_page("""
+            init({items: [], resources: []});
+            $('#input-item-to-forbid').val('Crown');
+            onForbidButtonClick({preventDefault: function () {}});
+            var buttons = ['#button-forbid', '#button-forbid-resource', '#button-save-and-tailor',
+                           '#button-save', '#button-discard-changes'];
+            var held = buttons.map(function (id) { return dom[id].disabled; });
+            $('#input-item-to-forbid').val('Other');
+            later(function () {
+                report({held: held,
+                        released: buttons.slice(0, 3).map(function (id) { return dom[id].disabled; }),
+                        posted: JSON.parse(postData().exclusions),
+                        input: dom['#input-item-to-forbid'].value});
+            });"""))
+
+    def test_a_forbid_clears_the_box_when_it_still_holds_the_name(self):
+        self.assertEqual({'calls': 1, 'loaded': True, 'input': '', 'save': False},
+                         self.run_page("""
+            init({items: [], resources: []});
+            $('#input-item-to-forbid').val('Crown');
+            onForbidButtonClick({preventDefault: function () {}});
+            later(function () {
+                report({input: dom['#input-item-to-forbid'].value, save: dom['#button-save'].disabled});
+            });"""))
+
+    def test_a_failed_fetch_shows_the_note_until_a_later_success(self):
+        self.assertEqual({'calls': 2, 'loaded': True, 'shown': False, 'forbid': False,
+                          'hidden': True, 'input': 'Crown'},
+                         self.run_page("""
+            init({items: [], resources: []});
+            mode = 'down';
+            $('#input-item-to-forbid').val('Crown');
+            onForbidButtonClick({preventDefault: function () {}});
+            later(function () {
+                var shown = dom['#catalogue-failed-note'].hidden;
+                var forbid = dom['#button-forbid'].disabled;
+                var input = dom['#input-item-to-forbid'].value;
+                mode = 'ok';
+                loadCatalogue().then(function () {
+                    report({shown: shown, forbid: forbid, input: input,
+                            hidden: dom['#catalogue-failed-note'].hidden});
+                });
+            });"""))

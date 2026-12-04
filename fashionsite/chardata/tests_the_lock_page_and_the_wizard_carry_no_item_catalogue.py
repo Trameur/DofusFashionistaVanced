@@ -97,6 +97,18 @@ class ALockedPieceShowsItsNameTests(_Pages):
                 self.assertEqual(seal.localized_names[language],
                                  self._details('touch', language, seal.id)['name'])
 
+    def test_the_unprefixed_details_name_a_piece_in_the_language_the_page_sends(self):
+        for version in VERSIONS:
+            piece = self._first_piece(version, 'Weapon')
+            for language in LANGUAGES:
+                with self.subTest(version=version, language=language):
+                    answer = self.client.post('%s/getitemdetails/' % _prefix(version), {'item': str(piece.id)},
+                                              HTTP_X_PAGE_LANGUAGE=language)
+                    self.assertEqual(200, answer.status_code)
+                    self.assertEqual(piece.localized_names[language], answer.json()['name'])
+        self.assertNotEqual(self._first_piece('dofus3', 'Weapon').localized_names['fr'],
+                            self._first_piece('dofus3', 'Weapon').localized_names['en'])
+
     def test_an_unknown_piece_has_no_name_and_no_error(self):
         self.assertEqual({}, self._details('dofus3', 'en', 0))
 
