@@ -344,6 +344,16 @@ function createModeBox(mode, label, tip) {
     return $(resultHtml);
 }
 
+function showSavedTurnReach(state) {
+    if ($("input[name='turn_reach']").length) {
+        $("input[name='turn_reach']").filter(function() {
+            return this.value === state["turn_reach"];
+        }).prop('checked', true);
+        $("input[name='turn_distance']").val(state["turn_distance"]);
+        showTurnDistance();
+    }
+}
+
 function init(state) {
     $("#input-proj-name").val(state["proj_name"]);
     $("#input-char-name").val(state["char_name"]);
@@ -361,13 +371,7 @@ function initChoices(state) {
     $("#play-mode").val(state["play_mode"]);
     showMode(state["shown_mode"]);
     $("#guard-percent").val(String(state["guard_pct"]));
-    if ($("input[name='turn_reach']").length) {
-        $("input[name='turn_reach']").filter(function() {
-            return this.value === state["turn_reach"];
-        }).prop('checked', true);
-        $("input[name='turn_distance']").val(state["turn_distance"]);
-        showTurnDistance();
-    }
+    showSavedTurnReach(state);
     showChosenOptions();
     keepRestartForChoices();
 }
@@ -683,7 +687,8 @@ $(document).ready(function() {
         setupStateEngine(init,
             "{% game_url 'save_project' char_id %}",
              initialState,
-             saveButtonClicked);
+             saveButtonClicked,
+             showSavedTurnReach);
     }
     
     // Without a character name this field was a space and a level; the class name takes its place.
