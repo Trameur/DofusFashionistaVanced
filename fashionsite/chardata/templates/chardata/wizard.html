@@ -87,13 +87,12 @@ var initialData = {{ wizard_data | safe }};
 var constantData = {{ constant_data | safe }};
 
 function lockItem(itemId, slot, char_id) {
-    inclusionsUpdateLine(itemId, slot, constantData.inclusions.items_by_type, constantData.inclusions.slot_to_type)
+    inclusionsUpdateLine(itemId, slot)
     $("#blanket").click();
 }
 
 $(document).ready(function() {
-    inclusionsInit(initialData.inclusions, constantData.inclusions.items_by_type, constantData.inclusions.items_by_type_and_name, constantData.inclusions.slot_to_type,
-constantData.inclusions.images_urls);
+    inclusionsInit(initialData.inclusions, constantData.inclusions.images_urls);
     optionsInit(initialData.options.options);
     wmInit("", {form: '#wizard-form', mode: 'form'});
     var $temporix = $('input:checkbox[name=temporix]');

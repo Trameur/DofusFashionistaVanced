@@ -34,7 +34,6 @@ from chardata.wizard_sliders import apply_weight_fields, get_wizard_sliders, set
 from fashionistapulp.dofus_constants import STATS_NAMES, SLOT_NAME_TO_TYPE, max_scroll_for_version
 from fashionistapulp.structure import get_structure
 from static_s3.templatetags.static_s3 import static
-from fashionistapulp.translation import get_supported_language
 
 
 STATS_WITH_CONFIG_MINS = ['AP', 'MP', 'Range']
@@ -221,21 +220,8 @@ class Data():
 
 class ConstantInclusions():
     def __init__(self, char, slots):
-        structure = get_structure()     
-        self.items_by_type = {}
-        self.items_by_type_and_name = {}
-        for slot in slots:
-            item_type = SLOT_NAME_TO_TYPE[slot]
-            self.items_by_type[item_type] = {}
-            self.items_by_type_and_name[item_type] = {}
-            for item in structure.get_unique_items_by_type_and_level(item_type, char.level):
-                item_name = structure.get_item_name_in_language(item, get_supported_language())
-                self.items_by_type[item_type][item.id] = item_name
-                self.items_by_type_and_name[item_type][item_name] = item.id
-            
-            self.images_urls={}
-            self.images_urls[slot] = static('chardata/'+item_type+'.png')
-        self.slot_to_type = SLOT_NAME_TO_TYPE
+        self.images_urls = {slot: static('chardata/' + SLOT_NAME_TO_TYPE[slot] + '.png')
+                            for slot in slots}
         
 class ConstantOptions():
     def __init__(self, char):

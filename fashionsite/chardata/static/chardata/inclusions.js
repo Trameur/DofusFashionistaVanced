@@ -3,15 +3,13 @@ $.ajaxSetup({
   data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
 });   
 
-function inclusionsUpdateLine(item_id, slot, allItemsPerType, slotToType) {
-    var type = slotToType[slot];
-    var itemName = allItemsPerType[type][item_id];
-    $("#" + slot + "-name").text(itemName);
+function inclusionsUpdateLine(item_id, slot) {
     // apiBase ('' on dofus3, '/retro' etc.) keeps the lookup on the current
-    // game version; without it the line shows the dofus3 item's level/image.
+    // game version; without it the line shows the dofus3 item's name/level/image.
     $.post(apiBase + "/getitemdetails/",
            {item: item_id},
            function(data) {
+               $("#" + slot + "-name").text(data.name);
                $("#item-level-" + slot).text(gettext("Lvl.") + " " + data.level);
                $("#item-picture-" + slot).attr("src", data.file);
                $("#button-remove-" + slot).show();
@@ -32,7 +30,7 @@ function removeItem(slot, images){
     $("#td-" + slot).attr('align', 'center');
 }
 
-function inclusionsInit(inclusionsData, allItemsPerType, allItemsPerTypeAndName, slotToType, slotImages) {
+function inclusionsInit(inclusionsData, slotImages) {
     $.each(inclusionsData, function(slot, equip) {
         $("#item-picture-" + slot).attr("src", slotImages[slot]);
         $("#button-remove-" + slot).hide();
@@ -42,7 +40,7 @@ function inclusionsInit(inclusionsData, allItemsPerType, allItemsPerTypeAndName,
             removeItem(slot, slotImages);
         });
         if (equip != '') {
-            inclusionsUpdateLine(equip, slot, allItemsPerType, slotToType);
+            inclusionsUpdateLine(equip, slot);
         }
     });
 }
