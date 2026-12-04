@@ -31,7 +31,8 @@ from fashionistapulp.structure import get_structure
 from chardata.temporix_mode import temporix_window
 from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
                                  MIN_DISTANCE, MIXED, OPTION as TURN_REACH, RANGED, REACHES,
-                                 longest_distance, reach_offered, read_distance, turn_reach)
+                                 distance_offered, longest_distance, reach_offered, read_distance,
+                                 turn_reach)
 from chardata.views import forbidden
 
 
@@ -214,7 +215,7 @@ def _posted_turn_reach(post, char):
 def _posted_turn_distance(post, char):
     """The posted distance, None when nothing is to be stored: outside Ranged, out of bounds, or the default on a build that never chose one."""
     version = getattr(char, 'game_version', None)
-    if post.get(TURN_REACH) != RANGED or not reach_offered(version):
+    if post.get(TURN_REACH) != RANGED or not distance_offered(version):
         return None
     distance = read_distance(post.get(TURN_DISTANCE), version)
     if distance is None:

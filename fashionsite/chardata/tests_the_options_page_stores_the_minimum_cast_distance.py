@@ -10,7 +10,8 @@ from chardata.char_blobs import read_char_blob
 from chardata.coaching_view import create_build
 from chardata.models import Char
 from chardata.turn_reach import (DISTANCE_OPTION, MELEE, MIN_DISTANCE, MIXED, OPTION, RANGED,
-                                 longest_distance, turn_distance)
+                                 distance_offered, longest_distance, reach_offered, turn_distance)
+from chardata.weapon_terms import VERSIONS
 from fashionistapulp.structure import set_current_game_version
 
 DISTANCE = 10
@@ -119,3 +120,31 @@ class TheDistanceFollowsTheReachGateTests(TestCase):
         page = self.client.get('/retro/options/%d/' % char.id)
         self.assertEqual(200, page.status_code)
         self.assertNotContains(page, 'name="turn_distance"')
+
+    def test_a_version_whose_search_does_not_seek_range_offers_the_reach_but_not_the_distance(self):
+        set_current_game_version('beta')
+        self.assertTrue(reach_offered('beta'))
+        self.assertNotIn('beta', VERSIONS)
+        request = RequestFactory().post('/')
+        request.user = self.owner
+        char = create_build(request, 'Cra', 200, {'agi'}, 'beta')
+        self.client.post('/beta/optionspost/%d/' % char.id,
+                         {'ap_exo': 'no', 'mp_exo': 'no', OPTION: RANGED, DISTANCE_OPTION: str(DISTANCE)})
+        char = Char.objects.get(id=char.id)
+        stored = read_char_blob(char.options, {}, 'options', char)
+        self.assertEqual(RANGED, stored[OPTION])
+        self.assertNotIn(DISTANCE_OPTION, stored)
+        char.options = pickle.dumps(dict(stored, **{DISTANCE_OPTION: DISTANCE}))
+        char.save()
+        self.assertEqual(MIN_DISTANCE, turn_distance(Char.objects.get(id=char.id)))
+        page = self.client.get('/beta/options/%d/' % char.id)
+        self.assertEqual(200, page.status_code)
+        self.assertContains(page, 'name="turn_reach"', count=3)
+        self.assertNotContains(page, 'name="turn_distance"')
+
+    def test_the_distance_is_offered_where_the_search_seeks_range(self):
+        for version in ('dofus3', 'beta', 'retro', 'dofus2'):
+            with self.subTest(version=version):
+                self.assertEqual(version in VERSIONS and reach_offered(version),
+                                 distance_offered(version))
+        self.assertTrue(distance_offered('dofus3'))

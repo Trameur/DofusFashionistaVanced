@@ -94,10 +94,18 @@ def read_distance(value, game_version=None):
     return distance if MIN_DISTANCE <= distance <= longest_distance(game_version) else None
 
 
+def distance_offered(game_version=None):
+    """Whether the version reads a minimum cast distance: only where the search can seek the range it asks."""
+    from chardata.weapon_terms import VERSIONS
+    game_version = game_version or get_current_game_version()
+    return game_version in VERSIONS and reach_offered(game_version)
+
+
 def turn_distance(char):
-    """How far from the target every cast of a Ranged turn is made, MIN_DISTANCE in the other modes."""
+    """How far from the target every cast of a Ranged turn is made, MIN_DISTANCE in the other modes and versions."""
     options = _offered_options(char)
-    if read_reach(options.get(OPTION)) != RANGED:
+    if (read_reach(options.get(OPTION)) != RANGED
+            or not distance_offered(getattr(char, 'game_version', None))):
         return MIN_DISTANCE
     return (read_distance(options.get(DISTANCE_OPTION), getattr(char, 'game_version', None))
             or MIN_DISTANCE)
