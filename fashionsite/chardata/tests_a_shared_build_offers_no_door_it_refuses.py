@@ -82,8 +82,8 @@ class TheAuthorKeepsTheirDoorTests(_BuildPartage):
                                follow=True).content.decode('utf-8')
         cellule = CELLULE.search(page)
         self.assertIsNotNone(cellule)
-        self.assertIn('/setup/%d/' % char.id, cellule.group(0))
-        self.assertEqual(200, self.client.get('/setup/%d/' % char.id).status_code)
+        self.assertIn('/project/%d/#characteristics' % char.id, cellule.group(0))
+        self.assertEqual(200, self.client.get('/project/%d/' % char.id).status_code)
 
 
 class TheColumnSaysWhatItHoldsTests(_BuildPartage):

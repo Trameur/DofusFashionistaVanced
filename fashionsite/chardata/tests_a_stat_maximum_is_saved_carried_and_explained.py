@@ -148,9 +148,9 @@ class TheFormsSaveTheMaximumsTests(_ABuild):
         self.assertLess(response.status_code, 500)
         self.assertEqual(MAXIMUMS, self.stored()[MAXIMUMS_KEY])
 
-    def test_the_weights_page_offers_the_saved_rows(self):
+    def test_the_weights_section_offers_the_saved_rows(self):
         set_max_stats(self.char, MAXIMUMS)
-        page = self.client.get('/stats/%d/' % self.char.pk).content.decode('utf-8')
+        page = self.client.get('/project/%d/' % self.char.pk).content.decode('utf-8')
         self.assertIn('id="section-maximums"', page)
         self.assertIn('id="wm-max-template"', page)
         self.assertIn('<option value="vit">', page)
@@ -169,7 +169,7 @@ class CountsUpToIsOfferedOnlyWhereNoOtherStatAddsTests(_ABuild):
 
     def test_the_page_marks_hp_and_initiative_never_above_only(self):
         set_max_stats(self.char, {'Initiative': {'value': 900, 'mode': MAXIMUM_ABSOLUTE}})
-        page = self.client.get('/stats/%d/' % self.char.pk).content.decode('utf-8')
+        page = self.client.get('/project/%d/' % self.char.pk).content.decode('utf-8')
         self.assertIn('data-absolute-only="1"', self.option(page, 'hp'))
         self.assertIn('data-absolute-only="1"', self.option(page, 'init'))
         self.assertNotIn('data-absolute-only', self.option(page, 'vit'))

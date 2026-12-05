@@ -58,7 +58,7 @@ class TheSetPageLinksItsOwnerToTheWeightsTests(TestCase):
         parser = _Links()
         parser.feed(response.content.decode('utf-8'))
         return [(attrs, text.strip()) for attrs, text in parser.links
-                if attrs.get('href') == '/stats/%d/' % self.char.pk]
+                if attrs.get('href') == '/project/%d/#weights' % self.char.pk]
 
     def test_the_owner_gets_the_link_beside_tailor(self):
         self.client.force_login(self.owner)

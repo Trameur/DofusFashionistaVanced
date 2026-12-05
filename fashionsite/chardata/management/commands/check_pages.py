@@ -82,6 +82,13 @@ BUILD_PATHS = (
     '/setuppreview/%s/',
 )
 
+# Old settings pages, each a 302 to its section of the build details page
+OLD_PAGES = {
+    '/setup/%s/': '#characteristics', '/initbasestats/%s/': '#characteristics',
+    '/stats/%s/': '#weights', '/min_stats/%s/': '#minimums', '/options/%s/': '#options',
+    '/inclusions/%s/': '#locks', '/exclusions/%s/': '#forbids', '/wizard/%s/': '',
+}
+
 # What a build page gets sent that its own form never would.
 BUILD_HOSTILE = ('', '?slot=%00', '?item=abc', '?value=-999999999999')
 
@@ -141,15 +148,21 @@ class Command(BaseCommand):
                         for client in (owner, stranger):
                             walked += 1
                             try:
-                                code = client.get(path, headers={
-                                    'accept-language': language}).status_code
+                                response = client.get(path, headers={
+                                    'accept-language': language})
                             except Exception as error:        # noqa: BLE001
                                 findings.append(
                                     (path, language, '%s: %s'
                                      % (type(error).__name__, str(error)[:90])))
                                 continue
+                            code = response.status_code
                             if code >= 500:
                                 findings.append((path, language, code))
+                            elif (route in OLD_PAGES and client is owner and char.owner_id
+                                  and not char.deleted and not response.get('Location', '').endswith(
+                                      '/project/%s/%s' % (char.id, OLD_PAGES[route]))):
+                                findings.append((path, language, 'no redirect to %s'
+                                                 % (OLD_PAGES[route] or 'the details page')))
         return walked
 
     def _seed_characters(self, count):

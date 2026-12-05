@@ -51,9 +51,9 @@ class TheDracoruneCountIsOfferedWhereTheVersionHasRunesTests(TestCase):
         self.assertIn('max="%d"' % slots, found[0])
         self.assertIn('value="0"', found[0])
 
-    def test_the_beta_options_page_draws_the_field(self):
+    def test_the_beta_options_section_draws_the_field(self):
         char = self.build('beta')
-        html = self.client.get('/beta/options/%d/' % char.id).content.decode('utf-8')
+        html = self.client.get('/beta/project/%d/' % char.id).content.decode('utf-8')
         self.assertEqual(1, len(field_of(html)))
 
     def test_no_other_version_draws_it_on_either_page(self):
@@ -64,5 +64,5 @@ class TheDracoruneCountIsOfferedWhereTheVersionHasRunesTests(TestCase):
                 setup = self.client.get('%s/setup/' % prefix(version)).content.decode('utf-8')
                 self.assertEqual([], field_of(setup))
                 char = self.build(version)
-                options = self.client.get('%s/options/%d/' % (prefix(version), char.id))
+                options = self.client.get('%s/project/%d/' % (prefix(version), char.id))
                 self.assertEqual([], field_of(options.content.decode('utf-8')))

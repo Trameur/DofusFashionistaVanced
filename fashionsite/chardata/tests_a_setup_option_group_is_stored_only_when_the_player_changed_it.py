@@ -202,17 +202,17 @@ class AnUncheckedPointsBoxOpensTheCharacteristicsPageBeforeAnySolveTests(_Creati
         self.assertEqual(302, response.status_code)
         return response['Location'], Char.objects.order_by('-id').first()
 
-    def test_the_optimize_and_wizard_doors_open_the_characteristics_page_when_the_player_places_the_points(self):
+    def test_the_optimize_and_wizard_doors_open_the_characteristics_section_when_the_player_places_the_points(self):
         for door in ('optimize', 'wizard'):
             with self.subTest(door=door):
                 location, char = self.door(door, markers('points'))
                 self.assertFalse(char.allow_points_distribution)
-                self.assertIn('/initbasestats/%d/' % char.pk, location)
+                self.assertTrue(location.endswith('/project/%d/#characteristics' % char.pk), location)
 
-    def test_a_checked_box_or_the_hand_door_skips_the_characteristics_page(self):
+    def test_a_checked_box_or_the_hand_door_skips_the_characteristics_section(self):
         checked = markers('points') + [('choose_stats', 'choose_stats')]
         for door, extra, path in (('optimize', checked, '/tailoring/%d/'),
-                                  ('wizard', checked, '/wizard/%d/'),
+                                  ('wizard', checked, '/project/%d/'),
                                   ('optimize', [], '/tailoring/%d/'),
                                   ('byhand', markers('points'), '/solution/%d/')):
             with self.subTest(door=door, extra=extra):

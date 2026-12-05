@@ -58,7 +58,7 @@ from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
-from chardata.util import (json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
+from chardata.util import (build_section_url, json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
                            get_char_or_raise, TESTER_USERS, HttpResponseText,
                            remove_cache_for_char, version_reverse)
 from chardata.version_compat import (filter_classes_for_version,
@@ -398,9 +398,9 @@ def create_project(request):
     
     if (state['where_to_go'] in ('wizard', 'optimize') and not char.allow_points_distribution
             and not typed):
-        return HttpResponseRedirect(version_reverse(request, 'init_base_stats', char.id))
+        return HttpResponseRedirect(build_section_url(request, char.id, 'characteristics'))
     if state['where_to_go'] == 'wizard':
-        return HttpResponseRedirect(version_reverse(request, 'wizard', char.id))
+        return HttpResponseRedirect(build_section_url(request, char.id))
     if state['where_to_go'] == 'optimize':
         return HttpResponseRedirect(version_reverse(request, 'tailoring', char.id))
     return HttpResponseRedirect(version_reverse(request, 'solution', char.id, True))

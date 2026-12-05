@@ -264,11 +264,11 @@ class AStaleEntryIsDroppedTests(_Locks):
         self.assertNotIn('dracorunes', options)
 
 
-class TheOptionsPageNoteTests(_Locks):
+class TheOptionsSectionNoteTests(_Locks):
 
     def page(self, char):
         with translation.override('en'):
-            return self.client.get('/beta/options/%d/' % char.id, follow=True).content.decode('utf-8')
+            return self.client.get('/beta/project/%d/' % char.id).content.decode('utf-8')
 
     def locked_build(self, count):
         char = self.char(options={'dracorunes': count},

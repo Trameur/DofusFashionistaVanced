@@ -112,9 +112,9 @@ class TheOptionsStateCarriesTheItemSourceTests(TestCase):
         self.folder = InventoryFolder.objects.create(user=self.owner, name='f', game_version='dofus3')
 
     def _page_state(self):
-        page = self.client.get('/options/%d/' % self.char.id).content.decode('utf-8')
-        raw = page.split('var initialOptions = ', 1)[1].split(';\n', 1)[0]
-        return json.loads(raw)
+        page = self.client.get('/project/%d/' % self.char.id).content.decode('utf-8')
+        start = page.index('var initialState = ') + len('var initialState = ')
+        return json.JSONDecoder().raw_decode(page, start)[0]['more']['values']
 
     def test_the_page_and_the_save_reply_carry_the_mode_and_folder_the_solver_reads(self):
         reply = json.loads(self.client.post('/optionspost/%d/' % self.char.id,
@@ -122,7 +122,7 @@ class TheOptionsStateCarriesTheItemSourceTests(TestCase):
                                              'inventory_folder': str(self.folder.id)}).content)
         self.assertEqual(('only', self.folder.id), (reply['inventory_mode'], reply['inventory_folder']))
         state = self._page_state()
-        self.assertEqual(('only', self.folder.id), (state['inventory_mode'], state['inventory_folder']))
+        self.assertEqual(('only', str(self.folder.id)), (state['inventory_mode'], state['inventory_folder']))
 
     def test_a_mode_without_a_folder_reads_as_all(self):
         self.client.post('/optionspost/%d/' % self.char.id, {'inventory_mode': 'only'})
@@ -136,4 +136,4 @@ class TheOptionsStateCarriesTheItemSourceTests(TestCase):
     def test_a_folder_saved_before_the_mode_existed_reads_as_only(self):
         set_setup_choices(self.char, {'inventory_mode': None, 'inventory_folder': self.folder.id})
         state = self._page_state()
-        self.assertEqual(('only', self.folder.id), (state['inventory_mode'], state['inventory_folder']))
+        self.assertEqual(('only', str(self.folder.id)), (state['inventory_mode'], state['inventory_folder']))

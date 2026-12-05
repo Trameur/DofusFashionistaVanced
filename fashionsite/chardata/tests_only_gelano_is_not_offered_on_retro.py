@@ -38,7 +38,7 @@ class TheExoFieldsFollowTheVersionTests(TestCase):
         char = create_build(request, 'Iop', 200, {'str'}, version)
         prefix = '' if version == 'dofus3' else '/%s' % version
         pages = {}
-        for page in ('options', 'wizard'):
+        for page in ('project',):
             response = self.client.get('%s/%s/%d/' % (prefix, page, char.id))
             self.assertEqual(200, response.status_code)
             pages[page] = response.content.decode('utf-8')
@@ -49,7 +49,7 @@ class TheExoFieldsFollowTheVersionTests(TestCase):
         for page, body in self._pages('retro').items():
             with self.subTest(page=page):
                 self.assertNotIn('value="gelano"', body)
-                options = ('ap_exo', 'mp_exo', 'range_exo') if page == 'options' else ('ap_exo', 'mp_exo')
+                options = ('ap_exo', 'mp_exo', 'range_exo') if page == 'project' else ('ap_exo', 'mp_exo')
                 for option in options:
                     fields = _exo_inputs(body, option)
                     self.assertEqual(1, len(fields), option)

@@ -18,15 +18,14 @@ import json
 
 from chardata.min_stats import (MAXIMUMS_KEY, get_min_stats, set_min_stats,
                                 convert_dict_index_name_to_key)
-from chardata.util import safe_int, get_char_or_raise, HttpResponseJson
+from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from chardata.weights_minimums import MINIMUM_LIMIT, _get_stat_icon_url, _get_adv_stat_icon_urls  # noqa: F401
 from fashionistapulp.structure import get_structure
 from django.views.decorators.http import require_POST
 
 
 def min_stats(request, char_id):
-    from chardata.stats_weights_view import weights_and_minimums_page
-    return weights_and_minimums_page(request, get_char_or_raise(request, char_id), 'minimums')
+    return redirect_to_build_section(request, char_id, 'minimums')
 
 
 @require_POST

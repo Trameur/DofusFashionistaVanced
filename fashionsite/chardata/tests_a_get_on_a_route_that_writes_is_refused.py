@@ -72,11 +72,11 @@ class TheBaseStatsRoutesWriteOnlyOnAPostTests(TestCase):
                 405, method('/initbasestatspost/%d/' % self.char.pk).status_code)
         self.assertEqual([], self._stored())
 
-    def test_a_post_on_initbasestatspost_stores_the_stats_and_goes_to_the_wizard(self):
+    def test_a_post_on_initbasestatspost_stores_the_stats_and_opens_the_details_page(self):
         response = self.client.post('/initbasestatspost/%d/' % self.char.pk,
                                     _the_stats_of_a_form(scrolled=5, points=15))
         self.assertEqual(302, response.status_code)
-        self.assertEqual('/wizard/%d/' % self.char.pk, response['Location'])
+        self.assertEqual('/project/%d/' % self.char.pk, response['Location'])
         stored = {stat: (total, scrolled) for stat, total, scrolled in self._stored()}
         self.assertEqual((20, 5), stored['Vitality'])
 

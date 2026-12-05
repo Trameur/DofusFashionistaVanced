@@ -390,24 +390,22 @@
               <div>
                 <a class="menu_link menu_link_top" id="proj-name-link" href="{% game_url 'project_setup' char_id %}">{{char.name}}</a>
               </div>
+              {% game_url 'project_setup' char_id as details_url %}
               <div>
-                <a class="menu_link menu_link_middle" href="{% game_url 'wizard' char_id %}">{% trans "Wizard" %}</a>
-              </div>
-              <div>
-                <a class="menu_link menu_link_middle" href="{% game_url 'stats' char_id %}">{% trans "Weights and Minimums" %}</a>
+                <a class="menu_link menu_link_middle menu-section-link" href="{{ details_url }}#weights">{% trans "Weights and Minimums" %}</a>
               </div>
               <div id="menu-collapse">
                   <div>
-                    <a class="menu-collapse-link menu_link_middle" href="{% game_url 'setup_base_stats' char_id %}">{% trans "Base Characteristics" %}</a>
+                    <a class="menu-collapse-link menu_link_middle menu-section-link" href="{{ details_url }}#characteristics">{% trans "Base Characteristics" %}</a>
                   </div>
                   <div>
-                    <a class="menu-collapse-link menu_link_middle" href="{% game_url 'options' char_id %}">{% trans "Options" %}</a>
+                    <a class="menu-collapse-link menu_link_middle menu-section-link" href="{{ details_url }}#options">{% trans "Options" %}</a>
                   </div>
                   <div>
-                    <a class="menu-collapse-link menu_link_middle" href="{% game_url 'inclusions' char_id %}">{% trans "Lock Items" %}</a>
+                    <a class="menu-collapse-link menu_link_middle menu-section-link" href="{{ details_url }}#locks">{% trans "Lock Items" %}</a>
                   </div>
                   <div>
-                    <a class="menu-collapse-link menu_link_middle" href="{% game_url 'exclusions' char_id %}">{% trans "Forbid Items" %}</a>
+                    <a class="menu-collapse-link menu_link_middle menu-section-link" href="{{ details_url }}#forbids">{% trans "Forbid Items" %}</a>
                   </div>
               </div>
               <div>
@@ -526,7 +524,7 @@
               var links=bm.querySelectorAll('a');
               for(var i=0;i<links.length;i++){
                 var a=links[i];
-                if(a.id==='advanced-button')continue;
+                if(a.id==='advanced-button'||a.classList.contains('menu-section-link'))continue;
                 if(a.classList.contains('rerun-button')&&a.id!=='solution-link')move(a,tail);else move(a,tabs);
               }
             }

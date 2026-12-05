@@ -7297,12 +7297,8 @@ class InlineScriptSyntaxTests(TestCase):
                  '/s/jscheck/%s/' % encode_char_id(char.pk),
                  '/solution/%d/' % char.pk,
                  '/compare_sets/%d/%d/' % (char.pk, char2.pk),
-                 '/wizard/%d/' % char.pk,
-                 '/setup/%d/' % char.pk,
+                 '/project/%d/' % char.pk,
                  '/spells/%d/' % char.pk,
-                 '/min_stats/%d/' % char.pk,
-                 '/inclusions/%d/' % char.pk,
-                 '/exclusions/%d/' % char.pk,
                  '/forgemagie/', '/retro/forgemagie/', '/inventory/',
                  '/workshop/', '/choose_compare_sets/', '/manageaccount/',
                  '/guides/', '/encyclopedia/sets/', '/encyclopedia/monsters/']
@@ -9772,9 +9768,9 @@ class TrophyFlagTests(SimpleTestCase):
 
 
 class WizardTrophyOptionTests(TestCase):
-    """The 'no trophies' toggle shows on the wizard, not only on the options page."""
+    """The 'no trophies' toggle shows in the Options section of the build details page."""
 
-    def test_wizard_shows_trophies_checkbox(self):
+    def test_the_options_section_shows_the_trophies_checkbox(self):
         import pickle
         from django.contrib.auth.models import User
         from chardata.models import Char
@@ -9785,13 +9781,13 @@ class WizardTrophyOptionTests(TestCase):
             options=b'', inclusions=b'', exclusions=b'', aspects=pickle.dumps({'str'}),
             owner=owner, link_shared=False, game_version='dofus3')
         self.client.force_login(owner)
-        resp = self.client.get('/wizard/%d/' % char.pk)
+        resp = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'name="trophies"')
 
 
 class SoftCapTableColumnsTests(TestCase):
-    """The soft-cap table shows the cost tiers of the char's version."""
+    """The Base characteristics section carries the cost tiers of the char's version and class."""
 
     def _char(self, char_class, version):
         import pickle
@@ -9808,14 +9804,20 @@ class SoftCapTableColumnsTests(TestCase):
         return char
 
     def _headers(self, char):
+        import json
         import re
         # Non-dofus3 versions live under a URL prefix that sets request.game_version.
         prefix = '' if char.game_version == 'dofus3' else '/%s' % char.game_version
-        resp = self.client.get('%s/setup/%d/' % (prefix, char.pk))
+        resp = self.client.get('%s/project/%d/' % (prefix, char.pk))
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode('utf-8')
-        # The response HTML is minified (single quotes normalized to double).
-        return set(re.findall(r'<th class="stat-title">(\d:\d)</th>', html))
+        data = json.loads(re.search(
+            r'<script id="characteristics-data" type="application/json">(.*?)</script>',
+            html, re.S).group(1))
+        caps = data['caps'][char.char_class]
+        labels = ('1:2', '1:1', '2:1', '3:1', '4:1', '5:1')
+        return {labels[n] for n in range(6)
+                if any(tiers[n] is None or (tiers[n] and tiers[n] > 0) for tiers in caps.values())}
 
     def test_modern_pandawa_shows_the_four_to_one_tier(self):
         cols = self._headers(self._char('Pandawa', 'dofus3'))
@@ -9859,17 +9861,15 @@ class WizardAvatarFallbackTests(TestCase):
         url = get_class_avatar(SimpleNamespace(char_class='ClassWithNoArt', id=3))
         self.assertIn('QuestionMark', url)
 
-    def test_forgelance_wizard_shows_its_own_avatar(self):
+    def test_forgelance_gets_its_own_avatar(self):
+        from chardata.solution_view import get_class_avatar
         char = self._wizard_char('Forgelance')
-        resp = self.client.get('/wizard/%d/' % char.pk)
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn('designs/wizard/Forgelance/myWizardForgelance', resp.content.decode('utf-8'))
+        self.assertIn('designs/wizard/Forgelance/myWizardForgelance', get_class_avatar(char))
 
     def test_class_with_art_keeps_its_avatar(self):
+        from chardata.solution_view import get_class_avatar
         char = self._wizard_char('Iop')
-        resp = self.client.get('/wizard/%d/' % char.pk)
-        self.assertEqual(resp.status_code, 200)
-        self.assertIn('designs/wizard/Iop/myWizardIop', resp.content.decode('utf-8'))
+        self.assertIn('designs/wizard/Iop/myWizardIop', get_class_avatar(char))
 
 
 class RetroShieldsDefaultTests(TestCase):
@@ -10055,10 +10055,10 @@ class StatsWeightCapTests(TestCase):
             owner=owner, link_shared=False, game_version='dofus3')
         return owner, char
 
-    def test_wizard_get_does_not_crash_on_large_weight(self):
+    def test_the_details_page_does_not_crash_on_large_weight(self):
         owner, char = self._char_with_weight(5400)
         self.client.force_login(owner)
-        resp = self.client.get('/wizard/%d/' % char.pk)
+        resp = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(resp.status_code, 200)
 
     def test_large_weight_is_preserved(self):
@@ -11982,7 +11982,7 @@ class ExclusionsForbidTests(TestCase):
             options=b'', inclusions=b'', exclusions=b'',
             owner=owner, link_shared=False, game_version='dofus3')
         self.client.force_login(owner)
-        resp = self.client.get('/exclusions/%d/' % char.pk)
+        resp = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(resp.status_code, 200)
         catalogue = self.client.get('/forbidcatalogue/?v=test')
         self.assertEqual(catalogue.status_code, 200)

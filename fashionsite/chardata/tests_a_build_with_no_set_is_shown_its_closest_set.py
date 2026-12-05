@@ -477,7 +477,7 @@ class AFailureTheLocksCauseNamesTheLocksTests(_BuildMixin, TestCase):
         self.assertIn(structure.get_item_name_in_language(other_class, 'en') or other_class.name,
                       page)
         self.assertIn('Still locked, but this build cannot wear it', page)
-        self.assertIn('href="/inclusions/%d/"' % char.pk, page)
+        self.assertIn('href="/project/%d/#locks"' % char.pk, page)
 
     def test_without_any_minimum_a_proof_points_at_the_locks_without_solving(self):
         char = self.build()
@@ -678,7 +678,7 @@ class TheFailurePageNeverBreaksOnTheClosestStepTests(_BuildMixin, TestCase):
             page = self.page(char)
         self.assertIn('Even without any minimum, no set can be built with your options and '
                       'forbidden items.', page)
-        self.assertIn('href="/inclusions/%d/"' % char.pk, page)
+        self.assertIn('href="/project/%d/#locks"' % char.pk, page)
 
     def test_a_minimum_without_a_solver_variable_ends_in_a_failed_search(self):
         char = self.build()

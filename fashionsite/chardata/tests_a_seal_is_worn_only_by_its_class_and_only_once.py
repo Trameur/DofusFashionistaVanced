@@ -109,9 +109,9 @@ class OnlyTheClassSealsAreOfferedTests(_Touch):
         self.assertFalse([number for number in offered
                           if self.structure.get_item_by_id(number).removed])
 
-    def test_the_lock_page_draws_both_seal_rows(self):
+    def test_the_locks_section_draws_both_seal_rows(self):
         char = self._char()
-        page = self.client.get('/touch/inclusions/%d/' % char.id)
+        page = self.client.get('/touch/project/%d/' % char.id)
         self.assertEqual(200, page.status_code)
         html = page.content.decode('utf-8')
         self.assertIn('id="table-emblem1"', html)

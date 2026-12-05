@@ -48,9 +48,9 @@ class TheForbidPageOnDofus3Tests(TestCase):
         self.char.save()
 
     def _page_state(self):
-        page = self.client.get('%s/exclusions/%d/' % (self.prefix, self.char.pk))
+        page = self.client.get('%s/project/%d/' % (self.prefix, self.char.pk))
         self.assertEqual(200, page.status_code)
-        return page.context['exclusions_state']['items']
+        return json.loads(page.context['state'])['forbids']['items']
 
     def _drawn(self, state):
         return [entry['id'] for entry in state if entry['id'] in self.all_items]

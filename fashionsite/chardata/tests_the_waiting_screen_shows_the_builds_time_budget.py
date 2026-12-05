@@ -28,7 +28,7 @@ class _WaitingMixin(_BuildMixin):
 
     def weights_page(self, char, language='en'):
         language_prefix = '' if language == 'en' else '/' + language
-        response = self.client.get('%s%s/stats/%d/' % (language_prefix, self.prefix, char.pk),
+        response = self.client.get('%s%s/project/%d/' % (language_prefix, self.prefix, char.pk),
                                    HTTP_ACCEPT_LANGUAGE=language)
         self.assertEqual(200, response.status_code)
         return response.content.decode('utf-8')

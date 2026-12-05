@@ -174,7 +174,7 @@ class TheLockPageSaysWhyAndKeepsStoredLocksTests(_Build):
                          data['_notes'])
         char.refresh_from_db()
         self.assertEqual({'hat': headgear.id, 'ring1': ring.id}, get_inclusions_dict(char))
-        page = self.client.get('/touch/inclusions/%d/' % char.id, follow=True)
+        page = self.client.get('/touch/project/%d/' % char.id)
         self.assertIn('Still locked, but this build cannot wear it',
                       html.unescape(page.content.decode('utf-8')))
 

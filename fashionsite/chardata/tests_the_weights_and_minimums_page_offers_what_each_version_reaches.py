@@ -93,7 +93,7 @@ class _PageMixin(object):
     def url(self, path, language=''):
         return '%s%s/%s/%d/' % (language, PREFIX[self.version], path, self.char.pk)
 
-    def page(self, path='stats', language=''):
+    def page(self, path='project', language=''):
         response = self.client.get(self.url(path, language))
         self.assertEqual(200, response.status_code)
         return response.content.decode('utf-8')
@@ -111,13 +111,15 @@ class _PageMixin(object):
 
 class TheWeightsAndMinimumsPageTests(_PageMixin, TestCase):
 
-    def test_both_old_addresses_open_the_page_with_their_own_focus(self):
-        for path, focus in (('stats', 'weights'), ('min_stats', 'minimums')):
-            forms = [attrs for tag, attrs in _parse(self.page(path)).tags
-                     if tag == 'form' and attrs.get('id') == 'main_form']
-            self.assertEqual(1, len(forms), path)
-            self.assertEqual(focus, forms[0].get('data-focus'))
-            self.assertIn('data-save-before-tailor', forms[0])
+    def test_both_old_addresses_open_the_details_page_at_their_own_section(self):
+        for path, section in (('stats', 'weights'), ('min_stats', 'minimums')):
+            response = self.client.get(self.url(path))
+            self.assertEqual(302, response.status_code, path)
+            self.assertTrue(response['Location'].endswith(
+                '%s/project/%d/#%s' % (PREFIX[self.version], self.char.pk, section)), path)
+        forms = [attrs for tag, attrs in _parse(self.page()).tags
+                 if tag == 'form' and attrs.get('id') == 'main_form']
+        self.assertEqual(1, len(forms))
 
     def test_no_input_carries_a_number_the_template_wrote(self):
         for language in ('', '/fr'):
@@ -141,15 +143,13 @@ class TheWeightsAndMinimumsPageTests(_PageMixin, TestCase):
         self.assertIn('vit', defaults[0])
         self.assertNotIn('perres', defaults[0])
 
-    def test_aggregates_and_the_derived_damage_post_nothing(self):
+    def test_the_derived_damage_weight_is_locked_and_its_minimum_is_open(self):
         inputs = self.inputs(self.page())
-        self.assertNotIn('name', inputs['weight_perres'])
-        self.assertNotIn('name', inputs['min_perres'])
+        self.assertIn('weight_perres', inputs)
+        self.assertIn('min_perres', inputs)
         self.assertIn('disabled', inputs['weight_dam'])
-        self.assertNotIn('name', inputs['weight_dam'])
-        self.assertEqual('min_dam', inputs['min_dam']['name'])
-        self.assertEqual('weight_vit', inputs['weight_vit']['name'])
-        self.assertEqual('min_hp', inputs['min_hp']['name'])
+        for key in ('min_dam', 'weight_vit', 'min_hp'):
+            self.assertNotIn('disabled', inputs[key], key)
 
     def test_ap_mp_and_range_show_the_version_cap(self):
         inputs = self.inputs(self.page())
@@ -207,8 +207,9 @@ class TheWeightsAndMinimumsPageTests(_PageMixin, TestCase):
             r'<script[^>]*id="?wm-defaults"?[^>]*>(.*?)</script>', html, re.S).group(1))
         data = {'weights_reset': '1'}
         for attrs in self.inputs(html).values():
-            if attrs.get('name', '').startswith('weight_'):
-                data[attrs['name']] = str(defaults.get(attrs['name'][len('weight_'):], 0))
+            key = attrs['id'][len('weight_'):]
+            if attrs['id'].startswith('weight_') and key in defaults and 'disabled' not in attrs:
+                data[attrs['id']] = str(defaults[key])
         self.assertGreater(len(data), 20)
         self.post(data)
         stored = get_stats_weights(self.char)
@@ -217,26 +218,31 @@ class TheWeightsAndMinimumsPageTests(_PageMixin, TestCase):
                 self.assertEqual(value, round(stored[key]))
 
     def test_the_sidebar_leads_here_outside_more(self):
-        html = self.page('options')
+        html = self.page()
         start = html.index('id="menu-collapse"')
         collapse = html[start:html.index('id="advanced-button"', start)]
-        self.assertNotIn('/stats/%d/' % self.char.pk, collapse)
-        self.assertNotIn('/min_stats/%d/' % self.char.pk, collapse)
+        weights = '%s/project/%d/#weights' % (PREFIX[self.version], self.char.pk)
+        self.assertNotIn(weights, collapse)
+        self.assertNotIn('#minimums', collapse)
         links = [attrs for tag, attrs in _parse(html).tags
-                 if tag == 'a' and attrs.get('href') == '/stats/%d/' % self.char.pk]
+                 if tag == 'a' and attrs.get('href') == weights]
         self.assertEqual(1, len(links))
 
-    def test_the_inline_script_and_the_page_script_parse(self):
-        scripts = [body for attrs, body in _parse(self.page()).scripts
+    def test_the_inline_scripts_and_the_scripts_that_start_the_section_parse(self):
+        html = self.page()
+        self.assertIn('chardata/weights_minimums.js', html)
+        self.assertIn('chardata/setup.js', html)
+        scripts = [body for attrs, body in _parse(html).scripts
                    if 'src' not in attrs and attrs.get('type') != 'application/json'
-                   and 'wmInit' in body]
-        self.assertEqual(1, len(scripts))
+                   and body.strip()]
+        self.assertTrue(scripts)
         with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False,
                                          encoding='utf-8') as handle:
-            handle.write(scripts[0])
+            handle.write(';\n'.join(scripts))
             path = handle.name
         try:
-            for source in (path, os.path.join(HERE, 'static', 'chardata', 'weights_minimums.js')):
+            for source in (path, os.path.join(HERE, 'static', 'chardata', 'weights_minimums.js'),
+                           os.path.join(HERE, 'static', 'chardata', 'setup.js')):
                 proc = subprocess.run(['node', '--check', source], capture_output=True, text=True)
                 self.assertEqual(0, proc.returncode, proc.stderr[:400])
         finally:
@@ -251,9 +257,9 @@ class RetroOffersItsOwnRowsTests(_PageMixin, TestCase):
     version = 'retro'
 
     def test_retro_has_no_ap_cap_and_its_damage_takes_a_weight(self):
-        inputs = self.inputs(self.page('min_stats'))
+        inputs = self.inputs(self.page())
         self.assertNotIn('max', inputs['min_ap'])
-        self.assertEqual('weight_dam', inputs['weight_dam']['name'])
+        self.assertNotIn('disabled', inputs['weight_dam'])
         self.assertIn('min_lock', inputs)
         self.assertNotIn('weight_lock', inputs)
         self.post({'min_ap': '17'})
@@ -264,7 +270,7 @@ class RetroOffersItsOwnRowsTests(_PageMixin, TestCase):
         self.char.save()
         html = self.page()
         self.assertIn('id="section-others"', html)
-        self.assertEqual('min_cridam', self.inputs(html)['min_cridam']['name'])
+        self.assertIn('min_cridam', self.inputs(html))
         self.post({'min_cridam': ''})
         self.assertNotIn('Critical Damage', get_min_stats(self.char))
 

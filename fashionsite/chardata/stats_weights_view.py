@@ -18,8 +18,8 @@ import json
 
 from chardata.presets import default_build_weights
 from chardata.stats_weights import get_stats_weights, set_stats_weights
-from chardata.util import set_response, safe_int, get_char_or_raise, HttpResponseJson
-from chardata.weights_minimums import block_context, merge_minimum_fields, page_state
+from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
+from chardata.weights_minimums import merge_minimum_fields, page_state
 from chardata.wizard_sliders import apply_weight_fields
 from django.db import transaction
 from django.views.decorators.http import require_POST
@@ -27,14 +27,8 @@ from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS
 from fashionistapulp.structure import get_structure
 
 
-def weights_and_minimums_page(request, char, focus):
-    context = block_context(char)
-    context.update({'char_id': char.id, 'advanced': True, 'focus': focus})
-    return set_response(request, 'chardata/weights_minimums.html', context, char)
-
-
 def stats(request, char_id):
-    return weights_and_minimums_page(request, get_char_or_raise(request, char_id), 'weights')
+    return redirect_to_build_section(request, char_id, 'weights')
 
 
 @require_POST

@@ -54,9 +54,9 @@ class AnItemStatOverrideTooLargeForTheSolverIsNotStoredTests(_PageMixin, TestCas
         self.assertIn('chardata/solution.html', [template.name for template in response.templates])
         self.assertContains(response, 'var MAX_STAT_VALUE = %d;' % MAX_STAT_VALUE)
 
-    def test_the_inclusions_page_gives_its_script_the_bound(self):
-        response = self.client.get(self.url('inclusions'))
-        self.assertContains(response, 'var MAX_STAT_VALUE = %d;' % MAX_STAT_VALUE)
+    def test_the_locks_section_gives_its_script_the_bound(self):
+        response = self.client.get(self.url('project'))
+        self.assertContains(response, '"max_stat_value": %d' % MAX_STAT_VALUE)
 
 
 class TouchItemStatOverrideTooLargeForTheSolverIsNotStoredTests(

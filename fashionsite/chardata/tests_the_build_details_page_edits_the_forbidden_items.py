@@ -66,12 +66,11 @@ class _Forbids(_EditPage):
         return response
 
     def drawn_ids(self, char):
-        """The ids the /exclusions/ page draws for the build, in its order."""
+        """The ids the build details page draws in its Forbid items section, in its order."""
         set_current_game_version(char.game_version)
-        response = self.client.get(_version_path(char.game_version, '/exclusions/%d/' % char.pk))
+        response = self.client.get(_version_path(char.game_version, '/project/%d/' % char.pk))
         self.assertEqual(200, response.status_code)
-        state = re.search(r'id="exclusions-state"[^>]*>(.*?)</script>', response.content.decode('utf-8'), re.S)
-        return [entry['id'] for entry in json.loads(state.group(1))['items']]
+        return [entry['id'] for entry in json.loads(response.context['state'])['forbids']['items']]
 
     def section_data(self, char):
         """The section's data with the forbids it starts from, which the page state carries."""

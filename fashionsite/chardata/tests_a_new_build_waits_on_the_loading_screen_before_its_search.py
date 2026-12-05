@@ -89,7 +89,7 @@ class ANewBuildWaitsOnTheLoadingScreenTests(TestCase):
         char, location = self.new_build('dofus3')
         with mock.patch.dict(settings.GEN_CONFIGS, {'google_analytics_id': 'G-PINNED'}):
             self.assertNotContains(self.client.get(location), 'googletagmanager')
-            self.assertContains(self.client.get('/setup/%d/' % char.pk), 'googletagmanager')
+            self.assertContains(self.client.get('/project/%d/' % char.pk), 'googletagmanager')
 
     def test_the_step_to_the_search_needs_no_jquery_and_shows_its_link_when_the_overlay_fails(self):
         _char, location = self.new_build('dofus3')

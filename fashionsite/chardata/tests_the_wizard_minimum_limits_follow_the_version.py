@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The wizard's AP, MP and Range boxes stop at the version's own limit, and Retro has none."""
+"""The weights section's AP, MP and Range boxes stop at the version's own limit, and Retro has none."""
 from html.parser import HTMLParser
 
 from django.contrib.auth.models import User
@@ -39,7 +39,7 @@ class TheWizardMinimumLimitsFollowTheVersionTests(TestCase):
         request = RequestFactory().post('/')
         request.user = self.owner
         char = create_build(request, 'Iop', level, {'str'}, version)
-        response = self.client.get('%s/wizard/%d/' % (PREFIX[version], char.pk))
+        response = self.client.get('%s/project/%d/' % (PREFIX[version], char.pk))
         self.assertEqual(200, response.status_code)
         parser = _Inputs()
         parser.feed(response.content.decode('utf-8'))

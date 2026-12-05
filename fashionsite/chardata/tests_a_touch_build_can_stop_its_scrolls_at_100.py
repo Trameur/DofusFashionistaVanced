@@ -28,34 +28,32 @@ class ATouchBuildCanStopItsScrollsAt100Tests(TestCase):
         return {row.stat: (row.total_value, row.scrolled_value)
                 for row in CharBaseStats.objects.filter(char=char)}
 
-    def test_the_wizard_offers_100_on_touch_at_level_200(self):
+    def test_the_characteristics_section_offers_100_on_touch_at_level_200(self):
         char = self._char()
-        page = self.client.get('%s/wizard/%d/' % (self._prefix(char), char.id))
-        self.assertContains(page, 'value="hundred"')
-        self.assertContains(page, 'Fully scroll my character (150)')
+        page = self.client.get('%s/project/%d/' % (self._prefix(char), char.id))
+        self.assertContains(page, 'data-scroll="hundred"')
+        self.assertContains(page, 'Fully scroll my character (<span class="base-stats-cap">150</span>)')
 
     def test_where_the_cap_is_100_there_is_no_second_choice(self):
         for version, level in (('touch', 150), ('dofus3', 200)):
             with self.subTest(version=version, level=level):
                 char = self._char(version, level)
-                page = self.client.get('%s/wizard/%d/'
+                page = self.client.get('%s/project/%d/'
                                        % (self._prefix(char), char.id))
-                self.assertNotContains(page, 'value="hundred"')
-                setup = self.client.get('%s/setup/%d/'
-                                        % (self._prefix(char), char.id))
-                self.assertNotContains(setup, 'id="button-scroll-100"')
+                self.assertNotContains(page, 'data-scroll="hundred"')
 
     def test_retro_offers_100_beside_its_101(self):
         """Retro caps at 101: 100 of scrolls plus 1 of food."""
         char = self._char('retro', 200)
-        page = self.client.get('/retro/wizard/%d/' % char.id)
-        self.assertContains(page, 'value="hundred"')
-        self.assertContains(page, 'Fully scroll my character (101)')
+        page = self.client.get('/retro/project/%d/' % char.id)
+        self.assertContains(page, 'data-scroll="hundred"')
+        self.assertContains(page, 'Fully scroll my character (<span class="base-stats-cap">101</span>)')
 
-    def test_the_base_characteristics_page_has_a_100_button(self):
+    def test_the_old_base_characteristics_address_opens_the_section_with_its_100_button(self):
         char = self._char()
-        page = self.client.get('/touch/setup/%d/' % char.id)
-        self.assertContains(page, 'id="button-scroll-100"')
+        response = self.client.get('/touch/setup/%d/' % char.id)
+        self.assertEqual('/touch/project/%d/#characteristics' % char.id, response['Location'])
+        self.assertContains(self.client.get(response['Location']), 'data-scroll="hundred"')
 
     def test_choosing_100_scrolls_every_characteristic_to_100(self):
         from chardata.wizard_view import _get_third_scroll_option, _scroll_char_to
