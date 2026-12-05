@@ -3289,3 +3289,528 @@ $(document).ready(function() {
         return lockRefused(state && state.locks);
     };
 });
+
+function forbidChanges(baseline, current, boxed) {
+    return {
+        add: current.filter(function(id) { return baseline.indexOf(id) < 0 && !boxed(id); }),
+        remove: baseline.filter(function(id) { return current.indexOf(id) < 0 && !boxed(id); })
+    };
+}
+
+function forbidCopy(list) {
+    return JSON.parse(JSON.stringify(list || []));
+}
+
+function forbidIndex(list, field, value) {
+    for (var i = 0; i < list.length; i++) {
+        if (String(list[i][field]) === String(value)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+function forbidEdits(before, after, field) {
+    return {
+        added: after.filter(function(entry) { return forbidIndex(before, field, entry[field]) < 0; }),
+        removed: before.filter(function(entry) { return forbidIndex(after, field, entry[field]) < 0; })
+    };
+}
+
+function forbidSection(data, view) {
+    var items = [];
+    var resources = [];
+    var baseline = {items: [], resources: []};
+    var sent = null;
+
+    function ids(list, field) {
+        return list.map(function(entry) { return String(entry[field]); });
+    }
+
+    function boxed(id) {
+        return view.boxed(String(id));
+    }
+
+    function marked() {
+        var pieces = forbidChanges(baseline.items, ids(items, 'id'), boxed);
+        var bans = forbidChanges(baseline.resources, ids(resources, 'key'), function() { return false; });
+        return {add: pieces.add, remove: pieces.remove, resourceAdd: bans.add, resourceRemove: bans.remove};
+    }
+
+    function show() {
+        var now = marked();
+        view.markers(now);
+        view.badge(now.add.length + now.remove.length + now.resourceAdd.length + now.resourceRemove.length);
+        return now;
+    }
+
+    function drawn() {
+        view.total('');
+        view.draw(items, resources);
+        return show();
+    }
+
+    function changed() {
+        drawn();
+        view.pending();
+    }
+
+    function load(state) {
+        items = forbidCopy(state.items);
+        resources = forbidCopy(state.resources);
+        baseline = {items: ids(items, 'id'), resources: ids(resources, 'key')};
+        view.draw(items, resources);
+        view.total(state.total_text || '');
+    }
+
+    load(data.state);
+    view.notes([]);
+    show();
+
+    return {
+        has: function(id) {
+            return forbidIndex(items, 'id', id) >= 0;
+        },
+        forbid: function(item) {
+            if (!item.type || forbidIndex(items, 'id', item.id) >= 0) {
+                return false;
+            }
+            items.push({id: item.id, name: item.name, type: item.type});
+            if (boxed(item.id)) {
+                view.box(String(item.id), true);
+            }
+            changed();
+            return true;
+        },
+        unforbid: function(id) {
+            var i = forbidIndex(items, 'id', id);
+            if (i < 0) {
+                return false;
+            }
+            items.splice(i, 1);
+            if (boxed(id)) {
+                view.box(String(id), false);
+            }
+            changed();
+            return true;
+        },
+        follow: function(item, forbidden) {
+            var i = forbidIndex(items, 'id', item.id);
+            if (forbidden && i < 0 && item.type) {
+                items.push({id: item.id, name: item.name, type: item.type});
+            } else if (!forbidden && i >= 0) {
+                items.splice(i, 1);
+            } else {
+                return;
+            }
+            drawn();
+        },
+        forbidResource: function(resource) {
+            if (forbidIndex(resources, 'key', resource.key) >= 0) {
+                return 'kept';
+            }
+            if (resources.length >= data.max_resources) {
+                view.limit(true);
+                return 'cap';
+            }
+            view.limit(false);
+            resources.push({key: resource.key, name: resource.name, count: null,
+                            image_url: resource.image_url || null});
+            changed();
+            return 'added';
+        },
+        unforbidResource: function(key) {
+            var i = forbidIndex(resources, 'key', key);
+            if (i < 0) {
+                return false;
+            }
+            resources.splice(i, 1);
+            view.limit(false);
+            changed();
+            return true;
+        },
+        sending: function() {
+            sent = {items: forbidCopy(items), resources: forbidCopy(resources)};
+        },
+        restore: function(saved, afterSave) {
+            var during = afterSave && sent !== null
+                ? {items: forbidEdits(sent.items, items, 'id'), resources: forbidEdits(sent.resources, resources, 'key')}
+                : null;
+            sent = null;
+            load(saved);
+            if (during) {
+                during.items.added.forEach(function(entry) {
+                    if (forbidIndex(items, 'id', entry.id) < 0) {
+                        items.push(entry);
+                    }
+                });
+                during.items.removed.forEach(function(entry) {
+                    var i = forbidIndex(items, 'id', entry.id);
+                    if (i >= 0) {
+                        items.splice(i, 1);
+                    }
+                });
+                during.resources.added.forEach(function(entry) {
+                    if (forbidIndex(resources, 'key', entry.key) < 0) {
+                        resources.push(entry);
+                    }
+                });
+                during.resources.removed.forEach(function(entry) {
+                    var i = forbidIndex(resources, 'key', entry.key);
+                    if (i >= 0) {
+                        resources.splice(i, 1);
+                    }
+                });
+                if (during.items.added.length || during.items.removed.length
+                        || during.resources.added.length || during.resources.removed.length) {
+                    view.total('');
+                    view.draw(items, resources);
+                }
+            }
+            view.summary(saved.summary);
+            view.notes(afterSave ? saved.notes || [] : []);
+            view.limit(false);
+            var now = show();
+            if (now.add.length || now.remove.length || now.resourceAdd.length || now.resourceRemove.length) {
+                view.pending();
+            }
+            return now;
+        },
+        marked: marked
+    };
+}
+
+$(document).ready(function() {
+    var root = document.getElementById('forbids');
+    var source = document.getElementById('forbids-data');
+    if (!root || !source) {
+        return;
+    }
+    var $root = $(root);
+    var data = JSON.parse(source.textContent);
+    var cross = root.getAttribute('data-cross');
+    var catalogueUrl = root.getAttribute('data-catalogue') + '?v=' + encodeURIComponent(data.stamp);
+    var catalogue = null;
+    var cataloguePending = null;
+    var interfacePending = null;
+    var dofusById = {};
+    $.each(data.dofus, function(key, entry) {
+        dofusById[String(entry.id)] = {key: key, id: entry.id, name: entry.name, type: entry.type};
+    });
+
+    function byId(id) {
+        return $(document.getElementById(id));
+    }
+
+    function box(id) {
+        var entry = dofusById[String(id)];
+        if (!entry) {
+            return null;
+        }
+        var input = $('#setup-more').find('input[type="checkbox"][name="' + entry.key + '"]')[0];
+        return input && !input.disabled ? input : null;
+    }
+
+    function pending() {
+        if (typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
+    function rounded(header, open) {
+        header.css('border-radius', open ? '10px 10px 0px 0px' : '10px');
+    }
+
+    function crossFor(remove) {
+        return $("<img class='button-unforbid'>").attr({alt: '', src: cross}).on('click', remove);
+    }
+
+    function itemRow(item) {
+        var row = $('<tr></tr>');
+        row.append($('<td></td>').append(crossFor(function() { section.unforbid(item.id); })));
+        row.append($("<td class='forbidden-item'></td>").text(' ' + item.name));
+        return row;
+    }
+
+    function resourceRow(resource) {
+        var row = $("<tr class='forbidden-resource'></tr>");
+        var cell = $("<td class='forbidden-item'></td>");
+        if (resource.image_url) {
+            cell.append($("<img class='resource-icon'>").attr(
+                {alt: '', src: resource.image_url, width: 24, height: 24}));
+            cell.append(document.createTextNode(' '));
+        }
+        cell.append($("<span class='resource-name'></span>").text(resource.name));
+        if (resource.count !== null && resource.count !== undefined) {
+            cell.append($('<br>'));
+            cell.append($("<span class='small-explain resource-count'></span>").text(interpolate(
+                ngettext('%(count)s item forbidden', '%(count)s items forbidden', resource.count),
+                {count: resource.count}, true)));
+        }
+        row.append($('<td></td>').append(crossFor(function() { section.unforbidResource(resource.key); })));
+        return row.append(cell);
+    }
+
+    var view = {
+        boxed: function(id) {
+            return !!box(id);
+        },
+        box: function(id, forbidden) {
+            var input = box(id);
+            if (input && input.checked === forbidden) {
+                input.checked = !forbidden;
+                $(input).trigger('change');
+            }
+        },
+        draw: function(items, resources) {
+            var used = {};
+            $root.find('.excluded-items-for-type-container').empty();
+            $.each(items, function(i, item) {
+                var table = byId('table-forbidden-gear-' + item.type);
+                if (item.type && table.length) {
+                    table.append(itemRow(item));
+                    used[item.type] = true;
+                }
+            });
+            $root.find('[id^="div-forbidden-gear-"]').each(function() {
+                rounded($(this).find('.type-name-span'), used[this.id.slice('div-forbidden-gear-'.length)]);
+            });
+            var bans = byId('table-forbidden-resources');
+            $.each(resources, function(i, resource) {
+                bans.append(resourceRow(resource));
+            });
+            rounded(byId('div-forbidden-resources').find('.type-name-span'), resources.length > 0);
+        },
+        total: function(text) {
+            byId('resources-total').text(text).prop('hidden', !text);
+        },
+        summary: function(text) {
+            $root.find('.forbid-items-chosen').text(text);
+        },
+        notes: function(notes) {
+            byId('forbids-notes').text(notes.join(' ')).prop('hidden', !notes.length);
+        },
+        limit: function(on) {
+            byId('resources-limit-note').text(on ? interpolate(
+                gettext('You can forbid at most %(count)s resources.'), {count: data.max_resources}, true) : '')
+                .prop('hidden', !on);
+        },
+        markers: function(now) {
+            $root.find('input.forbid-items-marker').remove();
+            function add(name, value) {
+                $('<input type="hidden" class="forbid-items-marker">').attr({name: name, value: value}).appendTo($root);
+            }
+            if (now.add.length || now.remove.length) {
+                add('setup_forbids', 'items');
+                $.each(now.add, function(i, id) { add('forbid_add', id); });
+                $.each(now.remove, function(i, id) { add('forbid_remove', id); });
+            }
+            if (now.resourceAdd.length || now.resourceRemove.length) {
+                add('setup_forbids', 'resources');
+                $.each(now.resourceAdd, function(i, key) { add('resource_add', key); });
+                $.each(now.resourceRemove, function(i, key) { add('resource_remove', key); });
+            }
+        },
+        badge: function(count) {
+            byId('forbids-badge').text(count ? setupPreviewBadge(count) : '').prop('hidden', !count);
+        },
+        pending: pending
+    };
+
+    var section = forbidSection(data, view);
+
+    function followBoxes() {
+        $.each(dofusById, function(id, entry) {
+            var input = box(id);
+            if (input) {
+                section.follow(entry, !input.checked);
+            }
+        });
+    }
+
+    function loadCatalogue() {
+        if (cataloguePending === null) {
+            cataloguePending = fetch(catalogueUrl, {credentials: 'same-origin'}).then(function(answer) {
+                if (!answer.ok) {
+                    throw new Error('catalogue ' + answer.status);
+                }
+                return answer.json();
+            }).then(function(body) {
+                catalogue = body;
+                byId('catalogue-failed-note').prop('hidden', true);
+                return body;
+            }).catch(function(error) {
+                cataloguePending = null;
+                byId('catalogue-failed-note').prop('hidden', false);
+                throw error;
+            });
+        }
+        return cataloguePending;
+    }
+
+    function loadInterface() {
+        if (interfacePending === null) {
+            interfacePending = new Promise(function(resolve) {
+                var template = document.getElementById('forbids-jqueryui');
+                var last = null;
+                if (($.ui && $.ui.autocomplete) || !template) {
+                    resolve();
+                    return;
+                }
+                Array.prototype.forEach.call(template.content.children, function(node) {
+                    var copy = document.createElement(node.tagName.toLowerCase());
+                    Array.prototype.forEach.call(node.attributes, function(attribute) {
+                        copy.setAttribute(attribute.name, attribute.value);
+                    });
+                    if (copy.tagName === 'SCRIPT') {
+                        copy.async = false;
+                        last = copy;
+                    }
+                    document.head.appendChild(copy);
+                });
+                if (last === null) {
+                    resolve();
+                    return;
+                }
+                last.onload = resolve;
+                last.onerror = resolve;
+            });
+        }
+        return interfacePending;
+    }
+
+    var $item = byId('input-item-to-forbid');
+    var $resource = byId('input-resource-to-forbid');
+
+    function suggest(input, keys) {
+        return function(request, response) {
+            loadCatalogue().then(function(body) {
+                response($.ui.autocomplete.filter(Object.keys(keys(body)), request.term).slice(0, 10));
+            }, function() {
+                response([]);
+            });
+        };
+    }
+
+    function attachSuggestions() {
+        if (!$.fn.autocomplete || $item.data('ui-autocomplete')) {
+            return;
+        }
+        $item.autocomplete({
+            source: suggest($item, function(body) { return body.names; }),
+            open: function() {
+                $item.autocomplete('widget').width(250);
+            }
+        });
+        $resource.autocomplete({
+            source: suggest($resource, function(body) { return body.resources; }),
+            open: function() {
+                var menu = $resource.autocomplete('widget');
+                var room = $(window).width() - menu.offset().left - 16;
+                menu.width(Math.max(120, Math.min(250, room)));
+            }
+        }).autocomplete('instance')._renderItem = function(ul, entry) {
+            var found = catalogue && catalogue.resources[entry.label];
+            var line = $('<div></div>');
+            if (found && found[2] && data.icon_base) {
+                line.append($("<img class='resource-icon'>").attr({
+                    alt: '', width: 24, height: 24, loading: 'lazy',
+                    src: data.icon_base + found[0].split(':')[0] + '-60-60.png'}));
+            }
+            line.append(document.createTextNode(entry.label));
+            return $('<li></li>').append(line).appendTo(ul);
+        };
+        $.each([$item, $resource], function(i, input) {
+            if (input.is(':focus') && input.val()) {
+                input.autocomplete('search', input.val());
+            }
+        });
+    }
+
+    function forbidTyped() {
+        var label = $item.val();
+        loadCatalogue().then(function(body) {
+            var doors = [];
+            if (body.names[label] == null) {
+                $.each(body.sets[label] || [], function(i, piece) {
+                    doors.push([piece, body.plain_names[piece] || body.names[piece] || []]);
+                });
+            } else {
+                doors.push([label, body.names[label]]);
+            }
+            $.each(doors, function(i, door) {
+                $.each($.isArray(door[1]) ? door[1] : [door[1]], function(j, id) {
+                    section.forbid({id: id, name: door[0], type: body.items[id]});
+                });
+            });
+            if (doors.length && $item.val() === label) {
+                $item.val('');
+            }
+        }, function() {});
+    }
+
+    function forbidResourceNamed(label) {
+        var typed = $resource.val();
+        loadCatalogue().then(function(body) {
+            var entry = body.resources[label];
+            if (!entry) {
+                return;
+            }
+            if ($resource.val() === typed) {
+                $resource.val('');
+            }
+            section.forbidResource({
+                key: entry[0],
+                name: label,
+                image_url: entry[2] && data.icon_base ? data.icon_base + entry[0].split(':')[0] + '-60-60.png' : null
+            });
+        }, function() {});
+    }
+
+    function onEnter(input, run) {
+        input.on('keydown', function(event) {
+            if (event.which !== 13) {
+                return;
+            }
+            event.preventDefault();
+            if (input.data('ui-autocomplete')) {
+                var widget = input.autocomplete('widget');
+                var highlighted = widget.is(':visible') ? $.trim(widget.find('.ui-state-active').text()) : '';
+                event.stopImmediatePropagation();
+                input.autocomplete('close');
+                if (highlighted) {
+                    input.val(highlighted);
+                }
+            }
+            run();
+        });
+    }
+
+    $item.add($resource).one('focus', function() {
+        loadCatalogue().catch(function() {});
+        loadInterface().then(attachSuggestions);
+    });
+    onEnter($item, forbidTyped);
+    onEnter($resource, function() { forbidResourceNamed($resource.val()); });
+    byId('button-forbid').attr('type', 'button').on('click', function(event) {
+        event.preventDefault();
+        forbidTyped();
+    });
+    byId('button-forbid-resource').on('click', function(event) {
+        event.preventDefault();
+        forbidResourceNamed($resource.val());
+    });
+    $('#setup-more').on('change click', followBoxes);
+    followBoxes();
+
+    window.setupForbidsSending = function() {
+        section.sending();
+    };
+    window.setupForbidsRestore = function(saved, afterSave) {
+        section.restore(saved, afterSave);
+        followBoxes();
+        if (afterSave && saved.notes && saved.notes.length) {
+            root.open = true;
+        }
+    };
+});

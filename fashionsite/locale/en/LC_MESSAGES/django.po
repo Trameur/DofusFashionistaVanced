@@ -9204,6 +9204,29 @@ msgid_plural "Locked, so no longer forbidden: %(names)s"
 msgstr[0] ""
 msgstr[1] ""
 
+#: chardata/exclusions_view.py
+#, python-format
+msgid "%(count)s item forbidden"
+msgid_plural "%(count)s items forbidden"
+msgstr[0] ""
+msgstr[1] ""
+
+#: chardata/exclusions_view.py
+#, python-format
+msgid "%(count)s forbidden resource"
+msgid_plural "%(count)s forbidden resources"
+msgstr[0] ""
+msgstr[1] ""
+
+#: chardata/exclusions_view.py
+#, python-format
+msgid "You can forbid at most %(count)s resources."
+msgstr ""
+
+#: chardata/exclusions_view.py
+msgid "Resource not found"
+msgstr ""
+
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
 msgstr ""

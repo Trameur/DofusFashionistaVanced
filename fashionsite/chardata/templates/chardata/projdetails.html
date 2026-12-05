@@ -17,6 +17,8 @@
     {% if more %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">{% endif %}
     {% if locks %}<link rel="stylesheet" type="text/css" href="{% static "chardata/solution.css" %}">
     {% include "chardata/theme_css.html" with single=css_files.solution light=css_files.solutionlighttheme dark=css_files.solutiondarktheme cls="solution-css css-file" %}{% endif %}
+    {% if forbids %}<link rel="stylesheet" type="text/css" href="{% static "chardata/exclusions.css" %}">
+    {% include "chardata/theme_css.html" with single=css_files.exclusions light=css_files.exclusionslighttheme dark=css_files.exclusionsdarktheme cls="exclusions-css css-file" %}{% endif %}
     <style>
     .advanced-options { max-width: 560px; margin: 0 auto 12px; text-align: left; }
     .advanced-options > summary { cursor: pointer; padding: 6px 4px; font-size: 15px; }
@@ -202,6 +204,7 @@
             {% if more %}{% include "chardata/setup_more_options.html" %}{% endif %}
             {% if base %}{% include "chardata/base_stats_section.html" %}{% endif %}
             {% if locks %}{% include "chardata/lock_items_section.html" %}{% endif %}
+            {% if forbids %}{% include "chardata/forbid_items_section.html" %}{% endif %}
 
             {% if temporix_available %}
             <div id="temporix-choice" class="temporix-box setup-choice-box">
@@ -395,6 +398,9 @@ function showSavedOptions(state, afterSave) {
     }
     if (state["base"] && typeof setupBaseRestore === 'function') {
         setupBaseRestore(state["base"], afterSave);
+    }
+    if (state["forbids"] && typeof setupForbidsRestore === 'function') {
+        setupForbidsRestore(state["forbids"], afterSave);
     }
     if (state["locks"] && typeof setupLocksRestore === 'function') {
         setupLocksRestore(state["locks"], afterSave);
@@ -670,6 +676,9 @@ function saveButtonClicked() {
     }
     if (typeof setupBaseSending === 'function') {
         setupBaseSending();
+    }
+    if (typeof setupForbidsSending === 'function') {
+        setupForbidsSending();
     }
     if (typeof setupLocksSending === 'function') {
         setupLocksSending();

@@ -10177,6 +10177,29 @@ msgid_plural "Locked, so no longer forbidden: %(names)s"
 msgstr[0] "Asegurado, así que ya no está prohibido: %(names)s"
 msgstr[1] "Asegurados, así que ya no están prohibidos: %(names)s"
 
+#: chardata/exclusions_view.py
+#, python-format
+msgid "%(count)s item forbidden"
+msgid_plural "%(count)s items forbidden"
+msgstr[0] "%(count)s objeto prohibido"
+msgstr[1] "%(count)s objetos prohibidos"
+
+#: chardata/exclusions_view.py
+#, python-format
+msgid "%(count)s forbidden resource"
+msgid_plural "%(count)s forbidden resources"
+msgstr[0] "%(count)s recurso prohibido"
+msgstr[1] "%(count)s recursos prohibidos"
+
+#: chardata/exclusions_view.py
+#, python-format
+msgid "You can forbid at most %(count)s resources."
+msgstr "Puedes prohibir como máximo %(count)s recursos."
+
+#: chardata/exclusions_view.py
+msgid "Resource not found"
+msgstr "Recurso no encontrado"
+
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
 msgstr "Si la desmarcas, los colocas tú en Puntos de Características, más abajo."

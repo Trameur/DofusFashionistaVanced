@@ -53,6 +53,8 @@ SCRIPT_STRINGS = (
     ('You edited %s value.', 'You edited %s values.'),
     ('Safeguard: effective HP, AP, MP, Range and the other stats the priority does not aim for keep at least %(share)s of their value in the balanced build. The exact values are computed at launch.', None),
     ('Safeguard: damage stats, AP, MP, Range and the other stats the priority does not aim for keep at least %(share)s of their value in the balanced build. The exact values are computed at launch.', None),
+    ('%(count)s item forbidden', '%(count)s items forbidden'),
+    ('You can forbid at most %(count)s resources.', None),
 )
 
 

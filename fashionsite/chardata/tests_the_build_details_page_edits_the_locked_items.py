@@ -10,6 +10,7 @@ import tempfile
 
 from django.utils import translation
 
+from chardata.exclusions_view import _forbiddable_id_for, _page_state
 from chardata.inclusions_view import _lifted_text
 from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict, get_stat_overrides,
                                   the_build_can_wear)
@@ -79,6 +80,11 @@ class _Locks(_EditPage):
     def section_data(self, char):
         return json.loads(SECTION_DATA.search(self.edit_page(char)).group(1))
 
+    def forbids(self, char):
+        set_current_game_version(char.game_version)
+        return _page_state(char, get_structure(char.game_version), 'en',
+                           _forbiddable_id_for(get_structure(char.game_version)))['items']
+
     def twins(self, version):
         return self.create(version), self.create(version)
 
@@ -104,7 +110,8 @@ class TheSectionShowsTheBuildsOwnPiecesTests(_Locks):
                 self.assertNotIn('name="hat"', html)
                 others = [item.name for item in get_structure(version)
                           .get_unique_items_by_type_and_level('Weapon', 200)[:60] if len(item.name) > 10]
-                self.assertEqual([], [name for name in others if name in html])
+                forbidden = {entry['name'] for entry in self.forbids(char)}
+                self.assertEqual([], [name for name in others if name in html and name not in forbidden])
 
     def test_the_folded_section_names_the_locked_pieces(self):
         char = self.create('dofus3')
