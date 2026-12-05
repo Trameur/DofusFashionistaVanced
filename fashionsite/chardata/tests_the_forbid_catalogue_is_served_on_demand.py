@@ -15,7 +15,7 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
 
-from chardata import exclusions_view, resource_ban
+from chardata import exclusions_view, resource_ban, turn_reach
 from chardata.models import Char
 from chardata.solution_view import RESERVED_PATH_WORDS
 from fashionistapulp.game_versions import GAME_VERSIONS
@@ -24,7 +24,7 @@ from fashionistapulp.structure import get_structure, invalidate_structure, set_c
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-FORBID_PAGE_CEILING = 110000
+DETAILS_PAGE_CEILING = 240000
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, 'templates', 'chardata', 'exclusions.html')
 ROBOTS = os.path.join(HERE, 'templates', 'chardata', 'robots.txt')
@@ -61,7 +61,7 @@ class _Forbid(TestCase):
             owner=self.owner, link_shared=False, game_version=version)
 
     def page(self, version, char, language='en'):
-        return self.client.get('%s/exclusions/%d/' % (_prefix(version, language), char.pk))
+        return self.client.get('%s/project/%d/' % (_prefix(version, language), char.pk))
 
     def catalogue(self, version, language='en', query='?v=1.0'):
         return self.client.get('%s/forbidcatalogue/%s' % (_prefix(version, language), query))
@@ -83,16 +83,16 @@ class TheForbidPageCarriesNoCatalogueTests(_Forbid):
                 self.assertTrue(names)
                 self.assertEqual([], [name for name in names if name in html])
 
-    def test_the_page_weighs_the_same_in_every_version_and_under_the_ceiling(self):
+    def test_the_page_weighs_nearly_the_same_in_every_version_and_under_the_ceiling(self):
         sizes = {version: len(self.page(version, self.build(version)).content) for version in VERSIONS}
-        self.assertLess(max(sizes.values()), FORBID_PAGE_CEILING, sizes)
-        self.assertLess(max(sizes.values()) - min(sizes.values()), 6000, sizes)
+        self.assertLess(max(sizes.values()), DETAILS_PAGE_CEILING, sizes)
+        self.assertLess(max(sizes.values()) - min(sizes.values()), 20000, sizes)
 
     def test_a_stored_forbid_is_drawn_with_its_type_and_an_unknown_one_has_none(self):
         structure = get_structure('dofus3')
         hat = structure.get_unique_items_by_type_and_level('Hat', 200)[0]
         char = self.build('dofus3', [hat.id, NO_SUCH_ITEM])
-        state = self.page('dofus3', char).context['exclusions_state']
+        state = json.loads(self.page('dofus3', char).context['state'])['forbids']
         types = {entry['id']: entry['type'] for entry in state['items']}
         self.assertEqual('Hat', types[hat.id])
         self.assertIsNone(types[NO_SUCH_ITEM])
@@ -279,6 +279,8 @@ class TheCatalogueDiesWithItsStructureTests(_Forbid):
         self.assertIsNot(exclusions_view._catalogue_bodies(old), exclusions_view._catalogue_bodies(fresh))
 
         gone = weakref.ref(fresh)
+        # The details page also asks turn_reach, whose one-slot cache keeps the last structure until the next call.
+        turn_reach._offered.pop('touch', None)
         invalidate_structure('touch')
         del fresh
         gc.collect()

@@ -323,8 +323,8 @@ class StatOverridesTests(_Locks):
                 self.assertEqual({str(stat): value for stat, value
                                   in get_stat_overrides(self.reload(section))[hat.id].items()},
                                  shown[str(hat.id)])
-                lock_page = self.client.get(_version_path(version, '/inclusions/%d/' % section.pk))
-                self.assertIn('"%d": {"%d": ' % (hat.id, first), lock_page.content.decode('utf-8'))
+                details = self.client.get(_version_path(version, '/project/%d/' % section.pk))
+                self.assertIn('"%d": {"%d": ' % (hat.id, first), details.content.decode('utf-8'))
                 self.save(section, override_fields('%d:%d:' % (hat.id, first), '%d:%d:' % (hat.id, second)))
                 self.assertEqual({}, get_stat_overrides(self.reload(section)))
 

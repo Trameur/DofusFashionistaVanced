@@ -5081,8 +5081,20 @@ msgid "The preview could not be updated. You can still create your build."
 msgstr "No se pudo actualizar la vista previa. Aun así puedes crear tu build."
 
 #: chardata/templates/chardata/projdetails.html
-msgid "\"Optimize now\" and \"Continue to Wizard\" save the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
-msgstr "«Optimizar ahora» y «Continuar hacia el Asistente» guardan los pesos y los mínimos. «Crear un set a mano» guarda los pesos y solo los mínimos que hayas cambiado."
+msgid "Goals"
+msgstr "Objetivos"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Restore your unsaved changes?"
+msgstr "¿Restaurar tus cambios sin guardar?"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "\"Optimize now\" saves the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
+msgstr "«Optimizar ahora» guarda los pesos y los mínimos. «Crear un set a mano» guarda los pesos y solo los mínimos que hayas cambiado."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Optimize now"
@@ -10152,8 +10164,8 @@ msgid "Characteristic points"
 msgstr "Puntos de características"
 
 #: chardata/templates/chardata/setup_more_options.html
-msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
-msgstr "Con Sabiduría marcada, Optimizar ahora y el asistente solo permiten el Dofus Zanahowia, sin trofeos, salvo si marcas Prospección o Pods sin elemento."
+msgid "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
+msgstr "Con Sabiduría marcada, Optimizar ahora solo permite el Dofus Zanahowia, sin trofeos, salvo si marcas Prospección o Pods sin elemento."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Male"

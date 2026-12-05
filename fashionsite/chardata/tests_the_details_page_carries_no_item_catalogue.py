@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The lock page and the wizard draw a locked piece from its own details, not from a catalogue of every piece."""
+"""The build details page draws a locked piece from its own details, not from a catalogue of every piece."""
 
 import json
 
@@ -9,8 +9,8 @@ from fashionistapulp.structure import get_structure
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-LOCK_PAGE_CEILING = 125000
-WIZARD_PAGE_CEILING = 185000
+DETAILS_PAGE_CEILING = 240000
+SAME_WEIGHT_SPREAD = 20000
 GELANO_ROWS = (2469, 990000001)
 
 
@@ -34,40 +34,34 @@ class _Pages(_Build):
         return answer.json()
 
 
-class TheLockPageCarriesNoItemMapTests(_Pages):
+class TheDetailsPageCarriesNoItemMapTests(_Pages):
 
-    def test_the_lock_page_has_no_item_map_in_any_version(self):
+    def test_the_details_page_has_no_item_map_in_any_version(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                html = self._page(version, 'inclusions', self._char(version))
+                html = self._page(version, 'project', self._char(version))
                 self.assertNotIn('allItemsPerType', html)
                 names = [item.name for item in get_structure(version)
                          .get_unique_items_by_type_and_level('Weapon', 200)[:60] if len(item.name) > 10]
                 self.assertTrue(names)
                 self.assertEqual([], [name for name in names if name in html])
 
-    def test_the_lock_page_weighs_the_same_in_every_version_and_under_the_ceiling(self):
-        sizes = {}
-        for version in VERSIONS:
-            sizes[version] = len(self._page(version, 'inclusions', self._char(version)).encode('utf-8'))
-        self.assertLess(max(sizes.values()), LOCK_PAGE_CEILING, sizes)
-        self.assertLess(max(sizes.values()) - min(sizes.values()), 8000, sizes)
-
-
-class TheWizardCarriesNoItemMapTests(_Pages):
-
-    def test_the_wizard_has_no_item_map_in_any_version(self):
+    def test_the_details_page_has_no_slot_map_in_any_version(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                html = self._page(version, 'wizard', self._char(version))
+                html = self._page(version, 'project', self._char(version))
                 self.assertNotIn('items_by_type', html)
                 self.assertNotIn('slot_to_type', html)
-                self.assertIn('images_urls', html)
 
-    def test_the_wizard_weighs_under_the_ceiling_in_every_version(self):
-        sizes = {version: len(self._page(version, 'wizard', self._char(version)).encode('utf-8'))
+    def test_the_details_page_weighs_under_the_ceiling_in_every_version(self):
+        sizes = {version: len(self._page(version, 'project', self._char(version)).encode('utf-8'))
                  for version in VERSIONS}
-        self.assertLess(max(sizes.values()), WIZARD_PAGE_CEILING, sizes)
+        self.assertLess(max(sizes.values()), DETAILS_PAGE_CEILING, sizes)
+
+    def test_the_details_page_weighs_about_the_same_in_every_version(self):
+        sizes = {version: len(self._page(version, 'project', self._char(version)).encode('utf-8'))
+                 for version in VERSIONS}
+        self.assertLess(max(sizes.values()) - min(sizes.values()), SAME_WEIGHT_SPREAD, sizes)
 
 
 class ALockedPieceShowsItsNameTests(_Pages):
@@ -120,6 +114,6 @@ class ALockedPieceShowsItsNameTests(_Pages):
         self.assertEqual(200, answer.status_code)
         char.refresh_from_db()
         self.assertEqual(piece.id, get_inclusions_dict(char)['hat'])
-        html = self._page('dofus3', 'inclusions', char)
-        self.assertIn('"hat": %d' % piece.id, html)
+        html = self._page('dofus3', 'project', char)
+        self.assertIn('"hat": {"id": %d' % piece.id, html)
         self.assertEqual(piece.localized_names['en'], self._details('dofus3', 'en', piece.id)['name'])

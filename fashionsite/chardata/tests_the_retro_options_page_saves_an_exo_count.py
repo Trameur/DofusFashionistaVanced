@@ -45,8 +45,10 @@ class TheRetroPagesSaveAnExoCountTests(TestCase):
                                     {'ap_exo': '99', 'mp_exo': '1.5', 'range_exo': '2'})
         reply = json.loads(response.content)
         self.assertEqual((slots, 0, 2), tuple(reply[option] for option in _OPTIONS))
-        page = self.client.get('/retro/options/%d/' % char.id).content.decode('utf-8')
-        self.assertIn('optionsInit(savedOptions)', page)
+        page = self.client.get('/retro/project/%d/' % char.id).content.decode('utf-8')
+        start = page.index('var initialState = ') + len('var initialState = ')
+        shown = json.JSONDecoder().raw_decode(page, start)[0]['more']['values']
+        self.assertEqual((slots, 0, 2), tuple(int(shown[option]) for option in _OPTIONS))
 
     def test_a_word_where_a_count_belongs_stores_none(self):
         char = self._char('retro')

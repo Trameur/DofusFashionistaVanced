@@ -56,11 +56,11 @@ class TheTranscendenceCountIsOfferedWhereTheVersionHasRunesTests(TestCase):
                 self.assertIn('value="0"', found[0])
                 self.assertIn('setup-more-transcendence', html)
 
-    def test_the_options_page_draws_the_field(self):
+    def test_the_options_section_draws_the_field(self):
         for version in OFFERED:
             with self.subTest(version=version):
                 char = self.build(version)
-                html = self.client.get('%s/options/%d/' % (prefix(version), char.id)).content.decode('utf-8')
+                html = self.client.get('%s/project/%d/' % (prefix(version), char.id)).content.decode('utf-8')
                 self.assertEqual(1, len(field_of(html)))
 
     def test_no_other_version_draws_it_on_either_page(self):
@@ -71,5 +71,5 @@ class TheTranscendenceCountIsOfferedWhereTheVersionHasRunesTests(TestCase):
                 setup = self.client.get('%s/setup/' % prefix(version)).content.decode('utf-8')
                 self.assertEqual([], field_of(setup))
                 char = self.build(version)
-                options = self.client.get('%s/options/%d/' % (prefix(version), char.id))
+                options = self.client.get('%s/project/%d/' % (prefix(version), char.id))
                 self.assertEqual([], field_of(options.content.decode('utf-8')))

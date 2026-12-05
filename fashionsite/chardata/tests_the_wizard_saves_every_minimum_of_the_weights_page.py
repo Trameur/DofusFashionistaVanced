@@ -31,32 +31,33 @@ class _WizardMixin(_PageMixin):
 
 class TheWizardOffersTheRowsOfTheWeightsPageTests(_WizardMixin, TestCase):
 
-    def test_every_box_of_the_weights_page_is_on_the_wizard(self):
-        wizard = self.inputs(self.page('wizard'))
-        weights = self.inputs(self.page('stats'))
-        self.assertEqual(sorted(weights), sorted(wizard))
+    def test_the_details_page_offers_a_box_for_every_minimum_the_wizard_saves(self):
+        boxes = self.inputs(self.page())
         for key in minimum_keys(self.version):
-            self.assertIn('min_%s' % key, wizard)
-        for field, attrs in weights.items():
-            self.assertEqual(attrs.get('name'), wizard[field].get('name'))
-            self.assertEqual(attrs.get('max'), wizard[field].get('max'))
+            self.assertIn('min_%s' % key, boxes)
+
+    def test_the_old_wizard_address_opens_the_details_page(self):
+        response = self.client.get(self.url('wizard'))
+        self.assertEqual(302, response.status_code)
+        self.assertTrue(response['Location'].endswith('/project/%d/' % self.char.pk))
 
     def test_the_boxes_sit_in_the_form_the_tailor_button_submits(self):
-        html = self.page('wizard')
+        html = self.page()
         tags = _parse(html).tags
         form_ids = [attrs.get('id') for tag, attrs in tags if tag == 'form']
-        self.assertIn('wizard-form', form_ids)
-        self.assertNotIn('main_form', form_ids)
+        self.assertIn('main_form', form_ids)
+        self.assertNotIn('wizard-form', form_ids)
         ids = {attrs.get('id') for _tag, attrs in tags}
         for needed in ('weights_reset', 'wm-col-weight', 'wm-col-min', 'wm-state',
-                       'wm-defaults', 'button-reset-weights', 'section-apmprange'):
+                       'wm-defaults', 'button-reset-weights', 'section-apmprange',
+                       'button-save-and-tailor'):
             self.assertIn(needed, ids)
-        for gone in ('min_AP', 'button-reset-sliders', 'button-save', 'button-discard-changes'):
+        for gone in ('min_AP', 'button-reset-sliders'):
             self.assertNotIn(gone, ids)
 
     def test_the_boxes_start_where_the_build_is(self):
         self.store(minimums={'AP': 11, 'Wisdom': 300})
-        html = self.page('wizard')
+        html = self.page()
         state = [body for attrs, body in _parse(html).scripts if attrs.get('id') == 'wm-state']
         self.assertEqual(1, len(state))
         self.assertIn('"wis": 300', state[0])

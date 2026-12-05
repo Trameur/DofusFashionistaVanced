@@ -29,7 +29,7 @@ from chardata.middleware import looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char
 from chardata.solution import get_solution
-from chardata.util import (get_char_or_raise, set_response,
+from chardata.util import (build_section_url, get_char_or_raise, set_response,
                            version_free_canonical,
                            version_reverse)
 from chardata.themes import get_needle_URL
@@ -83,7 +83,7 @@ def load_a_project(request, char_id):
     char = get_char_or_raise(request, char_id)
     if get_solution(char) is not None:
         return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
-    return HttpResponseRedirect(version_reverse(request, 'wizard', char.id))
+    return HttpResponseRedirect(build_section_url(request, char.id))
                                               
 def infeasible(request, char_id=0):
     # Shows the project name, so it needs the same access rule as /setup/
@@ -93,10 +93,10 @@ def infeasible(request, char_id=0):
                'char_id': char_id,
                'over_cap': minimums_above_their_cap(char),
                'max_conflicts': maximums_below_their_minimum(char),
-               'mins_link': version_reverse(request, 'min_stats', char_id),
-               'weights_link': version_reverse(request, 'stats', char_id),
-               'lock_link': version_reverse(request, 'inclusions', char_id),
-               'exo_link': version_reverse(request, 'options', char_id)}
+               'mins_link': build_section_url(request, char.id, 'minimums'),
+               'weights_link': build_section_url(request, char.id, 'weights'),
+               'lock_link': build_section_url(request, char.id, 'locks'),
+               'exo_link': build_section_url(request, char.id, 'options')}
     context.update(failure_context(request, char))
     return set_response(request, 'chardata/infeasible.html', context, char)
                                                          

@@ -82,7 +82,7 @@ class TheOptionsPageStoresTheDistanceTests(TestCase):
 
     def test_the_field_is_shown_and_enabled_in_ranged_only(self):
         self.post_options({OPTION: RANGED, DISTANCE_OPTION: str(DISTANCE)})
-        page = self.client.get('/options/%d/' % self.char.id)
+        page = self.client.get('/project/%d/' % self.char.id)
         self.assertEqual(200, page.status_code)
         self.assertContains(page, 'name="turn_distance"', count=1)
         field = _field(page)
@@ -91,7 +91,7 @@ class TheOptionsPageStoresTheDistanceTests(TestCase):
         self.assertNotIn('disabled', field)
         self.assertNotContains(page, 'turn-distance-off')
         self.post_options({OPTION: MIXED})
-        page = self.client.get('/options/%d/' % self.char.id)
+        page = self.client.get('/project/%d/' % self.char.id)
         self.assertContains(page, 'turn-distance-off', count=1)
         self.assertIn('disabled', _field(page))
         self.assertEqual(str(DISTANCE), _field(page)['value'])
@@ -117,7 +117,7 @@ class TheDistanceFollowsTheReachGateTests(TestCase):
                                          **{OPTION: RANGED, DISTANCE_OPTION: DISTANCE}))
         char.save()
         self.assertEqual(MIN_DISTANCE, turn_distance(Char.objects.get(id=char.id)))
-        page = self.client.get('/retro/options/%d/' % char.id)
+        page = self.client.get('/retro/project/%d/' % char.id)
         self.assertEqual(200, page.status_code)
         self.assertNotContains(page, 'name="turn_distance"')
 
@@ -137,7 +137,7 @@ class TheDistanceFollowsTheReachGateTests(TestCase):
         char.options = pickle.dumps(dict(stored, **{DISTANCE_OPTION: DISTANCE}))
         char.save()
         self.assertEqual(MIN_DISTANCE, turn_distance(Char.objects.get(id=char.id)))
-        page = self.client.get('/beta/options/%d/' % char.id)
+        page = self.client.get('/beta/project/%d/' % char.id)
         self.assertEqual(200, page.status_code)
         self.assertContains(page, 'name="turn_reach"', count=3)
         self.assertNotContains(page, 'name="turn_distance"')

@@ -108,7 +108,7 @@ class AStoredRetiredStepSearchesAsStandardTests(_RetroFlow, TestCase):
 
     def test_the_waiting_screen_counts_to_the_whole_budget_only(self):
         char = self.retired('fast')
-        response = self.client.get('%s/stats/%d/' % (self.prefix, char.pk),
+        response = self.client.get('%s/project/%d/' % (self.prefix, char.pk),
                                    HTTP_ACCEPT_LANGUAGE='en')
         self.assertEqual(200, response.status_code)
         page = response.content.decode('utf-8')

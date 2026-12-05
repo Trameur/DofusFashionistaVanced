@@ -161,6 +161,6 @@ html:not(.fm-modern, .fm-enhanced) .wm-idle .wm-name {
     color: #634E3A;
 }
 
-.wm-actions {
+.wm-actions, .setup-savebar {
     background: #CACCA7;
 }

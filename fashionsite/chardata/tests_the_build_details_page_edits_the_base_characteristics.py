@@ -307,13 +307,14 @@ class CreationStoresTheTypedTableTests(_Section):
 
     def test_creation_without_distribution_stores_the_typed_values_and_skips_initbasestats(self):
         for version in VERSIONS:
-            for door, path in (('optimize', '/tailoring/%d/'), ('wizard', '/wizard/%d/'),
+            for door, path in (('optimize', '/tailoring/%d/'), ('wizard', '/project/%d/'),
                                ('byhand', '/solution/%d/')):
                 for fields in (TYPED, OUT_OF_RANGE):
                     with self.subTest(version=version, door=door, fields=fields[0]):
                         location, char = self.create_with(
                             version, door, markers('points') + TABLE + list(fields))
                         self.assertNotIn('initbasestats', location)
+                        self.assertNotIn('#characteristics', location)
                         self.assertIn(path % char.pk, location)
                         self.assertFalse(char.allow_points_distribution)
                         old = self.create(version)
@@ -333,9 +334,9 @@ class CreationStoresTheTypedTableTests(_Section):
                                      location.replace(str(char.pk), 'N'))
                     self.assertTrue(char.allow_points_distribution)
 
-    def test_creation_without_the_table_still_opens_the_characteristics_page(self):
+    def test_creation_without_the_table_still_opens_the_characteristics_section(self):
         location, char = self.create_with('dofus3', 'optimize', markers('points') + TYPED)
-        self.assertIn('/initbasestats/%d/' % char.pk, location)
+        self.assertTrue(location.endswith('/project/%d/#characteristics' % char.pk), location)
         self.assertEqual({(100, 100)}, {(total, scrolled) for _s, total, scrolled in self.values(char)})
 
     def test_the_creation_page_draws_the_section_hidden_without_a_distribution_box(self):
@@ -755,7 +756,7 @@ return {opened: opened, markers: markers(), values: shown()};
                 location, char = self.create_with(
                     version, 'optimize', markers('points') + markers('scrolls') + [('scrolling', 'clean')]
                     + fields_of(result['values']))
-                self.assertIn('/initbasestats/%d/' % char.pk, location)
+                self.assertTrue(location.endswith('/project/%d/#characteristics' % char.pk), location)
                 self.assertEqual({(0, 0)}, {(total, scrolled) for _s, total, scrolled in self.values(char)})
 
     def test_a_typed_table_posts_the_table_and_creation_stores_it(self):
@@ -788,11 +789,12 @@ return {typed: typed, ticked: ticked, markers: markers(), values: shown()};
 
 class ThePlusButtonsSayWhatTheyAddTests(_Section):
 
-    def test_each_plus_button_names_its_characteristic_on_both_pages(self):
+    def test_each_plus_button_names_its_characteristic_on_the_details_page(self):
         char = self.create('dofus3')
-        for html in (self.edit_page(char),
-                     self.client.get('/initbasestats/%d/' % char.pk).content.decode('utf-8')):
-            for name, key in STATS_NAMES:
-                with self.subTest(stat=key):
-                    button = re.search(r'<input[^>]*button-put-points-%s[^>]*>' % key, html).group(0)
-                    self.assertRegex(button, '''aria-label=["']Characteristic points: %s["']''' % name)
+        self.assertEqual('/project/%d/#characteristics' % char.pk,
+                         self.client.get('/initbasestats/%d/' % char.pk)['Location'])
+        html = self.edit_page(char)
+        for name, key in STATS_NAMES:
+            with self.subTest(stat=key):
+                button = re.search(r'<input[^>]*button-put-points-%s[^>]*>' % key, html).group(0)
+                self.assertRegex(button, '''aria-label=["']Characteristic points: %s["']''' % name)

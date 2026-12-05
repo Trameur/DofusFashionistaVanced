@@ -57,11 +57,12 @@ class TheCatalogueCarriesThePickerTests(TestCase):
             link_shared=False, game_version='dofus3')
         self.client.force_login(owner)
 
-        page = self.client.get('/exclusions/%d/' % char.pk)
+        page = self.client.get('/project/%d/' % char.pk)
 
         self.assertEqual(200, page.status_code)
         self.assertNotIn('resource_picker', page.context)
-        self.assertEqual({'items', 'resources', 'total_text'}, set(page.context['exclusions_state']))
+        self.assertLessEqual({'items', 'resources', 'total_text'},
+                             set(json.loads(page.context['state'])['forbids']))
         catalogue = self.client.get('/forbidcatalogue/?v=test')
         self.assertEqual(resource_ban.picker_index('dofus3', 'en'),
                          json.loads(catalogue.content)['resources'])

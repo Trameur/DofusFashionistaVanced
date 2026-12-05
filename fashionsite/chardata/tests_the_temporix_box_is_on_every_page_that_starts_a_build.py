@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The TemporiX box must be on every page a Touch build gets its options, not just the options page."""
+import re
+
 from django.test import TestCase
 
 from chardata.min_stats import get_min_stats
@@ -44,11 +46,17 @@ class TheTemporixBoxIsOnEveryPageThatStartsABuildTests(TestCase):
         char = self._create('', temporix='on')
         self.assertFalse(get_options(char)['temporix'])
 
-    def test_the_wizard_shows_the_box_ticked_as_the_build_is(self):
+    def test_the_options_section_shows_the_box_ticked_as_the_build_is(self):
         char = self._create('/touch', temporix='on')
-        page = self.client.get('/touch/wizard/%d/' % char.pk).content.decode('utf-8')
-        self.assertIn('name="temporix"', page)
-        self.assertIn('"temporix": true', page)
+        page = self.client.get('/touch/project/%d/' % char.pk).content.decode('utf-8')
+        self.assertEqual(['checked'], self._temporix_boxes(page))
+        classic = self._create('/touch')
+        page = self.client.get('/touch/project/%d/' % classic.pk).content.decode('utf-8')
+        self.assertEqual(['unchecked'], self._temporix_boxes(page))
+
+    def _temporix_boxes(self, page):
+        return ['checked' if re.search(r'\schecked[\s=>/]', tag) else 'unchecked'
+                for tag in re.findall(r'<input[^>]*name="?temporix"?[^>]*>', page)]
 
     def test_the_wizard_keeps_a_temporix_minimum_above_the_classic_limit(self):
         char = self._create('/touch')

@@ -15,7 +15,7 @@ from chardata.weights_minimums import page_state
 from fashionistapulp.structure import set_current_game_version
 
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-DOOR_NOTE = ('"Optimize now" and "Continue to Wizard" save the weights and the minimums. '
+DOOR_NOTE = ('"Optimize now" saves the weights and the minimums. '
              '"Create a set by hand" saves the weights and only the minimums you edited.')
 
 

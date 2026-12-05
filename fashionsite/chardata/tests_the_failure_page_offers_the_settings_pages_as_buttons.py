@@ -14,8 +14,8 @@ from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (_BuildM
 from chardata.tests_a_search_stopped_on_time_without_a_set_says_so import _StopMixin
 
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-BUTTONS = (('min_stats', 'Minimum Characteristics'), ('inclusions', 'Lock Items'),
-           ('stats', 'Characteristics Weights'), ('options', 'Options'))
+BUTTONS = (('minimums', 'Minimum Characteristics'), ('locks', 'Lock Items'),
+           ('weights', 'Characteristics Weights'), ('options', 'Options'))
 
 
 def _failure_body(page):
@@ -36,13 +36,13 @@ class _FailurePageMixin(_BuildMixin):
 
 class TheFailurePageLeadsToEachSettingsPageTests(_FailurePageMixin, TestCase):
 
-    def test_four_buttons_lead_to_minimums_locks_weights_and_options(self):
+    def test_four_buttons_lead_to_the_minimums_locks_weights_and_options_sections(self):
         char = self.build()
         body = _failure_body(self.failure_page(char))
-        for name, label in BUTTONS:
-            with self.subTest(page=name):
-                self.assertIn('<a class="button-generic" href="%s/%s/%d/">%s</a>'
-                              % (self.prefix, name, char.pk, label), body)
+        for anchor, label in BUTTONS:
+            with self.subTest(section=anchor):
+                self.assertIn('<a class="button-generic" href="%s/project/%d/#%s">%s</a>'
+                              % (self.prefix, char.pk, anchor, label), body)
 
     def test_the_banner_edit_button_still_opens_the_build_setup(self):
         char = self.build()
@@ -67,7 +67,7 @@ class TheTipsNameWhatCanBeChangedTests(_FailurePageMixin, TestCase):
         char.minimum_stats = pickle.dumps(dict(get_min_stats(char), AP=99))
         char.save()
         body = _failure_body(self.failure_page(char))
-        self.assertRegex(body, r'Lower these <a href="?/min_stats/%d/"?>minimums</a>, which ask for '
+        self.assertRegex(body, r'Lower these <a href="?/project/%d/#minimums"?>minimums</a>, which ask for '
                                r'more than this version can reach:' % char.pk)
         self.assertRegex(body, r'AP \(\d+\)')
 

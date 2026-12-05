@@ -30,7 +30,7 @@ PAGE_STRINGS = (
     'Pick a class to see the weights and minimums the optimizer will use.',
     'These values update as you choose. Edit any weight or minimum and your build starts with your values.',
     'The preview could not be updated. You can still create your build.',
-    '"Optimize now" and "Continue to Wizard" save the weights and the minimums. "Create a set by hand" saves the weights and only the minimums you edited.',
+    '"Optimize now" saves the weights and the minimums. "Create a set by hand" saves the weights and only the minimums you edited.',
     'Back to the preset values',
     'Keep your edits?',
     'Your last choice changes the preset values.',

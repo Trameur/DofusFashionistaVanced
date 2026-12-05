@@ -45,7 +45,7 @@
             {% endif %}
         </div>
     </div>
-    {% include "chardata/dracorune_option.html" with slots=more.dracorune_slots value=more.defaults.dracorunes as_row=True %}
+    {% include "chardata/dracorune_option.html" with slots=more.dracorune_slots value=more.defaults.dracorunes locked=more.dracorune_locked as_row=True %}
     {% include "chardata/transcendence_option.html" with slots=more.transcendence_slots value=more.defaults.transcendence as_row=True %}
     {% if more.mounts %}
     <div class="advanced-options-row" role="group" aria-labelledby="setup-more-mounts">
@@ -83,7 +83,7 @@
                 {% endif %}
             </div>
             <p class="small-explain">{% trans "Uncheck what the build must not use. A Dofus above the level of the build stays greyed out." %}</p>
-            {% if not more.edit %}<p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>{% endif %}
+            {% if not more.edit %}<p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>{% endif %}
         </div>
     </div>
     {% endif %}

@@ -36,10 +36,11 @@ class _AnExclusionsPage(TestCase):
         saved = self.client.post('%s/exclusionspost/%d/' % (self.PREFIX, self.char.pk),
                                  {'exclusions': json.dumps(item_ids), 'resources': '[]'})
         self.assertEqual(200, saved.status_code, saved.content)
-        page = self.client.get('%s/exclusions/%d/' % (self.PREFIX, self.char.pk))
+        page = self.client.get('%s/project/%d/' % (self.PREFIX, self.char.pk))
         self.assertEqual(200, page.status_code)
+        embedded = json.loads(page.context['state'])['forbids']
         return (json.loads(saved.content),
-                json.loads(json.dumps(page.context['exclusions_state'])))
+                {key: value for key, value in embedded.items() if key not in ('summary', 'notes')})
 
 
 class TheSaveAnswerIsThePageStateTests(_AnExclusionsPage):

@@ -54,7 +54,7 @@ from chardata.stats_weights import get_stats_weights
 from chardata.range_hinges import range_hinges
 from chardata.turn_reach import MIN_DISTANCE, MIXED, turn_distance, turn_reach
 from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
-    remove_cache_for_char, version_reverse
+    remove_cache_for_char, version_reverse, build_section_url
 from chardata.util_views import error
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
@@ -285,7 +285,7 @@ def _fashion(request, char_id, char, spells, seed):
     if load_error:
         return error(request,
                      gettext_lazy('Characteristics Weights'),
-                     version_reverse(request, 'stats', char_id),
+                     build_section_url(request, char_id, 'weights'),
                      char_id,
                      char)
 

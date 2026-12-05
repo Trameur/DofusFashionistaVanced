@@ -153,7 +153,7 @@ class TheShippedPageOffersTheGamesCeilingTests(TestCase):
 
     def _bornes(self, version, char_id):
         """Max of each scroll field; the minifier sorts attributes, in tests too."""
-        page = self.client.get('%s/setup/%s/' % (self._prefixe(version), char_id),
+        page = self.client.get('%s/project/%s/' % (self._prefixe(version), char_id),
                                follow=True)
         self.assertEqual(200, page.status_code)
         corps = page.content.decode('utf-8')
@@ -192,11 +192,12 @@ class TheShippedPageOffersTheGamesCeilingTests(TestCase):
                 char = self._cree(version, niveau,
                                   'borne-%s-%d' % (version, niveau))
                 bornes = [int(b) for b in self._bornes(version, char.id)]
-                page = self.client.get('%s/setup/%s/' % (self._prefixe(version), char.id),
+                page = self.client.get('%s/project/%s/' % (self._prefixe(version), char.id),
                                        follow=True).content.decode('utf-8')
-                brut = re.search(r'initialStats\s*=\s*(\{.*?\})\s*;', page, re.S)
+                brut = re.search(r'<script id="characteristics-data" type="application/json">(.*?)</script>',
+                                 page, re.S)
                 self.assertIsNotNone(brut, 'the page ships no stats')
-                stats = json.loads(brut.group(1))
+                stats = json.loads(brut.group(1))['values']
                 valeurs = [v for cle, v in stats.items()
                            if cle.startswith('scrolled_')]
                 self.assertEqual(6, len(valeurs))

@@ -190,7 +190,7 @@ class TheClaimsPointAtThingsThatExistTests(TestCase):
         self.assertTrue(reverse('quickstart'))
 
     def test_the_set_page_opens_weights_and_minimums(self):
-        self.assertIn("game_url 'stats' char_id", self._template('solution.html'))
+        self.assertIn("{% game_url 'project_setup' char_id %}#weights", self._template('solution.html'))
 
     def test_the_temporix_box_is_on_touch_builds_and_nowhere_else(self):
         self.assertIn('name="temporix"', self._template('options.html'))
@@ -206,7 +206,9 @@ class TheClaimsPointAtThingsThatExistTests(TestCase):
     def test_weights_and_minimums_share_a_page_the_sidebar_and_set_page_open(self):
         self.assertTrue(reverse('weights_mins_post', args=[1]))
         self.assertIn('wm-section', self._template('weights_minimums_block.html'))
-        self.assertIn("game_url 'stats' char_id", self._template('base.html'))
+        base = self._template('base.html')
+        self.assertIn("game_url 'project_setup' char_id as details_url", base)
+        self.assertIn('{{ details_url }}#weights', base)
 
     def test_the_wizard_shows_the_same_weights_and_minimums_rows(self):
         include = '{% include "chardata/weights_minimums_block.html" %}'

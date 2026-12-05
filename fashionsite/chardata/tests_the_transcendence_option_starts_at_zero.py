@@ -42,11 +42,11 @@ class TheTranscendenceOptionStartsAtZeroTests(TestCase):
                 html = self.client.get('%s/setup/' % prefix(version)).content.decode('utf-8')
                 self.assertIn('value="0"', field_of(html))
 
-    def test_the_options_page_field_of_a_new_build_holds_zero(self):
+    def test_the_options_section_field_of_a_new_build_holds_zero(self):
         for version in TRANSCENDENCE_VERSIONS:
             with self.subTest(version=version):
                 char = self.build(version)
-                html = self.client.get('%s/options/%d/' % (prefix(version), char.id)).content.decode('utf-8')
+                html = self.client.get('%s/project/%d/' % (prefix(version), char.id)).content.decode('utf-8')
                 self.assertIn('value="0"', field_of(html))
 
     def test_a_new_build_stores_no_transcendence_key(self):

@@ -37,22 +37,24 @@ class ScrollCostCurveTests(TestCase):
         self.assertEqual(tier_widths_after_scroll(DEFAULT_SOFT_CAPS['str'], 0),
                          [0, 100, 100, 100, None, 0])
 
-    def test_base_stats_page_flags_the_curve_per_version(self):
+    def test_the_characteristics_section_flags_the_curve_per_version(self):
         owner = User.objects.create_user('curve', 'cv@test.local', 'pw-42-solid')
         req = RequestFactory().post('/')
         req.user = owner
         from chardata.coaching_view import create_build
 
-        cases = (('dofus3', '', 'scrollsPushCurve = false'),
-                 ('retro', '/retro', 'scrollsPushCurve = true'),
-                 ('touch', '/touch', 'scrollsPushCurve = false'))
+        cases = (('dofus3', '', '"push": false'),
+                 ('retro', '/retro', '"push": true'),
+                 ('touch', '/touch', '"push": false'))
         self.client.force_login(owner)
         for version, prefix, needle in cases:
             with self.subTest(version=version):
                 char = create_build(req, 'Iop', 100, {'str'}, version)
-                resp = self.client.get('%s/setup/%d/' % (prefix, char.pk))
+                resp = self.client.get('%s/project/%d/' % (prefix, char.pk))
                 self.assertEqual(resp.status_code, 200)
-                self.assertIn(needle, resp.content.decode('utf-8'))
+                html = resp.content.decode('utf-8')
+                data = html.split('id="characteristics-data"', 1)[1].split('</script>', 1)[0]
+                self.assertIn(needle, data)
 
     @pulp_solver_required
     def test_dofus3_distribution_ignores_scrolls_on_the_cost_curve(self):

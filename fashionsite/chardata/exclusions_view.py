@@ -32,7 +32,7 @@ from chardata.lock_forbid import (_every_row_of, _item_id_to_local_or_name, add_
                                   set_exclusions_list_and_check_inclusions)
 from chardata.options import DOFUS_OPTIONS, get_available_options
 from chardata.translation_util import localized_stat_name
-from chardata.util import set_response, get_char_or_raise, HttpResponseJson
+from chardata.util import get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from fashionistapulp.dofus_constants import TYPE_NAMES, type_names_for
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -301,21 +301,7 @@ def forbid_catalogue(request):
 
 
 def exclusions(request, char_id):
-    char = get_char_or_raise(request, char_id)
-    structure = get_structure()
-    state = _page_state(char, structure, get_supported_language(),
-                        _forbiddable_id_for(structure))
-
-    return set_response(request,
-                        'chardata/exclusions.html',
-                        {'char_id': char_id,
-                         'advanced': True,
-                         'type_columns': _type_columns(char.game_version),
-                         'exclusions_state': state,
-                         'catalogue_stamp': _catalogue_stamp(char.game_version),
-                         'resource_icon_base': resource_ban.icon_url_base(
-                             char.game_version)},
-                        char)
+    return redirect_to_build_section(request, char_id, 'forbids')
 
 
 @require_POST

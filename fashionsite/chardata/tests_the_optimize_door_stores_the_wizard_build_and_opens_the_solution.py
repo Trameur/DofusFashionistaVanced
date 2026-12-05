@@ -114,7 +114,7 @@ class TheOptimizeDoorTests(TestCase):
         for version in VERSIONS:
             with self.subTest(version=version):
                 char, wizard = self.press(version, 'wizard')
-                self.assertEqual('wizard', resolve(wizard.url).url_name)
+                self.assertEqual('project_setup', resolve(wizard.url).url_name)
                 self.assertEqual(str(char.pk), str(resolve(wizard.url).kwargs['char_id']))
                 char, byhand = self.press(version, 'byhand')
                 self.assertEqual('solution', resolve(byhand.url).url_name)

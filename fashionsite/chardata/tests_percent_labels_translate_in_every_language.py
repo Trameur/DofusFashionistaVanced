@@ -42,7 +42,7 @@ class SetupAndStatsPagesShowTranslatedPercentLabelsTests(TestCase):
         self.assertEqual(302, response.status_code)
         return Char.objects.order_by('-id').first()
 
-    def test_stats_page_shows_the_translated_weight_labels(self):
+    def test_the_weights_section_shows_the_translated_weight_labels(self):
         char = self._make_char()
         temoins = {
             'fr': ('% Dommages aux Sorts', 'Toutes les Résistances (%)'),
@@ -50,25 +50,23 @@ class SetupAndStatsPagesShowTranslatedPercentLabelsTests(TestCase):
         }
         for langue, (spells_damage, all_resists) in temoins.items():
             page = self.client.get(
-                '/%s/stats/%d/' % (langue, char.id)).content.decode('utf-8')
+                '/%s/project/%d/' % (langue, char.id)).content.decode('utf-8')
             with self.subTest(langue=langue):
                 self.assertIn(spells_damage, page)
                 self.assertIn(all_resists, page)
                 self.assertNotIn('% Spells Damage', page)
 
-    def test_setup_page_shows_the_translated_tooltip_and_error(self):
+    def test_the_characteristics_section_shows_its_translated_scroll_buttons(self):
         char = self._make_char()
         temoins = {
-            'fr': ('pointsUsed', 'caractéristiques montées via parchemin'),
-            'de': ('pointsUsed', 'gescrollten Statistiken'),
+            'fr': ('Entièrement parchoter mon personnage', 'Ne parchoter aucune caractéristique'),
+            'de': ('Alle Eigenschaftswerte voll mit Schriftrollen steigern',
+                   'Keinen Eigenschaftswert mit Schriftrollen steigern'),
         }
-        for langue, (tooltip_word, error_phrase) in temoins.items():
+        for langue, (fully, clean) in temoins.items():
             page = self.client.get(
-                '/%s/setup/%d/' % (langue, char.id)).content.decode('utf-8')
+                '/%s/project/%d/' % (langue, char.id)).content.decode('utf-8')
             with self.subTest(langue=langue):
-                self.assertIn(tooltip_word, page)
-                self.assertIn(error_phrase, page)
-                self.assertNotIn(
-                    'Use %pointsUsed% points to increase', page)
-                self.assertNotIn(
-                    'Scrolled stats must be between 0 and %max%.', page)
+                self.assertIn(fully, page)
+                self.assertIn(clean, page)
+                self.assertNotIn('Fully scroll my character', page)

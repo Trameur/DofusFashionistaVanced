@@ -18,17 +18,15 @@ import json
 import pickle
 from chardata.char_blobs import read_char_blob
 
-from chardata.dracorune_locks import locks_above_count
 from chardata.inventory_solver import get_inventory_mode
 from chardata.lock_forbid import add_items_to_exclusions, remove_items_from_exclusions
 from chardata.options import get_options, set_options, DOFUS_OPTIONS,\
     get_dofus_not_for_char, get_available_options
-from chardata.util import safe_int, set_response, get_char_or_raise, HttpResponseJson
+from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from django.views.decorators.http import require_POST
 from fashionistapulp.exo_options import EXO_OPTIONS
 from fashionistapulp.model import TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
-from chardata.temporix_mode import temporix_window
 from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
                                  MIN_DISTANCE, MIXED, OPTION as TURN_REACH, RANGED, REACHES,
                                  distance_offered, longest_distance, reach_offered, read_distance,
@@ -92,24 +90,7 @@ def options_state(char):
 
 
 def options(request, char_id):
-    char = get_char_or_raise(request, char_id)
-
-    options = options_state(char)
-
-    context = {'advanced': True,
-               'options': json.dumps(options),
-               'options_dict': options,
-               'dracorune_locked': locks_above_count(char, options),
-               'version_options': get_available_options(),
-               'turn_reaches': TURN_REACHES,
-               'turn_distance_bounds': (MIN_DISTANCE, longest_distance(char.game_version)),
-               'char_id': char_id}
-    context.update(temporix_window())
-    context.update(inventory_source_context(request, char))
-    return set_response(request,
-                        'chardata/options.html',
-                        context,
-                        char)
+    return redirect_to_build_section(request, char_id, 'options')
 
 @require_POST
 def options_post(request, char_id):

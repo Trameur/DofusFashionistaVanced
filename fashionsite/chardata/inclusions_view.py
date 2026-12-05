@@ -25,7 +25,8 @@ from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
 from chardata.wear_conditions import (not_locked_text,
                                       reasons_the_build_cannot_wear,
                                       still_locked_text)
-from chardata.util import set_response, get_char_or_raise, HttpResponseJson, HttpResponseText
+from chardata.util import (get_char_or_raise, HttpResponseJson, HttpResponseText,
+                           redirect_to_build_section)
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from fashionistapulp.structure import get_structure
 from chardata.image_store import get_image_url
@@ -38,37 +39,7 @@ from django.views.decorators.http import require_POST
 
 
 def inclusions(request, char_id):
-    char = get_char_or_raise(request, char_id)
-
-    structure = get_structure()
-
-    images_urls = {}
-    for item_slot in SLOT_NAME_TO_TYPE:
-        images_urls[item_slot] = static('chardata/%s.png' % SLOT_NAME_TO_TYPE[item_slot])
-
-    slots = slots_for(char.game_version)
-    inclusions = get_inclusions_dict(char)
-    for slot in slots:
-        inclusions.setdefault(slot, '')
-
-    # Convert stat_overrides keys to strings for JSON (item_id: {stat_id: value})
-    raw_overrides = get_stat_overrides(char)
-    stat_overrides_json = {str(item_id): {str(stat_id): val for stat_id, val in stats.items()}
-                           for item_id, stats in raw_overrides.items()}
-
-    return set_response(request,
-                        'chardata/inclusions.html',
-                        {'char_id': char_id,
-                         'advanced': True,
-                         'has_emblem_slots': 'emblem1' in slots,
-                         'inclusions_json': json.dumps(inclusions),
-                         'notes_json': json.dumps(
-                             _lock_notes(char, structure, inclusions)).replace('<', '\\u003c'),
-                         'images_json': json.dumps(images_urls),
-                         'ajax_loader': json.dumps(get_ajax_loader_URL(request)),
-                         'stat_overrides_json': json.dumps(stat_overrides_json),
-                         'max_stat_value': MAX_STAT_VALUE},
-                        char)
+    return redirect_to_build_section(request, char_id, 'locks')
 
 @require_POST
 def get_item_details(request):

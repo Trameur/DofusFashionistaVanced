@@ -147,7 +147,7 @@ select, .pretty-input {
     color: #DDD;
 }
 
-.wm-actions {
+.wm-actions, .setup-savebar {
     background: #151515;
     border-top: 1px solid #444444;
 }

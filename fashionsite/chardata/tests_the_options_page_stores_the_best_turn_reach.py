@@ -53,13 +53,13 @@ class TheOptionsPageStoresTheReachTests(TestCase):
         self.post_options({OPTION: 'far'})
         self.assertEqual(RANGED, self.stored()[OPTION])
 
-    def test_the_options_page_checks_the_stored_mode(self):
+    def test_the_details_page_checks_the_stored_mode(self):
         self.post_options({OPTION: RANGED})
-        page = self.client.get('/options/%d/' % self.char.id)
+        page = self.client.get('/project/%d/' % self.char.id)
         self.assertEqual(200, page.status_code)
         self.assertContains(page, 'name="turn_reach"', count=3)
-        self.assertContains(page, '<input checked class="change-modifies-state" name="turn_reach" '
-                                  'type="radio" value="ranged">', count=1, html=True)
+        self.assertContains(page, '<input autocomplete="off" checked class="change-modifies-state" '
+                                  'name="turn_reach" type="radio" value="ranged">', count=1, html=True)
 
 
 class TheChoiceIsOfferedWhereTheGameGivesWeaponRangesTests(TestCase):
@@ -91,7 +91,7 @@ class TheChoiceIsOfferedWhereTheGameGivesWeaponRangesTests(TestCase):
             char = Char.objects.get(id=char.id)
             self.assertEqual(MIXED, turn_reach(char))
             self.assertFalse(get_available_options()['turn_reach'])
-            page = self.client.get('/retro/options/%d/' % char.id)
+            page = self.client.get('/retro/project/%d/' % char.id)
             self.assertEqual(200, page.status_code)
             self.assertNotContains(page, 'name="turn_reach"')
             self.client.post('/retro/optionspost/%d/' % char.id,
@@ -103,13 +103,6 @@ class TheChoiceIsOfferedWhereTheGameGivesWeaponRangesTests(TestCase):
     def test_wakfu_is_not_offered_the_choice(self):
         self.assertFalse(reach_offered('wakfu'))
 
-    def test_the_wakfu_options_page_has_no_box(self):
+    def test_a_wakfu_build_is_given_no_reach_choice_to_draw(self):
         char = self.build('wakfu')
-        request = RequestFactory().get('/wakfu/options/%d/' % char.id)
-        request.user = self.owner
-        request.session = self.client.session
-        request.game_version = 'wakfu'
-        page = options_view.options(request, char.id)
-        self.assertEqual(200, page.status_code)
-        self.assertNotIn(b'name="turn_reach"', page.content)
-        self.assertNotIn(b'turn-reach-box', page.content)
+        self.assertIsNone(options_view.turn_reach_choice(char, 'wakfu'))

@@ -506,7 +506,7 @@
     <div align="center" class="fm-sol-rerun-row">
 
     <a href="{% game_url 'fashion' char_id %}" style='color: white; text-decoration: none; margin:10px;' class='submit-button button-generic rerun-button'><img src="{% static 'chardata/1413454601_needle.png' %}" class="button-img" alt="">{% trans "Tailor a New Set" %}</a>
-    <a class="button-thin" href="{% game_url 'stats' char_id %}">{% trans "Edit weights and minimums" %}</a>
+    <a class="button-thin" href="{% game_url 'project_setup' char_id %}#weights">{% trans "Edit weights and minimums" %}</a>
 
     </div>
     {% endif %}
@@ -562,7 +562,7 @@
                 <td class="solution-stat-summary-icon-header"></td>
                 <td class="solution-stat-summary-name-header"></td>
                 {# Setup pages are owner only, a guest would get a 403 #}
-                <td class="solution-stat-summary-base-value-header solution-stat-summary-value-cell" title="{% trans "What the character has without gear: scrolls and spent points." %}">{% if is_guest %}{% trans "Base" %}{% else %}<a href="{% game_url 'setup_base_stats' char_id %}">{% trans "Base" %}</a>{% endif %}</td>
+                <td class="solution-stat-summary-base-value-header solution-stat-summary-value-cell" title="{% trans "What the character has without gear: scrolls and spent points." %}">{% if is_guest %}{% trans "Base" %}{% else %}<a href="{% game_url 'project_setup' char_id %}#characteristics">{% trans "Base" %}</a>{% endif %}</td>
                 <td class="solution-stat-summary-value-header solution-stat-summary-value-cell">{% trans "Total" %}</td>
             </tr>
             {# Lowering the level does not rerun the solver, gear can sit above it #}
@@ -808,9 +808,9 @@
         {% endif %}
         {% if not is_guest and not is_generation_snapshot %}
         <div class="fm-sol-crit-actions">
-            <a class="button-generic fm-btn-sm" href="{% game_url 'stats' char_id %}">{% trans "Edit weights and minimums" %}</a>
-            <a class="button-generic fm-btn-sm" href="{% game_url 'inclusions' char_id %}">{% trans "Lock Items" %}</a>
-            <a class="button-generic fm-btn-sm" href="{% game_url 'exclusions' char_id %}">{% trans "Forbid Items" %}</a>
+            <a class="button-generic fm-btn-sm" href="{% game_url 'project_setup' char_id %}#weights">{% trans "Edit weights and minimums" %}</a>
+            <a class="button-generic fm-btn-sm" href="{% game_url 'project_setup' char_id %}#locks">{% trans "Lock Items" %}</a>
+            <a class="button-generic fm-btn-sm" href="{% game_url 'project_setup' char_id %}#forbids">{% trans "Forbid Items" %}</a>
         </div>
         {% endif %}
     </section>

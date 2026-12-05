@@ -21,15 +21,12 @@ import jsonpickle
 from chardata.lock_forbid import get_inclusions_dict, set_item_included, set_excluded
 from chardata.min_stats import get_min_stats, set_min_stats
 from chardata.models import CharBaseStats
-from chardata.options import get_options, set_options, DOFUS_OPTIONS, get_available_options
-from chardata.options_view import parse_options_post, parse_inventory_options, \
-    inventory_source_context
+from chardata.options import get_options, set_options, DOFUS_OPTIONS
+from chardata.options_view import parse_options_post, parse_inventory_options
 from chardata.presets import default_build_weights, reapply_build_weights
-from chardata.solution_view import get_class_avatar
-from chardata.temporix_mode import temporix_window
-from chardata.util import set_response, safe_int, get_char_or_raise, HttpResponseJson, version_reverse
-from chardata.weights_minimums import (MINIMUM_LIMIT, block_context, merge_minimum_fields,
-                                       temporix_lifted_keys)
+from chardata.util import (safe_int, get_char_or_raise, HttpResponseJson, version_reverse,
+                           redirect_to_build_section)
+from chardata.weights_minimums import MINIMUM_LIMIT, merge_minimum_fields, temporix_lifted_keys
 from chardata.wizard_sliders import apply_weight_fields, get_wizard_sliders, set_wizard_sliders
 from fashionistapulp.dofus_constants import STATS_NAMES, SLOT_NAME_TO_TYPE, max_scroll_for_version
 from fashionistapulp.structure import get_structure
@@ -39,29 +36,7 @@ from static_s3.templatetags.static_s3 import static
 STATS_WITH_CONFIG_MINS = ['AP', 'MP', 'Range']
 
 def wizard(request, char_id):
-    char = get_char_or_raise(request, char_id)
-
-    wizard_data = Data(char)
-    constant_data = ConstantData(char)
-    wizard_pic = get_class_avatar(char)
-
-    version_options = get_available_options()
-    context = {'char_id': char_id,
-               'wizard_pic': wizard_pic,
-               'version_options': version_options,
-               'options': get_options(char),
-               'constant_data': jsonpickle.encode(constant_data, unpicklable=False),
-               'wizard_data': jsonpickle.encode(wizard_data, unpicklable=False),
-               'scroll_max': max_scroll_for_version(char.game_version, char.level),
-               'scroll_hundred': HUNDRED,
-               'temporix_switch': bool(version_options.get('temporix'))}
-    context.update(temporix_window())
-    context.update(block_context(char, classic_caps=True))
-    context.update(inventory_source_context(request, char))
-    return set_response(request,
-                        'chardata/wizard.html',
-                        context,
-                        char)
+    return redirect_to_build_section(request, char_id)
 
 def get_resetted_sliders(request, char_id):
     char = get_char_or_raise(request, char_id)

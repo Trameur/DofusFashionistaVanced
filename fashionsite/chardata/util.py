@@ -39,6 +39,18 @@ def version_reverse(request, url_name, *args, **kwargs):
             pass
     return reverse(url_name, args=args, kwargs=kwargs)
 
+def build_section_url(request, char_id, section=''):
+    url = version_reverse(request, 'project_setup', char_id)
+    return url + '#' + section if section else url
+
+def redirect_to_build_section(request, char_id, section=''):
+    """302 to a section of the build details page, after the access check."""
+    from django.http import HttpResponseRedirect
+    char = get_char_or_raise(request, char_id)
+    response = HttpResponseRedirect(build_section_url(request, char.id, section))
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
 def version_free_canonical(url_name):
     """Canonical without the version prefix, for pages identical under every version."""
     return reverse(url_name)

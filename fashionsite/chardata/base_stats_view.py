@@ -19,7 +19,8 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from chardata.models import CharBaseStats
-from chardata.util import set_response, safe_int, get_char_or_raise, HttpResponseJson, version_reverse
+from chardata.util import (safe_int, get_char_or_raise, HttpResponseJson, build_section_url,
+                           redirect_to_build_section)
 from chardata.version_compat import filter_classes_for_version
 
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, get_soft_caps_for, STATS_NAMES,
@@ -30,7 +31,6 @@ import json
 import re
 from decimal import Decimal, ROUND_FLOOR
 
-from chardata.themes import get_theme
 
 MAX_TOTAL_VALUE = 3000
 # fashion_action gives 5 points a level above the first
@@ -51,7 +51,7 @@ def _bounded(value, ceiling):
 
 
 def setup_base_stats(request, char_id=0):
-    return _page(request, char_id, False)
+    return redirect_to_build_section(request, char_id, 'characteristics')
 
 @require_POST
 def save_char(request, char_id):
@@ -61,51 +61,12 @@ def save_char(request, char_id):
     return HttpResponseJson(json.dumps(stats))
 
 def init_base_stats(request, char_id):
-    return _page(request, char_id, True)
+    return redirect_to_build_section(request, char_id, 'characteristics')
 
 @require_POST
 def init_base_stats_post(request, char_id):
     char = _post(request, char_id)
-    return HttpResponseRedirect(version_reverse(request, 'wizard', char.id))
-
-def _page(request, char_id, is_new_char):
-    char = get_char_or_raise(request, char_id)
-
-    max_scroll = max_scroll_for_version(char.game_version, char.level)
-    stats = _clamped_to_what_the_game_allows(_get_stats(char), max_scroll)
-    stats['distrib'] = char.allow_points_distribution
-
-    soft_caps = get_soft_caps_for(char.game_version, char.char_class)
-    lower_soft_caps = {}
-    for stat, lis in soft_caps.items():
-        new_list = []
-        for entry in lis:
-            if entry is not None:
-                new_list.append(entry + 1)
-            else:
-                new_list.append(None)
-        lower_soft_caps[stat] = new_list
-
-    # Cost tiers 1:2 to 5:1; a tier exists when a stat has a threshold there
-    show_tiers = [any((caps[n] is None) or (caps[n] and caps[n] > 0)
-                      for caps in soft_caps.values())
-                  for n in range(6)]
-    last_tier = max((n for n in range(6) if show_tiers[n]), default=1)
-
-    return set_response(request,
-                        'chardata/chardata.html',
-                        {'char_id': char_id,
-                         'is_new_char': json.dumps(is_new_char),
-                         'stats_json': json.dumps(stats),
-                         'advanced': True,
-                         'soft_caps': soft_caps,
-                         'lower_soft_caps': lower_soft_caps,
-                         'show_tiers': show_tiers,
-                         'last_tier': last_tier,
-                         'scrolls_push_curve': scrolls_push_cost_curve(char.game_version),
-                         'max_scroll': max_scroll,
-                         'theme': get_theme(request)},
-                        char)
+    return HttpResponseRedirect(build_section_url(request, char.id))
 
 def _post(request, char_id):
     char = get_char_or_raise(request, char_id)
@@ -276,5 +237,5 @@ def base_stats_section(char, game_version, edit):
     return {'edit': edit,
             'summary': section_summary(values) if edit else '',
             'max_scroll': max_scroll_for_version(game_version, char.level),
-            'hundred': max_scroll_for_version(game_version) > HUNDRED,
+            'hundred': max_scroll_for_version(game_version, char.level) > HUNDRED,
             'data': data}

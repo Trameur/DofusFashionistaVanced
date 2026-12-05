@@ -7,7 +7,8 @@ from chardata.char_blobs import read_char_blob
 from chardata.lock_forbid import (add_items_to_exclusions, get_default_exclusions,
                                   remove_items_from_exclusions)
 from chardata.models import Char
-from chardata.options import DOFUS_OPTIONS, get_available_options, initial_build_options
+from chardata.dracorune_locks import locks_above_count
+from chardata.options import DOFUS_OPTIONS, get_available_options, get_options, initial_build_options
 from chardata.options_view import (apply_posted_dofus, inventory_source_context, options_state,
                                    store_posted_options)
 from chardata.setup_preview import MAX_LEVEL
@@ -379,6 +380,7 @@ def edit_options_context(request, char):
             'exo_slots': available['exo_slots'],
             'gelano': available['gelano'],
             'dracorune_slots': available.get('dracorune_slots', 0),
+            'dracorune_locked': locks_above_count(char, get_options(char)),
             'transcendence_slots': available.get('transcendence_slots', 0),
             'mounts': _option_keys('mounts', available),
             'dofuses': dofuses,

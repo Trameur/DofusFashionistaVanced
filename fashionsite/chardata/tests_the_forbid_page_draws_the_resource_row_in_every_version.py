@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The forbid page of a build in each of the five versions carries the resource row, the Forbidden resources cell and the picker JSON, and a resource name holding markup cannot break out of the page."""
+"""The Forbid items section of a build in each of the five versions carries the resource row, the Forbidden resources cell and the picker JSON, and a resource name holding markup cannot break out of the page."""
 import json
 import os
 import pickle
@@ -11,6 +11,7 @@ from django.test import TestCase
 
 from chardata import exclusions_view, resource_ban
 from chardata.models import Char
+from chardata.util import json_for_script
 from fashionistapulp.game_versions import GAME_VERSIONS
 from fashionistapulp.structure import get_structure, set_current_game_version
 
@@ -24,6 +25,11 @@ def _json_script(page, element_id):
     match = re.search(r'<script id="%s" type="application/json">(.*?)</script>' % element_id,
                       page, re.S)
     return json.loads(match.group(1))
+
+
+def _forbid_state(page):
+    start = page.index('var initialState = ') + len('var initialState = ')
+    return json.JSONDecoder().raw_decode(page, start)[0]['forbids']
 
 
 class _AForbidPage(TestCase):
@@ -48,7 +54,7 @@ class _AForbidPage(TestCase):
 
     def get(self, version, char):
         prefix = GAME_VERSIONS[version].prefix
-        return self.client.get('%s/exclusions/%d/' % ('/' + prefix if prefix else '', char.pk))
+        return self.client.get('%s/project/%d/' % ('/' + prefix if prefix else '', char.pk))
 
 
 class TheResourceRowIsDrawnInEveryVersionTests(_AForbidPage):
@@ -68,20 +74,20 @@ class TheResourceRowIsDrawnInEveryVersionTests(_AForbidPage):
                 self.assertIn('id="input-resource-to-forbid"', page)
                 self.assertIn('id="div-forbidden-resources"', page)
                 self.assertIn('id="table-forbidden-resources"', page)
-                state = _json_script(page, 'exclusions-state')
+                state = _forbid_state(page)
                 self.assertEqual([key], [row['key'] for row in state['resources']])
                 self.assertTrue(state['resources'][0]['image_url'])
                 self.assertTrue(state['total_text'])
                 picker = json.loads(self.catalogue(version).content)['resources']
                 self.assertIn(key, [entry[0] for entry in picker.values()])
-                self.assertTrue(_json_script(page, 'resource-icon-base'))
+                self.assertTrue(_json_script(page, 'forbids-data')['icon_base'])
 
     def test_a_build_without_a_ban_has_an_empty_cell_and_no_total(self):
         char = self.build('dofus3', [])
 
         page = self.get('dofus3', char).content.decode('utf-8')
 
-        state = _json_script(page, 'exclusions-state')
+        state = _forbid_state(page)
         self.assertEqual([], state['resources'])
         self.assertEqual('', state['total_text'])
         self.assertTrue(json.loads(self.catalogue('dofus3').content)['resources'])
@@ -104,8 +110,8 @@ class AResourceNameCannotInjectMarkupTests(_AForbidPage):
 
         self.assertNotIn(HOSTILE, page)
         self.assertNotIn('<b>injected', page)
-        self.assertIn('\\u003C/script\\u003E\\u003Cb\\u003Einjected', page)
-        self.assertEqual(HOSTILE, _json_script(page, 'exclusions-state')['resources'][0]['name'])
+        self.assertIn(json_for_script(HOSTILE)[1:-1], page)
+        self.assertEqual(HOSTILE, _forbid_state(page)['resources'][0]['name'])
         self.assertEqual('application/json', catalogue['Content-Type'])
         self.assertEqual([HOSTILE], list(json.loads(catalogue.content)['resources']))
 

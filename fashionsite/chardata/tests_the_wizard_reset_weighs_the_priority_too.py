@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The wizard's reset button gives back the weights of the build's boxes and priority together."""
+"""The weights section's reset button gives back the weights of the build's boxes and priority together."""
 import json
 import re
 
@@ -34,7 +34,7 @@ class TheWizardResetWeighsThePriorityTooTests(TestCase):
         return Char.objects.order_by('-id').first()
 
     def reset(self, char):
-        response = self.client.get('/wizard/%d/' % char.id)
+        response = self.client.get('/project/%d/' % char.id)
         self.assertEqual(200, response.status_code)
         found = re.search(r'<script id="wm-defaults" type="application/json">(.*?)</script>',
                           response.content.decode('utf-8'), re.S)

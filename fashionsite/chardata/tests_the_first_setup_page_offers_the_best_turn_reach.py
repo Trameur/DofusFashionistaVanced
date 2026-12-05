@@ -137,9 +137,11 @@ class TheEditPageAndTheOptionsPageShareTheValueTests(_SetupPage):
         state = json.loads(re.search(r'var initialState = (\{.*?\});', page).group(1))
         self.assertEqual((RANGED, DISTANCE), (state[OPTION], state[DISTANCE_OPTION]))
 
-    def test_the_options_page_reads_a_value_saved_from_the_first_page(self):
+    def test_the_options_address_opens_the_details_page_that_reads_the_saved_value(self):
         char = self.create({OPTION: RANGED, DISTANCE_OPTION: str(DISTANCE)})
-        page = self.page('/options/%d/' % char.id)
+        response = self.client.get('/options/%d/' % char.id)
+        self.assertEqual('/project/%d/#options' % char.id, response['Location'])
+        page = self.page(response['Location'])
         self.assertEqual(RANGED, _checked_reach(page))
         self.assertIn('value="%d"' % DISTANCE, _distance_field(page))
 

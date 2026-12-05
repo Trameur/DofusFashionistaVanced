@@ -84,6 +84,27 @@
             </details>
         </section>
         {% endif %}
+        {% if not is_new_char %}
+        <nav id="setup-jumps" class="setup-chips setup-jumps" aria-label="{% trans 'Build Details' %}" data-char="{{ char_id }}">
+            <a class="setup-chip setup-jump" href="#character" data-roots="#character">{% trans "Character" %}</a>
+            <a class="setup-chip setup-jump" href="#intent" data-roots="#table-checkboxes, #turn-reach-setup, #advanced-options">{% trans "Goals" %}</a>
+            {% if wm_edit %}<a class="setup-chip setup-jump" href="#weights" data-roots="#setup-preview">{% trans "Weights and Minimums" %}</a>{% endif %}
+            {% if more %}<a class="setup-chip setup-jump" href="#options" data-roots="#setup-more">{% trans "Options" %}</a>{% endif %}
+            {% if base %}<a class="setup-chip setup-jump" href="#characteristics" data-roots="#characteristics">{% trans "Base Characteristics" %}</a>{% endif %}
+            {% if locks %}<a class="setup-chip setup-jump" href="#locks" data-roots="#locks">{% trans "Lock Items" %}</a>{% endif %}
+            {% if forbids %}<a class="setup-chip setup-jump" href="#forbids" data-roots="#forbids">{% trans "Forbid Items" %}</a>{% endif %}
+            <span class="setup-jumps-folds"><button type="button" id="setup-open-all" class="setup-action setup-jumps-fold">{% trans "Expand All" %}</button>
+            <button type="button" id="setup-close-all" class="setup-action setup-jumps-fold">{% trans "Collapse All" %}</button></span>
+        </nav>
+        <span id="setup-jumps-unsaved" class="small-explain setup-jumps-unsaved" role="status" data-message="{% trans 'Unsaved changes' %}"></span>
+        <div id="setup-draft" class="setup-preview-keep setup-draft" role="group" aria-labelledby="setup-draft-question" hidden>
+            <p id="setup-draft-question" class="setup-preview-keep-question" role="alert">{% trans "Restore your unsaved changes?" %}</p>
+            <div class="setup-preview-keep-buttons">
+                <button type="button" id="setup-draft-restore" class="button-thin-foreground">{% trans "Restore" %}</button>
+                <button type="button" id="setup-draft-drop" class="button-thin-foreground">{% trans "No" %}</button>
+            </div>
+        </div>
+        {% endif %}
         {% if wm_edit %}{% trans "This will reset the tuning sliders back to the default for your build." as confirm_reset %}{% endif %}
         <form id="main_form" action="{% game_url 'create_project' %}" method="post"{% if wm_edit %} data-confirm-reset="{{ confirm_reset }}"{% endif %}>
         {% if lock_item %}<input type="hidden" name="lock_item" value="{{ lock_item }}">{% endif %}
@@ -101,7 +122,7 @@
             </section>
             {% endif %}
             <div class="setup-zone-form">
-                <table class='register fm-setup-card' role="presentation">
+                <table id="character" class='register fm-setup-card' role="presentation">
                   {% if is_new_char %}<caption class="fm-x"><div class="fm-card-head"><span class="fm-no" aria-hidden="true"></span><h2 class="fm-h2">{% trans "Your character" %}</h2></div></caption>{% endif %}
                   <tr class='register-line'>
                     <td class='input-name'><label for="input-char-name">{% trans "Character Name" %}</label></td> 
@@ -230,12 +251,11 @@
                 <input class='submit-button button-generic setup-primary' name="optimize" type='submit' value="{{ _('Optimize now') }}" />
                 <div class="setup-doors-secondary">
                     <input class='submit-button button-thin-foreground setup-secondary' name="byhand" type='submit' value="{{ _('Create a set by hand') }}" />
-                    <input class='submit-button button-thin-foreground setup-secondary' name="wizard" type='submit' value="{{ _('Continue to Wizard') }}" />
                 </div>
             </div>
-            <div id="save-mode">
-                {% include "chardata/state_engine_all_buttons.html" with include_tailor=True %}
             </div>
+            <div id="save-mode" class="setup-savebar">
+                {% include "chardata/state_engine_all_buttons.html" with include_tailor=True %}
             </div>
         </form>
         {% if locks %}{% include "chardata/item_picker_popup.html" %}{% endif %}
@@ -247,7 +267,7 @@
                     <p id="fm-live-what" class="fm-live-what fm-x"></p>
                     <details id="fm-how" class="fm-how fm-x"><summary>{% trans "How it works" %}</summary></details>
                     <p id="setup-preview-note" class="small-explain setup-preview-note">{% trans "These values update as you choose. Edit any weight or minimum and your build starts with your values." %}</p>
-                    <p id="setup-preview-door" class="small-explain setup-preview-door">{% trans '"Optimize now" and "Continue to Wizard" save the weights and the minimums. "Create a set by hand" saves the weights and only the minimums you edited.' %}</p>
+                    <p id="setup-preview-door" class="small-explain setup-preview-door">{% trans '"Optimize now" saves the weights and the minimums. "Create a set by hand" saves the weights and only the minimums you edited.' %}</p>
                     <p id="setup-preview-empty" class="small-explain setup-preview-empty">{% trans "Pick a class to see the weights and minimums the optimizer will use." %}</p>
                     <div id="setup-preview-edits" class="setup-preview-edits">
                         <p id="setup-preview-edited" class="small-explain setup-preview-edited" aria-live="polite"></p>
