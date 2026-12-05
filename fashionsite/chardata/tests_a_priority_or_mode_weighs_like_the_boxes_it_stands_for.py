@@ -17,6 +17,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.models import Char
 from chardata.smart_build import (ALL_ASPECTS, get_standard_weights, level_minimums,
                                   reapply_weights)
+from chardata.stats_weights import get_stats_weights
 from fashionistapulp.game_versions import GAME_VERSIONS
 from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import set_current_game_version
@@ -441,13 +442,15 @@ class TheChoicesStayWithTheBuildTests(_SetupMixin, TestCase):
         self.assertEqual(_weights_of(char, {'str', 'pvp', 'duel'}),
                          _blob(char, 'stats_weight', {}))
 
-    def test_saving_without_the_wizard_keeps_the_weights_and_the_choices(self):
+    def test_saving_without_the_wizard_keeps_the_balanced_weights_and_the_choices(self):
         char = self.create('dofus3', 'Iop', 200, {'str'},
                            {'priority': 'damage', 'play_mode': 'koli_3v3'})
-        weights, minimums = char.stats_weight, char.minimum_stats
+        base = presets.balanced_weights(char, get_stats_weights(char, persist=False))
+        minimums = char.minimum_stats
         char, state = self.save(char, {'str', 'pvp', 'duel'},
                                 {'priority': 'defense', 'play_mode': 'koli_1v1'}, reapply=False)
-        self.assertEqual((weights, minimums), (char.stats_weight, char.minimum_stats))
+        self.assertEqual(base, presets.balanced_weights(char, get_stats_weights(char, persist=False)))
+        self.assertEqual(minimums, char.minimum_stats)
         self.assertEqual(('damage', 'koli_3v3'),
                          (_options(char)['priority'], _options(char)['play_mode']))
         self.assertEqual(('damage', 'koli_3v3'), (state['priority'], state['play_mode']))
@@ -535,7 +538,7 @@ class TheBuildPageNamesTheModeAndPriorityTests(_SetupMixin, TestCase):
 
 
 _SYNC_FUNCTIONS = ('showMode', 'shownMode', 'tickModeBoxes', 'chooseMode', 'choicesChanged',
-                   'keepRestartForChoices', 'setupChoices')
+                   'setupChoices')
 
 _JQUERY_STUB = """
 var checked = {}, values = {}, shown = {}, handlers = {};
@@ -621,14 +624,14 @@ class ThePageKeepsTheModeAndTheBoxesInStepUnderNodeTests(_SetupMixin, TestCase):
         self.assertEqual(0, done.returncode, done.stderr[-800:])
         return json.loads(done.stdout)
 
-    def test_a_mode_box_ticks_its_option_boxes_and_the_restart_box(self):
-        self.assertEqual([[['koli_1v1'], 'koli_1v1', [True, True], True],
+    def test_a_mode_box_ticks_its_option_boxes(self):
+        self.assertEqual([[['koli_1v1'], 'koli_1v1', [True, True]],
                           [['koli_3v3'], 'koli_3v3', [True, False]],
                           [['pvm_solo'], 'pvm_solo', [False, False]],
                           [[], 'general', [False, False]]],
                          self.run_page_script('dofus3', """
             click("koli_1v1");
-            var duel = [modes(), values["#play-mode"], boxes(), checked["#reapply-cb"]];
+            var duel = [modes(), values["#play-mode"], boxes()];
             click("koli_3v3");
             var group = [modes(), values["#play-mode"], boxes()];
             click("pvm_solo");
@@ -655,38 +658,31 @@ class ThePageKeepsTheModeAndTheBoxesInStepUnderNodeTests(_SetupMixin, TestCase):
                     return [kept, modes(), values["#play-mode"], boxes()];"""
                                                       % (json.dumps(mode), json.dumps(mode))))
 
-    def test_the_restart_box_stays_ticked_while_a_choice_differs_from_the_saved_one(self):
+    def test_a_choice_reads_as_changed_only_while_it_differs_from_the_saved_one(self):
         saved = {'priority': 'balanced', 'play_mode': 'general', 'shown_mode': 'general'}
-        self.assertEqual([[True, True], [False, False]], self.run_page_script('dofus3', """
+        self.assertEqual([True, False], self.run_page_script('dofus3', """
             values[CHOSEN] = "damage"; fire(PRIORITY);
-            checked["#reapply-cb"] = false; fire("#reapply-cb");
-            var kept = [checked["#reapply-cb"], shown["#choices-restart-note"]];
+            var changed = choicesChanged();
             values[CHOSEN] = "balanced"; fire(PRIORITY);
-            checked["#reapply-cb"] = false; fire("#reapply-cb");
-            return [kept, [checked["#reapply-cb"], shown["#choices-restart-note"]]];""", saved))
+            return [changed, choicesChanged()];""", saved))
 
-    def test_unticking_the_mode_the_old_boxes_stand_for_keeps_the_restart_box(self):
+    def test_unticking_the_mode_the_old_boxes_stand_for_reads_as_a_changed_choice(self):
         saved = {'priority': 'balanced', 'play_mode': 'general', 'shown_mode': 'koli_3v3'}
-        self.assertEqual(['general', [False, False], True, True],
+        self.assertEqual(['general', [False, False], True],
                          self.run_page_script('dofus3', """
             checked["#check_pvp"] = true;
             click("koli_3v3");
-            checked["#reapply-cb"] = false; fire("#reapply-cb");
-            return [values["#play-mode"], boxes(), checked["#reapply-cb"],
-                    shown["#choices-restart-note"]];""", saved))
+            return [values["#play-mode"], boxes(), choicesChanged()];""", saved))
 
     def test_an_untouched_mode_posts_the_stored_one(self):
         saved = {'priority': 'balanced', 'play_mode': 'general', 'shown_mode': 'koli_1v1'}
         self.assertEqual([['koli_1v1'], 'general', False], self.run_page_script('dofus3', """
-            keepRestartForChoices();
-            return [modes(), values["#play-mode"], !!shown["#choices-restart-note"]];""",
-                                                                               saved))
+            return [modes(), values["#play-mode"], choicesChanged()];""", saved))
 
-    def test_the_creation_page_forces_nothing(self):
-        self.assertEqual([False, False], self.run_page_script('dofus3', """
+    def test_the_creation_page_reads_no_changed_choice(self):
+        self.assertEqual(False, self.run_page_script('dofus3', """
             values[CHOSEN] = "defense"; fire(PRIORITY);
-            checked["#reapply-cb"] = false; fire("#reapply-cb");
-            return [checked["#reapply-cb"], shown["#choices-restart-note"]];"""))
+            return choicesChanged();"""))
 
     def test_every_box_a_mode_ticks_is_posted_by_the_page(self):
         for version in VERSIONS:
@@ -709,11 +705,8 @@ class ThePageKeepsTheModeAndTheBoxesInStepUnderNodeTests(_SetupMixin, TestCase):
         mode_box = re.search(r'function createModeBox\(.*?\n\}', page, re.S).group(0)
         self.assertNotIn('name=', mode_box)
 
-    def test_the_edit_page_hides_the_restart_note_until_a_choice_changes(self):
+    def test_the_edit_page_has_no_restart_box(self):
         char = self.create('dofus3', 'Iop', 200, {'str'}, button='byhand')
         page = self.client.get('/project/%d/' % char.id).content.decode('utf-8')
-        note = re.search(r'<div[^>]*id="?choices-restart-note"?[^>]*>([^<]+)</div>', page)
-        self.assertIsNotNone(note)
-        self.assertIn('display: none', note.group(0))
-        self.assertEqual('Changing the priority or the mode in the Options column always '
-                         'restarts the wizard.', note.group(1).strip())
+        self.assertNotIn('reapply-cb', page)
+        self.assertNotIn('choices-restart-note', page)

@@ -19,7 +19,8 @@ from chardata.default_elements import version_element
 from chardata.models import Char
 from chardata.options import set_setup_choices
 from chardata.smart_build import (ASPECT_TO_NAME, get_char_aspects, get_elements,
-                                  get_standard_weights, inert_aspects, set_char_aspects)
+                                  get_standard_weights, inert_aspects, recomputed_minimums,
+                                  set_char_aspects)
 from chardata.stats_weights import get_stats_weights
 from chardata.translation_util import localized_stat_name
 from chardata.version_compat import class_exists_in_version, first_class_with_data
@@ -391,13 +392,49 @@ def solved_aspects(aspects, priority):
     return set(aspects) | PRIORITY_BY_KEY[offered_priority(priority)].aspects
 
 
+def _guard_choice(guard_pct):
+    if guard_pct is None:
+        return {}
+    guard_pct = offered_guard(guard_pct)
+    return {'guard_pct': None if guard_pct == GUARD_DEFAULT_PERCENT else guard_pct}
+
+
+def _stored_choices(priority, play_mode):
+    return {'priority': None if priority == DEFAULT_PRIORITY else priority,
+            'play_mode': None if play_mode == DEFAULT_PLAY_MODE else play_mode}
+
+
+def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE):
+    """(boxes, weights, minimums) a recompute gives the build at its class and level, without saving anything."""
+    boxes = with_mode_boxes(aspects, play_mode)
+    solved = solved_aspects(boxes, priority)
+    probe = Char(char_class=char.char_class, level=char.level, game_version=char.game_version,
+                 aspects=pickle.dumps(solved), minimum_stats=char.minimum_stats)
+    return boxes, get_standard_weights(probe), recomputed_minimums(probe, solved)
+
+
+def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
+                       recompute=False, guard_pct=None, keep=False):
+    """The build details page's apply_setup_choices: a recompute rewrites the weights and minimums only, never the options; keep stores the priority and mode without touching them."""
+    if keep and not recompute:
+        boxes = with_mode_boxes(aspects, play_mode)
+        set_char_aspects(char, boxes, False)
+        set_setup_choices(char, dict(_guard_choice(guard_pct), **_stored_choices(priority, play_mode)))
+        return boxes
+    if not recompute:
+        return apply_setup_choices(char, aspects, priority, play_mode, False, guard_pct=guard_pct)
+    boxes, weights, minimums = recomputed_setup(char, aspects, priority, play_mode)
+    char.stats_weight = pickle.dumps(weights)
+    char.minimum_stats = pickle.dumps(minimums)
+    set_char_aspects(char, boxes, False)
+    set_setup_choices(char, dict(_guard_choice(guard_pct), **_stored_choices(priority, play_mode)))
+    return boxes
+
+
 def apply_setup_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
                         reset=True, set_minimums=True, guard_pct=None):
     """Saves the boxes and the mode's as aspects, weighs them with the priority's too, keeps non-default choices; without a reset only the boxes and the safeguard change."""
-    guard = {}
-    if guard_pct is not None:
-        guard_pct = offered_guard(guard_pct)
-        guard['guard_pct'] = None if guard_pct == GUARD_DEFAULT_PERCENT else guard_pct
+    guard = _guard_choice(guard_pct)
     if not reset:
         set_char_aspects(char, aspects, False)
         # The safeguard does not change the weights
@@ -410,9 +447,7 @@ def apply_setup_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFA
         set_char_aspects(char, boxes, False)
     else:
         set_char_aspects(char, boxes, True, set_minimums)
-    set_setup_choices(char, dict(guard, **{
-        'priority': None if priority == DEFAULT_PRIORITY else priority,
-        'play_mode': None if play_mode == DEFAULT_PLAY_MODE else play_mode}))
+    set_setup_choices(char, dict(guard, **_stored_choices(priority, play_mode)))
     return boxes
 
 
@@ -476,10 +511,32 @@ def _standard_weights(char, aspects, table=True):
     return get_stats_weights(build, persist=False)
 
 
-def balanced_weights(char, weights):
-    """The build's weights less what its priority adds, so the player's own changes stay."""
+def move_priority_push(char, old_priority, old_boxes):
+    """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes, from the weight table balanced_weights will pick."""
+    weights = dict(get_stats_weights(char, persist=False))
+    if old_priority != DEFAULT_PRIORITY:
+        weights = balanced_weights(char, weights, old_priority, old_boxes)
     priority, _play_mode = stored_choices(char)
-    boxes = get_char_aspects(char)
+    if priority != DEFAULT_PRIORITY:
+        boxes = get_char_aspects(char)
+        balanced, with_priority = min(
+            ((_standard_weights(char, boxes, table),
+              _standard_weights(char, solved_aspects(boxes, priority), table))
+             for table in (True, False)),
+            key=lambda pair: sum(1 for key, value in weights.items() if value != pair[0].get(key)))
+        for key, value in weights.items():
+            push = with_priority.get(key, 0) - balanced.get(key, 0)
+            if push and isinstance(value, (int, float)):
+                weights[key] = value + push
+    char.stats_weight = pickle.dumps(weights)
+
+
+def balanced_weights(char, weights, priority=None, boxes=None):
+    """The build's weights less what its priority adds, so the player's own changes stay; priority and boxes default to the build's own."""
+    if priority is None:
+        priority, _play_mode = stored_choices(char)
+    if boxes is None:
+        boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, priority)
     variants = []
     # A build saved before the weight table, or after it, still counts as untouched

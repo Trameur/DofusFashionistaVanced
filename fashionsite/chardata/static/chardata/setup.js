@@ -220,6 +220,158 @@ function setupEditGate(env) {
     };
 }
 
+function setupBlockRows($block) {
+    var rows = {};
+    $block.find('.wm-row').not('.wm-max-row').each(function() {
+        var $row = $(this);
+        var $weight = $row.find('.wm-weight-input');
+        var $min = $row.find('.wm-min-input');
+        rows[$row.attr('data-key')] = {
+            weight: $weight.length ? $weight.val() : undefined,
+            min: $min.length ? $min.val() : undefined,
+            aggregate: $row.hasClass('wm-aggregate')
+        };
+    });
+    return rows;
+}
+
+function setupBlockMaximums($block) {
+    return $block.find('.wm-max-row').map(function() {
+        return {key: $(this).find('.wm-max-stat').val(), mode: $(this).find('.wm-max-mode').val(),
+                value: $(this).find('.wm-max-input').val()};
+    }).get();
+}
+
+function setupStateRows(state, current) {
+    var rows = {};
+    for (var key in current) {
+        if (!Object.prototype.hasOwnProperty.call(current, key)) {
+            continue;
+        }
+        var weight = state.weights[key];
+        var min = state.minimums[key];
+        rows[key] = {weight: weight === undefined || weight === null ? 0 : weight,
+                     min: min === undefined || min === null ? '' : min,
+                     aggregate: current[key].aggregate};
+    }
+    return rows;
+}
+
+function setupMaximumsMap(list) {
+    var kept = {};
+    for (var i = 0; i < (list || []).length; i++) {
+        var value = setupWhole(list[i].value);
+        if (list[i].key && value !== null) {
+            kept[list[i].key] = {value: value, mode: list[i].mode};
+        }
+    }
+    return kept;
+}
+
+function setupSameMaximums(before, after) {
+    var was = setupMaximumsMap(before);
+    var now = setupMaximumsMap(after);
+    var keys = Object.keys(was).sort();
+    if (JSON.stringify(keys) !== JSON.stringify(Object.keys(now).sort())) {
+        return false;
+    }
+    for (var i = 0; i < keys.length; i++) {
+        if (was[keys[i]].value !== now[keys[i]].value || was[keys[i]].mode !== now[keys[i]].mode) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function setupAllFields(current) {
+    var fields = [];
+    var keys = Object.keys(current).sort();
+    for (var i = 0; i < keys.length; i++) {
+        var row = current[keys[i]];
+        if (row.aggregate) {
+            continue;
+        }
+        var weight = setupWhole(row.weight);
+        if (row.weight !== undefined && weight !== null) {
+            fields.push(['weight_' + keys[i], String(weight)]);
+        }
+        if (row.min !== undefined) {
+            var min = setupWhole(row.min);
+            fields.push(['min_' + keys[i], min === null ? '' : String(min)]);
+        }
+    }
+    return fields;
+}
+
+function setupBlockPost(env) {
+    var fields = [];
+    var weights = false;
+    var minimums = false;
+    var maximums = env.recompute || !setupSameMaximums(env.maximumsBefore, env.maximumsNow);
+    var edited = env.recompute ? setupAllFields(env.current)
+        : setupTouchedFields(setupEdits(env.baseline, env.current));
+    if (env.reset && !env.recompute) {
+        edited = edited.filter(function(field) { return field[0].indexOf('weight_') !== 0; })
+            .concat(setupAllFields(env.current).filter(function(field) {
+                return field[0].indexOf('weight_') === 0;
+            }));
+    }
+    for (var i = 0; i < edited.length; i++) {
+        fields.push(edited[i]);
+        if (edited[i][0].indexOf('weight_') === 0) {
+            weights = true;
+        } else {
+            minimums = true;
+        }
+    }
+    if (maximums) {
+        minimums = true;
+        fields.push(['max_posted', '1']);
+        for (var j = 0; j < env.maximumsNow.length; j++) {
+            fields.push(['max_stat', env.maximumsNow[j].key]);
+            fields.push(['max_mode', env.maximumsNow[j].mode]);
+            var whole = setupWhole(env.maximumsNow[j].value);
+            fields.push(['max_value', whole === null ? env.maximumsNow[j].value : String(whole)]);
+        }
+    }
+    if (env.reset) {
+        weights = true;
+        fields.push(['weights_reset', '1']);
+    }
+    var groups = [];
+    if (weights) {
+        groups.push('weights');
+    }
+    if (minimums) {
+        groups.push('minimums');
+    }
+    return {reapply: !!env.recompute, groups: groups, fields: fields};
+}
+
+function setupBlockCounts(current, maximums, defaults) {
+    var counts = {minimums: 0, maximums: Object.keys(setupMaximumsMap(maximums)).length, weights: 0};
+    for (var key in current) {
+        if (!Object.prototype.hasOwnProperty.call(current, key) || current[key].aggregate) {
+            continue;
+        }
+        if (current[key].min !== undefined && !setupBlank(current[key].min)) {
+            counts.minimums += 1;
+        }
+        if (current[key].weight !== undefined && Object.prototype.hasOwnProperty.call(defaults, key)
+                && !setupSameValue(defaults[key], current[key].weight)) {
+            counts.weights += 1;
+        }
+    }
+    return counts;
+}
+
+function setupEditGateStep(answered, query, same) {
+    if (query === answered || same) {
+        return {ask: false, answered: query};
+    }
+    return {ask: true, answered: answered};
+}
+
 function setupWriteLive(node, text) {
     if (node.text() === text) {
         return false;
@@ -1168,7 +1320,8 @@ $(document).ready(function() {
 $(document).ready(function() {
     var $panel = $('#setup-preview');
     var $form = $('#main_form');
-    if (!$panel.length || !$form.length || !window.fetch || typeof wmInit !== 'function') {
+    if (!$panel.length || $panel.is('[data-edit]') || !$form.length || !window.fetch
+            || typeof wmInit !== 'function') {
         return;
     }
     var url = $panel.attr('data-preview-url');
@@ -1230,21 +1383,7 @@ $(document).ready(function() {
     }
 
     function readFields() {
-        var rows = {};
-        $block.find('.wm-row').each(function() {
-            var $row = $(this);
-            if ($row.is('[data-sum]')) {
-                return;
-            }
-            var $weight = $row.find('.wm-weight-input');
-            var $min = $row.find('.wm-min-input');
-            rows[$row.attr('data-key')] = {
-                weight: $weight.length ? $weight.val() : undefined,
-                min: $min.length ? $min.val() : undefined,
-                aggregate: $row.hasClass('wm-aggregate')
-            };
-        });
-        return rows;
+        return setupBlockRows($block);
     }
 
     function fitTapes() {
@@ -1512,6 +1651,315 @@ $(document).ready(function() {
         schedule();
     });
     schedule();
+});
+
+$(document).ready(function() {
+    var $panel = $('#setup-preview');
+    var $form = $('#main_form');
+    if (!$panel.is('[data-edit]') || !$form.length || typeof wmInit !== 'function') {
+        return;
+    }
+    var url = $panel.attr('data-preview-url');
+    var $details = $('#setup-preview-details');
+    var $block = $('#setup-preview-block');
+    var $badge = $('#setup-preview-badge');
+    var $keep = $('#setup-preview-keep');
+    var $changes = $('#setup-preview-changes');
+    var defaults = JSON.parse(document.getElementById('wm-defaults').textContent) || {};
+    var stored = JSON.parse(document.getElementById('wm-state').textContent);
+    var api = wmInit('', {form: '#main_form', mode: 'edit', changed: edited});
+    var baseline = setupBlockRows($block);
+    var storedMaximums = stored.maximums || [];
+    var recompute = false;
+    var answered = null;
+    var held = null;
+    var heldQuery = null;
+    var previews = {};
+    var defaultsByQuery = {};
+    var sent = null;
+    var timer = null;
+    var failedQuery = null;
+    var pendingSave = null;
+    var saveButton = 'button-save';
+
+    function setDefaults(weights) {
+        defaults = weights;
+        api.defaults(weights);
+    }
+
+    function previewPending() {
+        var current = query();
+        return !!window.fetch && current !== null && current !== answered && current !== failedQuery;
+    }
+
+    function releaseSave(asked) {
+        var button = pendingSave;
+        pendingSave = null;
+        if (button && !asked) {
+            window.setTimeout(function() { $('#' + button).trigger('click'); }, 0);
+        }
+    }
+
+    function resetField() {
+        return document.getElementById('weights_reset');
+    }
+
+    function temporixBox() {
+        return $('#setup-more input[name="temporix"]');
+    }
+
+    function query() {
+        var boxes = [];
+        $form.find('input[type="checkbox"][name^="check_"]:checked').each(function() {
+            boxes.push(this.name.substring('check_'.length));
+        });
+        var $temporix = temporixBox();
+        return setupPreviewQuery({
+            className: $('#select-char-class').val(),
+            level: $.trim($('#input-char-level').val()),
+            boxes: boxes,
+            priority: $form.find('input[name="priority"]:checked').val(),
+            playMode: $('#play-mode').val(),
+            temporix: $temporix.length ? $temporix.prop('checked') : null
+        });
+    }
+
+    function showSummary() {
+        if (held !== null) {
+            return;
+        }
+        var text = wmBlockSummary(setupBlockCounts(setupBlockRows($block),
+                                                   setupBlockMaximums($block), defaults));
+        $badge.text(text).prop('hidden', !text).removeClass('setup-asking');
+    }
+
+    function ask(on) {
+        $keep.prop('hidden', !on);
+        if (on) {
+            $badge.text($.trim($('#setup-preview-keep-question').text()))
+                .prop('hidden', false).addClass('setup-asking');
+        } else {
+            showSummary();
+        }
+    }
+
+    function syncTemporixNote() {
+        var $temporix = temporixBox();
+        if ($temporix.length) {
+            $block.find('#section-apmprange > .wm-note').prop('hidden', !$temporix.prop('checked'));
+        }
+    }
+
+    function sameAsShown(state) {
+        var current = setupBlockRows($block);
+        return setupTouchedFields(setupEdits(setupStateRows(state, current), current)).length === 0;
+    }
+
+    function decide(key) {
+        var state = previews[key];
+        if (!state || key !== query()) {
+            return;
+        }
+        api.caps(state.caps || {});
+        if (state.weights) {
+            setDefaults(state.weights);
+        }
+        var step = setupEditGateStep(answered, key, key !== answered && sameAsShown(state));
+        answered = step.answered;
+        held = step.ask ? state : null;
+        heldQuery = step.ask ? key : null;
+        ask(step.ask);
+        releaseSave(step.ask);
+    }
+
+    var loop = setupPreviewLoop({
+        query: query,
+        newController: function() { return window.AbortController ? new AbortController() : null; },
+        load: function(key, signal) {
+            var options = {credentials: 'same-origin', headers: {'Accept': 'application/json'}};
+            if (signal) {
+                options.signal = signal;
+            }
+            return window.fetch(url + '?' + key, options).then(function(response) {
+                if (!response.ok) {
+                    throw new Error('status ' + response.status);
+                }
+                return response.json();
+            });
+        },
+        show: function(state, key) {
+            previews[key] = state;
+            decide(key);
+        },
+        settled: function() { decide(query()); },
+        failed: function() {
+            failedQuery = query();
+            held = null;
+            ask(false);
+            releaseSave(false);
+        }
+    });
+
+    function schedule(event) {
+        if (event && $(event.target).closest('#setup-preview').length) {
+            return;
+        }
+        syncTemporixNote();
+        if (!window.fetch) {
+            return;
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(loop.refresh, SETUP_PREVIEW.debounceMs);
+    }
+
+    function edited() {
+        showSummary();
+        if (typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
+    function keepEdits() {
+        held = null;
+        answered = heldQuery;
+        ask(false);
+        setupWriteLive($changes, '');
+    }
+
+    function recomputeNow() {
+        var state = held;
+        if (!state) {
+            return;
+        }
+        var before = setupBlockRows($block);
+        var maximums = setupBlockMaximums($block);
+        held = null;
+        answered = heldQuery;
+        recompute = true;
+        api.applyState($.extend({}, state, {maximums: maximums}));
+        var changes = setupPreviewChanges(before, setupBlockRows($block));
+        var names = [];
+        $block.find('.wm-row').each(function() {
+            if (changes[$(this).attr('data-key')] && !$(this).hasClass('wm-aggregate')) {
+                names.push($.trim($(this).find('.wm-name').first().clone().find('.small-explain, img').remove().end().text()));
+            }
+        });
+        ask(false);
+        setupWriteLive($changes, setupPreviewSummary(names, names.length));
+        edited();
+    }
+
+    function boxesMoved() {
+        var saved = (window.initialStateStateEngine || {}).char_build_aspects || {};
+        var moved = false;
+        $form.find('input[type="checkbox"][name^="check_"]').each(function() {
+            moved = moved || this.checked !== !!saved[this.name.substring('check_'.length)];
+        });
+        return moved;
+    }
+
+    function prioritySet() {
+        var saved = (window.initialStateStateEngine || {}).priority;
+        var now = $form.find('input[name="priority"]:checked').val();
+        return (!!saved && saved !== 'balanced') || (!!now && now !== 'balanced');
+    }
+
+    function choicesMoved() {
+        return (typeof choicesChanged === 'function' && choicesChanged()) || (prioritySet() && boxesMoved());
+    }
+
+    function recomputes() {
+        return recompute || choicesMoved();
+    }
+
+    function sendsRecompute() {
+        var state = previews[query()];
+        return recompute || (choicesMoved() && !!state && sameAsShown(state));
+    }
+
+    window.setupWeightsRecomputes = recomputes;
+    window.setupWeightsSending = function() {
+        if (held !== null) {
+            $details.prop('open', true);
+            $('#setup-preview-keep-yes').trigger('focus');
+            return false;
+        }
+        if (previewPending()) {
+            pendingSave = saveButton;
+            window.clearTimeout(timer);
+            loop.refresh();
+            return false;
+        }
+        $form.find('input.setup-weights-field').remove();
+        var current = setupBlockRows($block);
+        var maximums = setupBlockMaximums($block);
+        var post = setupBlockPost({baseline: baseline, current: current,
+                                   maximumsBefore: storedMaximums, maximumsNow: maximums,
+                                   recompute: sendsRecompute(), reset: $(resetField()).val() === '1'});
+        var fields = post.fields.slice();
+        $.each(post.groups, function(i, group) {
+            fields.unshift(['setup_weights', group]);
+        });
+        if (post.reapply) {
+            fields.unshift(['reapply', 'reapply']);
+        } else if (choicesMoved()) {
+            fields.unshift(['keep_choices', '1']);
+        }
+        $.each(fields, function(i, field) {
+            $('<input type="hidden" class="setup-weights-field">').attr({name: field[0], value: field[1]})
+                .appendTo($form);
+        });
+        sent = JSON.stringify([current, maximums]);
+        return true;
+    };
+    window.setupWeightsRestore = function(saved, afterSave) {
+        var editedMeanwhile = afterSave && sent !== null
+            && sent !== JSON.stringify([setupBlockRows($block), setupBlockMaximums($block)]);
+        sent = null;
+        $form.find('input.setup-weights-field').remove();
+        if (editedMeanwhile) {
+            baseline = setupStateRows(saved, setupBlockRows($block));
+        } else {
+            api.applyState(saved);
+            baseline = setupBlockRows($block);
+        }
+        $(resetField()).val('0');
+        storedMaximums = saved.maximums || [];
+        recompute = false;
+        held = null;
+        answered = query();
+        failedQuery = null;
+        pendingSave = null;
+        setDefaults(previews[answered] ? previews[answered].weights
+                    : (defaultsByQuery[answered] || defaults));
+        defaultsByQuery[answered] = defaults;
+        syncTemporixNote();
+        ask(false);
+        setupWriteLive($changes, '');
+        if (editedMeanwhile) {
+            edited();
+        }
+    };
+
+    $keep.on('click', '#setup-preview-keep-yes', keepEdits);
+    $keep.on('click', '#setup-preview-keep-no', recomputeNow);
+    $block.on('change input', '.wm-input', edited);
+    $form.on('change input', schedule);
+    document.addEventListener('click', function(event) {
+        var button = event.target && event.target.closest
+            && event.target.closest('#button-save, #button-save-and-tailor');
+        if (button) {
+            saveButton = button.id;
+        }
+    }, true);
+    answered = query();
+    defaultsByQuery[answered] = defaults;
+    syncTemporixNote();
+    showSummary();
+    if (document.documentElement.classList.contains('fm-modern') && window.matchMedia
+            && window.matchMedia('(min-width: 901px)').matches) {
+        $details.prop('open', true);
+    }
 });
 
 $(document).ready(function() {

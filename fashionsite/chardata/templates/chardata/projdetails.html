@@ -80,7 +80,8 @@
             </details>
         </section>
         {% endif %}
-        <form id="main_form" action="{% game_url 'create_project' %}" method="post">
+        {% if wm_edit %}{% trans "This will reset the tuning sliders back to the default for your build." as confirm_reset %}{% endif %}
+        <form id="main_form" action="{% game_url 'create_project' %}" method="post"{% if wm_edit %} data-confirm-reset="{{ confirm_reset }}"{% endif %}>
         {% if lock_item %}<input type="hidden" name="lock_item" value="{{ lock_item }}">{% endif %}
             {% csrf_token %}
             {% if is_new_char %}
@@ -150,6 +151,27 @@
             <input type="hidden" name="play_mode" id="play-mode" value="general">
             <br>
             </div>
+            {% if wm_edit %}
+            <section id="setup-preview" class="setup-preview setup-weights fm-setup-card" aria-labelledby="setup-preview-title" data-edit="true" data-preview-url="{% game_url 'build_setup_preview' char_id %}">
+                <details id="setup-preview-details">
+                    <summary class="setup-preview-summary big-text"><span id="setup-preview-title">{% trans "Weights and Minimums" %}</span><span id="setup-preview-badge" class="setup-badge" hidden></span></summary>
+                    <div id="setup-preview-body" class="setup-preview-body">
+                        <div id="setup-preview-keep" class="setup-preview-keep" role="group" aria-labelledby="setup-preview-keep-question" hidden>
+                            <p id="setup-preview-keep-question" class="setup-preview-keep-question" role="alert">{% trans "Keep your edits?" %}</p>
+                            <p class="small-explain setup-preview-keep-hint">{% trans "Your last choice changes the preset values." %}</p>
+                            <div class="setup-preview-keep-buttons">
+                                <button type="button" id="setup-preview-keep-yes" class="button-thin-foreground">{% trans "Keep my edits" %}</button>
+                                <button type="button" id="setup-preview-keep-no" class="button-thin-foreground">{% trans "Recompute from the preset" %}</button>
+                            </div>
+                        </div>
+                        <p id="setup-preview-changes" class="small-explain setup-preview-changes" aria-live="polite"></p>
+                        <div id="setup-preview-block" class="wm-page setup-preview-block">
+                            {% include "chardata/weights_minimums_block.html" %}
+                        </div>
+                    </div>
+                </details>
+            </section>
+            {% endif %}
 
             <div class="setup-zone-options">
             <details id="advanced-options" class="advanced-options">
@@ -199,8 +221,6 @@
                 </div>
             </div>
             <div id="save-mode">
-                <label><input type="checkbox" class="click-modifies-state" name="reapply" value="reapply" id="reapply-cb"><span class='input-name'>{% trans "Restart wizard upon saving" %}</span></label><br>
-                <div id="choices-restart-note" class="small-explain" style="display: none;">{% trans "Changing the priority or the mode in the Options column always restarts the wizard." %}</div><br>
                 {% include "chardata/state_engine_all_buttons.html" with include_tailor=True %}
             </div>
             </div>
@@ -358,6 +378,9 @@ function showSavedOptions(state, afterSave) {
     if (state["more"] && typeof setupMoreRestore === 'function') {
         setupMoreRestore(state["more"], afterSave);
     }
+    if (state["weights"] && typeof setupWeightsRestore === 'function') {
+        setupWeightsRestore(state["weights"], afterSave);
+    }
 }
 
 function showSavedState(state) {
@@ -385,7 +408,6 @@ function initChoices(state) {
     $("#guard-percent").val(String(state["guard_pct"]));
     showSavedTurnReach(state);
     showChosenOptions();
-    keepRestartForChoices();
 }
 
 function showChosenOptions() {
@@ -429,8 +451,6 @@ function chooseMode(mode, ticked) {
     showMode(chosen);
     $("#play-mode").val(chosen);
     tickModeBoxes(chosen);
-    $("#reapply-cb").prop('checked', true);
-    keepRestartForChoices();
 }
 
 function choicesChanged() {
@@ -440,20 +460,8 @@ function choicesChanged() {
                        || shownMode() !== saved["shown_mode"]);
 }
 
-function keepRestartForChoices() {
-    var changed = choicesChanged();
-    if (changed) {
-        $("#reapply-cb").prop('checked', true);
-    }
-    $("#choices-restart-note").toggle(changed);
-}
-
 function setupChoices() {
-    $("input[name='priority']").change(function() {
-        $("#reapply-cb").prop('checked', true);
-        keepRestartForChoices();
-        showChosenOptions();
-    });
+    $("input[name='priority']").change(showChosenOptions);
     $.each(modeLayout, function(i, mode) {
         $("#mode_" + mode[0]).change(function() {
             chooseMode(mode[0], $("#mode_" + mode[0]).prop('checked'));
@@ -463,7 +471,6 @@ function setupChoices() {
     if ($("input[name='turn_reach']").length) {
         $("input[name='turn_reach']").change(showTurnDistance);
     }
-    $("#reapply-cb").change(keepRestartForChoices);
 }
 
 function initAspectState(aspectState) {
@@ -627,7 +634,11 @@ function saveButtonClicked() {
         highlightAspectRules();
         return null;
     }
-    if ($("#reapply-cb").prop('checked') && warnOnceWithoutElement()) {
+    var recomputes = typeof setupWeightsRecomputes === 'function' && setupWeightsRecomputes();
+    if (recomputes && warnOnceWithoutElement()) {
+        return null;
+    }
+    if (typeof setupWeightsSending === 'function' && !setupWeightsSending()) {
         return null;
     }
     if (typeof setupMoreSending === 'function') {
@@ -674,7 +685,6 @@ $(document).ready(function() {
             $("#table-checkboxes-column-" + columnIndex).append(box);
             box.find("input").prop('checked', initialState["char_build_aspects"][aspect]);
             box.change(function() {
-                $("#reapply-cb").prop('checked', true);
                 if (!lacksElement()) {
                     forgetNoElementWarning();
                 }
@@ -685,10 +695,6 @@ $(document).ready(function() {
         $("#table-checkboxes-column-1").append(createModeBox(mode[0], mode[1], modeToTip[mode[0]]));
     });
 
-    $("#input-char-level").change(function() {
-        $("#reapply-cb").prop('checked', true);
-    });
-    
     setupCheckboxes();
     setupChoices();
     
@@ -733,13 +739,12 @@ $(document).ready(function() {
     }
     
     $("#button-discard-changes").click(function() {
-        $("#reapply-cb").prop('checked', false);
         forgetNoElementWarning();
     });
 });
 
 </script>
-{% if is_new_char and can_create %}
+{% if wm_setup %}
 <script src="{% static "chardata/weights_minimums.js" %}"></script>
 {% endif %}
 {% if more %}<script src="{% static "chardata/setup.js" %}"></script>{% endif %}

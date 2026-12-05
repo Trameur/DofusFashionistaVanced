@@ -53,6 +53,7 @@ urlpatterns = [
 
     re_path(r'^setup/$', create_project_view.setup, name='setup'),
     re_path(r'^setuppreview/$', setup_preview.setup_preview, name='setup_preview'),
+    re_path(r'^setuppreview/(?P<char_id>\d+)/$', setup_preview.build_preview, name='build_setup_preview'),
     re_path(r'^quickstart/$', coaching_view.coaching, name='quickstart'),
     re_path(r'^smartbuild/$', nl_build_view.smart_build, name='smart_build'),
     re_path(r'^import/dofusbook/$', dofusbook_view.dofusbook, name='dofusbook_import'),

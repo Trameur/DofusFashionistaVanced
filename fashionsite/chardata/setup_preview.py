@@ -13,10 +13,12 @@ from django.views.decorators.http import require_safe
 from chardata.data_versions import current_data_version
 from chardata.models import Char
 from chardata.presets import (DEFAULT_PLAY_MODE, DEFAULT_PRIORITY, GUARD_KIND, PRIORITY_BY_KEY,
-                              play_modes, setup_boxes, solved_aspects, with_mode_boxes,
-                              within_focus_limit)
+                              play_modes, recomputed_setup, setup_boxes, solved_aspects,
+                              with_mode_boxes, within_focus_limit)
 from chardata.smart_build import (ALL_ASPECTS, get_standard_weights, inert_aspects,
                                   level_minimums)
+from chardata.temporix_mode import char_uses_temporix
+from chardata.util import get_char_or_raise
 from chardata.version_compat import class_exists_in_version, first_class_with_data
 from chardata.weights_minimums import _caps, block_context, page_state
 from fashionistapulp.dofus_constants import CHARACTER_CLASSES
@@ -65,6 +67,31 @@ def preview_state(game_version, char_class, level, aspects,
         char = _preview_char(game_version, char_class, level, aspects, priority, play_mode,
                              temporix)
         return dict(page_state(char), caps=_caps(char))
+
+
+def build_preview_state(char, char_class, level, aspects, priority=DEFAULT_PRIORITY,
+                        play_mode=DEFAULT_PLAY_MODE, temporix=None):
+    """What a recompute on the build details page would store, for these choices; writes nothing."""
+    game_version = char.game_version or 'dofus3'
+    if temporix is None:
+        temporix = char_uses_temporix(char)
+    with _in_version(game_version):
+        probe = Char(char_class=char_class, level=level, game_version=game_version,
+                     minimum_stats=char.minimum_stats,
+                     options=pickle.dumps({'temporix': True} if temporix else {}))
+        _boxes, weights, minimums = recomputed_setup(probe, aspects, priority, play_mode)
+        probe.stats_weight = pickle.dumps(weights)
+        probe.minimum_stats = pickle.dumps(minimums)
+        return dict(page_state(probe), caps=_caps(probe))
+
+
+def edit_panel_context(char):
+    """The weights and minimums block of the build details page, editable, with the maximums."""
+    context = block_context(char)
+    context['wm_state'] = dict(context['wm_state'], caps=_caps(char))
+    context.update(wm_setup=True, wm_edit=True,
+                   temporix_switch=version_has_temporix(char.game_version or 'dofus3'))
+    return context
 
 
 def panel_context(game_version):
@@ -124,7 +151,7 @@ def _ticked_aspects(query, game_version):
     return aspects
 
 
-def _parsed_query(query, game_version):
+def _parsed_query(query, game_version, temporix_default=False):
     char_class = _single(query, 'class')
     if char_class not in CHARACTER_CLASSES or not class_exists_in_version(char_class, game_version):
         raise _InvalidPreview('class')
@@ -138,7 +165,7 @@ def _parsed_query(query, game_version):
     play_mode = _single(query, 'play_mode', DEFAULT_PLAY_MODE)
     if play_mode not in [key for key, _label in play_modes(game_version)]:
         raise _InvalidPreview('play_mode')
-    temporix = False
+    temporix = temporix_default
     if 'temporix' in query:
         if not version_has_temporix(game_version):
             raise _InvalidPreview('temporix')
@@ -157,4 +184,16 @@ def setup_preview(request):
         _preview_body(game_version, current_data_version(game_version), *parsed),
         content_type='application/json')
     patch_cache_control(response, max_age=CACHE_SECONDS)
+    return response
+
+
+@require_safe
+def build_preview(request, char_id):
+    char = get_char_or_raise(request, char_id)
+    try:
+        parsed = _parsed_query(request.GET, char.game_version or 'dofus3', None)
+    except _InvalidPreview as problem:
+        return JsonResponse({'error': 'invalid', 'field': problem.field}, status=400)
+    response = JsonResponse(build_preview_state(char, *parsed))
+    patch_cache_control(response, private=True, no_cache=True)
     return response
