@@ -250,19 +250,17 @@ function wmInit(postUrl, options) {
             var cap = caps[rowOf(this).attr('data-key')];
             $(this).text(cap === undefined || cap === null ? '' : '/' + cap);
         });
-        var clamped = false;
         $('.wm-min-input').each(function() {
             var cap = caps[rowOf(this).attr('data-key')];
+            var value = $(this).val();
             if (cap === undefined || cap === null) {
                 $(this).removeAttr('max');
             } else {
                 $(this).attr('max', cap);
-                var before = $(this).val();
-                clampToCap($(this));
-                clamped = clamped || $(this).val() !== before;
             }
+            rowOf(this).toggleClass('wm-cap-hit', cap !== undefined && cap !== null && value !== ''
+                                    && Number(value) > Number(cap));
         });
-        return clamped;
     }
 
     function applyState(newState) {

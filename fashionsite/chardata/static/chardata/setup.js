@@ -1689,7 +1689,7 @@ $(document).ready(function() {
 
     function previewPending() {
         var current = query();
-        return !!window.fetch && current !== answered && current !== failedQuery;
+        return !!window.fetch && current !== null && current !== answered && current !== failedQuery;
     }
 
     function releaseSave(asked) {
@@ -1760,9 +1760,7 @@ $(document).ready(function() {
         if (!state || key !== query()) {
             return;
         }
-        if (api.caps(state.caps || {})) {
-            edited();
-        }
+        api.caps(state.caps || {});
         if (state.weights) {
             setDefaults(state.weights);
         }
@@ -1851,8 +1849,23 @@ $(document).ready(function() {
         edited();
     }
 
+    function boxesMoved() {
+        var saved = (window.initialStateStateEngine || {}).char_build_aspects || {};
+        var moved = false;
+        $form.find('input[type="checkbox"][name^="check_"]').each(function() {
+            moved = moved || this.checked !== !!saved[this.name.substring('check_'.length)];
+        });
+        return moved;
+    }
+
+    function prioritySet() {
+        var saved = (window.initialStateStateEngine || {}).priority;
+        var now = $form.find('input[name="priority"]:checked').val();
+        return (!!saved && saved !== 'balanced') || (!!now && now !== 'balanced');
+    }
+
     function choicesMoved() {
-        return typeof choicesChanged === 'function' && choicesChanged();
+        return (typeof choicesChanged === 'function' && choicesChanged()) || (prioritySet() && boxesMoved());
     }
 
     function recomputes() {
