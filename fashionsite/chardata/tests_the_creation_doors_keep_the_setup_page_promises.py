@@ -548,10 +548,12 @@ class TheNoElementWarningRunsUnderNodeTests(_DoorMixin, TestCase):
             'checked["check_vit"] = checked["check_res"] = checked["check_dam"] = true;'
             'return [checkAndSubmit(), !!shown["no-element-warning"]];'))
 
-    def test_saving_warns_only_when_the_wizard_restarts(self):
+    def test_saving_warns_only_when_the_save_recomputes(self):
         self.assertEqual(['form', None, 'form'], self.run_page_script(
+            'var recomputes = false;'
+            'setupWeightsRecomputes = function() { return recomputes; };'
             'var kept = saveButtonClicked();'
-            'checked["reapply-cb"] = true;'
+            'recomputes = true;'
             'return [kept, saveButtonClicked(), saveButtonClicked()];'))
 
     def test_forgetting_the_warning_hides_it_and_warns_again_next_time(self):

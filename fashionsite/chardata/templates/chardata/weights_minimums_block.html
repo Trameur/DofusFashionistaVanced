@@ -1,9 +1,9 @@
 {% load i18n l10n %}
-    {% if not wm_setup %}<input type="hidden" name="weights_reset" id="weights_reset" value="0">{% endif %}
+    {% if not wm_setup %}<input type="hidden" name="weights_reset" id="weights_reset" value="0">{% elif wm_edit %}<input type="hidden" id="weights_reset" value="0">{% endif %}
     <p class="small-explain wm-intro">{% trans "A weight is what one point of a characteristic is worth to this build: raising it makes the Fashionista give up other characteristics for it. A minimum is a value every set must reach. Leave a minimum empty when it does not matter." %}</p>
     <span id="wm-col-weight" hidden>{% trans "Weight" %}</span>
     <span id="wm-col-min" hidden>{% trans "Minimum" %}</span>
-    {% if not wm_setup %}<div class="wm-tools">
+    {% if not wm_setup or wm_edit %}<div class="wm-tools">
         <button type="button" class="button-thin-foreground" id="button-reset-weights">{% trans "Reset to default" %}</button>
     </div>{% endif %}
 
@@ -38,23 +38,23 @@
             <span class="wm-name" id="wm-name-{{ other.key }}">{{ other.label }}</span>
             <span class="wm-slider-gap"></span>
             <span class="wm-weight"></span>
-            <span class="wm-min"><input type="number" id="min_{{ other.key }}" name="min_{{ other.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input" step="1" min="-50000" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-labelledby="wm-name-{{ other.key }} wm-col-min"></span>
+            <span class="wm-min"><input type="number" id="min_{{ other.key }}"{% if wm_setup %} class="white-pretty-input wm-input wm-min-input"{% else %} name="min_{{ other.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input"{% endif %} step="1" min="-50000" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-labelledby="wm-name-{{ other.key }} wm-col-min"></span>
         </div>
         {% endfor %}
     </details>
     {% endif %}
 
-    {% if not wm_setup %}
+    {% if not wm_setup or wm_edit %}
     <details class="wm-section wm-max-section" id="section-maximums" data-section="maximums"{% if maximums_open %} open{% endif %}>
         <summary><span class="wm-section-label">{% trans "Maximums" %}</span> <span class="wm-count"></span></summary>
         <p class="small-explain wm-note">{% trans "A maximum caps a characteristic. Never above: no set goes over it. Counts up to: a set may go over it, but the points above it no longer count for the weights." %} {% trans "Counts up to is not offered on a characteristic that others raise, such as HP from Vitality." %}</p>
-        <input type="hidden" name="max_posted" value="1">
+        {% if not wm_setup %}<input type="hidden" name="max_posted" value="1">{% endif %}
         <div class="wm-head wm-max-head" aria-hidden="true"><span>{% trans "Characteristics" %}</span><span>{% trans "Mode" %}</span><span>{% trans "Maximum" %}</span><span></span></div>
         <div class="wm-max-rows" id="wm-max-rows"></div>
         <template id="wm-max-template"><div class="wm-row weight-stat-line wm-max-row">
-            <select name="max_stat" class="pretty-input wm-max-stat" aria-label="{% trans "Characteristics" %}">{% for option in max_options %}<option value="{{ option.key }}"{% if not option.truncate %} data-absolute-only="1"{% endif %}>{{ option.label }}</option>{% endfor %}</select>
-            <select name="max_mode" class="pretty-input wm-max-mode" aria-label="{% trans "Mode" %}"><option value="absolute">{% trans "Never above" %}</option><option value="truncate">{% trans "Counts up to" %}</option></select>
-            <input type="number" name="max_value" class="white-pretty-input wm-input wm-max-input" step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="{% trans "Maximum" %}">
+            <select{% if not wm_setup %} name="max_stat"{% endif %} class="pretty-input wm-max-stat" aria-label="{% trans "Characteristics" %}">{% for option in max_options %}<option value="{{ option.key }}"{% if not option.truncate %} data-absolute-only="1"{% endif %}>{{ option.label }}</option>{% endfor %}</select>
+            <select{% if not wm_setup %} name="max_mode"{% endif %} class="pretty-input wm-max-mode" aria-label="{% trans "Mode" %}"><option value="absolute">{% trans "Never above" %}</option><option value="truncate">{% trans "Counts up to" %}</option></select>
+            <input type="number"{% if not wm_setup %} name="max_value"{% endif %} class="white-pretty-input wm-input wm-max-input" step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="{% trans "Maximum" %}">
             <button type="button" class="button-thin-foreground wm-max-remove" aria-label="{% trans "Remove this maximum" %}" title="{% trans "Remove this maximum" %}">&times;</button>
         </div></template>
         <div class="wm-tools wm-max-tools"><button type="button" class="button-thin-foreground" id="button-add-maximum">{% trans "Add a maximum" %}</button></div>

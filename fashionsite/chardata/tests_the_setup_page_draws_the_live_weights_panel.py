@@ -312,7 +312,7 @@ class ThePanelContextTests(_Versioned, TestCase):
 
 class TheOtherSetupPagesAreUnchangedTests(_Versioned, TestCase):
 
-    def test_the_edit_page_draws_no_panel(self):
+    def test_the_edit_page_draws_the_editable_block_and_not_the_creation_panel(self):
         post = {'project': 'Edited', 'charname': 'Edited', 'level': '200', 'class': 'Iop',
                 'byhand': 'byhand'}
         self.assertEqual(302, self.client.post('/createproject/', post).status_code)
@@ -320,7 +320,10 @@ class TheOtherSetupPagesAreUnchangedTests(_Versioned, TestCase):
         response = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(200, response.status_code)
         html = response.content.decode('utf-8')
-        for marker in ('setup-preview', 'wm-state', 'setup-layout'):
+        tag = re.search(r'<section[^>]*\bid="?setup-preview[\s">][^>]*>', html).group(0)
+        self.assertRegex(tag, r'data-edit="?true')
+        self.assertIn('wm-state', html)
+        for marker in ('setup-layout', 'setup-preview-door', 'setup-preview-empty'):
             self.assertNotIn(marker, html)
 
     def test_a_visitor_who_cannot_create_another_build_gets_no_panel(self):

@@ -20,9 +20,25 @@ function wmOpenSections(previewMode) {
     }
 }
 
+function wmBlockSummary(counts) {
+    var parts = [];
+    if (counts.minimums) {
+        parts.push(interpolate(ngettext('%s minimum', '%s minimums', counts.minimums), [counts.minimums]));
+    }
+    if (counts.maximums) {
+        parts.push(interpolate(ngettext('%s maximum', '%s maximums', counts.maximums), [counts.maximums]));
+    }
+    if (counts.weights) {
+        parts.push(interpolate(ngettext('%s weight edited', '%s weights edited', counts.weights), [counts.weights]));
+    }
+    return parts.join(', ');
+}
+
 function wmInit(postUrl, options) {
     var formMode = !!(options && options.mode === 'form');
-    var previewMode = !!(options && options.mode === 'preview');
+    var editMode = !!(options && options.mode === 'edit');
+    var previewMode = editMode || !!(options && options.mode === 'preview');
+    var changed = (options && options.changed) || function() {};
     var $form = $((options && options.form) || '#main_form');
     var state = JSON.parse(document.getElementById('wm-state').textContent);
     var defaults = JSON.parse(document.getElementById('wm-defaults').textContent);
@@ -195,6 +211,7 @@ function wmInit(postUrl, options) {
         if (!formMode && !previewMode) {
             setChangesPendingStateEngine(true);
         }
+        changed();
     }
 
     $maxRows.on('change', '.wm-max-stat', function() {
@@ -461,6 +478,7 @@ function wmInit(postUrl, options) {
         if (!formMode) {
             setChangesPendingStateEngine(true);
         }
+        changed();
     });
 
     function clearTheBar() {
@@ -491,5 +509,5 @@ function wmInit(postUrl, options) {
     if ($form.attr('data-focus') === 'minimums' && media('(min-width: 901px)') && !window.location.hash) {
         $('#min_ap').trigger('focus');
     }
-    return {applyState: applyState, refresh: refreshAll};
+    return {applyState: applyState, refresh: refreshAll, caps: refreshCaps};
 }

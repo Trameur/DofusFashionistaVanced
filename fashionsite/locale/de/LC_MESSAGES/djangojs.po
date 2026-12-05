@@ -798,6 +798,12 @@ msgid "%s maximum"
 msgid_plural "%s maximums"
 msgstr[0] "%s Höchstwert"
 msgstr[1] "%s Höchstwerte"
+#: chardata/static/chardata/weights_minimums.js
+#, javascript-format
+msgid "%s weight edited"
+msgid_plural "%s weights edited"
+msgstr[0] "%s Gewicht geändert"
+msgstr[1] "%s Gewichte geändert"
 #: chardata/static/chardata/setup.js
 msgid "Link copied."
 msgstr "Link kopiert."
