@@ -2831,3 +2831,359 @@ $(document).ready(function() {
     $('#setup-more').on('change', 'input[name="scrolling"], input[name="choose_stats"]', followCreation);
     followCreation();
 });
+
+function lockSlotChanges(baseline, current) {
+    return Object.keys(current).filter(function(slot) {
+        return String(baseline[slot] || '') !== String(current[slot] || '');
+    });
+}
+
+function lockOverrideFlat(overrides) {
+    var flat = {};
+    Object.keys(overrides || {}).forEach(function(item) {
+        Object.keys(overrides[item] || {}).forEach(function(stat) {
+            flat[item + ':' + stat] = String(overrides[item][stat]);
+        });
+    });
+    return flat;
+}
+
+function lockOverrideChanges(stored, current) {
+    var before = lockOverrideFlat(stored);
+    var after = lockOverrideFlat(current);
+    var keys = Object.keys(before);
+    Object.keys(after).forEach(function(key) {
+        if (!(key in before)) {
+            keys.push(key);
+        }
+    });
+    return keys.sort().filter(function(key) {
+        return before[key] !== after[key];
+    }).map(function(key) {
+        return key + ':' + (key in after ? after[key] : '');
+    });
+}
+
+function lockOverrideCopy(overrides) {
+    return JSON.parse(JSON.stringify(overrides || {}));
+}
+
+function lockRefused(saved) {
+    var notes = (saved && saved.notes) || {};
+    return Object.keys(notes).some(function(slot) {
+        return !notes[slot].locked;
+    });
+}
+
+function lockSection(data, view) {
+    var slots = data.slots;
+    var pieces = {};
+    var baseline = {};
+    var sent = null;
+    var stored = lockOverrideCopy(data.state.overrides);
+    var overrides = lockOverrideCopy(data.state.overrides);
+
+    function idOf(piece) {
+        return piece ? String(piece.id) : '';
+    }
+
+    function ids() {
+        var now = {};
+        slots.forEach(function(slot) {
+            now[slot] = idOf(pieces[slot]);
+        });
+        return now;
+    }
+
+    function marked() {
+        var now = ids();
+        return {slots: lockSlotChanges(baseline, now).map(function(slot) { return [slot, now[slot]]; }),
+                overrides: lockOverrideChanges(stored, overrides)};
+    }
+
+    function show() {
+        var now = marked();
+        var items = {};
+        now.overrides.forEach(function(line) {
+            items[line.split(':')[0]] = true;
+        });
+        view.markers(now);
+        view.badge(now.slots.length + Object.keys(items).length);
+        return now;
+    }
+
+    function put(slot, piece) {
+        pieces[slot] = piece || null;
+        view.cell(slot, pieces[slot]);
+    }
+
+    function changed() {
+        show();
+        view.pending();
+    }
+
+    slots.forEach(function(slot) {
+        put(slot, data.state.pieces[slot]);
+    });
+    view.notes(data.state.notes || {});
+    baseline = ids();
+    show();
+
+    return {
+        pick: function(slot, piece) {
+            put(slot, piece);
+            view.note(slot, null);
+            changed();
+        },
+        unlock: function(slot) {
+            put(slot, null);
+            view.note(slot, null);
+            changed();
+        },
+        piece: function(slot) {
+            return pieces[slot];
+        },
+        overrideOf: function(item, stat) {
+            var per = overrides[String(item)];
+            return per && String(stat) in per ? per[String(stat)] : undefined;
+        },
+        override: function(item, stat, value) {
+            item = String(item);
+            stat = String(stat);
+            if (value === null || value === undefined || value === '') {
+                if (overrides[item]) {
+                    delete overrides[item][stat];
+                    if (!Object.keys(overrides[item]).length) {
+                        delete overrides[item];
+                    }
+                }
+            } else {
+                overrides[item] = overrides[item] || {};
+                overrides[item][stat] = value;
+            }
+            changed();
+        },
+        sending: function() {
+            sent = ids();
+        },
+        restore: function(saved, afterSave) {
+            var during = afterSave && sent !== null ? lockSlotChanges(sent, ids()) : [];
+            sent = null;
+            var notes = {};
+            slots.forEach(function(slot) {
+                if (during.indexOf(slot) < 0) {
+                    put(slot, saved.pieces[slot]);
+                    if (saved.notes && saved.notes[slot]) {
+                        notes[slot] = saved.notes[slot];
+                    }
+                }
+                baseline[slot] = idOf(saved.pieces[slot]);
+            });
+            stored = lockOverrideCopy(saved.overrides);
+            view.notes(notes);
+            view.summary(saved.summary);
+            view.lifted(afterSave ? saved.lifted || '' : '');
+            var now = show();
+            if (now.slots.length || now.overrides.length) {
+                view.pending();
+            }
+            return now;
+        },
+        marked: marked
+    };
+}
+
+$(document).ready(function() {
+    var root = document.getElementById('locks');
+    var source = document.getElementById('locks-data');
+    if (!root || !source) {
+        return;
+    }
+    var $root = $(root);
+    var data = JSON.parse(source.textContent);
+    var charId = root.getAttribute('data-char');
+    var detailsUrl = root.getAttribute('data-details-url');
+    if (typeof window.apiBase === 'undefined') {
+        window.apiBase = root.getAttribute('data-api-base') || '';
+    }
+
+    function byId(id) {
+        return $(document.getElementById(id));
+    }
+
+    function pending() {
+        if (typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
+    function noteLine(slot) {
+        var line = byId('lock-note-' + slot);
+        if (!line.length) {
+            line = $("<div class='red-text lock-note'></div>").attr('id', 'lock-note-' + slot);
+            byId(slot + '-name').after(line);
+        }
+        return line;
+    }
+
+    var view = {
+        cell: function(slot, piece) {
+            byId('item-id-' + slot).val(piece ? piece.id : '');
+            byId(slot + '-name').text(piece ? piece.name : '');
+            byId('item-level-' + slot).text(piece && piece.level !== null && piece.level !== undefined
+                                            ? gettext("Lvl.") + " " + piece.level : '');
+            byId('item-picture-' + slot).attr('src', (piece && piece.file) || data.images[slot]);
+            byId('button-remove-' + slot).toggle(!!piece);
+            byId('button-add-' + slot).toggle(!piece);
+            byId('td-' + slot).attr('align', piece ? 'left' : 'center');
+            byId('stat-override-toggle-' + slot).toggle(!!piece);
+            var panel = byId('stat-override-section-' + slot);
+            if (!piece || String(panel.data('item')) !== String(piece.id)) {
+                panel.hide().empty().removeData('item');
+            }
+        },
+        note: function(slot, note) {
+            var line = noteLine(slot);
+            line.text(note ? note.text : '').toggle(!!note);
+        },
+        notes: function(notes) {
+            $.each(data.slots, function(i, slot) {
+                view.note(slot, notes[slot] || null);
+            });
+        },
+        summary: function(text) {
+            $root.find('.lock-items-chosen').text(text);
+        },
+        lifted: function(text) {
+            byId('locks-lifted').text(text).prop('hidden', !text);
+        },
+        markers: function(now) {
+            $root.find('input.lock-items-marker').remove();
+            function add(name, value) {
+                $('<input type="hidden" class="lock-items-marker">').attr({name: name, value: value}).appendTo($root);
+            }
+            if (now.slots.length) {
+                add('setup_locks', 'slots');
+                $.each(now.slots, function(i, pair) {
+                    add('setup_locks_slot', pair[0]);
+                    add('lock_' + pair[0], pair[1]);
+                });
+            }
+            if (now.overrides.length) {
+                add('setup_locks', 'overrides');
+                $.each(now.overrides, function(i, line) {
+                    add('setup_locks_override', line);
+                });
+            }
+        },
+        badge: function(count) {
+            byId('locks-badge').text(count ? setupPreviewBadge(count) : '').prop('hidden', !count);
+        },
+        pending: pending
+    };
+
+    var section = lockSection(data, view);
+
+    function loaderImage() {
+        var loader = data.loader;
+        if (loader && typeof loader === 'object') {
+            return loader[typeof fmAutoTheme === 'function' ? fmAutoTheme() : 'lighttheme'];
+        }
+        return loader;
+    }
+
+    function closePicker() {
+        if (byId('popUpDiv').is(':visible')) {
+            popupSwitch(window.pageYOffset + 10);
+        }
+    }
+
+    function renderOverrides(slot, itemId, stats) {
+        var panel = byId('stat-override-section-' + slot);
+        panel.empty();
+        $.each(stats || [], function(i, stat) {
+            var row = $("<label class='lock-override-row'></label>");
+            var name = $("<span class='lock-override-name'></span>").text(stat.name);
+            var input = $("<input type='number' class='lock-override-input white-pretty-input'>");
+            var shown = section.overrideOf(itemId, stat.stat_id);
+            input.val(shown !== undefined ? shown : stat.value);
+            row.toggleClass('lock-override-changed', shown !== undefined);
+            input.on('change', function() {
+                var text = $.trim(input.val());
+                var number = parseInt(text, 10);
+                if (text !== '' && (isNaN(number) || Math.abs(number) > data.max_stat_value)) {
+                    var kept = section.overrideOf(itemId, stat.stat_id);
+                    input.val(kept !== undefined ? kept : stat.value);
+                    return;
+                }
+                var cleared = text === '' || number === stat.value;
+                if (cleared) {
+                    input.val(stat.value);
+                }
+                section.override(itemId, stat.stat_id, cleared ? '' : number);
+                row.toggleClass('lock-override-changed', !cleared);
+            });
+            row.append(name).append(input);
+            panel.append(row);
+        });
+    }
+
+    $.each(data.slots, function(i, slot) {
+        byId('button-add-' + slot).on('click', function(event) {
+            event.stopPropagation();
+            clearSwitchDiv('', loaderImage());
+            populateSwitchDivInitial(slot, 1, null, charId, "", function(itemId) {
+                closePicker();
+                $.post(detailsUrl, {item: itemId}, function(info) {
+                    if (info && info.id !== undefined) {
+                        section.pick(slot, {id: info.id, name: info.name, level: info.level, file: info.file});
+                    }
+                });
+            }, false);
+            popupSwitch(window.pageYOffset + 10);
+        });
+        byId('button-remove-' + slot).on('click', function() {
+            section.unlock(slot);
+        });
+        byId('stat-override-link-' + slot).on('click', function(event) {
+            event.preventDefault();
+            var panel = byId('stat-override-section-' + slot);
+            var piece = section.piece(slot);
+            if (!piece || panel.is(':visible')) {
+                panel.hide();
+                return;
+            }
+            $.post(detailsUrl, {item: piece.id}, function(info) {
+                if (section.piece(slot) && String(section.piece(slot).id) === String(piece.id)) {
+                    renderOverrides(slot, piece.id, info.stats);
+                    panel.data('item', piece.id).show();
+                }
+            });
+        });
+    });
+    $('.cancel-popup').on('click', closePicker);
+    byId('blanket').on('click', closePicker);
+    byId('button-discard-changes').on('click', function() {
+        var now = section.marked();
+        if (now.slots.length || now.overrides.length) {
+            pending();
+        }
+    });
+
+    window.popupGender = function() {
+        var shown = $("input[name='gender']:checked").val();
+        return shown === undefined ? null : shown;
+    };
+    window.setupLocksSending = function() {
+        section.sending();
+    };
+    window.setupLocksRestore = function(saved, afterSave) {
+        section.restore(saved, afterSave);
+        if (afterSave && lockRefused(saved)) {
+            root.open = true;
+        }
+    };
+    window.setupLocksRefused = function(state) {
+        return lockRefused(state && state.locks);
+    };
+});

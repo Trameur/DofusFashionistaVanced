@@ -15,6 +15,8 @@
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
     {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
     {% if more %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">{% endif %}
+    {% if locks %}<link rel="stylesheet" type="text/css" href="{% static "chardata/solution.css" %}">
+    {% include "chardata/theme_css.html" with single=css_files.solution light=css_files.solutionlighttheme dark=css_files.solutiondarktheme cls="solution-css css-file" %}{% endif %}
     <style>
     .advanced-options { max-width: 560px; margin: 0 auto 12px; text-align: left; }
     .advanced-options > summary { cursor: pointer; padding: 6px 4px; font-size: 15px; }
@@ -122,6 +124,12 @@
                     {% endif %}
                     </td>
                   </tr>  
+                  {% if not is_new_char %}
+                  <tr class='register-line'>
+                    <td class='input-name'><span id="char-sex-label">{% trans "Sex" %}</span></td>
+                    <td align="left"><div class="setup-sex" role="radiogroup" aria-labelledby="char-sex-label"><label><input type="radio" name="gender" value="0" class="change-modifies-state"> {% trans "Male" %}</label> <label><input type="radio" name="gender" value="1" class="change-modifies-state"> {% trans "Female" %}</label></div></td>
+                  </tr>
+                  {% endif %}
                   <tr class='register-line'>
                     <td class='input-name'><label for="input-proj-name">{% trans "Build Name" %}</label></td>
                     <td align="left"><input class='input-value pretty-input change-modifies-state' id="input-proj-name" name="project" maxlength="50" required="required"/></td>
@@ -193,6 +201,7 @@
             </details>
             {% if more %}{% include "chardata/setup_more_options.html" %}{% endif %}
             {% if base %}{% include "chardata/base_stats_section.html" %}{% endif %}
+            {% if locks %}{% include "chardata/lock_items_section.html" %}{% endif %}
 
             {% if temporix_available %}
             <div id="temporix-choice" class="temporix-box setup-choice-box">
@@ -226,6 +235,7 @@
             </div>
             </div>
         </form>
+        {% if locks %}{% include "chardata/item_picker_popup.html" %}{% endif %}
         {% if is_new_char %}</div>
         <aside id="setup-preview" class="setup-preview fm-setup-card" aria-labelledby="setup-preview-title" data-preview-url="{% game_url 'setup_preview' %}" hidden>
             <details id="setup-preview-details" open>
@@ -292,6 +302,7 @@
 </div>
 
 <script src="{% static "chardata/stateengine.js" %}"></script>
+{% if locks %}<script src="{% static "chardata/solution_popup.js" %}"></script>{% endif %}
 {% if turn_choice %}<script src="{% static "chardata/options.js" %}"></script>{% endif %}
 <script>
 $.ajaxSetup({
@@ -385,6 +396,9 @@ function showSavedOptions(state, afterSave) {
     if (state["base"] && typeof setupBaseRestore === 'function') {
         setupBaseRestore(state["base"], afterSave);
     }
+    if (state["locks"] && typeof setupLocksRestore === 'function') {
+        setupLocksRestore(state["locks"], afterSave);
+    }
 }
 
 function showSavedState(state) {
@@ -397,6 +411,9 @@ function init(state) {
     $("#input-char-name").val(state["char_name"]);
     $("#input-char-level").val(state["char_level"]);
     $("#select-char-class").val(state["char_class"]);
+    $("input[name='gender']").filter(function() {
+        return this.value === String(state["gender"]);
+    }).prop('checked', true);
     initAspectState(state["char_build_aspects"]);
     initChoices(state);
     showSavedOptions(state);
@@ -651,6 +668,9 @@ function saveButtonClicked() {
     if (typeof setupBaseSending === 'function') {
         setupBaseSending();
     }
+    if (typeof setupLocksSending === 'function') {
+        setupLocksSending();
+    }
     return $('#main_form').serialize();
 };
 
@@ -716,6 +736,18 @@ $(document).ready(function() {
              initialState,
              saveButtonClicked,
              showSavedState);
+        $("#button-save-and-tailor").off('click').click(function() {
+            if (!changesPendingStateEngine) {
+                tailorStateEngine();
+                return;
+            }
+            saveStateEngine("{% game_url 'save_project' char_id %}", saveButtonClicked, function(data) {
+                showSavedState(data);
+                if (!(typeof setupLocksRefused === 'function' && setupLocksRefused(data))) {
+                    tailorStateEngine();
+                }
+            });
+        });
     }
     
     // Without a character name this field was a space and a level; the class name takes its place.

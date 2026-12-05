@@ -10263,6 +10263,26 @@ msgstr "Points de caractéristiques"
 msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
 msgstr "Avec Sagesse cochée, Optimiser maintenant et l’assistant n’autorisent que le Dofus Cawotte, sans trophée, sauf si Prospection ou Pods est coché sans élément."
 
+#: chardata/templates/chardata/projdetails.html
+msgid "Male"
+msgstr "Masculin"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Female"
+msgstr "Féminin"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "%(count)s locked"
+msgid_plural "%(count)s locked"
+msgstr[0] "%(count)s verrouillé"
+msgstr[1] "%(count)s verrouillés"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "Locked, so no longer forbidden: %(names)s"
+msgstr "Verrouillé, donc plus interdit : %(names)s"
+
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
 msgstr "Décochée, tu les places toi-même dans Caractéristiques de base, plus bas."

@@ -29,6 +29,7 @@ from chardata.aspect_parser import parse_aspects
 from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_section,
                                       section_state, section_whole, store_base_stats,
                                       typed_at_creation)
+from chardata.inclusions_view import apply_edit_lock_group, lock_section, lock_section_state
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
 from chardata.context_processors import ACTIVE_GAME_VERSIONS
@@ -56,8 +57,8 @@ from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
-from chardata.util import (json_for_script, on_off_to_bool, set_response, safe_int, get_char_or_raise,
-                           TESTER_USERS, HttpResponseText,
+from chardata.util import (json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
+                           get_char_or_raise, TESTER_USERS, HttpResponseText,
                            remove_cache_for_char, version_reverse)
 from chardata.version_compat import (filter_classes_for_version,
                                      class_exists_in_version,
@@ -143,6 +144,7 @@ def setup(request, char_id=0):
     else:
         more = edit_options_context(request, char)
     base = base_stats_section(char, game_version, not is_new_char) if more else None
+    locks = None if is_new_char else lock_section(request, char)
 
     return set_response(request,
                         'chardata/projdetails.html',
@@ -174,6 +176,7 @@ def setup(request, char_id=0):
                          **preview_panel,
                          'more': more,
                          'base': base,
+                         'locks': locks,
                          'turn_choice': turn_reach_choice(char, game_version) if can_create else None,
                          'is_new_char': is_new_char},
                         char)
@@ -240,6 +243,8 @@ def save_project(request, char_id=0):
     guard_pct = posted_guard(request.POST, char)
     with transaction.atomic():
         _save_state_to_char(state, char)
+        if 'gender' in request.POST:
+            char.gender = posted_gender(request.POST.get('gender'))
         remove_invalid_inclusions(char, state['char_level'], char.char_class)
 
         recompute = request.POST.get('reapply') == 'reapply'
@@ -256,6 +261,7 @@ def save_project(request, char_id=0):
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
         apply_edit_dofus_group(request, char)
+        locked = apply_edit_lock_group(char, request.POST)
         apply_edit_base_stats_group(char, request.POST)
         apply_edit_weight_groups(char, request.POST)
 
@@ -263,7 +269,10 @@ def save_project(request, char_id=0):
     if char_id > 0:
         remove_cache_for_char(char_id)
 
-    return JsonResponse(_get_state_from_char(char))
+    state = _get_state_from_char(char)
+    if locked:
+        state['locks'].update(locked)
+    return JsonResponse(state)
 
 def _checked_item(brut, game_version):
     """Ankama id of the item to build around, checked against the catalogue, or None."""
@@ -419,6 +428,8 @@ def _get_state_from_char(char):
         state['more'] = edit_options_state(char)
         state['weights'] = dict(page_state(char), caps=_caps(char))
         state['base'] = section_state(char)
+        state['locks'] = lock_section_state(char)
+        state['gender'] = 1 if char.gender == 1 else 0
     return state
 
 def _get_state_from_post(request, game_version):

@@ -10209,6 +10209,26 @@ msgstr "Eigenschaftspunkte"
 msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
 msgstr "Ist Weisheit angekreuzt, erlauben Jetzt optimieren und der Assistent nur den Kawott-Dofus und keine Trophäe, es sei denn, Prospektion oder Pods ist ohne Element angekreuzt."
 
+#: chardata/templates/chardata/projdetails.html
+msgid "Male"
+msgstr "Männlich"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Female"
+msgstr "Weiblich"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "%(count)s locked"
+msgid_plural "%(count)s locked"
+msgstr[0] "%(count)s gesperrt"
+msgstr[1] "%(count)s gesperrt"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "Locked, so no longer forbidden: %(names)s"
+msgstr "Gesperrt, daher nicht mehr verboten: %(names)s"
+
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
 msgstr "Ohne Haken verteilst du sie selbst unter Basiseigenschaften, weiter unten."
