@@ -228,7 +228,6 @@ def save_project(request, char_id=0):
 
     priority, play_mode = posted_choices(request.POST, char)
     guard_pct = posted_guard(request.POST, char)
-    shown_level = char.level
     with transaction.atomic():
         _save_state_to_char(state, char)
         remove_invalid_inclusions(char, state['char_level'], char.char_class)
@@ -238,7 +237,7 @@ def save_project(request, char_id=0):
                             request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
-        apply_edit_dofus_group(request, char, shown_level)
+        apply_edit_dofus_group(request, char)
 
         char.save()
     if char_id > 0:

@@ -3,7 +3,9 @@
 from django.utils.translation import gettext, ngettext
 
 from chardata.base_stats_view import posted_distribution
-from chardata.lock_forbid import get_default_exclusions
+from chardata.char_blobs import read_char_blob
+from chardata.lock_forbid import (add_items_to_exclusions, get_default_exclusions,
+                                  remove_items_from_exclusions)
 from chardata.models import Char
 from chardata.options import DOFUS_OPTIONS, get_available_options, initial_build_options
 from chardata.options_view import (apply_posted_dofus, inventory_source_context, options_state,
@@ -18,7 +20,12 @@ from fashionistapulp.structure import get_structure
 GROUP_FIELD = 'setup_options'
 GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'scrolls', 'points', 'inventory')
 EDIT_GROUPS = ('temporix', 'exos', 'dracorunes', 'transcendence', 'mounts', 'policy', 'dofus',
-               'shields', 'inventory')
+               'prysmaradite', 'trophies', 'shields', 'inventory')
+DOFUS_ADD_FIELD = 'dofus_add'
+DOFUS_REMOVE_FIELD = 'dofus_remove'
+# What fashion_action.get_options reads when the key is not stored
+SOLVER_DEFAULTS = {'dragoturkey': True, 'seemyool': True, 'rhineetle': True,
+                   'prysmaradite': False, 'trophies': True, 'shields': True, 'dofus': True}
 EXO_FIELDS = tuple(option for _key, option in EXO_OPTIONS)
 MOUNT_FIELDS = ('dragoturkey', 'seemyool', 'rhineetle')
 DOFUS_GROUP_OPTIONS = ('prysmaradite', 'trophies')
@@ -60,9 +67,17 @@ def _option_keys(group, available):
     return ()
 
 
-def _store_groups(request, char, groups):
+def _edit_option_keys(group, available):
+    if group == 'dofus':
+        return ()
+    if group in DOFUS_GROUP_OPTIONS:
+        return (group,) if available.get(group) else ()
+    return _option_keys(group, available)
+
+
+def _store_groups(request, char, groups, option_keys=_option_keys):
     available = get_available_options()
-    keys = [key for group in groups for key in _option_keys(group, available)]
+    keys = [key for group in groups for key in option_keys(group, available)]
     if keys:
         store_posted_options(request, char, keys)
 
@@ -82,13 +97,29 @@ def apply_option_groups(request, char):
 def apply_edit_option_groups(request, char):
     """Stores the options of each group the build details page marks as changed, as /optionspost/ stores them."""
     groups = posted_groups(request.POST, EDIT_GROUPS)
-    _store_groups(request, char, [group for group in EDIT_GROUPS if group in groups])
+    _store_groups(request, char, [group for group in EDIT_GROUPS if group in groups],
+                  _edit_option_keys)
 
 
-def apply_edit_dofus_group(request, char, shown_level):
-    """Forbids and allows the Dofus boxes as /optionspost/ does, at the level the page greyed them for."""
-    if 'dofus' in posted_groups(request.POST, EDIT_GROUPS):
-        apply_posted_dofus(request, char, shown_level)
+def _posted_dofus_ids(post, field):
+    structure = get_structure()
+    ids = []
+    for key in post.getlist(field):
+        item = structure.get_item_by_name(DOFUS_OPTIONS[key]) if key in DOFUS_OPTIONS else None
+        if item is not None:
+            ids.append(int(item.id))
+    return ids
+
+
+def apply_edit_dofus_group(request, char):
+    """Forbids the Dofus the page unchecked and allows the ones it checked, leaving every other Dofus as stored."""
+    if 'dofus' not in posted_groups(request.POST, EDIT_GROUPS):
+        return
+    forbid = _posted_dofus_ids(request.POST, DOFUS_ADD_FIELD)
+    allow = _posted_dofus_ids(request.POST, DOFUS_REMOVE_FIELD)
+    both = set(forbid) & set(allow)
+    add_items_to_exclusions(char, [item_id for item_id in forbid if item_id not in both])
+    remove_items_from_exclusions(char, [item_id for item_id in allow if item_id not in both])
 
 
 def creation_scroll(post, full):
@@ -210,10 +241,20 @@ def _policy_value(policy, available):
     return 'yes' if policy else 'no'
 
 
+def shown_state(char):
+    """options_state, with the value the solver uses for a key the build does not store."""
+    state = options_state(char)
+    stored = read_char_blob(char.options, {}, 'options', char) if char.options else {}
+    for key, value in SOLVER_DEFAULTS.items():
+        if key not in stored:
+            state[key] = value
+    return state
+
+
 def edit_values(char, available=None, state=None):
-    """The fields of the build details Options section, as the build stores them."""
+    """The fields of the build details Options section, as the solver reads the build."""
     available = available or get_available_options()
-    state = options_state(char) if state is None else state
+    state = shown_state(char) if state is None else state
     values = {name: _exo_value(state.get(name, False), available['exo_per_item'])
               for name in EXO_FIELDS}
     if available.get('dracorune_slots'):
@@ -264,7 +305,7 @@ SOURCE_LABELS = {'mixed': 'Encyclopedia items + my inventory',
 def options_summary(char, available=None, state=None):
     """What the folded Options section says the build is set to."""
     available = available or get_available_options()
-    state = options_state(char) if state is None else state
+    state = shown_state(char) if state is None else state
     parts = []
     if available.get('temporix') and state.get('temporix'):
         parts.append(gettext('TemporiX mode'))
@@ -278,8 +319,8 @@ def options_summary(char, available=None, state=None):
     allowed = [gettext(label) for name, label in MOUNT_LABELS if name in offered and state.get(name)]
     if len(allowed) < len(offered):
         parts.append(_named(gettext('Mounts'), ', '.join(allowed) or gettext('None')))
-    policy = state.get('dofus', True)
-    if policy is not True:
+    policy = _policy_value(state.get('dofus', True), available)
+    if policy != 'yes':
         label = POLICY_LABELS.get(policy, 'No')
         parts.append(_named(gettext('Dofus and trophies'), gettext(label)))
     structure = get_structure()
@@ -302,7 +343,7 @@ def options_summary(char, available=None, state=None):
 def edit_options_state(char):
     """The Options section values and summary the page replays on Discard and after a save."""
     available = get_available_options()
-    state = options_state(char)
+    state = shown_state(char)
     return {'values': edit_values(char, available, state),
             'summary': options_summary(char, available, state),
             'level': char.level}
@@ -311,7 +352,7 @@ def edit_options_state(char):
 def edit_options_context(request, char):
     """The Options section of the build details page, drawn with the build's stored values."""
     available = get_available_options()
-    state = options_state(char)
+    state = shown_state(char)
     values = edit_values(char, available, state)
     structure = get_structure()
     dofuses = [dict(entry, level=structure.get_item_by_name(DOFUS_OPTIONS[entry['key']]).level)
@@ -323,7 +364,9 @@ def edit_options_context(request, char):
               ['transcendence', list(_option_keys('transcendence', available))],
               ['mounts', list(_option_keys('mounts', available))],
               ['policy', [POLICY_FIELD]],
-              ['dofus', [entry['key'] for entry in dofuses] + list(_option_keys('dofus', available))],
+              ['dofus', [entry['key'] for entry in dofuses]],
+              ['prysmaradite', list(_edit_option_keys('prysmaradite', available))],
+              ['trophies', list(_edit_option_keys('trophies', available))],
               ['shields', list(_option_keys('shields', available))]]
     if folders:
         groups.append(['inventory', [INVENTORY_FIELD, FOLDER_FIELD]])
