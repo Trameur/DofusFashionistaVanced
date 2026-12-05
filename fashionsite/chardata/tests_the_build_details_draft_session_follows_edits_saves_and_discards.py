@@ -22,7 +22,7 @@ function sessionEnv(storage, state) {
     env.locks = function() { return null; };
     env.forbids = function() { return null; };
     env.dots = function(draft) { env.dotted.push(draft.fields.map(function(entry) { return entry[0]; })); };
-    env.prompt = function(on) { env.prompts.push(on); };
+    env.question = function(on) { env.prompts.push(on); };
     env.restore = function(fits, draft) {
         env.restored.push(fits);
         fits.forEach(function(entry) { env.state[entry[0]] = entry[2]; });

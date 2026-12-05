@@ -4042,7 +4042,7 @@ function setupDraftSession(env) {
     var baseline = {};
     var order = [];
     var ready = false;
-    env.prompt(!!held);
+    env.question(!!held);
 
     function draftNow() {
         var found = setupDraftChanges(baseline, env.snapshot(), order);
@@ -4067,7 +4067,7 @@ function setupDraftSession(env) {
             env.dots(draft);
             if (held && byPlayer && !setupDraftEmpty(draft)) {
                 held = null;
-                env.prompt(false);
+                env.question(false);
             }
             if (!held) {
                 setupDraftWrite(env.storage, env.key, draft);
@@ -4077,7 +4077,7 @@ function setupDraftSession(env) {
         answer: function(keep) {
             var kept = held;
             held = null;
-            env.prompt(false);
+            env.question(false);
             if (keep && kept) {
                 env.restore(setupDraftFits(kept.fields, env.snapshot()), kept);
             }
@@ -4088,7 +4088,7 @@ function setupDraftSession(env) {
                 return;
             }
             held = null;
-            env.prompt(false);
+            env.question(false);
             setupDraftWrite(env.storage, env.key, null);
         },
         rebaseline: function() {
@@ -4201,7 +4201,7 @@ $(document).ready(function() {
         locks: function() { return window.setupLocksDraft ? window.setupLocksDraft.read() : null; },
         forbids: function() { return window.setupForbidsDraft ? window.setupForbidsDraft.read() : null; },
         dots: dots,
-        prompt: function(on) { $prompt.prop('hidden', !on); },
+        question: function(on) { $prompt.prop('hidden', !on); },
         restore: function(fits, draft) {
             var map = fields();
             $.each(fits, function(i, entry) {
