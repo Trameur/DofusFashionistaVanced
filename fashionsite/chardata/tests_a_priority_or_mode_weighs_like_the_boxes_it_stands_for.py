@@ -17,6 +17,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.models import Char
 from chardata.smart_build import (ALL_ASPECTS, get_standard_weights, level_minimums,
                                   reapply_weights)
+from chardata.stats_weights import get_stats_weights
 from fashionistapulp.game_versions import GAME_VERSIONS
 from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import set_current_game_version
@@ -441,13 +442,15 @@ class TheChoicesStayWithTheBuildTests(_SetupMixin, TestCase):
         self.assertEqual(_weights_of(char, {'str', 'pvp', 'duel'}),
                          _blob(char, 'stats_weight', {}))
 
-    def test_saving_without_the_wizard_keeps_the_weights_and_the_choices(self):
+    def test_saving_without_the_wizard_keeps_the_balanced_weights_and_the_choices(self):
         char = self.create('dofus3', 'Iop', 200, {'str'},
                            {'priority': 'damage', 'play_mode': 'koli_3v3'})
-        weights, minimums = char.stats_weight, char.minimum_stats
+        base = presets.balanced_weights(char, get_stats_weights(char, persist=False))
+        minimums = char.minimum_stats
         char, state = self.save(char, {'str', 'pvp', 'duel'},
                                 {'priority': 'defense', 'play_mode': 'koli_1v1'}, reapply=False)
-        self.assertEqual((weights, minimums), (char.stats_weight, char.minimum_stats))
+        self.assertEqual(base, presets.balanced_weights(char, get_stats_weights(char, persist=False)))
+        self.assertEqual(minimums, char.minimum_stats)
         self.assertEqual(('damage', 'koli_3v3'),
                          (_options(char)['priority'], _options(char)['play_mode']))
         self.assertEqual(('damage', 'koli_3v3'), (state['priority'], state['play_mode']))

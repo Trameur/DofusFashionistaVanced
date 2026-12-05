@@ -512,15 +512,18 @@ def _standard_weights(char, aspects, table=True):
 
 
 def move_priority_push(char, old_priority, old_boxes):
-    """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes."""
+    """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes, from the weight table balanced_weights will pick."""
     weights = dict(get_stats_weights(char, persist=False))
     if old_priority != DEFAULT_PRIORITY:
         weights = balanced_weights(char, weights, old_priority, old_boxes)
     priority, _play_mode = stored_choices(char)
     if priority != DEFAULT_PRIORITY:
         boxes = get_char_aspects(char)
-        balanced = _standard_weights(char, boxes)
-        with_priority = _standard_weights(char, solved_aspects(boxes, priority))
+        balanced, with_priority = min(
+            ((_standard_weights(char, boxes, table),
+              _standard_weights(char, solved_aspects(boxes, priority), table))
+             for table in (True, False)),
+            key=lambda pair: sum(1 for key, value in weights.items() if value != pair[0].get(key)))
         for key, value in weights.items():
             push = with_priority.get(key, 0) - balanced.get(key, 0)
             if push and isinstance(value, (int, float)):
