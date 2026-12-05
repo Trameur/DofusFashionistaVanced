@@ -103,6 +103,6 @@ class TheChoiceIsOfferedWhereTheGameGivesWeaponRangesTests(TestCase):
     def test_wakfu_is_not_offered_the_choice(self):
         self.assertFalse(reach_offered('wakfu'))
 
-    def test_the_wakfu_details_page_draws_no_box(self):
+    def test_a_wakfu_build_is_given_no_reach_choice_to_draw(self):
         char = self.build('wakfu')
         self.assertIsNone(options_view.turn_reach_choice(char, 'wakfu'))

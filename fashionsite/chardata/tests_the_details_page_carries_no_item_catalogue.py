@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The lock page and the wizard draw a locked piece from its own details, not from a catalogue of every piece."""
+"""The build details page draws a locked piece from its own details, not from a catalogue of every piece."""
 
 import json
 
@@ -10,6 +10,7 @@ from fashionistapulp.structure import get_structure
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 DETAILS_PAGE_CEILING = 240000
+SAME_WEIGHT_SPREAD = 20000
 GELANO_ROWS = (2469, 990000001)
 
 
@@ -56,6 +57,11 @@ class TheDetailsPageCarriesNoItemMapTests(_Pages):
         sizes = {version: len(self._page(version, 'project', self._char(version)).encode('utf-8'))
                  for version in VERSIONS}
         self.assertLess(max(sizes.values()), DETAILS_PAGE_CEILING, sizes)
+
+    def test_the_details_page_weighs_about_the_same_in_every_version(self):
+        sizes = {version: len(self._page(version, 'project', self._char(version)).encode('utf-8'))
+                 for version in VERSIONS}
+        self.assertLess(max(sizes.values()) - min(sizes.values()), SAME_WEIGHT_SPREAD, sizes)
 
 
 class ALockedPieceShowsItsNameTests(_Pages):
