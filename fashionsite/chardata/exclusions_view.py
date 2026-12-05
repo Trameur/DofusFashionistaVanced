@@ -478,14 +478,12 @@ def _dofus_boxes(structure, language):
     return boxes
 
 
-def forbid_section(char):
-    """The Forbid items section of the build details page: the build's own forbids, the catalogue fetched on the first search."""
+def forbid_section(char, state):
+    """The Forbid items section of the build details page; its forbids start from the page state, the catalogue is fetched on the first search."""
     structure = get_structure()
-    state = forbid_section_state(char)
     return {'summary': state['summary'],
             'type_columns': _type_columns(char.game_version),
-            'data': {'state': state,
-                     'dofus': _dofus_boxes(structure, get_supported_language()),
+            'data': {'dofus': _dofus_boxes(structure, get_supported_language()),
                      'stamp': _catalogue_stamp(char.game_version),
                      'icon_base': resource_ban.icon_url_base(char.game_version),
                      'max_resources': resource_ban.MAX_BANNED_RESOURCES}}

@@ -16,6 +16,7 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 GELANO = 2469
 GELANO_ROW = 990000001
+INITIAL_STATE = re.compile(r'var initialState = (\{.*?\});\r?\n')
 SECTION_DATA = re.compile(r'<script[^>]*id=["\']?forbids-data["\']?[^>]*>(.*?)</script>', re.S)
 
 
@@ -73,7 +74,12 @@ class _Forbids(_EditPage):
         return [entry['id'] for entry in json.loads(state.group(1))['items']]
 
     def section_data(self, char):
-        return json.loads(SECTION_DATA.search(self.edit_page(char)).group(1))
+        """The section's data with the forbids it starts from, which the page state carries."""
+        html = self.edit_page(char)
+        data = json.loads(SECTION_DATA.search(html).group(1))
+        self.assertNotIn('state', data)
+        data['state'] = json.loads(INITIAL_STATE.search(html).group(1))['forbids']
+        return data
 
 
 class TheSectionShowsTheBuildsOwnForbidsTests(_Forbids):
@@ -86,7 +92,7 @@ class TheSectionShowsTheBuildsOwnForbidsTests(_Forbids):
                 keys = self.resources(version, 1) if resource_ban.picker_index(version, 'en') else []
                 self.page_post(char, self.drawn_ids(char) + hats, keys)
                 html = self.edit_page(char)
-                data = json.loads(SECTION_DATA.search(html).group(1))
+                data = self.section_data(char)
                 self.assertEqual(self.drawn_ids(char), [entry['id'] for entry in data['state']['items']])
                 self.assertEqual(keys, [row['key'] for row in data['state']['resources']])
                 self.assertIn('id="input-item-to-forbid"', html)
@@ -323,10 +329,10 @@ class TheDofusBoxesAndTheSectionTests(_Forbids):
 CONTROLLER = """
 var log = {draws: 0, items: null, resources: null, markers: null, badge: null, pending: 0, notes: null,
            summary: null, total: null, limit: null, boxes: []};
-var boxes = {'42': true};
+var boxes = {'42': {disabled: false}, '43': {disabled: true}};
 function fakeView() {
     return {
-        boxed: function(id) { return !!boxes[id]; },
+        boxed: function(id) { return forbidBoxOwns(boxes[id]); },
         box: function(id, forbidden) { log.boxes.push([id, forbidden]); },
         draw: function(items, resources) {
             log.draws += 1;
@@ -395,6 +401,21 @@ return [afterUnforbid, log.boxes, followed, log.items, none()];
         nothing = result[4]
         self.assertEqual([[nothing, [['42', False]], 1], [['42', False], ['42', True]],
                           [[11], nothing, 2], [11, 42], nothing], result)
+
+    def test_only_a_usable_options_box_owns_its_dofus(self):
+        result = self.drive("return [forbidBoxOwns({disabled: false}), forbidBoxOwns({disabled: true}), forbidBoxOwns(null)];")
+        self.assertEqual([True, False, False], result)
+
+    def test_a_greyed_dofus_forbidden_in_the_section_is_posted_and_its_box_unticked_silently(self):
+        result = self.drive("""
+section.forbid({id: 43, name: 'Turquoise', type: 'Dofus'});
+var forbidden = [log.markers, log.boxes.slice()];
+section.unforbid(43);
+return [forbidden, log.markers, log.boxes];
+""")
+        nothing = result[1]
+        self.assertEqual([[dict(nothing, add=['43']), [['43', True]]], nothing, [['43', True], ['43', False]]],
+                         result)
 
     def test_the_resource_cap_refuses_one_more_with_a_note(self):
         result = self.drive("""

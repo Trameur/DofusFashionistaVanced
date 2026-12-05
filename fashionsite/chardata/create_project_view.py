@@ -146,7 +146,8 @@ def setup(request, char_id=0):
         more = edit_options_context(request, char)
     base = base_stats_section(char, game_version, not is_new_char) if more else None
     locks = None if is_new_char else lock_section(request, char)
-    forbids = None if is_new_char else forbid_section(char)
+    state = _get_state_from_char(char)
+    forbids = None if is_new_char else forbid_section(char, state['forbids'])
 
     return set_response(request,
                         'chardata/projdetails.html',
@@ -158,7 +159,7 @@ def setup(request, char_id=0):
                          'can_create': can_create,
                          'login_problem': login_problem,
                          'too_many_projects_problem': too_many_projects_problem,
-                         'state': json_for_script(_get_state_from_char(char)),
+                         'state': json_for_script(state),
                          'char_id': char_id,
                          'aspect_to_name': _get_json_aspect_to_name(),
                          'aspect_layout': json.dumps(setup_columns(game_version)),

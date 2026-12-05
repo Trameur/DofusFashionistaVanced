@@ -388,6 +388,11 @@ if (document.documentElement.classList.contains("fm-modern")) {
                 $('#input-item-to-forbid').autocomplete("widget").width(250);
             }
         });
+        forbidInput.keydown(function(event) {
+            if (event.which === 13 && !event.isDefaultPrevented()) {
+                onForbidButtonClick(event);
+            }
+        });
 
         $("#input-resource-to-forbid").autocomplete({
             source: function(request, response) {

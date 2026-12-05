@@ -3297,6 +3297,10 @@ function forbidChanges(baseline, current, boxed) {
     };
 }
 
+function forbidBoxOwns(box) {
+    return !!box && !box.disabled;
+}
+
 function forbidCopy(list) {
     return JSON.parse(JSON.stringify(list || []));
 }
@@ -3376,9 +3380,7 @@ function forbidSection(data, view) {
                 return false;
             }
             items.push({id: item.id, name: item.name, type: item.type});
-            if (boxed(item.id)) {
-                view.box(String(item.id), true);
-            }
+            view.box(String(item.id), true);
             changed();
             return true;
         },
@@ -3388,9 +3390,7 @@ function forbidSection(data, view) {
                 return false;
             }
             items.splice(i, 1);
-            if (boxed(id)) {
-                view.box(String(id), false);
-            }
+            view.box(String(id), false);
             changed();
             return true;
         },
@@ -3488,6 +3488,8 @@ $(document).ready(function() {
     }
     var $root = $(root);
     var data = JSON.parse(source.textContent);
+    data.state = (typeof initialState === 'object' && initialState && initialState.forbids)
+        || {items: [], resources: []};
     var cross = root.getAttribute('data-cross');
     var catalogueUrl = root.getAttribute('data-catalogue') + '?v=' + encodeURIComponent(data.stamp);
     var catalogue = null;
@@ -3507,8 +3509,7 @@ $(document).ready(function() {
         if (!entry) {
             return null;
         }
-        var input = $('#setup-more').find('input[type="checkbox"][name="' + entry.key + '"]')[0];
-        return input && !input.disabled ? input : null;
+        return $('#setup-more').find('input[type="checkbox"][name="' + entry.key + '"]')[0] || null;
     }
 
     function pending() {
@@ -3553,13 +3554,15 @@ $(document).ready(function() {
 
     var view = {
         boxed: function(id) {
-            return !!box(id);
+            return forbidBoxOwns(box(id));
         },
         box: function(id, forbidden) {
             var input = box(id);
             if (input && input.checked === forbidden) {
                 input.checked = !forbidden;
-                $(input).trigger('change');
+                if (forbidBoxOwns(input)) {
+                    $(input).trigger('change');
+                }
             }
         },
         draw: function(items, resources) {
@@ -3622,7 +3625,7 @@ $(document).ready(function() {
     function followBoxes() {
         $.each(dofusById, function(id, entry) {
             var input = box(id);
-            if (input) {
+            if (forbidBoxOwns(input)) {
                 section.follow(entry, !input.checked);
             }
         });
@@ -3729,6 +3732,9 @@ $(document).ready(function() {
 
     function forbidTyped() {
         var label = $item.val();
+        if (!$.trim(label)) {
+            return;
+        }
         loadCatalogue().then(function(body) {
             var doors = [];
             if (body.names[label] == null) {
@@ -3751,6 +3757,9 @@ $(document).ready(function() {
 
     function forbidResourceNamed(label) {
         var typed = $resource.val();
+        if (!$.trim(label)) {
+            return;
+        }
         loadCatalogue().then(function(body) {
             var entry = body.resources[label];
             if (!entry) {
@@ -3792,7 +3801,7 @@ $(document).ready(function() {
     });
     onEnter($item, forbidTyped);
     onEnter($resource, function() { forbidResourceNamed($resource.val()); });
-    byId('button-forbid').attr('type', 'button').on('click', function(event) {
+    byId('button-forbid').on('click', function(event) {
         event.preventDefault();
         forbidTyped();
     });
