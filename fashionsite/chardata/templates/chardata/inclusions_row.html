@@ -9,7 +9,7 @@
         <td class="solution-item-info inclusion-info-cell" id="td-{{select_name}}">
             <button class='button-generic-foreground' type="button" id='button-add-{{select_name}}'>{% trans "Choose" %}</button>
             <div id='{{select_name}}-name' ></div>
-            <input id="item-id-{{select_name}}" class='change-modifies-state' type="hidden" name="{{select_name}}">
+            <input id="item-id-{{select_name}}" class='change-modifies-state' type="hidden"{% if not unnamed %} name="{{select_name}}"{% endif %}>
             <span id="item-level-{{select_name}}" class="item-level"></span>
             <div class="solution-item-icons">
             <img alt="" src='{% static "chardata/cross-icon.png" %}' class='click-modifies-state button-remove inclusion-remove-icon' id="button-remove-{{select_name}}">
