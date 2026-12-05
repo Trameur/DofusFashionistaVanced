@@ -5159,8 +5159,20 @@ msgid "The preview could not be updated. You can still create your build."
 msgstr "L’aperçu n’a pas pu être mis à jour. Tu peux quand même créer ton build."
 
 #: chardata/templates/chardata/projdetails.html
-msgid "\"Optimize now\" and \"Continue to Wizard\" save the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
-msgstr "« Optimiser maintenant » et « Continuer vers l'Assistant » enregistrent les poids et les minimums. « Créer un stuff manuellement » enregistre les poids et seulement les minimums que tu as modifiés."
+msgid "Goals"
+msgstr "Objectifs"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Restore your unsaved changes?"
+msgstr "Restaurer tes modifications non enregistrées ?"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "\"Optimize now\" saves the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
+msgstr "« Optimiser maintenant » enregistre les poids et les minimums. « Créer un stuff manuellement » enregistre les poids et seulement les minimums que tu as modifiés."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Optimize now"
@@ -10260,8 +10272,8 @@ msgid "Characteristic points"
 msgstr "Points de caractéristiques"
 
 #: chardata/templates/chardata/setup_more_options.html
-msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
-msgstr "Avec Sagesse cochée, Optimiser maintenant et l’assistant n’autorisent que le Dofus Cawotte, sans trophée, sauf si Prospection ou Pods est coché sans élément."
+msgid "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
+msgstr "Avec Sagesse cochée, Optimiser maintenant n’autorise que le Dofus Cawotte, sans trophée, sauf si Prospection ou Pods est coché sans élément."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Male"

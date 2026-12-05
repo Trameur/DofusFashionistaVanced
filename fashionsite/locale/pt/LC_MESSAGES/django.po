@@ -5072,8 +5072,20 @@ msgid "The preview could not be updated. You can still create your build."
 msgstr "Não foi possível atualizar a pré-visualização. Você ainda pode criar o seu build."
 
 #: chardata/templates/chardata/projdetails.html
-msgid "\"Optimize now\" and \"Continue to Wizard\" save the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
-msgstr "«Otimizar agora» e «Continuar para o Assistente» salvam os pesos e os mínimos. «Criar um conjunto à mão» salva os pesos e só os mínimos que você alterou."
+msgid "Goals"
+msgstr "Objetivos"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Unsaved changes"
+msgstr "Alterações não salvas"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Restore your unsaved changes?"
+msgstr "Restaurar suas alterações não salvas?"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "\"Optimize now\" saves the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
+msgstr "«Otimizar agora» salva os pesos e os mínimos. «Criar um conjunto à mão» salva os pesos e só os mínimos que você alterou."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Optimize now"
@@ -10122,8 +10134,8 @@ msgid "Characteristic points"
 msgstr "Pontos de atributos"
 
 #: chardata/templates/chardata/setup_more_options.html
-msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
-msgstr "Com Sabedoria marcada, Otimizar agora e o Wizard só permitem o Dofus Cenouwa, sem troféus, a não ser que Prospecção ou Pods esteja marcado sem elemento."
+msgid "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
+msgstr "Com Sabedoria marcada, Otimizar agora só permite o Dofus Cenouwa, sem troféus, a não ser que Prospecção ou Pods esteja marcado sem elemento."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Male"

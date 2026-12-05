@@ -182,6 +182,8 @@ class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
 
     FIELD_IDS = ('select-char-class', 'input-char-level', 'play-mode', 'guard-percent')
     TEMPORIX_ONLY = ('temporix-cb',)
+    DETAILS_ONLY = ('button-add-maximum', 'wm-max-rows', 'setup-jumps', 'setup-draft', 'setup-open-all',
+                    'setup-close-all', 'setup-draft-restore', 'setup-draft-drop')
 
     def script_ids(self):
         source = open(SCRIPT, encoding='utf-8').read()
@@ -199,7 +201,7 @@ class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
             with self.subTest(version=version):
                 _html, page = setup_page(self.client, version)
                 drawn = {attrs['id'] for _tag, attrs, _ancestors in page.elements if 'id' in attrs}
-                expected = ids if version_has_temporix(version) else ids - set(self.TEMPORIX_ONLY)
+                expected = (ids if version_has_temporix(version) else ids - set(self.TEMPORIX_ONLY)) - set(self.DETAILS_ONLY)
                 self.assertEqual([], sorted(expected - drawn))
                 if not version_has_temporix(version):
                     self.assertNotIn('temporix-cb', drawn)

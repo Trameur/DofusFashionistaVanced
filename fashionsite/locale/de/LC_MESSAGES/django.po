@@ -5129,8 +5129,20 @@ msgid "The preview could not be updated. You can still create your build."
 msgstr "Die Vorschau konnte nicht aktualisiert werden. Du kannst deinen Build trotzdem erstellen."
 
 #: chardata/templates/chardata/projdetails.html
-msgid "\"Optimize now\" and \"Continue to Wizard\" save the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
-msgstr "„Jetzt optimieren“ und „Weiter zum Assistenten“ speichern die Gewichte und die Mindestwerte. „Erstelle ein Set von Hand“ speichert die Gewichte und nur die Mindestwerte, die du geändert hast."
+msgid "Goals"
+msgstr "Ziele"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Unsaved changes"
+msgstr "Ungespeicherte Änderungen"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Restore your unsaved changes?"
+msgstr "Nicht gespeicherte Änderungen wiederherstellen?"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "\"Optimize now\" saves the weights and the minimums. \"Create a set by hand\" saves the weights and only the minimums you edited."
+msgstr "„Jetzt optimieren“ speichert die Gewichte und die Mindestwerte. „Erstelle ein Set von Hand“ speichert die Gewichte und nur die Mindestwerte, die du geändert hast."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Optimize now"
@@ -10206,8 +10218,8 @@ msgid "Characteristic points"
 msgstr "Eigenschaftspunkte"
 
 #: chardata/templates/chardata/setup_more_options.html
-msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
-msgstr "Ist Weisheit angekreuzt, erlauben Jetzt optimieren und der Assistent nur den Kawott-Dofus und keine Trophäe, es sei denn, Prospektion oder Pods ist ohne Element angekreuzt."
+msgid "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
+msgstr "Ist Weisheit angekreuzt, erlaubt Jetzt optimieren nur den Kawott-Dofus und keine Trophäe, es sei denn, Prospektion oder Pods ist ohne Element angekreuzt."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Male"

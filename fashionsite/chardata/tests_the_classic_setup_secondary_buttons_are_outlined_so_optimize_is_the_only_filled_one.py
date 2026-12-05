@@ -97,7 +97,7 @@ class TheMarkupTheRulesTargetIsTheMarkupThePageDrawsTests(TestCase):
                 secondary = [attrs for attrs in visible if 'setup-secondary' in attrs['class'].split()]
                 self.assertEqual(['optimize'], [attrs['name'] for attrs in primary])
                 self.assertIn('button-generic', primary[0]['class'].split())
-                self.assertEqual(['byhand', 'wizard'], [attrs['name'] for attrs in secondary])
+                self.assertEqual(['byhand'], [attrs['name'] for attrs in secondary])
                 panel = [attrs['id'] for attrs, ancestors in page.find('button')
                          if 'button-thin-foreground' in attrs.get('class', '').split()
                          and page.inside(ancestors, 'aside', 'setup-preview')]

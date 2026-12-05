@@ -60,7 +60,7 @@ class TheFirstSubmitButtonOfTheFormIsTheHiddenHandDoorTests(TestCase):
                           if 'setup-default-door' in attrs['class'].split()]
                 visible = [attrs for attrs in submits if attrs not in hidden]
                 self.assertEqual(1, len(hidden))
-                self.assertEqual(['optimize', 'byhand', 'wizard'],
+                self.assertEqual(['optimize', 'byhand'],
                                  [attrs['name'] for attrs in visible])
                 self.assertIn('setup-primary', visible[0]['class'].split())
 

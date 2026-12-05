@@ -21,7 +21,7 @@ def doors(page):
 
 class TheDoorsAreDrawnInAWrappingRowTests(_Versioned, TestCase):
 
-    def test_the_optimize_door_stands_alone_and_the_other_two_share_one_wrapping_row(self):
+    def test_the_optimize_door_stands_alone_and_the_hand_door_sits_in_the_wrapping_row(self):
         for version in VERSIONS:
             for language in LANGUAGES:
                 with self.subTest(version=version, language=language):
@@ -29,7 +29,7 @@ class TheDoorsAreDrawnInAWrappingRowTests(_Versioned, TestCase):
                     primary, secondary = doors(page)
                     self.assertEqual(1, len(primary))
                     self.assertTrue(page.inside(primary[0][1], 'div', 'submit-mode'))
-                    self.assertEqual(['byhand', 'wizard'], [attrs['name'] for attrs, _ in secondary])
+                    self.assertEqual(['byhand'], [attrs['name'] for attrs, _ in secondary])
                     for attrs, ancestors in secondary:
                         self.assertTrue(page.inside(ancestors, 'div', 'submit-mode'))
                         self.assertEqual('div', ancestors[-1][0])

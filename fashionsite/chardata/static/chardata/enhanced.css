@@ -619,7 +619,8 @@ html.fm-enhanced .wm-has-min{ box-shadow:inset 3px 0 0 var(--fm-accent); }
 html.fm-enhanced .wm-row input.wm-input{ padding:6px 8px !important; }
 html.fm-enhanced .wm-row input.wm-input:disabled{ background:var(--fm-surface-2) !important; color:var(--fm-muted) !important;
   border-style:dashed !important; cursor:default; }
-html.fm-enhanced .wm-actions{ background:var(--fm-surface); border-top:1px solid var(--fm-border); }
+html.fm-enhanced .wm-actions, html.fm-enhanced .setup-savebar{ background:var(--fm-surface); border-top:1px solid var(--fm-border); }
+html.fm-enhanced .setup-jumps, html.fm-enhanced .setup-draft{ --setup-ink:var(--fm-text); --setup-line:var(--fm-muted); --setup-on:var(--fm-accent-text); --setup-edit:var(--fm-accent-text); }
 html.fm-enhanced .home-title{ font-weight:bold; line-height:1.25; }
 html.fm-enhanced .main-div > .fm-lower > *:not(table){ position:relative; z-index:1; }
 html.fm-enhanced .fm-design-menu{ background:var(--fm-surface); color:var(--fm-text); border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); box-shadow:var(--fm-shadow); }

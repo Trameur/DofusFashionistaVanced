@@ -3060,7 +3060,31 @@ function lockSection(data, view) {
             }
             return now;
         },
-        marked: marked
+        marked: marked,
+        draft: function() {
+            var now = ids();
+            return {slots: lockSlotChanges(baseline, now).map(function(slot) {
+                        return [slot, baseline[slot], pieces[slot] || null];
+                    }),
+                    overrides: lockOverrideCopy(edits)};
+        },
+        applyDraft: function(draft) {
+            (draft.slots || []).forEach(function(entry) {
+                if (slots.indexOf(entry[0]) >= 0 && String(baseline[entry[0]] || '') === String(entry[1] || '')) {
+                    put(entry[0], entry[2]);
+                    view.note(entry[0], null);
+                }
+            });
+            Object.keys(draft.overrides || {}).forEach(function(key) {
+                if (lockOverrideSame(stored, key, draft.overrides[key])) {
+                    delete edits[key];
+                } else {
+                    edits[key] = draft.overrides[key];
+                }
+            });
+            view.overrides();
+            changed();
+        }
     };
 }
 
@@ -3275,6 +3299,7 @@ $(document).ready(function() {
             pending();
         }
     };
+    window.setupLocksDraft = {read: section.draft, apply: section.applyDraft};
     window.setupLocksSending = function() {
         section.sending();
         sex.sending();
@@ -3372,6 +3397,42 @@ function forbidSection(data, view) {
     show();
 
     return {
+        draft: function() {
+            var now = marked();
+            return {add: items.filter(function(entry) { return now.add.indexOf(String(entry.id)) >= 0; }),
+                    remove: now.remove,
+                    resourceAdd: resources.filter(function(entry) {
+                        return now.resourceAdd.indexOf(String(entry.key)) >= 0;
+                    }),
+                    resourceRemove: now.resourceRemove};
+        },
+        applyDraft: function(draft) {
+            (draft.add || []).forEach(function(entry) {
+                if (entry && entry.type && forbidIndex(items, 'id', entry.id) < 0) {
+                    items.push({id: entry.id, name: entry.name, type: entry.type});
+                    view.box(String(entry.id), true);
+                }
+            });
+            (draft.remove || []).forEach(function(id) {
+                var i = forbidIndex(items, 'id', id);
+                if (i >= 0) {
+                    items.splice(i, 1);
+                    view.box(String(id), false);
+                }
+            });
+            (draft.resourceRemove || []).forEach(function(key) {
+                var i = forbidIndex(resources, 'key', key);
+                if (i >= 0) {
+                    resources.splice(i, 1);
+                }
+            });
+            (draft.resourceAdd || []).forEach(function(entry) {
+                if (entry && forbidIndex(resources, 'key', entry.key) < 0 && resources.length < data.max_resources) {
+                    resources.push({key: entry.key, name: entry.name, count: null, image_url: entry.image_url || null});
+                }
+            });
+            changed();
+        },
         has: function(id) {
             return forbidIndex(items, 'id', id) >= 0;
         },
@@ -3812,6 +3873,7 @@ $(document).ready(function() {
     $('#setup-more').on('change click', followBoxes);
     followBoxes();
 
+    window.setupForbidsDraft = {read: section.draft, apply: section.applyDraft};
     window.setupForbidsSending = function() {
         section.sending();
     };
@@ -3822,4 +3884,343 @@ $(document).ready(function() {
             root.open = true;
         }
     };
+});
+
+var SETUP_SECTIONS = {
+    character: 'character',
+    intent: 'table-checkboxes',
+    weights: 'setup-preview-details',
+    minimums: 'setup-preview-details',
+    options: 'setup-more',
+    characteristics: 'characteristics',
+    locks: 'locks',
+    forbids: 'forbids'
+};
+
+var SETUP_FOLDS = ['advanced-options', 'setup-preview-details', 'setup-more', 'characteristics', 'locks', 'forbids'];
+
+function setupSectionOf(hash) {
+    var key = String(hash || '').replace(/^#/, '');
+    return Object.prototype.hasOwnProperty.call(SETUP_SECTIONS, key) ? key : null;
+}
+
+function setupDraftChanges(baseline, current, order) {
+    var keys = [];
+    function differs(key) {
+        return Object.prototype.hasOwnProperty.call(current, key) && current[key] !== baseline[key]
+            && keys.indexOf(key) < 0;
+    }
+    (order || []).forEach(function(key) {
+        if (differs(key)) {
+            keys.push(key);
+        }
+    });
+    Object.keys(current).sort().forEach(function(key) {
+        if (differs(key)) {
+            keys.push(key);
+        }
+    });
+    return keys.map(function(key) {
+        return [key, key in baseline ? baseline[key] : null, current[key]];
+    });
+}
+
+function setupDraftFits(fields, now) {
+    return (fields || []).filter(function(entry) {
+        return Object.prototype.hasOwnProperty.call(now, entry[0]) && now[entry[0]] === entry[1];
+    });
+}
+
+function setupDraftEmpty(draft) {
+    if (!draft || typeof draft !== 'object') {
+        return true;
+    }
+    var locks = draft.locks || {};
+    var forbids = draft.forbids || {};
+    return !(draft.fields || []).length && !(locks.slots || []).length
+        && !Object.keys(locks.overrides || {}).length
+        && !['add', 'remove', 'resourceAdd', 'resourceRemove'].some(function(kind) {
+            return (forbids[kind] || []).length;
+        });
+}
+
+function setupDraftRead(storage, key) {
+    if (!storage) {
+        return null;
+    }
+    try {
+        var draft = JSON.parse(storage.getItem(key));
+        return setupDraftEmpty(draft) ? null : draft;
+    } catch (error) {
+        return null;
+    }
+}
+
+function setupDraftWrite(storage, key, draft) {
+    if (!storage) {
+        return false;
+    }
+    try {
+        if (setupDraftEmpty(draft)) {
+            storage.removeItem(key);
+        } else {
+            storage.setItem(key, JSON.stringify(draft));
+        }
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
+function setupOpenSession(host) {
+    try {
+        var storage = host.sessionStorage;
+        storage.setItem('fashionista.probe', '1');
+        storage.removeItem('fashionista.probe');
+        return storage;
+    } catch (error) {
+        return null;
+    }
+}
+
+$(document).ready(function() {
+    var $jumps = $('#setup-jumps');
+    var form = document.getElementById('main_form');
+    if (!$jumps.length || !form) {
+        return;
+    }
+    var storage = setupOpenSession(window);
+    var key = 'fashionista.draft.' + $jumps.attr('data-char');
+    var $prompt = $('#setup-draft');
+    var baseline = {};
+    var order = [];
+    var timer = null;
+    var ready = false;
+    var held = setupDraftRead(storage, key);
+
+    function skipped(el) {
+        var type = (el.type || '').toLowerCase();
+        return el.disabled || !(el.name || el.id)
+            || ['hidden', 'submit', 'button', 'reset', 'file', 'image'].indexOf(type) >= 0
+            || $(el).closest('#locks, #forbids, #wm-max-rows, #setup-preview-keep').length > 0;
+    }
+
+    function fields() {
+        var found = {};
+        var counts = {};
+        $.each(form.elements, function(i, el) {
+            if (skipped(el)) {
+                return;
+            }
+            var type = (el.type || '').toLowerCase();
+            var name = el.id || (el.name + (type === 'radio' || type === 'checkbox' ? '=' + el.value : ''));
+            counts[name] = (counts[name] || 0) + 1;
+            found[counts[name] > 1 ? name + '#' + counts[name] : name] = el;
+        });
+        return found;
+    }
+
+    function valueOf(el) {
+        var type = (el.type || '').toLowerCase();
+        return type === 'checkbox' || type === 'radio' ? (el.checked ? '1' : '0') : String(el.value);
+    }
+
+    function maximums() {
+        return JSON.stringify($('#wm-max-rows .wm-max-row').map(function() {
+            var $row = $(this);
+            return [[$row.find('.wm-max-stat').val(), $row.find('.wm-max-mode').val(),
+                     $row.find('.wm-max-input').val()]];
+        }).get());
+    }
+
+    function snapshot() {
+        var now = {};
+        $.each(fields(), function(name, el) {
+            now[name] = valueOf(el);
+        });
+        if ($('#wm-max-rows').length) {
+            now['wm-maximums'] = maximums();
+        }
+        return now;
+    }
+
+    function current() {
+        var changes = setupDraftChanges(baseline, snapshot(), order);
+        order = changes.map(function(entry) { return entry[0]; });
+        return {fields: changes,
+                locks: window.setupLocksDraft ? window.setupLocksDraft.read() : null,
+                forbids: window.setupForbidsDraft ? window.setupForbidsDraft.read() : null};
+    }
+
+    function inside(roots, el) {
+        return !!el && roots.filter(function() { return this === el || $.contains(this, el); }).length > 0;
+    }
+
+    function dots(draft) {
+        var map = fields();
+        $jumps.find('.setup-jump').each(function() {
+            var $chip = $(this);
+            var roots = $($chip.attr('data-roots'));
+            var dirty = roots.find('.setup-badge').filter(function() {
+                return !this.hidden && $.trim($(this).text()) !== '';
+            }).length > 0 || draft.fields.some(function(entry) {
+                return inside(roots, entry[0] === 'wm-maximums' ? document.getElementById('wm-max-rows') : map[entry[0]]);
+            });
+            $chip.toggleClass('setup-jump-dirty', dirty);
+            if (dirty) {
+                $chip.attr('aria-describedby', 'setup-jumps-unsaved');
+            } else {
+                $chip.removeAttr('aria-describedby');
+            }
+        });
+    }
+
+    function record() {
+        if (!ready) {
+            return;
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function() {
+            var draft = current();
+            dots(draft);
+            if (!held) {
+                setupDraftWrite(storage, key, draft);
+            }
+        }, 60);
+    }
+
+    function rebaseline() {
+        window.setTimeout(function() {
+            baseline = snapshot();
+            order = [];
+            record();
+        }, 0);
+    }
+
+    function setField(el, value) {
+        var type = (el.type || '').toLowerCase();
+        if (type === 'radio' && value !== '1') {
+            return;
+        }
+        if (type === 'checkbox' || type === 'radio') {
+            el.checked = value === '1';
+        } else {
+            el.value = value;
+        }
+        $(el).trigger('input').trigger('change');
+    }
+
+    function setMaximums(value) {
+        var wanted = [];
+        try {
+            wanted = JSON.parse(value) || [];
+        } catch (error) {
+            return;
+        }
+        $('#wm-max-rows .wm-max-remove').trigger('click');
+        $.each(wanted, function(i, entry) {
+            $('#button-add-maximum').trigger('click');
+            var $row = $('#wm-max-rows .wm-max-row').last();
+            $row.find('.wm-max-stat').val(entry[0]).trigger('change');
+            $row.find('.wm-max-mode').val(entry[1]).trigger('change');
+            $row.find('.wm-max-input').val(entry[2]).trigger('input').trigger('change');
+        });
+    }
+
+    function restore(draft) {
+        var map = fields();
+        $.each(setupDraftFits(draft.fields, snapshot()), function(i, entry) {
+            if (entry[0] === 'wm-maximums') {
+                setMaximums(entry[2]);
+            } else if (map[entry[0]]) {
+                setField(map[entry[0]], entry[2]);
+            }
+        });
+        if (draft.forbids && window.setupForbidsDraft) {
+            window.setupForbidsDraft.apply(draft.forbids);
+        }
+        if (draft.locks && window.setupLocksDraft) {
+            window.setupLocksDraft.apply(draft.locks);
+        }
+    }
+
+    function answer(keep) {
+        var draft = held;
+        held = null;
+        $prompt.prop('hidden', true);
+        if (keep && draft) {
+            restore(draft);
+        }
+        record();
+    }
+
+    function open(name, jump) {
+        var el = document.getElementById(SETUP_SECTIONS[name]);
+        if (!el) {
+            return;
+        }
+        if (el.tagName === 'DETAILS') {
+            el.open = true;
+        }
+        if (jump) {
+            el.scrollIntoView({block: 'start'});
+        }
+    }
+
+    function fold(on) {
+        $.each(SETUP_FOLDS, function(i, id) {
+            var el = document.getElementById(id);
+            if (el && el.tagName === 'DETAILS') {
+                el.open = on;
+            }
+        });
+    }
+
+    if (typeof window.setChangesPendingStateEngine === 'function') {
+        var shown = window.setChangesPendingStateEngine;
+        window.setChangesPendingStateEngine = function(on) {
+            shown(on);
+            if (on) {
+                record();
+            } else if (ready) {
+                if (!held) {
+                    setupDraftWrite(storage, key, null);
+                }
+                rebaseline();
+            }
+        };
+    }
+    $(form).on('change input', record);
+    $jumps.on('click', 'a.setup-jump', function(event) {
+        var name = setupSectionOf(this.hash);
+        if (!name) {
+            return;
+        }
+        event.preventDefault();
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '#' + name);
+        }
+        open(name, true);
+    });
+    $('#setup-open-all').on('click', function() { fold(true); });
+    $('#setup-close-all').on('click', function() { fold(false); });
+    $(window).on('hashchange', function() {
+        var name = setupSectionOf(window.location.hash);
+        if (name) {
+            open(name, true);
+        }
+    });
+    $('#setup-draft-restore').on('click', function() { answer(true); });
+    $('#setup-draft-drop').on('click', function() { answer(false); });
+    $prompt.prop('hidden', !held);
+
+    var first = setupSectionOf(window.location.hash);
+    if (first) {
+        open(first, true);
+    }
+    window.setTimeout(function() {
+        baseline = snapshot();
+        ready = true;
+        record();
+    }, 0);
 });
