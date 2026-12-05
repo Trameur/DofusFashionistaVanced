@@ -4067,7 +4067,7 @@ function setupDraftSession(env) {
             env.dots(draft);
             if (held && byPlayer && !setupDraftEmpty(draft)) {
                 held = null;
-                env.question(false);
+                env.question(false, true);
             }
             if (!held) {
                 setupDraftWrite(env.storage, env.key, draft);
@@ -4088,7 +4088,7 @@ function setupDraftSession(env) {
                 return;
             }
             held = null;
-            env.question(false);
+            env.question(false, true);
             setupDraftWrite(env.storage, env.key, null);
         },
         rebaseline: function() {
@@ -4201,7 +4201,17 @@ $(document).ready(function() {
         locks: function() { return window.setupLocksDraft ? window.setupLocksDraft.read() : null; },
         forbids: function() { return window.setupForbidsDraft ? window.setupForbidsDraft.read() : null; },
         dots: dots,
-        question: function(on) { $prompt.prop('hidden', !on); },
+        question: function(on, inPlace) {
+            if (on) {
+                $prompt.prop('hidden', false).removeClass('setup-draft-passed');
+            } else if (!$prompt.prop('hidden') && !$prompt.hasClass('setup-draft-passed')) {
+                if (inPlace) {
+                    $prompt.addClass('setup-draft-passed');
+                } else {
+                    $prompt.prop('hidden', true);
+                }
+            }
+        },
         restore: function(fits, draft) {
             var map = fields();
             $.each(fits, function(i, entry) {

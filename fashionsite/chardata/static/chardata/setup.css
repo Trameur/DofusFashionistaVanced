@@ -927,6 +927,10 @@ html.fm-modern .setup-draft {
     margin: 0 auto 12px;
 }
 
+.setup-draft.setup-draft-passed {
+    visibility: hidden;
+}
+
 .setup-savebar {
     position: sticky;
     bottom: 0;

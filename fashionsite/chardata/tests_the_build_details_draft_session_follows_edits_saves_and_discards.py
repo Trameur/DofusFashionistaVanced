@@ -19,12 +19,15 @@ SETUP_JS = os.path.join(HERE, 'static', 'chardata', 'setup.js')
 
 SESSION = STORAGE + """
 function sessionEnv(storage, state) {
-    var env = {storage: storage, key: 'draft', state: state, prompts: [], dotted: [], restored: []};
+    var env = {storage: storage, key: 'draft', state: state, prompts: [], inPlace: [], dotted: [], restored: []};
     env.snapshot = function() { return JSON.parse(JSON.stringify(env.state)); };
     env.locks = function() { return null; };
     env.forbids = function() { return null; };
     env.dots = function(draft) { env.dotted.push(draft.fields.map(function(entry) { return entry[0]; })); };
-    env.question = function(on) { env.prompts.push(on); };
+    env.question = function(on, inPlace) {
+        env.prompts.push(on);
+        if (!on) { env.inPlace.push(!!inPlace); }
+    };
     env.restore = function(fits, draft) {
         env.restored.push(fits);
         fits.forEach(function(entry) { env.state[entry[0]] = entry[2]; });
@@ -220,6 +223,28 @@ return [env.prompts, stored(storage), session.held() !== null];
 """)
         self.assertEqual([[True], [['a', '1', '2']], True], result)
 
+    def test_a_prompt_declined_by_an_edit_or_ended_by_a_save_keeps_its_place_and_one_answered_by_a_button_leaves(self):
+        result = run_script(self, SESSION + """
+function offered(storage) {
+    keepDraft(storage, [['a', '1', '2']]);
+    var env = sessionEnv(storage, {a: '1', b: 'x'});
+    var session = setupDraftSession(env);
+    session.start();
+    return [env, session];
+}
+var edited = offered(memoryStorage());
+edited[0].state.b = 'y';
+edited[1].record(true);
+var saved = offered(memoryStorage());
+saved[1].settled();
+var restored = offered(memoryStorage());
+restored[1].answer(true);
+var dropped = offered(memoryStorage());
+dropped[1].answer(false);
+return [edited[0].inPlace, saved[0].inPlace, restored[0].inPlace, dropped[0].inPlace];
+""")
+        self.assertEqual([[True], [True], [False], [False]], result)
+
     def test_each_record_hands_the_edited_fields_to_the_dots_and_nothing_else(self):
         result = run_script(self, SESSION + """
 var storage = memoryStorage();
@@ -328,6 +353,11 @@ class TheRowUnderTheLeftColumnIsAsTallAsTheSaveBarTests(SimpleTestCase):
         script = self.read(SETUP_JS)
         self.assertIn("setProperty('--setup-savebar-h', bar.offsetHeight + 'px')", script)
         self.assertIn("document.getElementById('save-mode')", script)
+
+    def test_a_prompt_that_stays_in_place_is_made_invisible_and_not_removed_from_the_flow(self):
+        rule = re.search(r'\.setup-draft\.setup-draft-passed \{([^}]*)\}', self.read(SETUP_CSS)).group(1)
+        self.assertIn('visibility: hidden', rule)
+        self.assertNotIn('display', rule)
 
 
 class ThePhoneOverflowClipReachesOnlyTheBuildDetailsPageTests(SimpleTestCase):
