@@ -995,8 +995,17 @@ def level_minimums(char, aspects):
 
     return {STAT_KEY_TO_NAME[k]: int(v) for k, v in mins.items()}
 
-def _set_minimums(char, aspects):
+def recomputed_minimums(char, aspects):
+    """The minimums a recompute stores: the level minimums, and the saved maximums kept."""
     mins_by_name = level_minimums(char, aspects)
+    if char.minimum_stats:
+        saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
+        if saved.get(MAXIMUMS_KEY):
+            mins_by_name[MAXIMUMS_KEY] = saved[MAXIMUMS_KEY]
+    return mins_by_name
+
+def _set_minimums(char, aspects):
+    mins_by_name = recomputed_minimums(char, aspects)
     is_mule, is_leech = _is_mule_or_leech(aspects)
 
     # Options
@@ -1017,10 +1026,6 @@ def _set_minimums(char, aspects):
     set_options(char, options)
 
     # Set result in char
-    if char.minimum_stats:
-        saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
-        if saved.get(MAXIMUMS_KEY):
-            mins_by_name[MAXIMUMS_KEY] = saved[MAXIMUMS_KEY]
     char.minimum_stats = pickle.dumps(mins_by_name)
 
 def get_standard_weights(char, table=True):
