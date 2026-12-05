@@ -3,11 +3,17 @@
 import math
 import re
 
+from django.http import QueryDict
+
 from chardata.weights_minimums import MINIMUM_LIMIT, merge_minimum_fields, page_state
 from chardata.wizard_sliders import apply_weight_fields
 
 WEIGHT_PREFIX = 'weight_'
 MINIMUM_PREFIX = 'min_'
+GROUP_FIELD = 'setup_weights'
+EDIT_GROUPS = ('weights', 'minimums')
+RESET_FIELD = 'weights_reset'
+MAXIMUM_FIELDS = ('max_posted', 'max_stat', 'max_value', 'max_mode')
 NUMBER = re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?')
 
 
@@ -59,4 +65,35 @@ def apply_touched_fields(char, post):
     if minimums:
         merge_minimum_fields(char, minimums)
     if weights:
+        apply_weight_fields(char, weights, WEIGHT_PREFIX)
+
+
+def _group_fields(post, groups):
+    fields = QueryDict(mutable=True)
+    for name in post:
+        if (name.startswith(WEIGHT_PREFIX) and 'weights' in groups
+                or (name.startswith(MINIMUM_PREFIX) or name in MAXIMUM_FIELDS)
+                and 'minimums' in groups):
+            fields.setlist(name, post.getlist(name))
+    return fields
+
+
+def apply_edit_weight_groups(char, post):
+    """Saves the weights and minimums groups the build details page marks as changed, through the /weightsminspost/ functions; a field not posted keeps its value."""
+    groups = set(post.getlist(GROUP_FIELD)) & set(EDIT_GROUPS)
+    if not groups:
+        return
+    fields = _group_fields(post, groups)
+    weights, minimums = touched_fields(char, fields)
+    if minimums or 'max_posted' in fields:
+        changed = QueryDict(mutable=True)
+        changed.update(minimums)
+        for name in MAXIMUM_FIELDS:
+            if name in fields:
+                changed.setlist(name, fields.getlist(name))
+        merge_minimum_fields(char, changed)
+    if 'weights' in groups and post.get(RESET_FIELD) == '1':
+        from chardata.presets import default_build_weights
+        apply_weight_fields(char, fields, WEIGHT_PREFIX, default_build_weights(char))
+    elif weights:
         apply_weight_fields(char, weights, WEIGHT_PREFIX)

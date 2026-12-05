@@ -79,6 +79,7 @@ BUILD_PATHS = (
     '/setitemlocked/%s/', '/setitemstatoverride/%s/', '/setslotlockempty/%s/',
     '/setweaponforge/%s/',
     '/copytoversion/%s/',
+    '/setuppreview/%s/',
 )
 
 # What a build page gets sent that its own form never would.

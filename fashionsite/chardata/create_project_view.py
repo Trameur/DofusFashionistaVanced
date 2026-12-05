@@ -38,15 +38,16 @@ from chardata.char_blobs import read_char_blob
 from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS,
-                              apply_setup_choices, mode_boxes, option_column_modes,
+                              apply_edit_choices, apply_setup_choices, mode_boxes, option_column_modes,
                               posted_choices, posted_guard, priorities, setup_boxes,
                               setup_columns, setup_recipes, shown_play_mode, stored_choices,
                               stored_guard, within_focus_limit)
-from chardata.setup_edits import apply_touched_fields
+from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
                                     edit_options_state, more_options_context)
-from chardata.setup_preview import panel_context
+from chardata.setup_preview import edit_panel_context, panel_context
+from chardata.weights_minimums import _caps, page_state
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
@@ -129,7 +130,10 @@ def setup(request, char_id=0):
 
     # Item from an encyclopedia page to build around, checked against the catalogue
     lock_item = _wanted_item(request, game_version)
-    preview_panel = panel_context(game_version) if is_new_char and can_create else {}
+    if is_new_char:
+        preview_panel = panel_context(game_version) if can_create else {}
+    else:
+        preview_panel = edit_panel_context(char)
     if is_new_char:
         more = more_options_context(request, char, game_version) if can_create else None
     else:
@@ -232,12 +236,12 @@ def save_project(request, char_id=0):
         _save_state_to_char(state, char)
         remove_invalid_inclusions(char, state['char_level'], char.char_class)
 
-        # TODO: Make clear we are resetting weights and mins.
-        apply_setup_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                            request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
+        apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
+                           request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
         apply_edit_dofus_group(request, char)
+        apply_edit_weight_groups(char, request.POST)
 
         char.save()
     if char_id > 0:
@@ -392,6 +396,7 @@ def _get_state_from_char(char):
              DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
     if char.pk:
         state['more'] = edit_options_state(char)
+        state['weights'] = dict(page_state(char), caps=_caps(char))
     return state
 
 def _get_state_from_post(request, game_version):
