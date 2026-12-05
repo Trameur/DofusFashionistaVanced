@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="exclusions-types-section exclusions-resources-section">
+    <div class="exclusions-types-column">
+        <div id="div-forbidden-resources" class="exclusions-types-cell">
+            <div class="type-name-span" align="center">{% trans "Forbidden resources" %}</div>
+            <table id="table-forbidden-resources" class="excluded-items-for-type-container">
+            </table>
+            <p id="resources-total" class="small-explain resources-total" hidden></p>
+        </div>
+    </div>
+</div>
+
+<div class="exclusions-types-section">
+    {% for types_in_column in type_columns %}
+    <div class="exclusions-types-column">
+        {% for item_type in types_in_column %}
+        <div id="div-forbidden-gear-{{item_type.id}}" class="exclusions-types-cell">
+            <div class="type-name-span" align="center">
+            {% if item_type.id == 'Dofus' %}
+                {% trans "Dofus or Trophy" %}
+            {% else %}
+                {{item_type.name}}
+            {% endif %}
+            </div>
+            <table id="table-forbidden-gear-{{item_type.id}}" class="excluded-items-for-type-container">
+            </table>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
