@@ -1,0 +1,67 @@
+{% load i18n %}
+    <div class="text">{% trans "If you have any items that <b>must</b> be on the final set, lock them in here:" %} </div>
+    <div class="text lock-hint">{% trans "Once an item is selected, a <b>Customize stats</b> button will appear. Use it to adjust individual stats (e.g. for a partially forged item)." %}</div> <br>
+  <div class="columns-section inclusions-section">
+  <div class="columns-column inclusions-column">
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="weapon" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="cloak" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="ring1" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="boots" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="shield" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus1" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus3" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus5" %}
+    </div>
+    {% if has_emblem_slots %}
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="emblem1" %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="columns-column inclusions-column">
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="hat" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="amulet" %} 
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="ring2" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="belt" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="pet" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus2" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus4" %}
+    </div>
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="dofus6" %}
+    </div>
+    {% if has_emblem_slots %}
+    <div class="small-brown-box min-stat-name" align="center">
+        {% include "chardata/inclusions_row.html" with select_name="emblem2" %}
+    </div>
+    {% endif %}
+  </div>
+  </div>

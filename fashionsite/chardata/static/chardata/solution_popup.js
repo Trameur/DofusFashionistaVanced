@@ -387,8 +387,12 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                    pageFocusPending = false;
                });
     } else {
+        var addQuery = {slot: key.toString(), page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter};
+        if (typeof popupGender === 'function' && popupGender() !== null) {
+            addQuery.gender = popupGender();
+        }
         $.post(apiBase + "/itemadd/" + char_id + "/",
-               {slot: key.toString(), page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter},
+               addQuery,
                function(data) {
                    var response = data;
                    populateItems(response.items, response.violations, char_id, searchTerm, key.toString(), response.differences, callBack, showComparison, 0);

@@ -1,0 +1,10 @@
+{% load i18n %}
+{% load version_url %}
+<details id="locks" class="advanced-options setup-more fm-setup-card lock-items-section" data-edit="true" data-char="{{ char_id }}" data-api-base="{{ api_base }}" data-details-url="{% game_url 'get_item_details' %}">
+    <summary>{% trans "Lock Items" %}<span class="advanced-options-chosen small-explain lock-items-chosen">{{ locks.summary }}</span><span id="locks-badge" class="setup-badge setup-more-badge" hidden></span></summary>
+    <p id="locks-lifted" class="small-explain lock-items-lifted" role="status" hidden></p>
+    <div class="tunnel-inclusions lock-items-body">
+        {% include "chardata/inclusions_section.html" with unnamed=True has_emblem_slots=locks.has_emblem_slots %}
+    </div>
+    {{ locks.data|json_script:"locks-data" }}
+</details>

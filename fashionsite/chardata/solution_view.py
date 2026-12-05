@@ -75,7 +75,7 @@ from chardata.solution_result import SolutionResult
 from chardata import build_sites, dofusbook_export
 from chardata.util import set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
     HttpResponseText, HttpResponseJson, get_base_stats_by_attr, \
-    version_reverse, get_stats_and_scrolled, remove_cache_for_char
+    version_reverse, get_stats_and_scrolled, remove_cache_for_char, posted_gender
 from fashionistapulp.dofus_constants import (percent_resist_cap, STAT_ORDER, STATS_NAMES,
                                              TYPE_NAME_TO_SLOT,
                                              TYPE_NAME_TO_SLOT_NUMBER,
@@ -1210,7 +1210,7 @@ def set_item_locked(request, char_id):
 def set_char_gender(request, char_id):
     """The preview and the one-sex pieces read it; the stored solution is left as it is."""
     char = get_char_or_raise(request, char_id)
-    char.gender = 1 if request.POST.get('gender') == '1' else 0
+    char.gender = posted_gender(request.POST.get('gender'))
     char.save(update_fields=['gender'])
     solution = get_solution(char)
     look = dict(get_character_look(char, solution,

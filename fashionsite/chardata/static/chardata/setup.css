@@ -604,6 +604,10 @@ html.fm-modern .setup-more, html.fm-enhanced .setup-more {
     margin: 4px auto;
 }
 
+.base-stats-table .register-stat th.stat-title {
+    padding: 0 6px;
+}
+
 .base-stats-section .points_input[readonly],
 .base-stats-section .put-points-button:disabled {
     opacity: 0.45;
@@ -612,6 +616,37 @@ html.fm-modern .setup-more, html.fm-enhanced .setup-more {
 
 .setup-more-badge {
     margin-left: 8px;
+}
+
+.lock-items-section .small-brown-box {
+    margin: 6px 4px;
+}
+
+.lock-items-section .lock-items-lifted {
+    margin: 4px;
+}
+
+.lock-override-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+}
+
+.lock-override-name {
+    min-width: 150px;
+}
+
+.lock-override-input {
+    width: 72px;
+}
+
+.lock-items-section .lock-override-row.lock-override-changed input.lock-override-input {
+    outline: 2px solid #e8a000;
+}
+
+html.fm-dark .lock-items-section .lock-note {
+    color: #ff7a7a;
 }
 
 .setup-more-note {

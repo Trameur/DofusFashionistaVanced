@@ -10155,6 +10155,28 @@ msgstr "Puntos de características"
 msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element."
 msgstr "Con Sabiduría marcada, Optimizar ahora y el asistente solo permiten el Dofus Zanahowia, sin trofeos, salvo si marcas Prospección o Pods sin elemento."
 
+#: chardata/templates/chardata/projdetails.html
+msgid "Male"
+msgstr "Masculino"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "Female"
+msgstr "Femenino"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "%(count)s locked"
+msgid_plural "%(count)s locked"
+msgstr[0] "%(count)s asegurado"
+msgstr[1] "%(count)s asegurados"
+
+#: chardata/inclusions_view.py
+#, python-format
+msgid "Locked, so no longer forbidden: %(names)s"
+msgid_plural "Locked, so no longer forbidden: %(names)s"
+msgstr[0] "Asegurado, así que ya no está prohibido: %(names)s"
+msgstr[1] "Asegurados, así que ya no están prohibidos: %(names)s"
+
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
 msgstr "Si la desmarcas, los colocas tú en Puntos de Características, más abajo."

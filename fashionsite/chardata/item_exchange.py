@@ -39,7 +39,7 @@ from chardata.solution_result import evolve_result_item, AttributeLine
 from chardata.spell_combo import crit_chance
 from static_s3.templatetags.static_s3 import static
 from chardata.util import get_char_or_raise, HttpResponseText, HttpResponseJson,\
-    get_picker_cache_key, remove_cache_for_char, safe_int
+    get_picker_cache_key, posted_gender, remove_cache_for_char, safe_int
 from fashionistapulp.dofus_constants import STAT_ORDER, SLOT_NAME_TO_TYPE, calculate_damage,\
     DAMAGE_TYPES, NEUTRAL, ELEMENT_KEY_TO_NAME, slots_for
 from fashionistapulp import weapon_forge
@@ -74,9 +74,10 @@ def _worn_in_picker(char, structure, item, overrides):
     return as_worn(item, structure, {'temporix': True}, overridden=overridden)
 
 
-def _wearable_by_the_build(char, items):
-    """Only what the build's class, level, sex and name can wear."""
-    gender, char_name = char.gender or 0, char.char_name or ''
+def _wearable_by_the_build(char, items, gender=None):
+    """Only what the build's class, level, sex (or the sex the page shows) and name can wear."""
+    gender = (char.gender or 0) if gender is None else gender
+    char_name = char.char_name or ''
     return [item for item in items if fits_the_class(item, char.char_class)
             and fits_the_level(item, char.level)
             and fits_the_wearer(item, gender, char_name)]
@@ -306,7 +307,9 @@ def get_items_of_type(request, char_id):
         items = [i for i in items if _is_owned(structure, i, owned_ids)]
     items = _apply_source_filter(items, _source_filter(request))
     items = _without_temporix_only(char, structure, items)
-    items = _wearable_by_the_build(char, items)
+    shown_gender = request.POST.get('gender')
+    items = _wearable_by_the_build(
+        char, items, posted_gender(shown_gender) if shown_gender in ('0', '1') else None)
     items = _clear_of_the_other_pieces(char, structure, slot, items)
 
     max_page = math.ceil(len(items) / 10.0)
