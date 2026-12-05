@@ -821,6 +821,29 @@ function setupMoreChanged(groups, defaults, current) {
     return changed;
 }
 
+function setupMoreDofusChanges(keys, before, after) {
+    var changes = {add: [], remove: []};
+    for (var i = 0; i < keys.length; i++) {
+        var was = before[keys[i]] !== null && before[keys[i]] !== undefined;
+        var now = after[keys[i]] !== null && after[keys[i]] !== undefined;
+        if (was && !now) {
+            changes.add.push(keys[i]);
+        } else if (!was && now) {
+            changes.remove.push(keys[i]);
+        }
+    }
+    return changes;
+}
+
+function setupMoreDiffers(names, before, after) {
+    for (var i = 0; i < names.length; i++) {
+        if (!setupMoreSame(before[names[i]], after[names[i]])) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function setupMoreFollow(table, before, after, current, kept, touched) {
     var was = setupMoreDefaults(table, before);
     var next = setupMoreDefaults(table, after);
@@ -1833,9 +1856,12 @@ $(document).ready(function() {
         return;
     }
     var table = JSON.parse(source.textContent);
+    var editing = $section.is('[data-edit]');
     var $badge = $('#setup-more-badge');
     var $level = $('#input-char-level');
     var shownLevel = Number($section.attr('data-level'));
+    var baseline = null;
+    var sent = null;
     var kept = {};
     var touched = {};
     var $wisdom = $(document.getElementById('check_wis'));
@@ -1879,9 +1905,28 @@ $(document).ready(function() {
                     this.checked = value !== null && value !== undefined;
                 } else {
                     this.value = value === null || value === undefined ? '' : value;
+                    if (this.tagName === 'SELECT' && this.selectedIndex < 0) {
+                        this.selectedIndex = 0;
+                    }
                 }
             });
         });
+    }
+
+    function shownValues(values) {
+        var shown = {};
+        $.each(names, function(i, name) {
+            var value = values[name] === undefined ? null : values[name];
+            if (setupMoreOwn(table.levels, name) && table.levels[name] > shownLevel) {
+                value = null;
+            }
+            var select = field(name).filter('select')[0];
+            if (select && value === null && select.options.length) {
+                value = select.options[0].value;
+            }
+            shown[name] = value;
+        });
+        return shown;
     }
 
     function currentLevel() {
@@ -1903,7 +1948,7 @@ $(document).ready(function() {
     }
 
     function changedGroups() {
-        return setupMoreChanged(table.groups, setupMoreDefaults(table, shownLevel), read());
+        return setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), read());
     }
 
     function showChanges() {
@@ -1913,6 +1958,15 @@ $(document).ready(function() {
             $('<input type="hidden" class="setup-more-group">').attr({name: 'setup_options', value: group})
                 .appendTo($section);
         });
+        if (editing && baseline) {
+            var changes = setupMoreDofusChanges(Object.keys(table.levels), baseline, read());
+            $.each([['dofus_add', changes.add], ['dofus_remove', changes.remove]], function(i, field) {
+                $.each(field[1], function(j, key) {
+                    $('<input type="hidden" class="setup-more-group">').attr({name: field[0], value: key})
+                        .appendTo($section);
+                });
+            });
+        }
         $badge.text(groups.length ? setupPreviewBadge(groups.length) : '').prop('hidden', !groups.length);
     }
 
@@ -1933,6 +1987,12 @@ $(document).ready(function() {
         $cawwot.prop('hidden', !$wisdom.prop('checked'));
     }
 
+    function pending() {
+        if (editing && typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
     $section.on('click', '[data-check]', function() {
         var on = $(this).attr('data-check') === 'true';
         $section.find('.setup-more-grid input[type="checkbox"]').each(function() {
@@ -1942,16 +2002,43 @@ $(document).ready(function() {
             }
         });
         showChanges();
+        pending();
     });
     $section.on('change input', function(event) {
         if (event.target.name) {
             touched[event.target.name] = true;
         }
         showChanges();
+        pending();
     });
+    markUsable(shownLevel);
+    if (editing) {
+        baseline = read();
+        window.setupMoreSending = function() {
+            sent = read();
+        };
+        window.setupMoreRestore = function(saved, afterSave) {
+            var editedMeanwhile = afterSave && sent !== null && setupMoreDiffers(names, sent, read());
+            sent = null;
+            shownLevel = saved.level;
+            markUsable(shownLevel);
+            if (editedMeanwhile) {
+                baseline = shownValues(saved.values);
+            } else {
+                write(saved.values);
+                baseline = read();
+            }
+            $section.find('.advanced-options-chosen').text(saved.summary);
+            showChanges();
+            if (editedMeanwhile) {
+                pending();
+            }
+        };
+        showChanges();
+        return;
+    }
     $level.on('change', follow);
     $section.closest('form').on('change', showCawwot);
-    markUsable(shownLevel);
     follow();
     showChanges();
     showCawwot();

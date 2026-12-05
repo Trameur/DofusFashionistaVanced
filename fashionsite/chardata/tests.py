@@ -16234,11 +16234,11 @@ class NoLanguageLeftInEnglishTests(SimpleTestCase):
     SMITHMAGIC_MARK = 'SM'
     # Words that read the same in the target language
     IDENTICAL_IN_LANGUAGE = {
-        'es': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Error', 'No', 'Neutral', 'General', 'Roles',
+        'es': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Error', 'No', 'Neutral', 'General', 'Roles', '%(name)s: %(value)s',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
-        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote',
+        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
-        'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster',
+        'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster', '%(name)s: %(value)s',
                SMITHMAGIC_MARK,
                'Hammer', 'Ring', 'optional', 'E', 'W',
                'April', 'August', 'September', 'November',
