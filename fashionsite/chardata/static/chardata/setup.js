@@ -2848,24 +2848,87 @@ function lockOverrideFlat(overrides) {
     return flat;
 }
 
-function lockOverrideChanges(stored, current) {
-    var before = lockOverrideFlat(stored);
-    var after = lockOverrideFlat(current);
-    var keys = Object.keys(before);
-    Object.keys(after).forEach(function(key) {
-        if (!(key in before)) {
-            keys.push(key);
-        }
-    });
-    return keys.sort().filter(function(key) {
-        return before[key] !== after[key];
-    }).map(function(key) {
-        return key + ':' + (key in after ? after[key] : '');
+function lockOverrideCopy(overrides) {
+    return JSON.parse(JSON.stringify(overrides || {}));
+}
+
+function lockOverrideSame(stored, key, value) {
+    var flat = lockOverrideFlat(stored);
+    return value === '' ? !(key in flat) : flat[key] === String(value);
+}
+
+function lockOverrideLines(edits) {
+    return Object.keys(edits).sort().map(function(key) {
+        return key + ':' + String(edits[key]);
     });
 }
 
-function lockOverrideCopy(overrides) {
-    return JSON.parse(JSON.stringify(overrides || {}));
+function lockOverrideRebase(stored, edits) {
+    var kept = {};
+    Object.keys(edits).forEach(function(key) {
+        if (!lockOverrideSame(stored, key, edits[key])) {
+            kept[key] = edits[key];
+        }
+    });
+    return kept;
+}
+
+function lockOverridesDuringSave(storedThen, sentEdits, edits) {
+    var during = {};
+    var before = lockOverrideFlat(storedThen);
+    Object.keys(edits).forEach(function(key) {
+        if (!(key in sentEdits) || String(sentEdits[key]) !== String(edits[key])) {
+            during[key] = edits[key];
+        }
+    });
+    Object.keys(sentEdits).forEach(function(key) {
+        if (!(key in edits)) {
+            during[key] = key in before ? before[key] : '';
+        }
+    });
+    return during;
+}
+
+function sexMarker(baseline, shown) {
+    return shown === null || shown === undefined || String(shown) === String(baseline) ? null : String(shown);
+}
+
+function sexField(initial, view) {
+    var baseline = String(initial);
+    var sent = null;
+
+    function show() {
+        var marker = sexMarker(baseline, view.shown());
+        view.marker(marker);
+        return marker;
+    }
+
+    show();
+    return {
+        changed: show,
+        sending: function() {
+            sent = view.shown();
+            return show();
+        },
+        restore: function(saved, afterSave) {
+            var shown = view.shown();
+            baseline = String(saved);
+            if (!afterSave || sent === null || String(shown) === String(sent)) {
+                view.show(baseline);
+            }
+            sent = null;
+            return show();
+        }
+    };
+}
+
+function setupSaveThenTailor(answer, showSaved, tailor) {
+    showSaved(answer);
+    if (!lockRefused(answer && answer.locks)) {
+        tailor();
+        return true;
+    }
+    return false;
 }
 
 function lockRefused(saved) {
@@ -2881,7 +2944,9 @@ function lockSection(data, view) {
     var baseline = {};
     var sent = null;
     var stored = lockOverrideCopy(data.state.overrides);
-    var overrides = lockOverrideCopy(data.state.overrides);
+    var edits = {};
+    var sentEdits = null;
+    var storedThen = null;
 
     function idOf(piece) {
         return piece ? String(piece.id) : '';
@@ -2898,7 +2963,7 @@ function lockSection(data, view) {
     function marked() {
         var now = ids();
         return {slots: lockSlotChanges(baseline, now).map(function(slot) { return [slot, now[slot]]; }),
-                overrides: lockOverrideChanges(stored, overrides)};
+                overrides: lockOverrideLines(edits)};
     }
 
     function show() {
@@ -2944,31 +3009,35 @@ function lockSection(data, view) {
             return pieces[slot];
         },
         overrideOf: function(item, stat) {
-            var per = overrides[String(item)];
+            var key = String(item) + ':' + String(stat);
+            if (key in edits) {
+                return edits[key] === '' ? undefined : edits[key];
+            }
+            var per = stored[String(item)];
             return per && String(stat) in per ? per[String(stat)] : undefined;
         },
         override: function(item, stat, value) {
-            item = String(item);
-            stat = String(stat);
-            if (value === null || value === undefined || value === '') {
-                if (overrides[item]) {
-                    delete overrides[item][stat];
-                    if (!Object.keys(overrides[item]).length) {
-                        delete overrides[item];
-                    }
-                }
+            var key = String(item) + ':' + String(stat);
+            value = value === null || value === undefined ? '' : value;
+            if (lockOverrideSame(stored, key, value)) {
+                delete edits[key];
             } else {
-                overrides[item] = overrides[item] || {};
-                overrides[item][stat] = value;
+                edits[key] = value;
             }
             changed();
         },
         sending: function() {
             sent = ids();
+            sentEdits = lockOverrideCopy(edits);
+            storedThen = lockOverrideCopy(stored);
         },
         restore: function(saved, afterSave) {
             var during = afterSave && sent !== null ? lockSlotChanges(sent, ids()) : [];
+            var editsDuring = afterSave && sentEdits !== null
+                ? lockOverridesDuringSave(storedThen, sentEdits, edits) : {};
             sent = null;
+            sentEdits = null;
+            storedThen = null;
             var notes = {};
             slots.forEach(function(slot) {
                 if (during.indexOf(slot) < 0) {
@@ -2980,6 +3049,8 @@ function lockSection(data, view) {
                 baseline[slot] = idOf(saved.pieces[slot]);
             });
             stored = lockOverrideCopy(saved.overrides);
+            edits = lockOverrideRebase(stored, editsDuring);
+            view.overrides();
             view.notes(notes);
             view.summary(saved.summary);
             view.lifted(afterSave ? saved.lifted || '' : '');
@@ -3079,6 +3150,14 @@ $(document).ready(function() {
         badge: function(count) {
             byId('locks-badge').text(count ? setupPreviewBadge(count) : '').prop('hidden', !count);
         },
+        overrides: function() {
+            $root.find('.lock-override-row').each(function() {
+                var refresh = $(this).data('refresh');
+                if (refresh) {
+                    refresh();
+                }
+            });
+        },
         pending: pending
     };
 
@@ -3105,9 +3184,13 @@ $(document).ready(function() {
             var row = $("<label class='lock-override-row'></label>");
             var name = $("<span class='lock-override-name'></span>").text(stat.name);
             var input = $("<input type='number' class='lock-override-input white-pretty-input'>");
-            var shown = section.overrideOf(itemId, stat.stat_id);
-            input.val(shown !== undefined ? shown : stat.value);
-            row.toggleClass('lock-override-changed', shown !== undefined);
+            function refresh() {
+                var shown = section.overrideOf(itemId, stat.stat_id);
+                input.val(shown !== undefined ? shown : stat.value);
+                row.toggleClass('lock-override-changed', shown !== undefined);
+            }
+            row.data('refresh', refresh);
+            refresh();
             input.on('change', function() {
                 var text = $.trim(input.val());
                 var number = parseInt(text, 10);
@@ -3163,19 +3246,38 @@ $(document).ready(function() {
     });
     $('.cancel-popup').on('click', closePicker);
     byId('blanket').on('click', closePicker);
-    byId('button-discard-changes').on('click', function() {
-        var now = section.marked();
-        if (now.slots.length || now.overrides.length) {
-            pending();
+    function shownSex() {
+        var shown = $("input[name='char_gender']:checked").val();
+        return shown === undefined ? null : shown;
+    }
+
+    var sex = sexField(typeof initialState === 'object' && initialState ? initialState.gender : 0, {
+        shown: shownSex,
+        show: function(value) {
+            $("input[name='char_gender']").filter(function() {
+                return this.value === String(value);
+            }).prop('checked', true);
+        },
+        marker: function(value) {
+            $('#main_form input.sex-marker').remove();
+            if (value !== null) {
+                $('<input type="hidden" class="sex-marker" name="gender">').val(value).appendTo($('.setup-sex'));
+            }
         }
     });
+    $("input[name='char_gender']").on('change', function() {
+        sex.changed();
+    });
 
-    window.popupGender = function() {
-        var shown = $("input[name='gender']:checked").val();
-        return shown === undefined ? null : shown;
+    window.popupGender = shownSex;
+    window.setupSexRestore = function(saved, afterSave) {
+        if (sex.restore(saved, afterSave) !== null && afterSave) {
+            pending();
+        }
     };
     window.setupLocksSending = function() {
         section.sending();
+        sex.sending();
     };
     window.setupLocksRestore = function(saved, afterSave) {
         section.restore(saved, afterSave);

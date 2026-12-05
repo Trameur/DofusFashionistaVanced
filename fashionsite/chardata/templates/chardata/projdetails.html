@@ -127,7 +127,7 @@
                   {% if not is_new_char %}
                   <tr class='register-line'>
                     <td class='input-name'><span id="char-sex-label">{% trans "Sex" %}</span></td>
-                    <td align="left"><div class="setup-sex" role="radiogroup" aria-labelledby="char-sex-label"><label><input type="radio" name="gender" value="0" class="change-modifies-state"> {% trans "Male" %}</label> <label><input type="radio" name="gender" value="1" class="change-modifies-state"> {% trans "Female" %}</label></div></td>
+                    <td align="left"><div class="setup-sex" role="radiogroup" aria-labelledby="char-sex-label"><label><input type="radio" name="char_gender" value="0" class="change-modifies-state"> {% trans "Male" %}</label> <label><input type="radio" name="char_gender" value="1" class="change-modifies-state"> {% trans "Female" %}</label></div></td>
                   </tr>
                   {% endif %}
                   <tr class='register-line'>
@@ -399,6 +399,9 @@ function showSavedOptions(state, afterSave) {
     if (state["locks"] && typeof setupLocksRestore === 'function') {
         setupLocksRestore(state["locks"], afterSave);
     }
+    if (state["gender"] !== undefined && typeof setupSexRestore === 'function') {
+        setupSexRestore(state["gender"], afterSave);
+    }
 }
 
 function showSavedState(state) {
@@ -411,7 +414,7 @@ function init(state) {
     $("#input-char-name").val(state["char_name"]);
     $("#input-char-level").val(state["char_level"]);
     $("#select-char-class").val(state["char_class"]);
-    $("input[name='gender']").filter(function() {
+    $("input[name='char_gender']").filter(function() {
         return this.value === String(state["gender"]);
     }).prop('checked', true);
     initAspectState(state["char_build_aspects"]);
@@ -742,10 +745,7 @@ $(document).ready(function() {
                 return;
             }
             saveStateEngine("{% game_url 'save_project' char_id %}", saveButtonClicked, function(data) {
-                showSavedState(data);
-                if (!(typeof setupLocksRefused === 'function' && setupLocksRefused(data))) {
-                    tailorStateEngine();
-                }
+                setupSaveThenTailor(data, showSavedState, tailorStateEngine);
             });
         });
     }

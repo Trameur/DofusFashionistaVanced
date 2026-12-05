@@ -1,8 +1,16 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The Lock items section of the build details page locks, unlocks and customizes as /inclusions/ does, only the slots the player changed, and the Character card saves the sex."""
+import io
 import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
 
+from django.utils import translation
+
+from chardata.inclusions_view import _lifted_text
 from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict, get_stat_overrides,
                                   the_build_can_wear)
 from chardata.models import Char
@@ -19,7 +27,8 @@ GELANO_ROW = 990000001
 FEMALE_ONLY = {'dofus3': ('amulet', 12238), 'beta': ('amulet', 12238), 'dofus2': ('amulet', 12238),
                'touch': ('amulet', 12238), 'retro': ('hat', 6662)}
 MALE_ONLY = {'dofus3': 12237, 'beta': 12237, 'dofus2': 12237, 'touch': 12237, 'retro': 6660}
-GENDER_ROW = re.compile(r'''<input[^>]*name=["']?gender["']?[^>]*>''')
+GENDER_ROW = re.compile(r'''<input[^>]*name=["']?char_gender["']?[^>]*>''')
+POPUP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'chardata', 'solution_popup.js')
 SECTION_DATA = re.compile(r'<script[^>]*id=["\']?locks-data["\']?[^>]*>(.*?)</script>', re.S)
 
 
@@ -172,6 +181,31 @@ class TheSectionStoresWhatTheLockPageStoresTests(_Locks):
                 self.assertEqual(self.blobs(page), self.blobs(section))
                 self.assertIsNone(answer['locks']['pieces'][slot])
 
+    def test_an_id_of_no_piece_or_of_another_version_is_refused_with_a_note_and_the_slot_kept(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                hat = self.wearable(char, 'hat')
+                self.lock_page(char, self.whole_set(char, {'hat': hat.id}))
+                before = self.blobs(char)
+                elsewhere = self.id_of_another_version(version)
+                answer = self.save(char, slot_fields({'hat': 999999999, 'amulet': elsewhere,
+                                                      'ring1': 'abc'})).json()
+                self.assertEqual(before, self.blobs(char))
+                refused = {'text': 'Item not found', 'locked': False}
+                self.assertEqual({'hat': refused, 'amulet': refused, 'ring1': refused},
+                                 answer['locks']['notes'])
+                self.assertEqual(hat.id, answer['locks']['pieces']['hat']['id'])
+                self.assertIsNone(answer['locks']['pieces']['amulet'])
+
+    def id_of_another_version(self, version):
+        own = get_structure(version)
+        other = get_structure('retro' if version != 'retro' else 'dofus3')
+        for item in other.get_unique_items_by_type_and_level('Amulet', 200):
+            if own.get_item_by_id(item.id) is None:
+                return item.id
+        self.fail('every amulet id of the other version is also on %s' % version)
+
     def test_a_slot_outside_the_version_or_without_a_marker_writes_nothing(self):
         for version in VERSIONS:
             with self.subTest(version=version):
@@ -242,6 +276,16 @@ class ALockAndAForbidInOneSaveTests(_Locks):
                                  answer['locks']['lifted'])
                 self.assertEqual(dofus.id, answer['locks']['pieces']['dofus1']['id'])
 
+    def test_the_lifted_line_agrees_with_the_number_of_pieces_in_french(self):
+        set_current_game_version('dofus3')
+        structure = get_structure('dofus3')
+        ids = [item.id for item in structure.get_unique_items_by_type_and_level('Amulet', 200)[:2]]
+        with translation.override('fr'):
+            one = _lifted_text(set(ids[:1]))
+            two = _lifted_text(set(ids))
+        self.assertTrue(one.startswith('Verrouill\u00e9, donc plus interdit : '), one)
+        self.assertTrue(two.startswith('Verrouill\u00e9s, donc plus interdits : '), two)
+
     def test_a_forbid_alone_in_the_save_still_forbids(self):
         char = self.create('dofus3')
         key, dofus = self.dofus_of(char)
@@ -277,6 +321,23 @@ class StatOverridesTests(_Locks):
                 self.save(section, override_fields('%d:%d:' % (hat.id, first), '%d:%d:' % (hat.id, second)))
                 self.assertEqual({}, get_stat_overrides(self.reload(section)))
 
+    def test_an_override_of_no_piece_or_no_stat_is_refused_on_both_paths(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                hat = self.wearable(char, 'hat')
+                stat = hat.stats[0][0]
+                self.save(char, override_fields('999999999:%d:5' % stat, '%d:987654:5' % hat.id,
+                                                '-4:-4:-4'))
+                self.assertEqual({}, get_stat_overrides(self.reload(char)))
+                for item_id, stat_id in ((999999999, stat), (hat.id, 987654)):
+                    response = self.post(version, '/setitemstatoverride/%d/' % char.pk,
+                                         [('item_id', str(item_id)), ('stat_id', str(stat_id)), ('value', '5')])
+                    self.assertEqual('error', response.content.decode('utf-8'))
+                self.assertEqual({}, get_stat_overrides(self.reload(char)))
+                self.save(char, override_fields('%d:%d:5' % (hat.id, stat)))
+                self.assertEqual({hat.id: {stat: 5}}, get_stat_overrides(self.reload(char)))
+
 
 class TheCharacterCardSavesTheSexTests(_Locks):
 
@@ -289,6 +350,16 @@ class TheCharacterCardSavesTheSexTests(_Locks):
         self.assertEqual(1, self.reload(char).gender)
         self.save(char, [('gender', 'x')])
         self.assertEqual(0, self.reload(char).gender)
+
+    def test_a_sex_set_from_the_build_page_after_load_survives_an_unrelated_save(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                self.edit_page(char)
+                self.post(version, '/setchargender/%d/' % char.pk, [('gender', '1')])
+                answer = self.save(char, slot_fields({'hat': self.wearable(char, 'hat').id})).json()
+                self.assertEqual(1, self.reload(char).gender)
+                self.assertEqual(1, answer['gender'])
 
     def test_the_creation_page_has_no_sex_row(self):
         set_current_game_version('dofus3')
@@ -336,7 +407,8 @@ class TheCharacterCardSavesTheSexTests(_Locks):
 
 
 CONTROLLER = """
-var log = {cells: {}, markers: null, badge: null, pending: 0, notes: null, summary: null, lifted: null};
+var log = {cells: {}, markers: null, badge: null, pending: 0, notes: null, summary: null, lifted: null,
+           refreshes: 0};
 function fakeView() {
     return {
         cell: function(slot, piece) { log.cells[slot] = piece ? piece.id : null; },
@@ -346,6 +418,7 @@ function fakeView() {
         lifted: function(text) { log.lifted = text; },
         markers: function(now) { log.markers = now; },
         badge: function(count) { log.badge = count; },
+        overrides: function() { log.refreshes += 1; },
         pending: function() { log.pending += 1; }
     };
 }
@@ -376,26 +449,52 @@ return [two, log.markers.slots, log.badge, log.pending];
 """)
         self.assertEqual([[['amulet', '22'], ['ring1', '']], [['amulet', '22']], 1, 3], result)
 
-    def test_discard_restores_the_slots_and_keeps_the_customized_stats_until_save(self):
+    def test_discard_restores_the_slots_and_drops_every_customized_stat_even_of_a_removed_piece(self):
         result = self.drive("""
 section.pick('amulet', {id: 22, name: 'Amulet'});
+section.override(22, 5, 9);
 section.override(11, 118, 55);
-section.override(11, 119, -2);
 var marked = log.markers;
 var before = log.pending;
 section.restore(JSON.parse(JSON.stringify(stored)), false);
-var discarded = [log.cells.amulet, log.markers, log.badge, log.pending > before];
+return [marked, log.cells.amulet, log.markers, log.badge, log.pending === before,
+        section.overrideOf(11, 118), section.overrideOf(22, 5) === undefined, log.refreshes];
+""")
+        self.assertEqual([{'slots': [['amulet', '22']], 'overrides': ['11:118:55', '22:5:9']},
+                          None, {'slots': [], 'overrides': []}, 0, True, 40, True, 1], result)
+
+    def test_an_override_stored_elsewhere_comes_back_with_a_save_unmarked_and_only_edits_made_during_it_stay(self):
+        result = self.drive("""
+section.override(11, 119, -2);
+section.override(11, 120, 4);
 section.sending();
+section.override(11, 120, 6);
+section.override(11, 118, 40);
 var answer = JSON.parse(JSON.stringify(stored));
-answer.overrides = {'11': {'118': 55, '119': -2}};
+answer.overrides = {'11': {'118': 40, '119': -2, '120': 4}, '12': {'5': 7}};
 var calls = log.pending;
 section.restore(answer, true);
-return [marked, discarded, log.markers, log.badge, log.pending === calls];
+var afterSave = [log.markers.overrides, log.badge, log.pending > calls, section.overrideOf(12, 5)];
+section.sending();
+var second = JSON.parse(JSON.stringify(answer));
+second.overrides = {'11': {'118': 40, '119': -2, '120': 6}, '12': {'5': 7}};
+calls = log.pending;
+section.restore(second, true);
+return [afterSave, [log.markers.overrides, log.badge, log.pending === calls]];
 """)
-        overrides = ['11:118:55', '11:119:-2']
-        self.assertEqual([{'slots': [['amulet', '22']], 'overrides': overrides},
-                          [None, {'slots': [], 'overrides': overrides}, 1, True],
-                          {'slots': [], 'overrides': []}, 0, True], result)
+        self.assertEqual([[['11:120:6'], 1, True, 7], [[], 0, True]], result)
+
+    def test_a_customized_stat_put_back_during_a_save_is_sent_again_as_it_was(self):
+        result = self.drive("""
+section.override(11, 118, 55);
+section.sending();
+section.override(11, 118, 40);
+var answer = JSON.parse(JSON.stringify(stored));
+answer.overrides = {'11': {'118': 55}};
+section.restore(answer, true);
+return [log.markers.overrides, section.overrideOf(11, 118)];
+""")
+        self.assertEqual([['11:118:40'], '40'], result)
 
     def test_a_customized_stat_put_back_to_its_stored_value_is_not_marked_and_a_cleared_one_is(self):
         result = self.drive("""
@@ -433,3 +532,116 @@ section.restore(answer, true);
 return [log.cells.amulet, log.notes, log.markers.slots, lockRefused(answer), lockRefused(stored)];
 """)
         self.assertEqual([None, {'amulet': {'text': 'Not locked', 'locked': False}}, [], True, False], result)
+
+
+SEX = """
+var shown = '0';
+var markers = [];
+var sex = sexField(0, {
+    shown: function() { return shown; },
+    show: function(value) { shown = value; },
+    marker: function(value) { markers.push(value); }
+});
+"""
+
+
+class TheSexControllerTests(_Locks):
+
+    def drive(self, body):
+        return run_script(self, SEX + body)
+
+    def test_an_untouched_sex_posts_no_marker_and_a_changed_one_does(self):
+        result = self.drive("""
+var loaded = markers.slice();
+shown = '1';
+var changed = sex.changed();
+shown = '0';
+return [loaded, changed, sex.changed()];
+""")
+        self.assertEqual([[None], '1', None], result)
+
+    def test_a_save_answer_rebaselines_and_shows_a_sex_set_elsewhere(self):
+        result = self.drive("""
+sex.sending();
+var marker = sex.restore(1, true);
+return [shown, marker];
+""")
+        self.assertEqual(['1', None], result)
+
+    def test_a_sex_changed_during_the_save_is_kept_and_marked(self):
+        result = self.drive("""
+shown = '1';
+sex.sending();
+shown = '0';
+var marker = sex.restore(1, true);
+return [shown, marker];
+""")
+        self.assertEqual(['0', '0'], result)
+
+    def test_discard_shows_the_stored_sex_and_drops_the_marker(self):
+        result = self.drive("""
+shown = '1';
+sex.changed();
+var marker = sex.restore(0, false);
+return [shown, marker];
+""")
+        self.assertEqual(['0', None], result)
+
+
+class SaveAndTailorTests(_Locks):
+
+    def test_save_and_tailor_stops_when_a_piece_is_refused(self):
+        result = run_script(self, """
+var calls = [];
+function showSaved(answer) { calls.push('shown'); }
+function tailor() { calls.push('tailored'); }
+var refused = setupSaveThenTailor({locks: {notes: {amulet: {text: 'Not locked', locked: false}}}}, showSaved, tailor);
+var kept = setupSaveThenTailor({locks: {notes: {amulet: {text: 'Still locked', locked: true}}}}, showSaved, tailor);
+var none = setupSaveThenTailor({}, showSaved, tailor);
+return [refused, kept, none, calls];
+""")
+        self.assertEqual([False, True, True, ['shown', 'shown', 'tailored', 'shown', 'tailored']], result)
+
+
+POPUP_PRELUDE = r"""
+var window = {};
+var document = {};
+var posts = [];
+var $ = function() { return {ready: function() {}, click: function() {}, on: function() {}}; };
+$.ajaxSetup = function() {};
+$.each = function(list, each) { (list || []).forEach(function(value, i) { each(i, value); }); };
+$.post = function(url, data) { posts.push([url, data]); return {fail: function() {}}; };
+var apiBase = '';
+function gettext(text) { return text; }
+"""
+
+
+class ThePickerAsksForTheShownSexTests(_Locks):
+
+    def run_popup(self, body):
+        node = shutil.which('node')
+        if node is None:
+            self.skipTest('node is not installed')
+        source = io.open(POPUP, encoding='utf-8').read()
+        program = '\n'.join([POPUP_PRELUDE, source, '(function() {%s})();' % body])
+        with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8', delete=False) as handle:
+            handle.write(program)
+            name = handle.name
+        try:
+            done = subprocess.run([node, name], capture_output=True, text=True, encoding='utf-8')
+        finally:
+            os.unlink(name)
+        self.assertEqual(0, done.returncode, done.stderr[-800:])
+        return json.loads(done.stdout)
+
+    def test_the_item_add_query_carries_the_sex_the_page_shows(self):
+        result = self.run_popup("""
+populateSwitchDiv('amulet', 1, null, 5, '', null, false);
+var shown = '1';
+popupGender = function() { return shown; };
+populateSwitchDiv('amulet', 1, null, 5, '', null, false);
+shown = null;
+populateSwitchDiv('amulet', 1, null, 5, '', null, false);
+console.log(JSON.stringify(posts.map(function(post) { return [post[0], post[1].gender]; })));
+""")
+        self.assertEqual([['/itemadd/5/', None], ['/itemadd/5/', '1'], ['/itemadd/5/', None]], result)
