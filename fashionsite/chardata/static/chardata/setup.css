@@ -831,7 +831,7 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
     html.fm-modern .setup-atelier:not(.setup-new) #main_form {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 372px;
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto 1fr 4.5rem;
         column-gap: 20px;
         align-items: start;
     }
@@ -844,6 +844,12 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
     html.fm-modern .setup-atelier:not(.setup-new) #main_form > .setup-zone-options {
         grid-column: 1;
         grid-row: 2;
+    }
+
+    html.fm-modern .setup-atelier:not(.setup-new) #main_form > .setup-savebar {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        align-self: end;
     }
 
     html.fm-modern .setup-atelier:not(.setup-new) #main_form > .setup-weights {
@@ -884,7 +890,7 @@ html.fm-modern .setup-draft {
 .setup-jumps {
     justify-content: center;
     align-items: center;
-    max-width: 960px;
+    max-width: 1100px;
     margin: 0 auto 12px;
 }
 
@@ -905,8 +911,14 @@ html.fm-modern .setup-draft {
     vertical-align: middle;
 }
 
+.setup-jumps-folds {
+    display: inline-flex;
+    gap: 6px 8px;
+}
+
 .setup-jumps-unsaved {
     flex-basis: 100%;
+    min-height: 1.25em;
     text-align: center;
 }
 

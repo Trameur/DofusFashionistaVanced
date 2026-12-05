@@ -93,15 +93,15 @@
             {% if base %}<a class="setup-chip setup-jump" href="#characteristics" data-roots="#characteristics">{% trans "Base Characteristics" %}</a>{% endif %}
             {% if locks %}<a class="setup-chip setup-jump" href="#locks" data-roots="#locks">{% trans "Lock Items" %}</a>{% endif %}
             {% if forbids %}<a class="setup-chip setup-jump" href="#forbids" data-roots="#forbids">{% trans "Forbid Items" %}</a>{% endif %}
-            <button type="button" id="setup-open-all" class="setup-action setup-jumps-fold">{% trans "Expand All" %}</button>
-            <button type="button" id="setup-close-all" class="setup-action setup-jumps-fold">{% trans "Collapse All" %}</button>
-            <span id="setup-jumps-unsaved" class="small-explain setup-jumps-unsaved" role="status" hidden>{% trans "Unsaved changes" %}</span>
+            <span class="setup-jumps-folds"><button type="button" id="setup-open-all" class="setup-action setup-jumps-fold">{% trans "Expand All" %}</button>
+            <button type="button" id="setup-close-all" class="setup-action setup-jumps-fold">{% trans "Collapse All" %}</button></span>
+            <span id="setup-jumps-unsaved" class="small-explain setup-jumps-unsaved" role="status" data-message="{% trans 'Unsaved changes' %}"></span>
         </nav>
         <div id="setup-draft" class="setup-preview-keep setup-draft" role="group" aria-labelledby="setup-draft-question" hidden>
             <p id="setup-draft-question" class="setup-preview-keep-question" role="alert">{% trans "Restore your unsaved changes?" %}</p>
             <div class="setup-preview-keep-buttons">
                 <button type="button" id="setup-draft-restore" class="button-thin-foreground">{% trans "Restore" %}</button>
-                <button type="button" id="setup-draft-drop" class="button-thin-foreground">{% trans "Discard Changes" %}</button>
+                <button type="button" id="setup-draft-drop" class="button-thin-foreground">{% trans "No" %}</button>
             </div>
         </div>
         {% endif %}
@@ -253,9 +253,9 @@
                     <input class='submit-button button-thin-foreground setup-secondary' name="byhand" type='submit' value="{{ _('Create a set by hand') }}" />
                 </div>
             </div>
+            </div>
             <div id="save-mode" class="setup-savebar">
                 {% include "chardata/state_engine_all_buttons.html" with include_tailor=True %}
-            </div>
             </div>
         </form>
         {% if locks %}{% include "chardata/item_picker_popup.html" %}{% endif %}
