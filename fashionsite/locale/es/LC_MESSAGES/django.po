@@ -10173,7 +10173,9 @@ msgstr[1] "%(count)s asegurados"
 #: chardata/inclusions_view.py
 #, python-format
 msgid "Locked, so no longer forbidden: %(names)s"
-msgstr "Asegurado, así que ya no está prohibido: %(names)s"
+msgid_plural "Locked, so no longer forbidden: %(names)s"
+msgstr[0] "Asegurado, así que ya no está prohibido: %(names)s"
+msgstr[1] "Asegurados, así que ya no están prohibidos: %(names)s"
 
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."

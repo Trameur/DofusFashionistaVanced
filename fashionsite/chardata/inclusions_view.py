@@ -136,7 +136,10 @@ def store_locks(char, wanted):
     slots = slots_for(char.game_version)
     structure = get_structure()
     stored = get_inclusions_dict(char)
-    inclusions = {slot: wanted[slot] if slot in wanted else stored.get(slot, '')
+    refused = {slot: {'text': _('Item not found'), 'locked': False}
+               for slot, value in wanted.items()
+               if value not in ('', None) and _unknown_item(structure, value)}
+    inclusions = {slot: wanted[slot] if slot in wanted and slot not in refused else stored.get(slot, '')
                   for slot in slots}
     forbidden = set(get_all_exclusions_ids(char))
 
@@ -146,7 +149,14 @@ def store_locks(char, wanted):
     for slot in slots:
         stored.setdefault(slot, '')
     lifted = forbidden - set(get_all_exclusions_ids(char))
-    return stored, _lock_notes(char, structure, stored, inclusions), lifted
+    notes = _lock_notes(char, structure, stored, inclusions)
+    notes.update(refused)
+    return stored, notes, lifted
+
+
+def _unknown_item(structure, value):
+    item_id = _posted_id(value)
+    return item_id == '' or structure.get_item_by_id(item_id) is None
 
 
 @require_POST
@@ -173,6 +183,10 @@ def store_stat_override(char, item_id, stat_id, value):
         return False
 
     if override is not None and abs(override) > MAX_STAT_VALUE:
+        return False
+    structure = get_structure()
+    if override is not None and (structure.get_item_by_id(item_id) is None
+                                 or structure.get_stat_by_id(stat_id) is None):
         return False
 
     if override is None:
@@ -224,7 +238,9 @@ def _lifted_text(lifted):
                    for item_id in lifted if structure.get_item_by_id(item_id) is not None)
     if not names:
         return ''
-    return _('Locked, so no longer forbidden: %(names)s') % {'names': ', '.join(names)}
+    return ngettext('Locked, so no longer forbidden: %(names)s',
+                    'Locked, so no longer forbidden: %(names)s',
+                    len(names)) % {'names': ', '.join(names)}
 
 
 def _piece(structure, item):

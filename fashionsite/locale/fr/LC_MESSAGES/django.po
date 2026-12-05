@@ -10281,7 +10281,9 @@ msgstr[1] "%(count)s verrouillés"
 #: chardata/inclusions_view.py
 #, python-format
 msgid "Locked, so no longer forbidden: %(names)s"
-msgstr "Verrouillé, donc plus interdit : %(names)s"
+msgid_plural "Locked, so no longer forbidden: %(names)s"
+msgstr[0] "Verrouillé, donc plus interdit : %(names)s"
+msgstr[1] "Verrouillés, donc plus interdits : %(names)s"
 
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."

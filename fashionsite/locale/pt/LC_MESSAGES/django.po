@@ -10143,7 +10143,9 @@ msgstr[1] "%(count)s travados"
 #: chardata/inclusions_view.py
 #, python-format
 msgid "Locked, so no longer forbidden: %(names)s"
-msgstr "Travado, portanto não está mais proibido: %(names)s"
+msgid_plural "Locked, so no longer forbidden: %(names)s"
+msgstr[0] "Travado, portanto não está mais proibido: %(names)s"
+msgstr[1] "Travados, portanto não estão mais proibidos: %(names)s"
 
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."

@@ -9200,7 +9200,9 @@ msgstr[1] ""
 #: chardata/inclusions_view.py
 #, python-format
 msgid "Locked, so no longer forbidden: %(names)s"
-msgstr ""
+msgid_plural "Locked, so no longer forbidden: %(names)s"
+msgstr[0] ""
+msgstr[1] ""
 
 #: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself in Base Characteristics, below."
