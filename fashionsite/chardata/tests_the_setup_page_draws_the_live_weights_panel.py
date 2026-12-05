@@ -320,7 +320,7 @@ class TheOtherSetupPagesAreUnchangedTests(_Versioned, TestCase):
         response = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(200, response.status_code)
         html = response.content.decode('utf-8')
-        for marker in ('setup-preview', 'setup.css', 'setup.js', 'wm-state', 'setup-layout'):
+        for marker in ('setup-preview', 'wm-state', 'setup-layout'):
             self.assertNotIn(marker, html)
 
     def test_a_visitor_who_cannot_create_another_build_gets_no_panel(self):

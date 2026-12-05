@@ -1833,9 +1833,11 @@ $(document).ready(function() {
         return;
     }
     var table = JSON.parse(source.textContent);
+    var editing = $section.is('[data-edit]');
     var $badge = $('#setup-more-badge');
     var $level = $('#input-char-level');
     var shownLevel = Number($section.attr('data-level'));
+    var baseline = null;
     var kept = {};
     var touched = {};
     var $wisdom = $(document.getElementById('check_wis'));
@@ -1879,6 +1881,9 @@ $(document).ready(function() {
                     this.checked = value !== null && value !== undefined;
                 } else {
                     this.value = value === null || value === undefined ? '' : value;
+                    if (this.tagName === 'SELECT' && this.selectedIndex < 0) {
+                        this.selectedIndex = 0;
+                    }
                 }
             });
         });
@@ -1903,7 +1908,7 @@ $(document).ready(function() {
     }
 
     function changedGroups() {
-        return setupMoreChanged(table.groups, setupMoreDefaults(table, shownLevel), read());
+        return setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), read());
     }
 
     function showChanges() {
@@ -1933,6 +1938,12 @@ $(document).ready(function() {
         $cawwot.prop('hidden', !$wisdom.prop('checked'));
     }
 
+    function pending() {
+        if (editing && typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
     $section.on('click', '[data-check]', function() {
         var on = $(this).attr('data-check') === 'true';
         $section.find('.setup-more-grid input[type="checkbox"]').each(function() {
@@ -1942,16 +1953,31 @@ $(document).ready(function() {
             }
         });
         showChanges();
+        pending();
     });
     $section.on('change input', function(event) {
         if (event.target.name) {
             touched[event.target.name] = true;
         }
         showChanges();
+        pending();
     });
+    markUsable(shownLevel);
+    if (editing) {
+        baseline = read();
+        window.setupMoreRestore = function(saved) {
+            shownLevel = saved.level;
+            markUsable(shownLevel);
+            write(saved.values);
+            baseline = read();
+            $section.find('.advanced-options-chosen').text(saved.summary);
+            showChanges();
+        };
+        showChanges();
+        return;
+    }
     $level.on('change', follow);
     $section.closest('form').on('change', showCawwot);
-    markUsable(shownLevel);
     follow();
     showChanges();
     showCawwot();

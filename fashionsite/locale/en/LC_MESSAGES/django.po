@@ -9154,6 +9154,23 @@ msgid "Uncheck all"
 msgstr ""
 
 #: chardata/templates/chardata/setup_more_options.html
+#: chardata/setup_options.py
+msgid "Shields"
+msgstr ""
+
+#: chardata/setup_options.py
+#, python-format
+msgid "%(name)s: %(value)s"
+msgstr ""
+
+#: chardata/setup_options.py
+#, python-format
+msgid "%(count)s Dofus forbidden"
+msgid_plural "%(count)s Dofus forbidden"
+msgstr[0] ""
+msgstr[1] ""
+
+#: chardata/templates/chardata/setup_more_options.html
 msgid "Uncheck what the build must not use. A Dofus above the level of the build stays greyed out."
 msgstr ""
 

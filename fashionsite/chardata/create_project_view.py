@@ -23,6 +23,8 @@ from django.utils.translation import get_language, gettext
 from django.views.decorators.http import require_POST
 import json
 
+from django.db import transaction
+
 from chardata.aspect_parser import parse_aspects
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
@@ -32,6 +34,7 @@ from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
 from chardata.build_name import cleaned_at_creation
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
+from chardata.char_blobs import read_char_blob
 from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS,
@@ -40,7 +43,9 @@ from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS
                               setup_columns, setup_recipes, shown_play_mode, stored_choices,
                               stored_guard, within_focus_limit)
 from chardata.setup_edits import apply_touched_fields
-from chardata.setup_options import apply_option_groups, creation_scroll, more_options_context
+from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
+                                    apply_option_groups, creation_scroll, edit_options_context,
+                                    edit_options_state, more_options_context)
 from chardata.setup_preview import panel_context
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
@@ -125,7 +130,10 @@ def setup(request, char_id=0):
     # Item from an encyclopedia page to build around, checked against the catalogue
     lock_item = _wanted_item(request, game_version)
     preview_panel = panel_context(game_version) if is_new_char and can_create else {}
-    more = more_options_context(request, char, game_version) if is_new_char and can_create else None
+    if is_new_char:
+        more = more_options_context(request, char, game_version) if can_create else None
+    else:
+        more = edit_options_context(request, char)
 
     return set_response(request,
                         'chardata/projdetails.html',
@@ -220,15 +228,19 @@ def save_project(request, char_id=0):
 
     priority, play_mode = posted_choices(request.POST, char)
     guard_pct = posted_guard(request.POST, char)
-    _save_state_to_char(state, char)
-    remove_invalid_inclusions(char, state['char_level'], char.char_class)
+    shown_level = char.level
+    with transaction.atomic():
+        _save_state_to_char(state, char)
+        remove_invalid_inclusions(char, state['char_level'], char.char_class)
 
-    # TODO: Make clear we are resetting weights and mins.
-    apply_setup_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                        request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
-    _store_turn_choice(request, char)
+        # TODO: Make clear we are resetting weights and mins.
+        apply_setup_choices(char, state['char_build_aspects_set'], priority, play_mode,
+                            request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
+        apply_edit_option_groups(request, char)
+        _store_turn_choice(request, char)
+        apply_edit_dofus_group(request, char, shown_level)
 
-    char.save()
+        char.save()
     if char_id > 0:
         remove_cache_for_char(char_id)
 
@@ -355,7 +367,9 @@ def create_project(request):
     return HttpResponseRedirect(version_reverse(request, 'solution', char.id, True))
 
 def _store_turn_choice(request, char):
-    choice = posted_turn_choice(request.POST, char)
+    stored = read_char_blob(char.options, {}, 'options', char) if char.options else {}
+    choice = {key: value for key, value in posted_turn_choice(request.POST, char).items()
+              if key not in stored or stored[key] != value}
     if choice:
         set_options(char, choice)
 
@@ -365,18 +379,21 @@ def _get_state_from_char(char):
     aspects_checklist = _get_aspect_checklist(aspect_list)
     priority, play_mode = stored_choices(char)
     turn_choice = turn_reach_choice(char, getattr(char, 'game_version', None) or 'dofus3')
-    return {'proj_name': char.name,
-            'char_name': char.char_name,
-            'char_level': char.level,
-            'char_class': char.char_class,
-            'char_build_aspects': aspects_checklist,
-            'priority': priority,
-            'play_mode': play_mode,
-            'shown_mode': shown_play_mode(aspect_list, play_mode,
-                                          getattr(char, 'game_version', None) or 'dofus3'),
-            'guard_pct': stored_guard(char),
-            REACH_OPTION: turn_choice['reach'] if turn_choice else MIXED,
-            DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
+    state = {'proj_name': char.name,
+             'char_name': char.char_name,
+             'char_level': char.level,
+             'char_class': char.char_class,
+             'char_build_aspects': aspects_checklist,
+             'priority': priority,
+             'play_mode': play_mode,
+             'shown_mode': shown_play_mode(aspect_list, play_mode,
+                                           getattr(char, 'game_version', None) or 'dofus3'),
+             'guard_pct': stored_guard(char),
+             REACH_OPTION: turn_choice['reach'] if turn_choice else MIXED,
+             DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
+    if char.pk:
+        state['more'] = edit_options_state(char)
+    return state
 
 def _get_state_from_post(request, game_version):
     

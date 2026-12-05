@@ -14,7 +14,7 @@
 {% block css %}
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
     {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
-    {% if is_new_char and can_create %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">{% endif %}
+    {% if more %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">{% endif %}
     <style>
     .advanced-options { max-width: 560px; margin: 0 auto 12px; text-align: left; }
     .advanced-options > summary { cursor: pointer; padding: 6px 4px; font-size: 15px; }
@@ -354,6 +354,17 @@ function showSavedTurnReach(state) {
     }
 }
 
+function showSavedOptions(state) {
+    if (state["more"] && typeof setupMoreRestore === 'function') {
+        setupMoreRestore(state["more"]);
+    }
+}
+
+function showSavedState(state) {
+    showSavedTurnReach(state);
+    showSavedOptions(state);
+}
+
 function init(state) {
     $("#input-proj-name").val(state["proj_name"]);
     $("#input-char-name").val(state["char_name"]);
@@ -361,6 +372,7 @@ function init(state) {
     $("#select-char-class").val(state["char_class"]);
     initAspectState(state["char_build_aspects"]);
     initChoices(state);
+    showSavedOptions(state);
 }
 
 function initChoices(state) {
@@ -688,7 +700,7 @@ $(document).ready(function() {
             "{% game_url 'save_project' char_id %}",
              initialState,
              saveButtonClicked,
-             showSavedTurnReach);
+             showSavedState);
     }
     
     // Without a character name this field was a space and a level; the class name takes its place.
@@ -727,6 +739,6 @@ $(document).ready(function() {
 </script>
 {% if is_new_char and can_create %}
 <script src="{% static "chardata/weights_minimums.js" %}"></script>
-<script src="{% static "chardata/setup.js" %}"></script>
 {% endif %}
+{% if more %}<script src="{% static "chardata/setup.js" %}"></script>{% endif %}
 {% endblock %}

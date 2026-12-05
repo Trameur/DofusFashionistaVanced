@@ -254,16 +254,18 @@ return {full: pick(full), touchedLow: pick(touchedLow), lowBox: touchedLow[below
         self.assertEqual([None] + said['full'][1:], said['touchedHigh'])
 
 
-class TheEditingPageOfABuildDrawsNoSectionTests(_Creations):
+class TheEditingPageOfABuildDrawsItsStoredOptionsTests(_Creations):
 
-    def test_the_page_that_edits_a_stored_build_has_no_more_options(self):
+    def test_the_page_that_edits_a_stored_build_draws_the_options_without_a_level_ladder(self):
         char = self.create('dofus3')
         self.client.force_login(self.owner)
         response = self.client.get('/project/%d/' % char.pk)
         self.assertEqual(200, response.status_code)
-        page = _Page(response.content.decode('utf-8'))
+        html = response.content.decode('utf-8')
+        page = _Page(html)
         self.assertTrue(page.find('form', id='main_form'))
-        self.assertEqual([], page.find('details', id=SECTION))
+        self.assertEqual(1, len(page.find('details', id=SECTION, **{'data-edit': 'true'})))
+        self.assertEqual([], section_table(html)['ladder'])
 
 
 class WhatTheScriptCallsUntouchedStoresTheBuildOfTodayTests(_Creations):

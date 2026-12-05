@@ -1,9 +1,22 @@
 {% load i18n %}
 {% load static_s3 %}
 {% load get_item %}
-<details id="setup-more" class="advanced-options setup-more fm-setup-card" data-level="{{ more.level }}">
+<details id="setup-more" class="advanced-options setup-more fm-setup-card" data-level="{{ more.level }}"{% if more.edit %} data-edit="true"{% endif %}>
+    {% if more.edit %}
+    <summary>{% trans "Options" %}<span id="setup-more-chosen" class="advanced-options-chosen small-explain">{{ more.summary }}</span><span id="setup-more-badge" class="setup-badge setup-more-badge" hidden></span></summary>
+    {% if more.temporix %}
+    <div class="advanced-options-row" role="group" aria-labelledby="setup-more-temporix">
+        <span id="setup-more-temporix" class="advanced-options-name">{% trans "TemporiX mode" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <label><input type="checkbox" name="temporix"{% if more.defaults.temporix %} checked{% endif %} autocomplete="off"> {% trans "TemporiX mode" %}</label>
+            <p class="small-explain">{% trans "For the TemporiX servers: shiny hats, capes, amulets, rings, belts, boots and Dofus that monsters drop (each value times 1.5, rounded up, maluses included), the Shield of Infinity at rank 1000, and no AP, MP, Range or summon limit. Forbid the pieces you do not have, as on any build." %}</p>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
     <summary><span class="fm-no fm-x" aria-hidden="true"></span><span class="fm-h2">{% trans "More options" %}</span><span id="setup-more-badge" class="setup-badge setup-more-badge" hidden></span><span class="fm-more-hint fm-x">{% trans "Exos, Dofus and trophies, mounts, scrolls, inventory, details of your build" %}</span></summary>
     <p class="small-explain setup-more-note">{% trans "Left as they are, these options start your build like any new build. You can change them later from the build page." %}</p>
+    {% endif %}
     <div class="advanced-options-row" role="group" aria-labelledby="setup-more-exos">
         <span id="setup-more-exos" class="advanced-options-name">{% trans "Exos" %}</span>
         <div class="advanced-options-field setup-more-field">
@@ -44,6 +57,17 @@
         </div>
     </div>
     {% endif %}
+    {% if more.edit %}
+    <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-policy">
+        <span id="setup-more-policy" class="advanced-options-name">{% trans "Dofus and trophies" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <label><input type="radio" name="dofus" value="yes"{% if more.defaults.dofus == 'yes' %} checked{% endif %} autocomplete="off"> {% trans "Yes" %}</label>
+            <label><input type="radio" name="dofus" value="no"{% if more.defaults.dofus == 'no' %} checked{% endif %} autocomplete="off"> {% trans "No" %}</label>
+            {% if more.set_limit_trophies %}<label><input type="radio" name="dofus" value="lightset"{% if more.defaults.dofus == 'lightset' %} checked{% endif %} autocomplete="off"> {% trans "Remove only trophies that limit sets" %}</label>{% endif %}
+            <label><input type="radio" name="dofus" value="cawwot"{% if more.defaults.dofus == 'cawwot' %} checked{% endif %} autocomplete="off"> {% trans "Allow only Cawwot Dofus" %}</label>
+        </div>
+    </div>
+    {% endif %}
     {% if more.dofuses or more.prysmaradite or more.trophies %}
     <div class="advanced-options-row" role="group" aria-labelledby="setup-more-dofus">
         <span id="setup-more-dofus" class="advanced-options-name">{% trans "Dofus" %}</span>
@@ -59,10 +83,21 @@
                 {% endif %}
             </div>
             <p class="small-explain">{% trans "Uncheck what the build must not use. A Dofus above the level of the build stays greyed out." %}</p>
-            <p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>
+            {% if not more.edit %}<p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now and the wizard keep only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>{% endif %}
         </div>
     </div>
     {% endif %}
+    {% if more.edit %}
+    {% if more.shields %}
+    <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-shields">
+        <span id="setup-more-shields" class="advanced-options-name">{% trans "Shields" %}</span>
+        <div class="advanced-options-field setup-more-field setup-more-inline">
+            <label><input type="radio" name="shields" value="yes"{% if more.defaults.shields == 'yes' %} checked{% endif %} autocomplete="off"> {% trans "Yes" %}</label>
+            <label><input type="radio" name="shields" value="no"{% if more.defaults.shields == 'no' %} checked{% endif %} autocomplete="off"> {% trans "No" %}</label>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
     <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-scrolls">
         <span id="setup-more-scrolls" class="advanced-options-name">{% trans "Scrolling" %}</span>
         <div class="advanced-options-field setup-more-field">
@@ -78,6 +113,7 @@
             <p class="small-explain">{% trans "Unchecked, you place them yourself: Optimize now and the wizard open the characteristics page first." %}</p>
         </div>
     </div>
+    {% endif %}
     {% if more.folders %}
     <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-items">
         <span id="setup-more-items" class="advanced-options-name">{% trans "Items" %}</span>
@@ -86,7 +122,7 @@
             <label><input type="radio" name="inventory_mode" value="mixed"{% if more.defaults.inventory_mode == 'mixed' %} checked{% endif %} autocomplete="off"> {% trans "Encyclopedia items + my inventory" %}</label>
             <label><input type="radio" name="inventory_mode" value="only"{% if more.defaults.inventory_mode == 'only' %} checked{% endif %} autocomplete="off"> {% trans "Only items from my inventory" %}</label>
             <select name="inventory_folder" class="pretty-input" aria-label="{% trans 'Inventory' %}" autocomplete="off">
-                {% for folder in more.folders %}<option value="{{ folder.id }}">{{ folder.name }} ({{ folder.count }})</option>
+                {% for folder in more.folders %}<option value="{{ folder.id }}"{% if more.edit and folder.id|stringformat:"d" == more.defaults.inventory_folder %} selected{% endif %}>{{ folder.name }} ({{ folder.count }})</option>
                 {% endfor %}
             </select>
         </div>
