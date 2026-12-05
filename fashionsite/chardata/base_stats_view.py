@@ -27,6 +27,9 @@ from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, get_soft_caps_fo
                                              scrolls_push_cost_curve)
 
 import json
+import re
+from decimal import Decimal, ROUND_FLOOR
+
 from chardata.themes import get_theme
 
 MAX_TOTAL_VALUE = 3000
@@ -37,6 +40,8 @@ GROUP_FIELD = 'setup_base_stats'
 TABLE_GROUP = 'table'
 DISTRIBUTION_GROUP = 'distribution'
 GROUPS = (TABLE_GROUP, DISTRIBUTION_GROUP)
+ROW_FIELD = 'setup_base_stats_row'
+NUMBER = re.compile(r'[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)')
 DISTRIBUTION_FIELD = 'choose_stats'
 
 
@@ -111,11 +116,25 @@ def _post(request, char_id):
     return char
 
 
-def store_base_stats(char, post):
-    """Stores the posted scrolls and points, clamped to what the game allows at the build's level."""
+def _whole(raw):
+    return safe_int(raw, 0)
+
+
+def section_whole(raw):
+    """A typed number rounded as the section script rounds it (Math.round); anything else is 0."""
+    text = str(raw).strip()
+    if not NUMBER.fullmatch(text):
+        return 0
+    return int((Decimal(text) + Decimal('0.5')).to_integral_value(rounding=ROUND_FLOOR))
+
+
+def store_base_stats(char, post, rows=None, whole=_whole):
+    """Stores the posted scrolls and points, clamped to what the game allows at the build's level; rows limits it to those stats."""
     max_scroll = max_scroll_for_version(char.game_version, char.level)
 
     for element_name, abr in STATS_NAMES:
+        if rows is not None and abr not in rows:
+            continue
         basestats_list = CharBaseStats.objects.filter(char=char, stat=element_name)
         if len(basestats_list) == 0:
             basestats = CharBaseStats()
@@ -123,10 +142,8 @@ def store_base_stats(char, post):
             basestats = basestats_list[0]
         basestats.char = char
         basestats.stat = element_name
-        scrolled = _bounded(safe_int(post.get('scrolled_%s' % abr, 0), 0),
-                            max_scroll)
-        points = _bounded(safe_int(post.get('points_%s' % abr, 0), 0),
-                          MAX_TOTAL_VALUE)
+        scrolled = _bounded(whole(post.get('scrolled_%s' % abr, 0)), max_scroll)
+        points = _bounded(whole(post.get('points_%s' % abr, 0)), MAX_TOTAL_VALUE)
         basestats.total_value = _bounded(points + scrolled, MAX_TOTAL_VALUE)
         basestats.scrolled_value = scrolled
         basestats.save()
@@ -137,10 +154,10 @@ def posted_base_groups(post):
 
 
 def apply_edit_base_stats_group(char, post):
-    """Stores the table and the distribution box only when the build details page marks them as changed."""
+    """Stores the rows and the distribution box only when the build details page marks them as changed."""
     groups = posted_base_groups(post)
     if TABLE_GROUP in groups:
-        store_base_stats(char, post)
+        store_base_stats(char, post, set(post.getlist(ROW_FIELD)), section_whole)
     if DISTRIBUTION_GROUP in groups:
         char.allow_points_distribution = posted_distribution(post)
 
@@ -213,7 +230,8 @@ def section_summary(values):
     if len(set(scrolls)) == 1:
         scrolled = gettext('%(n)s scrolled') % {'n': scrolls[0]}
     else:
-        scrolled = _named(gettext('Scrolled'), ' / '.join(str(value) for value in scrolls))
+        scrolled = _named(gettext('Scrolled'), ', '.join('%s %d' % (gettext(name), values['scrolled_%s' % abr])
+                                                         for name, abr in STATS_NAMES))
     if values[DISTRIBUTION_FIELD]:
         points = gettext('Automatic')
     else:

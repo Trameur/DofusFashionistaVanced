@@ -27,7 +27,8 @@ from django.db import transaction
 
 from chardata.aspect_parser import parse_aspects
 from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_section,
-                                      section_state, store_base_stats, typed_at_creation)
+                                      section_state, section_whole, store_base_stats,
+                                      typed_at_creation)
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
 from chardata.context_processors import ACTIVE_GAME_VERSIONS
@@ -343,7 +344,7 @@ def create_project(request):
 
     typed = typed_at_creation(char, request.POST)
     if typed:
-        store_base_stats(char, request.POST)
+        store_base_stats(char, request.POST, whole=section_whole)
     else:
         full_scroll = max_scroll_for_version(char.game_version, char.level)
         scroll = creation_scroll(request.POST, full_scroll)
