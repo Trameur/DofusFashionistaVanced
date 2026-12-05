@@ -736,7 +736,7 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
 .setup-weights .wm-max-section .wm-max-head > span:nth-child(2) { display: none; }
 
 @media (min-width: 901px) {
-    html:not(.fm-modern, .fm-enhanced) .setup-weights, html.fm-enhanced .setup-weights {
+    .setup-weights {
         flex: none;
         width: auto;
         margin: 18px auto 0;
@@ -766,5 +766,10 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
     html.fm-modern .setup-atelier:not(.setup-new) #main_form > .setup-weights {
         grid-column: 2;
         grid-row: 1 / 3;
+        margin: 0;
+        position: sticky;
+        top: 12px;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
     }
 }

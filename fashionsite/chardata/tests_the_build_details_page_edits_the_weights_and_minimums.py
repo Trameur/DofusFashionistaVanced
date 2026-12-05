@@ -3,7 +3,6 @@
 import io
 import json
 import os
-import pickle
 import re
 
 from django.contrib.auth.models import User
@@ -294,10 +293,10 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                     boxes = set(get_char_aspects(edit)) | {'vit'}
                     apply_edit_choices(edit, boxes, priority, recompute=True)
                     apply_setup_choices(creation, boxes, priority, reset=True)
-                    self.assertEqual(pickle.loads(creation.stats_weight),
-                                     pickle.loads(edit.stats_weight))
-                    self.assertEqual(pickle.loads(creation.minimum_stats),
-                                     pickle.loads(edit.minimum_stats))
+                    self.assertEqual(read_char_blob(creation.stats_weight, None, 'stats_weight'),
+                                     read_char_blob(edit.stats_weight, None, 'stats_weight'))
+                    self.assertEqual(read_char_blob(creation.minimum_stats, None, 'minimum_stats'),
+                                     read_char_blob(edit.minimum_stats, None, 'minimum_stats'))
 
     def test_keeping_the_edits_after_a_priority_change_stores_the_priority_and_the_shown_values(self):
         char = self.create('dofus3')
