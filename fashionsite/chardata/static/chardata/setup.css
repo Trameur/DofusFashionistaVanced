@@ -891,7 +891,7 @@ html.fm-modern .setup-draft {
     justify-content: center;
     align-items: center;
     max-width: 1100px;
-    margin: 0 auto 12px;
+    margin: 0 auto 4px;
 }
 
 .setup-jump {
@@ -917,8 +917,10 @@ html.fm-modern .setup-draft {
 }
 
 .setup-jumps-unsaved {
-    flex-basis: 100%;
+    display: block;
+    max-width: 1100px;
     min-height: 1.25em;
+    margin: 0 auto 12px;
     text-align: center;
 }
 
@@ -956,9 +958,5 @@ html.fm-modern .setup-savebar {
     .setup-jumps > * {
         flex: 0 0 auto;
         white-space: nowrap;
-    }
-
-    .setup-jumps-unsaved {
-        flex-basis: auto;
     }
 }

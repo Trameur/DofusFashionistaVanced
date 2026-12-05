@@ -4033,6 +4033,19 @@ function setupDraftSet(entry, value, fire) {
     return true;
 }
 
+function setupBadgeOf(el) {
+    return {
+        id: el.id,
+        hidden: !!el.hidden,
+        text: String(el.textContent || '').replace(/^\s+|\s+$/g, ''),
+        asking: /(^|\s)setup-asking(\s|$)/.test(el.className || '')
+    };
+}
+
+function setupIsPlayerEvent(event) {
+    return !!(event && event.originalEvent);
+}
+
 function setupBadgeMeansEdit(badge) {
     return !badge.hidden && badge.text !== '' && (badge.id !== 'setup-preview-badge' || !!badge.asking);
 }
@@ -4154,8 +4167,7 @@ $(document).ready(function() {
             var $chip = $(this);
             var roots = $($chip.attr('data-roots'));
             var dirty = roots.find('.setup-badge').filter(function() {
-                return setupBadgeMeansEdit({id: this.id, hidden: this.hidden, text: $.trim($(this).text()),
-                                            asking: $(this).hasClass('setup-asking')});
+                return setupBadgeMeansEdit(setupBadgeOf(this));
             }).length > 0 || draft.fields.some(function(entry) {
                 if (entry[0] === 'wm-maximums') {
                     return inside(roots, document.getElementById('wm-max-rows'));
@@ -4170,7 +4182,10 @@ $(document).ready(function() {
                 $chip.removeAttr('aria-describedby');
             }
         });
-        $unsaved.text(any ? $unsaved.attr('data-message') : '');
+        var message = any ? $unsaved.attr('data-message') : '';
+        if ($unsaved.text() !== message) {
+            $unsaved.text(message);
+        }
     }
 
     function fire(el) {
@@ -4307,7 +4322,7 @@ $(document).ready(function() {
             }
         };
     }
-    $(form).on('change input', function(event) { record(!!event.originalEvent); });
+    $(form).on('change input', function(event) { record(setupIsPlayerEvent(event)); });
     var bar = document.getElementById('save-mode');
     if (bar && typeof window.ResizeObserver === 'function') {
         new window.ResizeObserver(function() {

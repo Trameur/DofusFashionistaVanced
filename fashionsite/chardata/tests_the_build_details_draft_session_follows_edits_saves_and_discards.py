@@ -199,7 +199,7 @@ return [env.prompts, stored(storage), session.held()];
 """)
         self.assertEqual([[True, False], [['b', 'x', 'y']], None], result)
 
-    def test_a_change_made_by_the_page_itself_leaves_the_older_draft_and_the_prompt(self):
+    def test_a_record_not_made_by_the_player_leaves_the_older_draft_and_the_prompt(self):
         result = run_script(self, SESSION + """
 var storage = memoryStorage();
 keepDraft(storage, [['a', '1', '2']]);
@@ -274,6 +274,40 @@ return [
         self.assertEqual([False, True, True, False, False], result)
 
 
+class TheDotsReadTheBadgesAndTheEventsTheRightWayTests(SimpleTestCase):
+
+    def test_a_badge_element_is_read_as_its_id_its_hidden_flag_its_trimmed_text_and_whether_it_asks(self):
+        result = run_script(self, """
+return [
+    setupBadgeOf({id: 'setup-preview-badge', hidden: false, textContent: '  3 minimums  ', className: 'setup-badge'}),
+    setupBadgeOf({id: 'setup-preview-badge', hidden: true, textContent: 'Keep your edits?', className: 'setup-badge setup-asking'}),
+    setupBadgeOf({id: 'x', textContent: null, className: 'not-setup-asking-at-all'})];
+""")
+        self.assertEqual([
+            {'id': 'setup-preview-badge', 'hidden': False, 'text': '3 minimums', 'asking': False},
+            {'id': 'setup-preview-badge', 'hidden': True, 'text': 'Keep your edits?', 'asking': True},
+            {'id': 'x', 'hidden': False, 'text': '', 'asking': False}], result)
+
+    def test_the_saved_weights_summary_read_from_its_element_gives_no_dot_but_a_changed_options_badge_does(self):
+        result = run_script(self, """
+function dot(el) { return setupBadgeMeansEdit(setupBadgeOf(el)); }
+return [
+    dot({id: 'setup-preview-badge', hidden: false, textContent: '12 minimums, 2 maximums', className: 'setup-badge'}),
+    dot({id: 'setup-preview-badge', hidden: false, textContent: 'Keep your edits?', className: 'setup-badge setup-asking'}),
+    dot({id: 'setup-more-badge', hidden: false, textContent: '2 changed', className: 'setup-badge'}),
+    dot({id: 'setup-more-badge', hidden: true, textContent: '2 changed', className: 'setup-badge'})];
+""")
+        self.assertEqual([False, True, True, False], result)
+
+    def test_an_event_from_the_player_carries_an_original_event_and_one_a_script_triggers_does_not(self):
+        result = run_script(self, """
+return [setupIsPlayerEvent({type: 'input', originalEvent: {type: 'input'}}),
+        setupIsPlayerEvent({type: 'change'}),
+        setupIsPlayerEvent(null)];
+""")
+        self.assertEqual([True, False, False], result)
+
+
 class _Tree(HTMLParser):
 
     VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
@@ -326,6 +360,11 @@ class TheDetailsPageKeepsTheSaveBarAndThePromptApartTests(TestCase):
                 discard = re.search(r'id="?button-discard-changes"?[^>]*value=\'?"?([^\'">]*)', html).group(1).strip()
                 self.assertEqual(no, decline)
                 self.assertNotEqual(discard, decline)
+
+    def test_the_unsaved_status_is_outside_the_scrolling_row_of_chips_so_a_phone_always_shows_it(self):
+        tree = _Tree()
+        tree.feed(self.html())
+        self.assertNotIn('setup-jumps', [ident for _, ident, _ in tree.parents['setup-jumps-unsaved']])
 
     def test_the_unsaved_status_is_a_live_region_rendered_empty_with_its_message_beside_it(self):
         for prefix, message in (('', 'Unsaved changes'), ('/fr', 'Modifications non enregistrées')):
