@@ -171,24 +171,30 @@ def _one_door_per_piece(structure, language, forbiddable_id):
     return doors
 
 
-def _forbiddable_id_of(structure, all_items):
-    """The function mapping a piece id to the row of its or_name the page draws, itself when none."""
-    forbiddable_ids = set(all_items)
-    or_name_to_forbiddable = {}
-    for item_id in all_items:
-        item = structure.get_item_by_id(item_id)
-        if item is not None:
-            or_name_to_forbiddable.setdefault(item.or_name, item_id)
+class _ForbiddableId:
+    """Maps a piece id to the row of its or_name the page draws, itself when none; picklable with its structure."""
 
-    def forbiddable_id(item_id):
-        if item_id is None or item_id in forbiddable_ids:
+    def __init__(self, structure, all_items):
+        self.structure = structure
+        self.forbiddable_ids = set(all_items)
+        self.or_name_to_forbiddable = {}
+        for item_id in all_items:
+            item = structure.get_item_by_id(item_id)
+            if item is not None:
+                self.or_name_to_forbiddable.setdefault(item.or_name, item_id)
+
+    def __call__(self, item_id):
+        if item_id is None or item_id in self.forbiddable_ids:
             return item_id
-        item = structure.get_item_by_id(item_id)
-        alt = (or_name_to_forbiddable.get(item.or_name)
+        item = self.structure.get_item_by_id(item_id)
+        alt = (self.or_name_to_forbiddable.get(item.or_name)
                if item is not None else None)
         return alt if alt is not None else item_id
 
-    return forbiddable_id
+
+def _forbiddable_id_of(structure, all_items):
+    """The function mapping a piece id to the row of its or_name the page draws, itself when none."""
+    return _ForbiddableId(structure, all_items)
 
 
 def _forbiddable_id_for(structure):
