@@ -1032,7 +1032,7 @@ var BASE_STATS = ['vit', 'wis', 'str', 'int', 'cha', 'agi'];
 
 function baseStatsWhole(value) {
     var text = String(value === undefined || value === null ? '' : value).replace(/^\s+|\s+$/g, '');
-    return /^[+-]?[0-9]+$/.test(text) ? Number(text) : 0;
+    return /^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(text) ? Math.round(Number(text)) : 0;
 }
 
 function baseStatsLevel(value) {
@@ -1129,15 +1129,31 @@ function baseStatsPutPoints(caps, scrolled, points, left, push) {
     return Math.min(total + budget, baseStatsTop(caps, tier)) - start;
 }
 
-function baseStatsGroups(baseline, current) {
-    var groups = [];
+function baseStatsRows(baseline, current) {
+    var rows = [];
     for (var i = 0; i < BASE_STATS.length; i++) {
         var stat = BASE_STATS[i];
         if (baseline['scrolled_' + stat] !== current['scrolled_' + stat]
                 || baseline['points_' + stat] !== current['points_' + stat]) {
-            groups.push('table');
-            break;
+            rows.push(stat);
         }
+    }
+    return rows;
+}
+
+function baseStatsCreationValues(scroll) {
+    var values = {};
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        values['scrolled_' + BASE_STATS[i]] = scroll;
+        values['points_' + BASE_STATS[i]] = 0;
+    }
+    return values;
+}
+
+function baseStatsGroups(baseline, current) {
+    var groups = [];
+    if (baseStatsRows(baseline, current).length) {
+        groups.push('table');
     }
     if (!!baseline.choose_stats !== !!current.choose_stats) {
         groups.push('distribution');
@@ -2682,13 +2698,19 @@ $(document).ready(function() {
     function showChanges() {
         $root.find('input.base-stats-group').remove();
         var groups = [];
+        var rows = [];
         if (editing) {
             groups = baseline ? baseStatsGroups(baseline, read()) : [];
-        } else if (!distributed()) {
+            rows = baseline ? baseStatsRows(baseline, read()) : [];
+        } else if (!distributed() && baseStatsRows(baseStatsCreationValues(creationScroll()), read()).length) {
             groups = ['table'];
         }
         $.each(groups, function(i, group) {
             $('<input type="hidden" class="base-stats-group">').attr({name: 'setup_base_stats', value: group})
+                .appendTo($root);
+        });
+        $.each(rows, function(i, stat) {
+            $('<input type="hidden" class="base-stats-group">').attr({name: 'setup_base_stats_row', value: stat})
                 .appendTo($root);
         });
         if (editing) {
@@ -2771,7 +2793,11 @@ $(document).ready(function() {
         refresh();
         pending();
     });
-    $level.on('change input', refresh);
+    $level.on('input', refresh);
+    $level.on('change', function() {
+        clampAll();
+        refresh();
+    });
     $class.on('change', refresh);
     write(data.values);
     if (editing) {

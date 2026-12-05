@@ -15,7 +15,7 @@
         <label class='stat-softcap' id="total_{{key}}" name="total_{{key}}"/>
     </td>
     <td {% if last %}class='bottom-right-cell'{% endif %}>
-        <input type='button' class='button-thin-chardata click-modifies-state put-points-button' id='button-put-points-{{key}}' value='+' />
+        <input type='button' class='button-thin-chardata click-modifies-state put-points-button' id='button-put-points-{{key}}' aria-label="{% trans "Characteristic points" as points_label %}{% blocktrans with name=points_label value=text %}{{ name }}: {{ value }}{% endblocktrans %}" value='+' />
     </td>
 </tr>
 
