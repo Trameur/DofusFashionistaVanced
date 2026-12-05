@@ -1,4 +1,4 @@
-{% load static_s3 %}
+{% load static_s3 i18n %}
 <tr class='register-line-stat'>
     <td {% if last %}class='bottom-left-cell'{% endif %}>
         <img alt="" class="stat-icon" src="{% static icon %}">
@@ -6,10 +6,10 @@
     <td class='input-stat-name'> {{text}}</td> 
     <td class='input-stat-field'>
         {# The game's cap for this version and level: Retro 101, Touch 150 #}
-        <input class='stat-input scrolled_input change-modifies-state white-pretty-input' id="scrolled_{{key}}" type="number" name="scrolled_{{key}}" min="0" max="{{ max_scroll }}"/>
+        <input class='stat-input scrolled_input change-modifies-state white-pretty-input' id="scrolled_{{key}}" aria-label="{% trans "Scrolled" %} {{ text }}" type="number" name="scrolled_{{key}}" min="0" max="{{ max_scroll }}"/>
     </td>
     <td class='input-stat-field'>
-        <input class='stat-input points_input change-modifies-state white-pretty-input' id="points_{{key}}" type="number" name="points_{{key}}" min="0" max="3000"/>
+        <input class='stat-input points_input change-modifies-state white-pretty-input' id="points_{{key}}" aria-label="{% trans "Points" %} {{ text }}" type="number" name="points_{{key}}" min="0" max="3000"/>
     </td>
     <td class='input-stat-field'>
         <label class='stat-softcap' id="total_{{key}}" name="total_{{key}}"/>
