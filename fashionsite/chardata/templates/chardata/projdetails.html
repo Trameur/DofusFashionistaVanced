@@ -354,15 +354,15 @@ function showSavedTurnReach(state) {
     }
 }
 
-function showSavedOptions(state) {
+function showSavedOptions(state, afterSave) {
     if (state["more"] && typeof setupMoreRestore === 'function') {
-        setupMoreRestore(state["more"]);
+        setupMoreRestore(state["more"], afterSave);
     }
 }
 
 function showSavedState(state) {
     showSavedTurnReach(state);
-    showSavedOptions(state);
+    showSavedOptions(state, true);
 }
 
 function init(state) {
@@ -630,7 +630,9 @@ function saveButtonClicked() {
     if ($("#reapply-cb").prop('checked') && warnOnceWithoutElement()) {
         return null;
     }
-    
+    if (typeof setupMoreSending === 'function') {
+        setupMoreSending();
+    }
     return $('#main_form').serialize();
 };
 
