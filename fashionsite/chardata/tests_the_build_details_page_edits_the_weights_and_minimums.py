@@ -3,15 +3,18 @@
 import io
 import json
 import os
+import pickle
 import re
 
 from django.contrib.auth.models import User
 from django.test import TestCase
 
 from chardata.char_blobs import read_char_blob
-from chardata.min_stats import MAXIMUMS_KEY, get_min_stats
+from chardata.min_stats import MAXIMUMS_KEY, get_min_stats, get_min_stats_by_key
 from chardata.models import Char
-from chardata.presets import apply_edit_choices, apply_setup_choices
+from chardata.presets import (GUARD_DEFAULT_PERCENT, _standard_weights, apply_edit_choices,
+                              apply_setup_choices, balanced_weights, guard_plan,
+                              solved_aspects)
 from chardata.setup_preview import build_preview_state
 from chardata.smart_build import get_char_aspects
 from chardata.stats_weights import get_stats_weights
@@ -20,7 +23,8 @@ from chardata.tests_the_hand_door_saves_no_minimum_as_the_setup_panel_says impor
 from chardata.tests_the_setup_creation_doors_support import door_fields
 from chardata.tests_the_setup_preview_matches_the_build_the_door_creates import classes_of
 from chardata.tests_the_setup_script_sends_the_form_and_shows_only_the_last_change import run_script
-from chardata.weights_minimums import _caps, edit_sections, page_state
+from chardata.weights_minimums import (_caps, combined_rows, edit_sections, other_saved_rows,
+                                       page_state)
 from fashionistapulp.structure import set_current_game_version
 from fashionistapulp.temporix import version_has_temporix
 
@@ -36,6 +40,40 @@ def json_script(html, element_id):
 def opening_tag(html, element_id):
     found = re.search(r'<[a-z]+[^>]*\bid="?%s[\s">][^>]*>' % element_id, html)
     return found.group(0) if found else ''
+
+
+def damage_row(char):
+    """Whether the version draws Damage as the sum of the elemental damages, with a minimum box."""
+    return any(row['derived'] for section in edit_sections(char) for row in section['rows'])
+
+
+def page_fields(char):
+    """The weight_ and min_ fields the edit page posts for every row it draws, at the stored values."""
+    state = page_state(char)
+
+    def shown(value):
+        return '' if value is None or value == '' else str(value)
+
+    fields = []
+    for section in edit_sections(char):
+        for row in section['rows']:
+            if row['aggregate']:
+                continue
+            if row['weight'] and not row['derived']:
+                fields.append(('weight_%s' % row['key'], shown(state['weights'].get(row['key'], 0))))
+            if row['minimum']:
+                fields.append(('min_%s' % row['key'], shown(state['minimums'].get(row['key']))))
+    for row in list(combined_rows(char)) + list(other_saved_rows(char)):
+        fields.append(('min_%s' % row['key'], shown(state['minimums'].get(row['key']))))
+    return fields
+
+
+def maximum_fields(state):
+    fields = [('max_posted', '1')]
+    for entry in state['maximums']:
+        fields += [('max_stat', entry['key']), ('max_mode', entry['mode']),
+                   ('max_value', str(entry['value']))]
+    return fields
 
 
 class _EditWeights(TestCase):
@@ -238,6 +276,28 @@ class TheEditSaveStoresWhatTheWeightsPageStoresTests(_EditWeights):
                                  ('setup_weights', 'minimums'), ('min_vit', '100')])
                 self.assertEqual(cap, self.stored(char)[1]['AP'])
 
+    def test_turning_temporix_off_clamps_the_stored_minimums_without_a_minimum_posted(self):
+        for version in [version for version in VERSIONS if version_has_temporix(version)]:
+            with self.subTest(version=version):
+                char = self.create(version)
+                cap = _caps(self.reload(char))['ap']
+                self.save(char, [('setup_options', 'temporix'), ('temporix', 'on'),
+                                 ('setup_weights', 'minimums'), ('min_ap', str(cap + 2))])
+                self.assertEqual(cap + 2, self.stored(char)[1]['AP'])
+                self.save(char, [('setup_options', 'temporix')])
+                self.assertEqual(cap, self.stored(char)[1]['AP'])
+
+    def test_turning_temporix_on_leaves_the_stored_minimums_as_they_are(self):
+        for version in [version for version in VERSIONS if version_has_temporix(version)]:
+            with self.subTest(version=version):
+                char = self.create(version)
+                cap = _caps(self.reload(char))['ap']
+                self.save(char, [('setup_weights', 'minimums'), ('min_ap', str(cap))])
+                before = self.blobs(char)[1]
+                self.save(char, [('setup_options', 'temporix'), ('temporix', 'on')])
+                self.assertEqual(before, self.blobs(char)[1])
+                self.assertEqual(cap, self.stored(char)[1]['AP'])
+
 
 class TheRecomputeIsAskedForTests(_EditWeights):
 
@@ -298,28 +358,73 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                     self.assertEqual(read_char_blob(creation.minimum_stats, None, 'minimum_stats'),
                                      read_char_blob(edit.minimum_stats, None, 'minimum_stats'))
 
-    def test_keeping_the_edits_after_a_priority_change_stores_the_priority_and_the_shown_values(self):
+    def test_a_recompute_posting_every_row_the_page_posts_stores_the_shown_values(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                self.hand_edit(char)
+                if damage_row(char):
+                    self.weights_page_post(char, [('min_dam', '50')])
+                state = page_state(self.reload(char))
+                self.save(char, [('reapply', 'reapply'), ('setup_weights', 'weights'),
+                                 ('setup_weights', 'minimums')]
+                          + page_fields(self.reload(char)) + maximum_fields(state))
+                after = page_state(self.reload(char))
+                self.assertEqual(state['minimums'], after['minimums'])
+                self.assertEqual(state['maximums'], after['maximums'])
+                for name, _value in page_fields(self.reload(char)):
+                    if name.startswith('weight_'):
+                        key = name[len('weight_'):]
+                        self.assertEqual(state['weights'][key], after['weights'][key], key)
+                if damage_row(char):
+                    self.assertEqual(50, get_min_stats_by_key(self.reload(char))['dam'])
+
+    def test_keeping_the_edits_after_a_priority_change_adds_only_the_priority_push(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                self.hand_edit(char)
+                if damage_row(char):
+                    self.weights_page_post(char, [('min_dam', '50')])
+                char = self.reload(char)
+                kept = dict(get_stats_weights(char, persist=False))
+                boxes = get_char_aspects(char)
+                quiet = sorted(key for key, value in _standard_weights(char, boxes).items()
+                               if value == _standard_weights(
+                                   char, solved_aspects(boxes, 'damage')).get(key)
+                               and key in kept)[0]
+                kept[quiet] = 12.25
+                char.stats_weight = pickle.dumps(kept)
+                char.save()
+                minimums = self.blobs(char)[1]
+                answer = self.save(char, [('priority', 'damage'), ('keep_choices', '1')])
+                self.assertEqual('damage', answer['priority'])
+                char = self.reload(char)
+                stored = get_stats_weights(char, persist=False)
+                self.assertEqual(12.25, stored[quiet])
+                self.assertNotEqual(kept, stored)
+                self.assertEqual(kept, balanced_weights(char, stored))
+                self.assertEqual(('effective_hp', GUARD_DEFAULT_PERCENT), guard_plan(char))
+                self.assertEqual(minimums, self.blobs(char)[1])
+
+    def test_keeping_the_edits_after_a_mode_change_leaves_the_weights_alone(self):
         char = self.create('dofus3')
         self.hand_edit(char)
-        char = self.reload(char)
-        state = page_state(char)
-        shown = [('weight_%s' % key, str(value)) for key, value in sorted(state['weights'].items())]
-        shown += [('min_%s' % key, str(value)) for key, value in sorted(state['minimums'].items())]
-        maximums = [('max_posted', '1')]
-        for entry in state['maximums']:
-            maximums += [('max_stat', entry['key']), ('max_mode', entry['mode']),
-                         ('max_value', str(entry['value']))]
-        answer = self.save(char, [('priority', 'damage'), ('reapply', 'reapply'),
-                                  ('setup_weights', 'weights'), ('setup_weights', 'minimums')]
-                           + shown + maximums)
-        self.assertEqual('damage', answer['priority'])
-        after = page_state(self.reload(char))
-        self.assertEqual(state['minimums'], after['minimums'])
-        self.assertEqual(state['maximums'], after['maximums'])
-        for key in [key for section in edit_sections(self.reload(char))
-                    for row in section['rows'] if row['weight'] and not row['aggregate']
-                    for key in [row['key']]]:
-            self.assertEqual(state['weights'][key], after['weights'][key], key)
+        before = self.blobs(char)
+        answer = self.save(char, [('play_mode', 'pvm_solo'), ('keep_choices', '1')])
+        self.assertEqual('pvm_solo', answer['play_mode'])
+        self.assertEqual(before, self.blobs(char))
+
+    def test_a_damage_minimum_typed_on_the_edit_page_is_stored(self):
+        versions = [version for version in VERSIONS if damage_row(self.create(version))]
+        self.assertTrue(versions)
+        for version in versions:
+            with self.subTest(version=version):
+                char = self.create(version)
+                self.save(char, [('setup_weights', 'minimums'), ('min_dam', '50')])
+                self.assertEqual(50, get_min_stats_by_key(self.reload(char))['dam'])
+                self.save(char, [('setup_weights', 'minimums'), ('min_dam', '')])
+                self.assertNotIn('dam', get_min_stats_by_key(self.reload(char)))
 
     def test_the_preview_route_writes_nothing_and_answers_only_the_owner(self):
         char = self.create('dofus3')
@@ -384,6 +489,38 @@ class TheSectionScriptPostsOnlyWhatChangedTests(TestCase):
                          self.post('return setupBlockPost({baseline: baseline, current: copy(baseline),'
                                    ' maximumsBefore: maximums, maximumsNow: copy(maximums),'
                                    ' recompute: true, reset: false});'))
+
+    def test_the_damage_sum_row_gives_its_minimum_and_no_weight(self):
+        self.assertEqual({'dam': {'min': '50', 'aggregate': False},
+                          'vit': {'weight': '40', 'min': '', 'aggregate': False}}, self.post("""
+            function box(value) { return {length: value === undefined ? 0 : 1, val: function() { return value; }}; }
+            function row(key, sum, weight, min) {
+                return {is: function(selector) { return selector === '[data-sum]' && sum; },
+                        find: function(selector) {
+                            return selector === '.wm-weight-input' ? box(weight) : box(min); },
+                        attr: function() { return key; },
+                        hasClass: function() { return false; }};
+            }
+            var rows = [row('dam', true, undefined, '50'), row('vit', false, '40', '')];
+            $ = function(element) { return element; };
+            var block = {find: function() { return {not: function() { return {each: function(callback) {
+                rows.forEach(function(element) { callback.call(element); }); }}; }}; }};
+            return setupBlockRows(block);"""))
+
+    def test_a_typed_damage_minimum_posts_the_minimums_group(self):
+        self.assertEqual({'reapply': False, 'groups': ['minimums'], 'fields': [['min_dam', '50']]},
+                         self.post('var before = {dam: {weight: undefined, min: "", aggregate: false}};'
+                                   'var now = {dam: {weight: undefined, min: "50", aggregate: false}};'
+                                   'return setupBlockPost({baseline: before, current: now,'
+                                   ' maximumsBefore: [], maximumsNow: [], recompute: false, reset: false});'))
+
+    def test_a_decimal_maximum_posts_the_whole_number_the_badge_counts(self):
+        self.assertEqual([['max_posted', '1'], ['max_stat', 'vit'], ['max_mode', 'absolute'],
+                          ['max_value', '2001']],
+                         self.post('var now = copy(maximums); now[0].value = "2000.5";'
+                                   'return setupBlockPost({baseline: baseline, current: copy(baseline),'
+                                   ' maximumsBefore: maximums, maximumsNow: now,'
+                                   ' recompute: false, reset: false}).fields;'))
 
     def test_a_reset_posts_every_weight_and_the_reset_flag(self):
         self.assertEqual({'reapply': False, 'groups': ['weights'],

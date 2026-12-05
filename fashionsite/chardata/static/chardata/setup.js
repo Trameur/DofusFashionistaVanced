@@ -224,9 +224,6 @@ function setupBlockRows($block) {
     var rows = {};
     $block.find('.wm-row').not('.wm-max-row').each(function() {
         var $row = $(this);
-        if ($row.is('[data-sum]')) {
-            return;
-        }
         var $weight = $row.find('.wm-weight-input');
         var $min = $row.find('.wm-min-input');
         rows[$row.attr('data-key')] = {
@@ -333,7 +330,8 @@ function setupBlockPost(env) {
         for (var j = 0; j < env.maximumsNow.length; j++) {
             fields.push(['max_stat', env.maximumsNow[j].key]);
             fields.push(['max_mode', env.maximumsNow[j].mode]);
-            fields.push(['max_value', env.maximumsNow[j].value]);
+            var whole = setupWhole(env.maximumsNow[j].value);
+            fields.push(['max_value', whole === null ? env.maximumsNow[j].value : String(whole)]);
         }
     }
     if (env.reset) {
@@ -1385,21 +1383,7 @@ $(document).ready(function() {
     }
 
     function readFields() {
-        var rows = {};
-        $block.find('.wm-row').each(function() {
-            var $row = $(this);
-            if ($row.is('[data-sum]')) {
-                return;
-            }
-            var $weight = $row.find('.wm-weight-input');
-            var $min = $row.find('.wm-min-input');
-            rows[$row.attr('data-key')] = {
-                weight: $weight.length ? $weight.val() : undefined,
-                min: $min.length ? $min.val() : undefined,
-                aggregate: $row.hasClass('wm-aggregate')
-            };
-        });
-        return rows;
+        return setupBlockRows($block);
     }
 
     function fitTapes() {
@@ -1691,8 +1675,30 @@ $(document).ready(function() {
     var held = null;
     var heldQuery = null;
     var previews = {};
+    var defaultsByQuery = {};
     var sent = null;
     var timer = null;
+    var failedQuery = null;
+    var pendingSave = null;
+    var saveButton = 'button-save';
+
+    function setDefaults(weights) {
+        defaults = weights;
+        api.defaults(weights);
+    }
+
+    function previewPending() {
+        var current = query();
+        return !!window.fetch && current !== answered && current !== failedQuery;
+    }
+
+    function releaseSave(asked) {
+        var button = pendingSave;
+        pendingSave = null;
+        if (button && !asked) {
+            window.setTimeout(function() { $('#' + button).trigger('click'); }, 0);
+        }
+    }
 
     function resetField() {
         return document.getElementById('weights_reset');
@@ -1751,18 +1757,21 @@ $(document).ready(function() {
 
     function decide(key) {
         var state = previews[key];
-        if (!state) {
+        if (!state || key !== query()) {
             return;
         }
-        api.caps(state.caps || {});
-        if (key === query() && state.weights) {
-            defaults = state.weights;
+        if (api.caps(state.caps || {})) {
+            edited();
+        }
+        if (state.weights) {
+            setDefaults(state.weights);
         }
         var step = setupEditGateStep(answered, key, key !== answered && sameAsShown(state));
         answered = step.answered;
         held = step.ask ? state : null;
         heldQuery = step.ask ? key : null;
         ask(step.ask);
+        releaseSave(step.ask);
     }
 
     var loop = setupPreviewLoop({
@@ -1786,8 +1795,10 @@ $(document).ready(function() {
         },
         settled: function() { decide(query()); },
         failed: function() {
+            failedQuery = query();
             held = null;
             ask(false);
+            releaseSave(false);
         }
     });
 
@@ -1840,8 +1851,17 @@ $(document).ready(function() {
         edited();
     }
 
+    function choicesMoved() {
+        return typeof choicesChanged === 'function' && choicesChanged();
+    }
+
     function recomputes() {
-        return recompute || (typeof choicesChanged === 'function' && choicesChanged());
+        return recompute || choicesMoved();
+    }
+
+    function sendsRecompute() {
+        var state = previews[query()];
+        return recompute || (choicesMoved() && !!state && sameAsShown(state));
     }
 
     window.setupWeightsRecomputes = recomputes;
@@ -1851,18 +1871,26 @@ $(document).ready(function() {
             $('#setup-preview-keep-yes').trigger('focus');
             return false;
         }
+        if (previewPending()) {
+            pendingSave = saveButton;
+            window.clearTimeout(timer);
+            loop.refresh();
+            return false;
+        }
         $form.find('input.setup-weights-field').remove();
         var current = setupBlockRows($block);
         var maximums = setupBlockMaximums($block);
         var post = setupBlockPost({baseline: baseline, current: current,
                                    maximumsBefore: storedMaximums, maximumsNow: maximums,
-                                   recompute: recomputes(), reset: $(resetField()).val() === '1'});
+                                   recompute: sendsRecompute(), reset: $(resetField()).val() === '1'});
         var fields = post.fields.slice();
         $.each(post.groups, function(i, group) {
             fields.unshift(['setup_weights', group]);
         });
         if (post.reapply) {
             fields.unshift(['reapply', 'reapply']);
+        } else if (choicesMoved()) {
+            fields.unshift(['keep_choices', '1']);
         }
         $.each(fields, function(i, field) {
             $('<input type="hidden" class="setup-weights-field">').attr({name: field[0], value: field[1]})
@@ -1887,6 +1915,11 @@ $(document).ready(function() {
         recompute = false;
         held = null;
         answered = query();
+        failedQuery = null;
+        pendingSave = null;
+        setDefaults(previews[answered] ? previews[answered].weights
+                    : (defaultsByQuery[answered] || defaults));
+        defaultsByQuery[answered] = defaults;
         syncTemporixNote();
         ask(false);
         setupWriteLive($changes, '');
@@ -1899,7 +1932,15 @@ $(document).ready(function() {
     $keep.on('click', '#setup-preview-keep-no', recomputeNow);
     $block.on('change input', '.wm-input', edited);
     $form.on('change input', schedule);
+    document.addEventListener('click', function(event) {
+        var button = event.target && event.target.closest
+            && event.target.closest('#button-save, #button-save-and-tailor');
+        if (button) {
+            saveButton = button.id;
+        }
+    }, true);
     answered = query();
+    defaultsByQuery[answered] = defaults;
     syncTemporixNote();
     showSummary();
     if (document.documentElement.classList.contains('fm-modern') && window.matchMedia

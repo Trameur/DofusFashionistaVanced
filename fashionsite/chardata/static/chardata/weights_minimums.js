@@ -250,14 +250,19 @@ function wmInit(postUrl, options) {
             var cap = caps[rowOf(this).attr('data-key')];
             $(this).text(cap === undefined || cap === null ? '' : '/' + cap);
         });
+        var clamped = false;
         $('.wm-min-input').each(function() {
             var cap = caps[rowOf(this).attr('data-key')];
             if (cap === undefined || cap === null) {
                 $(this).removeAttr('max');
             } else {
                 $(this).attr('max', cap);
+                var before = $(this).val();
+                clampToCap($(this));
+                clamped = clamped || $(this).val() !== before;
             }
         });
+        return clamped;
     }
 
     function applyState(newState) {
@@ -509,5 +514,6 @@ function wmInit(postUrl, options) {
     if ($form.attr('data-focus') === 'minimums' && media('(min-width: 901px)') && !window.location.hash) {
         $('#min_ap').trigger('focus');
     }
-    return {applyState: applyState, refresh: refreshAll, caps: refreshCaps};
+    return {applyState: applyState, refresh: refreshAll, caps: refreshCaps,
+            defaults: function(next) { defaults = next; }};
 }
