@@ -36,7 +36,10 @@ def _unreachable_stats(game_version):
     from chardata.smart_build import VERSION_WEIGHT_TUNING
     from chardata.stat_availability import stats_with_no_source
     zeroed = VERSION_WEIGHT_TUNING.get(game_version, {}).get('zero_stats', ())
-    return set(stats_with_no_source(game_version)) | set(zeroed)
+    own_keys = {stat.key for stat in get_structure(game_version).get_stats_list()}
+    absent = {key for _section, _label_text, keys in _raw_sections() for key in keys
+              if key not in AGGREGATE_SLIDERS and key not in own_keys}
+    return set(stats_with_no_source(game_version)) | set(zeroed) | absent
 
 
 def _damage_is_derived(unreachable):
@@ -115,7 +118,10 @@ def _label(key, game_version):
         labels['pvp%sres' % damage_type] = _('%s Resist (PvP)' % element)
     if key in labels:
         return labels[key]
-    return _(STAT_KEY_TO_NAME[key])
+    if key in STAT_KEY_TO_NAME:
+        return _(STAT_KEY_TO_NAME[key])
+    stat = get_structure(game_version).get_stat_by_key(key)
+    return localized_stat_name(stat.name, game_version) if stat is not None else key
 
 
 def get_wizard_sliders(char):
