@@ -115,17 +115,32 @@ def options(request, char_id):
 def options_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 
-    options = parse_options_post(request, char)
-    parse_inventory_options(request, char, options)
-    set_options(char, options)
+    store_posted_options(request, char)
     apply_posted_dofus(request, char)
     
     return HttpResponseJson(json.dumps(options_state(char)))
 
 
-def apply_posted_dofus(request, char):
+def posted_options(request, char):
+    """The options a post of the options form stands for, the item source included."""
+    options = parse_options_post(request, char)
+    parse_inventory_options(request, char, options)
+    return options
+
+
+def store_posted_options(request, char, keys=None):
+    """Stores the posted options, only `keys` when given, and returns what was stored."""
+    options = posted_options(request, char)
+    if keys is not None:
+        options = {key: options[key] for key in keys if key in options}
+    if options:
+        set_options(char, options)
+    return options
+
+
+def apply_posted_dofus(request, char, level=None):
     """Forbids each Dofus whose box was not posted and allows the others, leaving the ones above the level alone."""
-    too_high = get_dofus_not_for_char(char)
+    too_high = get_dofus_not_for_char(char, level)
     forbidden_dofus = []
     allowed_dofus = []
     structure = get_structure()
@@ -147,8 +162,8 @@ def parse_options_post(request, char=None):
     options['ap_exo'] = (request.POST.get('ap_exo', 'no') == 'yes')
     if 'range_exo' in request.POST:
         options['range_exo'] = (request.POST.get('range_exo', 'no') == 'yes')
-#     if 'shields' in request.POST:
-#         options['shields'] = (request.POST.get('shields', 'no') == 'yes')
+    if 'shields' in request.POST:
+        options['shields'] = (request.POST.get('shields', 'no') == 'yes')
     
     options['dragoturkey'] = request.POST.get('dragoturkey', None) == 'on'
     options['seemyool'] = request.POST.get('seemyool', None) == 'on'

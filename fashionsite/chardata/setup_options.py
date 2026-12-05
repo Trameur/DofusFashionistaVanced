@@ -1,11 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The /setup/ option groups (exos, mounts, Dofus, scrolls, points, item source), stored only for the groups the player changed."""
+"""The option groups of /setup/ and of the build details page, stored only for the groups the player changed."""
+from django.utils.translation import gettext, ngettext
+
 from chardata.base_stats_view import posted_distribution
 from chardata.lock_forbid import get_default_exclusions
 from chardata.models import Char
-from chardata.options import (DOFUS_OPTIONS, get_available_options, initial_build_options,
-                              set_options)
-from chardata.options_view import apply_posted_dofus, parse_inventory_options, parse_options_post
+from chardata.options import DOFUS_OPTIONS, get_available_options, initial_build_options
+from chardata.options_view import (apply_posted_dofus, inventory_source_context, options_state,
+                                   store_posted_options)
 from chardata.setup_preview import MAX_LEVEL
 from chardata.wizard_view import HUNDRED
 from fashionistapulp.dofus_constants import max_scroll_for_version
@@ -15,6 +17,8 @@ from fashionistapulp.structure import get_structure
 
 GROUP_FIELD = 'setup_options'
 GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'scrolls', 'points', 'inventory')
+EDIT_GROUPS = ('temporix', 'exos', 'dracorunes', 'transcendence', 'mounts', 'policy', 'dofus',
+               'shields', 'inventory')
 EXO_FIELDS = tuple(option for _key, option in EXO_OPTIONS)
 MOUNT_FIELDS = ('dragoturkey', 'seemyool', 'rhineetle')
 DOFUS_GROUP_OPTIONS = ('prysmaradite', 'trophies')
@@ -23,11 +27,15 @@ TRANSCENDENCE_FIELD = TRANSCENDENCE_OPTION
 SCROLL_FIELD = 'scrolling'
 POINTS_FIELD = 'choose_stats'
 INVENTORY_FIELD = 'inventory_mode'
+FOLDER_FIELD = 'inventory_folder'
+POLICY_FIELD = 'dofus'
+TEMPORIX_FIELD = 'temporix'
+SHIELDS_FIELD = 'shields'
 CHECKED = 'on'
 
 
-def posted_groups(post):
-    return set(post.getlist(GROUP_FIELD)) & set(GROUPS)
+def posted_groups(post, groups=GROUPS):
+    return set(post.getlist(GROUP_FIELD)) & set(groups)
 
 
 def _option_keys(group, available):
@@ -41,7 +49,22 @@ def _option_keys(group, available):
         return tuple(name for name in MOUNT_FIELDS if available.get(name))
     if group == 'dofus':
         return tuple(name for name in DOFUS_GROUP_OPTIONS if available.get(name))
+    if group == 'policy':
+        return (POLICY_FIELD,)
+    if group == 'temporix':
+        return (TEMPORIX_FIELD,) if available.get('temporix') else ()
+    if group == 'shields':
+        return (SHIELDS_FIELD,) if available.get('shields') else ()
+    if group == 'inventory':
+        return (INVENTORY_FIELD, FOLDER_FIELD)
     return ()
+
+
+def _store_groups(request, char, groups):
+    available = get_available_options()
+    keys = [key for group in groups for key in _option_keys(group, available)]
+    if keys:
+        store_posted_options(request, char, keys)
 
 
 def apply_option_groups(request, char):
@@ -49,18 +72,23 @@ def apply_option_groups(request, char):
     groups = posted_groups(request.POST)
     if not groups:
         return
-    available = get_available_options()
-    parsed = parse_options_post(request, char)
-    options = {key: parsed[key] for group in sorted(groups)
-               for key in _option_keys(group, available) if key in parsed}
-    if 'inventory' in groups:
-        parse_inventory_options(request, char, options)
-    if options:
-        set_options(char, options)
+    _store_groups(request, char, sorted(groups, key=lambda group: (group == 'inventory', group)))
     if 'dofus' in groups:
         apply_posted_dofus(request, char)
     if 'points' in groups:
         char.allow_points_distribution = posted_distribution(request.POST)
+
+
+def apply_edit_option_groups(request, char):
+    """Stores the options of each group the build details page marks as changed, as /optionspost/ stores them."""
+    groups = posted_groups(request.POST, EDIT_GROUPS)
+    _store_groups(request, char, [group for group in EDIT_GROUPS if group in groups])
+
+
+def apply_edit_dofus_group(request, char, shown_level):
+    """Forbids and allows the Dofus boxes as /optionspost/ does, at the level the page greyed them for."""
+    if 'dofus' in posted_groups(request.POST, EDIT_GROUPS):
+        apply_posted_dofus(request, char, shown_level)
 
 
 def creation_scroll(post, full):
@@ -171,4 +199,153 @@ def more_options_context(request, char, game_version):
             'folders': folders,
             'level': char.level,
             'defaults': defaults_at(table, char.level),
+            'table': table}
+
+
+def _policy_value(policy, available):
+    if policy == 'lightset':
+        return policy if available['set_limit_trophies'] else 'yes'
+    if policy == 'cawwot':
+        return policy
+    return 'yes' if policy else 'no'
+
+
+def edit_values(char, available=None, state=None):
+    """The fields of the build details Options section, as the build stores them."""
+    available = available or get_available_options()
+    state = options_state(char) if state is None else state
+    values = {name: _exo_value(state.get(name, False), available['exo_per_item'])
+              for name in EXO_FIELDS}
+    if available.get('dracorune_slots'):
+        values[DRACORUNE_FIELD] = str(exo_count(state.get(DRACORUNE_FIELD, 0)))
+    if available.get('transcendence_slots'):
+        values[TRANSCENDENCE_FIELD] = str(exo_count(state.get(TRANSCENDENCE_FIELD, 0)))
+    for name in _option_keys('mounts', available) + _option_keys('dofus', available):
+        values[name] = CHECKED if state.get(name) else None
+    values[POLICY_FIELD] = _policy_value(state.get('dofus', True), available)
+    for entry in available['dofuses']:
+        values[entry['key']] = CHECKED if state['dofuses'].get(entry['key']) else None
+    if available.get('temporix'):
+        values[TEMPORIX_FIELD] = CHECKED if state.get('temporix') else None
+    if available.get('shields'):
+        values[SHIELDS_FIELD] = 'yes' if state.get('shields', True) else 'no'
+    values[INVENTORY_FIELD] = state['inventory_mode']
+    folder = state.get('inventory_folder')
+    values[FOLDER_FIELD] = None if folder is None else str(folder)
+    return values
+
+
+def _named(name, value):
+    return gettext('%(name)s: %(value)s') % {'name': name, 'value': value}
+
+
+def _exo_summary(state, per_item):
+    exos = []
+    for name, label in (('ap_exo', gettext('AP')), ('mp_exo', gettext('MP')),
+                        ('range_exo', gettext('Range'))):
+        value = state.get(name, False)
+        if per_item:
+            if exo_count(value):
+                exos.append('%s %d' % (label, exo_count(value)))
+        elif value == 'gelano':
+            exos.append('%s (%s)' % (label, gettext('Only Gelano')))
+        elif value is True:
+            exos.append(label)
+    return _named(gettext('Exos'), ', '.join(exos) or gettext('None'))
+
+
+MOUNT_LABELS = (('dragoturkey', 'Dragoturkeys'), ('seemyool', 'Seemyools'), ('rhineetle', 'Rhineetles'))
+POLICY_LABELS = {'lightset': 'Remove only trophies that limit sets',
+                 'cawwot': 'Allow only Cawwot Dofus'}
+SOURCE_LABELS = {'mixed': 'Encyclopedia items + my inventory',
+                 'only': 'Only items from my inventory'}
+
+
+def options_summary(char, available=None, state=None):
+    """What the folded Options section says the build is set to."""
+    available = available or get_available_options()
+    state = options_state(char) if state is None else state
+    parts = []
+    if available.get('temporix') and state.get('temporix'):
+        parts.append(gettext('TemporiX mode'))
+    parts.append(_exo_summary(state, available['exo_per_item']))
+    for field, label in ((DRACORUNE_FIELD, 'Dracorunes allowed'),
+                         (TRANSCENDENCE_FIELD, 'Transcendence runes allowed')):
+        count = exo_count(state.get(field, 0))
+        if _option_keys(field, available) and count:
+            parts.append(_named(gettext(label), count))
+    offered = _option_keys('mounts', available)
+    allowed = [gettext(label) for name, label in MOUNT_LABELS if name in offered and state.get(name)]
+    if len(allowed) < len(offered):
+        parts.append(_named(gettext('Mounts'), ', '.join(allowed) or gettext('None')))
+    policy = state.get('dofus', True)
+    if policy is not True:
+        label = POLICY_LABELS.get(policy, 'No')
+        parts.append(_named(gettext('Dofus and trophies'), gettext(label)))
+    structure = get_structure()
+    forbidden = sum(1 for entry in available['dofuses']
+                    if not state['dofuses'].get(entry['key'])
+                    and structure.get_item_by_name(DOFUS_OPTIONS[entry['key']]).level <= char.level)
+    if forbidden:
+        parts.append(ngettext('%(count)s Dofus forbidden', '%(count)s Dofus forbidden',
+                              forbidden) % {'count': forbidden})
+    for name, label in (('prysmaradite', 'Prysmaradite'), ('trophies', 'Trophies')):
+        if available.get(name) and not state.get(name):
+            parts.append(_named(gettext(label), gettext('No')))
+    if available.get('shields') and not state.get(SHIELDS_FIELD, True):
+        parts.append(_named(gettext('Shields'), gettext('No')))
+    if state['inventory_mode'] in SOURCE_LABELS:
+        parts.append(gettext(SOURCE_LABELS[state['inventory_mode']]))
+    return ' \u00b7 '.join(parts)
+
+
+def edit_options_state(char):
+    """The Options section values and summary the page replays on Discard and after a save."""
+    available = get_available_options()
+    state = options_state(char)
+    return {'values': edit_values(char, available, state),
+            'summary': options_summary(char, available, state),
+            'level': char.level}
+
+
+def edit_options_context(request, char):
+    """The Options section of the build details page, drawn with the build's stored values."""
+    available = get_available_options()
+    state = options_state(char)
+    values = edit_values(char, available, state)
+    structure = get_structure()
+    dofuses = [dict(entry, level=structure.get_item_by_name(DOFUS_OPTIONS[entry['key']]).level)
+               for entry in available['dofuses']]
+    folders = inventory_source_context(request, char)['inventory_folders']
+    groups = [['temporix', list(_option_keys('temporix', available))],
+              ['exos', list(EXO_FIELDS)],
+              ['dracorunes', list(_option_keys('dracorunes', available))],
+              ['transcendence', list(_option_keys('transcendence', available))],
+              ['mounts', list(_option_keys('mounts', available))],
+              ['policy', [POLICY_FIELD]],
+              ['dofus', [entry['key'] for entry in dofuses] + list(_option_keys('dofus', available))],
+              ['shields', list(_option_keys('shields', available))]]
+    if folders:
+        groups.append(['inventory', [INVENTORY_FIELD, FOLDER_FIELD]])
+    table = {'groups': [group for group in groups if group[1]],
+             'base': values,
+             'ladder': [],
+             'levels': {entry['key']: entry['level'] for entry in dofuses}}
+    return {'edit': True,
+            'per_item': available['exo_per_item'],
+            'exo_slots': available['exo_slots'],
+            'gelano': available['gelano'],
+            'dracorune_slots': available.get('dracorune_slots', 0),
+            'transcendence_slots': available.get('transcendence_slots', 0),
+            'mounts': _option_keys('mounts', available),
+            'dofuses': dofuses,
+            'prysmaradite': available['prysmaradite'],
+            'trophies': available['trophies'],
+            'set_limit_trophies': available['set_limit_trophies'],
+            'temporix': available.get('temporix', False),
+            'shields': available.get('shields', False),
+            'folders': folders,
+            'level': char.level,
+            'defaults': values,
+            'summary': options_summary(char, available, state),
             'table': table}

@@ -90,13 +90,14 @@ DOFUS_OPTIONS = {'ochre': 'Ochre Dofus',
                  'nightmare': 'Nightmare Dofus',
                  'sylvan': 'Sylvan Dofus 2',}
 
-def get_dofus_not_for_char(char):
+def get_dofus_not_for_char(char, level=None):
+    level = char.level if level is None else level
     s = get_structure()
     dofus_for_char = {}
     for (red, item) in DOFUS_OPTIONS.items():
         dofus = s.get_item_by_name(item)
         # These are Dofus 3 dofus names; some don't exist in other versions (Retro).
-        if dofus is not None and dofus.level > char.level:
+        if dofus is not None and dofus.level > level:
             dofus_for_char[red] = item
     return dofus_for_char
 
@@ -149,6 +150,8 @@ def _cached_available_options(s):
     avail = {key for key, name in DOFUS_OPTIONS.items() if s.get_item_by_name(name)}
     prysmaradite = False
     has_trophy = False
+    has_shield = False
+    shield_type = s.get_type_id_by_name('Shield')
     set_limit_trophies = False
     mounts = {'Dragoturkey': False, 'Seemyool': False, 'Rhineetle': False}
     for it in s.get_items_list():
@@ -159,6 +162,8 @@ def _cached_available_options(s):
             set_limit_trophies = True
         if 'Trophy' in getattr(it, 'flags', ()):
             has_trophy = True
+        if shield_type is not None and it.type == shield_type:
+            has_shield = True
         # The slot, not the name alone: Dofus 2 has a Rhineetle Helmet and no
         # Rhineetle to ride, and it was offering the mount because of the hat.
         if it.name and s.get_type_name_by_id(it.type) == 'Pet':
@@ -172,6 +177,7 @@ def _cached_available_options(s):
                     for k, english, lbl in DOFUS_DISPLAY if k in avail],
         'prysmaradite': prysmaradite,
         'trophies': has_trophy,
+        'shields': has_shield,
         'set_limit_trophies': set_limit_trophies,
         'dragoturkey': mounts['Dragoturkey'],
         'seemyool': mounts['Seemyool'],
