@@ -38,11 +38,13 @@ from chardata.char_blobs import read_char_blob
 from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS,
-                              apply_edit_choices, apply_setup_choices, mode_boxes, option_column_modes,
+                              add_priority_push, apply_edit_choices, apply_setup_choices,
+                              mode_boxes, option_column_modes,
                               posted_choices, posted_guard, priorities, setup_boxes,
                               setup_columns, setup_recipes, shown_play_mode, stored_choices,
                               stored_guard, within_focus_limit)
-from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
+from chardata.setup_edits import (apply_edit_weight_groups, apply_touched_fields,
+                                  clamp_stored_minimums)
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
                                     edit_options_state, more_options_context)
@@ -63,7 +65,7 @@ from fashionistapulp.temporix import version_has_temporix
 logger = logging.getLogger(__name__)
 from fashionistapulp.dofus_constants import (STATS_NAMES, CHARACTER_CLASSES,
                                              max_scroll_for_version)
-from chardata.temporix_mode import temporix_window
+from chardata.temporix_mode import char_uses_temporix, temporix_window
 from chardata.turn_reach import DISTANCE_OPTION, MIN_DISTANCE, MIXED, OPTION as REACH_OPTION
 from chardata.themes import get_questionmark_URL
 
@@ -236,12 +238,20 @@ def save_project(request, char_id=0):
         _save_state_to_char(state, char)
         remove_invalid_inclusions(char, state['char_level'], char.char_class)
 
+        recompute = request.POST.get('reapply') == 'reapply'
+        keep = not recompute and request.POST.get('keep_choices') == '1'
+        priority_before = stored_choices(char)[0]
         apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                           request.POST.get('reapply') == 'reapply', guard_pct=guard_pct)
+                           recompute, guard_pct=guard_pct, keep=keep)
+        temporix_before = char_uses_temporix(char)
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
         apply_edit_dofus_group(request, char)
         apply_edit_weight_groups(char, request.POST)
+        if keep and priority != priority_before:
+            add_priority_push(char)
+        if char_uses_temporix(char) != temporix_before:
+            clamp_stored_minimums(char)
 
         char.save()
     if char_id > 0:

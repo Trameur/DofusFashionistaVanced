@@ -414,8 +414,13 @@ def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT
 
 
 def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
-                       recompute=False, guard_pct=None):
-    """The build details page's apply_setup_choices: a recompute rewrites the weights and minimums only, never the options."""
+                       recompute=False, guard_pct=None, keep=False):
+    """The build details page's apply_setup_choices: a recompute rewrites the weights and minimums only, never the options; keep stores the priority and mode without touching them."""
+    if keep and not recompute:
+        boxes = with_mode_boxes(aspects, play_mode)
+        set_char_aspects(char, boxes, False)
+        set_setup_choices(char, dict(_guard_choice(guard_pct), **_stored_choices(priority, play_mode)))
+        return boxes
     if not recompute:
         return apply_setup_choices(char, aspects, priority, play_mode, False, guard_pct=guard_pct)
     boxes, weights, minimums = recomputed_setup(char, aspects, priority, play_mode)
@@ -504,6 +509,22 @@ def _standard_weights(char, aspects, table=True):
                  aspects=pickle.dumps(set(aspects)))
     build.stats_weight = pickle.dumps(get_standard_weights(build, table=table))
     return get_stats_weights(build, persist=False)
+
+
+def add_priority_push(char):
+    """Adds to the stored weights what the build's priority adds at its boxes, the part balanced_weights takes away."""
+    priority, _play_mode = stored_choices(char)
+    if priority == DEFAULT_PRIORITY:
+        return
+    boxes = get_char_aspects(char)
+    balanced = _standard_weights(char, boxes)
+    with_priority = _standard_weights(char, solved_aspects(boxes, priority))
+    weights = dict(get_stats_weights(char, persist=False))
+    for key, value in weights.items():
+        push = with_priority.get(key, 0) - balanced.get(key, 0)
+        if push and isinstance(value, (int, float)):
+            weights[key] = value + push
+    char.stats_weight = pickle.dumps(weights)
 
 
 def balanced_weights(char, weights):

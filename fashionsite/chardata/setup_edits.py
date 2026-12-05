@@ -5,8 +5,11 @@ import re
 
 from django.http import QueryDict
 
+from chardata.min_stats import get_min_stats, set_min_stats
+from chardata.temporix_mode import char_uses_temporix
 from chardata.weights_minimums import MINIMUM_LIMIT, merge_minimum_fields, page_state
 from chardata.wizard_sliders import apply_weight_fields
+from fashionistapulp.dofus_constants import get_stat_maximum
 
 WEIGHT_PREFIX = 'weight_'
 MINIMUM_PREFIX = 'min_'
@@ -97,3 +100,12 @@ def apply_edit_weight_groups(char, post):
         apply_weight_fields(char, fields, WEIGHT_PREFIX, default_build_weights(char))
     elif weights:
         apply_weight_fields(char, weights, WEIGHT_PREFIX)
+
+
+def clamp_stored_minimums(char):
+    """Brings the stored AP, MP and Range minimums down to the caps the build's TemporiX choice gives; a build within them is not rewritten."""
+    stored = dict(get_min_stats(char))
+    caps = get_stat_maximum(char.game_version, temporix=char_uses_temporix(char))
+    if any(isinstance(stored.get(name), int) and name in caps and stored[name] > caps[name]
+           for name in ('AP', 'MP', 'Range')):
+        set_min_stats(char, stored)
