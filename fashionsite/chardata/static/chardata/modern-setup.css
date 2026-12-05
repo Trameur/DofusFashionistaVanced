@@ -152,20 +152,20 @@ html.fm-modern .setup-atelier.setup-new #fm-card-style select{
 }
 
 /* ---------- 6 More options ---------- */
-html.fm-modern .setup-atelier.setup-new #setup-more{ max-width:none; }
-html.fm-modern .setup-atelier.setup-new #setup-more > summary{
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics){ max-width:none; }
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics) > summary{
   display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; min-height:0; padding:0; list-style:none; cursor:pointer;
   font-family:var(--fm-font-body); font-size:inherit; color:var(--fm-head);
 }
-html.fm-modern .setup-atelier.setup-new #setup-more > summary::-webkit-details-marker{ display:none; }
-html.fm-modern .setup-atelier.setup-new #setup-more > summary::after{
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics) > summary::-webkit-details-marker{ display:none; }
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics) > summary::after{
   content:""; align-self:center; margin-left:auto; width:8px; height:8px; border-right:2px solid var(--fm-head); border-bottom:2px solid var(--fm-head);
   transform:rotate(45deg); transition:transform var(--fm-trans);
 }
-html.fm-modern .setup-atelier.setup-new #setup-more[open] > summary::after{ transform:rotate(-135deg); }
-html.fm-modern .setup-atelier.setup-new #setup-more > summary:focus-visible{ outline:none; box-shadow:var(--fm-ring); border-radius:8px; }
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics)[open] > summary::after{ transform:rotate(-135deg); }
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics) > summary:focus-visible{ outline:none; box-shadow:var(--fm-ring); border-radius:8px; }
 html.fm-modern .setup-atelier.setup-new #setup-more .fm-more-hint{ flex:1 1 100%; margin:0; padding-left:42px; font-size:13.5px; font-weight:400; color:var(--fm-muted); }
-html.fm-modern .setup-atelier.setup-new #setup-more[open] > summary{ margin-bottom:12px; }
+html.fm-modern .setup-atelier.setup-new :is(#setup-more,#characteristics)[open] > summary{ margin-bottom:12px; }
 html.fm-modern .setup-atelier.setup-new #publish-choice,
 html.fm-modern .setup-atelier.setup-new #temporix-choice{
   box-sizing:border-box; margin:0; padding:18px 22px; text-align:left; background:var(--fm-surface); border:0; border-radius:14px;

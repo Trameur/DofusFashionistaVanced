@@ -10156,6 +10156,10 @@ msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot amo
 msgstr "Con Sabiduría marcada, Optimizar ahora y el asistente solo permiten el Dofus Zanahowia, sin trofeos, salvo si marcas Prospección o Pods sin elemento."
 
 #: chardata/templates/chardata/setup_more_options.html
+msgid "Unchecked, you place them yourself in Base Characteristics, below."
+msgstr "Si la desmarcas, los colocas tú en Puntos de Características, más abajo."
+
+#: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself: Optimize now and the wizard open the characteristics page first."
 msgstr "Si la desmarcas, los colocas tú: Optimizar ahora y el asistente abren primero la página de características."
 

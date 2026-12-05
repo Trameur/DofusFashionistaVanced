@@ -192,6 +192,7 @@
                 </div>
             </details>
             {% if more %}{% include "chardata/setup_more_options.html" %}{% endif %}
+            {% if base %}{% include "chardata/base_stats_section.html" %}{% endif %}
 
             {% if temporix_available %}
             <div id="temporix-choice" class="temporix-box setup-choice-box">
@@ -380,6 +381,9 @@ function showSavedOptions(state, afterSave) {
     }
     if (state["weights"] && typeof setupWeightsRestore === 'function') {
         setupWeightsRestore(state["weights"], afterSave);
+    }
+    if (state["base"] && typeof setupBaseRestore === 'function') {
+        setupBaseRestore(state["base"], afterSave);
     }
 }
 
@@ -643,6 +647,9 @@ function saveButtonClicked() {
     }
     if (typeof setupMoreSending === 'function') {
         setupMoreSending();
+    }
+    if (typeof setupBaseSending === 'function') {
+        setupBaseSending();
     }
     return $('#main_form').serialize();
 };
