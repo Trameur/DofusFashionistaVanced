@@ -22,24 +22,7 @@
         <div class="tunnel-card">
         <label class='text'><input type="checkbox" name="choose_stats" value="choose_stats" class="change-modifies-state" id="choose_stats">{% blocktrans %}Distribute the points for me (the points will be applied when designing a set){% endblocktrans %}</label><br><br>
 
-        <table class='register-stat' width="33%">
-          <tr>
-            <th></th>
-            <th class='stat-title'></th>
-            <th class='stat-title'>{% trans "Scrolled" %}</th> 
-            <th class='stat-title'>{% trans "Points" %}</th>
-            <th class='stat-title'>{% trans "Total" %}</th>
-            <td class='stat-title'></td>
-          </tr>
-            {% include "chardata/chardata_line.html" with key="vit" icon="chardata/Vitality.png" text=_("Vitality") %}
-            {% include "chardata/chardata_line.html" with key="wis" icon="chardata/Wisdom.png" text=_("Wisdom") %}
-            {% include "chardata/chardata_line.html" with key="str" icon="chardata/Strength.png" text=_("Strength") %}
-            {% include "chardata/chardata_line.html" with key="int" icon="chardata/Intelligence.png" text=_("Intelligence") %}
-            {% include "chardata/chardata_line.html" with key="cha" icon="chardata/Chance.png" text=_("Chance") %}
-            {% include "chardata/chardata_line.html" with key="agi" icon="chardata/Agility.png" text=_("Agility") last=True %}
-        </table>
-        <div class='remaining-points'>{% trans "Characteristics points:" %} <span id='points'></span></div>
-        <div><span id='base-stats-error-msg' class='error-message'></span></div>
+        {% include "chardata/base_stats_table.html" with table_width="33%" %}
 
         <div class='stat-submit'>
           <input type="button" class="button-thin click-modifies-state button-gap-after" id="button-zero" value="{{ lbl_reset_to_zero }}"/>

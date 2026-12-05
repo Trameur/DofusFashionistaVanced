@@ -10126,6 +10126,10 @@ msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot amo
 msgstr "Com Sabedoria marcada, Otimizar agora e o Wizard só permitem o Dofus Cenouwa, sem troféus, a não ser que Prospecção ou Pods esteja marcado sem elemento."
 
 #: chardata/templates/chardata/setup_more_options.html
+msgid "Unchecked, you place them yourself in Base Characteristics, below."
+msgstr "Desmarcada, você mesmo os distribui em Características de Base, mais abaixo."
+
+#: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself: Optimize now and the wizard open the characteristics page first."
 msgstr "Desmarcada, você mesmo os distribui: Otimizar agora e o Wizard abrem primeiro a página de características."
 

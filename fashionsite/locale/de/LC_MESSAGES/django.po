@@ -10210,6 +10210,10 @@ msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot amo
 msgstr "Ist Weisheit angekreuzt, erlauben Jetzt optimieren und der Assistent nur den Kawott-Dofus und keine Trophäe, es sei denn, Prospektion oder Pods ist ohne Element angekreuzt."
 
 #: chardata/templates/chardata/setup_more_options.html
+msgid "Unchecked, you place them yourself in Base Characteristics, below."
+msgstr "Ohne Haken verteilst du sie selbst unter Basiseigenschaften, weiter unten."
+
+#: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself: Optimize now and the wizard open the characteristics page first."
 msgstr "Ohne Haken verteilst du sie selbst: Jetzt optimieren und der Assistent öffnen zuerst die Seite der Basiseigenschaften."
 

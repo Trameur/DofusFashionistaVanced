@@ -1028,6 +1028,139 @@ function setupMoreFollow(table, before, after, current, kept, touched) {
     return {values: values, kept: stored};
 }
 
+var BASE_STATS = ['vit', 'wis', 'str', 'int', 'cha', 'agi'];
+
+function baseStatsWhole(value) {
+    var text = String(value === undefined || value === null ? '' : value).replace(/^\s+|\s+$/g, '');
+    return /^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(text) ? Math.round(Number(text)) : 0;
+}
+
+function baseStatsLevel(value) {
+    var text = String(value === undefined || value === null ? '' : value).replace(/^\s+|\s+$/g, '');
+    var level = /^[+-]?[0-9]+$/.test(text) ? Number(text) : 200;
+    return Math.max(1, Math.min(level, 230));
+}
+
+function baseStatsCap(ladder, level) {
+    var cap = ladder.length ? ladder[0][1] : 0;
+    for (var i = 0; i < ladder.length; i++) {
+        if (ladder[i][0] <= level) {
+            cap = ladder[i][1];
+        }
+    }
+    return cap;
+}
+
+function baseStatsClamped(values, cap, total) {
+    var next = {};
+    for (var key in values) {
+        if (Object.prototype.hasOwnProperty.call(values, key)) {
+            next[key] = values[key];
+        }
+    }
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        var stat = BASE_STATS[i];
+        var scrolled = Math.max(0, Math.min(baseStatsWhole(values['scrolled_' + stat]), cap));
+        next['scrolled_' + stat] = scrolled;
+        next['points_' + stat] = Math.max(0, Math.min(baseStatsWhole(values['points_' + stat]), total - scrolled));
+    }
+    return next;
+}
+
+function baseStatsScrolled(values, kind, cap, hundred) {
+    var to = kind === 'fully' ? cap : (kind === 'hundred' ? hundred : 0);
+    var next = {};
+    for (var key in values) {
+        if (Object.prototype.hasOwnProperty.call(values, key)) {
+            next[key] = values[key];
+        }
+    }
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        next['scrolled_' + BASE_STATS[i]] = to;
+    }
+    return next;
+}
+
+function baseStatsTop(caps, i) {
+    return caps[i] === null || caps[i] === undefined ? Infinity : caps[i];
+}
+
+function baseStatsUsed(caps, start, points) {
+    var total = start + points;
+    var used = 0;
+    var bottom = 0;
+    for (var i = 0; i < 6; i++) {
+        var top = baseStatsTop(caps, i);
+        var spent = Math.min(top, total) - Math.max(bottom, start);
+        if (spent > 0) {
+            used += spent * (i === 0 ? 0.5 : i);
+        }
+        bottom = top;
+    }
+    return used;
+}
+
+function baseStatsLeft(values, caps, level, push, perLevel) {
+    var left = perLevel * (level - 1);
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        var stat = BASE_STATS[i];
+        left -= baseStatsUsed(caps[stat], push ? values['scrolled_' + stat] : 0, values['points_' + stat]);
+    }
+    return left;
+}
+
+function baseStatsPutPoints(caps, scrolled, points, left, push) {
+    if (left <= 0) {
+        return null;
+    }
+    var start = push ? scrolled : 0;
+    var total = start + points;
+    var tier = 5;
+    for (var i = 0; i < 6; i++) {
+        if (baseStatsTop(caps, i) > total) {
+            tier = i;
+            break;
+        }
+    }
+    var budget = Math.floor(left / (tier === 0 ? 0.5 : tier));
+    if (budget === 0) {
+        return null;
+    }
+    return Math.min(total + budget, baseStatsTop(caps, tier)) - start;
+}
+
+function baseStatsRows(baseline, current) {
+    var rows = [];
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        var stat = BASE_STATS[i];
+        if (baseline['scrolled_' + stat] !== current['scrolled_' + stat]
+                || baseline['points_' + stat] !== current['points_' + stat]) {
+            rows.push(stat);
+        }
+    }
+    return rows;
+}
+
+function baseStatsCreationValues(scroll) {
+    var values = {};
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        values['scrolled_' + BASE_STATS[i]] = scroll;
+        values['points_' + BASE_STATS[i]] = 0;
+    }
+    return values;
+}
+
+function baseStatsGroups(baseline, current) {
+    var groups = [];
+    if (baseStatsRows(baseline, current).length) {
+        groups.push('table');
+    }
+    if (!!baseline.choose_stats !== !!current.choose_stats) {
+        groups.push('distribution');
+    }
+    return groups;
+}
+
 $(document).ready(function() {
     var colA = document.getElementById('fm-col-a');
     var colB = document.getElementById('fm-col-b');
@@ -1126,11 +1259,12 @@ $(document).ready(function() {
     place(colB, cardElement, 3);
     place(colB, cardStyle, 4);
     place(colB, more, 6);
+    place(colB, byId('characteristics'), 6);
     place(colB, byId('temporix-choice'), 7);
     place(colB, byId('publish-choice'), 8);
 
     var number = 0;
-    [register, recipes, cardElement, cardStyle, more].forEach(function(card) {
+    [register, recipes, cardElement, cardStyle, more, byId('characteristics')].forEach(function(card) {
         var marker = card && card.querySelector('.fm-no');
         if (marker) {
             number++;
@@ -2490,4 +2624,210 @@ $(document).ready(function() {
     follow();
     showChanges();
     showCawwot();
+});
+
+$(document).ready(function() {
+    var root = document.getElementById('characteristics');
+    var source = document.getElementById('characteristics-data');
+    if (!root || !source) {
+        return;
+    }
+    var $root = $(root);
+    var data = JSON.parse(source.textContent);
+    var editing = $root.is('[data-edit]');
+    var $level = $('#input-char-level');
+    var $class = $('#select-char-class');
+    var $badge = $root.find('.setup-more-badge');
+    var baseline = null;
+    var sent = null;
+    var scrollsTyped = false;
+
+    function field(name) {
+        return $root.find('[name="' + name + '"]');
+    }
+
+    function byId(id) {
+        return $(document.getElementById(id));
+    }
+
+    function distributionBox() {
+        return editing ? field('choose_stats') : $('#setup-more').find('input[name="choose_stats"]');
+    }
+
+    function distributed() {
+        var box = distributionBox();
+        return box.length ? box.prop('checked') : true;
+    }
+
+    function level() {
+        return baseStatsLevel($level.val());
+    }
+
+    function cap() {
+        return baseStatsCap(data.scroll_caps, level());
+    }
+
+    function caps() {
+        return data.caps[$class.val()] || data.default_caps;
+    }
+
+    function read() {
+        var values = {};
+        $.each(BASE_STATS, function(i, stat) {
+            values['scrolled_' + stat] = baseStatsWhole(field('scrolled_' + stat).val());
+            values['points_' + stat] = baseStatsWhole(field('points_' + stat).val());
+        });
+        values.choose_stats = distributed();
+        return values;
+    }
+
+    function write(values) {
+        $.each(BASE_STATS, function(i, stat) {
+            $.each(['scrolled_', 'points_'], function(j, prefix) {
+                var $input = field(prefix + stat);
+                if ($input.val() !== String(values[prefix + stat])) {
+                    $input.val(values[prefix + stat]);
+                }
+            });
+        });
+        if (editing) {
+            field('choose_stats').prop('checked', !!values.choose_stats);
+        }
+    }
+
+    function showChanges() {
+        $root.find('input.base-stats-group').remove();
+        var groups = [];
+        var rows = [];
+        if (editing) {
+            groups = baseline ? baseStatsGroups(baseline, read()) : [];
+            rows = baseline ? baseStatsRows(baseline, read()) : [];
+        } else if (!distributed() && baseStatsRows(baseStatsCreationValues(creationScroll()), read()).length) {
+            groups = ['table'];
+        }
+        $.each(groups, function(i, group) {
+            $('<input type="hidden" class="base-stats-group">').attr({name: 'setup_base_stats', value: group})
+                .appendTo($root);
+        });
+        $.each(rows, function(i, stat) {
+            $('<input type="hidden" class="base-stats-group">').attr({name: 'setup_base_stats_row', value: stat})
+                .appendTo($root);
+        });
+        if (editing) {
+            $badge.text(groups.length ? setupPreviewBadge(groups.length) : '').prop('hidden', !groups.length);
+        }
+    }
+
+    function refresh() {
+        var values = read();
+        var statCaps = caps();
+        var left = baseStatsLeft(values, statCaps, level(), data.push, data.per_level);
+        byId('points').text(left);
+        $.each(BASE_STATS, function(i, stat) {
+            byId('total_' + stat).text(values['scrolled_' + stat] + values['points_' + stat]);
+            field('scrolled_' + stat).attr('max', cap());
+            field('points_' + stat).prop('readonly', values.choose_stats);
+            var put = baseStatsPutPoints(statCaps[stat], values['scrolled_' + stat],
+                                         values['points_' + stat], left, data.push);
+            byId('button-put-points-' + stat).prop('disabled', values.choose_stats || put === null);
+        });
+        $root.find('.base-stats-cap').text(cap());
+        showChanges();
+    }
+
+    function clampAll() {
+        write(baseStatsClamped(read(), cap(), data.total));
+    }
+
+    function pending() {
+        if (editing && typeof setChangesPendingStateEngine === 'function') {
+            setChangesPendingStateEngine(true);
+        }
+    }
+
+    function creationScroll() {
+        var kind = $('#setup-more').find('input[name="scrolling"]:checked').val() || 'fully';
+        return kind === 'hundred' ? Math.min(data.hundred, cap()) : (kind === 'clean' ? 0 : cap());
+    }
+
+    function followCreation() {
+        if (!scrollsTyped) {
+            write(baseStatsScrolled(read(), 'fully', creationScroll(), data.hundred));
+        }
+        var hide = distributed();
+        if (root.hidden !== hide) {
+            root.hidden = hide;
+            if (!hide) {
+                root.open = true;
+            }
+        }
+        refresh();
+    }
+
+    $root.on('input', 'input.scrolled_input, input.points_input', refresh);
+    $root.on('change', 'input.scrolled_input, input.points_input', function() {
+        if ($(this).hasClass('scrolled_input')) {
+            scrollsTyped = true;
+        }
+        clampAll();
+        refresh();
+        pending();
+    });
+    $root.on('click', '.put-points-button', function() {
+        var stat = this.id.replace('button-put-points-', '');
+        var values = read();
+        var left = baseStatsLeft(values, caps(), level(), data.push, data.per_level);
+        var put = baseStatsPutPoints(caps()[stat], values['scrolled_' + stat], values['points_' + stat],
+                                     left, data.push);
+        if (put !== null) {
+            field('points_' + stat).val(put);
+            clampAll();
+            refresh();
+            pending();
+        }
+    });
+    $root.on('click', '[data-scroll]', function() {
+        scrollsTyped = true;
+        write(baseStatsScrolled(read(), this.getAttribute('data-scroll'), cap(), data.hundred));
+        clampAll();
+        refresh();
+        pending();
+    });
+    $level.on('input', refresh);
+    $level.on('change', function() {
+        clampAll();
+        refresh();
+    });
+    $class.on('change', refresh);
+    write(data.values);
+    if (editing) {
+        field('choose_stats').on('change', function() {
+            refresh();
+            pending();
+        });
+        baseline = read();
+        window.setupBaseSending = function() {
+            sent = read();
+        };
+        window.setupBaseRestore = function(saved, afterSave) {
+            var editedMeanwhile = afterSave && sent !== null && baseStatsGroups(sent, read()).length > 0;
+            sent = null;
+            if (editedMeanwhile) {
+                baseline = $.extend({}, saved.values);
+            } else {
+                write(saved.values);
+                baseline = read();
+            }
+            $root.find('.base-stats-chosen').text(saved.summary);
+            refresh();
+            if (editedMeanwhile) {
+                pending();
+            }
+        };
+        refresh();
+        return;
+    }
+    $level.on('change', followCreation);
+    $('#setup-more').on('change', 'input[name="scrolling"], input[name="choose_stats"]', followCreation);
+    followCreation();
 });

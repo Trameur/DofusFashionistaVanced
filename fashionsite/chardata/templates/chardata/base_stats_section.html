@@ -1,0 +1,28 @@
+{% load i18n %}
+<details id="characteristics" class="advanced-options setup-more fm-setup-card base-stats-section"{% if base.edit %} data-edit="true"{% else %} hidden{% endif %}>
+    {% if base.edit %}
+    <summary>{% trans "Base Characteristics" %}<span class="advanced-options-chosen small-explain base-stats-chosen">{{ base.summary }}</span><span id="characteristics-badge" class="setup-badge setup-more-badge" hidden></span></summary>
+    <div class="advanced-options-row" role="group" aria-labelledby="characteristics-points">
+        <span id="characteristics-points" class="advanced-options-name">{% trans "Characteristic points" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <label><input type="checkbox" name="choose_stats" value="choose_stats" autocomplete="off"> {% trans "Distribute the points for me (the points will be applied when designing a set)" %}</label>
+        </div>
+    </div>
+    <div class="advanced-options-row" role="group" aria-labelledby="characteristics-scrolls">
+        <span id="characteristics-scrolls" class="advanced-options-name">{% trans "Scrolling" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <div class="setup-more-actions">
+                <button type="button" class="setup-action" data-scroll="fully">{% trans "Fully scroll my character" %}{% if base.hundred %} (<span class="base-stats-cap">{{ base.max_scroll }}</span>){% endif %}</button>
+                {% if base.hundred %}<button type="button" class="setup-action" data-scroll="hundred">{% trans "Scroll every characteristic to 100" %}</button>{% endif %}
+                <button type="button" class="setup-action" data-scroll="clean">{% trans "Don't scroll any characteristics" %}</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <summary><span class="fm-no fm-x" aria-hidden="true"></span><span class="fm-h2">{% trans "Base Characteristics" %}</span></summary>
+    {% endif %}
+    <div class="base-stats-table">
+        {% include "chardata/base_stats_table.html" with max_scroll=base.max_scroll %}
+    </div>
+    {{ base.data|json_script:"characteristics-data" }}
+</details>

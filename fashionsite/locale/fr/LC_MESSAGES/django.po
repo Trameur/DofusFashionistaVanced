@@ -10264,6 +10264,10 @@ msgid "With Wisdom checked, Optimize now and the wizard keep only the Cawwot amo
 msgstr "Avec Sagesse cochée, Optimiser maintenant et l’assistant n’autorisent que le Dofus Cawotte, sans trophée, sauf si Prospection ou Pods est coché sans élément."
 
 #: chardata/templates/chardata/setup_more_options.html
+msgid "Unchecked, you place them yourself in Base Characteristics, below."
+msgstr "Décochée, tu les places toi-même dans Caractéristiques de base, plus bas."
+
+#: chardata/templates/chardata/setup_more_options.html
 msgid "Unchecked, you place them yourself: Optimize now and the wizard open the characteristics page first."
 msgstr "Décochée, tu les places toi-même : Optimiser maintenant et l’assistant ouvrent d’abord la page des caractéristiques."
 

@@ -26,6 +26,9 @@ import json
 from django.db import transaction
 
 from chardata.aspect_parser import parse_aspects
+from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_section,
+                                      section_state, section_whole, store_base_stats,
+                                      typed_at_creation)
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
 from chardata.context_processors import ACTIVE_GAME_VERSIONS
@@ -139,6 +142,7 @@ def setup(request, char_id=0):
         more = more_options_context(request, char, game_version) if can_create else None
     else:
         more = edit_options_context(request, char)
+    base = base_stats_section(char, game_version, not is_new_char) if more else None
 
     return set_response(request,
                         'chardata/projdetails.html',
@@ -169,6 +173,7 @@ def setup(request, char_id=0):
                          **temporix_window(),
                          **preview_panel,
                          'more': more,
+                         'base': base,
                          'turn_choice': turn_reach_choice(char, game_version) if can_create else None,
                          'is_new_char': is_new_char},
                         char)
@@ -251,6 +256,7 @@ def save_project(request, char_id=0):
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
         apply_edit_dofus_group(request, char)
+        apply_edit_base_stats_group(char, request.POST)
         apply_edit_weight_groups(char, request.POST)
 
         char.save()
@@ -336,15 +342,19 @@ def create_project(request):
 
     char.save()
 
-    full_scroll = max_scroll_for_version(char.game_version, char.level)
-    scroll = creation_scroll(request.POST, full_scroll)
-    for element_name, _ in STATS_NAMES:
-        basestats = CharBaseStats()
-        basestats.char = char
-        basestats.stat = element_name
-        basestats.scrolled_value = scroll
-        basestats.total_value = scroll
-        basestats.save()
+    typed = typed_at_creation(char, request.POST)
+    if typed:
+        store_base_stats(char, request.POST, whole=section_whole)
+    else:
+        full_scroll = max_scroll_for_version(char.game_version, char.level)
+        scroll = creation_scroll(request.POST, full_scroll)
+        for element_name, _ in STATS_NAMES:
+            basestats = CharBaseStats()
+            basestats.char = char
+            basestats.stat = element_name
+            basestats.scrolled_value = scroll
+            basestats.total_value = scroll
+            basestats.save()
     
     if request.user.is_anonymous:
         remember_anon_char(request, char)
@@ -371,7 +381,8 @@ def create_project(request):
             logger.warning('build-around item %s could not be applied',
                            voulu, exc_info=True)
     
-    if state['where_to_go'] in ('wizard', 'optimize') and not char.allow_points_distribution:
+    if (state['where_to_go'] in ('wizard', 'optimize') and not char.allow_points_distribution
+            and not typed):
         return HttpResponseRedirect(version_reverse(request, 'init_base_stats', char.id))
     if state['where_to_go'] == 'wizard':
         return HttpResponseRedirect(version_reverse(request, 'wizard', char.id))
@@ -407,6 +418,7 @@ def _get_state_from_char(char):
     if char.pk:
         state['more'] = edit_options_state(char)
         state['weights'] = dict(page_state(char), caps=_caps(char))
+        state['base'] = section_state(char)
     return state
 
 def _get_state_from_post(request, game_version):

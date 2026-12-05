@@ -592,6 +592,24 @@ html.fm-modern .setup-more, html.fm-enhanced .setup-more {
     display: none !important;
 }
 
+.base-stats-section[hidden] {
+    display: none !important;
+}
+
+.base-stats-table {
+    overflow-x: auto;
+}
+
+.base-stats-table .register-stat {
+    margin: 4px auto;
+}
+
+.base-stats-section .points_input[readonly],
+.base-stats-section .put-points-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .setup-more-badge {
     margin-left: 8px;
 }
