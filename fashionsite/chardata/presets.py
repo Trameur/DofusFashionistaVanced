@@ -511,26 +511,29 @@ def _standard_weights(char, aspects, table=True):
     return get_stats_weights(build, persist=False)
 
 
-def add_priority_push(char):
-    """Adds to the stored weights what the build's priority adds at its boxes, the part balanced_weights takes away."""
-    priority, _play_mode = stored_choices(char)
-    if priority == DEFAULT_PRIORITY:
-        return
-    boxes = get_char_aspects(char)
-    balanced = _standard_weights(char, boxes)
-    with_priority = _standard_weights(char, solved_aspects(boxes, priority))
+def move_priority_push(char, old_priority, old_boxes):
+    """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes."""
     weights = dict(get_stats_weights(char, persist=False))
-    for key, value in weights.items():
-        push = with_priority.get(key, 0) - balanced.get(key, 0)
-        if push and isinstance(value, (int, float)):
-            weights[key] = value + push
+    if old_priority != DEFAULT_PRIORITY:
+        weights = balanced_weights(char, weights, old_priority, old_boxes)
+    priority, _play_mode = stored_choices(char)
+    if priority != DEFAULT_PRIORITY:
+        boxes = get_char_aspects(char)
+        balanced = _standard_weights(char, boxes)
+        with_priority = _standard_weights(char, solved_aspects(boxes, priority))
+        for key, value in weights.items():
+            push = with_priority.get(key, 0) - balanced.get(key, 0)
+            if push and isinstance(value, (int, float)):
+                weights[key] = value + push
     char.stats_weight = pickle.dumps(weights)
 
 
-def balanced_weights(char, weights):
-    """The build's weights less what its priority adds, so the player's own changes stay."""
-    priority, _play_mode = stored_choices(char)
-    boxes = get_char_aspects(char)
+def balanced_weights(char, weights, priority=None, boxes=None):
+    """The build's weights less what its priority adds, so the player's own changes stay; priority and boxes default to the build's own."""
+    if priority is None:
+        priority, _play_mode = stored_choices(char)
+    if boxes is None:
+        boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, priority)
     variants = []
     # A build saved before the weight table, or after it, still counts as untouched

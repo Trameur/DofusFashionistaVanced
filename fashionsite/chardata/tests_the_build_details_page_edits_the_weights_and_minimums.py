@@ -14,7 +14,7 @@ from chardata.min_stats import MAXIMUMS_KEY, get_min_stats, get_min_stats_by_key
 from chardata.models import Char
 from chardata.presets import (GUARD_DEFAULT_PERCENT, _standard_weights, apply_edit_choices,
                               apply_setup_choices, balanced_weights, guard_plan,
-                              solved_aspects)
+                              solved_aspects, stored_choices)
 from chardata.setup_preview import build_preview_state
 from chardata.smart_build import get_char_aspects
 from chardata.stats_weights import get_stats_weights
@@ -406,6 +406,34 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                 self.assertEqual(kept, balanced_weights(char, stored))
                 self.assertEqual(('effective_hp', GUARD_DEFAULT_PERCENT), guard_plan(char))
                 self.assertEqual(minimums, self.blobs(char)[1])
+
+    def prioritized(self, version, priority):
+        char = self.create(version)
+        self.save(char, [('priority', priority), ('reapply', 'reapply')])
+        self.hand_edit(char)
+        char = self.reload(char)
+        self.assertEqual(priority, stored_choices(char)[0])
+        return char
+
+    def test_keeping_the_edits_from_one_priority_to_another_keeps_the_balanced_base(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.prioritized(version, 'damage')
+                before = balanced_weights(char, get_stats_weights(char, persist=False))
+                self.save(char, [('priority', 'defense'), ('keep_choices', '1')])
+                char = self.reload(char)
+                self.assertEqual('defense', stored_choices(char)[0])
+                self.assertEqual(before, balanced_weights(char, get_stats_weights(char, persist=False)))
+
+    def test_keeping_the_edits_from_a_priority_to_no_priority_takes_its_push_off(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.prioritized(version, 'damage')
+                before = balanced_weights(char, get_stats_weights(char, persist=False))
+                self.save(char, [('priority', 'balanced'), ('keep_choices', '1')])
+                char = self.reload(char)
+                self.assertIsNone(guard_plan(char))
+                self.assertEqual(before, get_stats_weights(char, persist=False))
 
     def test_keeping_the_edits_after_a_mode_change_leaves_the_weights_alone(self):
         char = self.create('dofus3')

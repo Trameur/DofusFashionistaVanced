@@ -38,8 +38,8 @@ from chardata.char_blobs import read_char_blob
 from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (FOCUS_LIMIT, GUARD_DEFAULT_PERCENT, GUARD_PERCENTS,
-                              add_priority_push, apply_edit_choices, apply_setup_choices,
-                              mode_boxes, option_column_modes,
+                              apply_edit_choices, apply_setup_choices,
+                              mode_boxes, move_priority_push, option_column_modes,
                               posted_choices, posted_guard, priorities, setup_boxes,
                               setup_columns, setup_recipes, shown_play_mode, stored_choices,
                               stored_guard, within_focus_limit)
@@ -241,6 +241,7 @@ def save_project(request, char_id=0):
         recompute = request.POST.get('reapply') == 'reapply'
         keep = not recompute and request.POST.get('keep_choices') == '1'
         priority_before = stored_choices(char)[0]
+        boxes_before = get_char_aspects(char)
         apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
                            recompute, guard_pct=guard_pct, keep=keep)
         temporix_before = char_uses_temporix(char)
@@ -249,7 +250,7 @@ def save_project(request, char_id=0):
         apply_edit_dofus_group(request, char)
         apply_edit_weight_groups(char, request.POST)
         if keep and priority != priority_before:
-            add_priority_push(char)
+            move_priority_push(char, priority_before, boxes_before)
         if char_uses_temporix(char) != temporix_before:
             clamp_stored_minimums(char)
 
