@@ -284,6 +284,13 @@ class TheCatalogueDiesWithItsStructureTests(_Forbid):
         gc.collect()
         self.assertIsNone(gone())
 
+    def test_a_structure_that_built_its_forbid_rows_still_pickles(self):
+        structure = get_structure('dofus3')
+        forbiddable_id = exclusions_view._forbiddable_id_for(structure)
+        some_id = next(iter(structure.get_all_unique_items_ids_with_type()))
+        copy = pickle.loads(pickle.dumps(structure))
+        self.assertEqual(forbiddable_id(some_id), copy._forbiddable_id_cache(some_id))
+
 
 _PAGE_STUB = r"""
 var calls = [];
