@@ -26,8 +26,11 @@ import re
 
 from chardata import resource_ban
 from chardata.data_versions import current_data_version
-from chardata.lock_forbid import (get_all_exclusions_ids, get_all_exclusions_with_names,
+from chardata.lock_forbid import (_every_row_of, _item_id_to_local_or_name, add_items_to_exclusions,
+                                  get_all_exclusions_ids, get_all_exclusions_with_names,
+                                  remove_items_from_exclusions,
                                   set_exclusions_list_and_check_inclusions)
+from chardata.options import DOFUS_OPTIONS, get_available_options
 from chardata.translation_util import localized_stat_name
 from chardata.util import set_response, get_char_or_raise, HttpResponseJson
 from fashionistapulp.dofus_constants import TYPE_NAMES, type_names_for
@@ -35,6 +38,11 @@ from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 
 
+FORBID_GROUP_FIELD = 'setup_forbids'
+FORBID_ADD_FIELD = 'forbid_add'
+FORBID_REMOVE_FIELD = 'forbid_remove'
+RESOURCE_ADD_FIELD = 'resource_add'
+RESOURCE_REMOVE_FIELD = 'resource_remove'
 CATALOGUE_CACHE_ENTRIES = 40
 CATALOGUE_CACHE_SECONDS = 3600
 _STAMP = re.compile(r'[0-9A-Za-z._+-]{1,40}')
@@ -356,3 +364,126 @@ def _posted_resources(request):
             or not all(resource_ban.is_resource_key(key) for key in posted)):
         return False
     return resource_ban.known_keys(posted, get_structure().game_version)
+
+
+def _posted_item_id(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def store_forbid_differences(char, added, removed):
+    """Forbids the added pieces and allows the removed ones, every other stored forbid kept; True when an added id is no piece of the version."""
+    structure = get_structure()
+    all_items = structure.get_all_unique_items_ids_with_type()
+    forbiddable_id = _forbiddable_id_for(structure)
+    refused = False
+    adds = []
+    for value in added:
+        item_id = _posted_item_id(value)
+        if (item_id is None or structure.get_item_by_id(item_id) is None
+                or forbiddable_id(item_id) not in all_items):
+            refused = True
+            continue
+        adds.append(forbiddable_id(item_id))
+    removes = [item_id for item_id in map(_posted_item_id, removed) if item_id is not None]
+    both = set(adds) & {forbiddable_id(item_id) for item_id in removes}
+    remove_items_from_exclusions(char, [item_id for item_id in removes
+                                        if forbiddable_id(item_id) not in both])
+    forbidden = _every_row_of(structure, get_all_exclusions_ids(char))
+    new = []
+    for item_id in adds:
+        if item_id in both or item_id in new or _every_row_of(structure, [item_id]) & forbidden:
+            continue
+        new.append(item_id)
+    add_items_to_exclusions(char, new)
+    return refused
+
+
+def store_resource_differences(char, added, removed):
+    """Bans the added resources up to the cap and lifts the removed ones; (unknown keys posted, cap reached)."""
+    removed = {key for key in removed if resource_ban.is_resource_key(key)}
+    well_formed = [key for key in added if resource_ban.is_resource_key(key)]
+    known = resource_ban.known_keys(well_formed, get_structure().game_version)
+    unknown = len(known) < len(added)
+    stored = resource_ban.banned_resource_keys(char)
+    wanted = [key for key in stored if key not in removed or key in known]
+    capped = False
+    for key in known:
+        if key in removed or key in wanted:
+            continue
+        if len(wanted) >= resource_ban.MAX_BANNED_RESOURCES:
+            capped = True
+            continue
+        wanted.append(key)
+    if set(wanted) != set(stored):
+        resource_ban.set_banned_resource_keys(
+            char, wanted, kept=resource_ban.keys_the_version_does_not_know(char))
+    return unknown, capped
+
+
+def apply_edit_forbid_group(char, post):
+    """The build details page's Forbid items section: only the pieces and resources it marked; the notes of what it refused."""
+    groups = set(post.getlist(FORBID_GROUP_FIELD))
+    notes = []
+    if 'items' in groups and store_forbid_differences(
+            char, post.getlist(FORBID_ADD_FIELD), post.getlist(FORBID_REMOVE_FIELD)):
+        notes.append(gettext('Item not found'))
+    if 'resources' in groups:
+        unknown, capped = store_resource_differences(
+            char, post.getlist(RESOURCE_ADD_FIELD), post.getlist(RESOURCE_REMOVE_FIELD))
+        if unknown:
+            notes.append(gettext('Resource not found'))
+        if capped:
+            notes.append(gettext('You can forbid at most %(count)s resources.')
+                         % {'count': resource_ban.MAX_BANNED_RESOURCES})
+    return notes
+
+
+def _forbid_summary(items, resources):
+    parts = []
+    if items:
+        parts.append(ngettext('%(count)s item forbidden', '%(count)s items forbidden', items)
+                     % {'count': items})
+    if resources:
+        parts.append(ngettext('%(count)s forbidden resource', '%(count)s forbidden resources',
+                              resources) % {'count': resources})
+    return ', '.join(parts) or gettext('None')
+
+
+def forbid_section_state(char):
+    """The forbidden pieces, resources and summary the build details page replays on Discard and after a save."""
+    structure = get_structure()
+    state = _page_state(char, structure, get_supported_language(), _forbiddable_id_for(structure))
+    state['summary'] = _forbid_summary(sum(1 for entry in state['items'] if entry['type']),
+                                       len(state['resources']))
+    state['notes'] = []
+    return state
+
+
+def _dofus_boxes(structure, language):
+    """{Options box key: the piece the Forbid items section draws for it}."""
+    all_items = structure.get_all_unique_items_ids_with_type()
+    forbiddable_id = _forbiddable_id_for(structure)
+    boxes = {}
+    for entry in get_available_options()['dofuses']:
+        item = structure.get_item_by_name(DOFUS_OPTIONS[entry['key']])
+        if item is None:
+            continue
+        item_id = forbiddable_id(item.id)
+        boxes[entry['key']] = {'id': item_id,
+                               'name': _item_id_to_local_or_name(item_id, language),
+                               'type': all_items.get(item_id)}
+    return boxes
+
+
+def forbid_section(char, state):
+    """The Forbid items section of the build details page; its forbids start from the page state, the catalogue is fetched on the first search."""
+    structure = get_structure()
+    return {'summary': state['summary'],
+            'type_columns': _type_columns(char.game_version),
+            'data': {'dofus': _dofus_boxes(structure, get_supported_language()),
+                     'stamp': _catalogue_stamp(char.game_version),
+                     'icon_base': resource_ban.icon_url_base(char.game_version),
+                     'max_resources': resource_ban.MAX_BANNED_RESOURCES}}

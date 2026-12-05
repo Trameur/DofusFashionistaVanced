@@ -649,6 +649,36 @@ html.fm-dark .lock-items-section .lock-note {
     color: #ff7a7a;
 }
 
+.forbid-items-section .forbid-items-notes {
+    margin: 4px;
+}
+
+.forbid-items-section .exclusions-types-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.forbid-items-section .exclusions-types-column {
+    display: contents;
+}
+
+.forbid-items-section .exclusions-types-cell {
+    width: auto;
+    margin: 0;
+    align-self: start;
+}
+
+.forbid-items-section .forbid-items-body > div[align="center"] {
+    margin: 6px 0;
+}
+
+html.fm-dark .forbid-items-section .forbid-items-notes {
+    color: #ff7a7a;
+}
+
 .setup-more-note {
     margin: 0 4px 6px;
     font-size: 12px;

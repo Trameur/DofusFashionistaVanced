@@ -24,21 +24,7 @@
 <form id="main_form" method="post">
     {% csrf_token %}
 
-    <div align="center" id="form_container">
-        <label for="input-item-to-forbid">{% trans "Forbid an item or a set" %}</label>
-        <input id="input-item-to-forbid">
-        <button id="button-forbid" class="button-generic">{% trans "Forbid" %}</button>
-    </div>  
-    <p id="catalogue-failed-note" align="center" class="small-explain" hidden>{% trans "The item list could not be loaded. Try again in a moment." %}</p>
-
-    <div align="center" id="resource_form_container">
-        <label for="input-resource-to-forbid">{% trans "Forbid by resource" %}</label>
-        <input id="input-resource-to-forbid">
-        <button type="button" id="button-forbid-resource" class="button-generic">{% trans "Forbid" %}</button>
-    </div>
-    <p id="resources-limit-note" align="center" class="small-explain" hidden></p>
-    <p align="center" class="small-explain">{% trans "An item is forbidden when its recipe, or the recipe of an item it is crafted from, uses one of these resources. Locked items stay allowed." %}</p>
-
+    {% include "chardata/exclusions_search.html" %}
     <br>
   <div align="center" class="fm-savebar">
     {% include "chardata/state_engine_all_buttons.html" with include_tailor=True %}
@@ -46,36 +32,7 @@
     </div>
 </form>
 
-<div class="exclusions-types-section exclusions-resources-section">
-    <div class="exclusions-types-column">
-        <div id="div-forbidden-resources" class="exclusions-types-cell">
-            <div class="type-name-span" align="center">{% trans "Forbidden resources" %}</div>
-            <table id="table-forbidden-resources" class="excluded-items-for-type-container">
-            </table>
-            <p id="resources-total" class="small-explain resources-total" hidden></p>
-        </div>
-    </div>
-</div>
-
-<div class="exclusions-types-section">
-    {% for types_in_column in type_columns %}
-    <div class="exclusions-types-column">
-        {% for item_type in types_in_column %}
-        <div id="div-forbidden-gear-{{item_type.id}}" class="exclusions-types-cell">
-            <div class="type-name-span" align="center">
-            {% if item_type.id == 'Dofus' %}
-                {% trans "Dofus or Trophy" %}
-            {% else %}
-                {{item_type.name}}
-            {% endif %}
-            </div>
-            <table id="table-forbidden-gear-{{item_type.id}}" class="excluded-items-for-type-container">
-            </table>
-        </div>
-        {% endfor %}
-    </div>
-    {% endfor %}
-</div>
+{% include "chardata/exclusions_tables.html" %}
 
 </div>
 
@@ -429,6 +386,11 @@ if (document.documentElement.classList.contains("fm-modern")) {
             },
             open: function() { 
                 $('#input-item-to-forbid').autocomplete("widget").width(250);
+            }
+        });
+        forbidInput.keydown(function(event) {
+            if (event.which === 13 && !event.isDefaultPrevented()) {
+                onForbidButtonClick(event);
             }
         });
 

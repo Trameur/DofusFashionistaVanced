@@ -1,0 +1,15 @@
+{% load i18n %}
+    <div align="center" id="form_container">
+        <label for="input-item-to-forbid">{% trans "Forbid an item or a set" %}</label>
+        <input id="input-item-to-forbid">
+        <button type="button" id="button-forbid" class="button-generic">{% trans "Forbid" %}</button>
+    </div>  
+    <p id="catalogue-failed-note" align="center" class="small-explain" hidden>{% trans "The item list could not be loaded. Try again in a moment." %}</p>
+
+    <div align="center" id="resource_form_container">
+        <label for="input-resource-to-forbid">{% trans "Forbid by resource" %}</label>
+        <input id="input-resource-to-forbid">
+        <button type="button" id="button-forbid-resource" class="button-generic">{% trans "Forbid" %}</button>
+    </div>
+    <p id="resources-limit-note" align="center" class="small-explain" hidden></p>
+    <p align="center" class="small-explain">{% trans "An item is forbidden when its recipe, or the recipe of an item it is crafted from, uses one of these resources. Locked items stay allowed." %}</p>

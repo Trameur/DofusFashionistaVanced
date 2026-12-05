@@ -29,6 +29,7 @@ from chardata.aspect_parser import parse_aspects
 from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_section,
                                       section_state, section_whole, store_base_stats,
                                       typed_at_creation)
+from chardata.exclusions_view import apply_edit_forbid_group, forbid_section, forbid_section_state
 from chardata.inclusions_view import apply_edit_lock_group, lock_section, lock_section_state
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
@@ -145,6 +146,8 @@ def setup(request, char_id=0):
         more = edit_options_context(request, char)
     base = base_stats_section(char, game_version, not is_new_char) if more else None
     locks = None if is_new_char else lock_section(request, char)
+    state = _get_state_from_char(char)
+    forbids = None if is_new_char else forbid_section(char, state['forbids'])
 
     return set_response(request,
                         'chardata/projdetails.html',
@@ -156,7 +159,7 @@ def setup(request, char_id=0):
                          'can_create': can_create,
                          'login_problem': login_problem,
                          'too_many_projects_problem': too_many_projects_problem,
-                         'state': json_for_script(_get_state_from_char(char)),
+                         'state': json_for_script(state),
                          'char_id': char_id,
                          'aspect_to_name': _get_json_aspect_to_name(),
                          'aspect_layout': json.dumps(setup_columns(game_version)),
@@ -177,6 +180,7 @@ def setup(request, char_id=0):
                          'more': more,
                          'base': base,
                          'locks': locks,
+                         'forbids': forbids,
                          'turn_choice': turn_reach_choice(char, game_version) if can_create else None,
                          'is_new_char': is_new_char},
                         char)
@@ -261,6 +265,7 @@ def save_project(request, char_id=0):
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
         apply_edit_dofus_group(request, char)
+        forbid_notes = apply_edit_forbid_group(char, request.POST)
         locked = apply_edit_lock_group(char, request.POST)
         apply_edit_base_stats_group(char, request.POST)
         apply_edit_weight_groups(char, request.POST)
@@ -272,6 +277,7 @@ def save_project(request, char_id=0):
     state = _get_state_from_char(char)
     if locked:
         state['locks'].update(locked)
+    state['forbids']['notes'] = forbid_notes
     return JsonResponse(state)
 
 def _checked_item(brut, game_version):
@@ -429,6 +435,7 @@ def _get_state_from_char(char):
         state['weights'] = dict(page_state(char), caps=_caps(char))
         state['base'] = section_state(char)
         state['locks'] = lock_section_state(char)
+        state['forbids'] = forbid_section_state(char)
         state['gender'] = 1 if char.gender == 1 else 0
     return state
 

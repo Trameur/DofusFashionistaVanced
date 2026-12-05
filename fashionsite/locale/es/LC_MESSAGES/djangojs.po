@@ -447,6 +447,7 @@ msgstr ""
 "No has guardado los cambios. Estos serán eliminados si sales de la página."
 
 #: chardata/templates/chardata/exclusions.html
+#: chardata/static/chardata/setup.js
 #, javascript-format
 msgid "%(count)s item forbidden"
 msgid_plural "%(count)s items forbidden"
@@ -454,6 +455,7 @@ msgstr[0] "%(count)s objeto prohibido"
 msgstr[1] "%(count)s objetos prohibidos"
 
 #: chardata/templates/chardata/exclusions.html
+#: chardata/static/chardata/setup.js
 #, javascript-format
 msgid "You can forbid at most %(count)s resources."
 msgstr "Puedes prohibir como máximo %(count)s recursos."

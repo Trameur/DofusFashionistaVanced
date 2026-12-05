@@ -449,6 +449,7 @@ msgstr ""
 "verlässt."
 
 #: chardata/templates/chardata/exclusions.html
+#: chardata/static/chardata/setup.js
 #, javascript-format
 msgid "%(count)s item forbidden"
 msgid_plural "%(count)s items forbidden"
@@ -456,6 +457,7 @@ msgstr[0] "%(count)s Gegenstand verboten"
 msgstr[1] "%(count)s Gegenstände verboten"
 
 #: chardata/templates/chardata/exclusions.html
+#: chardata/static/chardata/setup.js
 #, javascript-format
 msgid "You can forbid at most %(count)s resources."
 msgstr "Du kannst höchstens %(count)s Ressourcen verbieten."

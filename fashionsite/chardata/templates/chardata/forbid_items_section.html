@@ -1,0 +1,14 @@
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+{% game_url 'forbid_catalogue' as catalogue_path %}
+<details id="forbids" class="advanced-options setup-more fm-setup-card forbid-items-section" data-edit="true" data-catalogue="{{ catalogue_path }}" data-cross="{% static "chardata/cross-icon.png" %}">
+    <summary>{% trans "Forbid Items" %}<span class="advanced-options-chosen small-explain forbid-items-chosen">{{ forbids.summary }}</span><span id="forbids-badge" class="setup-badge setup-more-badge" hidden></span></summary>
+    <p id="forbids-notes" class="small-explain red-text forbid-items-notes" role="status" hidden></p>
+    <div class="tunnel-exclusions forbid-items-body">
+        {% include "chardata/exclusions_search.html" %}
+        {% include "chardata/exclusions_tables.html" with type_columns=forbids.type_columns %}
+    </div>
+    <template id="forbids-jqueryui">{% include "chardata/jqueryui.html" %}</template>
+    {{ forbids.data|json_script:"forbids-data" }}
+</details>
