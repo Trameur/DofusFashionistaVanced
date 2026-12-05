@@ -4298,6 +4298,12 @@ $(document).ready(function() {
         };
     }
     $(form).on('change input', function(event) { record(!!event.originalEvent); });
+    var bar = document.getElementById('save-mode');
+    if (bar && typeof window.ResizeObserver === 'function') {
+        new window.ResizeObserver(function() {
+            form.style.setProperty('--setup-savebar-h', bar.offsetHeight + 'px');
+        }).observe(bar);
+    }
     $jumps.on('click', 'a.setup-jump', function(event) { jump(this, event); });
     $(document).on('click', 'a.menu-section-link', function(event) {
         if (this.pathname === window.location.pathname) {

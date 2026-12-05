@@ -831,7 +831,7 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
     html.fm-modern .setup-atelier:not(.setup-new) #main_form {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 372px;
-        grid-template-rows: auto 1fr 4.5rem;
+        grid-template-rows: auto 1fr var(--setup-savebar-h, 4.5rem);
         column-gap: 20px;
         align-items: start;
     }

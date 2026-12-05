@@ -14,6 +14,8 @@ from fashionistapulp.structure import set_current_game_version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESPONSIVE = os.path.join(HERE, 'static', 'chardata', 'responsive.css')
+SETUP_CSS = os.path.join(HERE, 'static', 'chardata', 'setup.css')
+SETUP_JS = os.path.join(HERE, 'static', 'chardata', 'setup.js')
 
 SESSION = STORAGE + """
 function sessionEnv(storage, state) {
@@ -313,6 +315,19 @@ class TheDetailsPageKeepsTheSaveBarAndThePromptApartTests(TestCase):
         html = self.html()
         group = re.search(r'<span class="?setup-jumps-folds"?>(.*?)</span>', html, re.S).group(1)
         self.assertEqual(['setup-open-all', 'setup-close-all'], re.findall(r'id="?(setup-[a-z-]+all)"?', group))
+
+
+class TheRowUnderTheLeftColumnIsAsTallAsTheSaveBarTests(SimpleTestCase):
+
+    def read(self, path):
+        with open(path, encoding='utf-8') as handle:
+            return handle.read()
+
+    def test_the_grid_reserves_the_height_the_save_bar_reports_and_only_falls_back_to_a_fixed_height_without_it(self):
+        self.assertIn('grid-template-rows: auto 1fr var(--setup-savebar-h, 4.5rem);', self.read(SETUP_CSS))
+        script = self.read(SETUP_JS)
+        self.assertIn("setProperty('--setup-savebar-h', bar.offsetHeight + 'px')", script)
+        self.assertIn("document.getElementById('save-mode')", script)
 
 
 class ThePhoneOverflowClipReachesOnlyTheBuildDetailsPageTests(SimpleTestCase):
