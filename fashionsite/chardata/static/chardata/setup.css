@@ -604,6 +604,10 @@ html.fm-modern .setup-more, html.fm-enhanced .setup-more {
     margin: 4px auto;
 }
 
+.base-stats-table .register-stat th.stat-title {
+    padding: 0 6px;
+}
+
 .base-stats-section .points_input[readonly],
 .base-stats-section .put-points-button:disabled {
     opacity: 0.45;
