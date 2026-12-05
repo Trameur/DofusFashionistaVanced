@@ -19,7 +19,7 @@ import jsonpickle
 
 from chardata.translation_util import localized_stat_name, singular_stat_label
 from chardata.fashionista_build import MAX_STAT_VALUE
-from chardata.lock_forbid import (get_inclusions_dict,
+from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
     set_inclusions_dict_and_check_exclusions,
     get_stat_overrides, set_item_stat_override, remove_item_stat_override)
 from chardata.wear_conditions import (not_locked_text,
@@ -33,7 +33,7 @@ from chardata.stat_icons import get_stat_icon_path
 from static_s3.templatetags.static_s3 import static
 from fashionistapulp.translation import get_supported_language
 from chardata.themes import get_ajax_loader_URL
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
 
@@ -84,9 +84,7 @@ def get_item_details(request):
     else:
         item = None
     if item is not None:
-        info['name'] = structure.get_item_name_in_language(item, get_supported_language())
-        info['level'] = item.level
-        info['file'] = static(get_image_url(structure.get_type_name_by_id(item.type), item.name))
+        info.update(_piece(structure, item))
         info['stats'] = []
         for stat_id, value in item.stats:
             stat = structure.get_stat_by_id(stat_id)
@@ -133,52 +131,148 @@ def _lock_notes(char, structure, stored, posted=None):
     return notes
 
 
+def store_locks(char, wanted):
+    """Locks the posted {slot: value} over the stored locks; the stored locks, the notes and the forbids it lifted."""
+    slots = slots_for(char.game_version)
+    structure = get_structure()
+    stored = get_inclusions_dict(char)
+    inclusions = {slot: wanted[slot] if slot in wanted else stored.get(slot, '')
+                  for slot in slots}
+    forbidden = set(get_all_exclusions_ids(char))
+
+    set_inclusions_dict_and_check_exclusions(char, inclusions)
+
+    stored = get_inclusions_dict(char)
+    for slot in slots:
+        stored.setdefault(slot, '')
+    lifted = forbidden - set(get_all_exclusions_ids(char))
+    return stored, _lock_notes(char, structure, stored, inclusions), lifted
+
+
 @require_POST
 def inclusions_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 
     slots = slots_for(char.game_version)
-    structure = get_structure()
-    inclusions = {}
-    for slot in slots:
-        inclusions[slot] = request.POST.get(slot, '')
-
-    set_inclusions_dict_and_check_exclusions(char, inclusions)
-
-    stored = get_inclusions_dict(char)
-
-    for slot in slots:
-        stored.setdefault(slot, '')
+    stored, notes, _lifted = store_locks(char, {slot: request.POST.get(slot, '') for slot in slots})
 
     answer = dict(stored)
-    answer['_notes'] = _lock_notes(char, structure, stored, inclusions)
+    answer['_notes'] = notes
     return HttpResponseJson(json.dumps(answer))
 
-@require_POST
-def set_item_stat_override_view(request, char_id):
-    char = get_char_or_raise(request, char_id)
 
-    item_id = request.POST.get('item_id', None)
-    stat_id = request.POST.get('stat_id', None)
-    value = request.POST.get('value', None)
-
+def store_stat_override(char, item_id, stat_id, value):
+    """Sets or ('' or None) removes one customized stat of a piece; False when the input is refused."""
     if item_id is None or stat_id is None:
-        return HttpResponseText('error')
-
+        return False
     try:
         item_id = int(item_id)
         stat_id = int(stat_id)
         override = None if value is None or value == '' else int(value)
     except ValueError:
-        return HttpResponseText('error')
+        return False
 
     if override is not None and abs(override) > MAX_STAT_VALUE:
-        return HttpResponseText('error')
+        return False
 
     if override is None:
         remove_item_stat_override(char, item_id, stat_id)
     else:
         set_item_stat_override(char, item_id, stat_id, override)
+    return True
 
-    return HttpResponseText('ok')
+
+@require_POST
+def set_item_stat_override_view(request, char_id):
+    char = get_char_or_raise(request, char_id)
+
+    stored = store_stat_override(char, request.POST.get('item_id', None),
+                                 request.POST.get('stat_id', None), request.POST.get('value', None))
+    return HttpResponseText('ok' if stored else 'error')
+
+
+LOCK_GROUP_FIELD = 'setup_locks'
+LOCK_SLOT_FIELD = 'setup_locks_slot'
+LOCK_VALUE_PREFIX = 'lock_'
+OVERRIDE_FIELD = 'setup_locks_override'
+
+
+def apply_edit_lock_group(char, post):
+    """The build details page's Lock items section: only the slots and the customized stats it marked."""
+    groups = set(post.getlist(LOCK_GROUP_FIELD))
+    answer = None
+    if 'slots' in groups:
+        slots = slots_for(char.game_version)
+        wanted = {slot: post.get(LOCK_VALUE_PREFIX + slot, '')
+                  for slot in post.getlist(LOCK_SLOT_FIELD) if slot in slots}
+        if wanted:
+            _stored, notes, lifted = store_locks(char, wanted)
+            answer = {'notes': notes, 'lifted': _lifted_text(lifted)}
+    if 'overrides' in groups:
+        for line in post.getlist(OVERRIDE_FIELD):
+            parts = line.split(':')
+            if len(parts) == 3:
+                store_stat_override(char, *parts)
+    return answer
+
+
+def _lifted_text(lifted):
+    if not lifted:
+        return ''
+    structure = get_structure()
+    names = sorted(_piece(structure, structure.get_item_by_id(item_id))['name']
+                   for item_id in lifted if structure.get_item_by_id(item_id) is not None)
+    if not names:
+        return ''
+    return _('Locked, so no longer forbidden: %(names)s') % {'names': ', '.join(names)}
+
+
+def _piece(structure, item):
+    return {'id': item.id,
+            'name': structure.get_item_name_in_language(item, get_supported_language()),
+            'level': item.level,
+            'file': static(get_image_url(structure.get_type_name_by_id(item.type), item.name))}
+
+
+def _slot_images(slots):
+    return {slot: static('chardata/%s.png' % SLOT_NAME_TO_TYPE[slot]) for slot in slots}
+
+
+def lock_section_state(char):
+    """The locked pieces, customized stats, notes and summary the build details page replays on Discard and after a save."""
+    structure = get_structure()
+    slots = slots_for(char.game_version)
+    stored = get_inclusions_dict(char)
+    stored = {slot: stored.get(slot, '') for slot in slots}
+    pieces = {}
+    for slot in slots:
+        item = structure.get_item_by_id(stored[slot]) if stored[slot] != '' else None
+        pieces[slot] = _piece(structure, item) if item is not None else None
+    names = [pieces[slot]['name'] for slot in slots if pieces[slot] is not None]
+    if names:
+        summary = _('%(name)s: %(value)s') % {
+            'name': ngettext('%(count)s locked', '%(count)s locked', len(names)) % {'count': len(names)},
+            'value': ', '.join(names)}
+    else:
+        summary = _('None')
+    overrides = {str(item_id): {str(stat_id): value for stat_id, value in stats.items()}
+                 for item_id, stats in get_stat_overrides(char).items()}
+    return {'pieces': pieces,
+            'overrides': overrides,
+            'notes': _lock_notes(char, structure, stored),
+            'lifted': '',
+            'summary': summary}
+
+
+def lock_section(request, char):
+    """The Lock items section of the build details page: no catalogue, only the build's own pieces."""
+    slots = slots_for(char.game_version)
+    state = lock_section_state(char)
+    return {'summary': state['summary'],
+            'has_emblem_slots': 'emblem1' in slots,
+            'data': {'slots': slots,
+                     'state': state,
+                     'images': _slot_images(slots),
+                     'loader': get_ajax_loader_URL(request),
+                     'max_stat_value': MAX_STAT_VALUE}}
 

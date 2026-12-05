@@ -153,6 +153,10 @@ def safe_float(val, default=None):
     except ValueError:
         return default
      
+def posted_gender(value):
+    """The sex a posted 'gender' stands for: 1 female, anything else 0 male."""
+    return 1 if value == '1' else 0
+
 def on_off_to_bool(val):
     return val == 'on'
     
