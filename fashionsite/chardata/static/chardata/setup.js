@@ -3983,20 +3983,133 @@ function setupOpenSession(host) {
     }
 }
 
+function setupDraftFieldMap(elements) {
+    var found = {};
+    var counts = {};
+    Array.prototype.forEach.call(elements, function(el) {
+        var type = (el.type || '').toLowerCase();
+        if (type === 'radio' && el.name) {
+            found[el.name] = found[el.name] || {type: 'radio', els: []};
+            found[el.name].els.push(el);
+            return;
+        }
+        var name = el.id || (el.name + (type === 'checkbox' || type === 'radio' ? '=' + el.value : ''));
+        counts[name] = (counts[name] || 0) + 1;
+        found[counts[name] > 1 ? name + '#' + counts[name] : name] = {type: type, els: [el]};
+    });
+    return found;
+}
+
+function setupDraftValue(entry) {
+    if (entry.type === 'radio') {
+        for (var i = 0; i < entry.els.length; i++) {
+            if (entry.els[i].checked) {
+                return String(entry.els[i].value);
+            }
+        }
+        return '';
+    }
+    var el = entry.els[0];
+    return entry.type === 'checkbox' ? (el.checked ? '1' : '0') : String(el.value);
+}
+
+function setupDraftSet(entry, value, fire) {
+    if (entry.type === 'radio') {
+        var target = entry.els.filter(function(el) { return String(el.value) === value; })[0];
+        if (!target || target.checked) {
+            return false;
+        }
+        target.checked = true;
+        fire(target);
+        return true;
+    }
+    var el = entry.els[0];
+    if (entry.type === 'checkbox') {
+        el.checked = value === '1';
+    } else {
+        el.value = value;
+    }
+    fire(el);
+    return true;
+}
+
+function setupBadgeMeansEdit(badge) {
+    return !badge.hidden && badge.text !== '' && (badge.id !== 'setup-preview-badge' || !!badge.asking);
+}
+
+function setupDraftSession(env) {
+    var held = setupDraftRead(env.storage, env.key);
+    var baseline = {};
+    var order = [];
+    var ready = false;
+    env.prompt(!!held);
+
+    function draftNow() {
+        var found = setupDraftChanges(baseline, env.snapshot(), order);
+        order = found.map(function(entry) { return entry[0]; });
+        return {fields: found, locks: env.locks(), forbids: env.forbids()};
+    }
+
+    var session = {
+        held: function() { return held; },
+        ready: function() { return ready; },
+        start: function() {
+            baseline = env.snapshot();
+            order = [];
+            ready = true;
+            session.record(false);
+        },
+        record: function(byPlayer) {
+            if (!ready) {
+                return null;
+            }
+            var draft = draftNow();
+            env.dots(draft);
+            if (held && byPlayer && !setupDraftEmpty(draft)) {
+                held = null;
+                env.prompt(false);
+            }
+            if (!held) {
+                setupDraftWrite(env.storage, env.key, draft);
+            }
+            return draft;
+        },
+        answer: function(keep) {
+            var kept = held;
+            held = null;
+            env.prompt(false);
+            if (keep && kept) {
+                env.restore(setupDraftFits(kept.fields, env.snapshot()), kept);
+            }
+            session.record(false);
+        },
+        settled: function() {
+            if (!ready) {
+                return;
+            }
+            held = null;
+            env.prompt(false);
+            setupDraftWrite(env.storage, env.key, null);
+        },
+        rebaseline: function() {
+            baseline = env.snapshot();
+            order = [];
+            session.record(false);
+        }
+    };
+    return session;
+}
+
 $(document).ready(function() {
     var $jumps = $('#setup-jumps');
     var form = document.getElementById('main_form');
     if (!$jumps.length || !form) {
         return;
     }
-    var storage = setupOpenSession(window);
-    var key = 'fashionista.draft.' + $jumps.attr('data-char');
     var $prompt = $('#setup-draft');
-    var baseline = {};
-    var order = [];
+    var $unsaved = $('#setup-jumps-unsaved');
     var timer = null;
-    var ready = false;
-    var held = setupDraftRead(storage, key);
+    var byPlayer = false;
 
     function skipped(el) {
         var type = (el.type || '').toLowerCase();
@@ -4006,23 +4119,9 @@ $(document).ready(function() {
     }
 
     function fields() {
-        var found = {};
-        var counts = {};
-        $.each(form.elements, function(i, el) {
-            if (skipped(el)) {
-                return;
-            }
-            var type = (el.type || '').toLowerCase();
-            var name = el.id || (el.name + (type === 'radio' || type === 'checkbox' ? '=' + el.value : ''));
-            counts[name] = (counts[name] || 0) + 1;
-            found[counts[name] > 1 ? name + '#' + counts[name] : name] = el;
-        });
-        return found;
-    }
-
-    function valueOf(el) {
-        var type = (el.type || '').toLowerCase();
-        return type === 'checkbox' || type === 'radio' ? (el.checked ? '1' : '0') : String(el.value);
+        return setupDraftFieldMap(Array.prototype.filter.call(form.elements, function(el) {
+            return !skipped(el);
+        }));
     }
 
     function maximums() {
@@ -4035,21 +4134,13 @@ $(document).ready(function() {
 
     function snapshot() {
         var now = {};
-        $.each(fields(), function(name, el) {
-            now[name] = valueOf(el);
+        $.each(fields(), function(name, entry) {
+            now[name] = setupDraftValue(entry);
         });
         if ($('#wm-max-rows').length) {
             now['wm-maximums'] = maximums();
         }
         return now;
-    }
-
-    function current() {
-        var changes = setupDraftChanges(baseline, snapshot(), order);
-        order = changes.map(function(entry) { return entry[0]; });
-        return {fields: changes,
-                locks: window.setupLocksDraft ? window.setupLocksDraft.read() : null,
-                forbids: window.setupForbidsDraft ? window.setupForbidsDraft.read() : null};
     }
 
     function inside(roots, el) {
@@ -4058,14 +4149,20 @@ $(document).ready(function() {
 
     function dots(draft) {
         var map = fields();
+        var any = false;
         $jumps.find('.setup-jump').each(function() {
             var $chip = $(this);
             var roots = $($chip.attr('data-roots'));
             var dirty = roots.find('.setup-badge').filter(function() {
-                return !this.hidden && $.trim($(this).text()) !== '';
+                return setupBadgeMeansEdit({id: this.id, hidden: this.hidden, text: $.trim($(this).text()),
+                                            asking: $(this).hasClass('setup-asking')});
             }).length > 0 || draft.fields.some(function(entry) {
-                return inside(roots, entry[0] === 'wm-maximums' ? document.getElementById('wm-max-rows') : map[entry[0]]);
+                if (entry[0] === 'wm-maximums') {
+                    return inside(roots, document.getElementById('wm-max-rows'));
+                }
+                return !!map[entry[0]] && map[entry[0]].els.some(function(el) { return inside(roots, el); });
             });
+            any = any || dirty;
             $chip.toggleClass('setup-jump-dirty', dirty);
             if (dirty) {
                 $chip.attr('aria-describedby', 'setup-jumps-unsaved');
@@ -4073,40 +4170,10 @@ $(document).ready(function() {
                 $chip.removeAttr('aria-describedby');
             }
         });
+        $unsaved.text(any ? $unsaved.attr('data-message') : '');
     }
 
-    function record() {
-        if (!ready) {
-            return;
-        }
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function() {
-            var draft = current();
-            dots(draft);
-            if (!held) {
-                setupDraftWrite(storage, key, draft);
-            }
-        }, 60);
-    }
-
-    function rebaseline() {
-        window.setTimeout(function() {
-            baseline = snapshot();
-            order = [];
-            record();
-        }, 0);
-    }
-
-    function setField(el, value) {
-        var type = (el.type || '').toLowerCase();
-        if (type === 'radio' && value !== '1') {
-            return;
-        }
-        if (type === 'checkbox' || type === 'radio') {
-            el.checked = value === '1';
-        } else {
-            el.value = value;
-        }
+    function fire(el) {
         $(el).trigger('input').trigger('change');
     }
 
@@ -4127,34 +4194,48 @@ $(document).ready(function() {
         });
     }
 
-    function restore(draft) {
-        var map = fields();
-        $.each(setupDraftFits(draft.fields, snapshot()), function(i, entry) {
-            if (entry[0] === 'wm-maximums') {
-                setMaximums(entry[2]);
-            } else if (map[entry[0]]) {
-                setField(map[entry[0]], entry[2]);
+    var session = setupDraftSession({
+        storage: setupOpenSession(window),
+        key: 'fashionista.draft.' + $jumps.attr('data-char'),
+        snapshot: snapshot,
+        locks: function() { return window.setupLocksDraft ? window.setupLocksDraft.read() : null; },
+        forbids: function() { return window.setupForbidsDraft ? window.setupForbidsDraft.read() : null; },
+        dots: dots,
+        prompt: function(on) { $prompt.prop('hidden', !on); },
+        restore: function(fits, draft) {
+            var map = fields();
+            $.each(fits, function(i, entry) {
+                if (entry[0] === 'wm-maximums') {
+                    setMaximums(entry[2]);
+                } else if (map[entry[0]]) {
+                    setupDraftSet(map[entry[0]], entry[2], fire);
+                }
+            });
+            if (draft.forbids && window.setupForbidsDraft) {
+                window.setupForbidsDraft.apply(draft.forbids);
             }
-        });
-        if (draft.forbids && window.setupForbidsDraft) {
-            window.setupForbidsDraft.apply(draft.forbids);
+            if (draft.locks && window.setupLocksDraft) {
+                window.setupLocksDraft.apply(draft.locks);
+            }
         }
-        if (draft.locks && window.setupLocksDraft) {
-            window.setupLocksDraft.apply(draft.locks);
-        }
+    });
+
+    function record(player) {
+        byPlayer = byPlayer || !!player;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function() {
+            var made = byPlayer;
+            byPlayer = false;
+            session.record(made);
+        }, 60);
     }
 
-    function answer(keep) {
-        var draft = held;
-        held = null;
-        $prompt.prop('hidden', true);
-        if (keep && draft) {
-            restore(draft);
-        }
-        record();
+    function rebaseline() {
+        window.clearTimeout(timer);
+        window.setTimeout(function() { session.rebaseline(); }, 0);
     }
 
-    function open(name, jump) {
+    function open(name, jump, focus) {
         var el = document.getElementById(SETUP_SECTIONS[name]);
         if (!el) {
             return;
@@ -4162,9 +4243,37 @@ $(document).ready(function() {
         if (el.tagName === 'DETAILS') {
             el.open = true;
         }
-        if (jump) {
-            el.scrollIntoView({block: 'start'});
+        var target = el;
+        var heading = $(el).children('summary')[0] || el;
+        if (name === 'minimums') {
+            var group = el.querySelector('.wm-section');
+            if (group) {
+                group.open = true;
+                target = group.querySelector('.wm-head') || group;
+                heading = $(group).children('summary')[0] || group;
+            }
         }
+        if (jump) {
+            target.scrollIntoView({block: 'start'});
+        }
+        if (focus) {
+            if (heading.tagName !== 'SUMMARY' && !heading.hasAttribute('tabindex')) {
+                heading.setAttribute('tabindex', '-1');
+            }
+            heading.focus({preventScroll: true});
+        }
+    }
+
+    function jump(link, event) {
+        var name = setupSectionOf(link.hash);
+        if (!name) {
+            return;
+        }
+        event.preventDefault();
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '#' + name);
+        }
+        open(name, true, true);
     }
 
     function fold(on) {
@@ -4181,46 +4290,34 @@ $(document).ready(function() {
         window.setChangesPendingStateEngine = function(on) {
             shown(on);
             if (on) {
-                record();
-            } else if (ready) {
-                if (!held) {
-                    setupDraftWrite(storage, key, null);
-                }
+                record(true);
+            } else if (session.ready()) {
+                session.settled();
                 rebaseline();
             }
         };
     }
-    $(form).on('change input', record);
-    $jumps.on('click', 'a.setup-jump', function(event) {
-        var name = setupSectionOf(this.hash);
-        if (!name) {
-            return;
+    $(form).on('change input', function(event) { record(!!event.originalEvent); });
+    $jumps.on('click', 'a.setup-jump', function(event) { jump(this, event); });
+    $(document).on('click', 'a.menu-section-link', function(event) {
+        if (this.pathname === window.location.pathname) {
+            jump(this, event);
         }
-        event.preventDefault();
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#' + name);
-        }
-        open(name, true);
     });
     $('#setup-open-all').on('click', function() { fold(true); });
     $('#setup-close-all').on('click', function() { fold(false); });
     $(window).on('hashchange', function() {
         var name = setupSectionOf(window.location.hash);
         if (name) {
-            open(name, true);
+            open(name, true, true);
         }
     });
-    $('#setup-draft-restore').on('click', function() { answer(true); });
-    $('#setup-draft-drop').on('click', function() { answer(false); });
-    $prompt.prop('hidden', !held);
+    $('#setup-draft-restore').on('click', function() { session.answer(true); });
+    $('#setup-draft-drop').on('click', function() { session.answer(false); });
 
     var first = setupSectionOf(window.location.hash);
     if (first) {
-        open(first, true);
+        open(first, true, false);
     }
-    window.setTimeout(function() {
-        baseline = snapshot();
-        ready = true;
-        record();
-    }, 0);
+    window.setTimeout(function() { session.start(); }, 0);
 });

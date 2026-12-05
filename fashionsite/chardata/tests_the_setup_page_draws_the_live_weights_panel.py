@@ -183,7 +183,7 @@ class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
     FIELD_IDS = ('select-char-class', 'input-char-level', 'play-mode', 'guard-percent')
     TEMPORIX_ONLY = ('temporix-cb',)
     DETAILS_ONLY = ('button-add-maximum', 'wm-max-rows', 'setup-jumps', 'setup-draft', 'setup-open-all',
-                    'setup-close-all', 'setup-draft-restore', 'setup-draft-drop')
+                    'setup-close-all', 'setup-draft-restore', 'setup-draft-drop', 'setup-jumps-unsaved')
 
     def script_ids(self):
         source = open(SCRIPT, encoding='utf-8').read()
