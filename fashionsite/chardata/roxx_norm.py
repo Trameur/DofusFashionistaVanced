@@ -15,7 +15,10 @@ from chardata.dofusbook_import import FM_CODES
 VERSION = 1
 
 # DofusBook's route segment for the norm, in their /equipement/<mode>/objets
-DOFUSBOOK_MODE = 'roxx-solver'
+DOFUSBOOK_MODE = 'dofus-fashionista'
+
+# Older segment our links used, still read on import
+OLD_DOFUSBOOK_MODES = ('roxx-solver',)
 
 SLOT_COUNT = 16
 

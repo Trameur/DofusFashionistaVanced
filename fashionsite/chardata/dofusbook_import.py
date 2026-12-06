@@ -152,7 +152,8 @@ def is_stuffer_path(url):
     host, chemin = _host_and_path(url)
     chemin = chemin.partition('?')[0].partition('#')[0]
     return host in HOSTS and any(
-        '/%s/' % page in chemin for page in ('dofus-stuffer', roxx_norm.DOFUSBOOK_MODE))
+        '/%s/' % page in chemin
+        for page in ('dofus-stuffer', roxx_norm.DOFUSBOOK_MODE) + roxx_norm.OLD_DOFUSBOOK_MODES)
 
 
 def parse_norm_link(url):
