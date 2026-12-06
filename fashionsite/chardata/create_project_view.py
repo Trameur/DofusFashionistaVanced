@@ -19,6 +19,7 @@ import pickle
 from django.http import HttpResponseBadRequest, HttpResponseRedirect
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.utils.html import strip_tags
 from django.utils.translation import get_language, gettext
 from django.views.decorators.http import require_POST
 import json
@@ -40,6 +41,8 @@ from chardata.build_name import cleaned_at_creation
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.char_blobs import read_char_blob
+from chardata.fashion_action import settings_changed_since_the_set
+from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (DEFAULT_PRIORITY, FOCUS_LIMIT, GUARD_DEFAULT_PERCENT,
@@ -57,7 +60,7 @@ from chardata.weights_minimums import _caps, page_state
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
-from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
+from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, localized_stat_name
 from chardata.util import (build_section_url, json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
                            get_char_or_raise, TESTER_USERS, HttpResponseText,
                            remove_cache_for_char, version_reverse)
@@ -146,7 +149,7 @@ def setup(request, char_id=0):
         more = edit_options_context(request, char)
     base = base_stats_section(char, game_version, not is_new_char) if more else None
     locks = None if is_new_char else lock_section(request, char)
-    state = _get_state_from_char(char)
+    state = _get_state_from_char(char, request)
     forbids = None if is_new_char else forbid_section(char, state['forbids'])
 
     return set_response(request,
@@ -274,7 +277,7 @@ def save_project(request, char_id=0):
     if char_id > 0:
         remove_cache_for_char(char_id)
 
-    state = _get_state_from_char(char)
+    state = _get_state_from_char(char, request)
     if locked:
         state['locks'].update(locked)
     state['forbids']['notes'] = forbid_notes
@@ -412,8 +415,29 @@ def _store_turn_choice(request, char):
     if choice:
         set_options(char, choice)
 
+def live_checks(request, char, lock_notes):
+    """What the build details page flags without a solve: minimums above their cap, maximums under their minimum, locks the build cannot wear, settings changed since the set."""
+    weights = []
+    over = minimums_above_their_cap(char)
+    if over:
+        weights.append('%s %s' % (
+            strip_tags(gettext('Lower these <a href=%(mins_link)s>minimums</a>, which ask for more than this version can reach:') % {'mins_link': '#minimums'}),
+            ', '.join('%s (%s)' % (localized_stat_name(entry['name']), entry['max'])
+                      for entry in over)))
+    conflicts = maximums_below_their_minimum(char)
+    if conflicts:
+        weights.append('%s %s' % (
+            strip_tags(gettext('Raise these <a href=%(mins_link)s>maximums</a> or lower their minimums, as no set can be below its maximum and above its minimum at once:') % {'mins_link': '#minimums'}),
+            ', '.join('%s (%s)' % (localized_stat_name(entry['name']),
+                                   gettext('minimum %(minimum)s, maximum %(maximum)s') % {
+                                       'minimum': entry['min'], 'maximum': entry['max']})
+                      for entry in conflicts)))
+    return {'weights': weights,
+            'locks': sorted(lock_notes),
+            'changed': settings_changed_since_the_set(request, char) is True}
+
 # TODO: This state should be a class.
-def _get_state_from_char(char):
+def _get_state_from_char(char, request=None):
     aspect_list = get_char_aspects(char)
     aspects_checklist = _get_aspect_checklist(aspect_list)
     priority, play_mode = stored_choices(char)
@@ -437,6 +461,8 @@ def _get_state_from_char(char):
         state['locks'] = lock_section_state(char)
         state['forbids'] = forbid_section_state(char)
         state['gender'] = 1 if char.gender == 1 else 0
+        if request is not None:
+            state['checks'] = live_checks(request, char, state['locks']['notes'])
     return state
 
 def _get_state_from_post(request, game_version):

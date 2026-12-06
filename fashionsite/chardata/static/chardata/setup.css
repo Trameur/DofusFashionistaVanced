@@ -924,6 +924,15 @@ html.fm-modern .setup-draft {
     text-align: center;
 }
 
+.setup-checks {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+
+.setup-checks:empty {
+    margin: 0;
+}
+
 .setup-draft {
     max-width: 560px;
     margin: 0 auto 12px;

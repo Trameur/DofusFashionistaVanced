@@ -762,6 +762,24 @@ def search_gap(search):
     return max(bound - objective, 0.0) / objective
 
 
+def settings_changed_since_the_set(request, char):
+    """Whether the build's solver input now differs from the one its stored set was searched with, read only; None without a set or when the set kept no key."""
+    minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    search = getattr(minimal, 'search', None)
+    if not isinstance(search, dict) or 'key' not in search:
+        return None
+    try:
+        weights = get_stats_weights(char, persist=False)
+        if not any(value != 0 for value in weights.values()):
+            return True
+        key = _model_input(request, char, weights).cache_key()
+        return (key != search['key'] or guard_plan(char) != search.get('plan')
+                or tuple(search.get('turn', PLAIN_TURN)) != search_turn(char))
+    except Exception:
+        logger.exception('could not compare the settings of char %s with its set', char.id)
+        return None
+
+
 def continuation_input(request, char, minimal):
     """The input the stored set was solved on, when its search can go on; None otherwise."""
     search = getattr(minimal, 'search', None)

@@ -96,7 +96,7 @@
             <span class="setup-jumps-folds"><button type="button" id="setup-open-all" class="setup-action setup-jumps-fold">{% trans "Expand All" %}</button>
             <button type="button" id="setup-close-all" class="setup-action setup-jumps-fold">{% trans "Collapse All" %}</button></span>
         </nav>
-        <span id="setup-jumps-unsaved" class="small-explain setup-jumps-unsaved" role="status" data-message="{% trans 'Unsaved changes' %}"></span>
+        <span id="setup-jumps-unsaved" class="small-explain setup-jumps-unsaved" role="status" data-message="{% trans 'Unsaved changes' %}" data-changed-message="{% trans 'Settings changed since this set' %}"></span>
         <div id="setup-draft" class="setup-preview-keep setup-draft" role="group" aria-labelledby="setup-draft-question" hidden>
             <p id="setup-draft-question" class="setup-preview-keep-question" role="alert">{% trans "Restore your unsaved changes?" %}</p>
             <div class="setup-preview-keep-buttons">
@@ -187,6 +187,7 @@
                 <details id="setup-preview-details">
                     <summary class="setup-preview-summary big-text"><span id="setup-preview-title">{% trans "Weights and Minimums" %}</span><span id="setup-preview-badge" class="setup-badge" hidden></span></summary>
                     <div id="setup-preview-body" class="setup-preview-body">
+                        <p id="setup-checks-weights" class="red-text setup-checks" aria-live="polite"></p>
                         <div id="setup-preview-keep" class="setup-preview-keep" role="group" aria-labelledby="setup-preview-keep-question" hidden>
                             <p id="setup-preview-keep-question" class="setup-preview-keep-question" role="alert">{% trans "Keep your edits?" %}</p>
                             <p class="small-explain setup-preview-keep-hint">{% trans "Your last choice changes the preset values." %}</p>
@@ -427,6 +428,9 @@ function showSavedOptions(state, afterSave) {
     }
     if (state["gender"] !== undefined && typeof setupSexRestore === 'function') {
         setupSexRestore(state["gender"], afterSave);
+    }
+    if (state["checks"] && typeof setupChecksRestore === 'function') {
+        setupChecksRestore(state["checks"], afterSave);
     }
 }
 
