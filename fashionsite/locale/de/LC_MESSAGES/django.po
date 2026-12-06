@@ -5137,6 +5137,10 @@ msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
 #: chardata/templates/chardata/projdetails.html
+msgid "Settings changed since this set"
+msgstr "Einstellungen seit diesem Set geändert"
+
+#: chardata/templates/chardata/projdetails.html
 msgid "Restore your unsaved changes?"
 msgstr "Nicht gespeicherte Änderungen wiederherstellen?"
 

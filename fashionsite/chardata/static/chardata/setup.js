@@ -4050,6 +4050,52 @@ function setupBadgeMeansEdit(badge) {
     return !badge.hidden && badge.text !== '' && (badge.id !== 'setup-preview-badge' || !!badge.asking);
 }
 
+function setupStatusText(unsaved, changed, unsavedMessage, changedMessage) {
+    if (unsaved) {
+        return unsavedMessage;
+    }
+    return changed ? changedMessage : '';
+}
+
+function setupChecksToOpen(before, now, afterSave) {
+    var weights = (now.weights || []).join(' ');
+    var locks = now.locks || [];
+    var open = [];
+    if (before === null || afterSave) {
+        var weightsBefore = before === null ? '' : (before.weights || []).join(' ');
+        var locksBefore = before === null ? [] : before.locks || [];
+        if (weights && weights !== weightsBefore) {
+            open.push('setup-preview-details');
+        }
+        if (locks.some(function(slot) { return locksBefore.indexOf(slot) < 0; })) {
+            open.push('locks');
+        }
+    }
+    return open;
+}
+
+var setupChecksShown = null;
+
+function setupChecksRestore(checks, afterSave) {
+    var before = setupChecksShown;
+    setupChecksShown = checks;
+    setupWriteLive($('#setup-checks-weights'), (checks.weights || []).join(' '));
+    $.each(setupChecksToOpen(before, checks, !!afterSave), function(i, id) {
+        var el = document.getElementById(id);
+        if (el && el.tagName === 'DETAILS') {
+            el.open = true;
+        }
+    });
+    var $line = $('#setup-jumps-unsaved');
+    if (!$line.length) {
+        return;
+    }
+    $line.attr('data-changed', checks.changed ? '1' : '');
+    var unsaved = $line.text() !== '' && $line.text() === $line.attr('data-message');
+    setupWriteLive($line, setupStatusText(unsaved, !!checks.changed, $line.attr('data-message'),
+                                          $line.attr('data-changed-message') || ''));
+}
+
 function setupDraftSession(env) {
     var held = setupDraftRead(env.storage, env.key);
     var baseline = {};
@@ -4182,10 +4228,9 @@ $(document).ready(function() {
                 $chip.removeAttr('aria-describedby');
             }
         });
-        var message = any ? $unsaved.attr('data-message') : '';
-        if ($unsaved.text() !== message) {
-            $unsaved.text(message);
-        }
+        setupWriteLive($unsaved, setupStatusText(any, $unsaved.attr('data-changed') === '1',
+                                                 $unsaved.attr('data-message'),
+                                                 $unsaved.attr('data-changed-message') || ''));
     }
 
     function fire(el) {
