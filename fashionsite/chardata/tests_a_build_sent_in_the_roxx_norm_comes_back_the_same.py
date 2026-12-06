@@ -310,7 +310,7 @@ class EveryNormLinkReadsOfflineTests(_NormRoundTrip):
     def test_any_dofusbook_mode_with_a_norm_token_reads_through_the_norm(self):
         token = roxx_norm.encode(self.norm())
         for path in ('/desktop/fr/equipement/%s/objets' % roxx_norm.DOFUSBOOK_MODE,
-                     '/desktop/fr/equipement/roxx-solver/objets',
+                     '/desktop/fr/equipement/dofus-fashionista/objets',
                      '/desktop/es/equipement/un-autre-nom/objets', '/fr/equipement/objets'):
             with self.subTest(path=path):
                 build = self.read('https://www.dofusbook.net%s?stuff=%s' % (path, token))
@@ -324,7 +324,7 @@ class EveryNormLinkReadsOfflineTests(_NormRoundTrip):
                     % roxx_norm.DOFUSBOOK_MODE,
                     'https://www.dofusbook.net/desktop/fr/equipement/%s/objets'
                     % roxx_norm.DOFUSBOOK_MODE,
-                    'https://www.dofusbook.net/desktop/fr/equipement/roxx-solver/objets?stuff=!!',
+                    'https://www.dofusbook.net/desktop/fr/equipement/dofus-fashionista/objets?stuff=!!',
                     'https://roxxsolver.com/?build=%s' % token[:len(token) // 2],
                     'https://roxxsolver.com/?build=',
                     'https://roxxsolver.com/'):
