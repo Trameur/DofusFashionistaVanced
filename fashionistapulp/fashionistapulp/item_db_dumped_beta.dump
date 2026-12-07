@@ -8484,7 +8484,7 @@ INSERT INTO "item_descriptions" VALUES(34733,'en','Ekotrixanimas are souls who c
 INSERT INTO "item_descriptions" VALUES(34734,'en','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
 INSERT INTO "item_descriptions" VALUES(34735,'en','Ce sari peut faire office de maillot de bain.');
 INSERT INTO "item_descriptions" VALUES(34736,'en','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
-INSERT INTO "item_descriptions" VALUES(34737,'en','');
+INSERT INTO "item_descriptions" VALUES(34737,'en','La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.');
 INSERT INTO "item_descriptions" VALUES(34738,'en','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
 L''homme est de glace aux vérités ;
@@ -8514,7 +8514,7 @@ Et les flots ioniens ont lustré nos pieds nus. »
 INSERT INTO "item_descriptions" VALUES(34742,'en','"It''s the journey that counts, not the destination."
 
 — Elil, the first Bellaphone of Aerafal''s lineage');
-INSERT INTO "item_descriptions" VALUES(34743,'en','');
+INSERT INTO "item_descriptions" VALUES(34743,'en','Le plus lourd fardeau, c''est d''exister sans vivre.');
 INSERT INTO "item_descriptions" VALUES(34744,'en','Souvenir d''un amour interdit, fruit d''une passion oubliée ; de cette alliance émane encore une douce chaleur, pareille à celle de la terre labourée.');
 INSERT INTO "item_descriptions" VALUES(34745,'en','"The rock survives the storm."
 
@@ -8526,7 +8526,9 @@ INSERT INTO "item_descriptions" VALUES(34747,'en','« Garde-toi bien de la gloir
 INSERT INTO "item_descriptions" VALUES(34748,'en','"Alone, you go faster, but together, you go further."
 
 — Utu, the first Bellaphone of Dardondakal''s lineage');
-INSERT INTO "item_descriptions" VALUES(34749,'en','');
+INSERT INTO "item_descriptions" VALUES(34749,'en','« Le thé doit être amer comme la vie, mousseux comme l''amour et sucré comme la mort. »
+
+— un Bellaphone de la nécropole Ébène');
 INSERT INTO "item_descriptions" VALUES(34750,'en','« Ombres célestes, lumières abyssales,
 
 Splendides muses, nocturnes vestales,
@@ -8540,8 +8542,8 @@ Que continue le cycle des âmes. »
 INSERT INTO "item_descriptions" VALUES(34751,'en','"Death is just a step."
 
 — Eresh, the first Bellaphone of Grougalorasalar''s lineage');
-INSERT INTO "item_descriptions" VALUES(34752,'en','');
-INSERT INTO "item_descriptions" VALUES(34753,'en','');
+INSERT INTO "item_descriptions" VALUES(34752,'en','« Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu''elle répondit à l''appel du dragon turquoise, Aguabrial.');
+INSERT INTO "item_descriptions" VALUES(34753,'en','Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.');
 INSERT INTO "item_descriptions" VALUES(34754,'en','"Straight from the Source."
 
 — Tiama, the first Bellaphone of Aguabrial''s lineage, the eldest of the Bellaphones');
@@ -12673,7 +12675,7 @@ INSERT INTO "item_descriptions" VALUES(34733,'fr','Les ékokâtrix sont des âme
 INSERT INTO "item_descriptions" VALUES(34734,'fr','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
 INSERT INTO "item_descriptions" VALUES(34735,'fr','Ce sari peut faire office de maillot de bain.');
 INSERT INTO "item_descriptions" VALUES(34736,'fr','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
-INSERT INTO "item_descriptions" VALUES(34737,'fr','');
+INSERT INTO "item_descriptions" VALUES(34737,'fr','La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.');
 INSERT INTO "item_descriptions" VALUES(34738,'fr','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
 L''homme est de glace aux vérités ;
@@ -12703,7 +12705,7 @@ Et les flots ioniens ont lustré nos pieds nus. »
 INSERT INTO "item_descriptions" VALUES(34742,'fr','« Ce qui compte c''est le voyage, pas la destination. »
 
 — Elil, première Bellaphone de la lignée d''Aerafal');
-INSERT INTO "item_descriptions" VALUES(34743,'fr','');
+INSERT INTO "item_descriptions" VALUES(34743,'fr','Le plus lourd fardeau, c''est d''exister sans vivre.');
 INSERT INTO "item_descriptions" VALUES(34744,'fr','Souvenir d''un amour interdit, fruit d''une passion oubliée ; de cette alliance émane encore une douce chaleur, pareille à celle de la terre labourée.');
 INSERT INTO "item_descriptions" VALUES(34745,'fr','« La roche survit à la tempête. »
 
@@ -12715,7 +12717,9 @@ INSERT INTO "item_descriptions" VALUES(34747,'fr','« Garde-toi bien de la gloir
 INSERT INTO "item_descriptions" VALUES(34748,'fr','« Tout seul on va plus vite, ensemble on va plus loin. »
 
 — Utu, première Bellaphone de la lignée de Dardondakal');
-INSERT INTO "item_descriptions" VALUES(34749,'fr','');
+INSERT INTO "item_descriptions" VALUES(34749,'fr','« Le thé doit être amer comme la vie, mousseux comme l''amour et sucré comme la mort. »
+
+— un Bellaphone de la nécropole Ébène');
 INSERT INTO "item_descriptions" VALUES(34750,'fr','« Ombres célestes, lumières abyssales,
 
 Splendides muses, nocturnes vestales,
@@ -12729,8 +12733,8 @@ Que continue le cycle des âmes. »
 INSERT INTO "item_descriptions" VALUES(34751,'fr','« La mort n''est qu''une étape. »
 
 — Eresh, première Bellaphone de la lignée de Grougalorasalar');
-INSERT INTO "item_descriptions" VALUES(34752,'fr','');
-INSERT INTO "item_descriptions" VALUES(34753,'fr','');
+INSERT INTO "item_descriptions" VALUES(34752,'fr','« Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu''elle répondit à l''appel du dragon turquoise, Aguabrial.');
+INSERT INTO "item_descriptions" VALUES(34753,'fr','Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.');
 INSERT INTO "item_descriptions" VALUES(34754,'fr','« Cela coule de source. »
 
 — Tiama, première Bellaphone de la lignée d''Aguabrial, doyenne des Bellaphones');
@@ -16859,7 +16863,7 @@ INSERT INTO "item_descriptions" VALUES(34733,'es','Las ekocatrices son almas inc
 INSERT INTO "item_descriptions" VALUES(34734,'es','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
 INSERT INTO "item_descriptions" VALUES(34735,'es','Ce sari peut faire office de maillot de bain.');
 INSERT INTO "item_descriptions" VALUES(34736,'es','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
-INSERT INTO "item_descriptions" VALUES(34737,'es','');
+INSERT INTO "item_descriptions" VALUES(34737,'es','La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.');
 INSERT INTO "item_descriptions" VALUES(34738,'es','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
 L''homme est de glace aux vérités ;
@@ -16889,7 +16893,7 @@ Et les flots ioniens ont lustré nos pieds nus. »
 INSERT INTO "item_descriptions" VALUES(34742,'es','«Lo importante es el viaje, no el destino».
 
 —Elil, primera belíade del linaje de Aerafal');
-INSERT INTO "item_descriptions" VALUES(34743,'es','');
+INSERT INTO "item_descriptions" VALUES(34743,'es','Le plus lourd fardeau, c''est d''exister sans vivre.');
 INSERT INTO "item_descriptions" VALUES(34744,'es','Souvenir d''un amour interdit, fruit d''une passion oubliée ; de cette alliance émane encore une douce chaleur, pareille à celle de la terre labourée.');
 INSERT INTO "item_descriptions" VALUES(34745,'es','«La roca sobrevive a la tormenta».
 
@@ -16901,7 +16905,9 @@ INSERT INTO "item_descriptions" VALUES(34747,'es','« Garde-toi bien de la gloir
 INSERT INTO "item_descriptions" VALUES(34748,'es','«Solos vamos más rápido, pero juntos llegamos más lejos».
 
 —Utu, primera belíade del linaje de Dardondakal');
-INSERT INTO "item_descriptions" VALUES(34749,'es','');
+INSERT INTO "item_descriptions" VALUES(34749,'es','« Le thé doit être amer comme la vie, mousseux comme l''amour et sucré comme la mort. »
+
+— un Bellaphone de la nécropole Ébène');
 INSERT INTO "item_descriptions" VALUES(34750,'es','« Ombres célestes, lumières abyssales,
 
 Splendides muses, nocturnes vestales,
@@ -16915,8 +16921,8 @@ Que continue le cycle des âmes. »
 INSERT INTO "item_descriptions" VALUES(34751,'es','«La muerte no es más que una etapa».
 
 —Eresh, primera belíade del linaje de Grugalorasalar');
-INSERT INTO "item_descriptions" VALUES(34752,'es','');
-INSERT INTO "item_descriptions" VALUES(34753,'es','');
+INSERT INTO "item_descriptions" VALUES(34752,'es','« Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu''elle répondit à l''appel du dragon turquoise, Aguabrial.');
+INSERT INTO "item_descriptions" VALUES(34753,'es','Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.');
 INSERT INTO "item_descriptions" VALUES(34754,'es','«Más claro, agua de la Fuente».
 
 —Tiama, primera belíade del linaje de Aguabrial y decana de los belíades');
@@ -21028,7 +21034,7 @@ INSERT INTO "item_descriptions" VALUES(34733,'pt','Os Ekocaltrizes são almas qu
 INSERT INTO "item_descriptions" VALUES(34734,'pt','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
 INSERT INTO "item_descriptions" VALUES(34735,'pt','Ce sari peut faire office de maillot de bain.');
 INSERT INTO "item_descriptions" VALUES(34736,'pt','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
-INSERT INTO "item_descriptions" VALUES(34737,'pt','');
+INSERT INTO "item_descriptions" VALUES(34737,'pt','La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.');
 INSERT INTO "item_descriptions" VALUES(34738,'pt','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
 L''homme est de glace aux vérités ;
@@ -21058,7 +21064,7 @@ Et les flots ioniens ont lustré nos pieds nus. »
 INSERT INTO "item_descriptions" VALUES(34742,'pt','"O que importa é a jornada, não o destino."
 
 — Elil, primeira Beléfone da linhagem de Aerafal');
-INSERT INTO "item_descriptions" VALUES(34743,'pt','');
+INSERT INTO "item_descriptions" VALUES(34743,'pt','Le plus lourd fardeau, c''est d''exister sans vivre.');
 INSERT INTO "item_descriptions" VALUES(34744,'pt','Souvenir d''un amour interdit, fruit d''une passion oubliée ; de cette alliance émane encore une douce chaleur, pareille à celle de la terre labourée.');
 INSERT INTO "item_descriptions" VALUES(34745,'pt','"A rocha sobrevive à tempestade."
 
@@ -21070,7 +21076,9 @@ INSERT INTO "item_descriptions" VALUES(34747,'pt','« Garde-toi bien de la gloir
 INSERT INTO "item_descriptions" VALUES(34748,'pt','"Sozinhos vamos mais rápido, mas juntos vamos mais longe."
 
 — Utu, primeira Beléfone da linhagem de Dardondakal');
-INSERT INTO "item_descriptions" VALUES(34749,'pt','');
+INSERT INTO "item_descriptions" VALUES(34749,'pt','« Le thé doit être amer comme la vie, mousseux comme l''amour et sucré comme la mort. »
+
+— un Bellaphone de la nécropole Ébène');
 INSERT INTO "item_descriptions" VALUES(34750,'pt','« Ombres célestes, lumières abyssales,
 
 Splendides muses, nocturnes vestales,
@@ -21084,8 +21092,8 @@ Que continue le cycle des âmes. »
 INSERT INTO "item_descriptions" VALUES(34751,'pt','"A morte é apenas uma etapa."
 
 — Eresh, primeira Beléfone da linhagem de Grugalorasalar');
-INSERT INTO "item_descriptions" VALUES(34752,'pt','');
-INSERT INTO "item_descriptions" VALUES(34753,'pt','');
+INSERT INTO "item_descriptions" VALUES(34752,'pt','« Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu''elle répondit à l''appel du dragon turquoise, Aguabrial.');
+INSERT INTO "item_descriptions" VALUES(34753,'pt','Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.');
 INSERT INTO "item_descriptions" VALUES(34754,'pt','"Isso é claro como água."
 
 — Tiama, primeira Beléfone da linhagem de Aguabrial, a mais velha das Beléfones');
@@ -25222,7 +25230,7 @@ INSERT INTO "item_descriptions" VALUES(34733,'de','Echokatrizen sind Seelen, die
 INSERT INTO "item_descriptions" VALUES(34734,'de','Ces sandales sont à la fois confortables à porter et efficaces pour mettre des coups de tatane.');
 INSERT INTO "item_descriptions" VALUES(34735,'de','Ce sari peut faire office de maillot de bain.');
 INSERT INTO "item_descriptions" VALUES(34736,'de','La forme des écailles de thalassydre fait qu''elles sont particulièrement utilisées sur des armes.');
-INSERT INTO "item_descriptions" VALUES(34737,'de','');
+INSERT INTO "item_descriptions" VALUES(34737,'de','La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.');
 INSERT INTO "item_descriptions" VALUES(34738,'de','Chacun tourne en réalités,
 Autant qu''il peut, ses propres songes :
 L''homme est de glace aux vérités ;
@@ -25252,7 +25260,7 @@ Et les flots ioniens ont lustré nos pieds nus. »
 INSERT INTO "item_descriptions" VALUES(34742,'de','„Was zählt, ist der Weg, nicht das Ziel.“
 
 – Elil, die erste Bellaphone aus Aerafals Linie');
-INSERT INTO "item_descriptions" VALUES(34743,'de','');
+INSERT INTO "item_descriptions" VALUES(34743,'de','Le plus lourd fardeau, c''est d''exister sans vivre.');
 INSERT INTO "item_descriptions" VALUES(34744,'de','Souvenir d''un amour interdit, fruit d''une passion oubliée ; de cette alliance émane encore une douce chaleur, pareille à celle de la terre labourée.');
 INSERT INTO "item_descriptions" VALUES(34745,'de','„Der Fels überdauert den Sturm.“
 
@@ -25264,7 +25272,9 @@ INSERT INTO "item_descriptions" VALUES(34747,'de','« Garde-toi bien de la gloir
 INSERT INTO "item_descriptions" VALUES(34748,'de','„Wer allein geht, kommt schneller voran. Wer gemeinsam geht, kommt weiter.“
 
 – Utu, die erste Bellaphone aus Dardondakals Linie');
-INSERT INTO "item_descriptions" VALUES(34749,'de','');
+INSERT INTO "item_descriptions" VALUES(34749,'de','« Le thé doit être amer comme la vie, mousseux comme l''amour et sucré comme la mort. »
+
+— un Bellaphone de la nécropole Ébène');
 INSERT INTO "item_descriptions" VALUES(34750,'de','« Ombres célestes, lumières abyssales,
 
 Splendides muses, nocturnes vestales,
@@ -25278,8 +25288,8 @@ Que continue le cycle des âmes. »
 INSERT INTO "item_descriptions" VALUES(34751,'de','„Der Tod ist nur eine Etappe.“
 
 – Eresh, die erste Bellaphone aus Grougalorasalars Linie');
-INSERT INTO "item_descriptions" VALUES(34752,'de','');
-INSERT INTO "item_descriptions" VALUES(34753,'de','');
+INSERT INTO "item_descriptions" VALUES(34752,'de','« Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu''elle répondit à l''appel du dragon turquoise, Aguabrial.');
+INSERT INTO "item_descriptions" VALUES(34753,'de','Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.');
 INSERT INTO "item_descriptions" VALUES(34754,'de','„Klar wie Quellwasser.“
 
 – Tiama, die erste Bellaphone aus Aguabrials Linie und Älteste der Bellaphone');
@@ -160465,6 +160475,7 @@ INSERT INTO "monster_spell_levels" VALUES(33492,1,2,1,6);
 INSERT INTO "monster_spell_levels" VALUES(33493,1,4,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33494,1,3,0,0);
 INSERT INTO "monster_spell_levels" VALUES(33505,1,3,0,0);
+INSERT INTO "monster_spell_levels" VALUES(33505,2,3,0,0);
 INSERT INTO "monster_spell_levels" VALUES(33506,1,3,1,2);
 INSERT INTO "monster_spell_levels" VALUES(33507,1,3,2,5);
 INSERT INTO "monster_spell_levels" VALUES(33511,1,3,1,1);
@@ -160536,6 +160547,7 @@ INSERT INTO "monster_spell_levels" VALUES(33728,1,4,1,6);
 INSERT INTO "monster_spell_levels" VALUES(33729,1,4,1,8);
 INSERT INTO "monster_spell_levels" VALUES(33730,1,4,1,1);
 INSERT INTO "monster_spell_levels" VALUES(33732,1,3,0,0);
+INSERT INTO "monster_spell_levels" VALUES(33732,2,3,0,0);
 INSERT INTO "monster_spell_levels" VALUES(33738,1,4,1,3);
 INSERT INTO "monster_spell_levels" VALUES(33739,1,3,1,4);
 INSERT INTO "monster_spell_levels" VALUES(33740,1,4,2,5);
@@ -202916,11 +202928,11 @@ INSERT INTO "monster_spell_names" VALUES(32783,'pt','Blindécaille','- Éteint :
 - Enflammé : Retire du Tacle.');
 INSERT INTO "monster_spell_names" VALUES(32783,'de','Blindécaille','- Éteint : Réduit les dommages infligés à la cible pendant 1 tour.
 - Enflammé : Retire du Tacle.');
-INSERT INTO "monster_spell_names" VALUES(32784,'en','Brasillons enflammés','Summons  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(32784,'fr','Brasillons enflammés','Invoque : Brasillon');
-INSERT INTO "monster_spell_names" VALUES(32784,'es','Brasillons enflammés','Invoca:  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(32784,'pt','Brasillons enflammés','Invoca:  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(32784,'de','Brasillons enflammés','Beschwört:  Brasillon');
+INSERT INTO "monster_spell_names" VALUES(32784,'en','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(32784,'fr','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(32784,'es','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(32784,'pt','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(32784,'de','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
 INSERT INTO "monster_spell_names" VALUES(32785,'en','Brûlot','- Éteint : Occasionne des dommages Feu et applique un poison Feu.
 - Enflammé : Occasionne des dommages Feu.');
 INSERT INTO "monster_spell_names" VALUES(32785,'fr','Brûlot','- Éteint : Occasionne des dommages Feu et applique un poison Feu.
@@ -203719,7 +203731,7 @@ Reinforced mode:
 • Applies the Unmovable state on monsters affected by Emerald Gust for 2 turns.');
 INSERT INTO "monster_spell_names" VALUES(33058,'fr','Typhon','Mode Aventure :
 Applique au lanceur un bouclier.
-Applique l''état Bourrasque Émeraude pendant 2 tours sur un ennemi aléatoire. À la fin du prochain tour de Zuhul, la cible occasionne des dommages Air en zone autour d''elle.
+Applique l''état Bourrasque Émeraude pendant 2 tours sur un ennemi aléatoire. Au début du prochain tour de Zuhul, la cible occasionne des dommages Air en zone autour d''elle.
 
 Mode avancé :
 • Applique désormais Bourrasque Émeraude sur 2 ennemis aléatoires,
@@ -203776,10 +203788,10 @@ Occasionne des dommages Terre en zone Carré 1 et retire des PA ésquivables à 
 
 Mode avancé :
 • Retire désormais 3 PA ésquivables,
-• La zone devient un Carré 2,
-• Applique l''état Boue Ocre pendant 1 tour : si la cible subit une attaque ennemie, elle perd 1 PA non ésquivable.
+• La zone devient un Carré 2.
 
 Mode renforcé :
+• Applique l''état Boue Ocre à la cible pendant 1 tour.
 • Quand un monstre Ocre allié occasionne des dommages à un joueur dans l''état Boue Ocre, le monstre change de forme.');
 INSERT INTO "monster_spell_names" VALUES(33068,'es','Asfixia','Modo aventura:
 Ocasiona daños de tierra en zona de cuadrado 1 y retira PA esquivables al objetivo.
@@ -203875,7 +203887,7 @@ Mode avancé :
 
 Mode renforcé :
 • Le Titan applique également le sort sur un monstre Ivoire allié,
-• À chaque ligne de dégâts subie, le monstre calque ses déplacements sur ceux du joueur attaquant.');
+• À chaque fois qu''il subit des dommages ennemis, il se déplace jusqu''au corps-à-corps de son attaquant.');
 INSERT INTO "monster_spell_names" VALUES(33081,'es','Consagración','Modo aventura:
 Reduce los daños que sufre el lanzador en el primer ataque recibido.
 
@@ -206122,11 +206134,11 @@ INSERT INTO "monster_spell_names" VALUES(33757,'pt','Blindécaille','- Éteint :
 - Enflammé : Retire du Tacle.');
 INSERT INTO "monster_spell_names" VALUES(33757,'de','Blindécaille','- Éteint : Réduit les dommages infligés à la cible pendant 1 tour.
 - Enflammé : Retire du Tacle.');
-INSERT INTO "monster_spell_names" VALUES(33758,'en','Brasillons enflammés','Summons  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(33758,'fr','Brasillons enflammés','Invoque : Brasillon');
-INSERT INTO "monster_spell_names" VALUES(33758,'es','Brasillons enflammés','Invoca:  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(33758,'pt','Brasillons enflammés','Invoca:  Brasillon');
-INSERT INTO "monster_spell_names" VALUES(33758,'de','Brasillons enflammés','Beschwört:  Brasillon');
+INSERT INTO "monster_spell_names" VALUES(33758,'en','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(33758,'fr','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(33758,'es','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(33758,'pt','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
+INSERT INTO "monster_spell_names" VALUES(33758,'de','Brasillons enflammés','Invoque 2 Brasillons enflammés.');
 INSERT INTO "monster_spell_names" VALUES(33759,'en','Brûlot','- Éteint : Occasionne des dommages Feu et applique un poison Feu.
 - Enflammé : Occasionne des dommages Feu.');
 INSERT INTO "monster_spell_names" VALUES(33759,'fr','Brûlot','- Éteint : Occasionne des dommages Feu et applique un poison Feu.
