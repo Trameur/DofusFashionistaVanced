@@ -551075,7 +551075,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/10371-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10371-128.png"
             },
-            "description": "",
+            "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.",
             "recipe": [
                 {
                     "item_ankama_id": 34719,
@@ -552385,7 +552385,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/1344-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1344-128.png"
             },
-            "description": "",
+            "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre.",
             "recipe": [
                 {
                     "item_ankama_id": 34725,
@@ -553838,7 +553838,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/1346-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/1346-128.png"
             },
-            "description": "",
+            "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène",
             "recipe": [
                 {
                     "item_ankama_id": 34731,
@@ -554493,7 +554493,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/11391-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/11391-128.png"
             },
-            "description": "",
+            "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial.",
             "recipe": [
                 {
                     "item_ankama_id": 34734,
@@ -554726,7 +554726,7 @@
                 "icon": "https://api.dofusdu.de/dofus3beta/v1/img/item/10373-64.png",
                 "sd": "https://api.dofusdu.de/dofus3beta/v1/img/item/10373-128.png"
             },
-            "description": "",
+            "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.",
             "recipe": [
                 {
                     "item_ankama_id": 34735,
