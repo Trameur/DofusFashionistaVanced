@@ -4,6 +4,7 @@
     py fashionsite/manage.py tune_weights --version dofus3 --out <folder outside the repository> [--scenarios plain]
     py fashionsite/manage.py tune_weights --version dofus3 --out <folder> --dry-run --processes 1
     py fashionsite/manage.py tune_weights --version dofus3 --out <folder> --ship <run folder>
+    py fashionsite/manage.py tune_weights --version dofus3 --out <folder> --ship <run folder> --merge
 
 A run only writes into --out. --ship is the one option that writes the version's weight_tables file.
 """
@@ -116,6 +117,8 @@ class Command(BaseCommand):
         parser.add_argument('--probe', type=int, metavar='N', help='time N instances at --processes and stop')
         parser.add_argument('--dry-run', action='store_true', help='tune the two smoke instances, write no cell')
         parser.add_argument('--ship', metavar='RUN', help='write the weight table of the run folder RUN')
+        parser.add_argument('--merge', action='store_true',
+                            help='with --ship, replace only the cells of the classes RUN tuned')
 
     def handle(self, *args, **options):
         out = os.path.abspath(options['out'])
@@ -123,7 +126,7 @@ class Command(BaseCommand):
             raise CommandError('--out must be outside the repository: %s' % out)
         game_version = options['version']
         if options['ship']:
-            return self._ship(os.path.abspath(options['ship']), game_version)
+            return self._ship(os.path.abspath(options['ship']), game_version, options['merge'])
         cells = self._cells(options)
         if options['plan']:
             return self._plan(cells, options['processes'], out)
@@ -174,11 +177,16 @@ class Command(BaseCommand):
         walls = [wall for wall in walls if wall]
         return sum(walls) / len(walls) if walls else None
 
-    def _ship(self, run_path, game_version):
+    def _ship(self, run_path, game_version, merge=False):
         if not os.path.isdir(os.path.join(run_path, 'cells')):
             raise CommandError('not a run folder: %s' % run_path)
         table = tuning.ship_table(run_path, game_version)
         path = os.path.join(DIRECTORY, '%s.json' % game_version)
+        if merge:
+            if not os.path.isfile(path):
+                raise CommandError('no table to merge into: %s' % path)
+            with open(path, encoding='utf-8') as handle:
+                table = tuning.merge_table(json.load(handle), table)
         os.makedirs(DIRECTORY, exist_ok=True)
         with open(path, 'w', encoding='utf-8', newline='\n') as handle:
             json.dump(table, handle, sort_keys=True, indent=1)
