@@ -645,21 +645,17 @@ RACE_TO_BUILD_PROFILE = {
             'airdam': 6.0,
         },
     },
-    # Reach and vitality read by class_reach; cridam measured at 0.24 of flat damage, no damage spell takes range
-    # and its AP removal cannot be dodged, so neither stat helps. Lock, dodge, pushback and heals are judged on
-    # the kit (meta/dofus3_3.8/bellaphone_kit_0812.md in the loop folder)
+    # Reach and vitality read by class_reach: no damage spell takes range and its AP removal cannot be dodged.
+    # Dodge and heals are judged on the kit (meta/dofus3_3.8/bellaphone_kit_0812.md in the loop folder). On the
+    # 3.8.2.5 door bench (bellaphone_variants_grid_0812.json) a cridam of 0.25 and a pushback weight of 0.1 cost
+    # water up to 4.4% of the turn, and air without range lost 1.8% (plain) and 11.5% (glass cannon)
     'Bellaphone': {
         'all': {
             'meleeness': 0.1,
             'range_importance': 0.0,
             'vit_importance': 0.7,
-            'lock_importance': 0.4,
             'dodge_importance': 0.3,
-            'apred_importance': 0.0,
-            'mpred_importance': 0.0,
-            'pshdam_importance': 0.1,
             'heals_importance': 0.05,
-            'cridam': 0.25,
             'pow_power': 1.0,
         },
         'str': {
@@ -673,6 +669,8 @@ RACE_TO_BUILD_PROFILE = {
         },
         'agi': {
             'airdam': 6.0,
+            # Its range pieces carry its best air sets: +11.3% turn plain, 0 in glass cannon
+            'range_importance': 0.5,
         },
     },
 }
