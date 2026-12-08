@@ -32,6 +32,8 @@ STAT_MAP = {
     'Damage': 'Damage', 'Pods': 'Pods', '% Critical Hits': 'Critical Hits',
     'Pushback Damage': 'Pushback Damage', 'Critical Resistance': 'Critical Resist',
     'Pushback Resistance': 'Pushback Resist',
+    'Collision Damage': 'Pushback Damage',
+    'Collision Resistance': 'Pushback Resist',
     '% Earth Resistance': '% Earth Resist', '% Fire Resistance': '% Fire Resist',
     '% Water Resistance': '% Water Resist', '% Air Resistance': '% Air Resist',
     '% Neutral Resistance': '% Neutral Resist',

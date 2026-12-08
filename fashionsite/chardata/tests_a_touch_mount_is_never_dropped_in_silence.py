@@ -96,6 +96,12 @@ class ATouchMountIsNeverDroppedInSilenceTests(SimpleTestCase):
                     written = json.load(fh)
         return code, printed.getvalue().splitlines(), written, session
 
+    def test_the_collision_wording_of_1_75_1_reads_as_pushback(self):
+        self.assertEqual(
+            [[40, 40, 'Pushback Damage'], [30, 30, 'Pushback Resist']],
+            self.mounts.parse_effects(_page('40 Collision Damage',
+                                            '30 Collision Resistance')))
+
     def test_a_page_ankama_does_not_publish_is_one_line_that_is_not_a_warning(self):
         code, lines, written, session = self._run(
             {'3': [_response(200, EBONY)], '75': [_response(404)]})

@@ -35,6 +35,8 @@ SIMPLE_STATS = {
     'resistance critique': 'Critical Resist',
     'dommages poussee': 'Pushback Damage',
     'resistance poussee': 'Pushback Resist',
+    'dommages de collision': 'Pushback Damage',
+    'resistance aux collisions': 'Pushback Resist',
 }
 
 # Manual fixes keyed by English items_touch.db name; they win over the scrape.
@@ -101,6 +103,8 @@ ENGLISH_SIMPLE_STATS = {
     'critical resistance': 'Critical Resist',
     'pushback damage': 'Pushback Damage',
     'pushback resistance': 'Pushback Resist',
+    'collision damage': 'Pushback Damage',
+    'collision resistance': 'Pushback Resist',
 }
 _EN_PCT_RESIST_RE = re.compile(
     r'^(\d+)\s*%\s*(Air|Water|Fire|Earth|Neutral)\s+Resistance$', re.I)
