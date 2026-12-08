@@ -229,9 +229,10 @@ class TheClaimsPointAtThingsThatExistTests(TestCase):
         self.assertIn('These pieces do not exist here and were left out',
                       self._template('main-header.html'))
 
-    def test_the_site_runs_dofus3_on_the_3_7_data(self):
+    def test_the_site_runs_dofus3_on_the_3_7_data_or_newer(self):
         import fashionista_version as ours
-        self.assertTrue(ours.FASHIONISTA_VERSION.startswith('3.7.'))
+        patch = tuple(int(part) for part in ours.FASHIONISTA_VERSION.split('.')[:2])
+        self.assertGreaterEqual(patch, (3, 7))
 
     def test_a_strong_potion_moves_the_whole_neutral_roll_and_no_steal_or_heal(self):
         from fashionistapulp.dofus_constants import FIRE, NEUTRAL

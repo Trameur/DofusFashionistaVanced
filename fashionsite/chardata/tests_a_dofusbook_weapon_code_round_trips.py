@@ -18,7 +18,7 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 _VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 _LINK = 'https://www.dofusbook.net/fr/stuff/7894460-zobal-m-200'
 _HIDSAD_BOW = 1355
-_HUNTING_KNIFE = 1934
+_LUMBERJACK_HATCHET = 2587
 
 
 def _field(kind):
@@ -143,7 +143,7 @@ class AnImportThenAnExportKeepsTheConversionTests(TestCase):
         return preview, Char.objects.order_by('-id').first()
 
     def _export(self, char):
-        ankama_ids = [self.hat.ankama_id, _HIDSAD_BOW, _HUNTING_KNIFE]
+        ankama_ids = [self.hat.ankama_id, _HIDSAD_BOW, _LUMBERJACK_HATCHET]
         answer = mock.MagicMock()
         answer.__enter__.return_value = answer
         answer.read.return_value = json.dumps(
@@ -156,7 +156,7 @@ class AnImportThenAnExportKeepsTheConversionTests(TestCase):
         for weapon, level, codes, chosen in (
                 (_HIDSAD_BOW, 200, {'fm_weapon': 'df-100', 'fm_heal_weapon': 'pve-10'},
                  {'damage': (FIRE, 'strong'), 'heal': (WATER, 'weak')}),
-                (_HUNTING_KNIFE, 1, {'fm_weapon': 'da-10'}, {'damage': (AIR, 'weak')})):
+                (_LUMBERJACK_HATCHET, 1, {'fm_weapon': 'da-10'}, {'damage': (AIR, 'weak')})):
             with self.subTest(weapon=weapon, level=level):
                 preview, char = self._import(self._build(weapon, level, **codes))
                 self.assertIn('import-link-weapon-forge', preview)
@@ -193,7 +193,7 @@ class AnImportThenAnExportKeepsTheConversionTests(TestCase):
                          char.weapon_forge)
 
     def test_a_link_without_a_code_leaves_the_build_auto(self):
-        preview, char = self._import(self._build(_HUNTING_KNIFE, 1))
+        preview, char = self._import(self._build(_LUMBERJACK_HATCHET, 1))
         self.assertNotIn('import-link-fm-weapon', preview)
         self.assertNotIn('import-link-weapon-forge', preview)
         self.assertEqual('', char.weapon_forge)
@@ -203,7 +203,7 @@ class AnImportThenAnExportKeepsTheConversionTests(TestCase):
         self.assertNotIn('export-weapon-forge', self._export(char))
 
     def test_a_build_without_a_weapon_has_no_weapon_note(self):
-        build = self._build(_HUNTING_KNIFE, 200, fm_weapon='df-100')
+        build = self._build(_LUMBERJACK_HATCHET, 200, fm_weapon='df-100')
         build['item_ids'] = [self.hat.id]
         _preview, char = self._import(build)
         self.assertNotIn('export-weapon-forge', self._export(char))

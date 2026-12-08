@@ -26,19 +26,21 @@ class AnItemMarkedDracoruneImpossibleTakesNoDracoruneTests(SimpleTestCase):
             with self.subTest(version=version):
                 self.assertEqual(
                     set(), {flag for flag in flags if 'dracorune' in flag.lower()}
-                    - {dracorune_terms.NO_DRACORUNE_FLAG})
+                    - dracorune_terms.NO_DRACORUNE_FLAGS)
 
-    def test_the_beta_marks_eleven_items(self):
-        structure = get_structure('beta')
-        marked = [item for item in structure.get_concatenated_items_lists()
-                  if dracorune_terms.NO_DRACORUNE_FLAG in item.flags]
-        self.assertEqual(11, len(marked))
+    def test_the_beta_and_dofus3_mark_eleven_items(self):
+        for version in ('beta', 'dofus3'):
+            structure = get_structure(version)
+            marked = [item for item in structure.get_concatenated_items_lists()
+                      if dracorune_terms.NO_DRACORUNE_FLAGS & set(item.flags)]
+            with self.subTest(version=version):
+                self.assertEqual(11, len(marked))
 
     def test_a_marked_ring_is_refused_while_another_ring_is_not(self):
         structure = get_structure('beta')
         runes = load_runes('beta')
         band = structure.get_item_by_id(BOREALIS_BAND)
-        self.assertIn(dracorune_terms.NO_DRACORUNE_FLAG, band.flags)
+        self.assertTrue(dracorune_terms.NO_DRACORUNE_FLAGS & set(band.flags))
         self.assertFalse(dracorune_terms.is_eligible(band, structure, runes))
         other = next(item for item in structure.get_concatenated_items_lists()
                      if item.type == band.type and not item.flags)
@@ -48,6 +50,6 @@ class AnItemMarkedDracoruneImpossibleTakesNoDracoruneTests(SimpleTestCase):
         structure = get_structure('beta')
         runes = load_runes('beta')
         items = [item for item in structure.get_concatenated_items_lists()
-                 if dracorune_terms.NO_DRACORUNE_FLAG in item.flags]
+                 if dracorune_terms.NO_DRACORUNE_FLAGS & set(item.flags)]
         found, _problems = dracorune_terms.candidates(items, runes, structure)
         self.assertEqual({}, found)

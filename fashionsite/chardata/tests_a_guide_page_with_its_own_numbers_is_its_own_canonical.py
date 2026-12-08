@@ -68,8 +68,10 @@ class TheCanonicalFollowsWhatThePageSaysTests(SimpleTestCase):
     def test_the_lock_and_dodge_and_trophy_pages(self):
         from chardata.guides_content import canonical_versions, guide_canonical_version
         from fashionistapulp.game_versions import version_keys
-        self.assertEqual(version_keys(), canonical_versions('lock-and-dodge'))
-        self.assertEqual('beta', guide_canonical_version('lock-and-dodge', 'beta'))
+        # The Beta and Dofus 3 both read the 3.8 numbers
+        self.assertEqual([version for version in version_keys() if version != 'beta'],
+                         canonical_versions('lock-and-dodge'))
+        self.assertEqual('dofus3', guide_canonical_version('lock-and-dodge', 'beta'))
         self.assertEqual(['dofus3', 'dofus2', 'touch'],
                          canonical_versions('dofus-and-trophies'))
         self.assertEqual('dofus3', guide_canonical_version('dofus-and-trophies', 'beta'))

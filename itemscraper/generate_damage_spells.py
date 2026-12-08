@@ -2204,7 +2204,11 @@ def _stack_limit_from_description(spell: Mapping[str, Any]) -> Optional[int]:
     """Stack cap from the fr and en text, when both agree (Eliotrope portals)."""
     caps = set()
     for lang, pattern in _STACK_CAP_IN_TEXT.items():
-        match = pattern.search(spell.get("description_%s" % lang) or "")
+        text = spell.get("description_%s" % lang) or ""
+        # "[!]" marks a text left in French
+        if lang != "fr" and text.startswith("[!]"):
+            continue
+        match = pattern.search(text)
         if not match:
             return None
         caps.add(int(match.group(1)))

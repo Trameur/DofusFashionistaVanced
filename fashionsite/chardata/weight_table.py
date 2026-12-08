@@ -17,6 +17,9 @@ from fashionistapulp.dofus_constants import CHARACTER_CLASSES, DAMAGE_TYPES, MAI
 logger = logging.getLogger(__name__)
 
 GRID_CLASSES = filter_classes_for_version(CHARACTER_CLASSES, 'dofus3')
+#: no cell in the shipped table, the engine weighs them until a run tunes them
+UNTUNED_CLASSES = ('Bellaphone',)
+TUNED_CLASSES = [char_class for char_class in GRID_CLASSES if char_class not in UNTUNED_CLASSES]
 
 DIRECTORY = os.path.join(os.path.dirname(__file__), 'weight_tables')
 VERSIONS = ('dofus3',)
@@ -168,18 +171,19 @@ def engine_ratios(char_class, elements, scenario, game_version):
     return ratios
 
 
-def engine_digest(game_version):
+def engine_digest(game_version, classes=None):
     """sha1 of the table-less weights of the grid and of ENGINE_PARAMS: it moves when the engine does."""
     from chardata.smart_build import ENGINE_PARAMS
-    if game_version not in _DIGESTS:
-        _DIGESTS[game_version] = _compute_engine_digest(game_version, ENGINE_PARAMS)
-    return _DIGESTS[game_version]
+    classes = tuple(GRID_CLASSES if classes is None else classes)
+    if (game_version, classes) not in _DIGESTS:
+        _DIGESTS[(game_version, classes)] = _compute_engine_digest(game_version, ENGINE_PARAMS, classes)
+    return _DIGESTS[(game_version, classes)]
 
 
-def _compute_engine_digest(game_version, engine_params):
+def _compute_engine_digest(game_version, engine_params, classes=None):
     digest = hashlib.sha1()
     digest.update(json.dumps(engine_params, sort_keys=True, default=list).encode('utf-8'))
-    for char_class in GRID_CLASSES:
+    for char_class in (GRID_CLASSES if classes is None else classes):
         for elements in grid_element_sets():
             for scenario in SCENARIOS:
                 weights = engine_weights(char_class, elements, scenario, game_version)

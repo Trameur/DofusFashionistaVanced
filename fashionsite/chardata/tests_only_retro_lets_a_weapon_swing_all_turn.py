@@ -10,7 +10,7 @@ PULP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 
 # version -> (db file, weapons carrying a per-turn use limit)
 BASES = {
-    'dofus3': ('items.db', 766),
+    'dofus3': ('items.db', 779),
     'beta': ('items_beta.db', 779),
     'dofus2': ('items_dofus2.db', 723),
     'touch': ('items_touch.db', 698),

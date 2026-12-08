@@ -32,7 +32,8 @@ SOLEMN_SCYTHE = 33230
 
 SACRIER = {TRANSFUSION, RETRIBUTION, PUNISHMENT}
 EXPECTED = {
-    'dofus3': {'Cra': {REPRISAL}, 'Masqueraider': {MASQUERADE}, 'Sacrier': SACRIER},
+    'dofus3': {'Cra': {REPRISAL}, 'Masqueraider': {MASQUERADE}, 'Sacrier': SACRIER,
+               'Bellaphone': {OPALINE_SWORD, SOLEMN_SCYTHE}},
     'beta': {'Cra': {REPRISAL}, 'Masqueraider': {MASQUERADE}, 'Sacrier': SACRIER,
              'Bellaphone': {OPALINE_SWORD, SOLEMN_SCYTHE}},
     'dofus2': {'Masqueraider': {MASQUERADE}, 'Sacrier': SACRIER},

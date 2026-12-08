@@ -38,6 +38,18 @@ def stand_in_runes(testcase):
         testcase.addCleanup(patcher.stop)
 
 
+def without_runes_file(testcase):
+    """Takes the Dofus 3 runes file away for the length of the test."""
+    def fake(version, folder=None):
+        return None if version == VERSION and folder is None else REAL_LOAD(version, folder)
+
+    for target in ('fashionistapulp.dracorunes.load_runes',
+                   'fashionistapulp.modelresult.load_runes'):
+        patcher = mock.patch(target, fake)
+        patcher.start()
+        testcase.addCleanup(patcher.stop)
+
+
 def runes():
     return REAL_LOAD('beta')
 

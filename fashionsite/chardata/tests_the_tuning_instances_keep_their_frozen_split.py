@@ -15,7 +15,7 @@ from fashionistapulp.dofus_constants import MAIN_STATS
 
 #: moves only with the plan: change the plan, bump the version, pin the new digest (the version also moves with the
 #: acceptance, which leaves the digest where it is)
-PINNED_SPLIT_DIGEST = 'fb8d408c1c4d33e4fc666ce4da5073dcb20bebf3'
+PINNED_SPLIT_DIGEST = '203bfcd6ac3d2056979c88bb9de6604d1d929cd1'
 PLAN = [('high', 'dev_a'), ('mid', 'dev_a'), ('rest', 'dev_b'), ('tail', 'dev_b'), ('low', 'test')]
 
 
@@ -100,7 +100,7 @@ class TheGridTests(SimpleTestCase):
     def test_the_grid_is_every_class_every_one_or_two_elements_and_every_scenario(self):
         cells = tuning.lot1_cells()
         self.assertEqual(len(GRID_CLASSES) * 10 * len(SCENARIOS), len(cells))
-        self.assertEqual(570, len(cells))
+        self.assertEqual(600, len(cells))
         self.assertEqual(10, len(grid_element_sets()))
         self.assertEqual({1: 4, 2: 6}, dict(Counter(len(played) for played in grid_element_sets())))
         duos = {played for played in grid_element_sets() if len(played) == 2}

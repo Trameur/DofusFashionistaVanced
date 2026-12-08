@@ -18,7 +18,7 @@ from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import get_structure, set_current_game_version
 
 _KUKRI_KURA = 8932
-_HUNTING_KNIFE = 1934
+_LUMBERJACK_HATCHET = 2587
 _BASE = {'Vitality': 0, 'Wisdom': 0, 'Strength': 0, 'Intelligence': 0,
          'Chance': 0, 'Agility': 0}
 _OPTIONS = {'ap_exo': False, 'mp_exo': False, 'range_exo': False,
@@ -55,7 +55,7 @@ class ThePopupReadsTheElementKeyTests(TestCase):
         return char
 
     def test_a_turned_weapon_names_its_potion_in_the_page_language(self):
-        for level, ankama_id in ((200, _KUKRI_KURA), (1, _HUNTING_KNIFE)):
+        for level, ankama_id in ((200, _KUKRI_KURA), (1, _LUMBERJACK_HATCHET)):
             with self.subTest(level=level):
                 char = self._char({'damage': (WATER, 'strong')}, level)
                 with translation.override('fr'):

@@ -1066,8 +1066,9 @@ class ARealGuardedSolveKeepsItsFloorTests(_BuildMixin, TestCase):
         plain = self.build({'str'})
         self.client.get('/fashion/%d/' % plain.pk)
         plain.refresh_from_db()
+        # Two optimal solves may spend a spare characteristic point differently
         self.assertAlmostEqual(presets.effective_hp(get_solution(plain).get_stats_total()),
-                               facts['balanced'], places=3)
+                               facts['balanced'], delta=0.01 * facts['balanced'])
         self.assertIsNone(self.facts(plain))
 
     def solved_with_floors(self, aspects, priority, guard_pct=None):

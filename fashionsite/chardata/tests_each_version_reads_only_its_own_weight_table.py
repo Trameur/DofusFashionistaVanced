@@ -84,4 +84,4 @@ class ATableOfDofus3NeverReachesAnotherVersionTests(SimpleTestCase):
         self.assertEqual({}, load_weight_table('beta'))
 
     def test_the_grid_classes_are_those_of_the_game(self):
-        self.assertEqual(19, len(GRID_CLASSES))
+        self.assertEqual(20, len(GRID_CLASSES))
