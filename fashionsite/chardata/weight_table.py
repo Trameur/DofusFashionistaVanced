@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 GRID_CLASSES = filter_classes_for_version(CHARACTER_CLASSES, 'dofus3')
 #: no cell in the shipped table, the engine weighs them until a run tunes them
-UNTUNED_CLASSES = ('Bellaphone',)
+UNTUNED_CLASSES = ()
 TUNED_CLASSES = [char_class for char_class in GRID_CLASSES if char_class not in UNTUNED_CLASSES]
 
 DIRECTORY = os.path.join(os.path.dirname(__file__), 'weight_tables')
