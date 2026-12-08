@@ -155,6 +155,22 @@ class ATouchMountIsNeverDroppedInSilenceTests(SimpleTestCase):
         self.assertEqual(0, code)
         self.assertEqual([3], [m['ankama_id'] for m in written])
 
+    def test_an_unmapped_label_writes_nothing_and_fails(self):
+        previous = [{'ankama_id': 3, 'name_en': 'Ebony Dragoturkey', 'stats': []}]
+        renamed = _page('80  Agility', '40  Shove Damage')
+        code, lines, written, _ = self._run({'3': [_response(200, renamed)]}, previous)
+        self.assertEqual(1, code)
+        self.assertEqual(previous, written)
+        self.assertTrue(any('Shove Damage' in line for line in lines), lines)
+        self.assertTrue(any(line.startswith('nothing written.') for line in lines), lines)
+
+    def test_allow_unmapped_writes_the_mapped_stats(self):
+        renamed = _page('80  Agility', '40  Shove Damage')
+        code, _, written, _ = self._run({'3': [_response(200, renamed)]}, None,
+                                        '--allow-unmapped')
+        self.assertEqual(0, code)
+        self.assertEqual([[80, 80, 'Agility']], written[0]['stats'])
+
     def test_a_new_mount_is_welcome(self):
         previous = [{'ankama_id': 3, 'name_en': 'Ebony Dragoturkey', 'stats': []}]
         code, _, written, _ = self._run(

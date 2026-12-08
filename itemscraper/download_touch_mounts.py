@@ -131,6 +131,8 @@ def main(argv=None):
     parser.add_argument('--delay', type=float, default=0.15, help='Seconds between page fetches')
     parser.add_argument('--allow-shrink', action='store_true',
                         help='write even if mounts the file already had are gone')
+    parser.add_argument('--allow-unmapped', action='store_true',
+                        help='write even if a page shows an effect label STAT_MAP does not map')
     args = parser.parse_args(argv)
 
     dest_dir = Path(args.dest or touch_channels.raw_dir(args.channel))
@@ -197,6 +199,12 @@ def main(argv=None):
     if unpublished:
         print(f"  not published by Ankama (404), no stats to read: mounts "
               f"{', '.join(unpublished)}")
+
+    if unknown and not args.allow_unmapped:
+        print("the scrape read effect labels STAT_MAP does not map: "
+              + ', '.join(sorted(unknown)))
+        print("nothing written. Map them, or pass --allow-unmapped if they are not stats.")
+        return 1
 
     dest = dest_dir
     out = dest / 'mounts.json'
