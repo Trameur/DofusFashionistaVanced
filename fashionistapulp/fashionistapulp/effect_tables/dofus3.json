@@ -7,14 +7,14 @@
   "report_module_sha1": "298f6a1cd959",
   "text_functions": "fashionistapulp/fashionistapulp/item_effects.py (sha1 9138d6fdb254)"
  },
- "game_data_sha1": "33c219386934",
+ "game_data_sha1": "df1cc51d378d",
  "measurement": {
-  "file": "effects_dofus3_2026-10-10.json",
-  "sha1": "d64be05bc909",
-  "started_at": "2026-10-10T17:03:33",
-  "finished_at": "2026-10-10T17:11:57",
-  "repository_head": "4be47e246",
-  "data_version": "3.7.7.6",
+  "file": "effects_dofus3_2026-12-08.json",
+  "sha1": "ad5c9dfb8041",
+  "started_at": "2026-12-08T19:47:17",
+  "finished_at": "2026-12-08T19:55:19",
+  "repository_head": "ba207abe7",
+  "data_version": "3.8.2.5",
   "sets_measured": 56,
   "duplicates_left_out": [
    "huz-1886",
@@ -762,7 +762,7 @@
    "equivalents": {},
    "equivalents_by_element_set": {
     "agi+cha+str": {
-     "played_char": 27.1,
+     "played_char": 9.474,
      "sets": 3
     },
     "agi+int": {
@@ -1593,7 +1593,7 @@
      "sets": 5
     },
     "cha": {
-     "played_char": 84.326,
+     "played_char": 4.619,
      "sets": 3
     },
     "str": {
@@ -1662,15 +1662,15 @@
     "parameters": {}
    },
    "equivalents": {
-    "played_char": 580.17
+    "played_char": 288.354
    },
    "equivalents_by_element_set": {
     "agi+cha+int+str": {
-     "played_char": 660.71,
+     "played_char": 302.767,
      "sets": 3
     },
     "agi+cha+str": {
-     "played_char": 577.268,
+     "played_char": 310.767,
      "sets": 3
     },
     "cha": {
@@ -2399,24 +2399,22 @@
     "reading": "spell modifiers applied to the class's castable spells: AP cost, casts per turn or per target, critical %; range, line of sight, cooldown and base damage are not read by the evaluator",
     "parameters": {}
    },
-   "equivalents": {
-    "played_char": 54.696
-   },
+   "equivalents": {},
    "equivalents_by_element_set": {
     "agi+cha+str": {
-     "played_char": 7.213,
+     "played_char": 0.0,
      "sets": 3
     },
     "agi+int": {
-     "played_char": 79.472,
+     "played_char": 0.0,
      "sets": 1
     },
     "agi+int+str": {
-     "played_char": 81.818,
+     "played_char": 0.0,
      "sets": 5
     },
     "cha": {
-     "played_char": 133.791,
+     "played_char": 56.992,
      "sets": 3
     },
     "str": {
@@ -3221,19 +3219,19 @@
     "parameters": {}
    },
    "equivalents": {
-    "played_char": 403.963
+    "played_char": 221.055
    },
    "equivalents_by_element_set": {
     "agi+cha+str": {
-     "played_char": 527.776,
+     "played_char": 497.987,
      "sets": 3
     },
     "agi+int": {
-     "played_char": 227.85,
+     "played_char": 0.0,
      "sets": 1
     },
     "agi+int+str": {
-     "played_char": 729.706,
+     "played_char": 224.212,
      "sets": 5
     },
     "cha": {
@@ -3241,7 +3239,7 @@
      "sets": 3
     },
     "str": {
-     "played_char": 238.037,
+     "played_char": 220.278,
      "sets": 3
     }
    }
@@ -4759,7 +4757,7 @@
      "sets": 1
     },
     "str": {
-     "played_char": 51.122,
+     "played_char": 71.346,
      "sets": 1
     }
    }
@@ -4920,7 +4918,7 @@
      "Vapor : Portée modifiable"
     ],
     "en": [
-     "Hoofbeat: modifiable Range",
+     "Sabotage: modifiable Range",
      "Periscope: +2 Maximum Range",
      "Tide: line of sight off",
      "Scaphander: -1 AP",
@@ -4932,7 +4930,7 @@
    },
    "fingerprint": {
     "fr": "079f818c2ed5dfda",
-    "en": "018c92e6307396c6"
+    "en": "bdfacedb833bc5ae"
    },
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
@@ -6484,7 +6482,7 @@
    "text": {
     "fr": [
      "{{spell,8393,1::Vert Émeraude}} :",
-     "• Lorsque le porteur termine son tour, il gagne 100% de son niveau en bouclier pendant 1 tour pour chaque ennemi à son contact. Les effets sont réduits de moitié si l'ennemi est une invocation."
+     "• Lorsque le porteur termine son tour, il gagne 100% de son niveau en bouclier pendant 1 tour pour chaque ennemi à son contact (cumulable 4 fois). Les effets sont réduits de moitié si l'ennemi est une invocation."
     ],
     "en": [
      "{{spell,8393,1::Emerald Green}}:",
@@ -6492,7 +6490,7 @@
     ]
    },
    "fingerprint": {
-    "fr": "e5756aa326a82707",
+    "fr": "4ea8399ed6239c21",
     "en": "f73977fa8b233a99"
    },
    "status": "estimated",
@@ -6592,19 +6590,19 @@
     "parameters": {}
    },
    "equivalents": {
-    "final": 5.276
+    "final": 5.553
    },
    "equivalents_by_elements": {
     "1": {
-     "final": 5.038,
+     "final": 5.199,
      "sets": 19
     },
     "2": {
-     "final": 4.928,
+     "final": 5.823,
      "sets": 8
     },
     "3": {
-     "final": 5.391,
+     "final": 6.631,
      "sets": 21
     },
     "4": {
@@ -6822,7 +6820,7 @@
     "parameters": {}
    },
    "equivalents": {
-    "dam": 16.471
+    "dam": 16.212
    },
    "equivalents_by_elements": {
     "1": {
@@ -10303,13 +10301,13 @@
    "equivalents": {
     "final": 1.0,
     "hp": 160.396,
-    "pow": 49.794
+    "pow": 49.805
    },
    "equivalents_by_elements": {
     "1": {
      "final": 1.0,
      "hp": 159.901,
-     "pow": 49.888,
+     "pow": 49.816,
      "sets": 19
     },
     "2": {
@@ -10321,7 +10319,7 @@
     "3": {
      "final": 1.0,
      "hp": 158.416,
-     "pow": 49.638,
+     "pow": 49.863,
      "sets": 21
     },
     "4": {
@@ -10386,7 +10384,7 @@
     }
    },
    "equivalents": {
-    "pow": 43.05
+    "pow": 43.107
    },
    "equivalents_by_elements": {
     "1": {
@@ -10398,7 +10396,7 @@
      "sets": 8
     },
     "3": {
-     "pow": 42.378,
+     "pow": 42.904,
      "sets": 21
     },
     "4": {
@@ -10444,6 +10442,44 @@
     "label": "N",
     "how": null,
     "reason": "Triggers on attacks against the bearer's summons or their death; the measured turn has no summons."
+   },
+   "equivalents": {}
+  },
+  "34577": {
+   "ankama_id": 34577,
+   "ankama_type": "equipment",
+   "site_ids": [
+    34577
+   ],
+   "name": {
+    "fr": "Dofus de la Source",
+    "en": "Source Dofus",
+    "site": "Source Dofus"
+   },
+   "family": "dofus",
+   "type": "Dofus",
+   "level": 40,
+   "removed": false,
+   "conditions": [],
+   "text": {
+    "fr": [
+     "{{spell,31720,1::Éveil de la Source}} :",
+     "• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat)."
+    ],
+    "en": [
+     "{{spell,31720,1::Source Dofus}}:",
+     "• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
+    ]
+   },
+   "fingerprint": {
+    "fr": "200c6fac711181b4",
+    "en": "dafacbf8fc86ee71"
+   },
+   "status": "not_valued",
+   "obtained": {
+    "label": "N",
+    "how": null,
+    "reason": "effect text with no rule yet: read it and add one"
    },
    "equivalents": {}
   },
@@ -10510,7 +10546,7 @@
    "obtained": {
     "label": null,
     "how": null,
-    "reason": "No effect line; named in model.py for another reason (line 1073)."
+    "reason": "No effect line; named in model.py for another reason (line 1431)."
    },
    "equivalents": {}
   },
@@ -10566,23 +10602,24 @@
     "parameters": {}
    },
    "equivalents": {
-    "agi": 84.867,
-    "cha": 176.339,
-    "int": 83.859,
-    "str": 95.1
+    "agi": 84.8,
+    "cha": 175.755,
+    "int": 81.081,
+    "played_char": 3.473,
+    "str": 92.972
    },
    "equivalents_by_elements": {
     "1": {
-     "cha": 161.947,
+     "cha": 160.681,
      "int": 80.138,
-     "played_char": 28.724,
-     "str": 81.602,
+     "played_char": 34.918,
+     "str": 83.9,
      "sets": 19
     },
     "2": {
-     "agi": 78.246,
+     "agi": 77.091,
      "cha": 173.703,
-     "int": 80.003,
+     "int": 80.324,
      "played_char": 44.83,
      "str": 112.61,
      "sets": 8
@@ -10590,8 +10627,8 @@
     "3": {
      "agi": 86.807,
      "cha": 219.883,
-     "int": 103.559,
-     "str": 101.449,
+     "int": 87.71,
+     "str": 97.227,
      "sets": 21
     },
     "4": {
@@ -10632,7 +10669,7 @@
    "obtained": {
     "label": null,
     "how": null,
-    "reason": "No effect line; named in model.py for another reason (line 1074)."
+    "reason": "No effect line; named in model.py for another reason (line 1690)."
    },
    "equivalents": {}
   },
@@ -10698,7 +10735,7 @@
    "equivalents_by_elements": {
     "1": {
      "hp": -610.5,
-     "played_char": 238.624,
+     "played_char": 232.571,
      "sets": 19
     },
     "2": {
@@ -10708,7 +10745,7 @@
     },
     "3": {
      "hp": -553.0,
-     "played_char": 503.724,
+     "played_char": 501.108,
      "sets": 21
     },
     "4": {
@@ -10927,19 +10964,19 @@
     "parameters": {}
    },
    "equivalents": {
-    "pshdam": 55.005
+    "pshdam": 56.715
    },
    "equivalents_by_elements": {
     "1": {
-     "pshdam": 52.63,
+     "pshdam": 53.58,
      "sets": 19
     },
     "2": {
-     "pshdam": 52.725,
+     "pshdam": 59.47,
      "sets": 8
     },
     "3": {
-     "pshdam": 55.86,
+     "pshdam": 66.5,
      "sets": 21
     },
     "4": {
@@ -11229,12 +11266,12 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.162,
+    "ap": 0.195,
     "mp": -0.6
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.212,
+     "ap": 0.218,
      "mp": -0.6,
      "sets": 19
     },
@@ -11244,12 +11281,12 @@
      "sets": 8
     },
     "3": {
-     "ap": 0.141,
+     "ap": 0.19,
      "mp": -0.6,
      "sets": 21
     },
     "4": {
-     "ap": 0.177,
+     "ap": 0.173,
      "mp": -0.6,
      "sets": 8
     }
@@ -11533,7 +11570,7 @@
     }
    },
    "equivalents": {
-    "played_char": 79.804
+    "played_char": 84.175
    },
    "equivalents_by_elements": {
     "1": {
@@ -11604,28 +11641,28 @@
     "parameters": {}
    },
    "equivalents": {
-    "ch": 7.109,
+    "ch": 6.423,
     "dodge": 4.0,
     "mp": 0.9,
     "pshdam": 4.0
    },
    "equivalents_by_elements": {
     "1": {
-     "ch": 7.213,
+     "ch": 7.017,
      "dodge": 4.0,
      "mp": 0.9,
      "pshdam": 4.0,
      "sets": 19
     },
     "2": {
-     "ch": 5.85,
+     "ch": 4.5,
      "dodge": 4.0,
      "mp": 0.9,
      "pshdam": 4.0,
      "sets": 8
     },
     "3": {
-     "ch": 7.462,
+     "ch": 6.325,
      "dodge": 4.0,
      "mp": 0.9,
      "pshdam": 4.0,
@@ -11850,7 +11887,7 @@
    },
    "equivalents_by_elements": {
     "1": {
-     "played_char": 180.58,
+     "played_char": 175.061,
      "sets": 19
     },
     "2": {
@@ -11924,18 +11961,18 @@
    "text": {
     "fr": [
      "{{spell,15996,1::Épreuve de la Balance}} :",
-     "• Lorsque le porteur subit une tentative de retrait de PA, de PM ou de Portée, il vole 2% de résistances à son attaquant pendant 2 tours (cumulable 4 fois).",
+     "• Lorsque le porteur est entravé, il vole 2% de résistances à son attaquant pendant 2 tours (cumulable 4 fois).",
      "• Les effets ne peuvent pas être déclenchés par le porteur."
     ],
     "en": [
      "{{spell,15996,1::Trial of the Scales}}:",
-     "• When the bearer suffers an attempted AP, MP or Range reduction, they steal 2% resistance from their attacker for 2 turns (stackable 4 times).",
+     "• When the bearer is debuffed, they steal 2% resistances from their attacker for 2 turns (stackable 4 times).",
      "• The effects cannot be triggered by the bearer."
     ]
    },
    "fingerprint": {
-    "fr": "eda5f9a7048f2fcb",
-    "en": "22d3c9c51a060514"
+    "fr": "95c9f011a8b55a32",
+    "en": "af308233a97f96d5"
    },
    "status": "estimated",
    "rule": "misery",
@@ -12399,8 +12436,8 @@
      "sets": 19
     },
     "2": {
-     "apred": 15.75,
-     "mpred": 15.75,
+     "apred": 18.0,
+     "mpred": 18.0,
      "sets": 8
     },
     "3": {
@@ -12880,27 +12917,27 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.798,
+    "ap": 0.863,
     "final": -14.0
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.823,
+     "ap": 0.867,
      "final": -14.0,
      "sets": 19
     },
     "2": {
-     "ap": 0.883,
+     "ap": 0.885,
      "final": -14.0,
      "sets": 8
     },
     "3": {
-     "ap": 0.677,
+     "ap": 0.854,
      "final": -14.0,
      "sets": 21
     },
     "4": {
-     "ap": 0.817,
+     "ap": 0.812,
      "final": -14.0,
      "sets": 8
     }
@@ -12957,27 +12994,27 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.591,
+    "ap": 0.634,
     "final": -10.0
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.586,
+     "ap": 0.637,
      "final": -10.0,
      "sets": 19
     },
     "2": {
-     "ap": 0.66,
+     "ap": 0.753,
      "final": -10.0,
      "sets": 8
     },
     "3": {
-     "ap": 0.559,
+     "ap": 0.623,
      "final": -10.0,
      "sets": 21
     },
     "4": {
-     "ap": 0.62,
+     "ap": 0.606,
      "final": -10.0,
      "sets": 8
     }
@@ -13034,19 +13071,19 @@
     "parameters": {}
    },
    "equivalents": {
-    "ch": 4.935
+    "ch": 4.746
    },
    "equivalents_by_elements": {
     "1": {
-     "ch": 6.188,
+     "ch": 5.096,
      "sets": 19
     },
     "2": {
-     "ch": 3.9,
+     "ch": 3.0,
      "sets": 8
     },
     "3": {
-     "ch": 6.082,
+     "ch": 4.8,
      "sets": 21
     },
     "4": {
@@ -13327,23 +13364,23 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.399
+    "ap": 0.432
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.411,
+     "ap": 0.434,
      "sets": 19
     },
     "2": {
-     "ap": 0.441,
+     "ap": 0.443,
      "sets": 8
     },
     "3": {
-     "ap": 0.338,
+     "ap": 0.427,
      "sets": 21
     },
     "4": {
-     "ap": 0.408,
+     "ap": 0.406,
      "sets": 8
     }
    }
@@ -13399,27 +13436,27 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.591,
+    "ap": 0.634,
     "mp": -0.4
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.586,
+     "ap": 0.637,
      "mp": -0.4,
      "sets": 19
     },
     "2": {
-     "ap": 0.66,
+     "ap": 0.753,
      "mp": -0.4,
      "sets": 8
     },
     "3": {
-     "ap": 0.559,
+     "ap": 0.623,
      "mp": -0.4,
      "sets": 21
     },
     "4": {
-     "ap": 0.62,
+     "ap": 0.606,
      "mp": -0.4,
      "sets": 8
     }
@@ -13476,27 +13513,27 @@
     "parameters": {}
    },
    "equivalents": {
-    "ap": 0.813,
+    "ap": 0.887,
     "mp": -0.8
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.818,
+     "ap": 0.892,
      "mp": -0.8,
      "sets": 19
     },
     "2": {
-     "ap": 1.006,
+     "ap": 1.144,
      "mp": -0.8,
      "sets": 8
     },
     "3": {
-     "ap": 0.788,
+     "ap": 0.838,
      "mp": -0.8,
      "sets": 21
     },
     "4": {
-     "ap": 0.854,
+     "ap": 0.813,
      "mp": -0.8,
      "sets": 8
     }
