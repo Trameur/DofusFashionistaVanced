@@ -83,6 +83,16 @@ class ATouchPetReadsTheSameInEnglishTests(SimpleTestCase):
         self.assertEqual(french,
                          self.scraper.parse_bonuses(EVERY_SHAPE_EN, 'en'))
 
+    def test_the_collision_wording_of_1_75_1_reads_as_pushback(self):
+        french = self.scraper.parse_bonuses(_page(
+            ['Effets maximum sous hormone', '66 Dommages de Collision',
+             '65 Résistance aux collisions', 'Régime alimentaire']), 'fr')
+        self.assertEqual([['Pushback Damage', 66], ['Pushback Resist', 65]],
+                         french)
+        self.assertEqual(french, self.scraper.parse_bonuses(_page(
+            ['Max effects with hormone', '66\xa0Collision Damage',
+             '65\xa0Collision Resistance', 'Diet']), 'en'))
+
     def test_a_page_without_the_block_gives_nothing(self):
         self.assertEqual([], self.scraper.parse_bonuses(_page(['Diet']), 'en'))
 
