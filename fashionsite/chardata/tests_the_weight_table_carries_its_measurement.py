@@ -14,7 +14,7 @@ from chardata import weight_tuning as tuning
 from chardata.data_versions import current_data_version
 from chardata.weight_table import (BANDS, DIRECTORY, SCENARIOS, SHARE_STATS, TABLE_STATS, element_key, engine_digest,
                                    grid_element_sets)
-from chardata.weight_table import GRID_CLASSES
+from chardata.weight_table import GRID_CLASSES, TUNED_CLASSES, UNTUNED_CLASSES, table_cell
 
 VERSION = 'dofus3'
 PATH = os.path.join(DIRECTORY, '%s.json' % VERSION)
@@ -93,13 +93,13 @@ def entry_flaws(entry, applied_needs_runs=True):
     return flaws
 
 
-def header_flaws(header):
-    """The mismatches that fail a table, and the data version one that only warns."""
+def header_flaws(header, classes=GRID_CLASSES):
+    """The mismatches that fail a table tuned on those classes, and the data version one that only warns."""
     if not isinstance(header, dict) or not HEADER <= set(header):
         return ['header'], []
-    instances = [instance for cell in tuning.lot1_cells() for instance in tuning.instances_for(cell)]
+    instances = [instance for cell in tuning.lot1_cells(classes) for instance in tuning.instances_for(cell)]
     flaws = [name for name, current in (('generator_version', tuning.GENERATOR_VERSION),
-                                        ('engine_digest', engine_digest(VERSION)),
+                                        ('engine_digest', engine_digest(VERSION, classes)),
                                         ('split_digest', tuning.split_digest(instances)))
              if header[name] != current]
     if header['game_version'] != VERSION:
@@ -108,9 +108,9 @@ def header_flaws(header):
     return flaws, warned
 
 
-def table_flaws(table):
+def table_flaws(table, classes=GRID_CLASSES):
     """[(where, flaw)] of a whole table: its header, its cells and the entries of its shipped cells."""
-    flaws, warned = header_flaws(table.get('header'))
+    flaws, warned = header_flaws(table.get('header'), classes)
     out = [('header', flaw) for flaw in flaws]
     for warning in warned:
         warnings.warn('the weight table was tuned on another %s' % warning)
@@ -119,7 +119,7 @@ def table_flaws(table):
             for scenario, by_band in by_scenario.items():
                 for band, cell in by_band.items():
                     where = '/'.join((char_class, key, scenario, band))
-                    if where not in CELL_KEYS:
+                    if where not in CELL_KEYS or char_class not in classes:
                         out.append((where, 'not a grid cell'))
                         continue
                     if cell.get('status') not in ('shipped', 'engine'):
@@ -571,7 +571,14 @@ class TheShippedFileCarriesItsMeasurementTests(SimpleTestCase):
             self.table = json.load(handle)
 
     def test_the_file_passes_every_check(self):
-        self.assertEqual([], table_flaws(self.table))
+        self.assertEqual([], table_flaws(self.table, TUNED_CLASSES))
+
+    def test_an_untuned_class_has_no_cell_and_the_engine_weighs_it(self):
+        for char_class in UNTUNED_CLASSES:
+            with self.subTest(char_class=char_class):
+                self.assertIn(char_class, GRID_CLASSES)
+                self.assertNotIn(char_class, self.table['cells'])
+                self.assertIsNone(table_cell(char_class, {'str'}, 200, VERSION))
 
     def test_the_file_says_it_is_generated(self):
         self.assertIn('do not edit', self.table['header']['generated'])

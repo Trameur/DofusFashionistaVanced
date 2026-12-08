@@ -162,6 +162,6 @@ class TheCardOffersOnlyTheKindsTheWeaponTurnsTests(SimpleTestCase):
         self.assertEqual([], weapon.forge_controls)
 
     def test_a_level_one_weapon_offers_its_kind(self):
-        result, weapon = _worn(self, 'dofus3', 1934, level=1)
+        result, weapon = _worn(self, 'dofus3', 2587, level=1)
         evolve_result_item(weapon, result)
         self.assertEqual(['damage'], [control['kind'] for control in weapon.forge_controls])

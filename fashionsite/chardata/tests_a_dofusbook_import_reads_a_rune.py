@@ -9,7 +9,7 @@ from chardata import dofusbook_import, dracorune_import, text_build_view, versio
 from chardata.char_blobs import read_char_blob
 from chardata.dofusbook_rune_fixtures import (LINK, RESISTANCE_KEY, lines_of, opener, piece,
                                               public_payload, slot_code, stand_in_runes,
-                                              variant_lines)
+                                              variant_lines, without_runes_file)
 from chardata.models import Char
 from chardata.options import get_options, set_setup_choices
 from fashionistapulp.structure import set_current_game_version
@@ -115,6 +115,7 @@ class ARuneTheVersionRejectsDegradesToRollsTests(_Link):
 class AVersionWithoutARunesFileNeverReadsARuneTests(_Link):
 
     def test_the_same_lines_stay_rolls(self):
+        without_runes_file(self)
         lines = self.lines_of_the_rune()
         lu = self.read(self.entries(lines))
         self.assertNotIn('dracorunes', lu)

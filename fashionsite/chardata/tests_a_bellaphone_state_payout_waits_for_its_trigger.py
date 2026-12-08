@@ -14,6 +14,8 @@ SHADOW_REALM = 33233
 
 PAYOUT_ROWS = (4, 5, 6, 7)
 
+VERSIONS = ('beta', 'dofus3')
+
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 SAYS = {
@@ -53,49 +55,55 @@ def _card(version, spell_id, language):
 class TheStatePayoutWaitsForItsTriggerTests(SimpleTestCase):
 
     def test_the_four_faces_of_the_tooltip_row_wait_for_the_state(self):
-        for spell_id in SAYS:
-            with self.subTest(spell=spell_id):
-                spell = _spell('beta', spell_id)
-                self.assertEqual(set(PAYOUT_ROWS), set(spell.conditional or {}))
-                self.assertEqual(1, len(set(spell.conditional.values())))
+        for version in VERSIONS:
+            for spell_id in SAYS:
+                with self.subTest(version=version, spell=spell_id):
+                    spell = _spell(version, spell_id)
+                    self.assertEqual(set(PAYOUT_ROWS), set(spell.conditional or {}))
+                    self.assertEqual(1, len(set(spell.conditional.values())))
 
     def test_the_three_spells_wait_for_three_different_triggers(self):
-        triggers = {next(iter((_spell('beta', spell_id).conditional or {'': ''}).values()))
-                    for spell_id in SAYS}
-        self.assertEqual(3, len(triggers))
+        for version in VERSIONS:
+            triggers = {next(iter((_spell(version, spell_id).conditional or {'': ''}).values()))
+                        for spell_id in SAYS}
+            self.assertEqual(3, len(triggers), version)
 
     def test_the_cast_scores_only_the_hit_it_lands(self):
-        _in_version(self, 'beta')
-        scarlet = Castable(_spell('beta', SCARLET_CRUCIBLE), 0, crit=False)
-        self.assertEqual(44.0, _average(scarlet.hits))
-        shadow = Castable(_spell('beta', SHADOW_REALM), 0, crit=False)
-        self.assertEqual(48.0, _average(shadow.hits))
-        for cast in (scarlet, shadow):
-            self.assertEqual(4, len(cast.waiting_plain))
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                _in_version(self, version)
+                scarlet = Castable(_spell(version, SCARLET_CRUCIBLE), 0, crit=False)
+                self.assertEqual(44.0, _average(scarlet.hits))
+                shadow = Castable(_spell(version, SHADOW_REALM), 0, crit=False)
+                self.assertEqual(48.0, _average(shadow.hits))
+                for cast in (scarlet, shadow):
+                    self.assertEqual(4, len(cast.waiting_plain))
 
     def test_a_cast_that_only_heals_scores_no_damage(self):
-        _in_version(self, 'beta')
-        ivory = Castable(_spell('beta', IVORY_TOWER), 0, crit=False)
-        self.assertEqual([], ivory.hits)
-        self.assertEqual(4, len(ivory.waiting_plain))
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                _in_version(self, version)
+                ivory = Castable(_spell(version, IVORY_TOWER), 0, crit=False)
+                self.assertEqual([], ivory.hits)
+                self.assertEqual(4, len(ivory.waiting_plain))
 
     def test_each_trigger_is_said_in_every_language_in_the_games_own_words(self):
         from chardata.spells_view import _CONDITIONAL_LABELS
-        for spell_id, says in SAYS.items():
-            trigger = next(iter((_spell('beta', spell_id).conditional or {'': ''}).values()))
-            self.assertIn(trigger, _CONDITIONAL_LABELS)
-            english = str(_CONDITIONAL_LABELS[trigger])
-            for language in LANGUAGES:
-                with self.subTest(spell=spell_id, language=language):
-                    self.assertIn(says[language], _card('beta', spell_id, language))
-                    with translation.override(language):
-                        label = str(_CONDITIONAL_LABELS[trigger])
-                    self.assertTrue(label)
-                    if language != 'en':
-                        self.assertNotEqual(english, label)
+        for version in VERSIONS:
+            for spell_id, says in SAYS.items():
+                trigger = next(iter((_spell(version, spell_id).conditional or {'': ''}).values()))
+                self.assertIn(trigger, _CONDITIONAL_LABELS)
+                english = str(_CONDITIONAL_LABELS[trigger])
+                for language in LANGUAGES:
+                    with self.subTest(version=version, spell=spell_id, language=language):
+                        self.assertIn(says[language], _card(version, spell_id, language))
+                        with translation.override(language):
+                            label = str(_CONDITIONAL_LABELS[trigger])
+                        self.assertTrue(label)
+                        if language != 'en':
+                            self.assertNotEqual(english, label)
 
     def test_the_other_versions_have_no_such_spell(self):
-        for version in ('dofus3', 'dofus2'):
-            ids = {spell.spell_id for spells in get_damage_spells_for_version(version).values()
-                   for spell in spells}
-            self.assertFalse(ids & set(SAYS))
+        ids = {spell.spell_id for spells in get_damage_spells_for_version('dofus2').values()
+               for spell in spells}
+        self.assertFalse(ids & set(SAYS))

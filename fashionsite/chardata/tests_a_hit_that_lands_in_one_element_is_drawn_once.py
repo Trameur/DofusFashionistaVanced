@@ -9,10 +9,10 @@ from chardata.spells_view import convert_aggregates, _one_lands_kind
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 
 # Spells with a declared one-element run, per version
-SORTS_DECLARES = {'dofus3': 40, 'beta': 50, 'dofus2': 30, 'touch': 9,
+SORTS_DECLARES = {'dofus3': 50, 'beta': 50, 'dofus2': 30, 'touch': 9,
                   'retro': 1}
 # Declared and undeclared runs, all versions
-SUITES_DECLAREES = 261
+SUITES_DECLAREES = 299
 SUITES_NON_DECLAREES = 40
 
 

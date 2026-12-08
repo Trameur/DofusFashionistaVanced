@@ -36,7 +36,8 @@ EFFECTS = {
     CAST_GRADE: {'descriptionId': 5, 'textIconReferenceId': 20},
 }
 RELAYING_SPELL = 6951
-SUMMON_BAD_ID = re.compile(r'summons?:?\s+\d+|invocation\s*:\s*\d+|invoque\s*:\s*\d+', re.I)
+# A number before a capitalised name is a count: Summons 2 Flaming Incineraptors
+SUMMON_BAD_ID = re.compile(r'summons?:?\s+\d+(?!\s+(?-i:[A-Z]))|invocation\s*:\s*\d+|invoque\s*:\s*\d+', re.I)
 
 
 def _storer():

@@ -65,8 +65,8 @@ class PostingADracoruneCountTests(TestCase):
                 self.assertNotIn('dracorunes', self.solver_options(char))
 
     def test_a_version_without_runes_ignores_the_field(self):
-        char = self.build('dofus3')
-        self.client.post('/optionspost/%d/' % char.id, {'dracorunes': '3'})
+        char = self.build('dofus2')
+        self.client.post('/dofus2/optionspost/%d/' % char.id, {'dracorunes': '3'})
         self.assertIsNone(self.stored(char))
         self.assertNotIn('dracorunes', self.solver_options(char))
 
@@ -89,15 +89,15 @@ class PostingADracoruneCountTests(TestCase):
         self.assertEqual(0, self.raw(char)['dracorunes'])
 
     def test_the_setup_group_of_a_version_without_runes_stores_nothing(self):
-        char = self.build('dofus3')
+        char = self.build('dofus2')
         before = Char.objects.get(id=char.id).options
-        request = RequestFactory().post('/setup/', {GROUP_FIELD: 'dracorunes', 'dracorunes': '3'})
+        request = RequestFactory().post('/dofus2/setup/', {GROUP_FIELD: 'dracorunes', 'dracorunes': '3'})
         request.user = self.owner
         apply_option_groups(request, char)
         self.assertEqual(before, Char.objects.get(id=char.id).options)
 
-    def test_the_setup_section_offers_the_option_on_the_beta_alone(self):
-        for version, offered in (('beta', True), ('dofus3', False)):
+    def test_the_setup_section_offers_the_option_where_the_version_has_runes(self):
+        for version, offered in (('beta', True), ('dofus3', True), ('dofus2', False)):
             with self.subTest(version=version):
                 char = self.build(version)
                 request = RequestFactory().get('/')

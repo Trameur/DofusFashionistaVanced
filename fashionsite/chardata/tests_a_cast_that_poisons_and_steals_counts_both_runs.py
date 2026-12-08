@@ -95,7 +95,7 @@ class TheTwoRunsOfOneCastLandTogetherTests(SimpleTestCase):
                     for rows in digest.non_crit_dams:
                         if runs_landing_together(digest.aggregates, rows, late, waiting):
                             paired.add((version, spell.name))
-        self.assertEqual({('beta', 'Black Fire')}, paired)
+        self.assertEqual({('beta', 'Black Fire'), ('dofus3', 'Black Fire')}, paired)
 
     def test_the_page_says_the_steal_needs_the_bellaura(self):
         from django.utils import translation

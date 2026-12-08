@@ -213,7 +213,7 @@ class ADracoruneMovesTheLinesTheDevblogNamesTests(SimpleTestCase):
     def test_load_runes_is_none_without_a_file(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertIsNone(load_runes('dofus3', folder))
-        self.assertIsNone(load_runes('dofus3'))
+        self.assertIsNone(load_runes('dofus2'))
 
     def test_load_runes_reads_the_version_file(self):
         with tempfile.TemporaryDirectory() as folder:

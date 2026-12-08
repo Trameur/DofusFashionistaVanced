@@ -9,7 +9,8 @@ from chardata import dofusbook_import
 from chardata.char_blobs import read_char_blob
 from chardata.dofusbook_rune_fixtures import (LINK, RESISTANCE_KEY, draconize, export_page,
                                               lines_of, opener, piece, public_payload, slot_code,
-                                              stand_in_runes, variant_lines, worn_by)
+                                              stand_in_runes, variant_lines, without_runes_file,
+                                              worn_by)
 from chardata.dofusbook_rune_fixtures import keep_the_stuffer_link
 from chardata.options import get_options
 from fashionistapulp.structure import set_current_game_version
@@ -50,6 +51,7 @@ class AnExportWithoutRunesIsUnchangedTests(TestCase):
         self.assertNotIn('export-dracorunes-staying', page.content.decode('utf-8'))
 
     def test_a_saved_rune_on_a_version_without_a_runes_file_changes_nothing(self):
+        without_runes_file(self)
         before = link_of(export_page(self.client, self.char))
         draconize_without_file(self.char, self.hat)
         page = export_page(self.client, self.char)
@@ -79,6 +81,7 @@ class AnImportWithoutRunesIsUnchangedTests(TestCase):
         self.assertEqual(BUILD_KEYS, set(lu))
 
     def test_rune_lines_without_a_runes_file_stay_rolls(self):
+        without_runes_file(self)
         lu = self.read(variant_lines_from_the_file(self.hat))
         self.assertEqual(BUILD_KEYS, set(lu))
         self.assertIn(self.hat.id, lu['rolls'])
@@ -89,6 +92,7 @@ class AnImportWithoutRunesIsUnchangedTests(TestCase):
         from unittest import mock
         from chardata import text_build_view
         from chardata.models import Char
+        without_runes_file(self)
         payload = public_payload([(slot_code('Hat'), self.hat, variant_lines_from_the_file(self.hat))])
 
         def reading(url, opener_=None):

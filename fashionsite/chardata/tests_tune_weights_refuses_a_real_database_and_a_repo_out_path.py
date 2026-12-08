@@ -127,7 +127,7 @@ class TheOutFolderIsOutsideTheRepositoryTests(_Command):
         other = next(letter + ':' for letter in 'ZYXWV' if letter + ':' != repository_drive)
         folder = other + '/tuner_out_that_must_not_exist'
         self.assertFalse(tuning.path_is_inside(folder, tuning.repository_root()))
-        self.assertIn('570 cells', self.call('--out', folder, '--plan'))
+        self.assertIn('%d cells' % len(tuning.lot1_cells()), self.call('--out', folder, '--plan'))
         self.assertFalse(os.path.exists(folder))
 
     def test_a_folder_outside_is_made_and_used(self):
@@ -160,7 +160,7 @@ class TheDatabaseIsInMemoryTests(_Command):
 
     def test_the_plan_needs_no_database(self):
         with mock.patch.object(tune_weights, 'settings', SimpleNamespace(DATABASES={'default': ON_DISK})):
-            self.assertIn('570 cells', self.call('--out', self.out, '--plan'))
+            self.assertIn('%d cells' % len(tuning.lot1_cells()), self.call('--out', self.out, '--plan'))
 
 
 class TheOptionsAreCheckedTests(_Command):
@@ -297,7 +297,7 @@ class ThePlanIsAProjectionTests(_Command):
 
     def test_it_names_the_cells_and_the_hours(self):
         text = self.call('--out', self.out, '--plan', '--processes', '5')
-        self.assertIn('570 cells', text)
+        self.assertIn('%d cells' % len(tuning.lot1_cells()), text)
         self.assertIn('on 5 processes', text)
         self.assertFalse(os.path.exists(self.out))
 

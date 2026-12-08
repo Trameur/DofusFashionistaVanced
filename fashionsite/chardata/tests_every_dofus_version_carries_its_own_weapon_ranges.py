@@ -151,7 +151,8 @@ MELEE_FAMILIES = ('sword', 'dagger', 'axe')
 # the game itself leaves empty (min -1, max -1 in the client).
 NO_RANGE = (None, None)
 RANGE_EXCEPTIONS = {
-    'dofus3': {20353: (1, 2), 22368: (1, 2), 31786: (1, 2), 32163: (1, 2)},
+    'dofus3': {20353: (1, 2), 22368: (1, 2), 31786: (1, 2), 32163: (1, 2),
+               34745: (1, 2), 34748: (1, 2)},
     'beta': {20353: (1, 2), 22368: (1, 2), 31786: (1, 2), 32163: (1, 2),
              34745: (1, 2), 34748: (1, 2)},
     'dofus2': {},
