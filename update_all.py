@@ -52,6 +52,7 @@ APIS = {'dofus3': 'https://api.dofusdu.de/dofus3/v1/',
         'dofus2': 'https://api.dofusdu.de/dofus2/'}
 REPOS = {'dofus3': 'dofus3-main', 'beta': 'dofus3-beta', 'dofus2': 'dofus2-main'}
 ITEMS_FROM_RELEASE = ('dofus3', 'beta')
+LOCAL_RELEASES = {}
 RELEASE_ASSETS = frozenset({'spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'recipes.json',
                             'en.json', 'fr.json', 'es.json', 'pt.json', 'de.json'})
 ITEM_ASSETS = frozenset(release_items.ASSETS)
@@ -350,6 +351,41 @@ def importable_release(version, served, official, current, warnings):
     return served, None
 
 
+def local_release_files():
+    import update_data
+    return update_data.LOCAL_RAW_FILES
+
+
+def probe_local_release(version, result, catalog):
+    """Our own client extraction, in a folder named after the client version it was made from."""
+    folder = LOCAL_RELEASES[version]
+    catalog = catalog or fetch_json(CYTRUS)
+    result['official'] = catalog['games']['dofus']['platforms']['windows'][version].split('_')[-1]
+    tag = folder.name
+    if tag != result['official']:
+        raise ValueError('The local release %s is not the Ankama client version %s.' % (folder, result['official']))
+    missing = [name for name in local_release_files() if not (folder / name).is_file()]
+    if missing:
+        raise ValueError('Incomplete local release %s: %s' % (folder, ', '.join(missing)))
+    if newer(result['current'], tag):
+        raise ValueError('Source older than the local version: %s < %s; downgrade refused.' % (tag, result['current']))
+    result['warnings'].append('Data and items from the local release %s, not from dofusdude.' % folder)
+    result.update(available=tag, items='local release files', changed=result['current'] != tag,
+                  source={'version': tag, 'archive': None, 'local_release': str(folder)})
+    return result
+
+
+def stage_local_release(folder, tag):
+    """Copies the local release into itemscraper/raw/<tag>, the folder every step reads."""
+    folder = Path(folder)
+    raw = ROOT / 'itemscraper' / 'raw' / tag
+    if folder.resolve() != raw.resolve():
+        raw.mkdir(parents=True, exist_ok=True)
+        for name in local_release_files():
+            shutil.copy2(folder / name, raw / name)
+    return raw
+
+
 def staged_row(version, ours, available, source, current_data, moved, older, live_text):
     """A staged version's row: moved when its channel differs from what its data was built from, never when older."""
     row = {'key': version, 'current': ours.get(METADATA[version], '?'), 'available': available,
@@ -415,6 +451,8 @@ def probe(version, catalog=None):
     result = {'key': version, 'current': ours.get(METADATA.get(version), '?'),
               'available': None, 'official': None, 'source': {}, 'warnings': [],
               'error': None, 'changed': False}
+    if version in LOCAL_RELEASES:
+        return probe_local_release(version, result, catalog)
     if version in APIS:
         api = fetch_json(APIS[version] + 'meta/version')
         served = api['version']
@@ -940,6 +978,8 @@ def worker(job_path):
     args = [module.__file__]
     if key in APIS:
         args += ['--version', job['available']]
+    if (job.get('source') or {}).get('local_release'):
+        args += ['--local-raw', str(stage_local_release(job['source']['local_release'], job['available']))]
     args += STAGED_ARGUMENTS.get(key, ())
     if not job['images']:
         args += ['--skip-images']
@@ -2026,8 +2066,15 @@ def main(argv=None):
     parser.add_argument('--clean-reports', action='store_true',
                         help='delete the image and intermediate file copies of old runs, after confirmation')
     parser.add_argument('--running-file', type=Path, default=Path.home() / 'Documents/fashionista-loop/RUNNING.md')
+    parser.add_argument('--local-release', type=Path, metavar='FOLDER',
+                        help='Dofus 3: our own client extraction, laid out like a dofusdude release in a folder '
+                             'named after the client version; read instead of dofusdude')
     parser.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.local_release:
+        if not args.local_release.is_dir():
+            parser.error('--local-release: no folder %s' % args.local_release)
+        LOCAL_RELEASES['dofus3'] = args.local_release.resolve()
     if args.worker:
         worker(args.worker)
         return 0

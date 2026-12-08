@@ -8,6 +8,13 @@ Usage:
     python update_data.py --skip-images           # skip all image steps (faster)
     python update_data.py --images-only           # only run image steps
     python update_data.py --no-resize             # skip 60x60 resize step
+    python update_data.py --version 3.8.2.5 --local-raw itemscraper/raw/3.8.2.5
+                                                  # data from our own client extraction
+
+With --local-raw the folder holds the doduda 0.7.5 extraction laid out like a
+dofusdude release (LOCAL_RAW_FILES) and its MAPPED_ITEMS, MAPPED_SETS and
+MAPPED_RECIPES.json. Nothing is downloaded from dofusdude's releases; the
+images still come from the usual sources.
 
 Pipeline steps:
     items/download      get_equipments.py     -> itemscraper/all_*.json
@@ -56,6 +63,13 @@ PY = sys.executable
 TEST_SETTINGS = ROOT / "fashionsite" / "fashionsite" / "settings_test.py"
 GOLDEN_FLAG = "REGENERATE_GOLDEN_PRESETS"
 GOLDEN_TESTS = "chardata.tests_every_preset_keeps_its_weights_and_minimums"
+LOCAL_RAW_FILES = ("items.json", "mounts.json", "breeds.json", "effects.json", "spells.json", "spell_levels.json",
+                   "spell_pairs.json", "spell_scripts.json", "spell_states.json", "spell_types.json",
+                   "spell_variants.json", "bomb_spells.json", "companion_spells.json",
+                   "custom_breed_spells.json", "forgettable_spells.json",
+                   "monsters.json", "subareas.json", "recipes.json", "jobs.json", "spell_images_96.tar.gz",
+                   "en.json", "fr.json", "es.json", "pt.json", "de.json",
+                   "MAPPED_ITEMS.json", "MAPPED_SETS.json", "MAPPED_RECIPES.json")
 
 NOTICE_KEYWORDS = [
     "attention", "warning", "could not find", "missing",
@@ -178,6 +192,10 @@ def set_version(new_version: str) -> str:
     return new_version
 
 
+def missing_local_raw(folder: Path) -> list[str]:
+    return [name for name in LOCAL_RAW_FILES if not (folder / name).is_file()]
+
+
 def get_current_version() -> str:
     sys.path.insert(0, str(ROOT))
     import importlib
@@ -197,7 +215,20 @@ def main() -> None:
     parser.add_argument("--skip-images", action="store_true", help="Skip all image steps")
     parser.add_argument("--images-only", action="store_true", help="Only run image steps")
     parser.add_argument("--no-resize", action="store_true", help="Skip 60x60 resize step")
+    parser.add_argument("--local-raw", metavar="DIR", type=Path,
+                        help="Our own client extraction of --version, itemscraper/raw/<version>: the item and "
+                             "spell data are read from it instead of dofusdude's release")
     args = parser.parse_args()
+    local_raw = args.local_raw.resolve() if args.local_raw else None
+    if local_raw:
+        if not args.version:
+            parser.error("--local-raw needs --version")
+        expected = (ITEMSCRAPER / "raw" / args.version).resolve()
+        if local_raw != expected:
+            parser.error(f"--local-raw must be {expected}: the spell steps read the raw folder of --version")
+        missing = missing_local_raw(local_raw)
+        if missing:
+            parser.error(f"--local-raw {local_raw} lacks {', '.join(missing)}")
 
     t_total = time.time()
     all_notices: list[str] = []
@@ -218,6 +249,7 @@ def main() -> None:
     if args.images_only: flags.append("images-only")
     if args.skip_images: flags.append("skip-images")
     if args.no_resize: flags.append("no-resize")
+    if local_raw: flags.append(f"data read from {local_raw}")
     if flags: print(f"  Flags: {', '.join(flags)}")
     print(f"{'-'*60}")
 
@@ -228,7 +260,9 @@ def main() -> None:
             failed_steps.append(label)
         return ok
 
-    if do_data:
+    if do_data and local_raw:
+        step("items/download", [PY, "get_equipments.py", "--mapped-dir", str(local_raw)], cwd=ITEMSCRAPER)
+    elif do_data:
         step("items/download",   [PY, "get_equipments.py", "--tag", version],  cwd=ITEMSCRAPER)
         # The equip criteria as the game writes them, and the class names they use
         step("data/download", [
@@ -247,6 +281,7 @@ def main() -> None:
             "--filter", "de.json",
             *refetch_if_cut_short(ITEMSCRAPER / "raw" / version),
         ])
+    if do_data:
         step("items/transform",  [PY, "get_equipments2.py",
                                   "--raw-dir", str(ITEMSCRAPER / "raw" / version),
                                   "--game-version", "dofus3"], cwd=ITEMSCRAPER)
@@ -267,22 +302,23 @@ def main() -> None:
         step("monster-images", [PY, "download_monster_images.py"], cwd=ITEMSCRAPER)
 
     if do_data:
-        step("spells/download", [
-            PY, "-m", "itemscraper.download_raw_data",
-            "--tag", version,
-            "--filter", "spell",
-            "--filter", "effects.json",
-            "--filter", "breeds.json",
-            "--filter", "monsters.json",
-            "--filter", "subareas.json",
-            "--filter", "recipes.json",
-            "--filter", "jobs.json",
-            "--filter", "en.json",
-            "--filter", "fr.json",
-            "--filter", "es.json",
-            "--filter", "pt.json",
-            "--filter", "de.json",
-        ])
+        if not local_raw:
+            step("spells/download", [
+                PY, "-m", "itemscraper.download_raw_data",
+                "--tag", version,
+                "--filter", "spell",
+                "--filter", "effects.json",
+                "--filter", "breeds.json",
+                "--filter", "monsters.json",
+                "--filter", "subareas.json",
+                "--filter", "recipes.json",
+                "--filter", "jobs.json",
+                "--filter", "en.json",
+                "--filter", "fr.json",
+                "--filter", "es.json",
+                "--filter", "pt.json",
+                "--filter", "de.json",
+            ])
         step("spells/transform", [
             PY, "-m", "itemscraper.get_spells",
             "--tag", version,

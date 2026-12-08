@@ -758,6 +758,118 @@ class UpdateLauncherTests(TestCase):
         run_step.assert_not_called()
         self.assertIn('the spell steps read the raw folder of --version', errors.getvalue())
 
+    def local_release(self, tag='3.8.2.5', skip=()):
+        import update_data
+        folder = self.root / 'local_releases' / tag
+        folder.mkdir(parents=True)
+        for name in update_data.LOCAL_RAW_FILES:
+            if name not in skip:
+                (folder / name).write_text('[]', encoding='utf-8')
+        return folder
+
+    def local_release_probe(self, folder, client='3.8.2.5', local='3.7.14.18'):
+        (self.root / 'fashionista_version.py').write_text('FASHIONISTA_VERSION = "%s"\n' % local, encoding='utf-8')
+        catalog = {'games': {'dofus': {'platforms': {'windows': {'dofus3': '6.0_' + client}}}}}
+        fetched = []
+        def fetch(url):
+            fetched.append(url)
+            return catalog
+        with mock.patch.dict(updater.LOCAL_RELEASES, {'dofus3': folder}), \
+                mock.patch.object(updater, 'fetch_json', side_effect=fetch):
+            return updater.probe('dofus3'), fetched
+
+    def test_a_local_release_of_the_client_version_is_the_source_and_dofusdude_is_not_asked(self):
+        folder = self.local_release()
+        row, fetched = self.local_release_probe(folder)
+        self.assertEqual([updater.CYTRUS], fetched)
+        self.assertEqual(('3.8.2.5', '3.8.2.5'), (row['available'], row['official']))
+        self.assertEqual({'version': '3.8.2.5', 'archive': None, 'local_release': str(folder)}, row['source'])
+        self.assertEqual('local release files', row['items'])
+        self.assertTrue(row['changed'])
+        self.assertIn(str(folder), row['warnings'][0])
+
+    def test_the_local_release_files_cover_the_item_map(self):
+        import update_data
+        self.assertLessEqual(set(release_items.ASSETS), set(update_data.LOCAL_RAW_FILES))
+
+    def test_a_local_release_of_another_version_or_missing_a_file_is_refused(self):
+        cases = {'other version': (self.local_release('3.8.2.4'), 'not the Ankama client version 3.8.2.5'),
+                 'missing file': (self.local_release(skip=('MAPPED_SETS.json',)), 'MAPPED_SETS.json')}
+        for case, (folder, message) in cases.items():
+            with self.subTest(case=case):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.local_release_probe(folder)
+        with self.assertRaisesRegex(ValueError, 'downgrade refused'):
+            self.local_release_probe(self.local_release('3.8.2.6'), client='3.8.2.6', local='3.8.3.0')
+
+    def test_a_staged_local_release_is_copied_into_the_raw_folder_of_its_version(self):
+        import update_data
+        folder = self.local_release()
+        raw = updater.stage_local_release(str(folder), '3.8.2.5')
+        self.assertEqual(self.root / 'itemscraper' / 'raw' / '3.8.2.5', raw)
+        self.assertEqual(sorted(update_data.LOCAL_RAW_FILES), sorted(path.name for path in raw.iterdir()))
+        self.assertEqual(raw, updater.stage_local_release(str(raw), '3.8.2.5'))
+
+    def test_the_worker_hands_the_staged_local_release_to_the_dofus3_pipeline(self):
+        folder = self.local_release()
+        job = self.root / 'dofus3-job.json'
+        updater.write_json(job, {'key': 'dofus3', 'available': '3.8.2.5', 'images': True, 'timeout': 60,
+                                 'source': {'version': '3.8.2.5', 'archive': None, 'local_release': str(folder)}})
+        seen = []
+        pipeline = SimpleNamespace(__file__='update_data.py', main=lambda: seen.append(list(sys.argv)))
+        with mock.patch.object(updater.importlib, 'import_module', return_value=pipeline), \
+                mock.patch.object(sys, 'argv', list(sys.argv)):
+            updater.worker(job)
+        raw = self.root / 'itemscraper' / 'raw' / '3.8.2.5'
+        self.assertEqual(['update_data.py', '--version', '3.8.2.5', '--local-raw', str(raw)], seen[0])
+        self.assertTrue((raw / 'MAPPED_ITEMS.json').is_file())
+
+    def test_a_local_dofus3_import_downloads_nothing_and_reads_its_extraction(self):
+        import update_data
+        raw = updater.stage_local_release(str(self.local_release()), '3.8.2.5')
+        commands = []
+        def run_step(label, command, cwd=None):
+            commands.append((label, [str(part) for part in command]))
+            return True, []
+        argv = ['pipeline', '--version', '3.8.2.5', '--local-raw', str(raw)]
+        with mock.patch.object(update_data, 'run_step', side_effect=run_step), \
+                mock.patch.object(update_data, 'ITEMSCRAPER', self.root / 'itemscraper'), \
+                mock.patch.object(update_data, 'TEST_SETTINGS', self.root / 'no_settings.py'), \
+                mock.patch.object(update_data, 'set_version', side_effect=lambda v: v), \
+                mock.patch.object(update_data.sys, 'argv', argv), \
+                contextlib.redirect_stdout(io.StringIO()):
+            update_data.main()
+        steps = dict(commands)
+        self.assertFalse([label for label, _ in commands if label in ('data/download', 'spells/download')])
+        download = steps['items/download']
+        self.assertEqual(str(raw.resolve()), download[download.index('--mapped-dir') + 1])
+        self.assertNotIn('--tag', download)
+        transform = steps['items/transform']
+        self.assertEqual(str(raw), transform[transform.index('--raw-dir') + 1])
+        for label in ('spells/transform', 'spells/reference', 'items/dracorunes', 'monster-spells'):
+            with self.subTest(step=label):
+                self.assertEqual('3.8.2.5', steps[label][steps[label].index('--tag') + 1])
+
+    def test_a_local_dofus3_import_outside_its_raw_folder_or_incomplete_stops_before_the_first_step(self):
+        import update_data
+        incomplete = self.root / 'itemscraper' / 'raw' / '3.8.2.5'
+        incomplete.mkdir(parents=True)
+        cases = {'outside': (self.local_release(), 'the spell steps read the raw folder of --version'),
+                 'incomplete': (incomplete, 'lacks items.json')}
+        for case, (raw, message) in cases.items():
+            with self.subTest(case=case):
+                errors = io.StringIO()
+                argv = ['pipeline', '--version', '3.8.2.5', '--local-raw', str(raw)]
+                with mock.patch.object(update_data, 'run_step') as run_step, \
+                        mock.patch.object(update_data, 'ITEMSCRAPER', self.root / 'itemscraper'), \
+                        mock.patch.object(update_data, 'set_version') as stamp, \
+                        mock.patch.object(update_data.sys, 'argv', argv), \
+                        contextlib.redirect_stderr(errors), self.assertRaises(SystemExit):
+                    update_data.main()
+                run_step.assert_not_called()
+                stamp.assert_not_called()
+                self.assertIn(message, errors.getvalue())
+
     def test_retro_probe_loads_the_flat_itemscraper_modules(self):
         manifest = {key: '123' for key in ('items', 'itemstats', 'itemsets', 'crafts', 'classes', 'effects', 'spells')}
         metadata = {'FASHIONISTA_RETRO_VERSION': '1.49', 'WATCHED_RETRO_BUILD': 'old',
