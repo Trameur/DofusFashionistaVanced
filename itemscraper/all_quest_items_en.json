@@ -2993,6 +2993,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 6827,
+            "name": "Saketsu's Caramelised Finest Meat",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63427-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63427-128.png"
+            },
+            "description": "It's obvious why the hunter saves this piece of meat for his best customers. It is amazingly delicious, cooked or raw.",
+            "pods": 0
+        },
+        {
             "ankama_id": 6828,
             "name": "Sword Hilt",
             "type": {
@@ -16284,6 +16299,21 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24072-128.png"
             },
             "description": "This voucher, generously offered to you by Charlie Endstown-Smisse, can be exchanged for a free Corktail from one of the Vulkania waitresses.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 12668,
+            "name": "Bellaphone Tuft",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24030-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24030-128.png"
+            },
+            "description": "This tuft of hair belonged to a Bellaphone.",
             "pods": 0
         },
         {
@@ -46732,6 +46762,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "Gains x 0"
+                },
+                {
+                    "int_minimum": 12671,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Gainsx",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Gains x 0"
                 }
             ],
             "pods": 2
@@ -60856,6 +60899,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 26075,
+            "name": "Sisters' Energy",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164067-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164067-128.png"
+            },
+            "description": "Tiama's five sisters have pooled their spiritual energy to help you descend into the Turquoise Depths. You appreciate this sacrifice but still feel a certain uneasiness. Everything now rests on your shoulders...",
+            "pods": 0
+        },
+        {
             "ankama_id": 26076,
             "name": "Totem of Joy",
             "type": {
@@ -73316,6 +73374,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 34646,
+            "name": "Sourcetta Stone",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "This stele is inscribed with a poem written in two languages, so it can be used to decipher the Bellaphone script. The inscriptions are not just there for decoration; they have real meaning!",
+            "pods": 0
+        },
+        {
             "ankama_id": 34663,
             "name": "Blue Scale",
             "type": {
@@ -73478,6 +73551,1520 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136161-128.png"
             },
             "description": "This antique wooden board looks like some sort of game. Maybe it was a pastime for the island's inhabitants? If you can't find the rulebook, you'll just have to make up your own rules!",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34852,
+            "name": "Astrubian Purple Flower",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "This particularly delicate flower wilts just a few minutes after being picked. Cirle Drawde needs fresh flowers to make a concoction that will impress his master.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Received on",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Received on 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34853,
+            "name": "Astrubian Purple Flower",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "This particularly delicate flower wilts just a few minutes after being picked. Cirle Drawde needs fresh flowers to make a concoction that will impress his master.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Received on",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Received on 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34854,
+            "name": "Astrubian Purple Flower",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "This particularly delicate flower wilts just a few minutes after being picked. Cirle Drawde needs fresh flowers to make a concoction that will impress his master.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Received on",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Received on 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34855,
+            "name": "Astrubian Purple Flower",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "This particularly delicate flower wilts just a few minutes after being picked. Cirle Drawde needs fresh flowers to make a concoction that will impress his master.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Received on",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Received on 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34856,
+            "name": "Astrubian Purple Flower",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "This particularly delicate flower wilts just a few minutes after being picked. Cirle Drawde needs fresh flowers to make a concoction that will impress his master.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Received on",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Received on 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34871,
+            "name": "Saketsu's Finest Meat",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63426-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63426-128.png"
+            },
+            "description": "It's obvious why the hunter saves this piece of meat for his best customers. It is amazingly delicious, cooked or raw.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 6827,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "107 Emote"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Gainsx",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Gains 1x 6827"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34975,
+            "name": "Crimson Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136169-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136169-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34976,
+            "name": "Emerald Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136170-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34977,
+            "name": "Ochre Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136171-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34978,
+            "name": "Ebony Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136173-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136173-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34979,
+            "name": "Ivory Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136172-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136172-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34980,
+            "name": "Turquoise Golem Heart",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
+            },
+            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 26075,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 34990,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34985,
+            "name": "Crimson Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111758-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111758-128.png"
+            },
+            "description": "Following your battle with the guardian, this piece of shell was infused with an elemental power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34986,
+            "name": "Emerald Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111760-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111760-128.png"
+            },
+            "description": "Following your battle with the guardian, this piece of shell was infused with an elemental power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34987,
+            "name": "Ochre Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111761-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111761-128.png"
+            },
+            "description": "Following your battle with the guardian, this piece of shell was infused with an elemental power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34988,
+            "name": "Ebony Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111763-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111763-128.png"
+            },
+            "description": "Following your battle with the guardian, this piece of shell was infused with an elemental power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34989,
+            "name": "Ivory Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111762-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111762-128.png"
+            },
+            "description": "Following your battle with the guardian, this piece of shell was infused with an elemental power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34990,
+            "name": "Turquoise Piece of Shell",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111759-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111759-128.png"
+            },
+            "description": "The last piece of shell missing from your collection radiates with the combined spiritual energy of the five sisters.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35014,
+            "name": "Ocarina of the Waves",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136162-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136162-128.png"
+            },
+            "description": "An instrument enchanted by Tiama that lets the bearer play a tune to be transported to a predetermined location.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35015,
+            "name": "Charcosaur Flesh",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63531-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63531-128.png"
+            },
+            "description": "Precooked meat, or rather precharred meat, which isn't all that surprising.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35021,
+            "name": "Passing Thought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35022,
+            "name": "Fleeting Thought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35023,
+            "name": "Positive Thought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35024,
+            "name": "Forethought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35025,
+            "name": "Free Thought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35026,
+            "name": "Wandering Thought",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Different area to: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Different area to: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Different area to: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Different area to: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Different area to: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positions the compass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positions the compass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35033,
+            "name": "Dark Flame",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15270-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15270-128.png"
+            },
+            "description": "This flame is a sign of the corruption eating away at the guardian of the Source. It is also as black as a shushu's soul and an Obscurati's shadow.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35068,
+            "name": "Pristine Forget-Me-Not",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36667-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36667-128.png"
+            },
+            "description": "This flower with azure petals symbolises eternal love and memory.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35069,
+            "name": "Pristine Poppy",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36668-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36668-128.png"
+            },
+            "description": "This flower with ruby petals symbolises eternal rest and solace.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35070,
+            "name": "Pristine Chrysanthemum",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36669-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36669-128.png"
+            },
+            "description": "This flower with emerald petals symbolises eternal youth and inner peace.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35071,
+            "name": "Pristine Cempasúchil",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36670-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36670-128.png"
+            },
+            "description": "This flower with ochre petals is associated with celebrating the dead and resilience for the living.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35072,
+            "name": "Pristine Tulip",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36671-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36671-128.png"
+            },
+            "description": "This flower with velvety black petals symbolises the sorrow of losing a loved one.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35073,
+            "name": "Pristine Asphodelus",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36672-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36672-128.png"
+            },
+            "description": "This flower with alabaster petals symbolises the sorrow of losing a loved one.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35094,
+            "name": "[!] Accord studieux",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35095,
+            "name": "[!] Accord solennel",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35096,
+            "name": "[!] Accord relaxant",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35097,
+            "name": "[!] Accord inspirant",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35098,
+            "name": "[!] Accord introspectif",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35099,
+            "name": "[!] Accord stratégique",
+            "type": {
+                "name": "The Source",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
             "pods": 0
         }
     ]

@@ -12664,8 +12664,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102240-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102240-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102260-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102260-128.png"
             },
             "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com os cintos inanimados.",
             "effects": [
@@ -12694,8 +12694,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102280-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102280-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102300-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102300-128.png"
             },
             "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com as botas inanimadas.",
             "effects": [
@@ -14600,8 +14600,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102440-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102440-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102460-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102460-128.png"
             },
             "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com as botas inanimadas.",
             "effects": [
@@ -14660,8 +14660,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102400-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102400-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102420-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102420-128.png"
             },
             "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com os cintos inanimados.",
             "effects": [
@@ -102230,6 +102230,62 @@
             "pods": 1
         },
         {
+            "ankama_id": 33506,
+            "name": "Pinheigorro de Nataw 656",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16346-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16346-128.png"
+            },
+            "description": "Quando você usa este gorro, não se pode dizer que o que há debaixo deste pinheiro é um presente.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Aventureiro do Advento 656"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
             "ankama_id": 33531,
             "name": "Ankegasa",
             "type": {
@@ -109856,7 +109912,7 @@
         },
         {
             "ankama_id": 34529,
-            "name": "Tofu Traspafrent",
+            "name": "Tofu Traspafrent Gelado",
             "type": {
                 "name": "Mascote de aparência",
                 "id": 24
@@ -109866,7 +109922,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18950-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18950-128.png"
             },
-            "description": "",
+            "description": "Mais gelado do que um cubo de gelo, este Tofu parece ter sobrevivido a muitos apocalipses.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -109909,7 +109965,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18949-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18949-128.png"
             },
-            "description": "",
+            "description": "Cuidado: esta Tofuna tem a fama de ser a açougueira do Tofuleiro.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111262,7 +111318,7 @@
         },
         {
             "ankama_id": 34622,
-            "name": "[!] Minimou",
+            "name": "Minifofo",
             "type": {
                 "name": "Mascote de aparência",
                 "id": 24
@@ -111272,7 +111328,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18957-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18957-128.png"
             },
-            "description": "[!] Il est mignon, même s'il est aussi parfois un peu trop lucide...",
+            "description": "Ela é uma gracinha, embora às vezes também seja meio lúcida demais...",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111305,7 +111361,7 @@
         },
         {
             "ankama_id": 34623,
-            "name": "[!] Marmiclier",
+            "name": "Panelescudo",
             "type": {
                 "name": "Escudo de aparência",
                 "id": 19
@@ -111315,7 +111371,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82610-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82610-128.png"
             },
-            "description": "[!] Il est optimisé pour de nombreux usages : chapeau de soirée, luge, lancer de disque ou bouclier. Il paraît même que sa propriétaire originale s'en servait même pour cuire des aliments... Quelle drôle d'idée !",
+            "description": "Ele foi otimizado para inúmeros usos: chapéu de festa, trenó, lançamento de discos e até mesmo escudo. Ao que parece, sua antiga dona usava até pra cozinhar os alimentos... Que ideia maluca!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -112090,8 +112146,8 @@
             "ankama_id": 34679,
             "name": "Polainas da Demônia VII",
             "type": {
-                "name": "Ombreira",
-                "id": 248
+                "name": "Traje",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -112249,8 +112305,8 @@
             "ankama_id": 34683,
             "name": "Polainas Matizadas da Demônia VII",
             "type": {
-                "name": "Ombreira",
-                "id": 248
+                "name": "Traje",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -113193,7 +113249,7 @@
         },
         {
             "ankama_id": 34908,
-            "name": "[!] Coiffe préhistorique",
+            "name": "Chapéu Pré-histórico",
             "type": {
                 "name": "Chapéu de aparência",
                 "id": 6
@@ -113203,7 +113259,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16932-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16932-128.png"
             },
-            "description": "[!] Cette coiffe n'est autre que le crâne d'une espèce disparue à ce jour. Des archéologues l'ont déterré et, intrigués par son aura, ont décidé d'en faire un couvre-chef.",
+            "description": "Este chapéu nada mais é do que o crânio de uma espécie que agora está extinta. Os arqueólogos o desenterraram e, intrigados com sua aura, decidiram transformá-lo num adorno para a cabeça.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113236,7 +113292,7 @@
         },
         {
             "ankama_id": 34909,
-            "name": "[!] Cape préhistorique",
+            "name": "Capa Pré-histórica",
             "type": {
                 "name": "Capa de aparência",
                 "id": 18
@@ -113246,7 +113302,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17714-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17714-128.png"
             },
-            "description": "[!] Lorsqu'elle se repose, cette créature venue d'une autre époque s'accroche aux épaules d'un aventurier et semble rester endormie pendant des millénaires.",
+            "description": "Quando repousa, esta criatura vinda de outros tempos se agarra aos ombros de um aventureiro e parece ficar adormecida por milênios.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113279,7 +113335,7 @@
         },
         {
             "ankama_id": 34910,
-            "name": "[!] Bouclier préhistorique",
+            "name": "Escudo Pré-histórico",
             "type": {
                 "name": "Escudo de aparência",
                 "id": 19
@@ -113289,7 +113345,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82613-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82613-128.png"
             },
-            "description": "[!] Cette dent a été retrouvée dans un amas d'ambre et d'os. Nul doute que le monstre à qui elle appartenait était au sommet de la chaîne alimentaire. Son émail est si dur qu'elle fait un excellent bouclier.",
+            "description": "Este dente foi encontrado numa pilha de âmbar e ossos. Não há dúvida de que o monstro a quem ele pertencia estava no topo da cadeia alimentar. Seu esmalte é tão duro que faz dele um excelente escudo.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113322,7 +113378,7 @@
         },
         {
             "ankama_id": 34911,
-            "name": "[!] Paléophant",
+            "name": "Paleofante",
             "type": {
                 "name": "Montascote de aparência",
                 "id": 59
@@ -113332,7 +113388,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121189-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121189-128.png"
             },
-            "description": "[!] Nul ne sait depuis combien de temps le Paléophant arpente le monde des Douze, mais tout le monde s'accorde à dire que chaque jour qui passe le rend plus effrayant que la veille.",
+            "description": "Ninguém sabe há quanto tempo o Paleofante vaga pelo Mundo dos Doze, mas todos concordam que a cada dia que passa ele se torna ainda mais assustador.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113404,7 +113460,7 @@
         },
         {
             "ankama_id": 34913,
-            "name": "[!] Ptyrex",
+            "name": "Ptyrex",
             "type": {
                 "name": "Mascote de aparência",
                 "id": 24
@@ -113414,7 +113470,1572 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18959-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18959-128.png"
             },
-            "description": "[!] Le Ptyrex n'a pas d'estomac, et pourtant il adore manger. Sûrement un réflexe primitif qu'il ne perdra jamais.",
+            "description": "O Ptyrex não tem estômago, mas adora comer. Com certeza é um reflexo primitivo que ele nunca perderá.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34949,
+            "name": "Capa da Demônia VIII",
+            "type": {
+                "name": "Capa de aparência",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34950,
+            "name": "Escudo da Demônia VIII",
+            "type": {
+                "name": "Escudo de aparência",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34951,
+            "name": "Traje Matizado da Demônia VIII",
+            "type": {
+                "name": "Ombreira",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34952,
+            "name": "Traje da Demônia VIII",
+            "type": {
+                "name": "Ombreira",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34953,
+            "name": "Escudo Matizado da Demônia VIII",
+            "type": {
+                "name": "Escudo de aparência",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34954,
+            "name": "Capa Matizada da Demônia VIII",
+            "type": {
+                "name": "Capa de aparência",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34955,
+            "name": "Chifres Matizados da Demônia VIII",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34956,
+            "name": "Chifres da Demônia VIII",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34958,
+            "name": "Belandro Esmeralda",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18964-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18964-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Esmeralda. Ele maneja o chakram como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34959,
+            "name": "Belandro Turquesa",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18965-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18965-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Turquesa. Ele maneja a lança como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34960,
+            "name": "Belandro Púrpura",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18966-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18966-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Púrpura. Ele maneja o martelo como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34961,
+            "name": "Belandro Ocre",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18967-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18967-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Ocre. Ele maneja o machado como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34962,
+            "name": "Belandro Marfim",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18968-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18968-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Marfim. Ele maneja a espada como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34963,
+            "name": "Belandro Ébano",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18969-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18969-128.png"
+            },
+            "description": "Todo o equipamento deste Belandro está imbuído do poder do Dofus Ébano. Ele maneja a foice como ninguém.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34991,
+            "name": "Diadema da Fonte",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16950-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16950-128.png"
+            },
+            "description": "As pedras que ornam este diadema foram extraídas da ilha da Fonte. Elas emitem uma aura reconfortante.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34992,
+            "name": "Capa da Fonte",
+            "type": {
+                "name": "Capa de aparência",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17722-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17722-128.png"
+            },
+            "description": "Ao que parece, esta capa comprida era usada pelos nativos em cerimônias secretas. Agora é acessório da moda.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34993,
+            "name": "Escudo da Fonte",
+            "type": {
+                "name": "Escudo de aparência",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82623-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82623-128.png"
+            },
+            "description": "Este escudo é meramente decorativo e não tem a menor vocação para proteger o portador. Ele é cercado por uma fumaça doce e estranha, com cheirinho de natureza.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34994,
+            "name": "Traje da Fonte",
+            "type": {
+                "name": "Traje",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164341-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164341-128.png"
+            },
+            "description": "Este traje é inspirado diretamente nas origens da Fonte. Um estilo que se desenvolveu de forma independente do resto do mundo, mas que parece ter seguido seus códigos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34995,
+            "name": "Grofi",
+            "type": {
+                "name": "Montascote de aparência",
+                "id": 59
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121195-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121195-128.png"
+            },
+            "description": "Dizem que, no auge da ilha da Fonte, um Grofi majestoso montava guarda e protegia o céu dos ataques. É um animal muito distinto, com um senso de honra irredutível que fará dele uma montascote leal.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34996,
+            "name": "Brok",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18970-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18970-128.png"
+            },
+            "description": "O Brok é aquele tipo de criatura em que a evolução só preservou as melhores características. Forte como o Crocodyl e esperto como o Bwak, é um companheiro maroto, mas adorável.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34998,
+            "name": "Protetor de Ouvido Glucólico",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16933-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16933-128.png"
+            },
+            "description": "O açúcar que derrete em contato com as orelhas mantém este chapéu sempre no lugar, mesmo durante a loucura das compras de Nataw.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34999,
+            "name": "Capa Glucólica",
+            "type": {
+                "name": "Capa de aparência",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17715-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17715-128.png"
+            },
+            "description": "As bengalas de açúcar que sustentam esta capa a mantêm sempre no lugar, mas a tornam extremamente frágil. Talvez fosse interessante ter um duendezinho para segurá-la atrás de você.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35000,
+            "name": "Escudo Glucólico",
+            "type": {
+                "name": "Escudo de aparência",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82614-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82614-128.png"
+            },
+            "description": "A estrutura deste escudo é feita de açúcar soprado, o que o torna leve e fácil de manusear. No entanto, guarde em um local seguro para não ver chegar uma fila de insetos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35001,
+            "name": "Traje Glucólico",
+            "type": {
+                "name": "Traje",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164328-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164328-128.png"
+            },
+            "description": "Embora os suéteres de Nataw feiosos sejam mais tendência, você resolveu nadar contra a maré e vestir esta obra magnífica em lã de Papatudo. Ele esquenta no inverno e quase não tem cheiro de feno.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35005,
+            "name": "Lembrança de Snowy",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16949-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16949-128.png"
+            },
+            "description": "Ao superar os desafios de Snowy, você conseguiu provar seu valor para ele. Este chapéu é símbolo da sua vitória e recordará para sempre o seu triunfo.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35006,
+            "name": "Peruca Beléfone",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16944-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16944-128.png"
+            },
+            "description": "Você sempre quis se aproximar de um dragão. Enquanto não consegue, você pode fingir com este chapéu, que vai deixar você a cara de um Beléfone.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35007,
+            "name": "Capa Beléfone",
+            "type": {
+                "name": "Capa de aparência",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17719-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17719-128.png"
+            },
+            "description": "O tecido utilizado na confecção desta capa vem diretamente da ilha da Fonte. Ele parece reagir às vibrações emitidas pelo poder dos Dofus.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35008,
+            "name": "Escudo Beléfone",
+            "type": {
+                "name": "Escudo de aparência",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82618-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82618-128.png"
+            },
+            "description": "Este escudo foi reforçado com escamas de dragão, perdidas naturalmente e encontradas pelo mundo. Assim, ele é especialmente resistente, mas também mais pesado.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35009,
+            "name": "Asas Beléfones",
+            "type": {
+                "name": "Asas",
+                "id": 218
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164338-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164338-128.png"
+            },
+            "description": "Você não vai conseguir voar com estas asas. No máximo pular um pouco mais alto, mas é sobretudo para ficar com um ar mais estiloso que você as porta. Ser dragão não é para qualquer um.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35010,
+            "name": "Dragoperu Beléfone",
+            "type": {
+                "name": "Montaria de aparência",
+                "id": 241
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121193-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121193-128.png"
+            },
+            "description": "O Dragoperu Beléfone evoluiu ao longo do tempo e dos cruzamentos, mantendo apenas as características inerentes à sua aptidão para a corrida. É o ápice das montascotes. Só ficou faltando um retrovisor para você ver quem vai deixar comendo poeira.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35011,
+            "name": "Belescote",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18963-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18963-128.png"
+            },
+            "description": "Não se deixe enganar por essa carinha: o Belescote é um verdadeiro saco sem fundo na hora de comer. Organize um orçamento bem maior do que para as outras mascotes, bem como atividades físicas para ele não ficar enorme.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35051,
+            "name": "Traje Festivivo",
+            "type": {
+                "name": "Itens vivos",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164333-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164333-128.png"
+            },
+            "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com os trajes inanimados.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35052,
+            "name": "Chapéu Festivivo",
+            "type": {
+                "name": "Itens vivos",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16937-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16937-128.png"
+            },
+            "description": "Este item polimorfo estabelece uma relação predatória ou simbiótica com os chapéus inanimados.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35053,
+            "name": "Chapéu do Tofu Real Corrompido",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16953-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16953-128.png"
+            },
+            "description": "Elaborado com penas de Tofu Real que sucumbiram à influência do Necromundo, este adorno de cabeça corre o risco de deixar você com um fome insaciável de... grãos?",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35054,
+            "name": "Chapéu do Carvalho Mole Corrompido",
+            "type": {
+                "name": "Chapéu de aparência",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16952-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16952-128.png"
+            },
+            "description": "O Carvalho Mole não conseguiu resistir à Necromização. Fragmentos da sua casca corrompida serviram para criar este capacete, desenhado à sua nova imagem.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35058,
+            "name": "Arco do Wei Donowt",
+            "type": {
+                "name": "Arma de aparência",
+                "id": 34
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/2101-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/2101-128.png"
+            },
+            "description": "Uma só flecha disparada por este arco pode atravessar um bolo de ponta a ponta. A não ser, claro, que ela atinja o brinde, mas a probabilidade é tão ínfima que não se sabe nem se já aconteceu.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatível com:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatível com: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35066,
+            "name": "Makakong",
+            "type": {
+                "name": "Mascote de aparência",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18962-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18962-128.png"
+            },
+            "description": "Com seu belo traje e a gravata sempre perfeitamente alinhada, Makakong estará sempre presente para cuidar da segurança das suas festas. E ele jamais emitirá nenhum juízo de valor sobre a sua roupa. Isso é que é profissionalismo.",
             "effects": [
                 {
                     "int_minimum": 0,

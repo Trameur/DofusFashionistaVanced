@@ -1,7 +1,7 @@
 """Centralized version metadata for Dofus Fashionista."""
 from __future__ import annotations
 
-FASHIONISTA_VERSION = "3.7.14.18"
+FASHIONISTA_VERSION = "3.8.2.5"
 FASHIONISTA_BETA_VERSION = "3.8.8.17"
 FASHIONISTA_DOFUS2_VERSION = "2.73.3.14"
 FASHIONISTA_RETRO_VERSION = "1.50.1"
@@ -73,6 +73,7 @@ PATCH_TIMELINE = {
         ('2026-03-05', '3.5'),
         ('2026-06-23', '3.6'),
         ('2026-10-08', '3.7'),
+        ('2026-12-08', '3.8'),
     ],
     'beta': [
         ('2026-05-22', '3.5'),

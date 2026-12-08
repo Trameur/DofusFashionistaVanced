@@ -28016,17 +28016,28 @@
         },
         {
             "ankama_id": 11994,
-            "name": "Pair of Disposable Rustic Skis",
+            "name": "Frigostian Carrier Skis",
             "type": {
                 "name": "Various",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
             },
             "description": "Thanks to these low-cost skis, you'll be able to travel across the snows to the Frigostian Carrier.\nPlease note that these skis wear out very quickly, and can only be used once.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28046,17 +28057,28 @@
         },
         {
             "ankama_id": 11995,
-            "name": "Pair of Disposable Slippery Skis",
+            "name": "Royal Mastogob's Greenhouse Skis",
             "type": {
                 "name": "Various",
                 "id": 20
             },
-            "level": 1,
+            "level": 130,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
             },
             "description": "Thanks to these low-cost skis, you'll be able to travel across the snows to the Royal Mastogob's Greenhouse.\nPlease note that these skis wear out very quickly, and can only be used once.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28076,17 +28098,28 @@
         },
         {
             "ankama_id": 11996,
-            "name": "Pair of Disposable Dark Skis",
+            "name": "Royal Pingwin's Excavation Skis",
             "type": {
                 "name": "Various",
                 "id": 20
             },
-            "level": 1,
+            "level": 140,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
             },
-            "description": "Thanks to these low-cost skis, you'll be able to travel across the snows to the Royal Pingwin's Excavation.\nPlease note that these skis wear out very quickly, and can only be used once.",
+            "description": "With this bargain pair of skis, you can glide over the snow to the Royal Pingwin's Excavation.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28106,17 +28139,28 @@
         },
         {
             "ankama_id": 11997,
-            "name": "Pair of Disposable Supple Skis",
+            "name": "Frigost Village Skis",
             "type": {
                 "name": "Various",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
             },
             "description": "Thanks to these low-cost skis, you'll be able to travel across the snows to the entrance of Frigost Village.\nPlease note that these skis wear out very quickly, and can only be used once.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -64427,7 +64471,7 @@
         },
         {
             "ankama_id": 20993,
-            "name": "Heartbroken",
+            "name": "Broken Heart",
             "type": {
                 "name": "Emote scroll",
                 "id": 46
@@ -89018,15 +89062,32 @@
             },
             "description": "They say that Oktapodas used ankors to move about. Fishermen from the World of Twelve seem to have perfected an ankor that takes you to a specific place.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Be level {0} or higher",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Be level {0} or higher",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Be subscribed",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89072,15 +89133,32 @@
             },
             "description": "They say that Oktapodas used ankors to move about. Fishermen from the World of Twelve seem to have perfected an ankor that takes you to a specific place.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Be level {0} or higher",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Be level {0} or higher",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Be subscribed",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89126,15 +89204,32 @@
             },
             "description": "They say that Oktapodas used ankors to move about. Fishermen from the World of Twelve seem to have perfected an ankor that takes you to a specific place.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Be level {0} or higher",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Be level {0} or higher",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Be subscribed",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89180,15 +89275,32 @@
             },
             "description": "They say that Oktapodas used ankors to move about. Fishermen from the World of Twelve seem to have perfected an ankor that takes you to a specific place.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Be level {0} or higher",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Be level {0} or higher",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Be subscribed",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -119360,7 +119472,7 @@
             "effects": [
                 {
                     "int_minimum": 4,
-                    "int_maximum": 425,
+                    "int_maximum": 421,
                     "type": {
                         "name": "Release a group of monsters",
                         "id": 264,
@@ -128320,7 +128432,7 @@
         },
         {
             "ankama_id": 34284,
-            "name": "Mercenary Chest (1-20)",
+            "name": "Mercenary Chest (10 and 20)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128363,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Mercenary Chest (21-40)",
+            "name": "Mercenary Chest (30 and 40)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128406,7 +128518,7 @@
         },
         {
             "ankama_id": 34286,
-            "name": "Mercenary Chest (41-60)",
+            "name": "Mercenary Chest (50 and 60)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128449,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Mercenary Chest (61-80)",
+            "name": "Mercenary Chest (70 and 80)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128492,7 +128604,7 @@
         },
         {
             "ankama_id": 34288,
-            "name": "Mercenary Chest (81-100)",
+            "name": "Mercenary Chest (90 and 100)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128535,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Mercenary Chest (101-120)",
+            "name": "Mercenary Chest (110 and 120)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128578,7 +128690,7 @@
         },
         {
             "ankama_id": 34290,
-            "name": "Mercenary Chest (121-140)",
+            "name": "Mercenary Chest (130 and 140)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128621,7 +128733,7 @@
         },
         {
             "ankama_id": 34291,
-            "name": "Mercenary Chest (141-160)",
+            "name": "Mercenary Chest (150 and 160)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128664,7 +128776,7 @@
         },
         {
             "ankama_id": 34292,
-            "name": "Mercenary Chest (161-180)",
+            "name": "Mercenary Chest (170 and 180)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128707,12 +128819,12 @@
         },
         {
             "ankama_id": 34293,
-            "name": "Mercenary Chest (181-199)",
+            "name": "Mercenary Chest (190)",
             "type": {
                 "name": "Chest",
                 "id": 84
             },
-            "level": 199,
+            "level": 190,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/14122-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/14122-128.png"
@@ -129496,7 +129608,7 @@
         },
         {
             "ankama_id": 34333,
-            "name": "Whistle",
+            "name": "Whistling",
             "type": {
                 "name": "Emote scroll",
                 "id": 46
@@ -129506,7 +129618,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25278-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25278-128.png"
             },
-            "description": "Use this scroll to learn the Whistle emote.",
+            "description": "Use this scroll to learn the Whistling emote.",
             "effects": [
                 {
                     "int_minimum": 350,
@@ -131962,6 +132074,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34653,
+            "name": "Zabelle's Tale – Chapter 7",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel.",
+            "effects": [
+                {
+                    "int_minimum": 780,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34654,
+            "name": "Zabelle's Tale – Chapter 8",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel.",
+            "effects": [
+                {
+                    "int_minimum": 781,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Zabelle's Tale – Complete Edition",
             "type": {
@@ -132000,6 +132198,36 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Linked to the character"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34691,
+            "name": "The Bellaphone Lineage",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25131-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25131-128.png"
+            },
+            "description": "Information about Bellaphones.",
+            "effects": [
+                {
+                    "int_minimum": 787,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
                 }
             ],
             "pods": 1
@@ -132125,66 +132353,6 @@
             "pods": 0
         },
         {
-            "ankama_id": 34712,
-            "name": "Apple Sauce",
-            "type": {
-                "name": "Event Food",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
-            },
-            "description": "You'll love this compote to the core.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34713,
-            "name": "Onion Soup",
-            "type": {
-                "name": "Event Food",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
-            },
-            "description": "Simple yet delicious, this soup is so good it'll make you cry.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34714,
-            "name": "Cinnamon Madeleines",
-            "type": {
-                "name": "Event Food",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49172-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49172-128.png"
-            },
-            "description": "Fresh out of the oven, the aroma of these madeleines is matched only by their softness.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34715,
-            "name": "Welsh and Shedar",
-            "type": {
-                "name": "Event Food",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49173-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49173-128.png"
-            },
-            "description": "Who doesn't love cheese? Sprinkle some cheese on your cheese, with an extra side of cheese... You'll be over the moon.",
-            "pods": 0
-        },
-        {
             "ankama_id": 34799,
             "name": "King of the Kitchen Certificate",
             "type": {
@@ -132226,6 +132394,1039 @@
                 }
             ],
             "pods": 1
+        },
+        {
+            "ankama_id": 34811,
+            "name": "Wreck of the Hesperus Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 150,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the Wreck of the Hesperus.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34812,
+            "name": "Obsidemon's Hypogeum Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 160,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the Obsidemon's Hypogeum.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34813,
+            "name": "Snowfoux Den Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 170,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Snowfoux Den.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34814,
+            "name": "Snowbound Village Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Snowbound Village.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34815,
+            "name": "Korriander's Lair Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Korriander's Lair.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34816,
+            "name": "Kingdom of Freezammer Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Kingdom of Freezammer.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34817,
+            "name": "Kolosso's Caverns Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Kolosso's Caverns.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34818,
+            "name": "Bearbarian Hive Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Bearbarian Hive.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34819,
+            "name": "Harebourg Castle Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of Harebourg Castle.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34820,
+            "name": "Nileza's Laboratory Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Nileza's Laboratory.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34821,
+            "name": "Sylargh's Carrier Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Sylargh's Carrier.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34822,
+            "name": "Klime's Private Suite Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Klime's Private Suite.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34823,
+            "name": "Missiz Freezz's Frostforge Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to Missiz Freezz's Frostforge.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34824,
+            "name": "Water Clock Tower Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Water Clock Tower.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34825,
+            "name": "Barracks of the Day Without End Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the entrance of the Barracks of the Day Without End.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34838,
+            "name": "Bellaphone Elixir",
+            "type": {
+                "name": "Teleportation potion",
+                "id": 25
+            },
+            "level": 15,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/12817-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/12817-128.png"
+            },
+            "description": "A good slug of this and you'll be teleported to the Sram Temple. Known side effects: hiccups, apparition of in-laws, hair loss, dog breath, untied shoelaces, successive red traffic lights.",
+            "recipe": [
+                {
+                    "item_ankama_id": 1770,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1773,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1775,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1777,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 376,
+                    "item_subtype": "resources",
+                    "quantity": 1
+                }
+            ],
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 45,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
+                }
+            ],
+            "pods": 2
+        },
+        {
+            "ankama_id": 34857,
+            "name": "Bellaphone - Avant-Garde Body",
+            "type": {
+                "name": "Bodies",
+                "id": 251
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/327019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/327019-128.png"
+            },
+            "description": "This new body skin gives you yet another excuse to spend your time admiring yourself in the mirror.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Unlocks a body",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Unlocks a body"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Unlocks a body",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Unlocks a body"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34858,
+            "name": "Bellaphone - Avant-Garde Face",
+            "type": {
+                "name": "Face",
+                "id": 231
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/326019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/326019-128.png"
+            },
+            "description": "Always show your best face when you're about to face an opponent.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Additional face",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Additional face"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Additional face",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Additional face"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34859,
+            "name": "Bellaphone - Avant-Garde Pose",
+            "type": {
+                "name": "Poses",
+                "id": 250
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/325019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/325019-128.png"
+            },
+            "description": "This new pose will make for a pleasant change.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Unlocks a pose",
+                        "id": 266,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Unlocks a pose"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
         },
         {
             "ankama_id": 34892,
@@ -132309,6 +133510,391 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34997,
+            "name": "Crazy About Incarnam Certificate",
+            "type": {
+                "name": "Title Scroll",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "This certificate awards you the title of \"Crazy About Incarnam\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Crazy About Incarnam"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35012,
+            "name": "Arsenal",
+            "type": {
+                "name": "Emote scroll",
+                "id": 46
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25286-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25286-128.png"
+            },
+            "description": "Use this scroll to learn the Arsenal emote.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 354,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 Emote"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35013,
+            "name": "Source Ceremonial Set",
+            "type": {
+                "name": "Ceremonial Set",
+                "id": 219
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/165215-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/165215-128.png"
+            },
+            "description": "A small box full of wonderful items.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "What's inside?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "What's inside?"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35057,
+            "name": "Advent's Guard Certificate",
+            "type": {
+                "name": "Title Scroll",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "This certificate awards you the title of \"Advent's Guard\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Advent's Guard"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35075,
+            "name": "Epiphony 657 Certificate",
+            "type": {
+                "name": "Title Scroll",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "This certificate awards you the title of \"Epiphony 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Epiphony 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Linked to the character",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Linked to the character"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35076,
+            "name": "Lucky-Charm Collector 657 Certificate",
+            "type": {
+                "name": "Title Scroll",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "This certificate awards you the title of \"Lucky-Charm Collector 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Lucky-Charm Collector 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Linked to the character",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Linked to the character"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35077,
+            "name": "Kwing for a Day 657 Certificate",
+            "type": {
+                "name": "Title Scroll",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "This certificate awards you the title of \"Kwing for a Day 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Kwing for a Day 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Linked to the character",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Linked to the character"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35078,
+            "name": "Funeral Poem Transcription",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "A faithful transcription of words addressed to the Bellaphones of the past.",
+            "effects": [
+                {
+                    "int_minimum": 805,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35093,
+            "name": "Boat to Albatrocious Rock Skis",
+            "type": {
+                "name": "Various",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "With this bargain pair of skis, you can glide over the snow to the Boat to Albatrocious Rock.\nBut watch out! These skis wear out very quickly, so they will be destroyed after one use.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Different area to: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleport",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleport"
                 }
             ],
             "pods": 1

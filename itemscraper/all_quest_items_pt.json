@@ -2993,6 +2993,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 6827,
+            "name": "Carne Suprema de Saketsu Caramelizada",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63427-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63427-128.png"
+            },
+            "description": "Não surpreende que o caçador separe esta peça de carne para os melhores clientes. Cozida ou crua, ela é incrivelmente saborosa.",
+            "pods": 0
+        },
+        {
             "ankama_id": 6828,
             "name": "Punho de Espada",
             "type": {
@@ -16284,6 +16299,21 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24072-128.png"
             },
             "description": "Este cupom, oferecido generosamente por Renibol Smif, pode ser trocado por um coquetel grátis. Basta procurar uma das garçonetes de Vulkânia.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 12668,
+            "name": "Tufo de Beléfone",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24030-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24030-128.png"
+            },
+            "description": "Um tufo de cabelos de Beléfone...",
             "pods": 0
         },
         {
@@ -46732,6 +46762,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "Ganha x 0"
+                },
+                {
+                    "int_minimum": 12671,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Ganha x",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Ganha x 0"
                 }
             ],
             "pods": 2
@@ -60856,6 +60899,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 26075,
+            "name": "Energia das Irmãs",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164067-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164067-128.png"
+            },
+            "description": "As cinco irmãs de Tiama reuniram sua energia espiritual para permitir que você mergulhe nas Profundezas Turquesa. Você sabe a importância desse sacrifício, mas sente uma certa apreensão. Agora, tudo está em suas mãos...",
+            "pods": 0
+        },
+        {
             "ankama_id": 26076,
             "name": "Totem da Alegria",
             "type": {
@@ -73316,6 +73374,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 34646,
+            "name": "Pedra de Fonteta",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "Essa estela que contém um poema escrito em duas línguas talvez ajude a decifrar a escrita beléfone. Essas inscrições todas não eram meramente decorativas, elas tinham um significado de fato!",
+            "pods": 0
+        },
+        {
             "ankama_id": 34663,
             "name": "Escama Azulada",
             "type": {
@@ -73478,6 +73551,1520 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136161-128.png"
             },
             "description": "Este antigo tabuleiro de madeira remete a uma espécie de jogo. Será que era um passatempo dos habitantes da ilha? Se você não encontrar as regras, basta inventá-las!",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34852,
+            "name": "Flor Violeta Astrubiana",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Recebido em:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Recebido em: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34853,
+            "name": "Flor Violeta Astrubiana",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Recebido em:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Recebido em: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34854,
+            "name": "Flor Violeta Astrubiana",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Recebido em:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Recebido em: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34855,
+            "name": "Flor Violeta Astrubiana",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Recebido em:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Recebido em: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34856,
+            "name": "Flor Violeta Astrubiana",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Recebido em:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Recebido em: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34871,
+            "name": "Carne Suprema de Saketsu",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63426-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63426-128.png"
+            },
+            "description": "Não surpreende que o caçador separe esta peça de carne para os melhores clientes. Cozida ou crua, ela é incrivelmente saborosa.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 6827,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Emote 107"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Ganha x",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Ganha x1 6827"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34975,
+            "name": "Coração do Golem Púrpura",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136169-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136169-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34976,
+            "name": "Coração do Golem Esmeralda",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136170-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34977,
+            "name": "Coração do Golem Ocre",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136171-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34978,
+            "name": "Coração do Golem Ébano",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136173-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136173-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34979,
+            "name": "Coração do Golem Marfim",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136172-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136172-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34980,
+            "name": "Coração do Golem Turquesa",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
+            },
+            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 26075,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 34990,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34985,
+            "name": "Pedaço de Casca Púrpura",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111758-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111758-128.png"
+            },
+            "description": "Após seu confronto com o guardião, este pedaço de casca foi imbuído de um poder elementar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34986,
+            "name": "Pedaço de Casca Esmeralda",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111760-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111760-128.png"
+            },
+            "description": "Após seu confronto com o guardião, este pedaço de casca foi imbuído de um poder elementar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34987,
+            "name": "Pedaço de Casca Ocre",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111761-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111761-128.png"
+            },
+            "description": "Após seu confronto com o guardião, este pedaço de casca foi imbuído de um poder elementar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34988,
+            "name": "Pedaço de Casca Ébano",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111763-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111763-128.png"
+            },
+            "description": "Após seu confronto com o guardião, este pedaço de casca foi imbuído de um poder elementar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34989,
+            "name": "Pedaço de Casca Marfim",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111762-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111762-128.png"
+            },
+            "description": "Após seu confronto com o guardião, este pedaço de casca foi imbuído de um poder elementar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34990,
+            "name": "Pedaço de Casca Turquesa",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111759-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111759-128.png"
+            },
+            "description": "O último pedaço de casca que faltava na sua coleção irradia a energia espiritual combinada das cinco irmãs.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35014,
+            "name": "Ocarina das Ondas",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136162-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136162-128.png"
+            },
+            "description": "Instrumento encantado por Tiama que permite ao portador tocar uma melodia que o transporta para um local predeterminado.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35015,
+            "name": "Carne de Carvossauro",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63531-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63531-128.png"
+            },
+            "description": "Uma carne pré-cozida, talvez até pré-carbonizada, o que não é de espantar.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35021,
+            "name": "Pensamento Passageiro",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35022,
+            "name": "Pensamento Fugaz",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35023,
+            "name": "Pensamento Positivo",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35024,
+            "name": "Pensamento Dissimulado",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35025,
+            "name": "Livre Pensamento",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35026,
+            "name": "Pensamento Intrusivo",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Zona diferente de: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Zona diferente de: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Zona diferente de: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Zona diferente de: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Zona diferente de: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Posiciona a bússola",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Posiciona a bússola"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35033,
+            "name": "Chama Escura",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15270-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15270-128.png"
+            },
+            "description": "Sinal da corrupção que corrói o guardião da Fonte, esta chama é escura feito alma de Shushu ou sombra de Obscurati.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35068,
+            "name": "Miosótis Imaculado",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36667-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36667-128.png"
+            },
+            "description": "Esta flor de pétalas azuladas simboliza o amor eterno e a lembrança.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35069,
+            "name": "Papoula Imaculada",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36668-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36668-128.png"
+            },
+            "description": "Esta flor de pétalas avermelhadas simboliza o repouso eterno e a consolação.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35070,
+            "name": "Crisântemo Imaculado",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36669-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36669-128.png"
+            },
+            "description": "Esta flor de pétalas esmeralda é sinônimo de juventude eterna e paz de espírito.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35071,
+            "name": "Cempasúchil Imaculado",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36670-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36670-128.png"
+            },
+            "description": "Esta flor de pétalas ocre é sinônimo de celebração dos mortos e resiliência dos vivos.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35072,
+            "name": "Tulipa Imaculada",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36671-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36671-128.png"
+            },
+            "description": "Esta flor de pétalas de veludo preto simboliza a dor pela perda da pessoa amada.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35073,
+            "name": "Asfódelo Imaculado",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36672-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36672-128.png"
+            },
+            "description": "Esta flor de pétalas de alabastro simboliza a dor pela perda da pessoa amada.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35094,
+            "name": "Acorde Estudioso",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35095,
+            "name": "Acorde Solene",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35096,
+            "name": "Acorde Relaxante",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35097,
+            "name": "Acorde Inspirador",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35098,
+            "name": "Acorde Introspectivo",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35099,
+            "name": "Acorde Estratégico",
+            "type": {
+                "name": "A Fonte",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Alguns acordes cantarolados para abrir o acesso para você.",
             "pods": 0
         }
     ]
