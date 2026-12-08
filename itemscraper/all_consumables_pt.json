@@ -28016,17 +28016,28 @@
         },
         {
             "ankama_id": 11994,
-            "name": "Par de esquis rústicos descartáveis",
+            "name": "Par de Esquis do Transportador Frigostiano",
             "type": {
                 "name": "Item usável",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
             },
             "description": "Graças a esses esquis baratos, você poderá viajar pelas neves para chegar até o Transportador Frigostiano.\nPor favor, note que esses esquis se gastam muito rapidamente e só podem ser usados uma vez.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28046,17 +28057,28 @@
         },
         {
             "ankama_id": 11995,
-            "name": "Par de esquis deslizantes descartáveis",
+            "name": "Par de Esquis da Estufa do Papamute Real",
             "type": {
                 "name": "Item usável",
                 "id": 20
             },
-            "level": 1,
+            "level": 130,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
             },
             "description": "Graças a este par de esquis baratos, você poderá deslizar pela neve para chegar até a estufa do Papamute Real.\nPor favor, note que estes esquis se desgastam muito rapidamente e só podem ser usados uma vez.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28076,17 +28098,28 @@
         },
         {
             "ankama_id": 11996,
-            "name": "Par de esquis sombrios descartáveis",
+            "name": "Par de Esquis da Escavação do Pingwin Real",
             "type": {
                 "name": "Item usável",
                 "id": 20
             },
-            "level": 1,
+            "level": 140,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
             },
-            "description": "Graças a esses esquis baratos, você poderá viajar pelas neves para chegar até a Escavação do Pingwin Real.\nPor favor, note que esses esquis se gastam muito rapidamente e só podem ser usados uma vez.",
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a Escavação do Pingwin Real.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28106,17 +28139,28 @@
         },
         {
             "ankama_id": 11997,
-            "name": "Par de esquis flexíveis descartáveis",
+            "name": "Par de Esquis do Burgo de Frigost",
             "type": {
                 "name": "Item usável",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
             },
             "description": "Graças a esses esquis baratos, você poderá viajar pelas neves para chegar até a entrada da Vila Frigost.\nPor favor, note que esses esquis se gastam muito rapidamente e só podem ser usados uma vez.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -64427,7 +64471,7 @@
         },
         {
             "ankama_id": 20993,
-            "name": "Coração partido",
+            "name": "Coração Partido",
             "type": {
                 "name": "Pergaminho de emote",
                 "id": 46
@@ -69604,7 +69648,7 @@
         },
         {
             "ankama_id": 21867,
-            "name": "Ankarton",
+            "name": "Ankartolina",
             "type": {
                 "name": "Pergaminho de emote",
                 "id": 46
@@ -69614,7 +69658,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25180-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25180-128.png"
             },
-            "description": "Com este pergaminho, você poderá aprender o emote \"Ankarton\".",
+            "description": "Com este pergaminho, você poderá aprender o emote \"Ankartolina\".",
             "effects": [
                 {
                     "int_minimum": 230,
@@ -87586,7 +87630,7 @@
         },
         {
             "ankama_id": 27318,
-            "name": "Presente Conjunto Dikartolina",
+            "name": "Presente Conjunto Ankartolina",
             "type": {
                 "name": "Presente",
                 "id": 32
@@ -89018,15 +89062,32 @@
             },
             "description": "Dizem que Oktapodas utilizava Ânkoras para se deslocar. Os pescadores do Mundo dos Doze parecem ter criado uma Ânkora capaz de levar a um local específico.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Estar no nível {0} ou acima",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Estar no nível {0} ou acima",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Ser assinante",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89072,15 +89133,32 @@
             },
             "description": "Dizem que Oktapodas utilizava Ânkoras para se deslocar. Os pescadores do Mundo dos Doze parecem ter criado uma Ânkora capaz de levar a um local específico.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Estar no nível {0} ou acima",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Estar no nível {0} ou acima",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Ser assinante",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89126,15 +89204,32 @@
             },
             "description": "Dizem que Oktapodas utilizava Ânkoras para se deslocar. Os pescadores do Mundo dos Doze parecem ter criado uma Ânkora capaz de levar a um local específico.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Estar no nível {0} ou acima",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Estar no nível {0} ou acima",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Ser assinante",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89180,15 +89275,32 @@
             },
             "description": "Dizem que Oktapodas utilizava Ânkoras para se deslocar. Os pescadores do Mundo dos Doze parecem ter criado uma Ânkora capaz de levar a um local específico.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Estar no nível {0} ou acima",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Estar no nível {0} ou acima",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Ser assinante",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -119360,7 +119472,7 @@
             "effects": [
                 {
                     "int_minimum": 4,
-                    "int_maximum": 425,
+                    "int_maximum": 421,
                     "type": {
                         "name": "Libera um grupo de monstros",
                         "id": 264,
@@ -128320,7 +128432,7 @@
         },
         {
             "ankama_id": 34284,
-            "name": "Baú do Mercenário (1-20)",
+            "name": "Baú do Mercenário (10 e 20)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128363,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Baú do Mercenário (21-40)",
+            "name": "Baú do Mercenário (30 e 40)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128406,7 +128518,7 @@
         },
         {
             "ankama_id": 34286,
-            "name": "Baú do Mercenário (41-60)",
+            "name": "Baú do Mercenário (50 e 60)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128449,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Baú do Mercenário (61-80)",
+            "name": "Baú do Mercenário (70 e 80)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128492,7 +128604,7 @@
         },
         {
             "ankama_id": 34288,
-            "name": "Baú do Mercenário (81-100)",
+            "name": "Baú do Mercenário (90 e 100)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128535,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Baú do Mercenário (101-120)",
+            "name": "Baú do Mercenário (110 e 120)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128578,7 +128690,7 @@
         },
         {
             "ankama_id": 34290,
-            "name": "Baú do Mercenário (121-140)",
+            "name": "Baú do Mercenário (130 e 140)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128621,7 +128733,7 @@
         },
         {
             "ankama_id": 34291,
-            "name": "Baú do Mercenário (141-160)",
+            "name": "Baú do Mercenário (150 e 160)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128664,7 +128776,7 @@
         },
         {
             "ankama_id": 34292,
-            "name": "Baú do Mercenário (161-180)",
+            "name": "Baú do Mercenário (170 e 180)",
             "type": {
                 "name": "Baú",
                 "id": 84
@@ -128707,12 +128819,12 @@
         },
         {
             "ankama_id": 34293,
-            "name": "Baú do Mercenário (181-199)",
+            "name": "Baú do Mercenário (190)",
             "type": {
                 "name": "Baú",
                 "id": 84
             },
-            "level": 199,
+            "level": 190,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/14122-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/14122-128.png"
@@ -131962,6 +132074,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34653,
+            "name": "História de Zabelle - Capítulo 7",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí.",
+            "effects": [
+                {
+                    "int_minimum": 780,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34654,
+            "name": "História de Zabelle - Capítulo 8",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí.",
+            "effects": [
+                {
+                    "int_minimum": 781,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "História de Zabelle - Completa",
             "type": {
@@ -132000,6 +132198,36 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Vinculado ao personagem"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34691,
+            "name": "As linhagens de Beléfone",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25131-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25131-128.png"
+            },
+            "description": "Informações diversas sobre os Beléfones.",
+            "effects": [
+                {
+                    "int_minimum": 787,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
                 }
             ],
             "pods": 1
@@ -132125,66 +132353,6 @@
             "pods": 0
         },
         {
-            "ankama_id": 34712,
-            "name": "Compota de Maçã",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
-            },
-            "description": "Esta compota é extremamente popular na Fonte, pois é feita com uma fruta local: a belaçã.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34713,
-            "name": "Sopa de Cebola",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
-            },
-            "description": "Muito simples, mas muito saborosa, esta sopa é de tomar chorando.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34714,
-            "name": "Bolinhos de Canela",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49172-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49172-128.png"
-            },
-            "description": "Recém-saídos do forno, esses bolinhos têm um aroma tão irresistível quanto sua textura macia.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34715,
-            "name": "Welsh e Shedar",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49173-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49173-128.png"
-            },
-            "description": "Tem jeito melhor de terminar uma refeição que com um pedaço de queijo? Queijo marinado em queijo, com queijo ralado e em cima de uma camada de queijo. É impossível comer qualquer coisa depois disso.",
-            "pods": 0
-        },
-        {
             "ankama_id": 34799,
             "name": "Diploma de Rei da Cozinha",
             "type": {
@@ -132226,6 +132394,1039 @@
                 }
             ],
             "pods": 1
+        },
+        {
+            "ankama_id": 34811,
+            "name": "Par de Esquis dos Destroços do Ogrolandês Avoado",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 150,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até os Destroços do Ogrolandês Avoado.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34812,
+            "name": "Par de Esquis do Hipogeu do Obsidemônio",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 160,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até o Hipogeu do Obsidemônio.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34813,
+            "name": "Par de Esquis da Toca Gelifox",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 170,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada da Toca Gelifox.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34814,
+            "name": "Par de Esquis do Vilarejo Soterrado",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada do Vilarejo Soterrado.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34815,
+            "name": "Par de Esquis do Antro do Kwentro",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até o Antro do Kwentro.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34816,
+            "name": "Par de Esquis do Reino dos Martegelos",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada do Reino dos Martegelos.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34817,
+            "name": "Par de Esquis das Cavernas do Kolosso",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até as Cavernas do Kolosso.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34818,
+            "name": "Par de Esquis da Colmeia dos Glursos",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada da Colmeia dos Glursos.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34819,
+            "name": "Par de Esquis do Castelo Traspafrent",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada do Castelo Traspafrent.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34820,
+            "name": "Par de Esquis do Laboratório de Nileza",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até o Laboratório de Nileza.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34821,
+            "name": "Par de Esquis do Transportador de Sylargh",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até o Transportador de Sylargh.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34822,
+            "name": "Par de Esquis dos Salões Privados de Klim",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até os Salões Privados de Klim.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34823,
+            "name": "Par de Esquis da Forjafria de Missiz Frizz",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a Forjafria de Missiz Frizz.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34824,
+            "name": "Par de Esquis da Torre da Clepsidra",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada da Torre da Clepsidra.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34825,
+            "name": "Par de Esquis da Caserna do Dia Sem Fim",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Graças a esse par de esquis baratos, você poderá deslizar na neve até a entrada da Caserna do Dia Sem Fim.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34838,
+            "name": "Elixir Beléfone",
+            "type": {
+                "name": "Poção de teletransporte",
+                "id": 25
+            },
+            "level": 15,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/12817-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/12817-128.png"
+            },
+            "description": "Basta tomar um bom gole, e você será teletransportado para o Templo Sram. Efeitos colaterais conhecidos: cólicas, aparição de sogras, queda de cabelo, bafo de bode, cadarços desamarrados, sinais vermelhos sucessivos.",
+            "recipe": [
+                {
+                    "item_ankama_id": 1770,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1773,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1775,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1777,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 376,
+                    "item_subtype": "resources",
+                    "quantity": 1
+                }
+            ],
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 45,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 2
+        },
+        {
+            "ankama_id": 34857,
+            "name": "Beléfone - Corpo Vanguardista",
+            "type": {
+                "name": "Corpo",
+                "id": 251
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/327019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/327019-128.png"
+            },
+            "description": "Esta nova aparência de corpo proporciona a você mais uma ocasião para passar o tempo admirando o seu reflexo no espelho.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloqueia um corpo",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloqueia um corpo"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloqueia um corpo",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloqueia um corpo"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34858,
+            "name": "Beléfone - Rosto Vanguardista",
+            "type": {
+                "name": "Rosto",
+                "id": 231
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/326019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/326019-128.png"
+            },
+            "description": "Antes de arrancar os cabelos, certifique-se de que eles estejam ao menos bonitos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Rosto adicional",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Rosto adicional"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Rosto adicional",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Rosto adicional"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34859,
+            "name": "Beléfone - Pose Vanguardista",
+            "type": {
+                "name": "Poses",
+                "id": 250
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/325019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/325019-128.png"
+            },
+            "description": "Com esta nova pose, você poderá variar um pouco as coisas.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloqueia uma pose",
+                        "id": 266,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloqueia uma pose"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
         },
         {
             "ankama_id": 34892,
@@ -132272,7 +133473,7 @@
         },
         {
             "ankama_id": 34905,
-            "name": "Diploma de \"Escolhido dos Dragões\"",
+            "name": "Diploma de Escolhido dos Dragões",
             "type": {
                 "name": "Pergaminho de título",
                 "id": 57
@@ -132309,6 +133510,391 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34997,
+            "name": "Diploma de Louco por Incarnam",
+            "type": {
+                "name": "Pergaminho de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Este diploma confere o título de \"Louco por Incarnam\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Louco por Incarnam"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35012,
+            "name": "Arsenal",
+            "type": {
+                "name": "Pergaminho de emote",
+                "id": 46
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25286-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25286-128.png"
+            },
+            "description": "Com este pergaminho, você poderá aprender o emote \"Arsenal\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 354,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Emote 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35013,
+            "name": "Conjunto de Aparência da Fonte",
+            "type": {
+                "name": "Conjunto de aparência",
+                "id": 219
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/165215-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/165215-128.png"
+            },
+            "description": "Uma caixinha cheia de itens magníficos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "O que tem aí?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "O que tem aí?"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35057,
+            "name": "Diploma de Adventureiro",
+            "type": {
+                "name": "Pergaminho de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Este diploma confere o título de \"Adventureiro\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Adventureiro"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35075,
+            "name": "Diploma de Bolo-Wei 657",
+            "type": {
+                "name": "Pergaminho de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma confere o título de \"Bolo-Wei 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Bolo-Wei 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Vinculado ao personagem",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Vinculado ao personagem"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35076,
+            "name": "Diploma de Brindófilo 657",
+            "type": {
+                "name": "Pergaminho de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma confere o título de \"Brindófilo 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Brindófilo 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Vinculado ao personagem",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Vinculado ao personagem"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35077,
+            "name": "Diploma de Wei Por Um Dia 657",
+            "type": {
+                "name": "Pergaminho de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma confere o título de \"Wei Por Um Dia 657\".",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Wei Por Um Dia 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Vinculado ao personagem",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Vinculado ao personagem"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35078,
+            "name": "Reprodução do Poema Fúnebre",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "Uma reprodução fiel das palavras dirigidas aos Beléfones de outrora.",
+            "effects": [
+                {
+                    "int_minimum": 805,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35093,
+            "name": "Par de esquis do barco para o Rochedo dos Feralbatrozes",
+            "type": {
+                "name": "Item usável",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Com este par de esquis baratinho, você vai poder deslizar na neve até o barco para o Rochedo dos Feralbatrozes.\nAtenção! Esses esquis se desgastam bem rápido e serão destruídos após o uso.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona diferente de: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
                 }
             ],
             "pods": 1

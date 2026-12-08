@@ -12664,8 +12664,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102240-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102240-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102260-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102260-128.png"
             },
             "description": "Este objeto polimorfo establece una relación de parásito o simbionte con los cinturones inanimados.",
             "effects": [
@@ -12694,8 +12694,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102280-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102280-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102300-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102300-128.png"
             },
             "description": "Este objeto polimorfo establece una relación de parásito o simbionte con las botas inanimadas.",
             "effects": [
@@ -14600,8 +14600,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102440-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102440-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102460-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102460-128.png"
             },
             "description": "Este objeto polimorfo establece una relación de parásito o simbionte con las botas inanimadas.",
             "effects": [
@@ -14660,8 +14660,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102400-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102400-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102420-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102420-128.png"
             },
             "description": "Este objeto polimorfo establece una relación de parásito o simbionte con los cinturones inanimados.",
             "effects": [
@@ -102230,6 +102230,62 @@
             "pods": 1
         },
         {
+            "ankama_id": 33506,
+            "name": "Sombrepino de Nawidad 656",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16346-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16346-128.png"
+            },
+            "description": "Cuando te pones este sombrero, no se puede decir que lo que hay bajo el árbol es un regalo...",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Advienturero de Nawidad 656."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
             "ankama_id": 33531,
             "name": "Ankegasa",
             "type": {
@@ -109856,7 +109912,7 @@
         },
         {
             "ankama_id": 34529,
-            "name": "Tofu Kontatrás",
+            "name": "Tofu Kontatrás helado",
             "type": {
                 "name": "Mascota de apariencia",
                 "id": 24
@@ -109866,7 +109922,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18950-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18950-128.png"
             },
-            "description": "",
+            "description": "Este tofu, que está más helado que un cubito de hielo, parece haber sobrevivido a muchos apocalipsis.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -109909,7 +109965,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18949-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18949-128.png"
             },
-            "description": "",
+            "description": "Ten cuidado, esta tofuna tiene fama de ser la carnicera del tofullero.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111262,7 +111318,7 @@
         },
         {
             "ankama_id": 34622,
-            "name": "[!] Minimou",
+            "name": "Minimishu",
             "type": {
                 "name": "Mascota de apariencia",
                 "id": 24
@@ -111272,7 +111328,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18957-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18957-128.png"
             },
-            "description": "[!] Il est mignon, même s'il est aussi parfois un peu trop lucide...",
+            "description": "Es lindo, aunque a veces sea un poco demasiado lúcido...",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111305,7 +111361,7 @@
         },
         {
             "ankama_id": 34623,
-            "name": "[!] Marmiclier",
+            "name": "Marmiscudo",
             "type": {
                 "name": "Escudo de apariencia",
                 "id": 19
@@ -111315,7 +111371,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82610-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82610-128.png"
             },
-            "description": "[!] Il est optimisé pour de nombreux usages : chapeau de soirée, luge, lancer de disque ou bouclier. Il paraît même que sa propriétaire originale s'en servait même pour cuire des aliments... Quelle drôle d'idée !",
+            "description": "Está diseñado para múltiples usos: sombrero de fiesta, trineo, disco de lanzamiento o escudo. Parece ser que su primera dueña incluso lo utilizaba para cocinar... ¡Qué disparate!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -112090,8 +112146,8 @@
             "ankama_id": 34679,
             "name": "Polainas de la Demonio VII",
             "type": {
-                "name": "Hombrera",
-                "id": 248
+                "name": "Traje",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -112249,8 +112305,8 @@
             "ankama_id": 34683,
             "name": "Polainas matizadas de la Demonio VII",
             "type": {
-                "name": "Hombrera",
-                "id": 248
+                "name": "Traje",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -113193,7 +113249,7 @@
         },
         {
             "ankama_id": 34908,
-            "name": "[!] Coiffe préhistorique",
+            "name": "Tocado prehistórico",
             "type": {
                 "name": "Sombrero de apariencia",
                 "id": 6
@@ -113203,7 +113259,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16932-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16932-128.png"
             },
-            "description": "[!] Cette coiffe n'est autre que le crâne d'une espèce disparue à ce jour. Des archéologues l'ont déterré et, intrigués par son aura, ont décidé d'en faire un couvre-chef.",
+            "description": "Este tocado no es ni más ni menos que el cráneo de una especie extinta. Unos arqueólogos lo desenterraron e, intrigados por su aura, decidieron convertirlo en un cubrecabezas.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113236,7 +113292,7 @@
         },
         {
             "ankama_id": 34909,
-            "name": "[!] Cape préhistorique",
+            "name": "Capa prehistórica",
             "type": {
                 "name": "Capa de apariencia",
                 "id": 18
@@ -113246,7 +113302,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17714-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17714-128.png"
             },
-            "description": "[!] Lorsqu'elle se repose, cette créature venue d'une autre époque s'accroche aux épaules d'un aventurier et semble rester endormie pendant des millénaires.",
+            "description": "Cuando descansa, esta criatura de otra época se aferra a los hombros de un aventurero y parece quedarse dormida durante milenios.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113279,7 +113335,7 @@
         },
         {
             "ankama_id": 34910,
-            "name": "[!] Bouclier préhistorique",
+            "name": "Escudo prehistórico",
             "type": {
                 "name": "Escudo de apariencia",
                 "id": 19
@@ -113289,7 +113345,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82613-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82613-128.png"
             },
-            "description": "[!] Cette dent a été retrouvée dans un amas d'ambre et d'os. Nul doute que le monstre à qui elle appartenait était au sommet de la chaîne alimentaire. Son émail est si dur qu'elle fait un excellent bouclier.",
+            "description": "Este diente apareció entre un montón de ámbar y huesos. No cabe duda de que el monstruo al que pertenecía estaba en lo más alto de la cadena alimentaria. Su esmalte es tan duro que resulta un escudo excelente.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113322,7 +113378,7 @@
         },
         {
             "ankama_id": 34911,
-            "name": "[!] Paléophant",
+            "name": "Paleofante",
             "type": {
                 "name": "Mascotura de apariencia",
                 "id": 59
@@ -113332,7 +113388,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121189-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121189-128.png"
             },
-            "description": "[!] Nul ne sait depuis combien de temps le Paléophant arpente le monde des Douze, mais tout le monde s'accorde à dire que chaque jour qui passe le rend plus effrayant que la veille.",
+            "description": "Nadie sabe cuánto tiempo lleva el paleofante recorriendo el Mundo de los Doce, pero todo el mundo coincide en que cada día que pasa da más miedo que el anterior.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113404,7 +113460,7 @@
         },
         {
             "ankama_id": 34913,
-            "name": "[!] Ptyrex",
+            "name": "Tirrex",
             "type": {
                 "name": "Mascota de apariencia",
                 "id": 24
@@ -113414,7 +113470,1572 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18959-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18959-128.png"
             },
-            "description": "[!] Le Ptyrex n'a pas d'estomac, et pourtant il adore manger. Sûrement un réflexe primitif qu'il ne perdra jamais.",
+            "description": "El tirrex no tiene estómago y, aun así, le encanta comer. Seguramente sea un reflejo primitivo que nunca perderá.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34949,
+            "name": "Capa de la Demonio VIII",
+            "type": {
+                "name": "Capa de apariencia",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34950,
+            "name": "Escudo de la Demonio VIII",
+            "type": {
+                "name": "Escudo de apariencia",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34951,
+            "name": "Traje matizado de la Demonio VIII",
+            "type": {
+                "name": "Hombrera",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34952,
+            "name": "Traje de la Demonio VIII",
+            "type": {
+                "name": "Hombrera",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34953,
+            "name": "Escudo matizado de la Demonio VIII",
+            "type": {
+                "name": "Escudo de apariencia",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34954,
+            "name": "Capa matizada de la Demonio VIII",
+            "type": {
+                "name": "Capa de apariencia",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34955,
+            "name": "Cuernos matizados de la Demonio VIII",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34956,
+            "name": "Cuernos de la Demonio VIII",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34958,
+            "name": "Belianuja esmeralda",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18964-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18964-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Esmeralda. Maneja el chakram como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34959,
+            "name": "Belianuja turquesa",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18965-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18965-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Turquesa. Maneja la lanza como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34960,
+            "name": "Belianuja púrpura",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18966-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18966-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Púrpura. Maneja el martillo como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34961,
+            "name": "Belianuja ocre",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18967-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18967-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Ocre. Maneja el hacha como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34962,
+            "name": "Belianuja marfil",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18968-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18968-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Marfil. Maneja la espada como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34963,
+            "name": "Belianuja ébano",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18969-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18969-128.png"
+            },
+            "description": "Todos los equipables de este belianuja están imbuidos con el poder del dofus Ébano. Maneja la guadaña como nadie.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34991,
+            "name": "Diadema de la Fuente",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16950-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16950-128.png"
+            },
+            "description": "Las piedras que decoran esta diadema se extrajeron de la isla de la Fuente. Parecen desprender un aura tranquilizadora.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34992,
+            "name": "Capa de la Fuente",
+            "type": {
+                "name": "Capa de apariencia",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17722-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17722-128.png"
+            },
+            "description": "Al parecer, esta larga capa la utilizaban los autóctonos en ceremonias secretas. Ahora se ha convertido en un objeto de moda.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34993,
+            "name": "Escudo de la Fuente",
+            "type": {
+                "name": "Escudo de apariencia",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82623-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82623-128.png"
+            },
+            "description": "Este escudo es meramente decorativo y no está en absoluto pensado para proteger a su portador. Está recubierto por un humillo extraño cuyo olor recuerda a la naturaleza.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34994,
+            "name": "Traje de la Fuente",
+            "type": {
+                "name": "Traje",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164341-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164341-128.png"
+            },
+            "description": "Este traje está directamente inspirado en los orígenes de la Fuente, un estilo que ha sabido ir desarrollándose con independencia del resto del mundo pero que parece que ha seguido sus códigos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34995,
+            "name": "Grofi",
+            "type": {
+                "name": "Mascotura de apariencia",
+                "id": 59
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121195-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121195-128.png"
+            },
+            "description": "Cuentan que, en el apogeo de la isla de la Fuente, un majestuoso grofi hacía guardia y defendía el cielo de los ataques. Es un distinguido animal con un sentido del honor sin fisuras que lo convierte en una mascotura incondicional.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34996,
+            "name": "Brok",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18970-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18970-128.png"
+            },
+            "description": "El brok es una de esas criaturas que han evolucionado conservando las mejores características. La fuerza de los cocodrails y la picardía de los bwaks lo convierten en un compañero burlón pero adorable.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34998,
+            "name": "Orejeras glucólicas",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16933-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16933-128.png"
+            },
+            "description": "El azúcar de este tocado, que se va fundiendo al contacto con las orejas, hace que se mantenga siempre en su sitio, incluso en la vorágine de las compras nawideñas.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34999,
+            "name": "Capa glucólica",
+            "type": {
+                "name": "Capa de apariencia",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17715-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17715-128.png"
+            },
+            "description": "Las cañas de azúcar que sostienen esta capa le dan cuerpo ante cualquier circunstancia y a la vez la vuelven extremadamente frágil. Tal vez sería interesante que tuvieras algún duendecillo que la sujetara por detrás.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35000,
+            "name": "Escudo glucólico",
+            "type": {
+                "name": "Escudo de apariencia",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82614-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82614-128.png"
+            },
+            "description": "La estructura de este escudo está hecha con azúcar soplado, lo que la hace ligera y maleable. Pero procura guardarlo en un lugar seguro porque, como te descuides, puedes verte en mitad de un ejército de insectos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35001,
+            "name": "Traje glucólico",
+            "type": {
+                "name": "Traje",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164328-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164328-128.png"
+            },
+            "description": "Aunque la tendencia son los jerséis de Nawidad esos tan feos, tú has decidido saltártela a la torera y llevar esta pieza de lana de jalató. Abriga en invierno y casi no huele a campo.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35005,
+            "name": "Recuerdo de Snowy",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16949-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16949-128.png"
+            },
+            "description": "Al afrontar los desafíos de Snowy, has sabido demostrar tu valor ante él. Este tocado es el símbolo de tu victoria y te recordará por siempre que supiste triunfar.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35006,
+            "name": "Peluca belíade",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16944-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16944-128.png"
+            },
+            "description": "Siempre has soñado con asemejarte a un dragón. A falta de ser uno de verdad, puedes fingir serlo poniéndote este tocado con el que te parecerás en todos los aspectos a un belíade.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35007,
+            "name": "Capa belíade",
+            "type": {
+                "name": "Capa de apariencia",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17719-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17719-128.png"
+            },
+            "description": "La tela con la que se tejió esta capa está sacada directamente de la isla de la Fuente. Parece que reacciona a las vibraciones que emite el poder de los dofus.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35008,
+            "name": "Escudo belíade",
+            "type": {
+                "name": "Escudo de apariencia",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82618-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82618-128.png"
+            },
+            "description": "Este escudo de escamas de dragón ha sido reforzado con nuevas escamas conforme se fueron perdiendo las primeras. Esto lo hizo más resistente, aunque también más pesado.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35009,
+            "name": "Alas belíades",
+            "type": {
+                "name": "Alas",
+                "id": 218
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164338-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164338-128.png"
+            },
+            "description": "Con estas alas no podrás volar. Como mucho, podrás saltar más alto, pero las llevas, más que nada, para presumir. Cualquiera no puede ser un dragón.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35010,
+            "name": "Dragopavo belíade",
+            "type": {
+                "name": "Montura de apariencia",
+                "id": 241
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121193-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121193-128.png"
+            },
+            "description": "El dragopavo belíade ha ido evolucionando cruce tras cruce para así poder conservar su talento natural de corredor. Está en la cúspide de lo que debe ser una mascotura. Solo le falta llevar unos retrovisores para ir viendo a quienes dejas atrás.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35011,
+            "name": "Beliscota",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18963-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18963-128.png"
+            },
+            "description": "No te fíes de su carita adorable, porque la beliscota es un auténtico pozo sin fondo en lo que a comida se refiere. Dedícale un presupuesto mucho mayor que el de cualquier otra mascota y unas cuantas sesiones de gimnasia para que no se pase de la raya.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35051,
+            "name": "Traje festiviente",
+            "type": {
+                "name": "Objeto viviente",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164333-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164333-128.png"
+            },
+            "description": "Este objeto polimorfo establece una relación de parásito o simbionte con los trajes inanimados.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35052,
+            "name": "Tocado festiviente",
+            "type": {
+                "name": "Objeto viviente",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16937-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16937-128.png"
+            },
+            "description": "Este objeto polimorfo establece una relación de parásito o simbionte con los tocados inanimados.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35053,
+            "name": "Tocado del Tofu Real corrupto",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16953-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16953-128.png"
+            },
+            "description": "Este gorro creado a partir de plumas del Tofu Real bajo la influencia del Necromundo puede darte un hambre insaciable de... ¿semillas?",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35054,
+            "name": "Sombrero del Roble Blando corrupto",
+            "type": {
+                "name": "Sombrero de apariencia",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16952-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16952-128.png"
+            },
+            "description": "El Roble Blando no pudo resistir a la necromización, y algunos fragmentos de su corteza corrupta han servido para crear este casco fabricado a su nueva imagen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35058,
+            "name": "Arco del wey Henelnowte",
+            "type": {
+                "name": "Arma de apariencia",
+                "id": 34
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/2101-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/2101-128.png"
+            },
+            "description": "Una sola flecha de este arco podría atravesar una torta nawideña por completo a lo ancho. A no ser que dé con el haba, pero esto es tan poco probable que ni siquiera nos consta que haya pasado.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible con",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible con 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35066,
+            "name": "Konj",
+            "type": {
+                "name": "Mascota de apariencia",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18962-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18962-128.png"
+            },
+            "description": "Con su bonito traje y su corbata siempre perfectamente ajustada, Konj siempre estará ahí para velar por la seguridad en tus fiestas. Y da igual lo que lleves puesto: él nunca te juzgará. Eso sí que es profesionalidad.",
             "effects": [
                 {
                     "int_minimum": 0,

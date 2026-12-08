@@ -244,6 +244,13 @@
     "fr": "2 Malters dissimulées à l'Ouest",
     "pt": "2 Malter dissimuladas no Oeste"
   },
+  "25% Threshold": {
+    "de": "Schwelle 25 %",
+    "en": "25% Threshold",
+    "es": "Umbral 25%",
+    "fr": "Seuil 25%",
+    "pt": "Patamar de 25%"
+  },
   "3 hidden Malters to the east": {
     "de": "3 verborgene Malter im Osten",
     "en": "3 hidden Malters to the east",
@@ -328,6 +335,13 @@
     "fr": "5 Malters dissimulées à l'Ouest",
     "pt": "5 Malter dissimuladas no Oeste"
   },
+  "50% Threshold": {
+    "de": "Schwelle 50 %",
+    "en": "50% Threshold",
+    "es": "Umbral 50%",
+    "fr": "Seuil 50%",
+    "pt": "Patamar de 50%"
+  },
   "50% chance of Critical Failure (1 turn)": {
     "de": "50 %-Wahrscheinlichkeit, einen kritischen Patzer zu landen (1 Runde)",
     "en": "50% chance of Critical Failure (1 turn)",
@@ -397,6 +411,13 @@
     "es": "7 Malters Escondidas en el Oeste",
     "fr": "7 Malters dissimulées à l'Ouest",
     "pt": "7 Malter dissimuladas no Oeste"
+  },
+  "75% Threshold": {
+    "de": "Schwelle 75 %",
+    "en": "75% Threshold",
+    "es": "Umbral 75%",
+    "fr": "Seuil 75%",
+    "pt": "Patamar de 75%"
   },
   "8 hidden Malters to the east": {
     "de": "8 verborgene Malter im Osten",
@@ -1406,6 +1427,13 @@
     "fr": "Uppercut Abyssal",
     "pt": "Uppercut Abissal"
   },
+  "Abysses": {
+    "de": "Abgründe",
+    "en": "Abysses",
+    "es": "Abismos",
+    "fr": "Abysses",
+    "pt": "Abismos"
+  },
   "Abzzlation": {
     "de": "Abzlation",
     "en": "Abzzlation",
@@ -1693,6 +1721,13 @@
     "fr": "Action !",
     "pt": "Ação!"
   },
+  "Active Crimson Spell": {
+    "de": "Aktiver Purpur-Zauber",
+    "en": "Active Crimson Spell",
+    "es": "Hechizo Activo Púrpura",
+    "fr": "Sort actif pourpre",
+    "pt": "Feitiço Ativo Púrpura"
+  },
   "Acute Hearing": {
     "de": "Feines Gehör",
     "en": "Acute Hearing",
@@ -1853,6 +1888,13 @@
     "es": "Égida",
     "fr": "Égide",
     "pt": "Égide"
+  },
+  "Aerafal's Aegis": {
+    "de": "Ägide von Aerafal",
+    "en": "Aerafal's Aegis",
+    "es": "Égida de Aerafal",
+    "fr": "Égide d'Aerafal",
+    "pt": "Égide de Aerafal"
   },
   "Aerated Pollen": {
     "de": "Luftiger Pollen",
@@ -2281,6 +2323,13 @@
     "fr": "Dérèglement uchronique de la Caverne d'Aguabrial",
     "pt": "Desregulação Ucrônica da Caverna de Aguabrial"
   },
+  "Aguabrial's Precision": {
+    "de": "Präzision von Aguabrial",
+    "en": "Aguabrial's Precision",
+    "es": "Precisión de Aguabrial",
+    "fr": "Précision d'Aguabrial",
+    "pt": "Precisão de Aguabrial"
+  },
   "Agular": {
     "de": "Agular",
     "en": "Agular",
@@ -2357,6 +2406,13 @@
     "es": "Golpazo Aéreo",
     "fr": "Aéropique",
     "pt": "Ás Aéreo"
+  },
+  "Air Balloon": {
+    "de": "Luftballon",
+    "en": "Air Balloon",
+    "es": "Balón de Oxígeno",
+    "fr": "Ballon d'air",
+    "pt": "Balão de Ar"
   },
   "Air Bite": {
     "de": "Biss der Luft",
@@ -2820,6 +2876,20 @@
     "fr": "Allez !",
     "pt": "Allez!"
   },
+  "Allies in the Bellaura": {
+    "de": "Verbündete in der Bellaura",
+    "en": "Allies in the Bellaura",
+    "es": "Aliados en la Belaura",
+    "fr": "Alliés dans la Bellaura",
+    "pt": "Aliados na Belaura"
+  },
+  "Alligroot Gameplay": {
+    "de": "Lindwurzel-Gameplay",
+    "en": "Alligroot Gameplay",
+    "es": "Gameplay Arraigón",
+    "fr": "Gameplay Dracinaire",
+    "pt": "Gameplay Arraidraga"
+  },
   "Alpha Bowzai": {
     "de": "Dominante Maunzyäne",
     "en": "Alpha Bowzai",
@@ -2910,6 +2980,13 @@
     "es": "Vuelta de Fuerza",
     "fr": "Tour de Force",
     "pt": "Ponto Forte"
+  },
+  "Amber Axe": {
+    "de": "Bernstein-Axt",
+    "en": "Amber Axe",
+    "es": "Hacha de Ámbar",
+    "fr": "Hache d'Ambre",
+    "pt": "Machado de Âmbar"
   },
   "Amber Blessing": {
     "de": "Bernstein-Segen",
@@ -3723,6 +3800,34 @@
     "fr": "Compote de pommes",
     "pt": "Compota de Maçã"
   },
+  "Apply Alligroot State": {
+    "de": "Versetzung in den Zustand „Lindwurzel“",
+    "en": "Apply Alligroot State",
+    "es": "Aplicación Estado Arraigón",
+    "fr": "Application état Dracinaire",
+    "pt": "Aplicação estado Arraidraga"
+  },
+  "Apply Coniferocious State": {
+    "de": "Versetzung in den Zustand „Reißzapfen“",
+    "en": "Apply Coniferocious State",
+    "es": "Aplicación Estado Coniferoz",
+    "fr": "Application état Coniféroce",
+    "pt": "Aplicação estado Coniferoz"
+  },
+  "Apply Scorpulp State": {
+    "de": "Versetzung in den Zustand „Skorpinie“",
+    "en": "Apply Scorpulp State",
+    "es": "Aplicación Estado Cortezón",
+    "fr": "Application état Scorbois",
+    "pt": "Aplicação estado Escorpinha"
+  },
+  "Apply Stumpagon State": {
+    "de": "Versetzung in den Zustand „Schlangholz“",
+    "en": "Apply Stumpagon State",
+    "es": "Aplicación Estado Lagartocón",
+    "fr": "Application état Troncaille",
+    "pt": "Aplicação estado Cascama"
+  },
   "Applying Roles and Spells": {
     "de": "Anwendung von Rollen und Zaubern",
     "en": "Applying Roles and Spells",
@@ -3862,6 +3967,13 @@
     "es": "Acuapony",
     "fr": "Aquaponey",
     "pt": "Aquapônei"
+  },
+  "Aquatapult": {
+    "de": "Wassteinigung",
+    "en": "Aquatapult",
+    "es": "Acuapedreo",
+    "fr": "Aquaillassage",
+    "pt": "Apedraguamento"
   },
   "Aquathing": {
     "de": "Wasserdings",
@@ -4493,6 +4605,13 @@
     "fr": "Armutation",
     "pt": "Armutação"
   },
+  "Armour Plating": {
+    "de": "Schuppenpanzer",
+    "en": "Armour Plating",
+    "es": "Blindescama",
+    "fr": "Blindécaille",
+    "pt": "Blindescama"
+  },
   "Armour-Plating": {
     "de": "Abschirmung",
     "en": "Armour-Plating",
@@ -4612,6 +4731,13 @@
     "fr": "Courroux d'Artand",
     "pt": "Fúria de Artand"
   },
+  "Artificial Amalganima": {
+    "de": "Künstliche Seelenvermischung",
+    "en": "Artificial Amalganima",
+    "es": "Amalgalma Artificial",
+    "fr": "Amalgâme artificiel",
+    "pt": "Amálgalma Artificial"
+  },
   "Artistic Breeze": {
     "de": "Künstlerischer Hauch",
     "en": "Artistic Breeze",
@@ -4688,6 +4814,13 @@
     "es": "Humo Asfixiante",
     "fr": "Fumée asphyxiante",
     "pt": "Fumaça Sufocante"
+  },
+  "Asphyxiation": {
+    "de": "Erstickung",
+    "en": "Asphyxiation",
+    "es": "Asfixia",
+    "fr": "Asphyxie",
+    "pt": "Asfixia"
   },
   "Aspibz": {
     "de": "Aspibz",
@@ -5018,6 +5151,13 @@
     "fr": "Guerre de Positions",
     "pt": "Guerra de Posição"
   },
+  "Aubade": {
+    "de": "Morgenständchen",
+    "en": "Aubade",
+    "es": "Alborada",
+    "fr": "Aubade",
+    "pt": "Alvorada"
+  },
   "Audacious": {
     "de": "Kühn",
     "en": "Audacious",
@@ -5339,6 +5479,13 @@
     "es": "Protección de Azra",
     "fr": "Protection d'Azra",
     "pt": "Proteção de Azra"
+  },
+  "Azure Lance": {
+    "de": "Azurblaue Lanze",
+    "en": "Azure Lance",
+    "es": "Lanza Azul",
+    "fr": "Lance Azur",
+    "pt": "Lança Azul-Celeste"
   },
   "B": {
     "de": "B",
@@ -6677,12 +6824,33 @@
     "fr": "Paradoxe de Belladone",
     "pt": "Paradoxo de Beladona"
   },
+  "Bellaphone Lineages": {
+    "de": "Die Bellaphon-Familien",
+    "en": "Bellaphone Lineages",
+    "es": "Los Linajes Belíades",
+    "fr": "La Lignée Bellaphone",
+    "pt": "As Linhagens Beléfones"
+  },
   "Bellarchimagic": {
     "de": "Schönerzmagie",
     "en": "Bellarchimagic",
     "es": "Bellarchimagia",
     "fr": "Bellarchimagie",
     "pt": "Belarquimagia"
+  },
+  "Bellaura Entry and Exit": {
+    "de": "Eingang & Ausgang der Bellaura",
+    "en": "Bellaura Entry and Exit",
+    "es": "Entrada y Salida de la Belaura",
+    "fr": "Entrée & Sortie de Bellaura",
+    "pt": "Entrada e Saída de Belaura"
+  },
+  "Bellaura Size": {
+    "de": "Größe der Bellaura",
+    "en": "Bellaura Size",
+    "es": "Tamaño de la Belaura",
+    "fr": "Taille de la Bellaura",
+    "pt": "Tamanho da Belaura"
   },
   "Belle Adrenne's Burn": {
     "de": "Leda Denars Brandstätte",
@@ -7286,6 +7454,13 @@
     "fr": "Glyphe Bipolaire",
     "pt": "Glifo Bipolar"
   },
+  "Bird Cage": {
+    "de": "Vogelkäfig",
+    "en": "Bird Cage",
+    "es": "Jaula para Pájaros",
+    "fr": "Cage aux oiseaux",
+    "pt": "Gaiola de Passarinho"
+  },
   "Birth": {
     "de": "Geburt",
     "en": "Birth",
@@ -7348,6 +7523,13 @@
     "es": "Afinidad Cruel",
     "fr": "Affinité cruelle",
     "pt": "Afinidade Cruel"
+  },
+  "Bitter Osmosis": {
+    "de": "Bittere Osmose",
+    "en": "Bitter Osmosis",
+    "es": "Ósmosis Amarga",
+    "fr": "Osmose Amère",
+    "pt": "Osmose Amarga"
   },
   "Bitter Spines": {
     "de": "Nachtragende Dornen",
@@ -7418,6 +7600,13 @@
     "es": "Restauración Alejada Negra",
     "fr": "Restauration éloignée noire",
     "pt": "Restauração Distante Negra"
+  },
+  "Black Fire": {
+    "de": "Schwarzes Feuer",
+    "en": "Black Fire",
+    "es": "Fuego Negro",
+    "fr": "Feu Noir",
+    "pt": "Fogo Negro"
   },
   "Black Forest": {
     "de": "Schwarzwald",
@@ -7972,6 +8161,13 @@
     "fr": "Clignotement",
     "pt": "Piscante"
   },
+  "Blista": {
+    "de": "Anzünder",
+    "en": "Blista",
+    "es": "Brulote",
+    "fr": "Brûlot",
+    "pt": "Laboreda"
+  },
   "Blister": {
     "de": "Bläschen",
     "en": "Blister",
@@ -8441,6 +8637,13 @@
     "fr": "Enmank Dessan",
     "pt": "Enfal Tadissang"
   },
+  "Blue Dragoprism": {
+    "de": "Blaues Drachenprisma",
+    "en": "Blue Dragoprism",
+    "es": "Dragoprisma Azul",
+    "fr": "Dragoprisme Bleu",
+    "pt": "Dragoprisma Azul"
+  },
   "Blue Fairywork": {
     "de": "Blaues Feenwerk",
     "en": "Blue Fairywork",
@@ -8468,6 +8671,13 @@
     "es": "Foco Azul",
     "fr": "Lumière Bleue",
     "pt": "Luz Azul"
+  },
+  "Blue Signal": {
+    "de": "Blaues Signal",
+    "en": "Blue Signal",
+    "es": "Señal Azul",
+    "fr": "Signal Bleu",
+    "pt": "Sinal Azul"
   },
   "Blueberry Bone": {
     "de": "BlaubeerOs",
@@ -10023,6 +10233,20 @@
     "fr": "Cœur Brisé",
     "pt": "Coração Partido"
   },
+  "Broken Mirror": {
+    "de": "Zersprungener Spiegel",
+    "en": "Broken Mirror",
+    "es": "Espejo Roto",
+    "fr": "Tiama",
+    "pt": "Espelho Quebrado"
+  },
+  "Broken Mirror - Echo": {
+    "de": "Zersprungener Spiegel – Echo",
+    "en": "Broken Mirror - Echo",
+    "es": "Espejo Roto - Eco",
+    "fr": "Miroir brisé - Écho",
+    "pt": "Espelho Quebrado - Eco"
+  },
   "Bronze Agent": {
     "de": "Bronzesondierung",
     "en": "Bronze Agent",
@@ -10303,6 +10527,27 @@
     "fr": "Bog",
     "pt": "Bog"
   },
+  "Buggly Burn": {
+    "de": "Verbrennung des Tierchens",
+    "en": "Buggly Burn",
+    "es": "Quemadura del Bichillo",
+    "fr": "Brûlure de la bêbête",
+    "pt": "Queimadura do Bichinho"
+  },
+  "Buggly Explosion": {
+    "de": "Explosion des Tierchens",
+    "en": "Buggly Explosion",
+    "es": "Explosión del Bichillo",
+    "fr": "Explosion de la bêbête",
+    "pt": "Explosão do Bichinho"
+  },
+  "Buggly Fervour": {
+    "de": "Inbrunst des Tierchens",
+    "en": "Buggly Fervour",
+    "es": "Fervor del Bichillo",
+    "fr": "Ferveur de la bêbête",
+    "pt": "Fervor do Bichinho"
+  },
   "Buhorado Feather": {
     "de": "Buhorado-Feder",
     "en": "Buhorado Feather",
@@ -10554,6 +10799,13 @@
     "es": "Entierro",
     "fr": "Enterrement",
     "pt": "Enterro"
+  },
+  "Buried Mound": {
+    "de": "Verborgener Grabhügel",
+    "en": "Buried Mound",
+    "es": "Túmulo Sepultado",
+    "fr": "Tertre Enseveli",
+    "pt": "Monte Soterrado"
   },
   "Burn": {
     "de": "Verbrennung",
@@ -12389,6 +12641,13 @@
     "fr": "Brûlure Céleste",
     "pt": "Queimadura Celestial"
   },
+  "Celestial Compassion": {
+    "de": "Himmlische Güte",
+    "en": "Celestial Compassion",
+    "es": "Bondad Celestial",
+    "fr": "Bonté Céleste",
+    "pt": "Bondade Celeste"
+  },
   "Celestial Gnawing": {
     "de": "Himmlische Dauerknabberei",
     "en": "Celestial Gnawing",
@@ -12795,6 +13054,13 @@
     "fr": "Chancellerie",
     "pt": "Chancelaria"
   },
+  "Change to the Next Form": {
+    "de": "Wechsel zur nächsten Gestalt",
+    "en": "Change to the Next Form",
+    "es": "Paso a la Forma Siguiente",
+    "fr": "Passage à la forme suivante",
+    "pt": "Passagem à forma seguinte"
+  },
   "Changes the area of effect to a 2-cell circle.": {
     "de": "Ändert den Wirkungsbereich zu einem Kreis der Größe 2.",
     "en": "Changes the area of effect to a 2-cell circle.",
@@ -12934,6 +13200,13 @@
     "es": "Carbón",
     "fr": "Charbon",
     "pt": "Carvão"
+  },
+  "Charcosaurs": {
+    "de": "Kohlensaurier",
+    "en": "Charcosaurs",
+    "es": "Carbosaurios",
+    "fr": "Charbosaures",
+    "pt": "Carvossauros"
   },
   "Charge": {
     "de": "Stürmen",
@@ -14951,6 +15224,13 @@
     "fr": "Conclave",
     "pt": "Conclave"
   },
+  "Concord": {
+    "de": "Eintracht",
+    "en": "Concord",
+    "es": "Concordia",
+    "fr": "Concorde",
+    "pt": "Concórdia"
+  },
   "Concrete Attachment": {
     "de": "Betonbindung",
     "en": "Concrete Attachment",
@@ -15091,6 +15371,13 @@
     "fr": "Eclaconique",
     "pt": "Relamplacônico"
   },
+  "Coniferocious Gameplay": {
+    "de": "Reißzapfen-Gameplay",
+    "en": "Coniferocious Gameplay",
+    "es": "Gameplay Coniferoz",
+    "fr": "Gameplay Coniféroce",
+    "pt": "Gameplay Coniferoz"
+  },
   "Conjunctivitis": {
     "de": "Konjunktivitis",
     "en": "Conjunctivitis",
@@ -15132,6 +15419,13 @@
     "es": "Conquista",
     "fr": "Conquête",
     "pt": "Conquista"
+  },
+  "Consecration": {
+    "de": "Krönung",
+    "en": "Consecration",
+    "es": "Consagración",
+    "fr": "Consécration",
+    "pt": "Consagração"
   },
   "Conservation": {
     "de": "Bewahrung",
@@ -16232,6 +16526,20 @@
     "fr": "Bain pourpre",
     "pt": "Banho Púrpura"
   },
+  "Crimson Bellaura": {
+    "de": "Purpur-Bellaura",
+    "en": "Crimson Bellaura",
+    "es": "Belaura Púrpura",
+    "fr": "Bellaura Pourpre",
+    "pt": "Belaura Púrpura"
+  },
+  "Crimson Breath": {
+    "de": "Purpurhauch",
+    "en": "Crimson Breath",
+    "es": "Aliento Púrpura",
+    "fr": "Souffle Pourpre",
+    "pt": "Sopro Púrpura"
+  },
   "Crimson Dawn Massacre": {
     "de": "Massaker der Purpurnen Morgenröte",
     "en": "Crimson Dawn Massacre",
@@ -16267,6 +16575,13 @@
     "fr": "Dérèglement uchronique de l'Aurore Pourpre",
     "pt": "Desregulação Ucrônica da Aurora Púrpura"
   },
+  "Crimson Eruption": {
+    "de": "Purpur-Eruption",
+    "en": "Crimson Eruption",
+    "es": "Erupción Púrpura",
+    "fr": "Éruption Pourpre",
+    "pt": "Erupção Púrpura"
+  },
   "Crimson Impact": {
     "de": "Purpur-Einschlag",
     "en": "Crimson Impact",
@@ -16280,6 +16595,13 @@
     "es": "Reacción Púrpura",
     "fr": "Réaction Pourpre",
     "pt": "Reação Púrpura"
+  },
+  "Crimson Reinforcement": {
+    "de": "Purpur-Verstärkung",
+    "en": "Crimson Reinforcement",
+    "es": "Fortalecimiento Púrpura",
+    "fr": "Renforcement Pourpre",
+    "pt": "Reforço Púrpura"
   },
   "Crimson Ruse": {
     "de": "Purpurlist",
@@ -17114,6 +17436,13 @@
     "fr": "Cristalactite",
     "pt": "Cristalactite"
   },
+  "Crystalline Chorus": {
+    "de": "Kristallherz",
+    "en": "Crystalline Chorus",
+    "es": "Coro Cristalino",
+    "fr": "Chœur Cristallin",
+    "pt": "Coro Cristalino"
+  },
   "Crystalline Shock": {
     "de": "Kristallinschock",
     "en": "Crystalline Shock",
@@ -17295,6 +17624,13 @@
     "es": "Toque de Queda",
     "fr": "Couvre-feu",
     "pt": "Toque de Recolher"
+  },
+  "Curing Canopy": {
+    "de": "Vitales Blätterdach",
+    "en": "Curing Canopy",
+    "es": "Canopea Vital",
+    "fr": "Canopée Vitale",
+    "pt": "Dossel Vital"
   },
   "Curiposte": {
     "de": "Heilposten",
@@ -17975,6 +18311,13 @@
     "fr": "Paradoxe de Dantinéa",
     "pt": "Paradoxo de Dentinea"
   },
+  "Dardondakal's Grace": {
+    "de": "Anmut von Dardondakal",
+    "en": "Dardondakal's Grace",
+    "es": "Gracia de Dardondakal",
+    "fr": "Grâce de Dardondakal",
+    "pt": "Graça de Dardondakal"
+  },
   "Dared Evil": {
     "de": "Stachel des Bösen",
     "en": "Dared Evil",
@@ -18059,6 +18402,13 @@
     "fr": "Exhalation Obscure",
     "pt": "Exalação Obscura"
   },
+  "Dark Fate": {
+    "de": "Düsteres Schicksal",
+    "en": "Dark Fate",
+    "es": "Destino Siniestro",
+    "fr": "Destin sinistre",
+    "pt": "Destino Sinistro"
+  },
   "Dark Fletching": {
     "de": "Finstere Fiederung",
     "en": "Dark Fletching",
@@ -18142,6 +18492,13 @@
     "es": "Oscuro Servidor",
     "fr": "Sombre Serviteur",
     "pt": "Servo Sombrio"
+  },
+  "Dark Side of the Moon": {
+    "de": "Verborgene Seite des Mondes",
+    "en": "Dark Side of the Moon",
+    "es": "Cara Oculta de la Luna",
+    "fr": "Face cachée de la Lune",
+    "pt": "Face Oculta da Lua"
   },
   "Dark Sniff": {
     "de": "Dunkles Gespür",
@@ -20635,6 +20992,13 @@
     "fr": "Piqûre Esquivante",
     "pt": "Picada Evasiva"
   },
+  "Dodomination": {
+    "de": "Vordodoschaft",
+    "en": "Dodomination",
+    "es": "Dodominación",
+    "fr": "Dodomination",
+    "pt": "Dodominação"
+  },
   "Dodon't": {
     "de": "Pickorektur",
     "en": "Dodon't",
@@ -20971,6 +21335,13 @@
     "fr": "Souffle Alcoolisé du Dopeul",
     "pt": "Sopro Alcoolizado do Dopel"
   },
+  "Dopplesque Amber Axe": {
+    "de": "Bernstein-Axt des Dubbels",
+    "en": "Dopplesque Amber Axe",
+    "es": "Hacha de Ámbar de Dopeul",
+    "fr": "Hache d'Ambre du Dopeul",
+    "pt": "Machado de Âmbar do Dopel"
+  },
   "Dopplesque Ambush": {
     "de": "Hinterhalt des Dubbels",
     "en": "Dopplesque Ambush",
@@ -21027,6 +21398,13 @@
     "fr": "Audace du Dopeul",
     "pt": "Audácia do Dopel"
   },
+  "Dopplesque Azure Lance": {
+    "de": "Azurblaue Lanze des Dubbels",
+    "en": "Dopplesque Azure Lance",
+    "es": "Lanza Azul de Dopeul",
+    "fr": "Lance Azur du Dopeul",
+    "pt": "Lança Azul-Celeste do Dopel"
+  },
   "Dopplesque Backlash": {
     "de": "Gegenangriff des Dubbels",
     "en": "Dopplesque Backlash",
@@ -21054,6 +21432,20 @@
     "es": "Ojo de Topo de Dopeul",
     "fr": "Oeil de Taupe du Dopeul",
     "pt": "Olho de Toupeira do Dopel"
+  },
+  "Dopplesque Bellaphone Lineages": {
+    "de": "Die Bellaphon-Familien des Dubbels",
+    "en": "Dopplesque Bellaphone Lineages",
+    "es": "Los Linajes Belíades de Dopeul",
+    "fr": "Les Lignées Bellaphones du Dopeul",
+    "pt": "As Linhagens Beléfones do Dopel"
+  },
+  "Dopplesque Black Fire": {
+    "de": "Schwarzes Feuer des Dubbels",
+    "en": "Dopplesque Black Fire",
+    "es": "Fuego Negro de Dopeul",
+    "fr": "Feu Noir du Dopeul",
+    "pt": "Fogo Negro do Dopel"
   },
   "Dopplesque Black Gobball": {
     "de": "Schwarzer Fresssack des Dubbels",
@@ -22063,6 +22455,13 @@
     "fr": "Rekop du Dopeul",
     "pt": "Rekop do Dopel"
   },
+  "Dopplesque Reminiscence": {
+    "de": "Reminiszenz des Dubbels",
+    "en": "Dopplesque Reminiscence",
+    "es": "Reminiscencia de Dopeul",
+    "fr": "Réminiscence du Dopeul",
+    "pt": "Reminiscência do Dopel"
+  },
   "Dopplesque Remission": {
     "de": "Remission des Dubbels",
     "en": "Dopplesque Remission",
@@ -22133,6 +22532,13 @@
     "fr": "Runification du Dopeul",
     "pt": "Runificação do Dopel"
   },
+  "Dopplesque Sacred Fire": {
+    "de": "Heiliges Feuer des Dubbels",
+    "en": "Dopplesque Sacred Fire",
+    "es": "Fuego Sagrado de Dopeul",
+    "fr": "Feu Sacré du Dopeul",
+    "pt": "Fogo Sagrado do Dopel"
+  },
   "Dopplesque Sacrier's Foot": {
     "de": "Sacrieurs Dubbel-Fuß",
     "en": "Dopplesque Sacrier's Foot",
@@ -22196,6 +22602,20 @@
     "fr": "Pelle du Jugement du Dopeul",
     "pt": "Pá do Julgamento do Dopel"
   },
+  "Dopplesque Siren Song": {
+    "de": "Gesang der Sirenen des Dubbels",
+    "en": "Dopplesque Siren Song",
+    "es": "Canto de Sirenas de Dopeul",
+    "fr": "Chant des Sirènes du Dopeul",
+    "pt": "Canto das Sereias do Dopel"
+  },
+  "Dopplesque Sirocco": {
+    "de": "Sirocco des Dubbels",
+    "en": "Dopplesque Sirocco",
+    "es": "Siroco de Dopeul",
+    "fr": "Sirocco du Dopeul",
+    "pt": "Siroco do Dopel"
+  },
   "Dopplesque Slaughtering Shovel": {
     "de": "Mörderschaufel des Dubbels",
     "en": "Dopplesque Slaughtering Shovel",
@@ -22223,6 +22643,13 @@
     "es": "Zarza Tranquilizadora de Dopeul",
     "fr": "Ronce Apaisante du Dopeul",
     "pt": "Sarça Calmante do Dopel"
+  },
+  "Dopplesque Sparking Hammer": {
+    "de": "Glühender Hammer des Dubbels",
+    "en": "Dopplesque Sparking Hammer",
+    "es": "Martillo Refulgente de Dopeul",
+    "fr": "Marteau Brasillant du Dopeul",
+    "pt": "Martelo Incandescente do Dopel"
   },
   "Dopplesque Spirit Bond": {
     "de": "Spirituelle Dubbel-Verbindung",
@@ -22553,12 +22980,26 @@
     "fr": "Mot Tournoyant du Dopeul",
     "pt": "Palavra Giratória do Dopel"
   },
+  "Dopplesque White Fire": {
+    "de": "Weißes Feuer des Dubbels",
+    "en": "Dopplesque White Fire",
+    "es": "Fuego Blanco de Dopeul",
+    "fr": "Feu Blanc du Dopeul",
+    "pt": "Fogo Branco do Dopel"
+  },
   "Dopplesque Wild Grass": {
     "de": "Wuchernde Dubbel-Gräser",
     "en": "Dopplesque Wild Grass",
     "es": "Hierba Loca de Dopeul",
     "fr": "Herbe Folle du Dopeul",
     "pt": "Erva Daninha do Dopel"
+  },
+  "Dopplesque Wind Blades": {
+    "de": "Windklingen des Dubbels",
+    "en": "Dopplesque Wind Blades",
+    "es": "Hojas de Viento de Dopeul",
+    "fr": "Lames de Vent du Dopeul",
+    "pt": "Lâminas de Vento do Dopel"
   },
   "Dopplesque Word of Recovery": {
     "de": "Wort der Dubbel-Genesung",
@@ -22903,6 +23344,13 @@
     "fr": "Sommation du Dragon",
     "pt": "Intimação do Dragão"
   },
+  "Dragon Fist": {
+    "de": "Faust des Drachen",
+    "en": "Dragon Fist",
+    "es": "Puño de Dragón",
+    "fr": "Poing du Dragon",
+    "pt": "Punho do Dragão"
+  },
   "Dragon Pig's Dream": {
     "de": "Traum des Schweinedrachens",
     "en": "Dragon Pig's Dream",
@@ -22923,6 +23371,13 @@
     "es": "Paradoja del Dragocerdo",
     "fr": "Paradoxe du Dragon Cochon",
     "pt": "Paradoxo do Dragão-Porco"
+  },
+  "Dragon Punch": {
+    "de": "Schlag des Drachens",
+    "en": "Dragon Punch",
+    "es": "Golpe de Dragón",
+    "fr": "Frappe du Dragon",
+    "pt": "Golpe do Dragão"
   },
   "Dragon's Breath": {
     "de": "Drachenodem",
@@ -23057,6 +23512,13 @@
     "fr": "Drainfecte",
     "pt": "Ralasqueroso"
   },
+  "Draining Current": {
+    "de": "Luftsog",
+    "en": "Draining Current",
+    "es": "Corriente Drenante",
+    "fr": "Courant Drainant",
+    "pt": "Corrente Drenante"
+  },
   "Draining Surprise": {
     "de": "Entwässerte Überraschung",
     "en": "Draining Surprise",
@@ -23077,6 +23539,13 @@
     "es": "Drakaaris",
     "fr": "Drakaaris",
     "pt": "Dracáries"
+  },
+  "Drakerage": {
+    "de": "Drachseelzorn",
+    "en": "Drakerage",
+    "es": "Drakólera",
+    "fr": "Drâkolère",
+    "pt": "Drakólera"
   },
   "Drako": {
     "de": "Drako",
@@ -23834,6 +24303,13 @@
     "fr": "Hupperfrappe Terre",
     "pt": "Hupperataque Terra"
   },
+  "Earth Pillars": {
+    "de": "Säulen der Erde",
+    "en": "Earth Pillars",
+    "es": "Pilares de la Tierra",
+    "fr": "Piliers de la Terre",
+    "pt": "Pilares da Terra"
+  },
   "Earth Protection": {
     "de": "Erd-Schutz",
     "en": "Earth Protection",
@@ -23946,12 +24422,40 @@
     "fr": "Èbe",
     "pt": "Maré"
   },
+  "Ebb Tide": {
+    "de": "Ebbe",
+    "en": "Ebb Tide",
+    "es": "Marea Menguante",
+    "fr": "Jusant",
+    "pt": "Jusante"
+  },
+  "Ebony Bellaura": {
+    "de": "Ebenholz-Bellaura",
+    "en": "Ebony Bellaura",
+    "es": "Belaura Ébano",
+    "fr": "Bellaura Ébène",
+    "pt": "Belaura Ébano"
+  },
   "Ebony Black": {
     "de": "Ebenholzschwarz",
     "en": "Ebony Black",
     "es": "Negro Ébano",
     "fr": "Noir Ébène",
     "pt": "Negro Ébano"
+  },
+  "Ebony Reinforcement": {
+    "de": "Ebenholz-Verstärkung",
+    "en": "Ebony Reinforcement",
+    "es": "Fortalecimiento Ébano",
+    "fr": "Renforcement Ébène",
+    "pt": "Reforço Ébano"
+  },
+  "Ebony Rupture": {
+    "de": "Ebenholz-Bruch",
+    "en": "Ebony Rupture",
+    "es": "Ruptura Ébano",
+    "fr": "Rupture Ébène",
+    "pt": "Ruptura Ébano"
   },
   "Ebony Seemyool": {
     "de": "Ebenholz-Seequagga",
@@ -24079,6 +24583,20 @@
     "fr": "Tarot d'Ecaflip",
     "pt": "Tarô de Ecaflip"
   },
+  "Echo": {
+    "de": "Echo",
+    "en": "Echo",
+    "es": "Eco",
+    "fr": "Écho",
+    "pt": "Eco"
+  },
+  "Echo - Weakness": {
+    "de": "Echo – Schwächung",
+    "en": "Echo - Weakness",
+    "es": "Eco - Debilidad",
+    "fr": "Écho - Faiblesse",
+    "pt": "Eco - Fraqueza"
+  },
   "Echolok": {
     "de": "Echolok",
     "en": "Echolok",
@@ -24163,6 +24681,13 @@
     "fr": "Effet d'Absorption Aqueuse",
     "pt": "Efeito de Absorção Aquosa"
   },
+  "Efflorescence": {
+    "de": "Ausblühung",
+    "en": "Efflorescence",
+    "es": "Florescencia",
+    "fr": "Efflorescence",
+    "pt": "Eflorescência"
+  },
   "Effusive Eruption": {
     "de": "Überschwängliche Eruption",
     "en": "Effusive Eruption",
@@ -24246,6 +24771,13 @@
     "es": "Eyección",
     "fr": "Éjection",
     "pt": "Ejeção"
+  },
+  "Ekokrotrix": {
+    "de": "Baseeliskerikicho",
+    "en": "Ekokrotrix",
+    "es": "Ekocalarido",
+    "fr": "Ékokerix",
+    "pt": "Ekorikotriz"
   },
   "Ekspee": {
     "de": "Ehpehn",
@@ -24849,6 +25381,13 @@
     "fr": "Étreinte",
     "pt": "Aperto"
   },
+  "Emerald Bellaura": {
+    "de": "Smaragd-Bellaura",
+    "en": "Emerald Bellaura",
+    "es": "Belaura Esmeralda",
+    "fr": "Bellaura Émeraude",
+    "pt": "Belaura Esmeralda"
+  },
   "Emerald Booh M'Rang": {
     "de": "Smaragd-Buh M'Rang",
     "en": "Emerald Booh M'Rang",
@@ -24870,6 +25409,13 @@
     "fr": "Vert Émeraude",
     "pt": "Verde-esmeralda"
   },
+  "Emerald Hurricane": {
+    "de": "Smaragd-Orkan",
+    "en": "Emerald Hurricane",
+    "es": "Huracán Esmeralda",
+    "fr": "Ouragan Émeraude",
+    "pt": "Furacão Esmeralda"
+  },
   "Emerald Ray": {
     "de": "Emerald-Strahl",
     "en": "Emerald Ray",
@@ -24877,12 +25423,26 @@
     "fr": "Rayon Émeraude",
     "pt": "Raio Esmeralda"
   },
+  "Emerald Reinforcement": {
+    "de": "Smaragd-Verstärkung",
+    "en": "Emerald Reinforcement",
+    "es": "Fortalecimiento Esmeralda",
+    "fr": "Renforcement Émeraude",
+    "pt": "Reforço Esmeralda"
+  },
   "Emerald Spark": {
     "de": "Smaragd-Funke",
     "en": "Emerald Spark",
     "es": "Chispa Esmeralda",
     "fr": "Étincelle Émeraude",
     "pt": "Centelha Esmeralda"
+  },
+  "Emerald Winds": {
+    "de": "Smaragdwinde",
+    "en": "Emerald Winds",
+    "es": "Vientos de Esmeralda",
+    "fr": "Vents d'Émeraude",
+    "pt": "Ventos de Esmeralda"
   },
   "Emeralda Song": {
     "de": "Smaragdgesang",
@@ -25030,6 +25590,13 @@
     "es": "Aguante",
     "fr": "Endurance",
     "pt": "Resistência"
+  },
+  "Enemies in the Bellaura": {
+    "de": "Gegner in der Bellaura",
+    "en": "Enemies in the Bellaura",
+    "es": "Enemigos en la Belaura",
+    "fr": "Ennemis dans la Bellaura",
+    "pt": "Inimigos na Belaura"
   },
   "Enemy of the Dojo Oniyami": {
     "de": "Oniyami-Feind des Dojos",
@@ -25212,6 +25779,13 @@
     "es": "Incitación",
     "fr": "Aguichage",
     "pt": "Incitação"
+  },
+  "Entities in the Bellaura": {
+    "de": "Einheiten in der Bellaura",
+    "en": "Entities in the Bellaura",
+    "es": "Entidades en la Belaura",
+    "fr": "Entités dans la Bellaura",
+    "pt": "Entidades na Belaura"
   },
   "Entropix's Paradox": {
     "de": "Paradoxon von Entropix",
@@ -25402,6 +25976,13 @@
     "fr": "Éradication",
     "pt": "Erradicação"
   },
+  "Eresy": {
+    "de": "Eresie",
+    "en": "Eresy",
+    "es": "Ereshjía",
+    "fr": "Eresie",
+    "pt": "Eresia"
+  },
   "Erikrobak": {
     "de": "Apero-Spritz",
     "en": "Erikrobak",
@@ -25478,6 +26059,13 @@
     "es": "Escudo Errante",
     "fr": "Bouclier errant",
     "pt": "Escudo Errante"
+  },
+  "Ershetu": {
+    "de": "Ershetu",
+    "en": "Ershetu",
+    "es": "Ershetu",
+    "fr": "Ershetu",
+    "pt": "Ershetu"
   },
   "Eruption": {
     "de": "Eruption",
@@ -26010,6 +26598,13 @@
     "es": "Ejecución del Fugado",
     "fr": "Exécution de l'Évadé",
     "pt": "Execução do Fugitivo"
+  },
+  "Exhalation": {
+    "de": "Ausatmen",
+    "en": "Exhalation",
+    "es": "Expiración",
+    "fr": "Expiration",
+    "pt": "Expiração"
   },
   "Exhaler": {
     "de": "Bombastischer Schub",
@@ -27796,6 +28391,13 @@
     "fr": "Destination Finale",
     "pt": "Último Destino"
   },
+  "Final Flare": {
+    "de": "Brennendes Ende",
+    "en": "Final Flare",
+    "es": "Fin Ardiente",
+    "fr": "Fin ardente",
+    "pt": "Fim Ardente"
+  },
   "Final Splash": {
     "de": "Finaler Splash",
     "en": "Final Splash",
@@ -27943,6 +28545,13 @@
     "fr": "Griffeu",
     "pt": "Garras de Fogo"
   },
+  "Firecrack": {
+    "de": "Feuerknistern",
+    "en": "Firecrack",
+    "es": "Crujifuego",
+    "fr": "Craquefeu",
+    "pt": "Smagafogo"
+  },
   "Firedamp Explosion": {
     "de": "Schlagwetterexplosion",
     "en": "Firedamp Explosion",
@@ -28089,6 +28698,13 @@
     "es": "Golpe de Pescado",
     "fr": "Coup de Poisson",
     "pt": "Golpe de Peixe"
+  },
+  "Fish Tail": {
+    "de": "Abdrängen",
+    "en": "Fish Tail",
+    "es": "Cola de Pez",
+    "fr": "Queue de Poisson",
+    "pt": "Cauda de Peixe"
   },
   "Fishing for Explosives": {
     "de": "Dynamitfischen",
@@ -28320,6 +28936,13 @@
     "es": "Mano Ardiente",
     "fr": "Main Enflammée",
     "pt": "Mão Flamejante"
+  },
+  "Flaming Incineraptors": {
+    "de": "Entbrannte Feuerfalter",
+    "en": "Flaming Incineraptors",
+    "es": "Chispillas Ardientes",
+    "fr": "Brasillons enflammés",
+    "pt": "Brasarinhos Flamejantes"
   },
   "Flaming Rainbarrage": {
     "de": "Feuer-Regenbogenlanze",
@@ -28614,6 +29237,13 @@
     "es": "Chischás",
     "fr": "Flip Flop",
     "pt": "Flip-Flop"
+  },
+  "Flipflame": {
+    "de": "Feuervolte",
+    "en": "Flipflame",
+    "es": "Tornafuego",
+    "fr": "Voltefeu",
+    "pt": "Fogopio"
   },
   "Flipflop": {
     "de": "Pitschpatsch",
@@ -29160,6 +29790,20 @@
     "es": "Horquillama",
     "fr": "Enfourchage",
     "pt": "Montada"
+  },
+  "Form Bonus": {
+    "de": "Gestaltbonus",
+    "en": "Form Bonus",
+    "es": "Bonus de Forma",
+    "fr": "Bonus de forme",
+    "pt": "Bônus de Forma"
+  },
+  "Form Change": {
+    "de": "Gestaltwandlung",
+    "en": "Form Change",
+    "es": "Cambio de Forma",
+    "fr": "Changement de forme",
+    "pt": "Mudança de Forma"
   },
   "Formula 1": {
     "de": "Formel 1",
@@ -29742,6 +30386,13 @@
     "fr": "Mot de Frayeur",
     "pt": "Palavra de Medo"
   },
+  "Frightful Fate": {
+    "de": "Schreckliches Schicksal",
+    "en": "Frightful Fate",
+    "es": "Destino Espeluznante",
+    "fr": "Destin effroyable",
+    "pt": "Destino Apavorante"
+  },
   "Frightful Puncture": {
     "de": "Erschreckende Punktion",
     "en": "Frightful Puncture",
@@ -30105,6 +30756,20 @@
     "es": "Recaudación de Fondos",
     "fr": "Levée de Fonds",
     "pt": "Levantamento de Fundos"
+  },
+  "Funeral": {
+    "de": "Bestattung",
+    "en": "Funeral",
+    "es": "Funeral",
+    "fr": "Funérailles",
+    "pt": "Funeral"
+  },
+  "Funeral Song": {
+    "de": "Grabgesang",
+    "en": "Funeral Song",
+    "es": "Canto Fúnebre",
+    "fr": "Chant Funèbre",
+    "pt": "Canto Fúnebre"
   },
   "Funerary Fire": {
     "de": "Dwaallicht",
@@ -31128,6 +31793,13 @@
     "fr": "Gettepobsolescence",
     "pt": "Getepobsolescência"
   },
+  "Geyser": {
+    "de": "Geysir",
+    "en": "Geyser",
+    "es": "Géiser",
+    "fr": "Geyser",
+    "pt": "Gêiser"
+  },
   "Ghastly Burgeoning": {
     "de": "Scheußliche Knospung",
     "en": "Ghastly Burgeoning",
@@ -31505,6 +32177,13 @@
     "es": "Gladiador",
     "fr": "Gladiateur",
     "pt": "Gladiador"
+  },
+  "Glaive of Justice": {
+    "de": "Unparteiisches Schwert",
+    "en": "Glaive of Justice",
+    "es": "Gladio Imparcial",
+    "fr": "Glaive Impartial",
+    "pt": "Gládio Imparcial"
   },
   "Glance": {
     "de": "Flüchtiger Blick",
@@ -32668,6 +33347,20 @@
     "fr": "Piège à gourmands",
     "pt": "Armadilha Para Gulosos"
   },
+  "Green Beam": {
+    "de": "Grüner Strahl",
+    "en": "Green Beam",
+    "es": "Rayo Verde",
+    "fr": "Rayon Vert",
+    "pt": "Raio Verdejante"
+  },
+  "Green Dragoprism": {
+    "de": "Grünes Drachenprisma",
+    "en": "Green Dragoprism",
+    "es": "Dragoprisma Verde",
+    "fr": "Dragoprisme Vert",
+    "pt": "Dragoprisma Verde"
+  },
   "Green Fairy": {
     "de": "Grüne Fee",
     "en": "Green Fairy",
@@ -32688,6 +33381,13 @@
     "es": "Hada Artificial Verde de Pazcuak",
     "fr": "Fée d'artifice verte de Pwâk",
     "pt": "Fada de Artifício Verde de Paskwak"
+  },
+  "Green Light": {
+    "de": "Grünes Licht",
+    "en": "Green Light",
+    "es": "Luz Verde",
+    "fr": "Lumière Verte",
+    "pt": "Luz Verde"
   },
   "Greener Pastures": {
     "de": "Vermenschwandlung",
@@ -32871,6 +33571,13 @@
     "fr": "Sommation de Grougalorasalar",
     "pt": "Intimação de Grugalorasalar"
   },
+  "Grougalorasalar's Fury": {
+    "de": "Zorn von Grougalorasalar",
+    "en": "Grougalorasalar's Fury",
+    "es": "Furor de Grugalorasalar",
+    "fr": "Fureur de Grougalorasalar",
+    "pt": "Furor de Grugalorasalar"
+  },
   "Ground Meat": {
     "de": "Hackfleisch",
     "en": "Ground Meat",
@@ -32898,6 +33605,13 @@
     "es": "Protección del Bosquecillo",
     "fr": "Protection du bosquet",
     "pt": "Proteção do Bosque"
+  },
+  "Growing Confidence": {
+    "de": "Wachsende Tapferkeit",
+    "en": "Growing Confidence",
+    "es": "Bravura Creciente",
+    "fr": "Bravoure Croissante",
+    "pt": "Bravura Crescente"
   },
   "Growing Putrefaction": {
     "de": "Wachsende Fäulnis",
@@ -33417,6 +34131,13 @@
     "fr": "Regain de vie",
     "pt": "Recuperação de Vida"
   },
+  "HP Threshold": {
+    "de": "LP-Schwelle",
+    "en": "HP Threshold",
+    "es": "Umbral de PdV",
+    "fr": "Seuil d'HP",
+    "pt": "Patamar de PV"
+  },
   "HP Threshold 25% Valkyr": {
     "de": "LP-Schwelle 25 % Walküre",
     "en": "HP Threshold 25% Valkyr",
@@ -33507,6 +34228,13 @@
     "es": "Lanzamiento de Alabarda",
     "fr": "Lancer de Hallebarde",
     "pt": "Lançamento de Alabarda"
+  },
+  "Halcyon": {
+    "de": "Alkyone",
+    "en": "Halcyon",
+    "es": "Alción",
+    "fr": "Alcyon",
+    "pt": "Alcíone"
   },
   "Half-Time": {
     "de": "Halbzeit",
@@ -34964,6 +35692,13 @@
     "fr": "Hiryū Kaen",
     "pt": "Hiryū Kaen"
   },
+  "Historian's Burden": {
+    "de": "Bürde der Historikerin",
+    "en": "Historian's Burden",
+    "es": "Carga de la Historiadora",
+    "fr": "Fardeau de l'Historienne",
+    "pt": "Fardo da Historiadora"
+  },
   "Historic Return": {
     "de": "Geschickte Retourkutsche",
     "en": "Historic Return",
@@ -35349,6 +36084,13 @@
     "fr": "Bouffée de chaleur",
     "pt": "Onda de calor"
   },
+  "Hot Hop": {
+    "de": "Hochroter Stampfer",
+    "en": "Hot Hop",
+    "es": "Zancada Rubicunda",
+    "fr": "Foulée Rubiconde",
+    "pt": "Passada Rubicunda"
+  },
   "Hot Iron": {
     "de": "Glühendes Eisen",
     "en": "Hot Iron",
@@ -35418,6 +36160,13 @@
     "es": "Almas Chillonas",
     "fr": "Âmes Hurlantes",
     "pt": "Almas Urrantes"
+  },
+  "Howling Wind": {
+    "de": "Heulwind",
+    "en": "Howling Wind",
+    "es": "Rachalarido",
+    "fr": "Hurlevent",
+    "pt": "Urracão"
   },
   "Howling of the Wind": {
     "de": "Heulen des Windes",
@@ -35628,6 +36377,13 @@
     "es": "Hidrabia",
     "fr": "Hydrage",
     "pt": "Hidrira"
+  },
+  "Hydragons": {
+    "de": "Wasserhydras",
+    "en": "Hydragons",
+    "es": "Hídradas",
+    "fr": "Thalassydres",
+    "pt": "Talassidras"
   },
   "Hydraulic Projection": {
     "de": "Hydraulischer Spritzer",
@@ -36181,6 +36937,13 @@
     "es": "Ifrikz (Activado)",
     "fr": "Ifrikt (déclenché)",
     "pt": "Ifrikt (acionado)"
+  },
+  "Ignemikhal's Ardour": {
+    "de": "Eifer von Ignemikhal",
+    "en": "Ignemikhal's Ardour",
+    "es": "Ardor de Ignemikhal",
+    "fr": "Ardeur d'Ignemikhal",
+    "pt": "Ímpeto de Ignemikhal"
   },
   "Ignition": {
     "de": "Anmachen",
@@ -36812,6 +37575,13 @@
     "fr": "Pincendie",
     "pt": "Pincêndio"
   },
+  "Incineraptor": {
+    "de": "Feuerfalter",
+    "en": "Incineraptor",
+    "es": "Chispilla",
+    "fr": "Brasillon",
+    "pt": "Brasarinho"
+  },
   "Incineration": {
     "de": "Verbrennung",
     "en": "Incineration",
@@ -37323,6 +38093,13 @@
     "fr": "Aspirateur",
     "pt": "Aspirador"
   },
+  "Inhumation": {
+    "de": "Beerdigung",
+    "en": "Inhumation",
+    "es": "Inhumación",
+    "fr": "Djebel",
+    "pt": "Inumação"
+  },
   "Initiadon": {
     "de": "Insmut",
     "en": "Initiadon",
@@ -37533,6 +38310,13 @@
     "fr": "Insomnie",
     "pt": "Insônia"
   },
+  "Inspiration": {
+    "de": "Inspiration",
+    "en": "Inspiration",
+    "es": "Inspiración",
+    "fr": "Inspiration",
+    "pt": "Inspiração"
+  },
   "Inspirayob": {
     "de": "Inspiration",
     "en": "Inspirayob",
@@ -37742,6 +38526,13 @@
     "es": "Aprisco",
     "fr": "Bergerie",
     "pt": "Curral"
+  },
+  "Intolerage": {
+    "de": "Intolerage",
+    "en": "Intolerage",
+    "es": "Intolerrabia",
+    "fr": "Intolérage",
+    "pt": "Intolerraiva"
   },
   "Intoxicating Teleportation": {
     "de": "Berauschende Teleportation",
@@ -38310,12 +39101,26 @@
     "fr": "Paradoxe de Sapik",
     "pt": "Paradoxo de Spinho"
   },
+  "Ivory Bellaura": {
+    "de": "Elfenbein-Bellaura",
+    "en": "Ivory Bellaura",
+    "es": "Belaura Marfil",
+    "fr": "Bellaura Ivoire",
+    "pt": "Belaura Marfim"
+  },
   "Ivory Dofus": {
     "de": "Elfenbein-Dofus",
     "en": "Ivory Dofus",
     "es": "Dofus Marfil",
     "fr": "Dofus Ivoire",
     "pt": "Dofus Marfim"
+  },
+  "Ivory Dragoprism": {
+    "de": "Elfenbein-Drachenprisma",
+    "en": "Ivory Dragoprism",
+    "es": "Dragoprisma Marfil",
+    "fr": "Dragoprisme Ivoire",
+    "pt": "Dragoprisma Marfim"
   },
   "Ivory Protection": {
     "de": "Elfenbeinschutz",
@@ -38324,12 +39129,33 @@
     "fr": "Protection d'Ivoire",
     "pt": "Proteção de Marfim"
   },
+  "Ivory Reinforcement": {
+    "de": "Elfenbein-Verstärkung",
+    "en": "Ivory Reinforcement",
+    "es": "Fortalecimiento Marfil",
+    "fr": "Renforcement Ivoire",
+    "pt": "Reforço Marfim"
+  },
   "Ivory Spark": {
     "de": "Elfenbein-Funke",
     "en": "Ivory Spark",
     "es": "Chispa Marfil",
     "fr": "Étincelle Ivoire",
     "pt": "Centelha Marfim"
+  },
+  "Ivory Stinger": {
+    "de": "Elfenbein-Stachel",
+    "en": "Ivory Stinger",
+    "es": "Dardo de marfil",
+    "fr": "Dard d'Ivoire",
+    "pt": "Dardo de Marfim"
+  },
+  "Ivory Tower": {
+    "de": "Elfenbeinturm",
+    "en": "Ivory Tower",
+    "es": "Torre de Marfil",
+    "fr": "Tour d'Ivoire",
+    "pt": "Torre de Marfim"
   },
   "Ivory White": {
     "de": "Elfenbeinweiß",
@@ -39094,6 +39920,13 @@
     "fr": "Kami no Jishin",
     "pt": "Kami no Jishin"
   },
+  "Kamouflumbra": {
+    "de": "Chamäleseeltarnung",
+    "en": "Kamouflumbra",
+    "es": "Kamaluflaje",
+    "fr": "Kâmouflombre",
+    "pt": "Kalmuflumbra"
+  },
   "Kan-O-Blast": {
     "de": "Marionetti-Kette",
     "en": "Kan-O-Blast",
@@ -39555,6 +40388,20 @@
     "es": "Hervidor",
     "fr": "Bouilloire",
     "pt": "Bulhedo"
+  },
+  "Khamelflage": {
+    "de": "Chamchamouflage",
+    "en": "Khamelflage",
+    "es": "Kramuflaje",
+    "fr": "Kramouflage",
+    "pt": "Kramuflagem"
+  },
+  "Khamsin": {
+    "de": "Chamsin",
+    "en": "Khamsin",
+    "es": "Jamsin",
+    "fr": "Khamsin",
+    "pt": "Khamsin"
   },
   "Kharnage": {
     "de": "Kharramba",
@@ -40577,6 +41424,13 @@
     "es": "Sangre de Kralamar",
     "fr": "Sang de Kralamoure",
     "pt": "Sangue de Kralamor"
+  },
+  "Kranipace": {
+    "de": "Schädelpanzer",
+    "en": "Kranipace",
+    "es": "Caparazóseo",
+    "fr": "Krârapace",
+    "pt": "Kralapaça"
   },
   "Kraps": {
     "de": "Kraps",
@@ -42825,6 +43679,13 @@
     "fr": "La Solitaire",
     "pt": "A Solitária"
   },
+  "Lonely Mountain": {
+    "de": "Einsamer Berg",
+    "en": "Lonely Mountain",
+    "es": "Montaña Solitaria",
+    "fr": "Montagne Solitaire",
+    "pt": "Montanha Solitária"
+  },
   "Long Live Kwismas": {
     "de": "Es lebe Weißnachten",
     "en": "Long Live Kwismas",
@@ -43350,6 +44211,13 @@
     "fr": "Retrait PM",
     "pt": "Retirada de PM"
   },
+  "Macabre Fate": {
+    "de": "Makabres Schicksal",
+    "en": "Macabre Fate",
+    "es": "Destino Macabro",
+    "fr": "Destin macabre",
+    "pt": "Destino Macabro"
+  },
   "Macabre Howling": {
     "de": "Makabrer Schrei",
     "en": "Macabre Howling",
@@ -43630,6 +44498,13 @@
     "fr": "Magmatak",
     "pt": "Magmatak"
   },
+  "Magmaw": {
+    "de": "Magmaul",
+    "en": "Magmaw",
+    "es": "Magmandíbula",
+    "fr": "Magmâchoire",
+    "pt": "Magmandíbula"
+  },
   "Magmaxe": {
     "de": "Magmaaxt",
     "en": "Magmaxe",
@@ -43741,6 +44616,13 @@
     "es": "Pirueta Majestuosa",
     "fr": "Pirouette majestueuse",
     "pt": "Pirueta Majestosa"
+  },
+  "Majestic Song": {
+    "de": "Majestätischer Gesang",
+    "en": "Majestic Song",
+    "es": "Canto Majestuoso",
+    "fr": "Chant Majestueux",
+    "pt": "Canto Majestoso"
   },
   "Major Chord": {
     "de": "Bedeutendes Einvernehmen",
@@ -44281,6 +45163,13 @@
     "fr": "Marasme",
     "pt": "Marasmo"
   },
+  "Marble Block": {
+    "de": "Marmorie",
+    "en": "Marble Block",
+    "es": "Marmolería",
+    "fr": "Marbrerie",
+    "pt": "Marmoraria"
+  },
   "Marbus Fractus": {
     "de": "Marbus Fractus",
     "en": "Marbus Fractus",
@@ -44315,6 +45204,13 @@
     "es": "Onda Marina",
     "fr": "Onde Marine",
     "pt": "Onda Marinha"
+  },
+  "Marine Winds": {
+    "de": "Meereswinde",
+    "en": "Marine Winds",
+    "es": "Vientos Marinos",
+    "fr": "Vents marins",
+    "pt": "Ventos Marítimos"
   },
   "Maritime Thomahon Idol": {
     "de": "Thomahons marines Idol",
@@ -45218,6 +46114,13 @@
     "es": "Mekabust",
     "fr": "Mekabouste",
     "pt": "Mekaboost"
+  },
+  "Melancholia": {
+    "de": "Melancholia",
+    "en": "Melancholia",
+    "es": "Melancorrosión",
+    "fr": "Melancholia",
+    "pt": "Melancholia"
   },
   "Melancholy": {
     "de": "Welle der Traurigkeit",
@@ -47259,7 +48162,7 @@
   "Multicount": {
     "de": "Fata Morgana",
     "en": "Multicount",
-    "es": "Multicuenta",
+    "es": "Multicuerda",
     "fr": "Multicomte",
     "pt": "Multiconde"
   },
@@ -49160,6 +50063,34 @@
     "fr": "Flou de mer",
     "pt": "Confusão Marinha"
   },
+  "Ochre Bellaura": {
+    "de": "Ocker-Bellaura",
+    "en": "Ochre Bellaura",
+    "es": "Belaura Ocre",
+    "fr": "Bellaura Ocre",
+    "pt": "Belaura Ocre"
+  },
+  "Ochre Family": {
+    "de": "Ocker-Familie",
+    "en": "Ochre Family",
+    "es": "Familia Ocre",
+    "fr": "Mandragons",
+    "pt": "Família Ocre"
+  },
+  "Ochre Geyser": {
+    "de": "Ocker-Geysir",
+    "en": "Ochre Geyser",
+    "es": "Géiser Ocre",
+    "fr": "Geyser Ocre",
+    "pt": "Gêiser Ocre"
+  },
+  "Ochre Reinforcement": {
+    "de": "Ocker-Verstärkung",
+    "en": "Ochre Reinforcement",
+    "es": "Fortalecimiento Ocre",
+    "fr": "Renforcement Ocre",
+    "pt": "Reforço Ocre"
+  },
   "Ochre Yellow": {
     "de": "Ockergelb",
     "en": "Ochre Yellow",
@@ -49720,6 +50651,13 @@
     "fr": "Gaz Opacifiant",
     "pt": "Gás Opacificante"
   },
+  "Opaline Sword": {
+    "de": "Opalschwert",
+    "en": "Opaline Sword",
+    "es": "Espada Opalina",
+    "fr": "Épée Opaline",
+    "pt": "Espada Opalina"
+  },
   "Open Dragofly": {
     "de": "Offener Drachenstall",
     "en": "Open Dragofly",
@@ -50237,6 +51175,13 @@
     "es": "Urat",
     "fr": "Ourate",
     "pt": "Urate"
+  },
+  "Ouroboros": {
+    "de": "Uroboros",
+    "en": "Ouroboros",
+    "es": "Uróboro",
+    "fr": "Ouroboros",
+    "pt": "Ouroboros"
   },
   "Out of Time": {
     "de": "Gute alte Zeit",
@@ -51610,6 +52555,13 @@
     "fr": "Fuseau",
     "pt": "Fuso"
   },
+  "Penetrating Wave": {
+    "de": "Durchdringende Welle",
+    "en": "Penetrating Wave",
+    "es": "Onda Penetrante",
+    "fr": "Onde Perçante",
+    "pt": "Onda Perfurante"
+  },
   "Penitence": {
     "de": "Buße",
     "en": "Penitence",
@@ -52155,6 +53107,13 @@
     "es": "Recolección",
     "fr": "Cueillette",
     "pt": "Colheita"
+  },
+  "Piece of Ivory Stinger": {
+    "de": "Stück Elfenbeinstachel",
+    "en": "Piece of Ivory Stinger",
+    "es": "Trozo del Dardo de Marfil",
+    "fr": "Morceau du Dard d'Ivoire",
+    "pt": "Pedaço de Dardo de Marfim"
   },
   "Pieces": {
     "de": "Figuren",
@@ -52849,6 +53808,20 @@
     "fr": "Orpaillage",
     "pt": "Garimpo"
   },
+  "Places embers on the field - Dungeon": {
+    "de": "Platziert Glut auf dem Spielfeld – Dungeon",
+    "en": "Places embers on the field - Dungeon",
+    "es": "Pone Brasas en el Terreno - Mazmorra",
+    "fr": "Pose des braises sur le terrain - Donjon",
+    "pt": "Coloca brasas no campo de batalha - Calabouço"
+  },
+  "Places embers on the field.": {
+    "de": "Platzierung von Glut auf dem Spielfeld",
+    "en": "Places embers on the field.",
+    "es": "Pone brasas en el terreno",
+    "fr": "Pose des braises sur le terrain",
+    "pt": "Coloca brasas no campo de batalha."
+  },
   "Placidity": {
     "de": "Inkarnierte Sanftheit",
     "en": "Placidity",
@@ -52960,6 +53933,13 @@
     "es": "¡Ojo, Que Quema!",
     "fr": "Qui s'y frotte s'y brûle",
     "pt": "Brincar com Fogo"
+  },
+  "Player": {
+    "de": "Spieler",
+    "en": "Player",
+    "es": "Jugador",
+    "fr": "Joueur",
+    "pt": "Jogador"
   },
   "Player Gameplay": {
     "de": "Spieler-Gameplay",
@@ -53451,6 +54431,13 @@
     "fr": "Polyflore",
     "pt": "Polifor"
   },
+  "Polymorphosis": {
+    "de": "Polymorphose",
+    "en": "Polymorphosis",
+    "es": "Polimorfosis",
+    "fr": "Polymorphose",
+    "pt": "Polimorfose"
+  },
   "Polypush": {
     "de": "Polyspross",
     "en": "Polypush",
@@ -53576,6 +54563,13 @@
     "es": "Posesión",
     "fr": "Possession",
     "pt": "Possessão"
+  },
+  "Possessumbra": {
+    "de": "Beseelenheit",
+    "en": "Possessumbra",
+    "es": "Posesombra",
+    "fr": "Possessombre",
+    "pt": "Possessombra"
   },
   "Posterity": {
     "de": "Nachwelt",
@@ -54172,6 +55166,13 @@
     "fr": "Impact Primobestial",
     "pt": "Impacto Primobestial"
   },
+  "Primordial Convergence": {
+    "de": "Ur-Konvergenz",
+    "en": "Primordial Convergence",
+    "es": "Convergencia Primordial",
+    "fr": "Convergence Primordiale",
+    "pt": "Convergência Primordial"
+  },
   "Primordial Deflagration": {
     "de": "Ur-Detonation",
     "en": "Primordial Deflagration",
@@ -54235,6 +55236,13 @@
     "fr": "Cible prioritaire",
     "pt": "Alvo Prioritário"
   },
+  "Prismatic": {
+    "de": "Prismatisch",
+    "en": "Prismatic",
+    "es": "Prismático",
+    "fr": "Prismatique",
+    "pt": "Prismático"
+  },
   "Prismatic Armour": {
     "de": "Prismarüstung",
     "en": "Prismatic Armour",
@@ -54255,6 +55263,13 @@
     "es": "Explosión Prismática",
     "fr": "Explosion prismatique",
     "pt": "Explosão Prismática"
+  },
+  "Prismatic Light (Aura)": {
+    "de": "Prismatisches Licht (Aura)",
+    "en": "Prismatic Light (Aura)",
+    "es": "Luz Prismática (aura)",
+    "fr": "Lumière Prismatique (aura)",
+    "pt": "Luz Prismática (Aura)"
   },
   "Prison Bramble": {
     "de": "Gefängnisranke",
@@ -54564,6 +55579,13 @@
     "fr": "Faiblesse du Protecteur",
     "pt": "Fraqueza do Protetor"
   },
+  "Protector's Wrath": {
+    "de": "Zorn der Beschützerin",
+    "en": "Protector's Wrath",
+    "es": "Cólera de la Protectora",
+    "fr": "Colère de la Protectrice",
+    "pt": "Ira da Protetora"
+  },
   "Protectors of the Corridor": {
     "de": "Beschützer der Allee",
     "en": "Protectors of the Corridor",
@@ -54844,6 +55866,13 @@
     "fr": "Psyché",
     "pt": "Psiquê"
   },
+  "Psyche Mirror": {
+    "de": "Psyches Spiegel",
+    "en": "Psyche Mirror",
+    "es": "Espejo de Psiquis",
+    "fr": "Miroir de Psyché",
+    "pt": "Espelho de Psiquê"
+  },
   "Psychic Concentration": {
     "de": "Psychische Konzentration",
     "en": "Psychic Concentration",
@@ -55039,6 +56068,20 @@
     "es": "Arpón Púlsar",
     "fr": "Pulsarpon",
     "pt": "Pulsarpão"
+  },
+  "Pulveresin": {
+    "de": "Verharzen",
+    "en": "Pulveresin",
+    "es": "Resinado",
+    "fr": "Résinage",
+    "pt": "Resinagem"
+  },
+  "Pulveresin - Entry": {
+    "de": "Verharzen – Eingang",
+    "en": "Pulveresin - Entry",
+    "es": "Resinado - Entrada",
+    "fr": "Résinage - Entrée",
+    "pt": "Resinagem - Entrada"
   },
   "Pumpkwinade": {
     "de": "Küwbissade",
@@ -55305,6 +56348,13 @@
     "es": "Golpe Purificador",
     "fr": "Frappe purificatrice",
     "pt": "Golpe Purificador"
+  },
+  "Purifying Push": {
+    "de": "Reinigender Schubser",
+    "en": "Purifying Push",
+    "es": "Empuje Purificador",
+    "fr": "Poussée Purificatrice",
+    "pt": "Empurrão Purificador"
   },
   "Purifying Stake": {
     "de": "Reinigender Pflock",
@@ -56412,6 +57462,13 @@
     "fr": "Ancre d'échine",
     "pt": "Ranchor"
   },
+  "Rancour's Amalganima": {
+    "de": "Seelenvermischung der Bitterkeit",
+    "en": "Rancour's Amalganima",
+    "es": "Amalgalma de la Amargura",
+    "fr": "Amalgâme de l'Amertume",
+    "pt": "Amálgalma do Amargor"
+  },
   "Random": {
     "de": "Wahllos",
     "en": "Random",
@@ -56993,6 +58050,13 @@
     "fr": "Récursivité",
     "pt": "Recursividade"
   },
+  "Red Alert": {
+    "de": "Roter Alarm",
+    "en": "Red Alert",
+    "es": "Alerta Roja",
+    "fr": "Alerte Rouge",
+    "pt": "Alerta Vermelho"
+  },
   "Red Bow Wow": {
     "de": "Roter SchnuffWuff",
     "en": "Red Bow Wow",
@@ -57014,6 +58078,13 @@
     "fr": "Dragofeu rouge",
     "pt": "Dragofogo Vermelho"
   },
+  "Red Dragoprism": {
+    "de": "Rotes Drachenprisma",
+    "en": "Red Dragoprism",
+    "es": "Dragoprisma Rojo",
+    "fr": "Dragoprisme Rouge",
+    "pt": "Dragoprisma Vermelho"
+  },
   "Red Fairywork": {
     "de": "Rotes Feenwerk",
     "en": "Red Fairywork",
@@ -57034,6 +58105,13 @@
     "es": "Hada Artificial Roja de Pazcuak",
     "fr": "Fée d'artifice rouge de Pwâk",
     "pt": "Fada de Artifício Vermelha de Paskwak"
+  },
+  "Red Light": {
+    "de": "Rotes Licht",
+    "en": "Red Light",
+    "es": "Luz Roja",
+    "fr": "Lumière Rouge",
+    "pt": "Luz Vermelha"
   },
   "Red Light, Green Light": {
     "de": "1, 2, 3, Sonne!",
@@ -57315,6 +58393,13 @@
     "fr": "Préparation",
     "pt": "Preparação"
   },
+  "Reheat": {
+    "de": "Aufwärmen",
+    "en": "Reheat",
+    "es": "Recalentón",
+    "fr": "Réchauffe",
+    "pt": "Escardente"
+  },
   "Reigning Chaos": {
     "de": "Herrschendes Chaos",
     "en": "Reigning Chaos",
@@ -57475,6 +58560,13 @@
     "es": "Llamada al orden",
     "fr": "Rappel à l'ordre",
     "pt": "Chamada à Ordem"
+  },
+  "Reminiscence": {
+    "de": "Reminiszenz",
+    "en": "Reminiscence",
+    "es": "Reminiscencia",
+    "fr": "Réminiscence",
+    "pt": "Reminiscência"
   },
   "Remission": {
     "de": "Remission",
@@ -57650,6 +58742,13 @@
     "es": "Celada Reptiliana",
     "fr": "Traquenard reptilien",
     "pt": "Cilada Reptiliana"
+  },
+  "Reptorment": {
+    "de": "Belechstigung",
+    "en": "Reptorment",
+    "es": "Lagartostigamiento",
+    "fr": "Lézarcèlement",
+    "pt": "Lagarração"
   },
   "Repugnant Attraction": {
     "de": "Abstoßende Anziehungskraft",
@@ -58848,6 +59947,13 @@
     "fr": "Roquette",
     "pt": "Rúcula"
   },
+  "Rockfall": {
+    "de": "Steinschlag",
+    "en": "Rockfall",
+    "es": "Caída de Piedra",
+    "fr": "Chute de pierre",
+    "pt": "Deslizamento de Pedras"
+  },
   "Rockonet": {
     "de": "Rattpier",
     "en": "Rockonet",
@@ -59078,6 +60184,20 @@
     "es": "Abrarraíz",
     "fr": "Abracine",
     "pt": "Arvraiz"
+  },
+  "Roots": {
+    "de": "Verwurzelung",
+    "en": "Roots",
+    "es": "Enraizamiento",
+    "fr": "Enracinement",
+    "pt": "Enraizamento"
+  },
+  "Rootup": {
+    "de": "Wurzelziehen",
+    "en": "Rootup",
+    "es": "Tarraigo",
+    "fr": "Rapatracine",
+    "pt": "Raizpatriar"
   },
   "Rope Ladder": {
     "de": "Want",
@@ -59765,6 +60885,13 @@
     "fr": "Sabbathage",
     "pt": "Sabordoada"
   },
+  "Sabotage": {
+    "de": "Sabotage",
+    "en": "Sabotage",
+    "es": "Sabotaje",
+    "fr": "Sabotage",
+    "pt": "Sabotagem"
+  },
   "Sabrage": {
     "de": "Zersäbeln",
     "en": "Sabrage",
@@ -59827,6 +60954,13 @@
     "es": "Saco Mágico",
     "fr": "Hotte d'or",
     "pt": "Saco d'ouro"
+  },
+  "Sacred Fire": {
+    "de": "Heiliges Feuer",
+    "en": "Sacred Fire",
+    "es": "Fuego Sagrado",
+    "fr": "Feu Sacré",
+    "pt": "Fogo Sagrado"
   },
   "Sacred Hurt": {
     "de": "Spital",
@@ -60570,6 +61704,13 @@
     "fr": "Balance-Fléau",
     "pt": "Balança-Flagelo"
   },
+  "Scalestoning": {
+    "de": "Schuppung",
+    "en": "Scalestoning",
+    "es": "Pedrescamación",
+    "fr": "Écaillassage",
+    "pt": "Escamejamento"
+  },
   "Scaling": {
     "de": "Verkalkung",
     "en": "Scaling",
@@ -60794,6 +61935,13 @@
     "fr": "Aura Écarlate",
     "pt": "Aura Escarlate"
   },
+  "Scarlet Crucible": {
+    "de": "Scharlachroter Schmelztiegel",
+    "en": "Scarlet Crucible",
+    "es": "Crisol Escarlata",
+    "fr": "Creuset Écarlate",
+    "pt": "Crisol Escarlate"
+  },
   "Scarlet Protectors": {
     "de": "Scharlachrote Beschützer",
     "en": "Scarlet Protectors",
@@ -60941,6 +62089,20 @@
     "fr": "Scorification",
     "pt": "Escorificação"
   },
+  "Scorpisplash": {
+    "de": "Skorplatsch",
+    "en": "Scorpisplash",
+    "es": "Escorplof",
+    "fr": "Scorplouf",
+    "pt": "Escorpluf"
+  },
+  "Scorpulp Gameplay": {
+    "de": "Skorpinien-Gameplay",
+    "en": "Scorpulp Gameplay",
+    "es": "Gameplay Cortezón",
+    "fr": "Gameplay Scorbois",
+    "pt": "Gameplay Escorpinha"
+  },
   "Scoundrel Acuteness": {
     "de": "Gemeine Sinnesschärfe",
     "en": "Scoundrel Acuteness",
@@ -61066,6 +62228,13 @@
     "es": "Parón de Bellota",
     "fr": "Gland d'Ouil",
     "pt": "À Toa"
+  },
+  "Scripted Turquoise Spell": {
+    "de": "Skriptbasierter Türkis-Zauber",
+    "en": "Scripted Turquoise Spell",
+    "es": "Hechizo Automatizado Turquesa",
+    "fr": "Sort scripté turquoise",
+    "pt": "Feitiço Roteirizado Turquesa"
   },
   "Scripting": {
     "de": "Inszenierung",
@@ -61620,6 +62789,13 @@
     "fr": "Puissance de Sered",
     "pt": "Potência de Sered"
   },
+  "Serenade": {
+    "de": "Nachtmusik",
+    "en": "Serenade",
+    "es": "Serenata",
+    "fr": "Sérénade",
+    "pt": "Serenata"
+  },
   "Serenity": {
     "de": "Ruhe",
     "en": "Serenity",
@@ -61837,6 +63013,13 @@
     "fr": "Manipulation des Ombres",
     "pt": "Manipulação das Sombras"
   },
+  "Shadow Realm": {
+    "de": "Königreich der Schatten",
+    "en": "Shadow Realm",
+    "es": "Reino de las Sombras",
+    "fr": "Royaume des Ombres",
+    "pt": "Reino das Sombras"
+  },
   "Shadow Shelter": {
     "de": "Schutz des Schattens",
     "en": "Shadow Shelter",
@@ -61997,6 +63180,13 @@
     "es": "Hoja Afilada",
     "fr": "Lame Acérée",
     "pt": "Lâmina Amolada"
+  },
+  "Sharp Feathers": {
+    "de": "Schneidende Federn",
+    "en": "Sharp Feathers",
+    "es": "Plumas Cortantes",
+    "fr": "Plumes Tranchantes",
+    "pt": "Penas Cortantes"
   },
   "Sharp Revenge": {
     "de": "Brennender Rachedurst",
@@ -63233,7 +64423,7 @@
   "Singed Viti Idol": {
     "de": "Vitis versengtes Idol",
     "en": "Singed Viti Idol",
-    "es": "Ídolo de Viti Chamuscado",
+    "es": "Ídolo de Viti chamuscado",
     "fr": "Idole de Viti Roussie",
     "pt": "Ídolo de Viti Chamuscado"
   },
@@ -63306,6 +64496,13 @@
     "es": "Sir Cular",
     "fr": "Cire culaire",
     "pt": "Nó Caute"
+  },
+  "Siren Song": {
+    "de": "Gesang der Sirenen",
+    "en": "Siren Song",
+    "es": "Canto de Sirenas",
+    "fr": "Chant des Sirènes",
+    "pt": "Canto das Sereias"
   },
   "Siren's Charms": {
     "de": "Charme der Sirene",
@@ -64511,6 +65708,13 @@
     "fr": "Becquetage",
     "pt": "Bicada"
   },
+  "Soarianger": {
+    "de": "Echsalarm",
+    "en": "Soarianger",
+    "es": "Alerta Lacértida",
+    "fr": "Lézalerte",
+    "pt": "Lagalerta"
+  },
   "Sobby Aspiration": {
     "de": "Schluchzender Sog",
     "en": "Sobby Aspiration",
@@ -64678,6 +65882,13 @@
     "es": "Solarización",
     "fr": "Solarisation",
     "pt": "Solarização"
+  },
+  "Solemn Scythe": {
+    "de": "Finstere Sense",
+    "en": "Solemn Scythe",
+    "es": "Guadaña Tenebrosa",
+    "fr": "Faux Ténébreuse",
+    "pt": "Gadanha Tenebrosa"
   },
   "Solidarity": {
     "de": "Solidarität wird groß geschrieben",
@@ -64910,6 +66121,13 @@
     "fr": "Rappel de l'âme (déclenché 2)",
     "pt": "Retorno da Alma (acionado 2)"
   },
+  "Soul Resonance": {
+    "de": "Resonanz der Seelen",
+    "en": "Soul Resonance",
+    "es": "Resonancia de Almas",
+    "fr": "Résonance des Âmes",
+    "pt": "Ressonância das Almas"
+  },
   "Soul Sealing": {
     "de": "Versiegelung der Seele",
     "en": "Soul Sealing",
@@ -64972,6 +66190,13 @@
     "es": "Almaspiración",
     "fr": "Âmespiration",
     "pt": "Almaspiração"
+  },
+  "Source Dofus": {
+    "de": "Dofus der Quelle",
+    "en": "Source Dofus",
+    "es": "Dofus de la Fuente",
+    "fr": "Dofus de la Source",
+    "pt": "Dofus da Fonte"
   },
   "Source of Failure": {
     "de": "Quelle des Versagens",
@@ -65126,6 +66351,13 @@
     "es": "Chispa de Vida",
     "fr": "Etincelle de vie",
     "pt": "Fagulha"
+  },
+  "Sparking Hammer": {
+    "de": "Glühender Hammer",
+    "en": "Sparking Hammer",
+    "es": "Martillo Refulgente",
+    "fr": "Marteau Brasillant",
+    "pt": "Martelo Incandescente"
   },
   "Spatial Explosion": {
     "de": "Raum-Explosion",
@@ -66310,6 +67542,13 @@
     "fr": "Longue-vue",
     "pt": "Luneta"
   },
+  "Squall": {
+    "de": "Heftiger Schlag",
+    "en": "Squall",
+    "es": "Golpetazo",
+    "fr": "Horion",
+    "pt": "Bofetada"
+  },
   "Squeaking": {
     "de": "Gekeckere",
     "en": "Squeaking",
@@ -67038,6 +68277,13 @@
     "fr": "Pierre",
     "pt": "Pedra"
   },
+  "Stone Charge": {
+    "de": "Steinstürmung",
+    "en": "Stone Charge",
+    "es": "Carga de Piedra",
+    "fr": "Charge de pierre",
+    "pt": "Carga de Pedra"
+  },
   "Stone Cutting": {
     "de": "Steinbehauerei",
     "en": "Stone Cutting",
@@ -67051,6 +68297,13 @@
     "es": "Agarre de Piedra",
     "fr": "Poigne de pierre",
     "pt": "Pegada de Pedra"
+  },
+  "Stone Hall": {
+    "de": "Steinerne Halle",
+    "en": "Stone Hall",
+    "es": "Recibidor de Piedra",
+    "fr": "Hall de pierre",
+    "pt": "Hall de Pedra"
   },
   "Stone Roller": {
     "de": "Werastetrostet",
@@ -67079,6 +68332,13 @@
     "es": "Lanzamiento de Piedra",
     "fr": "Jet de pierre",
     "pt": "Lançamento de Pedra"
+  },
+  "Stone Tongue": {
+    "de": "Steinerne Zunge",
+    "en": "Stone Tongue",
+    "es": "Lengua de Piedra",
+    "fr": "Langue de pierre",
+    "pt": "Língua de Pedra"
   },
   "Stone's Throw": {
     "de": "Steinschuss",
@@ -67149,6 +68409,20 @@
     "es": "Tormenta",
     "fr": "Tempête",
     "pt": "Tempestade"
+  },
+  "Storm Breath": {
+    "de": "Stürmischer Hauch",
+    "en": "Storm Breath",
+    "es": "Aliento Tempestuoso",
+    "fr": "Souffle Tempétueux",
+    "pt": "Sopro Tempestuoso"
+  },
+  "Storm Peak": {
+    "de": "Gipfel der Stürme",
+    "en": "Storm Peak",
+    "es": "Pico Tormentoso",
+    "fr": "Pic des Tempêtes",
+    "pt": "Pico das Tempestades"
   },
   "Storm-Chaser Fairywork": {
     "de": "Gewitterjäger-Feenwerk",
@@ -67493,6 +68767,13 @@
     "fr": "Dresseur de Peluche",
     "pt": "Treinador de Pelúcia"
   },
+  "Stumpagon Gameplay": {
+    "de": "Schlangholz-Gameplay",
+    "en": "Stumpagon Gameplay",
+    "es": "Gameplay Lagartocón",
+    "fr": "Gameplay Troncaille",
+    "pt": "Gameplay Cascama"
+  },
   "Stun": {
     "de": "Benommenheit",
     "en": "Stun",
@@ -67632,6 +68913,13 @@
     "es": "Sublimación",
     "fr": "Sublimation",
     "pt": "Sublimação"
+  },
+  "Submerged City": {
+    "de": "Versunkene Stadt",
+    "en": "Submerged City",
+    "es": "Ciudad Sumergida",
+    "fr": "Cité Engloutie",
+    "pt": "Cidade Submersa"
   },
   "Submersion": {
     "de": "Überflutung",
@@ -68984,6 +70272,13 @@
     "fr": "Supremasiège",
     "pt": "Supremacerco"
   },
+  "Supreme Court": {
+    "de": "Oberster Gerichtshof",
+    "en": "Supreme Court",
+    "es": "Corte Suprema",
+    "fr": "Cour Suprême",
+    "pt": "Corte Suprema"
+  },
   "Supāku": {
     "de": "Supāku",
     "en": "Supāku",
@@ -69123,6 +70418,13 @@
     "es": "Suspisucción",
     "fr": "Suspisuccion",
     "pt": "Sucspeita"
+  },
+  "Sustaining Sap": {
+    "de": "Nährender Saft",
+    "en": "Sustaining Sap",
+    "es": "Savia Nutritiva",
+    "fr": "Sève Nourricière",
+    "pt": "Seiva Provedora"
   },
   "Suwpwise": {
     "de": "Übewwaschung!",
@@ -69586,6 +70888,13 @@
     "fr": "Rejet Sylvestre",
     "pt": "Rejeição Silvestre"
   },
+  "Sylvan Shockwave": {
+    "de": "Hölzerne Detonation",
+    "en": "Sylvan Shockwave",
+    "es": "Deflagración Boscosa",
+    "fr": "Déflagration Boisée",
+    "pt": "Deflagração Amadeirada"
+  },
   "Symbiote": {
     "de": "Symbiont",
     "en": "Symbiote",
@@ -69613,6 +70922,20 @@
     "es": "Syncro",
     "fr": "Synchro",
     "pt": "Sincro"
+  },
+  "Synchronova": {
+    "de": "Synkrise",
+    "en": "Synchronova",
+    "es": "Síncrisis",
+    "fr": "Syncrise",
+    "pt": "Sincrise"
+  },
+  "Synchronova - Coniferocious": {
+    "de": "Synkrise – Reißzapfen",
+    "en": "Synchronova - Coniferocious",
+    "es": "Síncrisis - Coniferoz",
+    "fr": "Syncrise - Coniféroce",
+    "pt": "Sincrise - Coniferoz"
   },
   "Syndikiller": {
     "de": "Killewbund",
@@ -69732,6 +71055,13 @@
     "es": "Tactiquilla III",
     "fr": "Tactirelle III",
     "pt": "Estratorre III"
+  },
+  "Taekwondodo": {
+    "de": "Taekwondodo",
+    "en": "Taekwondodo",
+    "es": "Taekwondodo",
+    "fr": "Taekwondodo",
+    "pt": "Taekwondodô"
   },
   "Tag": {
     "de": "Ti-Kette",
@@ -70083,6 +71413,13 @@
     "fr": "Saolu",
     "pt": "Bêbadolu"
   },
+  "Tap Root": {
+    "de": "Wurzelflut",
+    "en": "Tap Root",
+    "es": "Crecida Radicular",
+    "fr": "Crue Racinaire",
+    "pt": "Cheia Radicular"
+  },
   "Taphoovir": {
     "de": "Tapirsauger",
     "en": "Taphoovir",
@@ -70405,6 +71742,13 @@
     "fr": "Glyphe téléporteur",
     "pt": "Glifo Teletransportador"
   },
+  "Teleportation Mark": {
+    "de": "Teleportationsmarke",
+    "en": "Teleportation Mark",
+    "es": "Marca de Teletransportación",
+    "fr": "Marque de téléportation",
+    "pt": "Marca de Teletransporte"
+  },
   "Telepunch": {
     "de": "Telepuncher",
     "en": "Telepunch",
@@ -70699,6 +72043,13 @@
     "fr": "Prescience de Terrakourial",
     "pt": "Presciência de Terrakurial"
   },
+  "Terrakourial's Vigour": {
+    "de": "Lebenskraft von Terrakourial",
+    "en": "Terrakourial's Vigour",
+    "es": "Vigor de Terrakurial",
+    "fr": "Vigueur de Terrakourial",
+    "pt": "Vigor de Terrakurial"
+  },
   "Terraportation": {
     "de": "Terraportation",
     "en": "Terraportation",
@@ -70796,6 +72147,13 @@
     "es": "Rugido Aterrador",
     "fr": "Rugissement Terrifiant",
     "pt": "Rugido Aterrador"
+  },
+  "Territory Expansion": {
+    "de": "Gebietserweiterung",
+    "en": "Territory Expansion",
+    "es": "Extensión de Territorio",
+    "fr": "Extension du Territoire",
+    "pt": "Expansão de Domínio"
   },
   "Terror": {
     "de": "Terrorisieren",
@@ -71623,6 +72981,13 @@
     "fr": "Lotus triple épaisseur",
     "pt": "Lótus Espessura Tripla"
   },
+  "Threshold Management": {
+    "de": "Schwellenverwaltung",
+    "en": "Threshold Management",
+    "es": "Gestión de los Umbrales",
+    "fr": "Gestion des seuils",
+    "pt": "Gerenciamento dos patamares"
+  },
   "Throbbone": {
     "de": "Knochoszillation",
     "en": "Throbbone",
@@ -71748,6 +73113,13 @@
     "es": "Brinco de Wey Mago",
     "fr": "Bond du Wa Mage",
     "pt": "Salto do Wei Mago"
+  },
+  "Tiama's Memory": {
+    "de": "Erinnerung von Tiama",
+    "en": "Tiama's Memory",
+    "es": "Recuerdo de Tiama",
+    "fr": "Souvenir de Tiama",
+    "pt": "Lembrança de Tiama"
   },
   "Tibagin": {
     "de": "Tibagin",
@@ -72575,6 +73947,13 @@
     "fr": "Toromachine",
     "pt": "Tauromáquina"
   },
+  "Torpedino": {
+    "de": "Schuppentorpedo",
+    "en": "Torpedino",
+    "es": "Torpescama",
+    "fr": "Torpécaille",
+    "pt": "Torpescama"
+  },
   "Torpedo": {
     "de": "Torpedo",
     "en": "Torpedo",
@@ -72855,6 +74234,13 @@
     "fr": "Arbitrage",
     "pt": "Arbitragem"
   },
+  "Tragic Fate": {
+    "de": "Tragisches Schicksal",
+    "en": "Tragic Fate",
+    "es": "Destino Trágico",
+    "fr": "Destin tragique",
+    "pt": "Destino Trágico"
+  },
   "Training": {
     "de": "Training",
     "en": "Training",
@@ -73036,6 +74422,13 @@
     "es": "Transpekisación",
     "fr": "Transpékisation",
     "pt": "Transpeskisação"
+  },
+  "Transplantation": {
+    "de": "Transplantation",
+    "en": "Transplantation",
+    "es": "Trasplante",
+    "fr": "Transplantation",
+    "pt": "Transplante"
   },
   "Transpompoko": {
     "de": "Transpompoko",
@@ -73982,12 +75375,33 @@
     "fr": "Tourne-Griffe",
     "pt": "Garra Giratória"
   },
+  "Turquoise Bellaura": {
+    "de": "Türkis-Bellaura",
+    "en": "Turquoise Bellaura",
+    "es": "Belaura Turquesa",
+    "fr": "Bellaura Turquoise",
+    "pt": "Belaura Turquesa"
+  },
   "Turquoise Blue": {
     "de": "Türkisblau",
     "en": "Turquoise Blue",
     "es": "Azul Turquesa",
     "fr": "Bleu Turquoise",
     "pt": "Azul-turquesa"
+  },
+  "Turquoise Matrix": {
+    "de": "Türkis-Matrix",
+    "en": "Turquoise Matrix",
+    "es": "Matriz Turquesa",
+    "fr": "Matrice Turquoise",
+    "pt": "Matriz Turquesa"
+  },
+  "Turquoise Reinforcement": {
+    "de": "Türkis-Verstärkung",
+    "en": "Turquoise Reinforcement",
+    "es": "Fortalecimiento Turquesa",
+    "fr": "Renforcement Turquoise",
+    "pt": "Reforço Turquesa"
   },
   "Turquoise Spark": {
     "de": "Türkis-Funke",
@@ -74051,6 +75465,13 @@
     "es": "Golpe Relámpago de la Tortuga",
     "fr": "Frappe Éclair de la Tortue",
     "pt": "Golpe-Relâmpago da Tartaruga"
+  },
+  "Turtles of Wisdom": {
+    "de": "Schildkröten der Weisheit",
+    "en": "Turtles of Wisdom",
+    "es": "Tortugas de la Sabiduría",
+    "fr": "Tortues de la Sagesse",
+    "pt": "Tartarugas da Sabedoria"
   },
   "Tuskcreet": {
     "de": "Elfenblind",
@@ -75319,6 +76740,13 @@
     "fr": "Sentier Vagabond",
     "pt": "Caminho do Andarilho"
   },
+  "Vagabond's Melancholy": {
+    "de": "Schwermut der Landstreicherin",
+    "en": "Vagabond's Melancholy",
+    "es": "Melancolía de la Vagabunda",
+    "fr": "Mélancolie de la Vagabonde",
+    "pt": "Melancolia da Andarilha"
+  },
   "Vagary": {
     "de": "Wellnessstrip",
     "en": "Vagary",
@@ -76348,6 +77776,13 @@
     "fr": "Glyphe de Célérité Vorpale",
     "pt": "Glifo de Celeridade Vorpal"
   },
+  "Vortex": {
+    "de": "Vortex",
+    "en": "Vortex",
+    "es": "Vórtex",
+    "fr": "Vortex",
+    "pt": "Vórtex"
+  },
   "Vortex Aberration": {
     "de": "Vortex' Wahnwitz",
     "en": "Vortex Aberration",
@@ -77041,6 +78476,13 @@
     "fr": "Bombe à Eau",
     "pt": "Bomba d'Água"
   },
+  "Water Cannon": {
+    "de": "Wasserkanone",
+    "en": "Water Cannon",
+    "es": "Hidrocañón",
+    "fr": "Hydrocanon",
+    "pt": "Hidrocanhão"
+  },
   "Water Clock": {
     "de": "Clepsydre",
     "en": "Water Clock",
@@ -77166,6 +78608,13 @@
     "es": "Bomba Que Moja",
     "fr": "Bombe Qui mouille",
     "pt": "Bomba que Molha"
+  },
+  "Waterspout": {
+    "de": "Wasserhose",
+    "en": "Waterspout",
+    "es": "Tromba Marina",
+    "fr": "Trombe Marine",
+    "pt": "Tromba d'Água"
   },
   "Watery Fist": {
     "de": "Wasserfaust",
@@ -77559,6 +79008,13 @@
     "fr": "Bienjouay Noube",
     "pt": "Weldon Noob"
   },
+  "Well of Souls": {
+    "de": "Brunnen der Seelen",
+    "en": "Well of Souls",
+    "es": "Pozo de las Almas",
+    "fr": "Puits des Âmes",
+    "pt": "Poço das Almas"
+  },
   "Weremutation": {
     "de": "Wer-Form",
     "en": "Weremutation",
@@ -77776,6 +79232,13 @@
     "fr": "Fouetreinte",
     "pt": "Açoitaperto"
   },
+  "Whipping": {
+    "de": "Auspeitschen",
+    "en": "Whipping",
+    "es": "Latigazo",
+    "fr": "Fouettage",
+    "pt": "Chicoteio"
+  },
   "Whirling Blue Fairywork": {
     "de": "Blaues rotierendes Feenwerk",
     "en": "Whirling Blue Fairywork",
@@ -77880,6 +79343,13 @@
     "es": "Torbellino",
     "fr": "Tourbillonement",
     "pt": "Torvelino"
+  },
+  "White Fire": {
+    "de": "Weißes Feuer",
+    "en": "White Fire",
+    "es": "Fuego Blanco",
+    "fr": "Feu Blanc",
+    "pt": "Fogo Branco"
   },
   "White Fleaster Fairywork": {
     "de": "Weißes Ostewahasen-Feenwerk",
@@ -78182,6 +79652,20 @@
     "fr": "Armure des vents",
     "pt": "Armadura de Vento"
   },
+  "Wind Blades": {
+    "de": "Windklingen",
+    "en": "Wind Blades",
+    "es": "Hojas de Viento",
+    "fr": "Lames de Vent",
+    "pt": "Lâminas de Vento"
+  },
+  "Wind Claws": {
+    "de": "Windkrallen",
+    "en": "Wind Claws",
+    "es": "Garras del Viento",
+    "fr": "Griffes de Vent",
+    "pt": "Garras de Vento"
+  },
   "Wind Clutch": {
     "de": "Umklammerung des Windes",
     "en": "Wind Clutch",
@@ -78216,6 +79700,13 @@
     "es": "Golpe Eólico",
     "fr": "Frappe Éolienne",
     "pt": "Golpe Eólico"
+  },
+  "Wind Tunnel": {
+    "de": "Windflur",
+    "en": "Wind Tunnel",
+    "es": "Pasillo de Viento",
+    "fr": "Couloir de Vent",
+    "pt": "Corredor de Vento"
   },
   "Wind of Discord": {
     "de": "Widerstreitende Winde",
@@ -79239,6 +80730,13 @@
     "fr": "Yeeaah !",
     "pt": "Yeeaah!"
   },
+  "Yellow Dragoprism": {
+    "de": "Gelbes Drachenprisma",
+    "en": "Yellow Dragoprism",
+    "es": "Dragoprisma Amarillo",
+    "fr": "Dragoprisme Jaune",
+    "pt": "Dragoprisma Amarelo"
+  },
   "Yellow Fairywork": {
     "de": "Gelbes Feenwerk",
     "en": "Yellow Fairywork",
@@ -79252,6 +80750,20 @@
     "es": "Hada Artificial Amarilla de Pazcuak",
     "fr": "Fée d'artifice jaune de Pwâk",
     "pt": "Fada de Artifício Amarela de Paskwak"
+  },
+  "Yellow Light": {
+    "de": "Gelbes Licht",
+    "en": "Yellow Light",
+    "es": "Luz Amarilla",
+    "fr": "Lumière Jaune",
+    "pt": "Luz Amarela"
+  },
+  "Yellow Vigilance": {
+    "de": "Gelbe Wachsamkeit",
+    "en": "Yellow Vigilance",
+    "es": "Vigilancia Amarilla",
+    "fr": "Vigilance Jaune",
+    "pt": "Vigilância Amarela"
   },
   "Yellowstone": {
     "de": "Rauchzeichen",
@@ -79918,12 +81430,33 @@
     "fr": "Absolutte",
     "pt": "[!] Absolutte"
   },
+  "[!] Absorption": {
+    "de": "[!] Absorption",
+    "en": "[!] Absorption",
+    "es": "[!] Absorption",
+    "fr": "Absorption",
+    "pt": "[!] Absorption"
+  },
   "[!] Acclamation du Public": {
     "de": "[!] Acclamation du Public",
     "en": "[!] Acclamation du Public",
     "es": "[!] Acclamation du Public",
     "fr": "Acclamation du Public",
     "pt": "[!] Acclamation du Public"
+  },
+  "[!] Accumulation": {
+    "de": "[!] Accumulation",
+    "en": "[!] Accumulation",
+    "es": "[!] Accumulation",
+    "fr": "Accumulation",
+    "pt": "[!] Accumulation"
+  },
+  "[!] Accélération Poupesque": {
+    "de": "[!] Accélération Poupesque",
+    "en": "[!] Accélération Poupesque",
+    "es": "[!] Accélération Poupesque",
+    "fr": "Accélération Poupesque",
+    "pt": "[!] Accélération Poupesque"
   },
   "[!] Accélération de l'Auroraire": {
     "de": "[!] Accélération de l'Auroraire",
@@ -79938,6 +81471,13 @@
     "es": "[!] Activation Runes Cristalactite",
     "fr": "Activation Runes Cristalactite",
     "pt": "[!] Activation Runes Cristalactite"
+  },
+  "[!] Agacement": {
+    "de": "[!] Agacement",
+    "en": "[!] Agacement",
+    "es": "[!] Agacement",
+    "fr": "Agacement",
+    "pt": "[!] Agacement"
   },
   "[!] Agilité": {
     "de": "[!] Agilité",
@@ -80065,6 +81605,13 @@
     "fr": "Ankatchoum de vague",
     "pt": "[!] Ankatchoum de vague"
   },
+  "[!] Anneau Destructeur": {
+    "de": "[!] Anneau Destructeur",
+    "en": "[!] Anneau Destructeur",
+    "es": "[!] Anneau Destructeur",
+    "fr": "Anneau Destructeur",
+    "pt": "[!] Anneau Destructeur"
+  },
   "[!] Antidose": {
     "de": "[!] Antidose",
     "en": "[!] Antidose",
@@ -80135,6 +81682,20 @@
     "fr": "Apprivoisement de monture",
     "pt": "[!] Apprivoisement de monture"
   },
+  "[!] Arbre": {
+    "de": "[!] Arbre",
+    "en": "[!] Arbre",
+    "es": "[!] Arbre",
+    "fr": "Arbre",
+    "pt": "[!] Arbre"
+  },
+  "[!] Arbre de vie": {
+    "de": "[!] Arbre de vie",
+    "en": "[!] Arbre de vie",
+    "es": "[!] Arbre de vie",
+    "fr": "Arbre de vie",
+    "pt": "[!] Arbre de vie"
+  },
   "[!] Armucus": {
     "de": "[!] Armucus",
     "en": "[!] Armucus",
@@ -80170,6 +81731,13 @@
     "fr": "Aspiration",
     "pt": "[!] Aspiration"
   },
+  "[!] Assaut": {
+    "de": "[!] Assaut",
+    "en": "[!] Assaut",
+    "es": "[!] Assaut",
+    "fr": "Assaut",
+    "pt": "[!] Assaut"
+  },
   "[!] Assaut trahison": {
     "de": "[!] Assaut trahison",
     "en": "[!] Assaut trahison",
@@ -80198,6 +81766,13 @@
     "fr": "Attaque Nuageuse Trahison",
     "pt": "[!] Attaque Nuageuse Trahison"
   },
+  "[!] Attirance": {
+    "de": "[!] Attirance",
+    "en": "[!] Attirance",
+    "es": "[!] Attirance",
+    "fr": "Attirance",
+    "pt": "[!] Attirance"
+  },
   "[!] Attirance du curseur Attirance (déclenché)": {
     "de": "Anziehung des Anzieh-Verfluchers (ausgelöst)",
     "en": "[!] Attirance du curseur Attirance (déclenché)",
@@ -80225,6 +81800,13 @@
     "es": "[!] Attirance du curseur TP 2 (déclenché)",
     "fr": "Attirance du curseur TP 2 (déclenché)",
     "pt": "[!] Attirance du curseur TP 2 (déclenché)"
+  },
+  "[!] Attraction": {
+    "de": "[!] Attraction",
+    "en": "[!] Attraction",
+    "es": "[!] Attraction",
+    "fr": "Attraction",
+    "pt": "[!] Attraction"
   },
   "[!] Au coin !": {
     "de": "[!] Au coin !",
@@ -80338,6 +81920,13 @@
     "fr": "Bloqueur Triche",
     "pt": "[!] Bloqueur Triche"
   },
+  "[!] Bluff": {
+    "de": "[!] Bluff",
+    "en": "[!] Bluff",
+    "es": "[!] Bluff",
+    "fr": "Bluff",
+    "pt": "[!] Bluff"
+  },
   "[!] Bluff Trahison": {
     "de": "[!] Bluff Trahison",
     "en": "[!] Bluff Trahison",
@@ -80351,6 +81940,20 @@
     "es": "[!] Bolas Rhoarim",
     "fr": "Bolas Rhoarim",
     "pt": "[!] Bolas Rhoarim"
+  },
+  "[!] Bond": {
+    "de": "[!] Bond",
+    "en": "[!] Bond",
+    "es": "[!] Bond",
+    "fr": "Bond",
+    "pt": "[!] Bond"
+  },
+  "[!] Bond du Félin": {
+    "de": "[!] Bond du Félin",
+    "en": "[!] Bond du Félin",
+    "es": "[!] Bond du Félin",
+    "fr": "Bond du Félin",
+    "pt": "[!] Bond du Félin"
   },
   "[!] Bonus": {
     "de": "[!] Bonus",
@@ -80415,6 +82018,20 @@
     "fr": "Boursoufflure Trahison",
     "pt": "[!] Boursoufflure Trahison"
   },
+  "[!] Bouture Ensorcelée": {
+    "de": "[!] Bouture Ensorcelée",
+    "en": "[!] Bouture Ensorcelée",
+    "es": "[!] Bouture Ensorcelée",
+    "fr": "Bouture Ensorcelée",
+    "pt": "[!] Bouture Ensorcelée"
+  },
+  "[!] Bouture revitalisante": {
+    "de": "[!] Bouture revitalisante",
+    "en": "[!] Bouture revitalisante",
+    "es": "[!] Bouture revitalisante",
+    "fr": "Bouture revitalisante",
+    "pt": "[!] Bouture revitalisante"
+  },
   "[!] Braises Épineuses Trahison": {
     "de": "[!] Braises Épineuses Trahison",
     "en": "[!] Braises Épineuses Trahison",
@@ -80449,6 +82066,13 @@
     "es": "[!] Bribe de Steamer",
     "fr": "Bribe de Steamer",
     "pt": "[!] Bribe de Steamer"
+  },
+  "[!] Brokle": {
+    "de": "[!] Brokle",
+    "en": "[!] Brokle",
+    "es": "[!] Brokle",
+    "fr": "Brokle",
+    "pt": "[!] Brokle"
   },
   "[!] Bénédiction ambré": {
     "de": "[!] Bénédiction ambré",
@@ -80512,6 +82136,13 @@
     "es": "[!] Catapultage Animation",
     "fr": "Catapultage Animation",
     "pt": "[!] Catapultage Animation"
+  },
+  "[!] Cell Manager": {
+    "de": "[!] Cell Manager",
+    "en": "[!] Cell Manager",
+    "es": "[!] Cell Manager",
+    "fr": "Cell Manager",
+    "pt": "[!] Cell Manager"
   },
   "[!] Chafer Gagnant 1 - FX": {
     "de": "[!] Chafer Gagnant 1 - FX",
@@ -80590,6 +82221,13 @@
     "fr": "Chance",
     "pt": "[!] Chance"
   },
+  "[!] Chance d'Ecaflip": {
+    "de": "[!] Chance d'Ecaflip",
+    "en": "[!] Chance d'Ecaflip",
+    "es": "[!] Chance d'Ecaflip",
+    "fr": "Chance d'Ecaflip",
+    "pt": "[!] Chance d'Ecaflip"
+  },
   "[!] Changement de Phase": {
     "de": "[!] Changement de Phase",
     "en": "[!] Changement de Phase",
@@ -80611,6 +82249,13 @@
     "fr": "Changement de scale",
     "pt": "[!] Changement de scale"
   },
+  "[!] Chant des Sirènes Trahison": {
+    "de": "[!] Chant des Sirènes Trahison",
+    "en": "[!] Chant des Sirènes Trahison",
+    "es": "[!] Chant des Sirènes Trahison",
+    "fr": "Chant des Sirènes Trahison",
+    "pt": "[!] Chant des Sirènes Trahison"
+  },
   "[!] Charge 0": {
     "de": "[!] Charge 0",
     "en": "[!] Charge 0",
@@ -80631,6 +82276,13 @@
     "es": "[!] Charpie",
     "fr": "Charpie",
     "pt": "[!] Charpie"
+  },
+  "[!] Chatataque": {
+    "de": "[!] Chatataque",
+    "en": "[!] Chatataque",
+    "es": "[!] Chatataque",
+    "fr": "Chatataque",
+    "pt": "[!] Chatataque"
   },
   "[!] Chaud bouillant": {
     "de": "[!] Chaud bouillant",
@@ -80716,12 +82368,61 @@
     "fr": "Choix d'Archétype",
     "pt": "[!] Choix d'Archétype"
   },
+  "[!] Châtiment Agile": {
+    "de": "[!] Châtiment Agile",
+    "en": "[!] Châtiment Agile",
+    "es": "[!] Châtiment Agile",
+    "fr": "Châtiment Agile",
+    "pt": "[!] Châtiment Agile"
+  },
+  "[!] Châtiment Forcé": {
+    "de": "[!] Châtiment Forcé",
+    "en": "[!] Châtiment Forcé",
+    "es": "[!] Châtiment Forcé",
+    "fr": "Châtiment Forcé",
+    "pt": "[!] Châtiment Forcé"
+  },
+  "[!] Châtiment Osé": {
+    "de": "[!] Châtiment Osé",
+    "en": "[!] Châtiment Osé",
+    "es": "[!] Châtiment Osé",
+    "fr": "Châtiment Osé",
+    "pt": "[!] Châtiment Osé"
+  },
+  "[!] Châtiment Spirituel": {
+    "de": "[!] Châtiment Spirituel",
+    "en": "[!] Châtiment Spirituel",
+    "es": "[!] Châtiment Spirituel",
+    "fr": "Châtiment Spirituel",
+    "pt": "[!] Châtiment Spirituel"
+  },
+  "[!] Châtiment Vitalesque": {
+    "de": "[!] Châtiment Vitalesque",
+    "en": "[!] Châtiment Vitalesque",
+    "es": "[!] Châtiment Vitalesque",
+    "fr": "Châtiment Vitalesque",
+    "pt": "[!] Châtiment Vitalesque"
+  },
   "[!] Colère": {
     "de": "[!] Colère",
     "en": "[!] Colère",
     "es": "[!] Colère",
     "fr": "Colère",
     "pt": "[!] Colère"
+  },
+  "[!] Colère de Iop": {
+    "de": "[!] Colère de Iop",
+    "en": "[!] Colère de Iop",
+    "es": "[!] Colère de Iop",
+    "fr": "Colère de Iop",
+    "pt": "[!] Colère de Iop"
+  },
+  "[!] Combat Manager": {
+    "de": "[!] Combat Manager",
+    "en": "[!] Combat Manager",
+    "es": "[!] Combat Manager",
+    "fr": "Combat Manager",
+    "pt": "[!] Combat Manager"
   },
   "[!] Combinaison": {
     "de": "[!] Combinaison",
@@ -80772,12 +82473,26 @@
     "fr": "Compteur light",
     "pt": "[!] Compteur light"
   },
+  "[!] Compulsion": {
+    "de": "[!] Compulsion",
+    "en": "[!] Compulsion",
+    "es": "[!] Compulsion",
+    "fr": "Compulsion",
+    "pt": "[!] Compulsion"
+  },
   "[!] Comédie": {
     "de": "[!] Comédie",
     "en": "[!] Comédie",
     "es": "[!] Comédie",
     "fr": "Comédie",
     "pt": "[!] Comédie"
+  },
+  "[!] Concentration": {
+    "de": "[!] Concentration",
+    "en": "[!] Concentration",
+    "es": "[!] Concentration",
+    "fr": "Concentration",
+    "pt": "[!] Concentration"
   },
   "[!] Concentration Trahison": {
     "de": "[!] Concentration Trahison",
@@ -80793,6 +82508,13 @@
     "fr": "Confinerat",
     "pt": "[!] Confinerat"
   },
+  "[!] Connaissance des Poupées": {
+    "de": "[!] Connaissance des Poupées",
+    "en": "[!] Connaissance des Poupées",
+    "es": "[!] Connaissance des Poupées",
+    "fr": "Connaissance des Poupées",
+    "pt": "[!] Connaissance des Poupées"
+  },
   "[!] Contraction tournoyante": {
     "de": "[!] Contraction tournoyante",
     "en": "[!] Contraction tournoyante",
@@ -80807,12 +82529,40 @@
     "fr": "Contrainte Eternelle",
     "pt": "[!] Contrainte Eternelle"
   },
+  "[!] Contrecoup": {
+    "de": "[!] Contrecoup",
+    "en": "[!] Contrecoup",
+    "es": "[!] Contrecoup",
+    "fr": "Contrecoup",
+    "pt": "[!] Contrecoup"
+  },
+  "[!] Control de Joris": {
+    "de": "[!] Control de Joris",
+    "en": "[!] Control de Joris",
+    "es": "[!] Control de Joris",
+    "fr": "Control de Joris",
+    "pt": "[!] Control de Joris"
+  },
+  "[!] Convergence Primordiale": {
+    "de": "[!] Convergence Primordiale",
+    "en": "[!] Convergence Primordiale",
+    "es": "[!] Convergence Primordiale",
+    "fr": "Convergence Primordiale",
+    "pt": "[!] Convergence Primordiale"
+  },
   "[!] Convergence expérimentale": {
     "de": "[!] Convergence expérimentale",
     "en": "[!] Convergence expérimentale",
     "es": "[!] Convergence expérimentale",
     "fr": "Convergence expérimentale",
     "pt": "[!] Convergence expérimentale"
+  },
+  "[!] Coopération": {
+    "de": "[!] Coopération",
+    "en": "[!] Coopération",
+    "es": "[!] Coopération",
+    "fr": "Coopération",
+    "pt": "[!] Coopération"
   },
   "[!] Corroside": {
     "de": "[!] Corroside",
@@ -80862,6 +82612,20 @@
     "es": "[!] Coupe-gorge Trahison",
     "fr": "Coupe-gorge Trahison",
     "pt": "[!] Coupe-gorge Trahison"
+  },
+  "[!] Couper": {
+    "de": "[!] Couper",
+    "en": "[!] Couper",
+    "es": "[!] Couper",
+    "fr": "Couper",
+    "pt": "[!] Couper"
+  },
+  "[!] Couperet": {
+    "de": "[!] Couperet",
+    "en": "[!] Couperet",
+    "es": "[!] Couperet",
+    "fr": "Couperet",
+    "pt": "[!] Couperet"
   },
   "[!] Craqueglass (Cycles des États)": {
     "de": "[!] Craqueglass (Cycles des États)",
@@ -80961,6 +82725,20 @@
     "fr": "Dakhma",
     "pt": "[!] Dakhma"
   },
+  "[!] Dard Manager": {
+    "de": "[!] Dard Manager",
+    "en": "[!] Dard Manager",
+    "es": "[!] Dard Manager",
+    "fr": "Dard Manager",
+    "pt": "[!] Dard Manager"
+  },
+  "[!] Dard d'Ivoire": {
+    "de": "[!] Dard d'Ivoire",
+    "en": "[!] Dard d'Ivoire",
+    "es": "[!] Dard d'Ivoire",
+    "fr": "Dard d'Ivoire",
+    "pt": "[!] Dard d'Ivoire"
+  },
   "[!] Des vents furieux déferleront de la source au début de son prochain tour.": {
     "de": "[!] Des vents furieux déferleront de la source au début de son prochain tour.",
     "en": "[!] Des vents furieux déferleront de la source au début de son prochain tour.",
@@ -80989,12 +82767,26 @@
     "fr": "Dessèchement Trahison",
     "pt": "[!] Dessèchement Trahison"
   },
+  "[!] Destin d'Ecaflip": {
+    "de": "[!] Destin d'Ecaflip",
+    "en": "[!] Destin d'Ecaflip",
+    "es": "[!] Destin d'Ecaflip",
+    "fr": "Destin d'Ecaflip",
+    "pt": "[!] Destin d'Ecaflip"
+  },
   "[!] Disperssssion": {
     "de": "[!] Disperssssion",
     "en": "[!] Disperssssion",
     "es": "[!] Disperssssion",
     "fr": "Disperssssion",
     "pt": "[!] Disperssssion"
+  },
+  "[!] Dissolution": {
+    "de": "[!] Dissolution",
+    "en": "[!] Dissolution",
+    "es": "[!] Dissolution",
+    "fr": "Dissolution",
+    "pt": "[!] Dissolution"
   },
   "[!] Distance d'insécurité": {
     "de": "[!] Distance d'insécurité",
@@ -81024,6 +82816,13 @@
     "fr": "Domakuropitmisation chall 525 / Dorigamiséricorde chall 528",
     "pt": "Domakurotimização desaf 525 / Dorigamisericórdia desaf 528"
   },
+  "[!] Domakuroptimisation chall 525 / Dorigamiséricorde chall 528": {
+    "de": "Domakuroptimierung Herausf. 525/Dorigamilde Herausf. 528",
+    "en": "[!] Domakuroptimisation chall 525 / Dorigamiséricorde chall 528",
+    "es": "Domakuroptimización reto 525 / Dorigamisericordia reto 528",
+    "fr": "Domakuroptimisation chall 525 / Dorigamiséricorde chall 528",
+    "pt": "Domakurotimização desaf 525 / Dorigamisericórdia desaf 528"
+  },
   "[!] Dompteur": {
     "de": "[!] Dompteur",
     "en": "[!] Dompteur",
@@ -81044,6 +82843,13 @@
     "es": "[!] Double Transpercement Déclenché",
     "fr": "Double Transpercement Déclenché",
     "pt": "[!] Double Transpercement Déclenché"
+  },
+  "[!] Douleur partagée": {
+    "de": "[!] Douleur partagée",
+    "en": "[!] Douleur partagée",
+    "es": "[!] Douleur partagée",
+    "fr": "Douleur partagée",
+    "pt": "[!] Douleur partagée"
   },
   "[!] Dragonique Trahison": {
     "de": "[!] Dragonique Trahison",
@@ -81073,12 +82879,26 @@
     "fr": "Déclenché ennemi_Défi de Minawax : à poil !",
     "pt": "[!] Déclenché ennemi_Défi de Minawax : à poil !"
   },
+  "[!] Découpage": {
+    "de": "[!] Découpage",
+    "en": "[!] Découpage",
+    "es": "[!] Découpage",
+    "fr": "Découpage",
+    "pt": "[!] Découpage"
+  },
   "[!] Décès Chement": {
     "de": "[!] Décès Chement",
     "en": "[!] Décès Chement",
     "es": "[!] Décès Chement",
     "fr": "Décès Chement",
     "pt": "[!] Décès Chement"
+  },
+  "[!] Déferlement": {
+    "de": "[!] Déferlement",
+    "en": "[!] Déferlement",
+    "es": "[!] Déferlement",
+    "fr": "Déferlement",
+    "pt": "[!] Déferlement"
   },
   "[!] Défi de Minawax : à poil !": {
     "de": "[!] Défi de Minawax : à poil !",
@@ -81129,6 +82949,13 @@
     "fr": "Démence IV / Impatience IV",
     "pt": "[!] Démence IV / Impatience IV"
   },
+  "[!] Déni de la Juge": {
+    "de": "Leugnung der Richterin",
+    "en": "[!] Déni de la Juge",
+    "es": "Negación de la Jueza",
+    "fr": "Déni de la Juge",
+    "pt": "Negação da Juíza"
+  },
   "[!] Déplacement de groug ou du joueur sur la frise": {
     "de": "[!] Déplacement de groug ou du joueur sur la frise",
     "en": "[!] Déplacement de groug ou du joueur sur la frise",
@@ -81136,12 +82963,33 @@
     "fr": "Déplacement de groug ou du joueur sur la frise",
     "pt": "[!] Déplacement de groug ou du joueur sur la frise"
   },
+  "[!] Dérobade": {
+    "de": "[!] Dérobade",
+    "en": "[!] Dérobade",
+    "es": "[!] Dérobade",
+    "fr": "Dérobade",
+    "pt": "[!] Dérobade"
+  },
   "[!] Détection des Protecteurs": {
     "de": "[!] Détection des Protecteurs",
     "en": "[!] Détection des Protecteurs",
     "es": "[!] Détection des Protecteurs",
     "fr": "Détection des Protecteurs",
     "pt": "[!] Détection des Protecteurs"
+  },
+  "[!] Détour": {
+    "de": "[!] Détour",
+    "en": "[!] Détour",
+    "es": "[!] Détour",
+    "fr": "Détour",
+    "pt": "[!] Détour"
+  },
+  "[!] EBENE": {
+    "de": "[!] EBENE",
+    "en": "[!] EBENE",
+    "es": "[!] EBENE",
+    "fr": "EBENE",
+    "pt": "[!] EBENE"
   },
   "[!] Embuscade": {
     "de": "[!] Embuscade",
@@ -81171,6 +83019,13 @@
     "fr": "Encornéant",
     "pt": "[!] Encornéant"
   },
+  "[!] Endurance": {
+    "de": "[!] Endurance",
+    "en": "[!] Endurance",
+    "es": "[!] Endurance",
+    "fr": "Endurance",
+    "pt": "[!] Endurance"
+  },
   "[!] Enfourchage": {
     "de": "[!] Enfourchage",
     "en": "[!] Enfourchage",
@@ -81191,6 +83046,13 @@
     "es": "[!] Esclavagisme",
     "fr": "Esclavagisme",
     "pt": "[!] Esclavagisme"
+  },
+  "[!] Esprit Félin": {
+    "de": "[!] Esprit Félin",
+    "en": "[!] Esprit Félin",
+    "es": "[!] Esprit Félin",
+    "fr": "Esprit Félin",
+    "pt": "[!] Esprit Félin"
   },
   "[!] Esprit Maîtrisé": {
     "de": "[!] Esprit Maîtrisé",
@@ -81297,6 +83159,20 @@
     "fr": "Feinte Offensive Animation",
     "pt": "[!] Feinte Offensive Animation"
   },
+  "[!] Fendoir": {
+    "de": "[!] Fendoir",
+    "en": "[!] Fendoir",
+    "es": "[!] Fendoir",
+    "fr": "Fendoir",
+    "pt": "[!] Fendoir"
+  },
+  "[!] Ferveur": {
+    "de": "[!] Ferveur",
+    "en": "[!] Ferveur",
+    "es": "[!] Ferveur",
+    "fr": "Ferveur",
+    "pt": "[!] Ferveur"
+  },
   "[!] Feu Primordial": {
     "de": "[!] Feu Primordial",
     "en": "[!] Feu Primordial",
@@ -81311,12 +83187,26 @@
     "fr": "Feu Primordial _INVOC",
     "pt": "[!] Feu Primordial _INVOC"
   },
+  "[!] Feu Sacré Trahison": {
+    "de": "[!] Feu Sacré Trahison",
+    "en": "[!] Feu Sacré Trahison",
+    "es": "[!] Feu Sacré Trahison",
+    "fr": "Feu Sacré Trahison",
+    "pt": "[!] Feu Sacré Trahison"
+  },
   "[!] Feu de Bolgrot - Gestion de l'aléa": {
     "de": "[!] Feu de Bolgrot - Gestion de l'aléa",
     "en": "[!] Feu de Bolgrot - Gestion de l'aléa",
     "es": "[!] Feu de Bolgrot - Gestion de l'aléa",
     "fr": "Feu de Bolgrot - Gestion de l'aléa",
     "pt": "[!] Feu de Bolgrot - Gestion de l'aléa"
+  },
+  "[!] Feu de Brousse": {
+    "de": "[!] Feu de Brousse",
+    "en": "[!] Feu de Brousse",
+    "es": "[!] Feu de Brousse",
+    "fr": "Feu de Brousse",
+    "pt": "[!] Feu de Brousse"
   },
   "[!] Feu des Ténèbres déclenché": {
     "de": "[!] Feu des Ténèbres déclenché",
@@ -81479,6 +83369,13 @@
     "fr": "Folie expérimentale Sanguinaire",
     "pt": "[!] Folie expérimentale Sanguinaire"
   },
+  "[!] Folie sanguinaire": {
+    "de": "[!] Folie sanguinaire",
+    "en": "[!] Folie sanguinaire",
+    "es": "[!] Folie sanguinaire",
+    "fr": "Folie sanguinaire",
+    "pt": "[!] Folie sanguinaire"
+  },
   "[!] Force": {
     "de": "[!] Force",
     "en": "[!] Force",
@@ -81535,6 +83432,13 @@
     "fr": "Fraction expérimentale",
     "pt": "[!] Fraction expérimentale"
   },
+  "[!] Fracture": {
+    "de": "[!] Fracture",
+    "en": "[!] Fracture",
+    "es": "[!] Fracture",
+    "fr": "Fracture",
+    "pt": "[!] Fracture"
+  },
   "[!] Frappe Cardinale Déclenché": {
     "de": "[!] Frappe Cardinale Déclenché",
     "en": "[!] Frappe Cardinale Déclenché",
@@ -81577,6 +83481,13 @@
     "fr": "Frappe Cardinale FX TERRE",
     "pt": "[!] Frappe Cardinale FX TERRE"
   },
+  "[!] Friction": {
+    "de": "[!] Friction",
+    "en": "[!] Friction",
+    "es": "[!] Friction",
+    "fr": "Friction",
+    "pt": "[!] Friction"
+  },
   "[!] Fuite": {
     "de": "[!] Fuite",
     "en": "[!] Fuite",
@@ -81612,6 +83523,27 @@
     "fr": "Fureur de Soon",
     "pt": "[!] Fureur de Soon"
   },
+  "[!] Furie": {
+    "de": "[!] Furie",
+    "en": "[!] Furie",
+    "es": "[!] Furie",
+    "fr": "Furie",
+    "pt": "[!] Furie"
+  },
+  "[!] Fustigation": {
+    "de": "[!] Fustigation",
+    "en": "[!] Fustigation",
+    "es": "[!] Fustigation",
+    "fr": "Fustigation",
+    "pt": "[!] Fustigation"
+  },
+  "[!] Félintion": {
+    "de": "[!] Félintion",
+    "en": "[!] Félintion",
+    "es": "[!] Félintion",
+    "fr": "Félintion",
+    "pt": "[!] Félintion"
+  },
   "[!] Férosignal": {
     "de": "[!] Férosignal",
     "en": "[!] Férosignal",
@@ -81646,6 +83578,13 @@
     "es": "[!] Ganache",
     "fr": "Ganache",
     "pt": "[!] Ganache"
+  },
+  "[!] Gardien de la Source": {
+    "de": "[!] Gardien de la Source",
+    "en": "[!] Gardien de la Source",
+    "es": "[!] Gardien de la Source",
+    "fr": "Gardien de la Source",
+    "pt": "[!] Gardien de la Source"
   },
   "[!] Gargandyas": {
     "de": "[!] Gargandyas",
@@ -81766,12 +83705,54 @@
     "fr": "Glyphes déclenchés",
     "pt": "[!] Glyphes déclenchés"
   },
+  "[!] Griffe Invocatrice": {
+    "de": "[!] Griffe Invocatrice",
+    "en": "[!] Griffe Invocatrice",
+    "es": "[!] Griffe Invocatrice",
+    "fr": "Griffe Invocatrice",
+    "pt": "[!] Griffe Invocatrice"
+  },
+  "[!] Griffe Joueuse": {
+    "de": "[!] Griffe Joueuse",
+    "en": "[!] Griffe Joueuse",
+    "es": "[!] Griffe Joueuse",
+    "fr": "Griffe Joueuse",
+    "pt": "[!] Griffe Joueuse"
+  },
+  "[!] Griffe de Ceangal": {
+    "de": "[!] Griffe de Ceangal",
+    "en": "[!] Griffe de Ceangal",
+    "es": "[!] Griffe de Ceangal",
+    "fr": "Griffe de Ceangal",
+    "pt": "[!] Griffe de Ceangal"
+  },
   "[!] Grococage": {
     "de": "[!] Grococage",
     "en": "[!] Grococage",
     "es": "[!] Grococage",
     "fr": "Grococage",
     "pt": "[!] Grococage"
+  },
+  "[!] Guide de Bravoure": {
+    "de": "[!] Guide de Bravoure",
+    "en": "[!] Guide de Bravoure",
+    "es": "[!] Guide de Bravoure",
+    "fr": "Guide de Bravoure",
+    "pt": "[!] Guide de Bravoure"
+  },
+  "[!] Guigne": {
+    "de": "[!] Guigne",
+    "en": "[!] Guigne",
+    "es": "[!] Guigne",
+    "fr": "Guigne",
+    "pt": "[!] Guigne"
+  },
+  "[!] Herbe Folle": {
+    "de": "[!] Herbe Folle",
+    "en": "[!] Herbe Folle",
+    "es": "[!] Herbe Folle",
+    "fr": "Herbe Folle",
+    "pt": "[!] Herbe Folle"
   },
   "[!] Hitomi": {
     "de": "[!] Hitomi",
@@ -81793,6 +83774,13 @@
     "es": "[!] Hyperactivité",
     "fr": "Hyperactivité",
     "pt": "[!] Hyperactivité"
+  },
+  "[!] IVOIRE": {
+    "de": "[!] IVOIRE",
+    "en": "[!] IVOIRE",
+    "es": "[!] IVOIRE",
+    "fr": "IVOIRE",
+    "pt": "[!] IVOIRE"
   },
   "[!] Images du monde flottant": {
     "de": "[!] Images du monde flottant",
@@ -81843,6 +83831,13 @@
     "fr": "Intelligence",
     "pt": "[!] Intelligence"
   },
+  "[!] Intimidation": {
+    "de": "[!] Intimidation",
+    "en": "[!] Intimidation",
+    "es": "[!] Intimidation",
+    "fr": "Intimidation",
+    "pt": "[!] Intimidation"
+  },
   "[!] Investissement": {
     "de": "[!] Investissement",
     "en": "[!] Investissement",
@@ -81864,6 +83859,41 @@
     "fr": "Invocation bébés zarbivores",
     "pt": "[!] Invocation bébés zarbivores"
   },
+  "[!] Invocation de Dopeul Ecaflip": {
+    "de": "[!] Invocation de Dopeul Ecaflip",
+    "en": "[!] Invocation de Dopeul Ecaflip",
+    "es": "[!] Invocation de Dopeul Ecaflip",
+    "fr": "Invocation de Dopeul Ecaflip",
+    "pt": "[!] Invocation de Dopeul Ecaflip"
+  },
+  "[!] Invocation de Dopeul Iop": {
+    "de": "[!] Invocation de Dopeul Iop",
+    "en": "[!] Invocation de Dopeul Iop",
+    "es": "[!] Invocation de Dopeul Iop",
+    "fr": "Invocation de Dopeul Iop",
+    "pt": "[!] Invocation de Dopeul Iop"
+  },
+  "[!] Invocation de Dopeul Sacrieur": {
+    "de": "[!] Invocation de Dopeul Sacrieur",
+    "en": "[!] Invocation de Dopeul Sacrieur",
+    "es": "[!] Invocation de Dopeul Sacrieur",
+    "fr": "Invocation de Dopeul Sacrieur",
+    "pt": "[!] Invocation de Dopeul Sacrieur"
+  },
+  "[!] Invocation de Dopeul Sadida": {
+    "de": "[!] Invocation de Dopeul Sadida",
+    "en": "[!] Invocation de Dopeul Sadida",
+    "es": "[!] Invocation de Dopeul Sadida",
+    "fr": "Invocation de Dopeul Sadida",
+    "pt": "[!] Invocation de Dopeul Sadida"
+  },
+  "[!] Invocation de Fourbe": {
+    "de": "[!] Invocation de Fourbe",
+    "en": "[!] Invocation de Fourbe",
+    "es": "[!] Invocation de Fourbe",
+    "fr": "Invocation de Fourbe",
+    "pt": "[!] Invocation de Fourbe"
+  },
   "[!] Invocation des Coquilles": {
     "de": "[!] Invocation des Coquilles",
     "en": "[!] Invocation des Coquilles",
@@ -81877,6 +83907,41 @@
     "es": "[!] Invulnérabilité de masse",
     "fr": "Invulnérabilité de masse",
     "pt": "[!] Invulnérabilité de masse"
+  },
+  "[!] Iop d'outre-ciel": {
+    "de": "[!] Iop d'outre-ciel",
+    "en": "[!] Iop d'outre-ciel",
+    "es": "[!] Iop d'outre-ciel",
+    "fr": "Iop d'outre-ciel",
+    "pt": "[!] Iop d'outre-ciel"
+  },
+  "[!] Iop d'outre-flamme": {
+    "de": "[!] Iop d'outre-flamme",
+    "en": "[!] Iop d'outre-flamme",
+    "es": "[!] Iop d'outre-flamme",
+    "fr": "Iop d'outre-flamme",
+    "pt": "[!] Iop d'outre-flamme"
+  },
+  "[!] Iop d'outre-mer": {
+    "de": "[!] Iop d'outre-mer",
+    "en": "[!] Iop d'outre-mer",
+    "es": "[!] Iop d'outre-mer",
+    "fr": "Iop d'outre-mer",
+    "pt": "[!] Iop d'outre-mer"
+  },
+  "[!] Iop d'outre-temps": {
+    "de": "[!] Iop d'outre-temps",
+    "en": "[!] Iop d'outre-temps",
+    "es": "[!] Iop d'outre-temps",
+    "fr": "Iop d'outre-temps",
+    "pt": "[!] Iop d'outre-temps"
+  },
+  "[!] Iop d'outre-terre": {
+    "de": "[!] Iop d'outre-terre",
+    "en": "[!] Iop d'outre-terre",
+    "es": "[!] Iop d'outre-terre",
+    "fr": "Iop d'outre-terre",
+    "pt": "[!] Iop d'outre-terre"
   },
   "[!] J'aime les concombres": {
     "de": "[!] J'aime les concombres",
@@ -81976,6 +84041,41 @@
     "fr": "Kwap",
     "pt": "[!] Kwap"
   },
+  "[!] La Bloqueuse": {
+    "de": "[!] La Bloqueuse",
+    "en": "[!] La Bloqueuse",
+    "es": "[!] La Bloqueuse",
+    "fr": "La Bloqueuse",
+    "pt": "[!] La Bloqueuse"
+  },
+  "[!] La Folle": {
+    "de": "[!] La Folle",
+    "en": "[!] La Folle",
+    "es": "[!] La Folle",
+    "fr": "La Folle",
+    "pt": "[!] La Folle"
+  },
+  "[!] La Gonflable": {
+    "de": "[!] La Gonflable",
+    "en": "[!] La Gonflable",
+    "es": "[!] La Gonflable",
+    "fr": "La Gonflable",
+    "pt": "[!] La Gonflable"
+  },
+  "[!] La Sacrifiée": {
+    "de": "[!] La Sacrifiée",
+    "en": "[!] La Sacrifiée",
+    "es": "[!] La Sacrifiée",
+    "fr": "La Sacrifiée",
+    "pt": "[!] La Sacrifiée"
+  },
+  "[!] La Surpuissante": {
+    "de": "[!] La Surpuissante",
+    "en": "[!] La Surpuissante",
+    "es": "[!] La Surpuissante",
+    "fr": "La Surpuissante",
+    "pt": "[!] La Surpuissante"
+  },
   "[!] La contre-poterie": {
     "de": "[!] La contre-poterie",
     "en": "[!] La contre-poterie",
@@ -82032,6 +84132,13 @@
     "fr": "Lancer de Pelle Trahison",
     "pt": "[!] Lancer de Pelle Trahison"
   },
+  "[!] Langue Râpeuse": {
+    "de": "[!] Langue Râpeuse",
+    "en": "[!] Langue Râpeuse",
+    "es": "[!] Langue Râpeuse",
+    "fr": "Langue Râpeuse",
+    "pt": "[!] Langue Râpeuse"
+  },
   "[!] Langueur expérimentale": {
     "de": "[!] Langueur expérimentale",
     "en": "[!] Langueur expérimentale",
@@ -82059,6 +84166,13 @@
     "es": "[!] Lapement Trahison",
     "fr": "Lapement Trahison",
     "pt": "[!] Lapement Trahison"
+  },
+  "[!] Larme": {
+    "de": "[!] Larme",
+    "en": "[!] Larme",
+    "es": "[!] Larme",
+    "fr": "Larme",
+    "pt": "[!] Larme"
   },
   "[!] Larme Trahison": {
     "de": "[!] Larme Trahison",
@@ -82101,6 +84215,13 @@
     "es": "[!] Le nombre d'actions de la cible est limité. Quand cette limite est atteinte, la cible passe son tour.",
     "fr": "Le nombre d'actions de la cible est limité. Quand cette limite est atteinte, la cible passe son tour.",
     "pt": "[!] Le nombre d'actions de la cible est limité. Quand cette limite est atteinte, la cible passe son tour."
+  },
+  "[!] Libération": {
+    "de": "[!] Libération",
+    "en": "[!] Libération",
+    "es": "[!] Libération",
+    "fr": "Libération",
+    "pt": "[!] Libération"
   },
   "[!] Lotus et bouche cousue chall 524": {
     "de": "[!] Lotus et bouche cousue chall 524",
@@ -82172,6 +84293,13 @@
     "fr": "Mailloche",
     "pt": "[!] Mailloche"
   },
+  "[!] Maladresse": {
+    "de": "[!] Maladresse",
+    "en": "[!] Maladresse",
+    "es": "[!] Maladresse",
+    "fr": "Maladresse",
+    "pt": "[!] Maladresse"
+  },
   "[!] Malédiction de Médoroziam": {
     "de": "[!] Malédiction de Médoroziam",
     "en": "[!] Malédiction de Médoroziam",
@@ -82199,6 +84327,13 @@
     "es": "[!] Marche forcée",
     "fr": "Marche forcée",
     "pt": "[!] Marche forcée"
+  },
+  "[!] Marque de téléportation": {
+    "de": "[!] Marque de téléportation",
+    "en": "[!] Marque de téléportation",
+    "es": "[!] Marque de téléportation",
+    "fr": "Marque de téléportation",
+    "pt": "[!] Marque de téléportation"
   },
   "[!] Marque expérimentale Mortuaire": {
     "de": "[!] Marque expérimentale Mortuaire",
@@ -82248,6 +84383,13 @@
     "es": "[!] MeS tour global 3 Gigalodon",
     "fr": "MeS tour global 3 Gigalodon",
     "pt": "[!] MeS tour global 3 Gigalodon"
+  },
+  "[!] Menace": {
+    "de": "[!] Menace",
+    "en": "[!] Menace",
+    "es": "[!] Menace",
+    "fr": "Menace",
+    "pt": "[!] Menace"
   },
   "[!] Menace Dissimulé": {
     "de": "[!] Menace Dissimulé",
@@ -82318,6 +84460,13 @@
     "es": "[!] Monstres parasités",
     "fr": "Monstres parasités",
     "pt": "[!] Monstres parasités"
+  },
+  "[!] Morceaux du Dard": {
+    "de": "[!] Morceaux du Dard",
+    "en": "[!] Morceaux du Dard",
+    "es": "[!] Morceaux du Dard",
+    "fr": "Morceaux du Dard",
+    "pt": "[!] Morceaux du Dard"
   },
   "[!] Moribond Animation": {
     "de": "[!] Moribond Animation",
@@ -82438,6 +84587,13 @@
     "fr": "Muselière Trahison",
     "pt": "[!] Muselière Trahison"
   },
+  "[!] Mutilation": {
+    "de": "[!] Mutilation",
+    "en": "[!] Mutilation",
+    "es": "[!] Mutilation",
+    "fr": "Mutilation",
+    "pt": "[!] Mutilation"
+  },
   "[!] Mâchoire Trahison": {
     "de": "[!] Mâchoire Trahison",
     "en": "[!] Mâchoire Trahison",
@@ -82522,12 +84678,26 @@
     "fr": "Nécronyx expérimental",
     "pt": "[!] Nécronyx expérimental"
   },
+  "[!] OCRE": {
+    "de": "[!] OCRE",
+    "en": "[!] OCRE",
+    "es": "[!] OCRE",
+    "fr": "OCRE",
+    "pt": "[!] OCRE"
+  },
   "[!] Objectif Check": {
     "de": "[!] Objectif Check",
     "en": "[!] Objectif Check",
     "es": "[!] Objectif Check",
     "fr": "Objectif Check",
     "pt": "[!] Objectif Check"
+  },
+  "[!] Odorat": {
+    "de": "[!] Odorat",
+    "en": "[!] Odorat",
+    "es": "[!] Odorat",
+    "fr": "Odorat",
+    "pt": "[!] Odorat"
   },
   "[!] Odyssée expérimentale": {
     "de": "[!] Odyssée expérimentale",
@@ -82612,6 +84782,13 @@
     "es": "[!] PO",
     "fr": "PO",
     "pt": "[!] PO"
+  },
+  "[!] POURPRE": {
+    "de": "[!] POURPRE",
+    "en": "[!] POURPRE",
+    "es": "[!] POURPRE",
+    "fr": "POURPRE",
+    "pt": "[!] POURPRE"
   },
   "[!] Panache Autokill CN": {
     "de": "[!] Panache Autokill CN",
@@ -82851,6 +85028,13 @@
     "fr": "PerSpellKillCounter",
     "pt": "[!] PerSpellKillCounter"
   },
+  "[!] Perception": {
+    "de": "[!] Perception",
+    "en": "[!] Perception",
+    "es": "[!] Perception",
+    "fr": "Perception",
+    "pt": "[!] Perception"
+  },
   "[!] Phalange du Dopeul": {
     "de": "[!] Phalange du Dopeul",
     "en": "[!] Phalange du Dopeul",
@@ -82886,6 +85070,20 @@
     "fr": "Picada Trahison",
     "pt": "[!] Picada Trahison"
   },
+  "[!] Pied du Sacrieur": {
+    "de": "[!] Pied du Sacrieur",
+    "en": "[!] Pied du Sacrieur",
+    "es": "[!] Pied du Sacrieur",
+    "fr": "Pied du Sacrieur",
+    "pt": "[!] Pied du Sacrieur"
+  },
+  "[!] Pile ou Face": {
+    "de": "[!] Pile ou Face",
+    "en": "[!] Pile ou Face",
+    "es": "[!] Pile ou Face",
+    "fr": "Pile ou Face",
+    "pt": "[!] Pile ou Face"
+  },
   "[!] Piège de Cristal": {
     "de": "[!] Piège de Cristal",
     "en": "[!] Piège de Cristal",
@@ -82906,6 +85104,13 @@
     "es": "[!] Player Manager",
     "fr": "Player Manager",
     "pt": "[!] Player Manager"
+  },
+  "[!] Poison Paralysant": {
+    "de": "[!] Poison Paralysant",
+    "en": "[!] Poison Paralysant",
+    "es": "[!] Poison Paralysant",
+    "fr": "Poison Paralysant",
+    "pt": "[!] Poison Paralysant"
   },
   "[!] Poisson Lanterne": {
     "de": "[!] Poisson Lanterne",
@@ -83040,6 +85245,13 @@
     "fr": "Poutch",
     "pt": "[!] Poutch"
   },
+  "[!] Pression": {
+    "de": "[!] Pression",
+    "en": "[!] Pression",
+    "es": "[!] Pression",
+    "fr": "Pression",
+    "pt": "[!] Pression"
+  },
   "[!] Productivité": {
     "de": "[!] Productivité",
     "en": "[!] Productivité",
@@ -83053,6 +85265,97 @@
     "es": "[!] Projection Trahison",
     "fr": "Projection Trahison",
     "pt": "[!] Projection Trahison"
+  },
+  "[!] Providence": {
+    "de": "[!] Providence",
+    "en": "[!] Providence",
+    "es": "[!] Providence",
+    "fr": "Providence",
+    "pt": "[!] Providence"
+  },
+  "[!] Précipitation": {
+    "de": "[!] Précipitation",
+    "en": "[!] Précipitation",
+    "es": "[!] Précipitation",
+    "fr": "Précipitation",
+    "pt": "[!] Précipitation"
+  },
+  "[!] Prévisu Titan V2": {
+    "de": "[!] Prévisu Titan V2",
+    "en": "[!] Prévisu Titan V2",
+    "es": "[!] Prévisu Titan V2",
+    "fr": "Prévisu Titan V2",
+    "pt": "[!] Prévisu Titan V2"
+  },
+  "[!] Prévisu Titan V3": {
+    "de": "[!] Prévisu Titan V3",
+    "en": "[!] Prévisu Titan V3",
+    "es": "[!] Prévisu Titan V3",
+    "fr": "Prévisu Titan V3",
+    "pt": "[!] Prévisu Titan V3"
+  },
+  "[!] Prévisu Titan V4": {
+    "de": "[!] Prévisu Titan V4",
+    "en": "[!] Prévisu Titan V4",
+    "es": "[!] Prévisu Titan V4",
+    "fr": "Prévisu Titan V4",
+    "pt": "[!] Prévisu Titan V4"
+  },
+  "[!] Prévisu Titan V5": {
+    "de": "[!] Prévisu Titan V5",
+    "en": "[!] Prévisu Titan V5",
+    "es": "[!] Prévisu Titan V5",
+    "fr": "Prévisu Titan V5",
+    "pt": "[!] Prévisu Titan V5"
+  },
+  "[!] Prévisu titan V2": {
+    "de": "[!] Prévisu titan V2",
+    "en": "[!] Prévisu titan V2",
+    "es": "[!] Prévisu titan V2",
+    "fr": "Prévisu titan V2",
+    "pt": "[!] Prévisu titan V2"
+  },
+  "[!] Prévisu titan V3": {
+    "de": "[!] Prévisu titan V3",
+    "en": "[!] Prévisu titan V3",
+    "es": "[!] Prévisu titan V3",
+    "fr": "Prévisu titan V3",
+    "pt": "[!] Prévisu titan V3"
+  },
+  "[!] Prévisu titan V4": {
+    "de": "[!] Prévisu titan V4",
+    "en": "[!] Prévisu titan V4",
+    "es": "[!] Prévisu titan V4",
+    "fr": "Prévisu titan V4",
+    "pt": "[!] Prévisu titan V4"
+  },
+  "[!] Prévisu titan V5": {
+    "de": "[!] Prévisu titan V5",
+    "en": "[!] Prévisu titan V5",
+    "es": "[!] Prévisu titan V5",
+    "fr": "Prévisu titan V5",
+    "pt": "[!] Prévisu titan V5"
+  },
+  "[!] Pugilat": {
+    "de": "[!] Pugilat",
+    "en": "[!] Pugilat",
+    "es": "[!] Pugilat",
+    "fr": "Pugilat",
+    "pt": "[!] Pugilat"
+  },
+  "[!] Puissance": {
+    "de": "[!] Puissance",
+    "en": "[!] Puissance",
+    "es": "[!] Puissance",
+    "fr": "Puissance",
+    "pt": "[!] Puissance"
+  },
+  "[!] Puissance Sylvestre": {
+    "de": "[!] Puissance Sylvestre",
+    "en": "[!] Puissance Sylvestre",
+    "es": "[!] Puissance Sylvestre",
+    "fr": "Puissance Sylvestre",
+    "pt": "[!] Puissance Sylvestre"
   },
   "[!] Puissance cyclique": {
     "de": "[!] Puissance cyclique",
@@ -83074,6 +85377,13 @@
     "es": "[!] Pulsar Trahison",
     "fr": "Pulsar Trahison",
     "pt": "[!] Pulsar Trahison"
+  },
+  "[!] Punition": {
+    "de": "[!] Punition",
+    "en": "[!] Punition",
+    "es": "[!] Punition",
+    "fr": "Punition",
+    "pt": "[!] Punition"
   },
   "[!] Purgatorio Trahison": {
     "de": "[!] Purgatorio Trahison",
@@ -83152,6 +85462,13 @@
     "fr": "Rapprochement",
     "pt": "[!] Rapprochement"
   },
+  "[!] Rassemblement": {
+    "de": "[!] Rassemblement",
+    "en": "[!] Rassemblement",
+    "es": "[!] Rassemblement",
+    "fr": "Rassemblement",
+    "pt": "[!] Rassemblement"
+  },
   "[!] Rassemblement Troollesque": {
     "de": "[!] Rassemblement Troollesque",
     "en": "[!] Rassemblement Troollesque",
@@ -83187,6 +85504,13 @@
     "fr": "Rejet Sylvestre",
     "pt": "[!] Rejet Sylvestre"
   },
+  "[!] Rekop": {
+    "de": "[!] Rekop",
+    "en": "[!] Rekop",
+    "es": "[!] Rekop",
+    "fr": "Rekop",
+    "pt": "[!] Rekop"
+  },
   "[!] Rembobinage de l'Auroraire": {
     "de": "[!] Rembobinage de l'Auroraire",
     "en": "[!] Rembobinage de l'Auroraire",
@@ -83214,6 +85538,13 @@
     "es": "[!] Retire l'état \"Y\"",
     "fr": "Retire l'état \"Y\"",
     "pt": "[!] Retire l'état \"Y\""
+  },
+  "[!] Retire toutes les Lumières Prismatiques": {
+    "de": "[!] Retire toutes les Lumières Prismatiques",
+    "en": "[!] Retire toutes les Lumières Prismatiques",
+    "es": "[!] Retire toutes les Lumières Prismatiques",
+    "fr": "Retire toutes les Lumières Prismatiques",
+    "pt": "[!] Retire toutes les Lumières Prismatiques"
   },
   "[!] Retour du Bâton Trahison": {
     "de": "[!] Retour du Bâton Trahison",
@@ -83278,12 +85609,40 @@
     "fr": "Rivière d'Encre",
     "pt": "Domakuro T1-5 Contador de Ataques"
   },
+  "[!] Ronce": {
+    "de": "[!] Ronce",
+    "en": "[!] Ronce",
+    "es": "[!] Ronce",
+    "fr": "Ronce",
+    "pt": "[!] Ronce"
+  },
+  "[!] Ronce Apaisante": {
+    "de": "[!] Ronce Apaisante",
+    "en": "[!] Ronce Apaisante",
+    "es": "[!] Ronce Apaisante",
+    "fr": "Ronce Apaisante",
+    "pt": "[!] Ronce Apaisante"
+  },
+  "[!] Ronce Insolente": {
+    "de": "[!] Ronce Insolente",
+    "en": "[!] Ronce Insolente",
+    "es": "[!] Ronce Insolente",
+    "fr": "Ronce Insolente",
+    "pt": "[!] Ronce Insolente"
+  },
   "[!] Ronce Paralysante Trahison": {
     "de": "[!] Ronce Paralysante Trahison",
     "en": "[!] Ronce Paralysante Trahison",
     "es": "[!] Ronce Paralysante Trahison",
     "fr": "Ronce Paralysante Trahison",
     "pt": "[!] Ronce Paralysante Trahison"
+  },
+  "[!] Ronces Agressives": {
+    "de": "[!] Ronces Agressives",
+    "en": "[!] Ronces Agressives",
+    "es": "[!] Ronces Agressives",
+    "fr": "Ronces Agressives",
+    "pt": "[!] Ronces Agressives"
   },
   "[!] Ronces Agressives Trahison": {
     "de": "[!] Ronces Agressives Trahison",
@@ -83292,6 +85651,13 @@
     "fr": "Ronces Agressives Trahison",
     "pt": "[!] Ronces Agressives Trahison"
   },
+  "[!] Ronces Multiples": {
+    "de": "[!] Ronces Multiples",
+    "en": "[!] Ronces Multiples",
+    "es": "[!] Ronces Multiples",
+    "fr": "Ronces Multiples",
+    "pt": "[!] Ronces Multiples"
+  },
   "[!] Rouage Trahison": {
     "de": "[!] Rouage Trahison",
     "en": "[!] Rouage Trahison",
@@ -83299,12 +85665,33 @@
     "fr": "Rouage Trahison",
     "pt": "[!] Rouage Trahison"
   },
+  "[!] Roue de la Fortune": {
+    "de": "[!] Roue de la Fortune",
+    "en": "[!] Roue de la Fortune",
+    "es": "[!] Roue de la Fortune",
+    "fr": "Roue de la Fortune",
+    "pt": "[!] Roue de la Fortune"
+  },
   "[!] Roulage de Pelle Trahison": {
     "de": "[!] Roulage de Pelle Trahison",
     "en": "[!] Roulage de Pelle Trahison",
     "es": "[!] Roulage de Pelle Trahison",
     "fr": "Roulage de Pelle Trahison",
     "pt": "[!] Roulage de Pelle Trahison"
+  },
+  "[!] Roulette": {
+    "de": "[!] Roulette",
+    "en": "[!] Roulette",
+    "es": "[!] Roulette",
+    "fr": "Roulette",
+    "pt": "[!] Roulette"
+  },
+  "[!] Rupture Ébène": {
+    "de": "[!] Rupture Ébène",
+    "en": "[!] Rupture Ébène",
+    "es": "[!] Rupture Ébène",
+    "fr": "Rupture Ébène",
+    "pt": "[!] Rupture Ébène"
   },
   "[!] Règne du Roi Fou Trigger X": {
     "de": "[!] Règne du Roi Fou Trigger X",
@@ -83383,12 +85770,26 @@
     "fr": "Réflexe Primitif déclenché",
     "pt": "[!] Réflexe Primitif déclenché"
   },
+  "[!] Réflexes": {
+    "de": "[!] Réflexes",
+    "en": "[!] Réflexes",
+    "es": "[!] Réflexes",
+    "fr": "Réflexes",
+    "pt": "[!] Réflexes"
+  },
   "[!] Réinitialisation de l'Auroraire": {
     "de": "[!] Réinitialisation de l'Auroraire",
     "en": "[!] Réinitialisation de l'Auroraire",
     "es": "[!] Réinitialisation de l'Auroraire",
     "fr": "Réinitialisation de l'Auroraire",
     "pt": "[!] Réinitialisation de l'Auroraire"
+  },
+  "[!] Réminiscence Trahison": {
+    "de": "[!] Réminiscence Trahison",
+    "en": "[!] Réminiscence Trahison",
+    "es": "[!] Réminiscence Trahison",
+    "fr": "Réminiscence Trahison",
+    "pt": "[!] Réminiscence Trahison"
   },
   "[!] Réponse": {
     "de": "[!] Réponse",
@@ -83586,6 +85987,20 @@
     "fr": "Sabordage Trahison",
     "pt": "[!] Sabordage Trahison"
   },
+  "[!] Sacrifice": {
+    "de": "[!] Sacrifice",
+    "en": "[!] Sacrifice",
+    "es": "[!] Sacrifice",
+    "fr": "Sacrifice",
+    "pt": "[!] Sacrifice"
+  },
+  "[!] Sacrifice Poupesque": {
+    "de": "[!] Sacrifice Poupesque",
+    "en": "[!] Sacrifice Poupesque",
+    "es": "[!] Sacrifice Poupesque",
+    "fr": "Sacrifice Poupesque",
+    "pt": "[!] Sacrifice Poupesque"
+  },
   "[!] Sacrifice expérimental": {
     "de": "[!] Sacrifice expérimental",
     "en": "[!] Sacrifice expérimental",
@@ -83655,6 +86070,13 @@
     "es": "[!] Secouwiste Déclenché",
     "fr": "Secouwiste Déclenché",
     "pt": "[!] Secouwiste Déclenché"
+  },
+  "[!] Sentence": {
+    "de": "[!] Sentence",
+    "en": "[!] Sentence",
+    "es": "[!] Sentence",
+    "fr": "Sentence",
+    "pt": "[!] Sentence"
   },
   "[!] Serpette": {
     "de": "[!] Serpette",
@@ -83726,12 +86148,33 @@
     "fr": "Simili Pics",
     "pt": "[!] Simili Pics"
   },
+  "[!] Six sur Sept": {
+    "de": "[!] Six sur Sept",
+    "en": "[!] Six sur Sept",
+    "es": "[!] Six sur Sept",
+    "fr": "Six sur Sept",
+    "pt": "[!] Six sur Sept"
+  },
   "[!] Soin Apathique": {
     "de": "[!] Soin Apathique",
     "en": "[!] Soin Apathique",
     "es": "[!] Soin Apathique",
     "fr": "Soin Apathique",
     "pt": "[!] Soin Apathique"
+  },
+  "[!] Soin Poupesque": {
+    "de": "[!] Soin Poupesque",
+    "en": "[!] Soin Poupesque",
+    "es": "[!] Soin Poupesque",
+    "fr": "Soin Poupesque",
+    "pt": "[!] Soin Poupesque"
+  },
+  "[!] Soin Sylvestre": {
+    "de": "[!] Soin Sylvestre",
+    "en": "[!] Soin Sylvestre",
+    "es": "[!] Soin Sylvestre",
+    "fr": "Soin Sylvestre",
+    "pt": "[!] Soin Sylvestre"
   },
   "[!] Soins": {
     "de": "[!] Soins",
@@ -83894,6 +86337,13 @@
     "fr": "Sort qui tue les piliers et qui joue l'anim de hit sur les piliers",
     "pt": "[!] Sort qui tue les piliers et qui joue l'anim de hit sur les piliers"
   },
+  "[!] Sort scripté ébène": {
+    "de": "[!] Sort scripté ébène",
+    "en": "[!] Sort scripté ébène",
+    "es": "[!] Sort scripté ébène",
+    "fr": "Sort scripté ébène",
+    "pt": "[!] Sort scripté ébène"
+  },
   "[!] Sort vide": {
     "de": "[!] Sort vide",
     "en": "[!] Sort vide",
@@ -83907,6 +86357,13 @@
     "es": "[!] Soudés",
     "fr": "Soudés",
     "pt": "[!] Soudés"
+  },
+  "[!] Souffle": {
+    "de": "[!] Souffle",
+    "en": "[!] Souffle",
+    "es": "[!] Souffle",
+    "fr": "Souffle",
+    "pt": "[!] Souffle"
   },
   "[!] Souffle Alcoolisé Trahison": {
     "de": "[!] Souffle Alcoolisé Trahison",
@@ -83999,6 +86456,13 @@
     "fr": "TP Gr frise",
     "pt": "[!] TP Gr frise"
   },
+  "[!] TURQUOISE": {
+    "de": "[!] TURQUOISE",
+    "en": "[!] TURQUOISE",
+    "es": "[!] TURQUOISE",
+    "fr": "TURQUOISE",
+    "pt": "[!] TURQUOISE"
+  },
   "[!] Tacle": {
     "de": "[!] Tacle",
     "en": "[!] Tacle",
@@ -84012,6 +86476,13 @@
     "es": "[!] Tchek si invoc possible ou non",
     "fr": "Tchek si invoc possible ou non",
     "pt": "[!] Tchek si invoc possible ou non"
+  },
+  "[!] Tempête de Puissance": {
+    "de": "[!] Tempête de Puissance",
+    "en": "[!] Tempête de Puissance",
+    "es": "[!] Tempête de Puissance",
+    "fr": "Tempête de Puissance",
+    "pt": "[!] Tempête de Puissance"
   },
   "[!] Tempête de Puissance Trahison": {
     "de": "[!] Tempête de Puissance Trahison",
@@ -84097,6 +86568,13 @@
     "fr": "Tibagin",
     "pt": "[!] Tibagin"
   },
+  "[!] Topkaj": {
+    "de": "[!] Topkaj",
+    "en": "[!] Topkaj",
+    "es": "[!] Topkaj",
+    "fr": "Topkaj",
+    "pt": "[!] Topkaj"
+  },
   "[!] Topkaj Trahison": {
     "de": "[!] Topkaj Trahison",
     "en": "[!] Topkaj Trahison",
@@ -84111,12 +86589,26 @@
     "fr": "Tornade des milles béco",
     "pt": "[!] Tornade des milles béco"
   },
+  "[!] Tout ou rien": {
+    "de": "[!] Tout ou rien",
+    "en": "[!] Tout ou rien",
+    "es": "[!] Tout ou rien",
+    "fr": "Tout ou rien",
+    "pt": "[!] Tout ou rien"
+  },
   "[!] Tout va bien": {
     "de": "[!] Tout va bien",
     "en": "[!] Tout va bien",
     "es": "[!] Tout va bien",
     "fr": "Tout va bien",
     "pt": "[!] Tout va bien"
+  },
+  "[!] Trahison Bellaphone": {
+    "de": "[!] Trahison Bellaphone",
+    "en": "[!] Trahison Bellaphone",
+    "es": "[!] Trahison Bellaphone",
+    "fr": "Trahison Bellaphone",
+    "pt": "[!] Trahison Bellaphone"
   },
   "[!] Trahison Cra": {
     "de": "[!] Trahison Cra",
@@ -84258,6 +86750,13 @@
     "fr": "Transfert d'invocateur",
     "pt": "[!] Transfert d'invocateur"
   },
+  "[!] Transfert de Vie": {
+    "de": "[!] Transfert de Vie",
+    "en": "[!] Transfert de Vie",
+    "es": "[!] Transfert de Vie",
+    "fr": "Transfert de Vie",
+    "pt": "[!] Transfert de Vie"
+  },
   "[!] Transformation d'Archétype": {
     "de": "[!] Transformation d'Archétype",
     "en": "[!] Transformation d'Archétype",
@@ -84271,6 +86770,20 @@
     "es": "[!] Transition Spectrale",
     "fr": "Transition Spectrale",
     "pt": "[!] Transition Spectrale"
+  },
+  "[!] Transposition": {
+    "de": "[!] Transposition",
+    "en": "[!] Transposition",
+    "es": "[!] Transposition",
+    "fr": "Transposition",
+    "pt": "[!] Transposition"
+  },
+  "[!] Tremblement": {
+    "de": "[!] Tremblement",
+    "en": "[!] Tremblement",
+    "es": "[!] Tremblement",
+    "fr": "Tremblement",
+    "pt": "[!] Tremblement"
   },
   "[!] Tridémence": {
     "de": "[!] Tridémence",
@@ -84313,6 +86826,13 @@
     "es": "[!] Truanderie Trahison",
     "fr": "Truanderie Trahison",
     "pt": "[!] Truanderie Trahison"
+  },
+  "[!] Trèfle": {
+    "de": "[!] Trèfle",
+    "en": "[!] Trèfle",
+    "es": "[!] Trèfle",
+    "fr": "Trèfle",
+    "pt": "[!] Trèfle"
   },
   "[!] Typhon expérimental": {
     "de": "[!] Typhon expérimental",
@@ -84377,6 +86897,13 @@
     "fr": "Vendetta expérimentale",
     "pt": "[!] Vendetta expérimentale"
   },
+  "[!] Vent Empoisonné": {
+    "de": "[!] Vent Empoisonné",
+    "en": "[!] Vent Empoisonné",
+    "es": "[!] Vent Empoisonné",
+    "fr": "Vent Empoisonné",
+    "pt": "[!] Vent Empoisonné"
+  },
   "[!] Vent Furieux": {
     "de": "[!] Vent Furieux",
     "en": "[!] Vent Furieux",
@@ -84397,6 +86924,27 @@
     "es": "[!] Vent geance",
     "fr": "Vent geance",
     "pt": "[!] Vent geance"
+  },
+  "[!] Vertu": {
+    "de": "[!] Vertu",
+    "en": "[!] Vertu",
+    "es": "[!] Vertu",
+    "fr": "Vertu",
+    "pt": "[!] Vertu"
+  },
+  "[!] Violence": {
+    "de": "[!] Violence",
+    "en": "[!] Violence",
+    "es": "[!] Violence",
+    "fr": "Violence",
+    "pt": "[!] Violence"
+  },
+  "[!] Vitalité": {
+    "de": "[!] Vitalité",
+    "en": "[!] Vitalité",
+    "es": "[!] Vitalité",
+    "fr": "Vitalité",
+    "pt": "[!] Vitalité"
   },
   "[!] Voyage en terrain kouïu": {
     "de": "[!] Voyage en terrain kouïu",
@@ -84460,6 +87008,13 @@
     "es": "[!] Zone dynamique",
     "fr": "Zone dynamique",
     "pt": "[!] Zone dynamique"
+  },
+  "[!] Zéphyr Trahison": {
+    "de": "[!] Zéphyr Trahison",
+    "en": "[!] Zéphyr Trahison",
+    "es": "[!] Zéphyr Trahison",
+    "fr": "Zéphyr Trahison",
+    "pt": "[!] Zéphyr Trahison"
   },
   "[!] _ADD GLYPH": {
     "de": "[!] _ADD GLYPH",
@@ -85007,6 +87562,27 @@
     "fr": "canEndFight",
     "pt": "[!] canEndFight"
   },
+  "[!] ÉMERAUDE": {
+    "de": "[!] ÉMERAUDE",
+    "en": "[!] ÉMERAUDE",
+    "es": "[!] ÉMERAUDE",
+    "fr": "ÉMERAUDE",
+    "pt": "[!] ÉMERAUDE"
+  },
+  "[!] Échange de position": {
+    "de": "[!] Échange de position",
+    "en": "[!] Échange de position",
+    "es": "[!] Échange de position",
+    "fr": "Échange de position",
+    "pt": "[!] Échange de position"
+  },
+  "[!] Écho": {
+    "de": "[!] Écho",
+    "en": "[!] Écho",
+    "es": "[!] Écho",
+    "fr": "Écho",
+    "pt": "[!] Écho"
+  },
   "[!] Éclat Kao (déclenché 02)": {
     "de": "[!] Éclat Kao (déclenché 02)",
     "en": "[!] Éclat Kao (déclenché 02)",
@@ -85049,12 +87625,54 @@
     "fr": "Épreuve du Dragon Noir",
     "pt": "[!] Épreuve du Dragon Noir"
   },
+  "[!] Épée Céleste": {
+    "de": "[!] Épée Céleste",
+    "en": "[!] Épée Céleste",
+    "es": "[!] Épée Céleste",
+    "fr": "Épée Céleste",
+    "pt": "[!] Épée Céleste"
+  },
   "[!] Épée Céleste Trahison": {
     "de": "[!] Épée Céleste Trahison",
     "en": "[!] Épée Céleste Trahison",
     "es": "[!] Épée Céleste Trahison",
     "fr": "Épée Céleste Trahison",
     "pt": "[!] Épée Céleste Trahison"
+  },
+  "[!] Épée Destructrice": {
+    "de": "[!] Épée Destructrice",
+    "en": "[!] Épée Destructrice",
+    "es": "[!] Épée Destructrice",
+    "fr": "Épée Destructrice",
+    "pt": "[!] Épée Destructrice"
+  },
+  "[!] Épée Divine": {
+    "de": "[!] Épée Divine",
+    "en": "[!] Épée Divine",
+    "es": "[!] Épée Divine",
+    "fr": "Épée Divine",
+    "pt": "[!] Épée Divine"
+  },
+  "[!] Épée de Iop": {
+    "de": "[!] Épée de Iop",
+    "en": "[!] Épée de Iop",
+    "es": "[!] Épée de Iop",
+    "fr": "Épée de Iop",
+    "pt": "[!] Épée de Iop"
+  },
+  "[!] Épée du Destin": {
+    "de": "[!] Épée du Destin",
+    "en": "[!] Épée du Destin",
+    "es": "[!] Épée du Destin",
+    "fr": "Épée du Destin",
+    "pt": "[!] Épée du Destin"
+  },
+  "[!] Épée du Jugement": {
+    "de": "[!] Épée du Jugement",
+    "en": "[!] Épée du Jugement",
+    "es": "[!] Épée du Jugement",
+    "fr": "Épée du Jugement",
+    "pt": "[!] Épée du Jugement"
   },
   "[!] Épée du Jugement Trahison": {
     "de": "[!] Épée du Jugement Trahison",
@@ -85070,6 +87688,13 @@
     "fr": "Épée expérimentale du Jugement",
     "pt": "[!] Épée expérimentale du Jugement"
   },
+  "[!] Épée volante": {
+    "de": "[!] Épée volante",
+    "en": "[!] Épée volante",
+    "es": "[!] Épée volante",
+    "fr": "Épée volante",
+    "pt": "[!] Épée volante"
+  },
   "[!] Équité Déclenché": {
     "de": "[!] Équité Déclenché",
     "en": "[!] Équité Déclenché",
@@ -85083,6 +87708,13 @@
     "es": "[!] État Saison",
     "fr": "État Saison",
     "pt": "[!] État Saison"
+  },
+  "[!] État des monstres": {
+    "de": "[!] État des monstres",
+    "en": "[!] État des monstres",
+    "es": "[!] État des monstres",
+    "fr": "État des monstres",
+    "pt": "[!] État des monstres"
   },
   "[!] Étreinte Sylvestre": {
     "de": "[!] Étreinte Sylvestre",
@@ -85139,6 +87771,13 @@
     "es": "[0] Postverificación LDV",
     "fr": "[A] Sort d'animation",
     "pt": "[0] Pós-verificação LV"
+  },
+  "[Test] Seyrothule": {
+    "de": "Seyrothul-Test",
+    "en": "[Test] Seyrothule",
+    "es": "[Test] Seyrothule",
+    "fr": "Eni Hoube",
+    "pt": "x"
   },
   "_ANIM Frerts Instinct": {
     "de": "_ANIM Instinct du Frerts",

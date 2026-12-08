@@ -44312,14 +44312,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44380,14 +44380,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44448,14 +44448,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44516,14 +44516,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44584,14 +44584,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44652,14 +44652,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44720,14 +44720,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44788,14 +44788,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44856,14 +44856,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44924,14 +44924,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -44992,14 +44992,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45060,14 +45060,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45128,14 +45128,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45196,14 +45196,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45264,14 +45264,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45332,14 +45332,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45400,14 +45400,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45468,14 +45468,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45536,14 +45536,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45604,14 +45604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45672,14 +45672,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45740,14 +45740,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45808,14 +45808,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45876,14 +45876,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -45944,14 +45944,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46012,14 +46012,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46080,14 +46080,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46148,14 +46148,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46216,14 +46216,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46284,14 +46284,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46352,14 +46352,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46420,14 +46420,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46488,14 +46488,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46556,14 +46556,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46624,14 +46624,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46692,14 +46692,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46760,14 +46760,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46828,14 +46828,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46896,14 +46896,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -46964,14 +46964,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47032,14 +47032,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47100,14 +47100,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47168,14 +47168,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47236,14 +47236,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47304,14 +47304,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47372,14 +47372,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47440,14 +47440,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47508,14 +47508,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47576,14 +47576,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47644,14 +47644,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47712,14 +47712,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47780,14 +47780,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47848,14 +47848,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47916,14 +47916,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -47984,14 +47984,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48052,14 +48052,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48120,14 +48120,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48188,14 +48188,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48256,14 +48256,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48324,14 +48324,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48392,14 +48392,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48460,14 +48460,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48528,14 +48528,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48596,14 +48596,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48664,14 +48664,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48732,14 +48732,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48800,14 +48800,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48868,14 +48868,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -48936,14 +48936,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49004,14 +49004,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49072,14 +49072,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49140,14 +49140,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49208,14 +49208,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49276,14 +49276,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49344,14 +49344,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49412,14 +49412,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49480,14 +49480,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49548,14 +49548,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49616,14 +49616,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49684,14 +49684,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -49752,14 +49752,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Empêche les futures forgemagies",
-                        "id": 76,
+                        "name": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Empêche les futures forgemagies"
+                    "formatted": "Transcendé : empêche l'utilisation des runes de forgemagie et de transcendance"
                 },
                 {
                     "int_minimum": 0,
@@ -60202,6 +60202,306 @@
             "pods": 10
         },
         {
+            "ankama_id": 31564,
+            "name": "Dracorune Émeraude",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26031-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26031-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les caractéristiques offensives d'un élément sur un objet vers l'élément Air.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34757,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 4"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31565,
+            "name": "Dracorune Pourpre",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26032-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26032-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les caractéristiques offensives d'un élément sur un objet vers l'élément Feu.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34756,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 2,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 2"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31566,
+            "name": "Dracorune Turquoise",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26033-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26033-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les caractéristiques offensives d'un élément sur un objet vers l'élément Eau.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34758,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 3,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 3"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31569,
+            "name": "Dracorune Ocre",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26034-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26034-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les caractéristiques offensives d'un élément sur un objet vers l'élément Terre.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34759,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme des caractéristiques offensives d'un élément vers l'élément 1"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31571,
+            "name": "Dracorune Ivoire",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26035-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26035-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les résistances élémentaires d'un élément sur un objet vers un autre au choix.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34760,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
+                        "id": 537,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31573,
+            "name": "Dracorune Ébène",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26036-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26036-128.png"
+            },
+            "description": "Cette rune a la capacité de transformer les caractéristiques offensives élémentaires sur un objet vers de la Puissance.\nCependant, elle empêche toutes futures forgemagies sur l'objet.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34761,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Transforme les caractéristiques élémentaires offensives vers la Puissance",
+                        "id": 538,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Transforme les caractéristiques élémentaires offensives vers la Puissance"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques"
+                }
+            ],
+            "pods": 1
+        },
+        {
             "ankama_id": 31620,
             "name": "Jus de poisson",
             "type": {
@@ -69194,14 +69494,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +2000 (Max 800)"
+                    "formatted": "Jauge de perte de Sérénité +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69236,14 +69536,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +2000 (Max 800)"
+                    "formatted": "Jauge de gain de Sérénité +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69278,14 +69578,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +2000 (Max 800)"
+                    "formatted": "Jauge d'Amour +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69320,14 +69620,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +2000 (Max 800)"
+                    "formatted": "Jauge d'Endurance +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69362,14 +69662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +2000 (Max 800)"
+                    "formatted": "Jauge de Maturité +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69404,14 +69704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +2000 (Max 800)"
+                    "formatted": "Jauge d'Expérience de monture +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69446,14 +69746,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +4000 (Max 800)"
+                    "formatted": "Jauge de perte de Sérénité +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69488,14 +69788,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +4000 (Max 800)"
+                    "formatted": "Jauge de gain de Sérénité +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69530,14 +69830,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +4000 (Max 800)"
+                    "formatted": "Jauge d'Amour +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69572,14 +69872,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +4000 (Max 800)"
+                    "formatted": "Jauge d'Endurance +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69614,14 +69914,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +4000 (Max 800)"
+                    "formatted": "Jauge de Maturité +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69656,14 +69956,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +4000 (Max 800)"
+                    "formatted": "Jauge d'Expérience de monture +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69868,14 +70168,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +6000 (Max 800)"
+                    "formatted": "Jauge de perte de Sérénité +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69910,14 +70210,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +6000 (Max 800)"
+                    "formatted": "Jauge de gain de Sérénité +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69952,14 +70252,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +6000 (Max 800)"
+                    "formatted": "Jauge d'Amour +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69994,14 +70294,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +6000 (Max 800)"
+                    "formatted": "Jauge d'Endurance +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70036,14 +70336,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +6000 (Max 800)"
+                    "formatted": "Jauge de Maturité +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70078,14 +70378,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +6000 (Max 800)"
+                    "formatted": "Jauge d'Expérience de monture +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70268,14 +70568,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +8000 (Max 800)"
+                    "formatted": "Jauge de perte de Sérénité +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70310,14 +70610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +8000 (Max 800)"
+                    "formatted": "Jauge de gain de Sérénité +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70352,14 +70652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +8000 (Max 800)"
+                    "formatted": "Jauge d'Amour +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70394,14 +70694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +8000 (Max 800)"
+                    "formatted": "Jauge d'Endurance +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70436,14 +70736,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +8000 (Max 800)"
+                    "formatted": "Jauge de Maturité +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70478,14 +70778,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +8000 (Max 800)"
+                    "formatted": "Jauge d'Expérience de monture +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70720,14 +71020,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur + (Max 800)"
+                    "formatted": "Jauge de perte de Sérénité + (Max 800)"
                 }
             ],
             "pods": 1
@@ -70762,14 +71062,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur + (Max 800)"
+                    "formatted": "Jauge de gain de Sérénité + (Max 800)"
                 }
             ],
             "pods": 1
@@ -70804,14 +71104,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse + (Max 800)"
+                    "formatted": "Jauge d'Amour + (Max 800)"
                 }
             ],
             "pods": 1
@@ -70846,14 +71146,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur + (Max 800)"
+                    "formatted": "Jauge d'Endurance + (Max 800)"
                 }
             ],
             "pods": 1
@@ -70888,14 +71188,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir + (Max 800)"
+                    "formatted": "Jauge de Maturité + (Max 800)"
                 }
             ],
             "pods": 1
@@ -70930,14 +71230,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire + (Max 800)"
+                    "formatted": "Jauge d'Expérience de monture + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71155,14 +71455,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +2000 (Max 1400)"
+                    "formatted": "Jauge de perte de Sérénité +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71202,14 +71502,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +2000 (Max 1400)"
+                    "formatted": "Jauge de gain de Sérénité +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71249,14 +71549,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +2000 (Max 1400)"
+                    "formatted": "Jauge d'Amour +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71296,14 +71596,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +2000 (Max 1400)"
+                    "formatted": "Jauge d'Endurance +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71343,14 +71643,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +2000 (Max 1400)"
+                    "formatted": "Jauge de Maturité +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71390,14 +71690,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +2000 (Max 1400)"
+                    "formatted": "Jauge d'Expérience de monture +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71667,14 +71967,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +4000 (Max 1400)"
+                    "formatted": "Jauge de perte de Sérénité +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71714,14 +72014,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +4000 (Max 1400)"
+                    "formatted": "Jauge de gain de Sérénité +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71761,14 +72061,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +4000 (Max 1400)"
+                    "formatted": "Jauge d'Amour +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71808,14 +72108,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +4000 (Max 1400)"
+                    "formatted": "Jauge d'Endurance +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71855,14 +72155,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +4000 (Max 1400)"
+                    "formatted": "Jauge de Maturité +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71902,14 +72202,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +4000 (Max 1400)"
+                    "formatted": "Jauge d'Expérience de monture +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72157,14 +72457,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +6000 (Max 1400)"
+                    "formatted": "Jauge de perte de Sérénité +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72204,14 +72504,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +6000 (Max 1400)"
+                    "formatted": "Jauge de gain de Sérénité +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72251,14 +72551,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +6000 (Max 1400)"
+                    "formatted": "Jauge d'Amour +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72298,14 +72598,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +6000 (Max 1400)"
+                    "formatted": "Jauge d'Endurance +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72345,14 +72645,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +6000 (Max 1400)"
+                    "formatted": "Jauge de Maturité +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72392,14 +72692,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +6000 (Max 1400)"
+                    "formatted": "Jauge d'Expérience de monture +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72669,14 +72969,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +8000 (Max 1400)"
+                    "formatted": "Jauge de perte de Sérénité +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72716,14 +73016,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +8000 (Max 1400)"
+                    "formatted": "Jauge de gain de Sérénité +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72763,14 +73063,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +8000 (Max 1400)"
+                    "formatted": "Jauge d'Amour +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72810,14 +73110,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +8000 (Max 1400)"
+                    "formatted": "Jauge d'Endurance +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72857,14 +73157,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +8000 (Max 1400)"
+                    "formatted": "Jauge de Maturité +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72904,14 +73204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +8000 (Max 1400)"
+                    "formatted": "Jauge d'Expérience de monture +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73159,14 +73459,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur + (Max 1400)"
+                    "formatted": "Jauge de perte de Sérénité + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73206,14 +73506,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur + (Max 1400)"
+                    "formatted": "Jauge de gain de Sérénité + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73253,14 +73553,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse + (Max 1400)"
+                    "formatted": "Jauge d'Amour + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73300,14 +73600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur + (Max 1400)"
+                    "formatted": "Jauge d'Endurance + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73347,14 +73647,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir + (Max 1400)"
+                    "formatted": "Jauge de Maturité + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73394,14 +73694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire + (Max 1400)"
+                    "formatted": "Jauge d'Expérience de monture + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73676,14 +73976,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +2000 (Max 1800)"
+                    "formatted": "Jauge de perte de Sérénité +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -73728,14 +74028,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +2000 (Max 1800)"
+                    "formatted": "Jauge de gain de Sérénité +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -73780,14 +74080,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +2000 (Max 1800)"
+                    "formatted": "Jauge d'Amour +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -73832,14 +74132,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +2000 (Max 1800)"
+                    "formatted": "Jauge d'Endurance +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -73884,14 +74184,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +2000 (Max 1800)"
+                    "formatted": "Jauge de Maturité +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -73936,14 +74236,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +2000 (Max 1800)"
+                    "formatted": "Jauge d'Expérience de monture +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74196,14 +74496,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +4000 (Max 1800)"
+                    "formatted": "Jauge de perte de Sérénité +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74248,14 +74548,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +4000 (Max 1800)"
+                    "formatted": "Jauge de gain de Sérénité +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74300,14 +74600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +4000 (Max 1800)"
+                    "formatted": "Jauge d'Amour +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74352,14 +74652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +4000 (Max 1800)"
+                    "formatted": "Jauge d'Endurance +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74404,14 +74704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +4000 (Max 1800)"
+                    "formatted": "Jauge de Maturité +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74456,14 +74756,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +4000 (Max 1800)"
+                    "formatted": "Jauge d'Expérience de monture +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74738,14 +75038,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +6000 (Max 1800)"
+                    "formatted": "Jauge de perte de Sérénité +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74790,14 +75090,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +6000 (Max 1800)"
+                    "formatted": "Jauge de gain de Sérénité +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74842,14 +75142,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +6000 (Max 1800)"
+                    "formatted": "Jauge d'Amour +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74894,14 +75194,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +6000 (Max 1800)"
+                    "formatted": "Jauge d'Endurance +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74946,14 +75246,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +6000 (Max 1800)"
+                    "formatted": "Jauge de Maturité +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74998,14 +75298,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +6000 (Max 1800)"
+                    "formatted": "Jauge d'Expérience de monture +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75258,14 +75558,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur +8000 (Max 1800)"
+                    "formatted": "Jauge de perte de Sérénité +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75310,14 +75610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur +8000 (Max 1800)"
+                    "formatted": "Jauge de gain de Sérénité +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75362,14 +75662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse +8000 (Max 1800)"
+                    "formatted": "Jauge d'Amour +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75414,14 +75714,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur +8000 (Max 1800)"
+                    "formatted": "Jauge d'Endurance +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75466,14 +75766,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir +8000 (Max 1800)"
+                    "formatted": "Jauge de Maturité +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75518,14 +75818,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire +8000 (Max 1800)"
+                    "formatted": "Jauge d'Expérience de monture +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75800,14 +76100,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Baffeur + (Max 1800)"
+                    "formatted": "Jauge de perte de Sérénité + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75852,14 +76152,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Caresseur + (Max 1800)"
+                    "formatted": "Jauge de gain de Sérénité + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75904,14 +76204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Dragofesse + (Max 1800)"
+                    "formatted": "Jauge d'Amour + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75956,14 +76256,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Foudroyeur + (Max 1800)"
+                    "formatted": "Jauge d'Endurance + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76008,14 +76308,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge d'Abreuvoir + (Max 1800)"
+                    "formatted": "Jauge de Maturité + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76060,14 +76360,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Jauge de Mangeoire + (Max 1800)"
+                    "formatted": "Jauge d'Expérience de monture + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76325,14 +76625,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Baffeur +2000 (Max )"
+                    "formatted": "Jauge de perte de Sérénité +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76382,14 +76682,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Caresseur +2000 (Max )"
+                    "formatted": "Jauge de gain de Sérénité +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76439,14 +76739,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Dragofesse +2000 (Max )"
+                    "formatted": "Jauge d'Amour +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76496,14 +76796,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Foudroyeur +2000 (Max )"
+                    "formatted": "Jauge d'Endurance +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76553,14 +76853,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge d'Abreuvoir +2000 (Max )"
+                    "formatted": "Jauge de Maturité +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76610,14 +76910,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Mangeoire +2000 (Max )"
+                    "formatted": "Jauge d'Expérience de monture +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76798,14 +77098,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Baffeur +4000 (Max )"
+                    "formatted": "Jauge de perte de Sérénité +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -76855,14 +77155,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Caresseur +4000 (Max )"
+                    "formatted": "Jauge de gain de Sérénité +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -76912,14 +77212,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Dragofesse +4000 (Max )"
+                    "formatted": "Jauge d'Amour +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -76969,14 +77269,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Foudroyeur +4000 (Max )"
+                    "formatted": "Jauge d'Endurance +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77026,14 +77326,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge d'Abreuvoir +4000 (Max )"
+                    "formatted": "Jauge de Maturité +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77083,14 +77383,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Mangeoire +4000 (Max )"
+                    "formatted": "Jauge d'Expérience de monture +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77286,14 +77586,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Baffeur +6000 (Max )"
+                    "formatted": "Jauge de perte de Sérénité +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77343,14 +77643,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Caresseur +6000 (Max )"
+                    "formatted": "Jauge de gain de Sérénité +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77400,14 +77700,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Dragofesse +6000 (Max )"
+                    "formatted": "Jauge d'Amour +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77457,14 +77757,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Foudroyeur +6000 (Max )"
+                    "formatted": "Jauge d'Endurance +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77514,14 +77814,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge d'Abreuvoir +6000 (Max )"
+                    "formatted": "Jauge de Maturité +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77571,14 +77871,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Mangeoire +6000 (Max )"
+                    "formatted": "Jauge d'Expérience de monture +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77759,14 +78059,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Baffeur +8000 (Max )"
+                    "formatted": "Jauge de perte de Sérénité +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -77816,14 +78116,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Caresseur +8000 (Max )"
+                    "formatted": "Jauge de gain de Sérénité +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -77873,14 +78173,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Dragofesse +8000 (Max )"
+                    "formatted": "Jauge d'Amour +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -77930,14 +78230,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Foudroyeur +8000 (Max )"
+                    "formatted": "Jauge d'Endurance +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -77987,14 +78287,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge d'Abreuvoir +8000 (Max )"
+                    "formatted": "Jauge de Maturité +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78044,14 +78344,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Mangeoire +8000 (Max )"
+                    "formatted": "Jauge d'Expérience de monture +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78247,14 +78547,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Baffeur + (Max)",
+                        "name": "Jauge de perte de Sérénité + (Max)",
                         "id": 265,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Baffeur + (Max )"
+                    "formatted": "Jauge de perte de Sérénité + (Max )"
                 }
             ],
             "pods": 1
@@ -78304,14 +78604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Caresseur + (Max)",
+                        "name": "Jauge de gain de Sérénité + (Max)",
                         "id": 263,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Caresseur + (Max )"
+                    "formatted": "Jauge de gain de Sérénité + (Max )"
                 }
             ],
             "pods": 1
@@ -78361,14 +78661,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Dragofesse + (Max)",
+                        "name": "Jauge d'Amour + (Max)",
                         "id": 268,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Dragofesse + (Max )"
+                    "formatted": "Jauge d'Amour + (Max )"
                 }
             ],
             "pods": 1
@@ -78418,14 +78718,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Foudroyeur + (Max)",
+                        "name": "Jauge d'Endurance + (Max)",
                         "id": 267,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Foudroyeur + (Max )"
+                    "formatted": "Jauge d'Endurance + (Max )"
                 }
             ],
             "pods": 1
@@ -78475,14 +78775,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge d'Abreuvoir + (Max)",
+                        "name": "Jauge de Maturité + (Max)",
                         "id": 270,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge d'Abreuvoir + (Max )"
+                    "formatted": "Jauge de Maturité + (Max )"
                 }
             ],
             "pods": 1
@@ -78532,14 +78832,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Jauge de Mangeoire + (Max)",
+                        "name": "Jauge d'Expérience de monture + (Max)",
                         "id": 269,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Jauge de Mangeoire + (Max )"
+                    "formatted": "Jauge d'Expérience de monture + (Max )"
                 }
             ],
             "pods": 1
@@ -79603,7 +79903,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26020-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26020-128.png"
             },
-            "description": "Grâce au pouvoir du Tsunami, les soins neutres appliqués par une arme sont transformés en soins associés à l'élément Eau.\nL'enchantement ne provoque aucune diminution des soins de base.",
+            "description": "Grâce au pouvoir du Tsunami, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Eau.\nL'enchantement ne provoque aucune diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1536,
@@ -79650,7 +79950,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26024-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26024-128.png"
             },
-            "description": "Grâce au pouvoir du Séisme, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Terre.\nL'enchantement ne provoque aucune diminution des soins de base.",
+            "description": "Grâce au pouvoir du Séisme, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Terre.\nL'enchantement ne provoque aucune diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1538,
@@ -79697,7 +79997,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26023-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26023-128.png"
             },
-            "description": "Grâce au pouvoir de la Secousse, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Terre.\nL'enchantement provoque une forte diminution des soins de base.",
+            "description": "Grâce au pouvoir de la Secousse, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Terre.\nL'enchantement provoque une forte diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1528,
@@ -79744,7 +80044,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26019-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26019-128.png"
             },
-            "description": "Grâce au pouvoir du Crachin, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Eau.\nL'enchantement provoque une forte diminution des soins de base.",
+            "description": "Grâce au pouvoir du Crachin, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Eau.\nL'enchantement provoque une forte diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1527,
@@ -79791,7 +80091,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26025-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26025-128.png"
             },
-            "description": "Grâce au pouvoir du Courant d'Air, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Air.\nL'enchantement provoque une forte diminution des soins de base.",
+            "description": "Grâce au pouvoir du Courant d'Air, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Air.\nL'enchantement provoque une forte diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1529,
@@ -79838,7 +80138,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26021-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26021-128.png"
             },
-            "description": "Grâce au pouvoir de l'Étincelle, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Feu.\nL'enchantement provoque une forte diminution des dommages de base.",
+            "description": "Grâce au pouvoir de l'Étincelle, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Feu.\nL'enchantement provoque une forte diminution des dommages de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1526,
@@ -79885,7 +80185,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26026-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26026-128.png"
             },
-            "description": "Grâce au pouvoir de l'Ouragan, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Air.\nL'enchantement ne provoque aucune diminution des soins de base.",
+            "description": "Grâce au pouvoir de l'Ouragan, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Air.\nL'enchantement ne provoque aucune diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1537,
@@ -79932,7 +80232,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26022-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26022-128.png"
             },
-            "description": "Grâce au pouvoir de l'Incendie, les soins neutres infligés par une arme sont transformés en soins associés à l'élément Feu.\nL'enchantement ne provoque aucune diminution des soins de base.",
+            "description": "Grâce au pouvoir de l'Incendie, les soins neutres prodigués par une arme sont transformés en soins associés à l'élément Feu.\nL'enchantement ne provoque aucune diminution des soins de base.",
             "recipe": [
                 {
                     "item_ankama_id": 1535,
@@ -80286,7 +80586,382 @@
             "pods": 0
         },
         {
-            "ankama_id": 34675,
+            "ankama_id": 34630,
+            "name": "Revanche Turquoise",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136168-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136168-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34631,
+            "name": "Revanche Pourpre",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136163-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136163-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34632,
+            "name": "Revanche d'Émeraude",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136164-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136164-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34633,
+            "name": "Revanche Ocre",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136165-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136165-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34634,
+            "name": "Revanche d'Ébène",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136167-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136167-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34635,
+            "name": "Revanche d'Ivoire",
+            "type": {
+                "name": "Clef",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136166-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136166-128.png"
+            },
+            "description": "La rancœur contenue dans cet artéfact est la promesse d'un affrontement titanesque.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34756,
+            "name": "Fragment de Dracorune Pourpre",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26038-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26038-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34757,
+            "name": "Fragment de Dracorune Émeraude",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26037-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26037-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34758,
+            "name": "Fragment de Dracorune Turquoise",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26039-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26039-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34759,
+            "name": "Fragment de Dracorune Ocre",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26040-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26040-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34760,
+            "name": "Fragment de Dracorune Ivoire",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26041-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26041-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34761,
+            "name": "Fragment de Dracorune Ébène",
+            "type": {
+                "name": "Fragment de Dracorune",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26042-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26042-128.png"
+            },
+            "description": "Ce fragment, issu de la Source, renferme un pouvoir extraordinaire.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34878,
+            "name": "Queue de Charbosaure",
+            "type": {
+                "name": "Queue",
+                "id": 143
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24544-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24544-128.png"
+            },
+            "description": "Les braises qui recouvrent les Charbosaures continuent de se consumer longtemps après leur trépas.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34879,
+            "name": "Bourgeon de Mandragon",
+            "type": {
+                "name": "Bourgeon",
+                "id": 94
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24546-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24546-128.png"
+            },
+            "description": "Il semblerait que les Mandragons continuent de fleurir même après leur mort. Certains de leurs bourgeons n'éclosent d'ailleurs qu'à cette occasion.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34880,
+            "name": "Bec de Zéphyverne",
+            "type": {
+                "name": "Os",
+                "id": 2
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24545-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24545-128.png"
+            },
+            "description": "Il est déconseillé de prêter l'oreille aux murmures qui s'en échappent. Certains secrets auraient mieux fait de se perdre dans le vent.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34881,
+            "name": "Ektoplâsme",
+            "type": {
+                "name": "Ressource diverse",
+                "id": 229
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24548-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24548-128.png"
+            },
+            "description": "Cette substance est ce qu'il semble rester d'une Ombrâme. On peut en retrouver une quantité immense au fond du Puits des Âmes.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34882,
+            "name": "Écaille prismantique",
+            "type": {
+                "name": "Peau",
+                "id": 77
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24547-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24547-128.png"
+            },
+            "description": "Selon l'angle sous lequel on l'observe, sa surface laisse entrevoir des couleurs insoupçonnées. Il serait vain de chercher à toutes les répertorier.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34883,
+            "name": "Aileron de Thalassydre",
+            "type": {
+                "name": "Ressource diverse",
+                "id": 229
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24549-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24549-128.png"
+            },
+            "description": "Il est des choses que les profondeurs ne restituent jamais sans raison.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34884,
+            "name": "Masque de la Colère",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24550-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24550-128.png"
+            },
+            "description": "La violence est parfois le dernier rempart de la bienveillance.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34885,
+            "name": "Masque du Fardeau",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24552-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24552-128.png"
+            },
+            "description": "Ceux qui portent la mémoire du monde ploient sous le poids de ses fautes.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34886,
+            "name": "Masque de la Mélancolie",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24551-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24551-128.png"
+            },
+            "description": "À force de parcourir le monde, on finit par n'appartenir à aucun lieu.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34887,
+            "name": "Masque de l'Amertume",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24554-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24554-128.png"
+            },
+            "description": "Tous les chemins ne mènent qu'à une seule issue, la mort.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34888,
+            "name": "Masque du Déni",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24553-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24553-128.png"
+            },
+            "description": "Douter de ses convictions, c'est renoncer à la justice.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34889,
+            "name": "Tiare de la Doyenne",
+            "type": {
+                "name": "Vêtement",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24555-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24555-128.png"
+            },
+            "description": "Nul ne devrait aspirer à gouverner avant d'avoir appris à renoncer.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34890,
+            "name": "Vertèbre de Zuhul",
+            "type": {
+                "name": "Os",
+                "id": 2
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24556-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24556-128.png"
+            },
+            "description": "",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34938,
             "name": "Ovaton",
             "type": {
                 "name": "Ressource diverse",

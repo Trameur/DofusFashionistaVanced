@@ -28016,17 +28016,28 @@
         },
         {
             "ankama_id": 11994,
-            "name": "Ein Paar urige Wegwerf-Skier",
+            "name": "Ein Paar Ski für den Transport von Frigost",
             "type": {
                 "name": "Gebrauchsgegenstände",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
             },
             "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Transport von Frigost gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28046,17 +28057,28 @@
         },
         {
             "ankama_id": 11995,
-            "name": "Ein Paar Wegwerf-Gleitskier",
+            "name": "Ein Paar Ski für das Gewächshaus des Königlichen Fressmuts",
             "type": {
                 "name": "Gebrauchsgegenstände",
                 "id": 20
             },
-            "level": 1,
+            "level": 130,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
             },
             "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Gewächshaus des Königlichen Fressmuts gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28076,17 +28098,28 @@
         },
         {
             "ankama_id": 11996,
-            "name": "Ein Paar Wegwerf-Schattenskier",
+            "name": "Ein Paar Ski für die King Ping Grotte",
             "type": {
                 "name": "Gebrauchsgegenstände",
                 "id": 20
             },
-            "level": 1,
+            "level": 140,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
             },
-            "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zur King Ping Grotte gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zur King Ping Grotte hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28106,17 +28139,28 @@
         },
         {
             "ankama_id": 11997,
-            "name": "Ein Paar Wegwerf-Langlaufskier",
+            "name": "Ein Paar Ski für das Stille Örtchen von Frigost",
             "type": {
                 "name": "Gebrauchsgegenstände",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
             },
             "description": "Mit diesen günstigen Skier werdet ihr auf dem Schnee bis zum Stillen Örtchen gleiten können.\nWarnung: Diese Skier nutzen sich unheimlich schnell ab. Nach nur einer Verwendung sind sie schon nicht mehr verwendbar!",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -64427,7 +64471,7 @@
         },
         {
             "ankama_id": 20993,
-            "name": "Gebrochenes Herz",
+            "name": "Herzschmerz",
             "type": {
                 "name": "Emote-Schriftrolle",
                 "id": 46
@@ -89018,15 +89062,32 @@
             },
             "description": "Es heißt, Oktapodas habe Ankertinte benutzt, um sich von einem Ort zum anderen zu transportieren. Fischer aus der Welt der Zwölf scheinen eine Ankertinte entwickelt zu haben, mit der man sich an einen bestimmten Ort begeben kann.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Mindestens Stufe {0}",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Mindestens Stufe {0}",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Abonniert",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89072,15 +89133,32 @@
             },
             "description": "Es heißt, Oktapodas habe Ankertinte benutzt, um sich von einem Ort zum anderen zu transportieren. Fischer aus der Welt der Zwölf scheinen eine Ankertinte entwickelt zu haben, mit der man sich an einen bestimmten Ort begeben kann.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Mindestens Stufe {0}",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Mindestens Stufe {0}",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Abonniert",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89126,15 +89204,32 @@
             },
             "description": "Es heißt, Oktapodas habe Ankertinte benutzt, um sich von einem Ort zum anderen zu transportieren. Fischer aus der Welt der Zwölf scheinen eine Ankertinte entwickelt zu haben, mit der man sich an einen bestimmten Ort begeben kann.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Mindestens Stufe {0}",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Mindestens Stufe {0}",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Abonniert",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89180,15 +89275,32 @@
             },
             "description": "Es heißt, Oktapodas habe Ankertinte benutzt, um sich von einem Ort zum anderen zu transportieren. Fischer aus der Welt der Zwölf scheinen eine Ankertinte entwickelt zu haben, mit der man sich an einen bestimmten Ort begeben kann.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Mindestens Stufe {0}",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Mindestens Stufe {0}",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Abonniert",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -119360,7 +119472,7 @@
             "effects": [
                 {
                     "int_minimum": 4,
-                    "int_maximum": 425,
+                    "int_maximum": 421,
                     "type": {
                         "name": "Befreit eine Monstergruppe",
                         "id": 264,
@@ -128320,7 +128432,7 @@
         },
         {
             "ankama_id": 34284,
-            "name": "Truhe des Söldners (1–20)",
+            "name": "Truhe des Söldners (10 und 20)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128363,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Truhe des Söldners (21–40)",
+            "name": "Truhe des Söldners (30 und 40)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128406,7 +128518,7 @@
         },
         {
             "ankama_id": 34286,
-            "name": "Truhe des Söldners (41–60)",
+            "name": "Truhe des Söldners (50 und 60)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128449,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Truhe des Söldners (61–80)",
+            "name": "Truhe des Söldners (70 und 80)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128492,7 +128604,7 @@
         },
         {
             "ankama_id": 34288,
-            "name": "Truhe des Söldners (81–100)",
+            "name": "Truhe des Söldners (90 und 100)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128535,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Truhe des Söldners (101–120)",
+            "name": "Truhe des Söldners (110 und 120)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128578,7 +128690,7 @@
         },
         {
             "ankama_id": 34290,
-            "name": "Truhe des Söldners (121–140)",
+            "name": "Truhe des Söldners (130 und 140)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128621,7 +128733,7 @@
         },
         {
             "ankama_id": 34291,
-            "name": "Truhe des Söldners (141–160)",
+            "name": "Truhe des Söldners (150 und 160)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128664,7 +128776,7 @@
         },
         {
             "ankama_id": 34292,
-            "name": "Truhe des Söldners (161–180)",
+            "name": "Truhe des Söldners (170 und 180)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128707,12 +128819,12 @@
         },
         {
             "ankama_id": 34293,
-            "name": "Truhe des Söldners (181–199)",
+            "name": "Truhe des Söldners (190)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
             },
-            "level": 199,
+            "level": 190,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/14122-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/14122-128.png"
@@ -131962,6 +132074,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34653,
+            "name": "Geschichte von Zabelle – Kapitel 7",
+            "type": {
+                "name": "Schriftstück",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden.",
+            "effects": [
+                {
+                    "int_minimum": 780,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "zu Rate ziehen",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 zu Rate ziehen"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34654,
+            "name": "Geschichte von Zabelle – Kapitel 8",
+            "type": {
+                "name": "Schriftstück",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Ihr habt das legendäre Abenteuer von Welsh und Shedar im Fernsehen verfolgt. Und jetzt wollt ihr mehr davon? Durch aufmerksame Lektüre dieses Auszugs könnt ihr euch auf die Spuren von Königin Zabelle begeben ... vorausgesetzt, ihr liebt Abenteuer und scheut euch nicht davor, die Welt zu erkunden.",
+            "effects": [
+                {
+                    "int_minimum": 781,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "zu Rate ziehen",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 zu Rate ziehen"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Geschichte von Zabelle – Gesamtausgabe",
             "type": {
@@ -132000,6 +132198,36 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34691,
+            "name": "Die Bellaphon-Familie",
+            "type": {
+                "name": "Schriftstück",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25131-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25131-128.png"
+            },
+            "description": "Verschiedene Informationen über die Bellaphonen.",
+            "effects": [
+                {
+                    "int_minimum": 787,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "zu Rate ziehen",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 zu Rate ziehen"
                 }
             ],
             "pods": 1
@@ -132125,66 +132353,6 @@
             "pods": 0
         },
         {
-            "ankama_id": 34712,
-            "name": "Apfelkompott",
-            "type": {
-                "name": "Event-Nahrung",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
-            },
-            "description": "Dieses Kompott ist in der Gegend der Quelle äußerst beliebt, da es aus regionalem Obst zubereitet wird – den Belläpfeln.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34713,
-            "name": "Zwiebelsuppe",
-            "type": {
-                "name": "Event-Nahrung",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
-            },
-            "description": "So einfach und doch so lecker! Diese Suppe ist so köstlich, dass man vor Freude weinen könnte.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34714,
-            "name": "Zimt-Madeleines",
-            "type": {
-                "name": "Event-Nahrung",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49172-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49172-128.png"
-            },
-            "description": "Ihre fluffige Konsistenz ist ebenso unwiderstehlich wie der Duft, den diese frisch gebackenen Madeleines verströmen.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34715,
-            "name": "Welsh und Shedar",
-            "type": {
-                "name": "Event-Nahrung",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49173-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49173-128.png"
-            },
-            "description": "Käse schließt den Magen! Was könnte es also Besseres geben, um eine Mahlzeit zu beenden? In Käse marinierter Käse, mit Käse bestreut und auf einem Bett aus Käse. Danach kann man einfach nichts anderes mehr essen.",
-            "pods": 0
-        },
-        {
             "ankama_id": 34799,
             "name": "Diplom „König der Küche“",
             "type": {
@@ -132226,6 +132394,1039 @@
                 }
             ],
             "pods": 1
+        },
+        {
+            "ankama_id": 34811,
+            "name": "Ein Paar Ski für das Wrack der Black Rogg",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 150,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Wrack der Black Rogg hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34812,
+            "name": "Ein Paar Ski für das Grabgewölbe der Obsidianter",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 160,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Grabgewölbe der Obsidianter hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34813,
+            "name": "Ein Paar Ski für den Eisfuxbau",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 170,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Eisfuxbaus hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34814,
+            "name": "Ein Paar Ski für das Verschüttete Dorf",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Verschütteten Dorfs hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34815,
+            "name": "Ein Paar Ski für den Unterschlupf des Korrianders",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Unterschlupf des Korrianders hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34816,
+            "name": "Ein Paar Ski für das Königreich der Eishammer",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Königreichs der Eishammer hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34817,
+            "name": "Ein Paar Ski für die Höhlen des Daxolossus",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu den Höhlen des Daxolossus hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34818,
+            "name": "Ein Paar Ski für den Barbärenstock",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Barbärenstocks hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34819,
+            "name": "Ein Paar Ski für das Schloss von Graf Primzahl",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Schlosses von Graf Primzahl hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34820,
+            "name": "Ein Paar Ski für Nilezas Laboratorium",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Nilezas Laboratorium hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34821,
+            "name": "Ein Paar Ski für Sylarghs Transport",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Sylarghs Transport hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34822,
+            "name": "Ein Paar Ski für R. Klimms privates Gesellschaftszimmer",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu R. Klimms privatem Gesellschaftszimmer hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34823,
+            "name": "Ein Paar Ski für Missiz Frizz' Kaltschmiede",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zu Missiz Frizz' Kaltschmiede hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34824,
+            "name": "Ein Paar Ski für den Clepsydre-Turm",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang des Clepsydre-Turms hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34825,
+            "name": "Ein Paar Ski für die Kaserne des Ewigen Tages",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Dank dieser günstigen Skier könnt ihr über den Schnee bis zum Eingang der Kaserne des Ewigen Tages hinübergleiten.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34838,
+            "name": "Bellaphon-Elixier",
+            "type": {
+                "name": "Teleportationstrank",
+                "id": 25
+            },
+            "level": 15,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/12817-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/12817-128.png"
+            },
+            "description": "Ein guter Schluck und ihr werdet zum Sram-Tempel teleportiert. Bekannte Nebenwirkungen: Koliken, Erscheinung der Schwiegermutter, Haarausfall, Schakalgestank, offene Schnürsenkel, rote Ampelwelle.",
+            "recipe": [
+                {
+                    "item_ankama_id": 1770,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1773,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1775,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1777,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 376,
+                    "item_subtype": "resources",
+                    "quantity": 1
+                }
+            ],
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 45,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 2
+        },
+        {
+            "ankama_id": 34857,
+            "name": "Bellaphon – Körper (Avantgarde)",
+            "type": {
+                "name": "Körper",
+                "id": 251
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/327019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/327019-128.png"
+            },
+            "description": "Diese neue Körperform bietet euch eine weitere Gelegenheit, eure Erscheinung im Spiegel zu bewundern.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Schaltet einen Körper frei",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Schaltet einen Körper frei"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Schaltet einen Körper frei",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Schaltet einen Körper frei"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34858,
+            "name": "Bellaphon – Gesicht (Avantgarde)",
+            "type": {
+                "name": "Gesicht",
+                "id": 231
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/326019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/326019-128.png"
+            },
+            "description": "Vergewissert euch, dass eure Frisur gut sitzt, bevor ihr euch in die Haare bekommt.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Zusätzliches Gesicht",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Zusätzliches Gesicht"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Zusätzliches Gesicht",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Zusätzliches Gesicht"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34859,
+            "name": "Bellaphon – Avantgarde-Pose",
+            "type": {
+                "name": "Posen",
+                "id": 250
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/325019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/325019-128.png"
+            },
+            "description": "Mit dieser neuen Pose könnt ihr für ein bisschen mehr Abwechslung sorgen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Schaltet eine Pose frei",
+                        "id": 266,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Schaltet eine Pose frei"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 0
         },
         {
             "ankama_id": 34892,
@@ -132309,6 +133510,391 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34997,
+            "name": "Diplom „Verrückter von Incarnam“",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Dieses Diplom verleiht den Titel „Verrückter von Incarnam“.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Verrückter von Incarnam"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35012,
+            "name": "Arsenal",
+            "type": {
+                "name": "Emote-Schriftrolle",
+                "id": 46
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25286-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25286-128.png"
+            },
+            "description": "Mit dieser Schriftrolle könnt ihr das Emote „Arsenal“ erlernen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 354,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Emote 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35013,
+            "name": "Quellen-Prunkset",
+            "type": {
+                "name": "Prunkset",
+                "id": 219
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/165215-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/165215-128.png"
+            },
+            "description": "Eine kleine Box voll wunderbarer Gegenstände.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35057,
+            "name": "Diplom „Adventsgardist“",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Dieses Diplom verleiht den Titel „Adventsgardist“.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Adventsgardist"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35075,
+            "name": "„Epi Manie 657“-Diplom",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Dieses Diplom verleiht den Titel „Epi Manie 657“.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Epi Manie 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35076,
+            "name": "„Figuwensammlew 657“-Diplom",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Dieses Diplom verleiht den Titel „Figuwensammlew 657“.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Figuwensammlew 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35077,
+            "name": "„Kwönig für einen Tag 657“-Diplom",
+            "type": {
+                "name": "Titel-Schriftrolle",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Dieses Diplom verleiht den Titel „Kwönig für einen Tag 657“.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Kwönig für einen Tag 657"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "An den Charakter gebunden",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "An den Charakter gebunden"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35078,
+            "name": "Erneute Abschrift eines Trauergedichts",
+            "type": {
+                "name": "Schriftstück",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "Eine wortwörtliche Wiedergabe der Worte, die damals an die Bellaphone gerichtet wurden.",
+            "effects": [
+                {
+                    "int_minimum": 805,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "zu Rate ziehen",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "0 zu Rate ziehen"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35093,
+            "name": "Ein Paar Skier vom Schiff zum Qualbatross-Felsen",
+            "type": {
+                "name": "Gebrauchsgegenstände",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Mit diesem billigen Paar Skier könnt ihr über den Schnee bis zum Schiff gleiten, das zum Qualbatross-Felsen fährt.\nAchtung! Da diese Skier nicht besonders haltbar sind, werden sie nach einer Anwendung bereits unbrauchbar.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
                 }
             ],
             "pods": 1

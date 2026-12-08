@@ -28016,17 +28016,28 @@
         },
         {
             "ankama_id": 11994,
-            "name": "Esquíes rústicos desechables",
+            "name": "Esquíes del transportador frigosteño",
             "type": {
                 "name": "Objeto utilizable",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
             },
             "description": "Gracias a este par de esquís baratos, podrás ir deslizándote sobre la nieve hasta el transportador frigosteño.\n¡Atención! Estos esquís se usan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28046,17 +28057,28 @@
         },
         {
             "ankama_id": 11995,
-            "name": "Esquíes escurridizos desechables",
+            "name": "Esquíes del Invernáculo del Jalamut Real",
             "type": {
                 "name": "Objeto utilizable",
                 "id": 20
             },
-            "level": 1,
+            "level": 130,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
             },
             "description": "Gracias a este par de esquís baratos, podrás ir deslizándote sobre la nieve hasta el Invernáculo de Jalamut Real.\n¡Atención! Estos esquís se usan muy rápido y acabarán destrozados tras haberlos utilizado una vez.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28076,17 +28098,28 @@
         },
         {
             "ankama_id": 11996,
-            "name": "Esquíes oscuros desechables",
+            "name": "Esquíes de la Excavación del Morsagüino Real",
             "type": {
                 "name": "Objeto utilizable",
                 "id": 20
             },
-            "level": 1,
+            "level": 140,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
             },
-            "description": "Gracias a este par de esquís baratos, podrás ir deslizándote sobre la nieve hasta la Excavación de Morsagüino Real.\n¡Atención! Estos esquís se usan muy rápido y acabarán destrozados después de que los uses.",
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la Excavación del Morsagüino Real.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -28106,17 +28139,28 @@
         },
         {
             "ankama_id": 11997,
-            "name": "Esquíes ligeros desechables",
+            "name": "Esquíes del burgo de Frigost",
             "type": {
                 "name": "Objeto utilizable",
                 "id": 20
             },
-            "level": 1,
+            "level": 90,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
             },
             "description": "Gracias a este par de esquís baratos, podrás ir deslizándote sobre la nieve hasta la entrada del burgo de Frigost.\n¡Atención! Estos esquís se usan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
             "effects": [
                 {
                     "int_minimum": 0,
@@ -89018,15 +89062,32 @@
             },
             "description": "Dicen que Oktapodas usaba anklas para desplazarse de un lugar a otro. Parece que unos pescadores del Mundo de los Doce han diseñado un ankla con la que llegar a un lugar concreto.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Tener nivel {0} o mayor",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Tener nivel {0} o mayor",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Estar abonado",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89072,15 +89133,32 @@
             },
             "description": "Dicen que Oktapodas usaba anklas para desplazarse de un lugar a otro. Parece que unos pescadores del Mundo de los Doce han diseñado un ankla con la que llegar a un lugar concreto.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Tener nivel {0} o mayor",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Tener nivel {0} o mayor",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Estar abonado",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89126,15 +89204,32 @@
             },
             "description": "Dicen que Oktapodas usaba anklas para desplazarse de un lugar a otro. Parece que unos pescadores del Mundo de los Doce han diseñado un ankla con la que llegar a un lugar concreto.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Tener nivel {0} o mayor",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Tener nivel {0} o mayor",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Estar abonado",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -89180,15 +89275,32 @@
             },
             "description": "Dicen que Oktapodas usaba anklas para desplazarse de un lugar a otro. Parece que unos pescadores del Mundo de los Doce han diseñado un ankla con la que llegar a un lugar concreto.",
             "conditions": {
-                "condition": {
-                    "operator": ">",
-                    "int_value": 49,
-                    "element": {
-                        "name": "Tener nivel {0} o mayor",
-                        "id": 200
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": ">",
+                            "int_value": 49,
+                            "element": {
+                                "name": "Tener nivel {0} o mayor",
+                                "id": 200
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 1,
+                            "element": {
+                                "name": "Estar abonado",
+                                "id": 252
+                            }
+                        },
+                        "is_operand": true
                     }
-                },
-                "is_operand": true
+                ]
             },
             "effects": [
                 {
@@ -119360,7 +119472,7 @@
             "effects": [
                 {
                     "int_minimum": 4,
-                    "int_maximum": 425,
+                    "int_maximum": 421,
                     "type": {
                         "name": "Libera un grupo de monstruos",
                         "id": 264,
@@ -128320,7 +128432,7 @@
         },
         {
             "ankama_id": 34284,
-            "name": "Cofre de mercenario (1-20)",
+            "name": "Cofre de mercenario (10 y 20)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128363,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Cofre de mercenario (21-40)",
+            "name": "Cofre de mercenario (30 y 40)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128406,7 +128518,7 @@
         },
         {
             "ankama_id": 34286,
-            "name": "Cofre de mercenario (41-60)",
+            "name": "Cofre de mercenario (50 y 60)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128449,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Cofre de mercenario (61-80)",
+            "name": "Cofre de mercenario (70 y 80)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128492,7 +128604,7 @@
         },
         {
             "ankama_id": 34288,
-            "name": "Cofre de mercenario (81-100)",
+            "name": "Cofre de mercenario (90 y 100)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128535,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Cofre de mercenario (101-120)",
+            "name": "Cofre de mercenario (110 y 120)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128578,7 +128690,7 @@
         },
         {
             "ankama_id": 34290,
-            "name": "Cofre de mercenario (121-140)",
+            "name": "Cofre de mercenario (130 y 140)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128621,7 +128733,7 @@
         },
         {
             "ankama_id": 34291,
-            "name": "Cofre de mercenario (141-160)",
+            "name": "Cofre de mercenario (150 y 160)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128664,7 +128776,7 @@
         },
         {
             "ankama_id": 34292,
-            "name": "Cofre de mercenario (161-180)",
+            "name": "Cofre de mercenario (170 y 180)",
             "type": {
                 "name": "Cofre",
                 "id": 84
@@ -128707,12 +128819,12 @@
         },
         {
             "ankama_id": 34293,
-            "name": "Cofre de mercenario (181-199)",
+            "name": "Cofre de mercenario (190)",
             "type": {
                 "name": "Cofre",
                 "id": 84
             },
-            "level": 199,
+            "level": 190,
             "image_urls": {
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/14122-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/14122-128.png"
@@ -129496,7 +129608,7 @@
         },
         {
             "ankama_id": 34333,
-            "name": "Silbar",
+            "name": "Chiflar",
             "type": {
                 "name": "Pergamino de actitud",
                 "id": 46
@@ -129506,7 +129618,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25278-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25278-128.png"
             },
-            "description": "Con este pergamino, podrás aprender la actitud Silbar.",
+            "description": "Con este pergamino, podrás aprender la actitud Chiflar.",
             "effects": [
                 {
                     "int_minimum": 350,
@@ -131962,6 +132074,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34653,
+            "name": "Historia de Zabelle - Capítulo 7",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro.",
+            "effects": [
+                {
+                    "int_minimum": 780,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34654,
+            "name": "Historia de Zabelle - Capítulo 8",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro.",
+            "effects": [
+                {
+                    "int_minimum": 781,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Historia de Zabelle - Obra completa",
             "type": {
@@ -132000,6 +132198,36 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Ligado a un personaje"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34691,
+            "name": "El linaje belíade",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25131-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25131-128.png"
+            },
+            "description": "Información diversa sobre los belíades.",
+            "effects": [
+                {
+                    "int_minimum": 787,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
                 }
             ],
             "pods": 1
@@ -132125,66 +132353,6 @@
             "pods": 0
         },
         {
-            "ankama_id": 34712,
-            "name": "Compota de manzana",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
-            },
-            "description": "Esta compota es muy popular en la Fuente, ya que se elabora con una fruta de la zona: las belinzanas.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34713,
-            "name": "Sopa de cebolla",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
-            },
-            "description": "Tan sencilla como sabrosa, esta sopa está para llorar de gusto.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34714,
-            "name": "Magdalenas de canela",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49172-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49172-128.png"
-            },
-            "description": "Recién salidas del horno, estas magdalenas desprenden un aroma solo comparable a lo esponjosas que están.",
-            "pods": 0
-        },
-        {
-            "ankama_id": 34715,
-            "name": "Welsh y Shedar",
-            "type": {
-                "name": "Comida de evento",
-                "id": 256
-            },
-            "level": 1,
-            "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49173-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49173-128.png"
-            },
-            "description": "¿Qué mejor forma de terminar una comida que con queso? Queso marinado en queso, espolvoreado con queso y servido sobre un lecho de queso. Después de esto, imposible comer nada más.",
-            "pods": 0
-        },
-        {
             "ankama_id": 34799,
             "name": "Diploma de rey de la cocina",
             "type": {
@@ -132226,6 +132394,1039 @@
                 }
             ],
             "pods": 1
+        },
+        {
+            "ankama_id": 34811,
+            "name": "Esquíes de los Restos del Roca Negra",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 150,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta los Restos del Roca Negra.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34812,
+            "name": "Esquíes del Hipogeo del Obsidiantre",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 160,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta el Hipogeo del Obsidiantre.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34813,
+            "name": "Esquíes de la Guarida de los Gélifux",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 170,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada de la Guarida de los Gélifux.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34814,
+            "name": "Esquíes del Pueblo Sepultado",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada del Pueblo Sepultado.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34815,
+            "name": "Esquíes del Antro del Cil",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 180,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta el Antro del Cil.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34816,
+            "name": "Esquíes del reino de los Martillelo",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada del reino de los Martillelo.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34817,
+            "name": "Esquíes de las Cavernas de Tejossus",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta las Cavernas de Tejossus.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34818,
+            "name": "Esquíes de la colmena de los golosotes",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 190,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada de la colmena de los golosotes.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34819,
+            "name": "Esquíes del castillo de Kontatrás",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada del castillo de Kontatrás.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34820,
+            "name": "Esquíes del Laboratorio de Nileza",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta el Laboratorio de Nileza.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34821,
+            "name": "Esquíes del Transportador de Sylargh",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta el Transportador de Sylargh.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34822,
+            "name": "Esquíes de la Sala Privada de Klim",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la Sala Privada de Klim.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34823,
+            "name": "Esquíes de la Forjafría de Mizz Frizz",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24910-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24910-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la Forjafría de Mizz Frizz.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34824,
+            "name": "Esquíes de la torre de la clepsidra",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24911-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24911-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada de la torre de la clepsidra.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34825,
+            "name": "Esquíes del cuartel del Día sin Fin",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24908-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24908-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta la entrada del cuartel del Día sin Fin.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34838,
+            "name": "Elixir belíade",
+            "type": {
+                "name": "Pócima de teletransportación",
+                "id": 25
+            },
+            "level": 15,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/12817-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/12817-128.png"
+            },
+            "description": "Un buen trago y te teletransportarás al templo de Sram. Efectos secundarios conocidos: cólicos, apariciones de la suegra, caída del pelo, aliento de wauwau muerto, cordones sueltos y muchos semáforos en rojo.",
+            "recipe": [
+                {
+                    "item_ankama_id": 1770,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1773,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1775,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 1777,
+                    "item_subtype": "resources",
+                    "quantity": 5
+                },
+                {
+                    "item_ankama_id": 376,
+                    "item_subtype": "resources",
+                    "quantity": 1
+                }
+            ],
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 45,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
+                }
+            ],
+            "pods": 2
+        },
+        {
+            "ankama_id": 34857,
+            "name": "Belíade - Cuerpo vanguardista",
+            "type": {
+                "name": "Cuerpo",
+                "id": 251
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/327019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/327019-128.png"
+            },
+            "description": "Esta nueva apariencia de cuerpo te ofrece una nueva oportunidad de pasarte el día admirando tu reflejo en el espejo.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloquea un cuerpo",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloquea un cuerpo"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloquea un cuerpo",
+                        "id": 272,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloquea un cuerpo"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34858,
+            "name": "Belíade - Cara vanguardista",
+            "type": {
+                "name": "Cara",
+                "id": 231
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/326019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/326019-128.png"
+            },
+            "description": "Antes de cardarte el moño, asegúrate de que esté bien hecho.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Cara adicional",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Cara adicional"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Cara adicional",
+                        "id": 247,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Cara adicional"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34859,
+            "name": "Belíade - Pose vanguardista",
+            "type": {
+                "name": "Poses",
+                "id": 250
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/325019-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/325019-128.png"
+            },
+            "description": "Esta nueva pose te permitirá variar un poco.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Desbloquea una pose",
+                        "id": 266,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Desbloquea una pose"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
         },
         {
             "ankama_id": 34892,
@@ -132309,6 +133510,391 @@
                     "ignore_int_min": true,
                     "ignore_int_max": true,
                     "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34997,
+            "name": "Diploma de loco de Incarnam",
+            "type": {
+                "name": "Pergamino de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Este diploma otorga el título de «Loco de Incarnam».",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Loco de Incarnam."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35012,
+            "name": "Arsenal",
+            "type": {
+                "name": "Pergamino de actitud",
+                "id": 46
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25286-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25286-128.png"
+            },
+            "description": "Con este pergamino, podrás aprender la actitud Arsenal.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 354,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Actitud",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Actitud 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35013,
+            "name": "Set cosmético de la Fuente",
+            "type": {
+                "name": "Set cosmético",
+                "id": 219
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/165215-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/165215-128.png"
+            },
+            "description": "Una cajita llena de fantásticos objetos.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "¿Qué hay ahí dentro?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "¿Qué hay ahí dentro?"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35057,
+            "name": "Diploma de Advientótem",
+            "type": {
+                "name": "Pergamino de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76046-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76046-128.png"
+            },
+            "description": "Este diploma otorga el título de «Advientótem».",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Advientótem."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35075,
+            "name": "Diploma de epifanático 657",
+            "type": {
+                "name": "Pergamino de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma otorga el título de «Epifanático 657».",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Epifanático 657."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Ligado a un personaje",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Ligado a un personaje"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35076,
+            "name": "Diploma de habófilo 657",
+            "type": {
+                "name": "Pergamino de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma otorga el título de «Habófilo 657».",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Habófilo 657."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Ligado a un personaje",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Ligado a un personaje"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35077,
+            "name": "Diploma de wey por un día 657",
+            "type": {
+                "name": "Pergamino de título",
+                "id": 57
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/76045-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/76045-128.png"
+            },
+            "description": "Este diploma otorga el título de «Wey por un día 657».",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Título:.",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Título: Wey por un día 657."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Ligado a un personaje",
+                        "id": 81,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Ligado a un personaje"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35078,
+            "name": "Retranscripción del poema funerario",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "Una retranscripción fiel de las palabras dirigidas a los belíades de antaño.",
+            "effects": [
+                {
+                    "int_minimum": 805,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35093,
+            "name": "Esquíes del barco para ir al peñón de los Albatroces",
+            "type": {
+                "name": "Objeto utilizable",
+                "id": 20
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24909-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24909-128.png"
+            },
+            "description": "Gracias a este par de esquíes baratos, podrás ir deslizándote sobre la nieve hasta el barco con destino al peñón de los Albatroces.\n¡Atención! Estos esquíes se gastan muy rápido y acabarán destrozados después de que los uses.",
+            "conditions": {
+                "condition": {
+                    "operator": "=",
+                    "int_value": 48,
+                    "element": {
+                        "name": "Zona distinta de {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teletransporta",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teletransporta"
                 }
             ],
             "pods": 1

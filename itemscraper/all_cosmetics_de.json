@@ -12664,8 +12664,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102240-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102240-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102260-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102260-128.png"
             },
             "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Gürteln ein, bevor ihm diese schließlich als Nahrung dienen.",
             "effects": [
@@ -12694,8 +12694,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102280-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102280-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102300-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102300-128.png"
             },
             "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Stiefeln ein, bevor ihm diese schließlich als Nahrung dienen.",
             "effects": [
@@ -14600,8 +14600,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102440-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102440-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102460-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102460-128.png"
             },
             "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Stiefeln ein, bevor ihm diese schließlich als Nahrung dienen.",
             "effects": [
@@ -14660,8 +14660,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102400-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102400-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102420-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102420-128.png"
             },
             "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Gürteln ein, bevor ihm diese schließlich als Nahrung dienen.",
             "effects": [
@@ -102230,6 +102230,62 @@
             "pods": 1
         },
         {
+            "ankama_id": 33506,
+            "name": "Weißnachts-Turtann 656",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16346-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16346-128.png"
+            },
+            "description": "Mit dieser Mütze auf dem Kopf wird niemand mehr zu behaupten wagen, dass es sich um ein tolles Geschenk handelt, was sich da unter dieser Tanne verbirgt ...",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Titel:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Titel: Adventeurer 656"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
             "ankama_id": 33531,
             "name": "Ankegasa",
             "type": {
@@ -109856,7 +109912,7 @@
         },
         {
             "ankama_id": 34529,
-            "name": "Graf Primzahls Tofu",
+            "name": "Graf Primzahls Eis-Tofu",
             "type": {
                 "name": "Prunkvertrauter",
                 "id": 24
@@ -109866,7 +109922,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18950-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18950-128.png"
             },
-            "description": "",
+            "description": "Dieser Tofu ist kälter als ein Eiswürfel und scheint schon zahlreiche Apokalypsen überlebt zu haben.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -109909,7 +109965,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18949-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18949-128.png"
             },
-            "description": "",
+            "description": "Vorsicht, von dieser Tofoone heißt es, sie sei die Metzgerin des Tofustalls.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111262,7 +111318,7 @@
         },
         {
             "ankama_id": 34622,
-            "name": "[!] Minimou",
+            "name": "Minimiez",
             "type": {
                 "name": "Prunkvertrauter",
                 "id": 24
@@ -111272,7 +111328,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18957-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18957-128.png"
             },
-            "description": "[!] Il est mignon, même s'il est aussi parfois un peu trop lucide...",
+            "description": "Sie ist niedlich, aber manchmal auch ein bisschen zu klarsichtig ...",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111305,7 +111361,7 @@
         },
         {
             "ankama_id": 34623,
-            "name": "[!] Marmiclier",
+            "name": "Kesselschild",
             "type": {
                 "name": "Prunkschild",
                 "id": 19
@@ -111315,7 +111371,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82610-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82610-128.png"
             },
-            "description": "[!] Il est optimisé pour de nombreux usages : chapeau de soirée, luge, lancer de disque ou bouclier. Il paraît même que sa propriétaire originale s'en servait même pour cuire des aliments... Quelle drôle d'idée !",
+            "description": "Er eignet sich für zahlreiche Anwendungszwecke: Kopfbedeckung für elegante Anlässe, Schlitten, Diskuswerfen oder Schild. Offenbar nutzte ihn seine ursprüngliche Besitzerin sogar, um darin Speisen zu kochen ... Wer kommt denn auf so was?!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -112090,8 +112146,8 @@
             "ankama_id": 34679,
             "name": "Gamaschen von Dämonin VII",
             "type": {
-                "name": "Schulterplatte",
-                "id": 248
+                "name": "Kleidung",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -112249,8 +112305,8 @@
             "ankama_id": 34683,
             "name": "Schillernde Gamaschen von Dämonin VII",
             "type": {
-                "name": "Schulterplatte",
-                "id": 248
+                "name": "Kleidung",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -113193,7 +113249,7 @@
         },
         {
             "ankama_id": 34908,
-            "name": "[!] Coiffe préhistorique",
+            "name": "Urzeitliche Kopfbedeckung",
             "type": {
                 "name": "Prunkkopfbedeckung",
                 "id": 6
@@ -113203,7 +113259,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16932-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16932-128.png"
             },
-            "description": "[!] Cette coiffe n'est autre que le crâne d'une espèce disparue à ce jour. Des archéologues l'ont déterré et, intrigués par son aura, ont décidé d'en faire un couvre-chef.",
+            "description": "Diese Kopfbedeckung ist nichts Geringeres als der Schädel einer inzwischen ausgestorbenen Art. Archäologen haben ihn ausgegraben. Sie waren so fasziniert von seiner Aura, dass sie beschlossen, daraus eine Kopfbedeckung zu machen.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113236,7 +113292,7 @@
         },
         {
             "ankama_id": 34909,
-            "name": "[!] Cape préhistorique",
+            "name": "Urzeitlicher Umhang",
             "type": {
                 "name": "Prunkumhang",
                 "id": 18
@@ -113246,7 +113302,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17714-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17714-128.png"
             },
-            "description": "[!] Lorsqu'elle se repose, cette créature venue d'une autre époque s'accroche aux épaules d'un aventurier et semble rester endormie pendant des millénaires.",
+            "description": "Wenn sich dieses Geschöpf aus einer anderen Zeit zur Ruhe legt, klammert es sich an die Schultern eines Abenteurers und scheint dann jahrtausendelang zu schlummern.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113279,7 +113335,7 @@
         },
         {
             "ankama_id": 34910,
-            "name": "[!] Bouclier préhistorique",
+            "name": "Urzeitlicher Schild",
             "type": {
                 "name": "Prunkschild",
                 "id": 19
@@ -113289,7 +113345,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82613-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82613-128.png"
             },
-            "description": "[!] Cette dent a été retrouvée dans un amas d'ambre et d'os. Nul doute que le monstre à qui elle appartenait était au sommet de la chaîne alimentaire. Son émail est si dur qu'elle fait un excellent bouclier.",
+            "description": "Dieser Zahn wurde in einem Haufen aus Bernstein und Knochen gefunden. Das Monster, dem er gehörte, stand zweifellos an der Spitze der Nahrungskette. Sein Schmelz ist so hart, dass sich der Zahn hervorragend als Schild verwenden lässt.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113322,7 +113378,7 @@
         },
         {
             "ankama_id": 34911,
-            "name": "[!] Paléophant",
+            "name": "Paläophant",
             "type": {
                 "name": "Prunkreitbegleiter",
                 "id": 59
@@ -113332,7 +113388,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121189-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121189-128.png"
             },
-            "description": "[!] Nul ne sait depuis combien de temps le Paléophant arpente le monde des Douze, mais tout le monde s'accorde à dire que chaque jour qui passe le rend plus effrayant que la veille.",
+            "description": "Niemand weiß, seit wann der Paläophant durch die Welt der Zwölf streift. Aber in einem sind sich alle einig: Mit jedem Tag wird er furchteinflößender.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113404,7 +113460,7 @@
         },
         {
             "ankama_id": 34913,
-            "name": "[!] Ptyrex",
+            "name": "Ptyrex",
             "type": {
                 "name": "Prunkvertrauter",
                 "id": 24
@@ -113414,7 +113470,1572 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18959-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18959-128.png"
             },
-            "description": "[!] Le Ptyrex n'a pas d'estomac, et pourtant il adore manger. Sûrement un réflexe primitif qu'il ne perdra jamais.",
+            "description": "Der Ptyrex hat zwar keinen Magen, frisst aber trotzdem für sein Leben gern. Das ist sicherlich ein Urinstinkt, den er nie mehr loswird.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34949,
+            "name": "Umhang von Dämonin VIII",
+            "type": {
+                "name": "Prunkumhang",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34950,
+            "name": "Schild von Dämonin VIII",
+            "type": {
+                "name": "Prunkschild",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34951,
+            "name": "Schillernde Kleidung von Dämonin VIII",
+            "type": {
+                "name": "Schulterplatte",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34952,
+            "name": "Kleidung von Dämonin VIII",
+            "type": {
+                "name": "Schulterplatte",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34953,
+            "name": "Schillernder Schild von Dämonin VIII",
+            "type": {
+                "name": "Prunkschild",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34954,
+            "name": "Schillernder Umhang von Dämonin VIII",
+            "type": {
+                "name": "Prunkumhang",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34955,
+            "name": "Schillernde Hörner von Dämonin VIII",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34956,
+            "name": "Hörner von Dämonin VIII",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34958,
+            "name": "Smaragd-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18964-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18964-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Smaragd-Dofus erfüllt. Im Umgang mit dem Chakram ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34959,
+            "name": "Türkis-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18965-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18965-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Türkis-Dofus erfüllt. Im Umgang mit dem Wurfspeer ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34960,
+            "name": "Purpur-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18966-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18966-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Purpur-Dofus erfüllt. Im Umgang mit dem Hammer ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34961,
+            "name": "Ocker-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18967-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18967-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Ocker-Dofus erfüllt. Im Umgang mit der Axt ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34962,
+            "name": "Elfenbein-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18968-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18968-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Elfenbein-Dofus erfüllt. Im Umgang mit dem Schwert ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34963,
+            "name": "Ebenholz-Bellingel",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18969-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18969-128.png"
+            },
+            "description": "Die gesamte Ausrüstung dieses Bellingels ist von der Macht des Ebenholz-Dofus erfüllt. Im Umgang mit der Sense ist er unübertroffen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34991,
+            "name": "Diadem der Quelle",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16950-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16950-128.png"
+            },
+            "description": "Die Juwelen, die dieses Diadem zieren, stammen von der Insel der Quelle. Sie scheinen eine beruhigende Aura auszustrahlen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34992,
+            "name": "Umhang der Quelle",
+            "type": {
+                "name": "Prunkumhang",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17722-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17722-128.png"
+            },
+            "description": "Dieser lange Umhang scheint von den Einheimischen für geheime Zeremonien verwendet worden zu sein. Mittlerweile ist er ein modisches Kleidungsstück.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34993,
+            "name": "Schild der Quelle",
+            "type": {
+                "name": "Prunkschild",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82623-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82623-128.png"
+            },
+            "description": "Dieser Schild dient nur zur Zierde und ist ganz und gar nicht dafür gedacht, seinen Träger zu schützen. Seltsamerweise umgibt ihn ein schwacher Rauch, der nach Natur duftet.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34994,
+            "name": "Kleidung der Quelle",
+            "type": {
+                "name": "Kleidung",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164341-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164341-128.png"
+            },
+            "description": "Die Inspiration für diese Kleidung stammt direkt von den Ursprüngen der Quelle. Der Stil hat sich unabhängig vom Rest der Welt entwickelt, scheint aber deren Regeln befolgt zu haben.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34995,
+            "name": "Fierg",
+            "type": {
+                "name": "Prunkreitbegleiter",
+                "id": 59
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121195-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121195-128.png"
+            },
+            "description": "Es heißt, in der Blütezeit der Insel der Quelle habe ein majestätischer Fierg dort Wache gehalten und den Himmel vor Angriffen geschützt. Es handelt sich um ein edles Tier von zweifelsfreier Ehre, das einen treuen Reitbegleiter abgeben wird.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34996,
+            "name": "Brock",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18970-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18970-128.png"
+            },
+            "description": "Der Brock gehört zu den Kreaturen, bei denen die Evolution nur die besten Eigenschaften beibehalten hat. Diese Kombination aus der Kraft eines Crocodylls und dem Hang zum Unfug eines Bwaks ist ein schelmischer, aber süßer Begleiter.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34998,
+            "name": "Glukolischer Ohrwärmer",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16933-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16933-128.png"
+            },
+            "description": "Da der Zucker schmilzt, wenn er mit den Ohren in Berührung kommt, bleibt diese Kopfbedeckung stets fest sitzen, selbst im Trubel des Weißnachtshoppings.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34999,
+            "name": "Glukolischer Umhang",
+            "type": {
+                "name": "Prunkumhang",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17715-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17715-128.png"
+            },
+            "description": "Die Zuckerstangen, mit deren Hilfe dieser Umhang fixiert wird, verleihen ihm einen festen Halt in allen Lebenslagen, machen ihn aber leider auch sehr zerbrechlich. Es könnte vielleicht nicht schaden, einen kleinen Wichtel zu haben, der hinter euch herläuft und den Umhang trägt.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35000,
+            "name": "Glukolischer Schild",
+            "type": {
+                "name": "Prunkschild",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82614-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82614-128.png"
+            },
+            "description": "Dieser Schild besteht aus geblasenem Zucker, weshalb er leicht und gut handhabbar ist. Allerdings sollte man ihn unbedingt an einem sicheren Ort aufbewahren, ansonsten wird er schnell zu einem Magnet für Insekten.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35001,
+            "name": "Glukolische Kleidung",
+            "type": {
+                "name": "Kleidung",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164328-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164328-128.png"
+            },
+            "description": "Der Trend geht zwar eher zu hässlichen Weißnachtpullis, aber ihr habt beschlossen, gegen den Strom zu schwimmen und dieses Prachtstück aus Fresssackwolle zu tragen. Es hält im Winter warm und riecht nicht allzu stark nach Heu.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35005,
+            "name": "Souvenir von Snowy",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16949-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16949-128.png"
+            },
+            "description": "Indem ihr Snowys Herausforderungen bewältigt habt, habt ihr ihm euren Wert bewiesen. Diese Kopfbedeckung ist das Symbol eures Sieges und wird euch immer daran erinnern, dass ihr das Zeug dazu hattet, einen Triumph zu erringen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35006,
+            "name": "Bellaphon-Perücke",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16944-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16944-128.png"
+            },
+            "description": "Ihr habt immer davon geträumt, einem Drachen näherzukommen. Das seid ihr zwar nicht wirklich, aber immerhin könnt ihr jetzt so tun als ob, indem ihr diese Kopfbedeckung tragt. Damit seht ihr einem Bellaphon täuschend ähnlich.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35007,
+            "name": "Bellaphon-Umhang",
+            "type": {
+                "name": "Prunkumhang",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17719-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17719-128.png"
+            },
+            "description": "Der Stoff, aus dem dieser Umhang gefertigt wurde, stammt direkt von der Insel der Quelle. Er scheint auf die Schwingungen zu reagieren, die von der Macht der Dofus erzeugt werden.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35008,
+            "name": "Bellaphon-Schild",
+            "type": {
+                "name": "Prunkschild",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82618-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82618-128.png"
+            },
+            "description": "Dieser Schild wurde mit Drachenschuppen verstärkt, die auf natürliche Weise herabgefallen sind und in der freien Natur gefunden wurden. Er verfügt über eine erhöhte Resistenz, ist aber auch schwerer.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35009,
+            "name": "Bellaphon-Flügel",
+            "type": {
+                "name": "Flügel",
+                "id": 218
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164338-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164338-128.png"
+            },
+            "description": "Mit diesen Flügeln könnt ihr nicht fliegen. Vielleicht ein bisschen höher springen, aber ihr tragt sie vor allem, um cool auszusehen. Nicht jeder kann ein Drache sein.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35010,
+            "name": "Bellaphon-Dracotruter",
+            "type": {
+                "name": "Prunkreittier",
+                "id": 241
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121193-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121193-128.png"
+            },
+            "description": "Der Bellaphon-Dracotruter hat sich im Laufe der Zeit und durch Kreuzungen weiterentwickelt und nur die Eigenschaften beibehalten, die mit seinen Rennfähigkeiten zusammenhängen. Er ist das Nonplusultra in Sachen Reitbegleiter. Alles, was ihm fehlt, sind Rückspiegel, damit ihr die lahmen Kriecher sehen könnt, die ihr überholt.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35011,
+            "name": "Bellatrauter",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18963-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18963-128.png"
+            },
+            "description": "Lasst euch von seinem niedlichen Aussehen nicht täuschen, denn der Bellatraute ist ein wahres Fass ohne Boden, was Nahrung angeht. Plant ein wesentlich höheres Futterbudget ein als für eure anderen Vertrauten – und ein paar Sportübungen, damit er nicht irgendwann aus allen Nähten platzt.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35051,
+            "name": "Lebhafte Festkleidung",
+            "type": {
+                "name": "Lebending",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164333-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164333-128.png"
+            },
+            "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Kostümen ein, bevor ihm diese schließlich als Nahrung dienen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35052,
+            "name": "Lebhafte Festhaube",
+            "type": {
+                "name": "Lebending",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16937-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16937-128.png"
+            },
+            "description": "Dieser polymorphe Gegenstand geht eine Symbiose mit anderen unbelebten Kopfbedeckungen ein, bevor ihm diese schließlich als Nahrung dienen.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35053,
+            "name": "Kopfbedeckung des verdorbenen Königlichen Tofus",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16953-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16953-128.png"
+            },
+            "description": "Diese Kopfbedeckung wurde aus Federn des Königlichen Tofus gefertigt, die von der Nekrowelt beeinflusst wurden. Setzt ihr sie auf, könntet ihr überwältigt werden von einem unbändigen Heißhunger auf ... Körner?",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35054,
+            "name": "Kopfbedeckung des verdorbenen Weich-Eichs",
+            "type": {
+                "name": "Prunkkopfbedeckung",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16952-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16952-128.png"
+            },
+            "description": "Nicht mal Weich-Eich konnte der Nekromisierung widerstehen. Dieser Helm wurde aus Bruchstücken seiner verdorbenen Rinde gefertigt und spiegelt sein neues Erscheinungsbild wider.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Austauschbar:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Austauschbar: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35058,
+            "name": "Bogen des Kwönigs Desnowdens",
+            "type": {
+                "name": "Prunkwaffe",
+                "id": 34
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/2101-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/2101-128.png"
+            },
+            "description": "Mit einem einzigen Pfeil aus diesem Bogen könnte man einen Kuchen von einer Seite zur anderen durchbohren. Es sei denn, man würde zufälligerweise die Figur in seinem Innern treffen. Aber die Wahrscheinlichkeit ist äußerst gering. Es lässt sich nicht mal mit Sicherheit sagen, ob so was überhaupt schon mal vorgekommen ist.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Kompatibel zu:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Kompatibel zu: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35066,
+            "name": "Konj",
+            "type": {
+                "name": "Prunkvertrauter",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18962-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18962-128.png"
+            },
+            "description": "In seinem eleganten Anzug und der stets perfekt gebundenen Krawatte ist Konj jederzeit bereit, auf euren Abendveranstaltungen für die notwendige Sicherheit zu sorgen. Und ganz egal, in welcher Aufmachung ihr selbst erscheint, er würde euch niemals dafür verurteilen. Das ist echte Professionalität.",
             "effects": [
                 {
                     "int_minimum": 0,

@@ -2993,6 +2993,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 6827,
+            "name": "Karamelisiertes erlesenes Fleisch von Saketsu",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63427-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63427-128.png"
+            },
+            "description": "Es ist wenig überraschend, dass der Jäger ein solches Stück Fleisch für seine besten Kunden zurücklegt. Ob gebraten oder roh, es ist unglaublich delikat.",
+            "pods": 0
+        },
+        {
             "ankama_id": 6828,
             "name": "Schwertheft",
             "type": {
@@ -16284,6 +16299,21 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24072-128.png"
             },
             "description": "Durch diesen Gutschein, den ihr von Hannibowl Smiss erhalten habt, bekommt ihr einen kostenlosen Muschtail bei einer der Kellnerinnen von Vulkania.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 12668,
+            "name": "Bellaphon-Haarbüschel",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24030-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24030-128.png"
+            },
+            "description": "Ein Bellaphon-Haarbüschel ...",
             "pods": 0
         },
         {
@@ -46732,6 +46762,19 @@
                     "ignore_int_min": false,
                     "ignore_int_max": true,
                     "formatted": "Erhalte x 0"
+                },
+                {
+                    "int_minimum": 12671,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalte x",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalte x 0"
                 }
             ],
             "pods": 2
@@ -60856,6 +60899,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 26075,
+            "name": "Die Energie der Schwestern",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164067-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164067-128.png"
+            },
+            "description": "Die fünf Schwestern von Tiama haben ihre spirituelle Energie vereint, damit du die Türkis-Tiefen erreichen kannst. Ihr seid dankbar für dieses Opfer, verspürt aber auch gleichzeitig eine gewisse Sorge. Die gesamte Last ruht jetzt auf euren Schultern ...",
+            "pods": 0
+        },
+        {
             "ankama_id": 26076,
             "name": "Totem der Freude",
             "type": {
@@ -73316,6 +73374,21 @@
             "pods": 0
         },
         {
+            "ankama_id": 34646,
+            "name": "Stein von Quelletta",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/126026-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/126026-128.png"
+            },
+            "description": "Mithilfe dieser Stele, die ein in zwei Sprachen verfasstes Gedicht ziert, könnt ihr die Schrift der Bellaphone entziffern. Alle diese Inschriften waren also nicht nur reine Deko, sondern hatten eine Bedeutung!",
+            "pods": 0
+        },
+        {
             "ankama_id": 34663,
             "name": "Bläuliche Schuppe",
             "type": {
@@ -73478,6 +73551,1520 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136161-128.png"
             },
             "description": "Dieses antike Holzbrett scheint zu irgendeinem Spiel zu gehören. Vielleicht war es ein Zeitvertreib der Inselbewohner? Wenn ihr die Spielregeln nicht finden könnt, müsst ihr euch wohl selbst welche ausdenken.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34852,
+            "name": "Violette Astrub-Blume",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Diese äußerst zerbrechliche Blume verwelkt wenige Minuten nach dem Pflücken. Cirle Drawde benötigt frische Blumen, um ein Gebräu herzustellen, mit dem er seinen Meister beeindrucken kann.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalten am:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalten am: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34853,
+            "name": "Violette Astrub-Blume",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Diese äußerst zerbrechliche Blume verwelkt wenige Minuten nach dem Pflücken. Cirle Drawde benötigt frische Blumen, um ein Gebräu herzustellen, mit dem er seinen Meister beeindrucken kann.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalten am:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalten am: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34854,
+            "name": "Violette Astrub-Blume",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Diese äußerst zerbrechliche Blume verwelkt wenige Minuten nach dem Pflücken. Cirle Drawde benötigt frische Blumen, um ein Gebräu herzustellen, mit dem er seinen Meister beeindrucken kann.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalten am:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalten am: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34855,
+            "name": "Violette Astrub-Blume",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Diese äußerst zerbrechliche Blume verwelkt wenige Minuten nach dem Pflücken. Cirle Drawde benötigt frische Blumen, um ein Gebräu herzustellen, mit dem er seinen Meister beeindrucken kann.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalten am:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalten am: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34856,
+            "name": "Violette Astrub-Blume",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
+            },
+            "description": "Diese äußerst zerbrechliche Blume verwelkt wenige Minuten nach dem Pflücken. Cirle Drawde benötigt frische Blumen, um ein Gebräu herzustellen, mit dem er seinen Meister beeindrucken kann.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalten am:",
+                        "id": 84,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalten am: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34871,
+            "name": "Erlesenes Fleisch von Saketsu",
+            "type": {
+                "name": "Astrub",
+                "id": 47
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63426-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63426-128.png"
+            },
+            "description": "Es ist wenig überraschend, dass der Jäger ein solches Stück Fleisch für seine besten Kunden zurücklegt. Ob gebraten oder roh, es ist unglaublich delikat.",
+            "conditions": {
+                "condition": {
+                    "operator": "!",
+                    "int_value": 6827,
+                    "element": {
+                        "name": "Anderes Gebiet als: {0}",
+                        "id": 216
+                    }
+                },
+                "is_operand": true
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Emote",
+                        "id": 98,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Emote 107"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Erhalte x",
+                        "id": 260,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Erhalte x1 6827"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34975,
+            "name": "Herz des Purpur-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136169-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136169-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34976,
+            "name": "Herz des Smaragd-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136170-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34977,
+            "name": "Herz des Ocker-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136171-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34978,
+            "name": "Herz des Ebenholz-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136173-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136173-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34979,
+            "name": "Herz des Elfenbein-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136172-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136172-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34980,
+            "name": "Herz des Türkis-Golems",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
+            },
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 26075,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    },
+                    {
+                        "condition": {
+                            "operator": "!",
+                            "int_value": 34990,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34985,
+            "name": "Purpur-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111758-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111758-128.png"
+            },
+            "description": "Direkt im Anschluss an euren Zusammenstoß mit dem Wächter ist das Stück Schale von einer elementaren Kraft durchdrungen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34986,
+            "name": "Smaragd-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111760-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111760-128.png"
+            },
+            "description": "Direkt im Anschluss an euren Zusammenstoß mit dem Wächter ist das Stück Schale von einer elementaren Kraft durchdrungen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34987,
+            "name": "Ocker-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111761-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111761-128.png"
+            },
+            "description": "Direkt im Anschluss an euren Zusammenstoß mit dem Wächter ist das Stück Schale von einer elementaren Kraft durchdrungen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34988,
+            "name": "Ebenholz-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111763-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111763-128.png"
+            },
+            "description": "Direkt im Anschluss an euren Zusammenstoß mit dem Wächter ist das Stück Schale von einer elementaren Kraft durchdrungen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34989,
+            "name": "Elfenbein-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111762-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111762-128.png"
+            },
+            "description": "Direkt im Anschluss an euren Zusammenstoß mit dem Wächter ist das Stück Schale von einer elementaren Kraft durchdrungen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34990,
+            "name": "Türkis-Schalenfragment",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/111759-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/111759-128.png"
+            },
+            "description": "Das letzte Stück Schale, das in eurer Sammlung noch fehlt, erstrahlt mit der vereinten spirituellen Energie der fünf Schwestern.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35014,
+            "name": "Okarina der Fluten",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136162-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136162-128.png"
+            },
+            "description": "Ein von Tiama verzaubertes Instrument, das es seinem Träger ermöglicht, eine Melodie zu spielen, die ihn an einen vorher festgelegten Ort transportiert.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Teleportiert",
+                        "id": 53,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Teleportiert"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35015,
+            "name": "Kohlensaurier-Fleisch",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/63531-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/63531-128.png"
+            },
+            "description": "Vorgekochtes, wenn nicht gar verkohltes Fleisch – was auch nicht weiter verwunderlich ist.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35021,
+            "name": "Flüchtiger Gedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35022,
+            "name": "Vergänglicher Gedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35023,
+            "name": "Positiver Gedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35024,
+            "name": "Hintergedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35025,
+            "name": "Freier Gedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35026,
+            "name": "Streifender Gedanke",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
+            },
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "conditions": {
+                "is_operand": false,
+                "relation": "and",
+                "children": [
+                    {
+                        "is_operand": false,
+                        "relation": "and",
+                        "children": [
+                            {
+                                "is_operand": false,
+                                "relation": "and",
+                                "children": [
+                                    {
+                                        "is_operand": false,
+                                        "relation": "and",
+                                        "children": [
+                                            {
+                                                "is_operand": false,
+                                                "relation": "and",
+                                                "children": [
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35021,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    },
+                                                    {
+                                                        "condition": {
+                                                            "operator": "=",
+                                                            "int_value": 35022,
+                                                            "element": {
+                                                                "name": "Anderes Gebiet als: {0}",
+                                                                "id": 216
+                                                            }
+                                                        },
+                                                        "is_operand": true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "condition": {
+                                                    "operator": "=",
+                                                    "int_value": 35023,
+                                                    "element": {
+                                                        "name": "Anderes Gebiet als: {0}",
+                                                        "id": 216
+                                                    }
+                                                },
+                                                "is_operand": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "condition": {
+                                            "operator": "=",
+                                            "int_value": 35024,
+                                            "element": {
+                                                "name": "Anderes Gebiet als: {0}",
+                                                "id": 216
+                                            }
+                                        },
+                                        "is_operand": true
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": {
+                                    "operator": "=",
+                                    "int_value": 35025,
+                                    "element": {
+                                        "name": "Anderes Gebiet als: {0}",
+                                        "id": 216
+                                    }
+                                },
+                                "is_operand": true
+                            }
+                        ]
+                    },
+                    {
+                        "condition": {
+                            "operator": "=",
+                            "int_value": 35026,
+                            "element": {
+                                "name": "Anderes Gebiet als: {0}",
+                                "id": 216
+                            }
+                        },
+                        "is_operand": true
+                    }
+                ]
+            },
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Positioniert den Kompass",
+                        "id": 74,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Positioniert den Kompass"
+                },
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Was ist da drin?",
+                        "id": 196,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Was ist da drin?"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 35033,
+            "name": "Dunkle Flamme",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15270-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15270-128.png"
+            },
+            "description": "Diese Flamme ist so schwarz wie die Seele eines Shushu oder der Schatten eines Obscurati – ein Zeichen für die Verderbnis des Wächters der Quelle.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35068,
+            "name": "Makelloses Vergissmeinnicht",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36667-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36667-128.png"
+            },
+            "description": "Diese Blume mit himmelblauen Blüten steht für ewige Liebe und Erinnerung.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35069,
+            "name": "Makelloser Klatschmohn",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36668-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36668-128.png"
+            },
+            "description": "Diese Blume mit leuchtendroten Blüten steht für ewige Ruhe und Trost.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35070,
+            "name": "Makellose Chrysantheme",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36669-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36669-128.png"
+            },
+            "description": "Diese Blume mit smaragdgrünen Blütenblättern steht für ewige Jugend und Seelenfrieden.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35071,
+            "name": "Makellose Studentenblume",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36670-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36670-128.png"
+            },
+            "description": "Diese Blume mit orangefarbenen Blüten steht für die Verehrung der Toten und Widerstandsfähigkeit der Lebenden.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35072,
+            "name": "Makellose Tulpe",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36671-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36671-128.png"
+            },
+            "description": "Diese Blume mit samtschwarzen Blüten steht für den Kummer über den Verlust eines geliebten Wesens.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35073,
+            "name": "Makelloser Affodil",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/36672-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/36672-128.png"
+            },
+            "description": "Diese Blume mit alabasterfarbenen Blüten steht für den Kummer über den Verlust eines geliebten Wesens.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35094,
+            "name": "Fleißiger Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35095,
+            "name": "Feierlicher Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35096,
+            "name": "Entspannender Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35097,
+            "name": "Inspirierender Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35098,
+            "name": "Introspektiver Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 35099,
+            "name": "Strategischer Akkord",
+            "type": {
+                "name": "Die Quelle",
+                "id": 261
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
+            },
+            "description": "Ein paar gesummte Akkorde, die euch den Zugang öffnen.",
             "pods": 0
         }
     ]

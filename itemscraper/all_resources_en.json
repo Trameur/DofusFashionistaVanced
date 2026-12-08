@@ -3481,7 +3481,7 @@
         },
         {
             "ankama_id": 1335,
-            "name": "Drizzle Potion",
+            "name": "Spittle Potion",
             "type": {
                 "name": "Smithmagic potion",
                 "id": 144
@@ -3667,7 +3667,7 @@
         },
         {
             "ankama_id": 1345,
-            "name": "Wildfire Potion",
+            "name": "Blaze Potion",
             "type": {
                 "name": "Smithmagic potion",
                 "id": 144
@@ -44312,14 +44312,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44380,14 +44380,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44448,14 +44448,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44516,14 +44516,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44584,14 +44584,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44652,14 +44652,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44720,14 +44720,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44788,14 +44788,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44856,14 +44856,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44924,14 +44924,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -44992,14 +44992,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45060,14 +45060,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45128,14 +45128,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45196,14 +45196,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45264,14 +45264,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45332,14 +45332,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45400,14 +45400,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45468,14 +45468,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45536,14 +45536,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45604,14 +45604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45672,14 +45672,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45740,14 +45740,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45808,14 +45808,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45876,14 +45876,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -45944,14 +45944,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46012,14 +46012,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46080,14 +46080,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46148,14 +46148,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46216,14 +46216,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46284,14 +46284,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46352,14 +46352,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46420,14 +46420,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46488,14 +46488,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46556,14 +46556,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46624,14 +46624,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46692,14 +46692,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46760,14 +46760,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46828,14 +46828,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46896,14 +46896,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -46964,14 +46964,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47032,14 +47032,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47100,14 +47100,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47168,14 +47168,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47236,14 +47236,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47304,14 +47304,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47372,14 +47372,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47440,14 +47440,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47508,14 +47508,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47576,14 +47576,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47644,14 +47644,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47712,14 +47712,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47780,14 +47780,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47848,14 +47848,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47916,14 +47916,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -47984,14 +47984,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48052,14 +48052,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48120,14 +48120,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48188,14 +48188,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48256,14 +48256,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48324,14 +48324,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48392,14 +48392,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48460,14 +48460,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48528,14 +48528,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48596,14 +48596,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48664,14 +48664,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48732,14 +48732,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48800,14 +48800,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48868,14 +48868,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -48936,14 +48936,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49004,14 +49004,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49072,14 +49072,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49140,14 +49140,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49208,14 +49208,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49276,14 +49276,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49344,14 +49344,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49412,14 +49412,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49480,14 +49480,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49548,14 +49548,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49616,14 +49616,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49684,14 +49684,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -49752,14 +49752,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Transcended: prevents the use of smithmagic runes and transcendence runes",
+                        "id": 509,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Transcended: prevents the use of smithmagic runes and transcendence runes"
                 },
                 {
                     "int_minimum": 0,
@@ -55009,7 +55009,7 @@
         },
         {
             "ankama_id": 26348,
-            "name": "Blazing Engraving",
+            "name": "Blaze Engraving",
             "type": {
                 "name": "Smithmagic Engraving",
                 "id": 149
@@ -60200,6 +60200,306 @@
             },
             "description": "With its thick chitin carapace, the Bzzegg Supervisor looks like a gobbowler. Even so, it's unlikely you'll ever see it in a fair contest: it would probably be expelled for unsportsmanlike eggsplosions.",
             "pods": 10
+        },
+        {
+            "ankama_id": 31564,
+            "name": "Emerald Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26031-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26031-128.png"
+            },
+            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Air element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34757,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 4,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 4"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31565,
+            "name": "Crimson Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26032-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26032-128.png"
+            },
+            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Fire element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34756,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 2,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 2"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31566,
+            "name": "Turquoise Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26033-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26033-128.png"
+            },
+            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Water element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34758,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 3,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 3"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31569,
+            "name": "Ochre Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26034-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26034-128.png"
+            },
+            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Earth element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34759,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 1,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
+                        "id": 536,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 1"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31571,
+            "name": "Ivory Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26035-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26035-128.png"
+            },
+            "description": "This rune has the ability to transform the elemental resistances of an element on an item into another element of your choice.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34760,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
+                        "id": 537,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 31573,
+            "name": "Ebony Dracorune",
+            "type": {
+                "name": "Dracorune",
+                "id": 274
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26036-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26036-128.png"
+            },
+            "description": "This rune has the ability to transform the elemental offensive characteristics on an item into Power.\nHowever, it prevents any future use of smithmagic on the item.",
+            "recipe": [
+                {
+                    "item_ankama_id": 34761,
+                    "item_subtype": "resources",
+                    "quantity": 50
+                }
+            ],
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance",
+                        "id": 538,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "No future smithmagic",
+                        "id": 76,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "No future smithmagic"
+                }
+            ],
+            "pods": 1
         },
         {
             "ankama_id": 31620,
@@ -80286,7 +80586,382 @@
             "pods": 0
         },
         {
-            "ankama_id": 34675,
+            "ankama_id": 34630,
+            "name": "Turquoise Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136168-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136168-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34631,
+            "name": "Crimson Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136163-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136163-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34632,
+            "name": "Emerald Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136164-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136164-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34633,
+            "name": "Ochre Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136165-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136165-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34634,
+            "name": "Ebony Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136167-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136167-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34635,
+            "name": "Ivory Revenge",
+            "type": {
+                "name": "Key",
+                "id": 50
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136166-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136166-128.png"
+            },
+            "description": "The resentment contained in this artefact suggests a titanic battle awaits.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34756,
+            "name": "Crimson Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26038-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26038-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34757,
+            "name": "Emerald Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26037-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26037-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34758,
+            "name": "Turquoise Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26039-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26039-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34759,
+            "name": "Ochre Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26040-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26040-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34760,
+            "name": "Ivory Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26041-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26041-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34761,
+            "name": "Ebony Dracorune Fragment",
+            "type": {
+                "name": "Dracorune Fragment",
+                "id": 275
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26042-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26042-128.png"
+            },
+            "description": "This fragment, which comes from the Source, holds extraordinary power.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34878,
+            "name": "Charcosaur Tail",
+            "type": {
+                "name": "Tail",
+                "id": 143
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24544-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24544-128.png"
+            },
+            "description": "The embers that cover charcosaurs continue burning long after the creature dies.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34879,
+            "name": "Salamandrake Bud",
+            "type": {
+                "name": "Bud",
+                "id": 94
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24546-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24546-128.png"
+            },
+            "description": "It seems that salamandrakes continue to bloom even after they die. In fact, some of their buds only blossom when this happens.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34880,
+            "name": "Wyngvern Beak",
+            "type": {
+                "name": "Bone",
+                "id": 2
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24545-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24545-128.png"
+            },
+            "description": "Listening to the whispers that escape from this thing is not recommended. Some secrets are best left to be carried away on the wind.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34881,
+            "name": "Ectoplasnima",
+            "type": {
+                "name": "Miscellaneous Resource",
+                "id": 229
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24548-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24548-128.png"
+            },
+            "description": "This substance appears to be all that remains of an umbranima. You can find a tremendous amount of it at the bottom of the Well of Souls.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34882,
+            "name": "Prismancient Scale",
+            "type": {
+                "name": "Skin",
+                "id": 77
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24547-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24547-128.png"
+            },
+            "description": "Depending on the angle of view, unexpected colours are revealed on its surface. It would be futile to try and list them all.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34883,
+            "name": "Hydragon Fin",
+            "type": {
+                "name": "Miscellaneous Resource",
+                "id": 229
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24549-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24549-128.png"
+            },
+            "description": "There are things that the depths never give back without a good reason.",
+            "pods": 1
+        },
+        {
+            "ankama_id": 34884,
+            "name": "Mask of Wrath",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24550-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24550-128.png"
+            },
+            "description": "Violence is sometimes the last bastion of kindness.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34885,
+            "name": "Mask of Burden",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24552-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24552-128.png"
+            },
+            "description": "Those who bear the memory of the world buckle under the weight of its sins.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34886,
+            "name": "Mask of Melancholy",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24551-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24551-128.png"
+            },
+            "description": "After travelling the world from end to end, you no longer belong to any one place.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34887,
+            "name": "Mask of Rancour",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24554-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24554-128.png"
+            },
+            "description": "All paths lead to... death.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34888,
+            "name": "Mask of Denial",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24553-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24553-128.png"
+            },
+            "description": "To doubt one's convictions is to reject justice.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34889,
+            "name": "Elder Tiara",
+            "type": {
+                "name": "Garment",
+                "id": 51
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24555-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24555-128.png"
+            },
+            "description": "No one should aspire to govern until they have learned how to make sacrifices.",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34890,
+            "name": "Zuhul Vertebra",
+            "type": {
+                "name": "Bone",
+                "id": 2
+            },
+            "level": 200,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24556-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24556-128.png"
+            },
+            "description": "",
+            "pods": 2
+        },
+        {
+            "ankama_id": 34938,
             "name": "Ovatoken",
             "type": {
                 "name": "Miscellaneous Resource",

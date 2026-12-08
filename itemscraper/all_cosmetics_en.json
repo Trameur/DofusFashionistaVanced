@@ -12664,8 +12664,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102240-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102240-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102260-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102260-128.png"
             },
             "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate belts.",
             "effects": [
@@ -12694,8 +12694,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102280-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102280-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102300-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102300-128.png"
             },
             "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate boots.",
             "effects": [
@@ -14600,8 +14600,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102440-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102440-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102460-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102460-128.png"
             },
             "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate boots.",
             "effects": [
@@ -14660,8 +14660,8 @@
             },
             "level": 1,
             "image_urls": {
-                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102400-64.png",
-                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102400-128.png"
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/102420-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/102420-128.png"
             },
             "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate belts.",
             "effects": [
@@ -102230,6 +102230,62 @@
             "pods": 1
         },
         {
+            "ankama_id": 33506,
+            "name": "Kwismas 656 Treetop",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16346-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16346-128.png"
+            },
+            "description": "Let's just say that under this hat, you'll find anything but gifts.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Title:",
+                        "id": 35,
+                        "is_meta": true,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Title: Advent 656 Adventurer"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
             "ankama_id": 33531,
             "name": "Ankegasa",
             "type": {
@@ -108576,7 +108632,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18946-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18946-128.png"
             },
-            "description": "Isn't it cute?",
+            "description": "Isn't he deliciously cute?",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -109856,7 +109912,7 @@
         },
         {
             "ankama_id": 34529,
-            "name": "Harebourg Tofu",
+            "name": "Icy Harebourg Tofu",
             "type": {
                 "name": "Ceremonial pet",
                 "id": 24
@@ -109866,7 +109922,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18950-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18950-128.png"
             },
-            "description": "",
+            "description": "More frozen than an ice cube, this tofu seems to have survived many an apocalypse.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -109909,7 +109965,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18949-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18949-128.png"
             },
-            "description": "",
+            "description": "Watch out – this tofoone has the distinction of being the butcher of the tofu house.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111147,7 +111203,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18954-128.png"
             },
-            "description": "A problem? A bug? A clever adventurer gave you 10% of your kamas? Don't panic! No need to contact Ankama Support because the adorable Weegle Owl will be there to guide you and dry your tears throughout your adventures in the World of Twelve. Not only that, this one's krosmic...",
+            "description": "A problem? A bug? A clever adventurer gave you 10% of your kamas? Don't panic! There's no need to contact Ankama Support, because the adorable Weegle Owl will be there to guide you and dry your tears throughout your adventures in the World of Twelve. Not only that, this one's krosmic...",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111262,7 +111318,7 @@
         },
         {
             "ankama_id": 34622,
-            "name": "[!] Minimou",
+            "name": "Minikitt",
             "type": {
                 "name": "Ceremonial pet",
                 "id": 24
@@ -111272,7 +111328,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18957-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18957-128.png"
             },
-            "description": "[!] Il est mignon, même s'il est aussi parfois un peu trop lucide...",
+            "description": "Cute, though unsettlingly lucid at times...",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -111305,7 +111361,7 @@
         },
         {
             "ankama_id": 34623,
-            "name": "[!] Marmiclier",
+            "name": "Marmitin",
             "type": {
                 "name": "Ceremonial shield",
                 "id": 19
@@ -111315,7 +111371,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82610-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82610-128.png"
             },
-            "description": "[!] Il est optimisé pour de nombreux usages : chapeau de soirée, luge, lancer de disque ou bouclier. Il paraît même que sa propriétaire originale s'en servait même pour cuire des aliments... Quelle drôle d'idée !",
+            "description": "Optimised for a variety of uses: nightcap, sledge, disc thrower or shield. Apparently, its original owner even used it to cook food... What a funny idea!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -112090,8 +112146,8 @@
             "ankama_id": 34679,
             "name": "Demon VII Gaiters",
             "type": {
-                "name": "Shoulder Pad",
-                "id": 248
+                "name": "Costume",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -112249,8 +112305,8 @@
             "ankama_id": 34683,
             "name": "Many-Hued Demon VII Gaiters",
             "type": {
-                "name": "Shoulder Pad",
-                "id": 248
+                "name": "Costume",
+                "id": 16
             },
             "level": 1,
             "image_urls": {
@@ -113193,7 +113249,7 @@
         },
         {
             "ankama_id": 34908,
-            "name": "[!] Coiffe préhistorique",
+            "name": "Prehistoric Headgear",
             "type": {
                 "name": "Ceremonial hat",
                 "id": 6
@@ -113203,7 +113259,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16932-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16932-128.png"
             },
-            "description": "[!] Cette coiffe n'est autre que le crâne d'une espèce disparue à ce jour. Des archéologues l'ont déterré et, intrigués par son aura, ont décidé d'en faire un couvre-chef.",
+            "description": "This headgear is none other than the skull of a now-extinct species. When archaeologists unearthed it, they were intrigued by its aura, so they decided to turn it into headgear.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113236,7 +113292,7 @@
         },
         {
             "ankama_id": 34909,
-            "name": "[!] Cape préhistorique",
+            "name": "Prehistoric Cape",
             "type": {
                 "name": "Ceremonial cape",
                 "id": 18
@@ -113246,7 +113302,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17714-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17714-128.png"
             },
-            "description": "[!] Lorsqu'elle se repose, cette créature venue d'une autre époque s'accroche aux épaules d'un aventurier et semble rester endormie pendant des millénaires.",
+            "description": "When resting, this creature from another time clings to an adventurer's shoulders and seems to stay asleep for millennia.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113279,7 +113335,7 @@
         },
         {
             "ankama_id": 34910,
-            "name": "[!] Bouclier préhistorique",
+            "name": "Prehistoric Shield",
             "type": {
                 "name": "Ceremonial shield",
                 "id": 19
@@ -113289,7 +113345,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82613-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82613-128.png"
             },
-            "description": "[!] Cette dent a été retrouvée dans un amas d'ambre et d'os. Nul doute que le monstre à qui elle appartenait était au sommet de la chaîne alimentaire. Son émail est si dur qu'elle fait un excellent bouclier.",
+            "description": "This tooth was found in a pile of amber and bones. There's no doubt that the monster to which it belonged was at the top of the food chain. Its enamel is so hard that it makes an excellent shield.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113322,7 +113378,7 @@
         },
         {
             "ankama_id": 34911,
-            "name": "[!] Paléophant",
+            "name": "Paleophant",
             "type": {
                 "name": "Ceremonial petsmount",
                 "id": 59
@@ -113332,7 +113388,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121189-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121189-128.png"
             },
-            "description": "[!] Nul ne sait depuis combien de temps le Paléophant arpente le monde des Douze, mais tout le monde s'accorde à dire que chaque jour qui passe le rend plus effrayant que la veille.",
+            "description": "No one knows how long the Paleophant has been roaming the World of Twelve, but everyone agrees that, with every passing day, it becomes more terrifying than the day before.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113404,7 +113460,7 @@
         },
         {
             "ankama_id": 34913,
-            "name": "[!] Ptyrex",
+            "name": "Tinyrex",
             "type": {
                 "name": "Ceremonial pet",
                 "id": 24
@@ -113414,7 +113470,1572 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18959-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18959-128.png"
             },
-            "description": "[!] Le Ptyrex n'a pas d'estomac, et pourtant il adore manger. Sûrement un réflexe primitif qu'il ne perdra jamais.",
+            "description": "The Tinyrex doesn't have a stomach, but he still loves to eat. That must surely be a primitive reflex that it will never lose.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34949,
+            "name": "Demon VIII Cloak",
+            "type": {
+                "name": "Ceremonial cape",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34950,
+            "name": "Demon VIII Shield",
+            "type": {
+                "name": "Ceremonial shield",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34951,
+            "name": "Many-Hued Demon VIII Costume",
+            "type": {
+                "name": "Shoulder Pad",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34952,
+            "name": "Demon VIII Costume",
+            "type": {
+                "name": "Shoulder Pad",
+                "id": 248
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34953,
+            "name": "Many-Hued Demon VIII Shield",
+            "type": {
+                "name": "Ceremonial shield",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34954,
+            "name": "Many-Hued Demon VIII Cloak",
+            "type": {
+                "name": "Ceremonial cape",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34955,
+            "name": "Many-Hued Demon VIII Horns",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34956,
+            "name": "Demon VIII Horns",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
+            },
+            "description": "",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34958,
+            "name": "Emerald Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18964-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18964-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Emerald Dofus. No one is more skilled with a chakram than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34959,
+            "name": "Turquoise Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18965-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18965-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Turquoise Dofus. No one is more skilled with a lance than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34960,
+            "name": "Crimson Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18966-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18966-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Crimson Dofus. No one is more skilled with a hammer than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34961,
+            "name": "Ochre Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18967-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18967-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Ochre Dofus. No one is more skilled with an axe than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34962,
+            "name": "Ivory Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18968-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18968-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Ivory Dofus. No one is more skilled with a sword than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34963,
+            "name": "Ebony Belloutlaw",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18969-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18969-128.png"
+            },
+            "description": "All of this Belloutlaw's equipment is infused with the power of the Ebony Dofus. No one is more skilled with a scythe than he is.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34991,
+            "name": "Source Diadem",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16950-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16950-128.png"
+            },
+            "description": "The stones that ornament this diadem were dug up from the island of the Source. They seem to give off a calming aura.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34992,
+            "name": "Source Cloak",
+            "type": {
+                "name": "Ceremonial cape",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17722-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17722-128.png"
+            },
+            "description": "This long cloak seems to have been used by the native people during secret ceremonies. It's now become a fashion accessory.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34993,
+            "name": "Source Shield",
+            "type": {
+                "name": "Ceremonial shield",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82623-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82623-128.png"
+            },
+            "description": "This shield is purely decorative and is not designed to protect the bearer. A strange gentle smoke swirls around it and smells vaguely like nature.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34994,
+            "name": "Source Costume",
+            "type": {
+                "name": "Costume",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164341-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164341-128.png"
+            },
+            "description": "This costume is directly inspired by the origins of the Source, a style that evolved independently from the rest of the world but still seems to have followed the same conventions.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34995,
+            "name": "Groffin",
+            "type": {
+                "name": "Ceremonial petsmount",
+                "id": 59
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121195-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121195-128.png"
+            },
+            "description": "It's said that at the highest point on the island of the Source, a majestic groffin would stand guard and protect the sky from attacks. This is a fine beast with unwavering honour, which means it will make a devoted petsmount.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34996,
+            "name": "Brok",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18970-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18970-128.png"
+            },
+            "description": "Evolution was kind to the brok by blessing it with the best traits. The strength of a crocodyl combined with the mischievousness of a bwak – it makes for a cheeky but adorable companion.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34998,
+            "name": "Glucoholic Earmuffs",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16933-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16933-128.png"
+            },
+            "description": "The sugar that melts when pressed against the ears ensures this headgear always stays in place, even during the Kwismas shopping frenzy.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 34999,
+            "name": "Glucoholic Cape",
+            "type": {
+                "name": "Ceremonial cape",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17715-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17715-128.png"
+            },
+            "description": "The sugar canes that support this cape provide good stability in all conditions while also being extremely brittle. It might be nice to have a little elf holding it behind you.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35000,
+            "name": "Glucoholic Shield",
+            "type": {
+                "name": "Ceremonial shield",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82614-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82614-128.png"
+            },
+            "description": "The frame of this shield is made from puffed sugar, which makes it lightweight and easy to carry. However, make sure to store it in a safe place, or you could quickly be overrun with ants and wasps.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35001,
+            "name": "Glucoholic Costume",
+            "type": {
+                "name": "Costume",
+                "id": 16
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164328-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164328-128.png"
+            },
+            "description": "Even though the trend is to wear ugly Kwismas sweaters, you have decided to go in the opposite direction and sport this magnificent work of art made from gobball wool. It keeps you warm in winter and only has a very faint hay smell.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35005,
+            "name": "Snowy Souvenir",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16949-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16949-128.png"
+            },
+            "description": "You have proved your worth to Snowy by completing his challenges. This headgear symbolises your victory and will always remind you that you succeeded.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35006,
+            "name": "Bellaphone Wig",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16944-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16944-128.png"
+            },
+            "description": "You've always dreamed of being bonded to a dragon. Even though you aren't, you can still claim to be by wearing this headgear, which will make you look exactly like a Bellaphone.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35007,
+            "name": "Bellaphone Cape",
+            "type": {
+                "name": "Ceremonial cape",
+                "id": 18
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17719-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17719-128.png"
+            },
+            "description": "The fabric used for weaving this cape comes from the island of the Source. It seems to respond to vibrations created by the power of the Dofus.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35008,
+            "name": "Bellaphone Shield",
+            "type": {
+                "name": "Ceremonial shield",
+                "id": 19
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82618-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82618-128.png"
+            },
+            "description": "This shield has been reinforced with dragon scales, which were of course shed naturally and found in the wild. It is therefore very strong but quite heavy to carry.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35009,
+            "name": "Bellaphone Wings",
+            "type": {
+                "name": "Wings",
+                "id": 218
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164338-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164338-128.png"
+            },
+            "description": "You can't fly with these wings. You might be able to jump a tad higher, but really, you just wear them to look cool. Dressing up like a dragon doesn't mean you are one.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35010,
+            "name": "Bellaphone Dragoturkey",
+            "type": {
+                "name": "Ceremonial Mount",
+                "id": 241
+            },
+            "level": 60,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/121193-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/121193-128.png"
+            },
+            "description": "The Bellaphone dragoturkey has evolved over time and through crossbreeding to retain only its inherent attributes for running. It is the pinnacle of what a petsmount should be. The only things it lacks are rearview mirrors for watching all the adventurers you leave in your dust.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35011,
+            "name": "Bellapet",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18963-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18963-128.png"
+            },
+            "description": "Don't be fooled by its cute and innocent face, because this Bellapet is like a bottomless pit when it comes to food. Set a much larger budget than for your other pets, and maybe plan a few workout sessions as well so it doesn't get too large.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35051,
+            "name": "Festiving Costume",
+            "type": {
+                "name": "Living object",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164333-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164333-128.png"
+            },
+            "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate costumes.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35052,
+            "name": "Festiving Headgear",
+            "type": {
+                "name": "Living object",
+                "id": 5
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16937-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16937-128.png"
+            },
+            "description": "This polymorphic item establishes a predatory or symbiotic relationship with inanimate headgear.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35053,
+            "name": "Corrupted Royal Tofu Headgear",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16953-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16953-128.png"
+            },
+            "description": "Created from Royal Tofu feathers that succumbed to the influence of the Necroworld, this head covering might give you an insatiable craving for... seeds?",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35054,
+            "name": "Corrupted Soft Oak Hat",
+            "type": {
+                "name": "Ceremonial hat",
+                "id": 6
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16952-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16952-128.png"
+            },
+            "description": "As Soft Oak was not immune to Necromisation, fragments of his corrupted bark were used to create this helmet, fashioned in his new image.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35058,
+            "name": "Wa Odanowth Bow",
+            "type": {
+                "name": "Ceremonial weapon",
+                "id": 34
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/2101-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/2101-128.png"
+            },
+            "description": "A single arrow shot from this bow could go all the way through a Thwee Kings cake and just keep going. Unless, of course, it hits the charm inside, but the probability of that is so low that no one knows if it's ever happened.",
+            "effects": [
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Compatible with:",
+                        "id": 1,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Compatible with: 0"
+                }
+            ],
+            "pods": 1
+        },
+        {
+            "ankama_id": 35066,
+            "name": "Konkee",
+            "type": {
+                "name": "Ceremonial pet",
+                "id": 24
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/18962-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/18962-128.png"
+            },
+            "description": "With his smart suit and tie always perfectly tied, Konkee can always be trusted to provide security for your parties. And he will never judge you, no matter what you wear. That's what you call ape'rofessional!",
             "effects": [
                 {
                     "int_minimum": 0,
