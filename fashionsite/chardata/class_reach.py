@@ -22,9 +22,22 @@ def reach_by_name(game_version, char_class):
             for entry in get_spell_reference(game_version).get(char_class) or []}
 
 
+def boosted_by_name(game_version, char_class):
+    """Whether the range stat lengthens the spell's last grade, None when the version's reference does not say."""
+    entries = get_spell_reference(game_version).get(char_class) or []
+    if not any('modifiable_range' in entry for entry in entries):
+        return None
+    return {(entry.get('name') or {}).get('en'): bool((entry.get('modifiable_range') or [False])[-1])
+            for entry in entries}
+
+
 def reach_shares(game_version, char_class, level=TOP_LEVEL):
-    """{'meleeness', 'range_importance'}: damage shares of the best turns, over every element and AP."""
+    """{'meleeness', 'range_importance'}: damage shares of the best turns, over every element and AP.
+
+    Range counts only the far damage the range stat lengthens: a fixed range gains nothing from it.
+    """
     reach = reach_by_name(game_version, char_class)
+    boosted = boosted_by_name(game_version, char_class)
     melee = ranged = total = 0.0
     turns = element_turns(game_version, char_class, gear_line(game_version, level), level)
     for _turn, orders in turns.values():
@@ -34,7 +47,7 @@ def reach_shares(game_version, char_class, level=TOP_LEVEL):
                 total += damage
                 if cells <= MELEE_REACH:
                     melee += damage
-                elif cells >= RANGED_REACH:
+                elif cells >= RANGED_REACH and (boosted is None or boosted.get(name)):
                     ranged += damage
     if total <= 0:
         return {'meleeness': 0.0, 'range_importance': 0.0}

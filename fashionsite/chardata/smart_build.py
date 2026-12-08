@@ -645,11 +645,22 @@ RACE_TO_BUILD_PROFILE = {
             'airdam': 6.0,
         },
     },
+    # Reach and vitality read by class_reach; cridam measured at 0.24 of flat damage, no damage spell takes range
+    # and its AP removal cannot be dodged, so neither stat helps. Lock, dodge, pushback and heals are judged on
+    # the kit (meta/dofus3_3.8/bellaphone_kit_0812.md in the loop folder)
     'Bellaphone': {
         'all': {
             'meleeness': 0.1,
-            'range_importance': 0.5,
+            'range_importance': 0.0,
             'vit_importance': 0.7,
+            'lock_importance': 0.4,
+            'dodge_importance': 0.3,
+            'apred_importance': 0.0,
+            'mpred_importance': 0.0,
+            'pshdam_importance': 0.1,
+            'heals_importance': 0.05,
+            'cridam': 0.25,
+            'pow_power': 1.0,
         },
         'str': {
             'earthdam': 6.0,
@@ -680,6 +691,10 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
     'beta': {},
     'dofus2': {},
     'touch': {
+        # Its own 22-spell kit, reach and vitality read by class_reach
+        'Bellaphone': {
+            'all': {'meleeness': 0.5, 'range_importance': 0.5, 'vit_importance': 0.5},
+        },
         # Barricade Arrow (33-36) leads the kit; the air kit tops at 26-28.
         'Cra': {
             'str': {'earthdam': 6.5},
