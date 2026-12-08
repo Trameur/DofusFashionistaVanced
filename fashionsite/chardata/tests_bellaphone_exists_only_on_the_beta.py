@@ -114,16 +114,19 @@ class BellaphonePlaysOnTheBetaTests(TestCase):
         from chardata.class_reach import reach_shares
         from chardata.smart_build import RACE_TO_BUILD_PROFILE, param_for_build
         self.assertIn('Bellaphone', RACE_TO_BUILD_PROFILE)
-        for param, measured in reach_shares('beta', 'Bellaphone').items():
-            with self.subTest(param=param):
-                self.assertEqual(measured, param_for_build('Bellaphone', set(), param,
-                                                           game_version='beta'))
+        for version in ('dofus3', 'beta', 'touch'):
+            for param, measured in reach_shares(version, 'Bellaphone').items():
+                with self.subTest(version=version, param=param):
+                    self.assertEqual(measured, param_for_build('Bellaphone', set(), param,
+                                                               game_version=version))
 
     def test_the_class_profile_carries_the_vitality_weight_its_hp_shares_read(self):
         from chardata.class_reach import vit_importance
         from chardata.smart_build import param_for_build
-        self.assertEqual(vit_importance('beta', 'Bellaphone'),
-                         param_for_build('Bellaphone', set(), 'vit_importance', game_version='beta'))
+        for version in ('dofus3', 'beta', 'touch'):
+            with self.subTest(version=version):
+                self.assertEqual(vit_importance(version, 'Bellaphone'),
+                                 param_for_build('Bellaphone', set(), 'vit_importance', game_version=version))
 
     def test_the_bellaphone_casts_its_damage_spells_on_the_beta(self):
         from chardata.management.commands.store_default_elements import (
