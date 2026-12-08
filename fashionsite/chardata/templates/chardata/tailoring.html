@@ -18,7 +18,10 @@
         }
         setTimeout(function() { window.location.replace('{{ tailor_url|escapejs }}'); }, 0);
     }
-    if (document.readyState === 'loading') {
+    if (window.jQuery) {
+        // After base.html's ready handler, which hides the loading screen
+        jQuery(function() { setTimeout(tailor, 0); });
+    } else if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', tailor);
     } else {
         tailor();

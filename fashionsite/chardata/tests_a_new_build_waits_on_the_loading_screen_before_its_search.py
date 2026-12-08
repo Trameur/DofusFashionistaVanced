@@ -101,6 +101,16 @@ class ANewBuildWaitsOnTheLoadingScreenTests(TestCase):
         self.assertIn("fallback.style.display = '';", script)
         self.assertIn('window.location.replace(', script)
 
+    def test_the_overlay_is_shown_after_the_ready_handler_that_hides_it(self):
+        # jQuery 3 runs ready handlers after DOMContentLoaded, so showing it there was undone at once
+        _char, location = self.new_build('dofus3')
+        page = self.client.get(location).content.decode('utf-8')
+        script = page[page.index("var fallback = document.getElementById('tailor-fallback');"):]
+        script = script[:script.index('</script>')]
+        self.assertIn('$(".loading").hide();', page[page.index('$(document).ready('):])
+        self.assertIn('jQuery(function() { setTimeout(tailor, 0); });', script)
+        self.assertLess(script.index('if (window.jQuery)'), script.index("addEventListener('DOMContentLoaded'"))
+
     def test_the_hand_door_still_opens_the_empty_solution_page(self):
         set_current_game_version('dofus3')
         fields = door_fields('byhand', 'Iop', 50, one_element_box('dofus3'))
