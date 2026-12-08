@@ -1622,6 +1622,32 @@ def ship_table(run_path, game_version, solver=None):
     return {'header': table_header(game_version, digest, solver or {}), 'cells': cells}
 
 
+def merge_table(base, shipped):
+    """The base table with the cells of the shipped run's classes replaced, under the run's header.
+
+    The header lists in earlier_runs the run each class it kept was tuned on.
+    """
+    run_classes = set(shipped['cells'])
+    cells = {char_class: by_key for char_class, by_key in (base.get('cells') or {}).items()
+             if char_class not in run_classes}
+    previous = base.get('header') or {}
+    earlier = []
+    for run in previous.get('earlier_runs') or ():
+        classes = [char_class for char_class in run['classes'] if char_class in cells]
+        if classes:
+            earlier.append(dict(run, classes=classes))
+    listed = {char_class for run in earlier for char_class in run['classes']}
+    unlisted = sorted(set(cells) - listed)
+    if unlisted:
+        earlier.append({'classes': unlisted, **{name: previous.get(name) for name in (
+            'run_sha1', 'data_version', 'game_data_sha1', 'repository_head', 'created')}})
+    cells.update(shipped['cells'])
+    header = dict(shipped['header'])
+    if earlier:
+        header['earlier_runs'] = earlier
+    return {'header': header, 'cells': cells}
+
+
 def cell_seconds(scenario, call_seconds=CALL_SECONDS, read_seconds=READ_SECONDS, rounds=EXPECTED_ROUNDS):
     """Seconds of one process on a cell: its dev instances, their solves on the pooled weights and the engine's again
     under the symmetric forbids, its test instance and, when it has one, the guarded pair with the share of them made
