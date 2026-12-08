@@ -4,8 +4,8 @@ from __future__ import annotations
 FASHIONISTA_VERSION = "3.7.14.18"
 FASHIONISTA_BETA_VERSION = "3.8.8.17"
 FASHIONISTA_DOFUS2_VERSION = "2.73.3.14"
-FASHIONISTA_RETRO_VERSION = "1.50.0"
-FASHIONISTA_TOUCH_VERSION = "1.75.0"
+FASHIONISTA_RETRO_VERSION = "1.50.1"
+FASHIONISTA_TOUCH_VERSION = "1.75.1"
 FASHIONISTA_TOUCHBETA_VERSION = "1.75.0"
 FASHIONISTA_RETROBETA_VERSION = "1.50.0"
 
@@ -120,8 +120,8 @@ PATCH_TIMELINE = {
 # seven lang categories and all 9428 rendered clips standing still. Both were
 # re-scraped on 2026-09-15 and both databases came out identical, every table
 # compared as a set of rows.
-WATCHED_RETRO_BUILD = "1.50.0.5793.475-ceabfc2"
-WATCHED_TOUCH_ASSETS = "3.4.6_MmzKkqgEV7vpv-rhNn-q7j0c_Zf287cr"
+WATCHED_RETRO_BUILD = "1.50.1.5813.478-b49ea18"
+WATCHED_TOUCH_ASSETS = "3.4.7_x5OucE8IUL1RnYKcauwE5_afL..,*ucE"
 
 WATCHED_TOUCH_BETA_ASSETS = "3.4.4_C_DCP0c*cAXPq_jZFzATAQJ_wgR9YNRn"
 # Retro Beta's lang tree is a static-data folder of its own, with the same categories as Retro's.
@@ -145,13 +145,13 @@ WATCHED_RETROBETA_LANG = {
 # the categories the item pipeline reads are what to watch.
 WATCHED_RETRO_LANG_ROOT = "https://dofusretro.cdn.ankama.com/static-data/612/lang"
 WATCHED_RETRO_LANG = {
-    'items': '1401',
-    'itemstats': '1400',
-    'itemsets': '1395',
-    'crafts': '1399',
-    'effects': '1399',
-    'classes': '1399',
-    'spells': '1395',
+    'items': '1402',
+    'itemstats': '1401',
+    'itemsets': '1396',
+    'crafts': '1400',
+    'effects': '1400',
+    'classes': '1400',
+    'spells': '1396',
 }
 
 # Whether the committed Retro renders need a refresh, over the WHOLE set the
@@ -172,8 +172,8 @@ WATCHED_RETRO_LANG = {
 #
 # NEVER type this by hand. `python itemscraper/check_game_versions.py
 # --emit-snapshot` reads the live manifest and prints the two lines below.
-WATCHED_RETRO_ASSET_DIGEST = "236cca36c355b90c8abae8b520ed33ce5ef2a8ea"
-WATCHED_RETRO_ASSET_COUNT = 9532
+WATCHED_RETRO_ASSET_DIGEST = "1c86341e76f02df8fb14f2761015d3b9ae2ac7cf"
+WATCHED_RETRO_ASSET_COUNT = 9533
 
 
 def get_version() -> str:
