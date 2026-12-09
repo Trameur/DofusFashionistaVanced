@@ -187,6 +187,7 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
     """Digest of what the class's turns read: spell rows, AP, reference stats and one cast of each spell."""
     gear = gear_line(game_version, level) if gear is None else gear
     spells = castable_spells(char_class, level, game_version)
+    faced = frozenset(getattr(spell, 'face_target_state', None) for spell in spells) - {None}
     rows = [[spell.name, spell.spell_id, spell.cost, spell.limit, spell.stacks, spell.crit_rate,
              spell.random_draw, spell.push_cells, spell.push_needs_state, spell.bonus_stats,
              spell.buffs, spell.plain_alternatives, spell.crit_alternatives,
@@ -200,6 +201,12 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
             + ([['caster_states', [sorted(states) for states in _caster_states(spell)]]]
                if any(_caster_states(spell)) else [])
             + ([['counter', spell.counter]] if getattr(spell, 'counter', None) else [])
+            + ([['face_target_state', spell.face_target_state,
+                 spell.state_view.plain_alternatives, spell.state_view.crit_alternatives]]
+               if getattr(spell, 'face_target_state', None) is not None else [])
+            + ([['target_states', sorted(spell.gives_target_states & faced),
+                 sorted(spell.takes_target_states & faced)]]
+               if (spell.gives_target_states | spell.takes_target_states) & faced else [])
             for spell in spells]
     reads = []
     for element in ELEMENT_DAMAGE:
