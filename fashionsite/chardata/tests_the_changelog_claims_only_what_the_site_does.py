@@ -14,7 +14,8 @@ from fashionistapulp.game_versions import GAME_VERSIONS
 MOIS = 'September 2026'
 OCTOBRE = 'October 2026'
 NOUVEAU_MOIS = 'November 2026'
-MOIS_GARDES = (NOUVEAU_MOIS, OCTOBRE, MOIS)
+DECEMBRE = 'December 2026'
+MOIS_GARDES = (DECEMBRE, NOUVEAU_MOIS, OCTOBRE, MOIS)
 MEME_NOM_EN_ALLEMAND = (MOIS, NOUVEAU_MOIS)
 LANGUES = ('fr', 'es', 'pt', 'de')
 TEMPLATE = os.path.join(settings.BASE_DIR, 'chardata', 'templates',
@@ -49,7 +50,9 @@ class TheSeptemberEntriesAreFewAndShortTests(SimpleTestCase):
 
     def test_four_entries_of_at_most_four_bullets(self):
         entrees = _entrees()
-        self.assertEqual(NOUVEAU_MOIS, entrees[0][0])
+        self.assertEqual(DECEMBRE, entrees[0][0])
+        self.assertEqual(['Dofus 3.8 update and the Bellaphone'],
+                         [e[1] for e in entrees if e[0] == DECEMBRE])
         touch_beta = [] if GAME_VERSIONS['touchbeta'].experimental else ['Dofus Touch Beta is here']
         self.assertEqual(touch_beta + ['A new look for the whole site',
                           'Transcendence runes in the optimizer',
@@ -57,7 +60,8 @@ class TheSeptemberEntriesAreFewAndShortTests(SimpleTestCase):
                           'Dracorunes in the optimizer, and the Bellaphone class',
                           'Stronger builds, and a new way to start them'],
                          [e[1] for e in entrees if e[0] == NOUVEAU_MOIS])
-        self.assertEqual((touch_beta or ['A new look for the whole site'])[0], entrees[0][1])
+        self.assertEqual((touch_beta or ['A new look for the whole site'])[0],
+                         [e[1] for e in entrees if e[0] == NOUVEAU_MOIS][0])
         self.assertEqual(['Dofus 3.7 update', 'Weights and minimums on one page'],
                          [e[1] for e in entrees if e[0] == OCTOBRE])
         de_ce_mois = [e for e in entrees if e[0] == MOIS]
@@ -126,6 +130,7 @@ class TheSeptemberEntriesAreTranslatedTests(SimpleTestCase):
         self.assertIn(MOIS, catalogue)
         self.assertIn(OCTOBRE, catalogue)
         self.assertIn(NOUVEAU_MOIS, catalogue)
+        self.assertIn(DECEMBRE, catalogue)
         self.assertIn('Your build, in and out', catalogue)
         self.assertIn('Stronger builds, and a new way to start them', catalogue)
 

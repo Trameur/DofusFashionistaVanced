@@ -9794,6 +9794,22 @@ msgid "No set goes above %(cap)s on this version"
 msgstr "Nenhum set passa de %(cap)s nesta versão"
 
 #: chardata/templates/chardata/changelog_content.html
+msgid "December 2026"
+msgstr "Dezembro de 2026"
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Dofus 3.8 update and the Bellaphone"
+msgstr "Atualização 3.8 do Dofus 3 e o Beléfone"
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Dofus 3 has the new 3.8 items, sets and spells."
+msgstr "O Dofus 3 traz os novos itens, sets e feitiços da 3.8."
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "The Bellaphone arrives on Dofus 3, and the optimizer builds its sets around its own spells."
+msgstr "O Beléfone chega ao Dofus 3, e o otimizador monta seus sets em torno dos próprios feitiços."
+
+#: chardata/templates/chardata/changelog_content.html
 msgid "November 2026"
 msgstr "Novembro de 2026"
 
