@@ -512,6 +512,9 @@ class Castable(object):
             growth_caps = casting.get('ap_growth_cap') or []
             if level_index < len(growth_caps) and growth_caps[level_index]:
                 self.cost_growth_cap = growth_caps[level_index]
+        gains = casting.get('ap_gain') or []
+        if level_index < len(gains) and gains[level_index]:
+            self.ap_gain = gains[level_index]
         # Filled in by castable_spells from the worn items
         self.modifiers = []
         self.bonus_stats = {}
@@ -685,6 +688,11 @@ def cast_cost(castable, cast):
     """AP a cast after `cast` earlier ones of the turn costs."""
     cap = getattr(castable, 'cost_growth_cap', None)
     return castable.cost + getattr(castable, 'cost_growth', 0) * (cast if cap is None else min(cast, cap))
+
+
+def ap_back(castable):
+    """AP a cast gives its caster at once, the turn's one target standing in the Bellaura."""
+    return getattr(castable, 'ap_gain', 0) or 0
 
 
 def cast_limit(per_turn, per_target, cooldown):
@@ -1832,6 +1840,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                  for index, spell in enumerate(spells))
     names = tuple(spell.name for spell in spells)
     costs = tuple(least_cost(spell) for spell in spells)
+    gains = tuple(ap_back(spell) for spell in spells)
+    net_costs = tuple(cost - gain for cost, gain in zip(costs, gains))
     growths = tuple(getattr(spell, 'cost_growth', 0) for spell in spells)
     growth_caps = tuple(getattr(spell, 'cost_growth_cap', None) or MAX_CASTS for spell in spells)
     limits = tuple(spell.limit for spell in spells)
@@ -1958,7 +1968,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     after = counts
                 else:
                     after = counts[:index] + (count + 1,) + counts[index + 1:]
-                total, order = search(ap_left - spent, after, depth + 1,
+                total, order = search(ap_left - spent + gains[index], after, depth + 1,
                                       pending_after(index, pending), marked_after(index, marked),
                                       level_after(index, level) if counting else level,
                                       faced_after(index, faced, face) if counting else faced,
@@ -1970,7 +1980,9 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return outcome
 
     def ceilings():
-        most_casts = _most_casts(costs, limits, ap)
+        if not all(cost > 0 for cost in net_costs):
+            return None
+        most_casts = _most_casts(net_costs, limits, ap)
         if (most_casts is None or most_casts > MAX_CASTS
                 or len(set(names)) < len(names)):
             return None
@@ -1984,7 +1996,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         room = int(ap)
 
         def casts_of(index):
-            most = room // int(costs[index])
+            most = room // int(net_costs[index])
             if limits[index]:
                 most = min(most, int(limits[index]))
             return max(0, most)
@@ -2015,8 +2027,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 if any(cast[index] and any(cast[other] for other in blockers[index])
                        for index in counted):
                     continue
-                spent = sum(cast[index] * int(costs[index]) for index in counted)
-                fitting = [index for index in scoring if spent + int(costs[index]) <= room]
+                spent = sum(cast[index] * int(net_costs[index]) for index in counted)
+                fitting = [index for index in scoring if spent + int(net_costs[index]) <= room]
                 if not fitting:
                     continue
                 seeds.append((counts, pending, fitting))
@@ -2048,7 +2060,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             return None
         bound = [0.0] * (room + 1)
         for index in scoring:
-            cost = int(costs[index])
+            cost = int(net_costs[index])
             for _copy in range(casts_of(index)):
                 for left in range(room, cost - 1, -1):
                     bound[left] = max(bound[left], bound[left - cost] + most[index])
@@ -2097,7 +2109,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 if index in grown or gates[index] is not None:
                     gained = gain_of(index, counts, pending, signature_of(counts, pending),
                                      on_of(index, marked))
-            left = ap_left - spent
+            left = ap_left - spent + gains[index]
             options.append(((gained + ceiling[left]) * CEILING_MARGIN, index, gained, left, face))
         options.sort(key=itemgetter(0), reverse=True)
         top = 0.0

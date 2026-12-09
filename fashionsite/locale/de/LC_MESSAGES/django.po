@@ -8995,6 +8995,11 @@ msgstr "gewirkt bei %(counter)s, dem Wert, den die Zauber davor hinterlassen hab
 
 #: chardata/spells_view.py
 #, python-format
+msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr "gibt dem Zaubernden %(ap)s AP zurück, da das Ziel in der Bellaura steht"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "mit %(group)s gewertet, wenn das Ziel die Beute ist"
 

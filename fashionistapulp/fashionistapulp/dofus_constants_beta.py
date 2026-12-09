@@ -816,7 +816,7 @@ DAMAGE_SPELLS = {
             [['14-16', '19-21', '24-27']],
             [['17-19', '22-25', '29-32']],
             [EARTH],
-        ), is_linked=(1, 'Barchan'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=33203),
+        ), is_linked=(1, 'Barchan'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10], 'ap_gain': [1, 1, 1]}, spell_id=33203),
         Spell('White Fire', [5, 72, 139], Effects(
             [['10-12', '13-15', '17-19'],
              ['10-12', '13-15', '17-19'],

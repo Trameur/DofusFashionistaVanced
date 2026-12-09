@@ -563,10 +563,10 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           for when in moments.get(name, []))}
                           if late_shown else ''),
                       'running': shown,
-                      'note': _with_counter_note(
+                      'note': _with_ap_back_note(_with_counter_note(
                           _cast_note(cast, name, later, shown - before, game_version,
                                      earlier.get(name, 0)),
-                          castable, counted_at, game_version),
+                          castable, counted_at, game_version), cast),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
@@ -732,7 +732,7 @@ def _build_uncounted(target):
 
 def _limit_notes(spells, order, times_cast, ap):
     """{cast index: (mark, sentence)} where a spell's limit cut the turn."""
-    from chardata.spell_combo import cast_cost
+    from chardata.spell_combo import ap_back, cast_cost
     par_nom = {}
     for castable in spells:
         nom = (castable.spell.name if getattr(castable, 'is_spell', False)
@@ -751,7 +751,8 @@ def _limit_notes(spells, order, times_cast, ap):
         combien = times_cast.get(nom, 0)
         if not limite or not cout or combien < limite:
             continue
-        if sum(cast_cost(castable, cast) for cast in range(combien + 1)) > ap:
+        if (sum(cast_cost(castable, cast) for cast in range(combien + 1))
+                - ap_back(castable) * combien > ap):
             # Out of AP anyway
             continue
         notes[index] = ('%d/%d' % (combien, limite), str(_LIMIT_NOTE))
@@ -826,6 +827,16 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
     if label in note:
         return note
     added = str(_CAST_NOTES['counter']) % {'counter': label}
+    return '%s; %s' % (note, added) if note else added
+
+
+def _with_ap_back_note(note, castable):
+    """The note, plus the AP the cast gave back when it gives some."""
+    from chardata.spell_combo import ap_back
+    gain = ap_back(castable)
+    if not gain:
+        return note
+    added = str(_CAST_NOTES['ap back']) % {'ap': gain}
     return '%s; %s' % (note, added) if note else added
 
 
@@ -1586,6 +1597,7 @@ _CAST_NOTES = {
     'delayed': _lazy('no damage now, its own lands later and is counted apart'),
     'group': _lazy('counted on %(group)s'),
     'counter': _lazy('cast at %(counter)s, as the casts before it left it'),
+    'ap back': _lazy('gives the caster %(ap)s AP back, the target standing in the Bellaura'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),

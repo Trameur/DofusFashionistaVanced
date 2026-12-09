@@ -483,6 +483,19 @@ AP_COST_GROWS_BY_VERSION = {
 
 AP_COST_GROWS = AP_COST_GROWS_BY_VERSION["dofus3"]
 
+# The cast gives its caster AP at once, the turn's one target standing in the Bellaura
+_MODERN_AP_GAIN_FROM_THE_CARD = {
+    33203: "augmente également les pa du lanceur si la cible est dans la bellaura",   # Bellaphone, Reminiscence
+}
+
+AP_GAIN_FROM_THE_CARD_BY_VERSION = {
+    "dofus3": _MODERN_AP_GAIN_FROM_THE_CARD,
+    "beta": _MODERN_AP_GAIN_FROM_THE_CARD,
+    "dofus2": {},
+}
+
+AP_GAIN_FROM_THE_CARD = AP_GAIN_FROM_THE_CARD_BY_VERSION["dofus3"]
+
 # The spell lists the buff of a cast through a portal and the lower one beside it; the count keeps the higher
 PORTAL_BUFF_LABEL = "Through a portal"
 # Target mask letters of a row cast through a portal, and of its twin cast directly
@@ -584,6 +597,8 @@ REMOVES_SPELL_EFFECTS_EFFECT_ID = 406
 APPLIES_STATE_EFFECT_ID = 950
 # "AP cost of the #1 spell +#3", the spell id in dice min
 RAISES_ITS_AP_COST_EFFECT_ID = 296
+# "+#1 AP"
+GIVES_AP_EFFECT_ID = 111
 # m_flags bit of a row only the tooltip shows; Dofus 2 has forClientOnly instead
 CLIENT_ONLY_FLAG = 16
 # Direct damage, and damage from an enemy of the bearer
@@ -4009,7 +4024,56 @@ def _ap_cost_growth(spell: Mapping[str, Any]) -> Optional[Tuple[List[int], List[
     return steps, caps
 
 
-def _casting(spell: Mapping[str, Any], level_count: int) -> Optional[Dict[str, List[int]]]:
+def _caster_ap_rows(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
+                    ) -> List[Mapping[str, Any]]:
+    """AP rows a level lands on its caster on cast, through the spells it casts on the caster."""
+    out = []
+    for effect in level.get("effects") or []:
+        if (effect.get("effect_id") not in CASTS_A_SPELL_EFFECT_IDS
+                or str(effect.get("target_mask") or "") != "C" or effect.get("triggers") != "I"
+                or effect.get("delay") or effect.get("random") or _client_only(effect)):
+            continue
+        dice = effect.get("dice") or {}
+        for child_level in (spell_lookup.get(dice.get("min")) or {}).get("levels") or []:
+            if child_level.get("grade") != dice.get("max"):
+                continue
+            for row in child_level.get("effects") or []:
+                letters = {token for token in str(row.get("target_mask") or "").split(",")
+                           if token and not token.startswith("*")}
+                if (row.get("effect_id") == GIVES_AP_EFFECT_ID and letters == {"C"}
+                        and row.get("triggers") == "I" and not row.get("delay")
+                        and not row.get("random") and not _client_only(row)):
+                    out.append(row)
+    return out
+
+
+def _ap_gain(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+             ) -> Optional[List[int]]:
+    """AP each cast gives back to its caster at once, per level of a listed spell."""
+    ankama_id = spell.get("ankama_id")
+    quote = AP_GAIN_FROM_THE_CARD.get(ankama_id)
+    if quote is None:
+        return None
+    if quote not in str(spell.get("description_fr") or "").lower():
+        raise SystemExit("spell %s no longer says %r; its casts were made to give the caster AP "
+                         "on that sentence" % (ankama_id, quote))
+    gains = []
+    for level in spell.get("levels") or []:
+        rows = _caster_ap_rows(level, spell_lookup or {})
+        values = [(row.get("dice") or {}).get("min") for row in rows]
+        if (len(rows) != 1 or not isinstance(values[0], int) or values[0] <= 0
+                or values[0] >= int(level.get("ap_cost") or 0)
+                or not (rows[0].get("duration") or 0) >= 1):
+            raise SystemExit("spell %s: its rows no longer give its caster AP on cast" % ankama_id)
+        gains.append(values[0])
+    if not gains:
+        raise SystemExit("spell %s: it has no level giving its caster AP" % ankama_id)
+    return gains
+
+
+def _casting(spell: Mapping[str, Any], level_count: int,
+             spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
+             ) -> Optional[Dict[str, List[int]]]:
     """Cost and cast limits per level; 0 means no limit."""
     levels = spell.get("levels") or []
     if len(levels) != level_count:
@@ -4031,6 +4095,9 @@ def _casting(spell: Mapping[str, Any], level_count: int) -> Optional[Dict[str, L
     growth = _ap_cost_growth(spell)
     if growth:
         casting["ap_growth"], casting["ap_growth_cap"] = growth
+    gain = _ap_gain(spell, spell_lookup)
+    if gain:
+        casting["ap_gain"] = gain
     return casting
 
 
@@ -4303,7 +4370,7 @@ def convert_spell(
         aggregates=aggregates,
         order=order,
         ankama_id=ankama_id,
-        casting=_casting(spell, len(level_requirements)),
+        casting=_casting(spell, len(level_requirements), spell_lookup),
         conditional=conditional,
         delayed=delayed or None,
         delayed_crit=delayed_crit,
@@ -4701,7 +4768,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global ALLY_ONLY_MASKS, CARRIED_MASK_LETTER, ONE_ELEMENT_FACES, DELAYED_WHEN, DELAYED_ROWS
     global CLIENT_ONLY_EFFECTS, RAW_ZONES, BOMB_SPELLS, RECAST_STACKS, BOOSTS_AFTER_A_SKIPPED_TURN
     global BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD, COUNTER_FROM_THE_CARD
-    global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE
+    global AP_COST_GROWS, AP_GAIN_FROM_THE_CARD, ONE_STACK_FROM_ITS_OWN_STATE
     global BUFFS_WAIT_FOR_THEIR_TRIGGER
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
@@ -4723,6 +4790,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     MP_STACKS_FROM_THE_CARD = MP_STACKS_FROM_THE_CARD_BY_VERSION[args.game_version]
     COUNTER_FROM_THE_CARD = COUNTER_FROM_THE_CARD_BY_VERSION[args.game_version]
     AP_COST_GROWS = AP_COST_GROWS_BY_VERSION[args.game_version]
+    AP_GAIN_FROM_THE_CARD = AP_GAIN_FROM_THE_CARD_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
     BUFFS_WAIT_FOR_THEIR_TRIGGER = BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION[args.game_version]
     dofus2_rows = _dofus2_effect_rows(args.game_version)

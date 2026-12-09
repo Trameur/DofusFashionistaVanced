@@ -9049,6 +9049,11 @@ msgstr "lancé à %(counter)s, valeur laissée par les sorts précédents"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr "rend %(ap)s PA au lanceur, la cible étant dans la Bellaura"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "compté sur %(group)s, si la cible est la Proie"
 

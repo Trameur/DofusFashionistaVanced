@@ -8911,6 +8911,11 @@ msgstr "lançado com %(counter)s, valor deixado pelos feitiços anteriores"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr "devolve %(ap)s PA ao lançador, estando o alvo na Belaura"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "contado em %(group)s, se o alvo for a Presa"
 
