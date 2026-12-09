@@ -313,6 +313,8 @@ def main() -> None:
                 "--filter", "subareas.json",
                 "--filter", "recipes.json",
                 "--filter", "jobs.json",
+                "--filter", "skills.json",
+                "--filter", "item_types.json",
                 "--filter", "en.json",
                 "--filter", "fr.json",
                 "--filter", "es.json",

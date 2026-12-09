@@ -146,7 +146,7 @@ class TheBuildPageShowsTheDraconizedLinesTests(BetaModelTestCase):
 
     def test_a_piece_whose_type_no_longer_takes_a_rune_drops_it(self):
         worn = structure().get_item_by_id(self.hat.id)
-        with mock.patch.object(worn, 'type', structure().get_type_id_by_name('Shield')):
+        with mock.patch.object(worn, 'type', structure().get_type_id_by_name('Pet')):
             self.assertFalse(dracorune_terms.is_eligible(worn, structure(), runes()))
             self.assertIn(self.key, dict(dracorunes.variants(list(lines_of(worn).items()), runes())))
             with self.assertLogs('fashionistapulp.modelresult', 'WARNING'):

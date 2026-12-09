@@ -73,9 +73,9 @@ class TheSmithmagicToolOffersTheDracorunesOfAnEligibleItemTests(TestCase):
 
     def test_an_item_type_the_runes_file_leaves_out_is_not_eligible(self):
         found = structure()
-        shield = next(item for item in found.get_available_items_list()
-                      if found.get_type_name_by_id(item.type) == 'Shield')
-        self.assertEqual({'eligible': False, 'variants': []}, self.ask(LINES, item=shield))
+        pet = next(item for item in found.get_available_items_list()
+                   if found.get_type_name_by_id(item.type) == 'Pet')
+        self.assertEqual({'eligible': False, 'variants': []}, self.ask(LINES, item=pet))
 
     def test_an_unknown_item_or_none_is_not_eligible(self):
         self.assertEqual({'eligible': False, 'variants': []},

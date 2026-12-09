@@ -14,6 +14,11 @@ rate is the value of its 4083 effect. A rune's name comes from the <lang>.json
 files of the dump, when it has them. A dump without rune items writes nothing
 and removes the file a previous run left for that version.
 
+A rune forbids any later smithmagic, so it goes on the item types a smithmagic
+skill works on: the modifiableItemTypeIds of the isForgemagus skills in
+skills.json, named through item_types.json and en.json, every weapon type as
+'Weapon'. A dump without those files falls back to ITEM_TYPES, with a warning.
+
     python itemscraper/store_dracorunes.py --game-version beta --tag 3.8.2.3
     python itemscraper/store_dracorunes.py path/to/raw/3.8.2.3
 """
@@ -35,10 +40,12 @@ for path in (PROJECT_ROOT, CURRENT_DIRECTORY,
 
 import fashionista_version  # noqa: E402
 from data_file_ops import replace_file  # noqa: E402
+from fashionistapulp.dofus_constants import TYPE_NAME_TO_SLOT  # noqa: E402
 from fashionistapulp.dracorunes import DEFAULT_FOLDER, ELEMENT_PAIRS  # noqa: E402
 from fashionistapulp.exo_options import FORGEABLE_TYPES  # noqa: E402
 from get_spells import (  # noqa: E402
-    ELEMENT_ID_TO_TOKEN, LANGUAGES, _load_json, _load_translations, _unwrap_array)
+    ELEMENT_ID_TO_TOKEN, LANGUAGES, _load_datacenter_table, _load_json,
+    _load_translations, _unwrap_array)
 
 DEFAULT_TAG = {'dofus3': fashionista_version.FASHIONISTA_VERSION,
                'beta': fashionista_version.FASHIONISTA_BETA_VERSION}
@@ -49,6 +56,7 @@ POWER_RUNE = 4083
 RUNE_ACTIONS = (ELEMENT_RUNE, RESISTANCE_RUNE, POWER_RUNE)
 
 ITEM_TYPES = FORGEABLE_TYPES + ('Weapon',)
+WEAPON_SUPER_TYPE = 2
 
 ROUNDING = 'floor'
 UNVERIFIED = ['rounding', 'power_takes_neutral', 'exo_blocks']
@@ -135,11 +143,39 @@ def read_runes(folder):
     return runes
 
 
+def smithmagic_types(folder):
+    """The site type names a smithmagic skill of the dump works on, or None
+    when the dump lacks skills.json, item_types.json or en.json."""
+    paths = [Path(folder) / name
+             for name in ('skills.json', 'item_types.json', 'en.json')]
+    if not all(path.exists() for path in paths):
+        return None
+    skills = _load_datacenter_table(paths[0])
+    game_types = _load_datacenter_table(paths[1])
+    names = _load_translations(Path(folder), ['en'])['en']
+    found = set()
+    for skill in skills.values():
+        if not skill.get('isForgemagus'):
+            continue
+        for type_id in _unwrap_array(skill.get('modifiableItemTypeIds')):
+            game_type = game_types.get(int(type_id), {})
+            if game_type.get('superTypeId') == WEAPON_SUPER_TYPE:
+                found.add('Weapon')
+            else:
+                found.add(names.get(str(game_type.get('nameId')), ''))
+    return [name for name in TYPE_NAME_TO_SLOT if name in found]
+
+
 def build(folder, tag):
     runes = read_runes(folder)
     if not runes:
         return None
-    return {'source_tag': tag, 'runes': runes, 'item_types': list(ITEM_TYPES),
+    item_types = smithmagic_types(folder)
+    if item_types is None:
+        print('warning: no skills.json, item_types.json or en.json in %s, '
+              'the runes go on %s' % (folder, ', '.join(ITEM_TYPES)))
+        item_types = list(ITEM_TYPES)
+    return {'source_tag': tag, 'runes': runes, 'item_types': item_types,
             'rounding': ROUNDING, 'power_takes_neutral': False,
             'unverified': UNVERIFIED, 'unverified_source': UNVERIFIED_SOURCE}
 
