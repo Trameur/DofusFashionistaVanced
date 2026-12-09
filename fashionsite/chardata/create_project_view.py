@@ -40,6 +40,7 @@ from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
 from chardata.build_name import cleaned_at_creation
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
+from chardata.search_effort import effort_context
 from chardata.char_blobs import read_char_blob
 from chardata.fashion_action import settings_changed_since_the_set
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
@@ -181,6 +182,7 @@ def setup(request, char_id=0):
                          **temporix_window(),
                          **preview_panel,
                          'more': more,
+                         'effort': effort_context() if more else None,
                          'base': base,
                          'locks': locks,
                          'forbids': forbids,

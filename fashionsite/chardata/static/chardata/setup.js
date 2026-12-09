@@ -1241,6 +1241,10 @@ $(document).ready(function() {
         cardStyle.appendChild(reachRow);
         reachBox.parentNode.removeChild(reachBox);
     }
+    var effortRow = rowOf('setup-power');
+    if (effortRow) {
+        cardStyle.appendChild(effortRow);
+    }
 
     var details = byId('advanced-options');
     if (details) {

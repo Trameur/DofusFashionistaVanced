@@ -1,0 +1,10 @@
+{% load i18n %}
+<div id="setup-power-row" class="advanced-options-row setup-power" data-default="{{ effort.default }}" data-storage-key="{{ effort.storage_key }}" style="--n:{{ effort.levels|length }}">
+    <label for="setup-power" class="advanced-options-name">{% trans "Search effort" %}</label>
+    <div class="advanced-options-field setup-power-field">
+        <input type="range" id="setup-power" class="setup-power-range" min="0" max="{{ effort.last_index }}" step="1" value="{{ effort.default_index }}" aria-valuetext="{{ effort.default_label }}" aria-describedby="setup-power-text" autocomplete="off">
+        <div class="setup-power-steps" aria-hidden="true">{% for level in effort.levels %}<span class="setup-power-step{% if level.key == effort.default %} setup-power-on{% endif %}" data-index="{{ level.index }}" data-power="{{ level.key }}">{{ level.label }}</span>{% endfor %}</div>
+        <div id="setup-power-text" class="small-explain setup-power-text" aria-live="polite">{% for level in effort.levels %}<span data-power="{{ level.key }}"{% if level.key != effort.default %} class="setup-power-off"{% endif %}>{{ level.text }}</span>{% endfor %}</div>
+        <div class="small-explain">{% trans "Your choice is kept on this device." %}</div>
+    </div>
+</div>

@@ -9709,6 +9709,41 @@ msgstr "Dem Solver ist nach %(seconds)s Sekunden die Zeit ausgegangen, ohne dass
 msgid "Search again"
 msgstr "Erneut suchen"
 
+#: chardata/templates/chardata/setup_effort.html
+msgid "Search effort"
+msgstr "Suchintensität"
+
+#: chardata/search_effort.py
+msgid "Standard"
+msgstr "Standard"
+
+#: chardata/search_effort.py
+msgid "High"
+msgstr "Hoch"
+
+#: chardata/search_effort.py
+#, python-format
+msgid "One search of up to %(seconds)s s. Enough for most builds."
+msgstr "Eine Suche von höchstens %(seconds)s s. Reicht für die meisten Builds."
+
+#: chardata/search_effort.py
+#, python-format
+msgid "If a search finds no set, up to %(rounds)s searches in a row, %(seconds)s s each. Stops at the first set found."
+msgstr "Findet eine Suche kein Set, bis zu %(rounds)s Suchen nacheinander, je %(seconds)s s. Endet beim ersten gefundenen Set."
+
+#: chardata/search_effort.py
+#, python-format
+msgid "Can take several minutes: up to %(rounds)s searches in a row, %(seconds)s s each, stopping at the first set found. Mainly helps builds whose minimums are very hard to reach."
+msgstr "Kann mehrere Minuten dauern: bis zu %(rounds)s Suchen nacheinander, je %(seconds)s s, Ende beim ersten gefundenen Set. Hilft vor allem Builds mit sehr schwer erreichbaren Mindestwerten."
+
+#: chardata/templates/chardata/setup_effort.html
+msgid "Your choice is kept on this device."
+msgstr "Deine Wahl wird auf diesem Gerät gespeichert."
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Search {round} of {rounds}"
+msgstr "Suche {round} von {rounds}"
+
 #: chardata/templates/chardata/infeasible.html
 #, python-format
 msgid "The search starts over on another path, for up to %(seconds)s seconds."

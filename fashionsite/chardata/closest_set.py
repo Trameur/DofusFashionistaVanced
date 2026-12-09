@@ -188,6 +188,7 @@ def locked_piece_notes(char):
 def failure_context(request, char):
     """The failure page's facts about the build's last solve; empty when they are gone."""
     from chardata.fashion_action import GUARD_BUDGET_SECONDS, solve_budget_seconds
+    from chardata.search_effort import DEFAULT_EFFORT, EFFORT_STORAGE_KEY, rounds_json
     from chardata.shared_builds_view import _get_preview_items
     from chardata.solution import get_solution_from_minimal
     from chardata.util import version_reverse
@@ -198,12 +199,16 @@ def failure_context(request, char):
                'closest_budget': GUARD_BUDGET_SECONDS,
                'again_url': version_reverse(request, 'search_again', char.id),
                'closest_url': version_reverse(request, 'find_closest_set', char.id),
-               'keep_url': version_reverse(request, 'keep_closest_set', char.id)}
+               'keep_url': version_reverse(request, 'keep_closest_set', char.id),
+               'effort_rounds': rounds_json(),
+               'effort_key': EFFORT_STORAGE_KEY,
+               'effort_default': DEFAULT_EFFORT}
     model_input = current_input(request, char)
     entry = read_failure(request, char, model_input) if model_input is not None else None
     if entry is None:
         return context
     context.update(cause=entry.get('cause'), seconds=entry.get('seconds'),
+                   attempt=entry.get('attempt') or 0,
                    closest_state=entry.get('state'))
     if entry.get('state') == 'found':
         try:

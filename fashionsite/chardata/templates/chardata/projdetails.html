@@ -222,6 +222,7 @@
                         <div class="small-explain">{% trans "Compared with the balanced build, each stat the priority does not aim for loses at most this share: HP and resistances for Damage, damage stats for Defense and Heals, and for any priority AP, MP, Range and every other stat the build gives a weight to. At 0% none of them drops. The build page shows what was kept." %}</div>
                     </div>
                 </div>
+                {% if effort %}{% include "chardata/setup_effort.html" %}{% endif %}
             </details>
             {% if more %}{% include "chardata/setup_more_options.html" %}{% endif %}
             {% if base %}{% include "chardata/base_stats_section.html" %}{% endif %}
@@ -473,6 +474,11 @@ function showChosenOptions() {
     if (guarded) {
         chosen.push($.trim($("label[for='guard-percent']").text()) + " "
                     + $.trim($("#guard-percent option:selected").text()));
+    }
+    var $power = $("#setup-power-row");
+    var $powerOn = $power.find(".setup-power-on");
+    if ($power.length && $powerOn.attr("data-power") !== $power.attr("data-default")) {
+        chosen.push($.trim($("label[for='setup-power']").text()) + " " + $.trim($powerOn.text()));
     }
     $("#advanced-options-chosen").text(chosen.join(" · "));
 }
@@ -820,4 +826,5 @@ $(document).ready(function() {
 <script src="{% static "chardata/weights_minimums.js" %}"></script>
 {% endif %}
 {% if more %}<script src="{% static "chardata/setup.js" %}"></script>{% endif %}
+{% if effort %}<script src="{% static "chardata/search_effort.js" %}"></script>{% endif %}
 {% endblock %}
