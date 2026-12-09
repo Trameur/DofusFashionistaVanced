@@ -22,7 +22,7 @@ from .game_versions import get_game_version
 EXO_OPTIONS = (('ap', 'ap_exo'), ('mp', 'mp_exo'), ('range', 'range_exo'))
 
 # Without forgeable_items: the types a smithmagic skill works on
-FORGEABLE_TYPES = ('Hat', 'Cloak', 'Amulet', 'Ring', 'Belt', 'Boots')
+FORGEABLE_TYPES = ('Hat', 'Cloak', 'Amulet', 'Ring', 'Belt', 'Boots', 'Shield')
 FORGEABLE_WEAPON_TYPES = ('hammer', 'axe', 'shovel', 'staff', 'sword', 'dagger',
                           'bow', 'wand', 'lance')
 
