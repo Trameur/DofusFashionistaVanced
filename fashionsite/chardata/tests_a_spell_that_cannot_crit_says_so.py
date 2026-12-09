@@ -7,7 +7,7 @@ LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 
-_SANS_CRITIQUE = {'dofus3': 51, 'beta': 51, 'dofus2': 45, 'touch': 12,
+_SANS_CRITIQUE = {'dofus3': 50, 'beta': 50, 'dofus2': 45, 'touch': 12,
                   'retro': 0}
 
 _PHRASES = {

@@ -304,6 +304,8 @@ _MODERN_CONDITIONAL_ROWS = {
     13368: {1: "healed"},   # Enutrof, Firedamp Explosion
     14651: {1: "telefragged"},   # Xelor, Fob (row 1 has the area zone)
     13576: {1: "doll_dies"},   # Sadida, Voodoo Curse
+    # Row 0 is the tooltip of the poison a sub-spell lays on each MP the target uses (CCMPARR)
+    13517: {0: "target_uses_mp"},   # Sadida, Ardent Thistles
     # Row 1's zone spares the centre cell: it never hits the target itself
     13147: {1: "around_the_target_at_turn_end"},   # Iop, Sentence
     13568: {1: "around_the_target_at_turn_end"},   # Sadida, Bush Fire

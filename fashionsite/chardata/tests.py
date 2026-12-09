@@ -20026,6 +20026,10 @@ class SpellComboTests(SimpleTestCase):
                 'es': 'cuando utiliza pa',
                 'pt': 'quando este utiliza pa',
                 'de': 'wenn es ap'},
+            'target_uses_mp': {
+                'en': 'for each mp it uses', 'fr': 'pour chaque pm',
+                'es': 'por cada pm que utilice', 'pt': 'para cada pm que ele utiliza',
+                'de': 'für jeden bp'},
             'enemy_enters_the_bellaura': {
                 'en': 'enter the bellaura', 'fr': 'entrent dans sa bellaura',
                 'es': 'entran dentro de la belaura', 'pt': 'entram na belaura',
