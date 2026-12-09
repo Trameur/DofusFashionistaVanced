@@ -28,13 +28,13 @@ _MOITIE_QUI_FRAPPE = {
 _AVEC_GROUPE_DE_BUFF = 21
 _AVEC_PLUSIEURS_SERIES = 44
 
-_ZEROS_RESTANTS = {'dofus3': 54, 'beta': 54, 'dofus2': 26,
+_ZEROS_RESTANTS = {'dofus3': 55, 'beta': 55, 'dofus2': 26,
                   'touch': 66, 'retro': 48}
 _SORT_DES_ZEROS_RESTANTS = 'Ebony Dofus'
 _ATTENTES_DES_CHOSES_POSEES = {'trap', 'bomb', 'glyph', 'aura', 'state',
                                'flask_destroyed', 'enemy_enters_the_bellaura',
                                'trap_damage', 'telefrag_generated',
-                               'own_summon_turn_begin'}
+                               'own_summon_turn_begin', 'target_uses_mp'}
 
 
 def _tous_les_sorts():
