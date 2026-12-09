@@ -506,6 +506,19 @@ _MODERN_MP_STACKS_FROM_THE_CARD = {
     13358: "les dommages du sort sont augmentés pour chaque PM utilisé pour le tour en cours",   # Enutrof, Peat Bog
 }
 
+# The card names the value of a counter the turn's one target, standing in the Bellaura, lands on
+_MODERN_COUNTER_FROM_THE_CARD = {
+    33231: ("33278", 1, "si la cible est le seul ennemi dans la bellaura"),   # Bellaphone, Funeral
+}
+
+COUNTER_FROM_THE_CARD_BY_VERSION = {
+    "dofus3": _MODERN_COUNTER_FROM_THE_CARD,
+    "beta": _MODERN_COUNTER_FROM_THE_CARD,
+    "dofus2": {},
+}
+
+COUNTER_FROM_THE_CARD = COUNTER_FROM_THE_CARD_BY_VERSION["dofus3"]
+
 MP_STACKS_FROM_THE_CARD_BY_VERSION = {
     "dofus3": _MODERN_MP_STACKS_FROM_THE_CARD,
     "beta": _MODERN_MP_STACKS_FROM_THE_CARD,
@@ -2487,8 +2500,10 @@ def _label_counter_groups(
     aggregates: Optional[List[Tuple[str, List[int]]]],
     gates: Sequence[Optional[Tuple[str, str, str]]],
     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
+    read_at: Optional[Mapping[str, int]] = None,
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Name each alternative group after its counter gate, the one the counter starts in first."""
+    """Name each alternative group after its counter gate, the one the counter starts in first
+    (or holds at the value `read_at` gives it)."""
     if not aggregates or not any(gates):
         return aggregates
     base = len(gates)
@@ -2515,6 +2530,7 @@ def _label_counter_groups(
     if len(gated) < 2 or len({gate for _unit, gate in gated}) != len(gated):
         return aggregates
     starts = _counter_starts(spell_lookup, {gate[0] for _unit, gate in gated})
+    starts.update(read_at or {})
     labelled = []
     for unit, gate in gated:
         head_label, head_indices = unit[0]
@@ -2529,6 +2545,23 @@ def _label_counter_groups(
     for unit, _gate in rest:
         out.extend(unit)
     return out
+
+
+def _counter_from_the_card(spell: Mapping[str, Any],
+                           gates: Sequence[Optional[Tuple[str, str, str]]]) -> Dict[str, int]:
+    """{counter id: the value the card says the turn's target lands on}, checked on the card and the rows."""
+    ankama_id = spell.get("ankama_id")
+    if ankama_id not in COUNTER_FROM_THE_CARD:
+        return {}
+    counter, value, quote = COUNTER_FROM_THE_CARD[ankama_id]
+    if quote.lower() not in str(spell.get("description_fr") or "").lower():
+        raise SystemExit("spell %s no longer says %r; its rows were scored at %s on counter %s "
+                         "on that sentence" % (ankama_id, quote, value, counter))
+    held = {gate for gate in gates if gate and gate[0] == counter and _gate_holds(gate, value)}
+    if len(held) != 1:
+        raise SystemExit("spell %s: its rows no longer hold one gate on counter %s at %s"
+                         % (ankama_id, counter, value))
+    return {counter: value}
 
 
 def _counter_branches(spell: Mapping[str, Any]) -> Dict[str, Set[str]]:
@@ -3980,8 +4013,9 @@ def convert_spell(
         collapsed = _label_state_aggregates(normal_rows, collapsed)
     elif state_aggregates is not None and collapsed is not None:
         collapsed = _split_the_one_state_on_its_target(normal_rows, collapsed) or collapsed
+    gates = _row_counter_gates(spell, normal_rows, spell_lookup)
     aggregates = _label_counter_groups(
-        collapsed, _row_counter_gates(spell, normal_rows, spell_lookup), spell_lookup)
+        collapsed, gates, spell_lookup, _counter_from_the_card(spell, gates))
     if boost:
         # A heal and a hit sharing their numbers are still two rows, and so are their boosted copies
         aggregates = [("", [index]) for index in range(len(normal_rows))]
@@ -4421,7 +4455,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global CONDITIONAL_ROWS, NOT_A_SELF_BUFF, TARGET_CONDITIONS, SUMMON_MASK_LETTERS
     global ALLY_ONLY_MASKS, CARRIED_MASK_LETTER, ONE_ELEMENT_FACES, DELAYED_WHEN, DELAYED_ROWS
     global CLIENT_ONLY_EFFECTS, RAW_ZONES, BOMB_SPELLS, RECAST_STACKS, BOOSTS_AFTER_A_SKIPPED_TURN
-    global BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD
+    global BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD, COUNTER_FROM_THE_CARD
     global AP_COST_GROWS, ONE_STACK_FROM_ITS_OWN_STATE
     global BUFFS_WAIT_FOR_THEIR_TRIGGER
     args = parse_args(argv)
@@ -4442,6 +4476,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     BOOSTS_AFTER_A_SKIPPED_TURN = BOOSTS_AFTER_A_SKIPPED_TURN_BY_VERSION[args.game_version]
     BOOSTS_FROM_A_TARGET_STATE = BOOSTS_FROM_A_TARGET_STATE_BY_VERSION[args.game_version]
     MP_STACKS_FROM_THE_CARD = MP_STACKS_FROM_THE_CARD_BY_VERSION[args.game_version]
+    COUNTER_FROM_THE_CARD = COUNTER_FROM_THE_CARD_BY_VERSION[args.game_version]
     AP_COST_GROWS = AP_COST_GROWS_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
     BUFFS_WAIT_FOR_THEIR_TRIGGER = BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION[args.game_version]

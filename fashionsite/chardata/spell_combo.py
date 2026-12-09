@@ -114,6 +114,8 @@ DRAWN_LABEL = 'Drawn at random'
 # The generator heads the rows of a placed thing; must match PLACED_LABELS there
 PLACED_LABEL = re.compile(
     r'^((?:Trap|Glyph|Bomb) (?:damage|heals))(?: - (.+))?$')
+# Must match COUNTER_LABEL in itemscraper/generate_damage_spells.py
+COUNTER_LABEL = re.compile(r'^Counter \d+[=<>]\d+(?: - .+)?$')
 
 
 def _draw_is_random(aggregates):
@@ -243,7 +245,12 @@ def scored_group_label(digest, effects, waiting_rows=()):
     aggregates = getattr(digest, 'aggregates', None)
     if not aggregates or len(aggregates) < 2:
         return ''
-    if _element_alternatives(aggregates, effects) is not None:
+    faces = _element_alternatives(aggregates, effects)
+    if faces is not None:
+        # The element is the stats' pick; a counter heading the run is the turn's assumption
+        for label, indices in aggregates:
+            if faces and set(indices) == faces[0] and COUNTER_LABEL.match(label or ''):
+                return label
         return ''
     hits = [(index, effect) for index, effect in enumerate(effects)
             if not effect.element.startswith('buff')
