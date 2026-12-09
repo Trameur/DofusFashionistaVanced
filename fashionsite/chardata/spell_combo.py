@@ -332,6 +332,16 @@ class WeaponCastable(object):
         return {}
 
 
+def buff_stat_of(effect):
+    """The stat a buff row raises, None for the glyph and trap buffs a turn skips."""
+    parts = effect.element.split('_')
+    stat = parts[1]
+    if len(parts) > 2:
+        # Weapon Skill's Power is weapon only
+        return 'powweap' if parts[2] == 'weapon' and stat == 'pow' else None
+    return 'pow' if stat == 'depow' else stat
+
+
 class Castable(object):
 
     is_spell = True
@@ -528,19 +538,15 @@ class Castable(object):
         deltas = {}
         capped = min(count, self.stacks)
         for effect in self.every_buff if in_force else self.buffs:
-            parts = effect.element.split('_')
-            stat = parts[1]
-            scaled_as = stat
-            if len(parts) > 2:
-                # Skip glyph/trap buffs; Weapon Skill's Power is weapon only
-                if parts[2] != 'weapon' or stat != 'pow':
-                    continue
-                stat = 'powweap'
+            stat = buff_stat_of(effect)
+            if stat is None:
+                continue
+            scaled_as = effect.element.split('_')[1]
             value = _buff_share(
                 _buff_value(self.spell.buff_scaling, scaled_as, capped, effect.max_dam),
                 self.buff_faces.get(id(effect), 1))
-            if stat == 'depow':
-                stat, value = 'pow', -value
+            if scaled_as == 'depow':
+                value = -value
             if value:
                 deltas[stat] = deltas.get(stat, 0) + value
         return deltas
@@ -865,6 +871,44 @@ def buffs_in_force(char_class, char_level, game_version, buff_state,
         for stat, delta in castable.buff_deltas(stacks, in_force=True).items():
             deltas[stat] = deltas.get(stat, 0) + delta
     return deltas
+
+
+# Stats a hit, its odds or its pushback read: an ally buff on any other changes no damage
+DAMAGE_READ_STATS = frozenset(
+    ('str', 'int', 'cha', 'agi', 'pow', 'powweap', 'dam', 'cridam', 'ch', 'final', 'negfinal',
+     'pshdam', 'perspedam', 'perweadam')
+    + tuple(element + 'dam' for element in (EARTH, FIRE, WATER, AIR, NEUTRAL)))
+BOOST_LIMIT = 9999
+# Final damage of -100 or less would zero or flip every hit
+BOOST_FLOOR = {'final': -99}
+_BOOSTABLE = {}
+
+
+def boostable_stats(game_version):
+    """The stats an ally can raise for this version's turn: the ones its buff spells raise at some rank that the damage calculation reads."""
+    memo = (game_version, getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''))
+    found = _BOOSTABLE.get(memo)
+    if found is None:
+        raised = set()
+        for spells in get_damage_spells_for_version(game_version).values():
+            for spell in spells:
+                digest = spell.get_effects_digest()
+                for rows in (digest.non_crit_dams, digest.crit_dams):
+                    for effects in rows:
+                        raised.update(buff_stat_of(effect) for effect in effects
+                                      if effect.element.startswith('buff'))
+        found = _BOOSTABLE[memo] = tuple(sorted(raised & DAMAGE_READ_STATS))
+    return found
+
+
+def read_boosts(game_version, posted):
+    """{stat: whole points} of the posted ally boosts: only stats the version's buffs raise and the damage reads, whole numbers within the bounds, zeros dropped."""
+    if not isinstance(posted, dict) or not posted:
+        return {}
+    allowed = boostable_stats(game_version)
+    return {stat: posted[stat] for stat in allowed
+            if type(posted.get(stat)) is int and posted[stat]
+            and BOOST_FLOOR.get(stat, -BOOST_LIMIT) <= posted[stat] <= BOOST_LIMIT}
 
 
 def stacks_in_force(char_class, char_level, game_version, buff_state):
@@ -2149,6 +2193,25 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                            (0,) * len(ending), marked_at_start,
                                            level_at_start, faced_at_start)
     return total, [(spells[index].name, gained) for index, gained in order]
+
+
+def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=False,
+                    caster_level=0, target=None, target_states=None, reach=MIXED,
+                    distance=MIN_DISTANCE):
+    """(burst, delayed) mean damage of the first cast of this spell alone, on the target when one is given: normal and critical weighted by the crit odds, delayed being what lands after this turn and burst the rest; the search is not cached."""
+    spells = within_reach([castable], reach, distance, range_of(stats))
+    if not spells:
+        return 0.0, 0.0
+    _total, order = _search_best_turn(dict(stats), spells, max(least_cost(castable), 1),
+                                      standing=standing, game_version=game_version,
+                                      pushback=pushback, caster_level=caster_level,
+                                      target=target, target_states=target_states)
+    if not order:
+        return 0.0, 0.0
+    first = order[:1]
+    delayed = delayed_by_cast(stats, spells, first, standing=standing,
+                              game_version=game_version, target=target)[0]
+    return first[0][1] - delayed, delayed
 
 
 BEST_TURN_CACHE_SECONDS = 6 * 60 * 60

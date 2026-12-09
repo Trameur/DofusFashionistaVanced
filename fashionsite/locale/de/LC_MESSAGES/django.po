@@ -8848,6 +8848,10 @@ msgstr "Prozentuale Resistenzen"
 msgid "Each hit on the target may be off by %(points)s until in-game readings confirm how the game rounds it."
 msgstr "Jeder Treffer auf das Ziel kann um %(points)s abweichen, bis Messungen im Spiel bestätigen, wie das Spiel ihn rundet."
 
+#: chardata/targets.py
+msgid "Custom target"
+msgstr "Benutzerdefiniertes Ziel"
+
 #, python-format
 msgid "Not counted yet: %(values)s."
 msgstr "Noch nicht berücksichtigt: %(values)s."

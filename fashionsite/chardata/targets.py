@@ -25,6 +25,17 @@ PERCENT_COLUMNS = ('earth_resistance', 'fire_resistance', 'water_resistance',
 FLAT_COLUMNS = ('earth_flat_resistance', 'fire_flat_resistance', 'water_flat_resistance',
                 'air_flat_resistance', 'neutral_flat_resistance')
 BUILD_TOKEN = re.compile(r'^b([1-9][0-9]{0,9}|s[A-Za-z0-9._-]{1,64})$')
+
+_PERCENT = r'(?:0|-?[1-9][0-9]{0,2})'
+_FIXED = r'(?:0|-?[1-9][0-9]{0,3})'
+
+
+def _per_element(number):
+    return r'(%s(?:\.%s){%d})' % (number, number, len(ELEMENTS) - 1)
+
+
+CUSTOM_TOKEN = re.compile(r'c%s_%s_(%s)_(%s)_(0|[1-9][0-9]{0,7})_([mp])' % (
+    _per_element(_PERCENT), _per_element(_FIXED), _FIXED, _FIXED))
 CRIT_COLUMN = 'critical_damage_reduction'
 PUSH_COLUMN = 'push_damage_reduction'
 SEARCH_LIMIT = 20
@@ -189,6 +200,21 @@ def monster_target(game_version, monster_id, grade, language=None):
                   label=_name_in(names, language or get_supported_language()))
 
 
+def custom_target(game_version, value):
+    """The Target of a typed 'c<5 percent>_<5 fixed>_<critical>_<pushback>_<hp>_<m|p>', None when the version has no targets or the token is not exactly that."""
+    from django.utils.translation import gettext
+    match = CUSTOM_TOKEN.fullmatch(value)
+    if match is None or game_version not in TARGET_VERSIONS or load_rules(game_version) is None:
+        return None
+    percent, flat, critical, pushback, hp, who = match.groups()
+    hp = int(hp)
+    return Target(version=game_version, kind='custom', ref=('c',), hp=hp or None,
+                  percent=tuple(int(number) for number in percent.split('.')),
+                  flat=tuple(int(number) for number in flat.split('.')),
+                  crit_flat=int(critical), push_flat=int(pushback), is_player=who == 'p',
+                  label=gettext('Custom target'), door=value)
+
+
 def build_target(char, solution, game_version, door=''):
     """The Target of a build's final characteristics, as its build page shows them."""
     from chardata.build_name import display_name
@@ -258,7 +284,7 @@ def own_build_targets(request, game_version, limit=BUILD_LIMIT):
 
 
 def read_target(game_version, value, language=None, request=None):
-    """(Target or None, refusal) of a posted 'm<id>.<grade>', 'b<id>' or 'bs<link>'; refusal is '' when it reads."""
+    """(Target or None, refusal) of a posted 'm<id>.<grade>', 'b<id>', 'bs<link>' or 'c...' typed values; refusal is '' when it reads."""
     if not value:
         return None, ''
     if not isinstance(value, str):
@@ -267,6 +293,11 @@ def read_target(game_version, value, language=None, request=None):
         if game_version not in TARGET_VERSIONS or load_rules(game_version) is None:
             return None, 'build'
         return read_build_target(request, game_version, value)
+    if value.startswith('c'):
+        target = custom_target(game_version, value)
+        if target is not None:
+            return target, ''
+        return None, 'malformed' if CUSTOM_TOKEN.fullmatch(value) is None else 'version'
     match = TOKEN.fullmatch(value)
     if match is None:
         return None, 'malformed'

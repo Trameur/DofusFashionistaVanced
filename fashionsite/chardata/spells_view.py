@@ -52,6 +52,7 @@ from fashionistapulp.dofus_constants import (DAMAGE_TYPES, NEUTRAL,
                                              NON_ELEMENTAL_HIT_TYPES)
 
 import copy
+import logging
 import jsonpickle
 import re
 
@@ -468,8 +469,9 @@ def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
 
 
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
-                pushback=False, note_without_buffs=True, target=None, target_states=None):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say."""
+                pushback=False, note_without_buffs=True, target=None, target_states=None,
+                boosts=None, per_spell=False):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target."""
     from chardata.spell_combo import (best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -480,6 +482,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
                                       levels).items():
+        stats[stat] = stats.get(stat, 0) + delta
+    for stat, delta in (boosts or {}).items():
         stats[stat] = stats.get(stat, 0) + delta
     # AP cap of the stored solve, like the stats
     from chardata.temporix_mode import solution_uses_temporix
@@ -625,6 +629,13 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             target, shown_total,
             _burst_total(stats, spells, raw_order, standing, game_version)
             if raw_order else 0)
+        if per_spell:
+            try:
+                on_target['per_spell'] = _per_spell_damage(
+                    stats, spells, standing, game_version, pushback, char.level, target,
+                    marked, reach, distance)
+            except Exception:
+                logging.getLogger(__name__).exception('per spell damage failed')
     return {'casts': casts,
             'without_buffs_note': (_without_buffs_note(
                 stats, spells, order, ap, standing, game_version, pushback,
@@ -655,6 +666,28 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'ap_available': ap,
             'conditional': extras,
             **on_target}
+
+
+def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_level, target,
+                      marked, reach, distance):
+    """{spell name: {'raw', 'on_target', 'raw_delayed', 'on_target_delayed'}} of one cast of each damage spell, as best_turn counts a cast: the delayed parts land after this turn and are not in raw and on_target."""
+    from chardata.spell_combo import one_cast_damage
+    found = {}
+    for castable in spells:
+        if not getattr(castable, 'is_spell', False):
+            continue
+        raw, raw_delayed = one_cast_damage(
+            stats, castable, standing=standing, game_version=game_version, pushback=pushback,
+            caster_level=caster_level, target_states=marked, reach=reach, distance=distance)
+        landed, landed_delayed = one_cast_damage(
+            stats, castable, standing=standing, game_version=game_version, pushback=pushback,
+            caster_level=caster_level, target=target, target_states=marked, reach=reach,
+            distance=distance)
+        if raw or raw_delayed or landed or landed_delayed:
+            found[castable.name] = {'raw': round(raw, 2), 'on_target': round(landed, 2),
+                                    'raw_delayed': round(raw_delayed, 2),
+                                    'on_target_delayed': round(landed_delayed, 2)}
+    return found
 
 
 def _target_fields(target, total, raw_total):
@@ -695,11 +728,15 @@ def _target_fields(target, total, raw_total):
         who = {'token': target.token(), 'name': target.label, 'kind': 'build',
                'class': str(LOCALIZED_CHARACTER_CLASSES.get(target.char_class,
                                                             target.char_class or ''))}
-        for line in resistances:
-            line['counted'] = target.percent_of(line['element'])
+    elif target.kind == 'custom':
+        who = {'token': target.token(), 'name': target.label, 'kind': 'custom',
+               'player': target.is_player}
     else:
         who = {'token': target.token(), 'name': target.label,
                'monster_id': target.ref[1], 'grade': target.ref[2]}
+    if target.is_player:
+        for line in resistances:
+            line['counted'] = target.percent_of(line['element'])
     return {
         'target': dict(who, **{
                    'level': target.level, 'hp': target.hp,
@@ -1257,7 +1294,7 @@ def _best_combo_response(request, char):
     def posted(key):
         try:
             value = json.loads(request.POST.get(key) or '{}')
-        except ValueError:
+        except (ValueError, RecursionError):
             return {}
         return value if isinstance(value, dict) else {}
 
@@ -1272,6 +1309,11 @@ def _best_combo_response(request, char):
             target, refused = None, 'unreadable'
     arguments = (char, solution, game_version, posted('buff_state'),
                  posted('spell_levels'), request.POST.get('pushback') == 'true')
+    from chardata.spell_combo import read_boosts
+    boosts = read_boosts(game_version, posted('boosts'))
+    extras = {'boosts': boosts} if boosts else {}
+    with_target = (dict(extras, per_spell=True)
+                   if target is not None and request.POST.get('per_spell') == '1' else extras)
     choices = None
     if 'target_states' in request.POST:
         choices = {int(key): value for key, value in posted('target_states').items()
@@ -1279,14 +1321,15 @@ def _best_combo_response(request, char):
     try:
         if target is not None and target.kind == 'build':
             from chardata.duels import turn_on
-            combo = turn_on(*arguments, target=target, target_states=choices)
+            combo = turn_on(*arguments, target=target, target_states=choices, **with_target)
         else:
-            combo = _best_combo(*arguments, target=target, target_states=choices)
+            combo = _best_combo(*arguments, target=target, target_states=choices,
+                                **with_target)
     except Exception:
         if target is None:
             raise
         target, refused = None, 'unreadable'
-        combo = _best_combo(*arguments, target_states=choices)
+        combo = _best_combo(*arguments, target_states=choices, **extras)
     response = {'best_combo': combo}
     if target is not None and target.kind == 'build':
         from chardata.duels import their_turn
