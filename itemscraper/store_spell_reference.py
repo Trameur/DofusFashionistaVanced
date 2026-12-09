@@ -230,7 +230,11 @@ RAISES_ITS_BASE_DAMAGE = 293
 # The card says the spell grows per enemy in a state; the turn reads its Stack 1 on such a target
 GROWS_ON_A_TARGET_STATE_FROM_THE_CARD = {
     13569: "augmente les dommages du sort pour chaque ennemi infecté",   # Sadida, Inoculation
+    13253: "les dommages du sort sont augmentés pour chaque entité téléfrag dans la zone",   # Xelor, Dark Ray
 }
+
+# Mask token of the fighters a teleport made swap places; the turn has no board to tell
+SWAPPED_BY_A_TELEPORT = 'T'
 
 
 def _damage_by_target_state_per_rank(spell_id, levels, levels_of, card='', listed=None):
@@ -270,7 +274,8 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
     """(given, taken, lasting) gate states of these effects and of the spells they cast."""
     given, taken, lasting = set(), set(), set()
     for effect in effects:
-        if not _on_cast_at_an_enemy(effect):
+        if (not _on_cast_at_an_enemy(effect)
+                or SWAPPED_BY_A_TELEPORT in _mask_tokens(effect.get('target_mask'))):
             continue
         needs = needed | _target_states_in(effect.get('target_mask'), 'E')
         effect_id, value = effect.get('effect_id'), effect.get('value')

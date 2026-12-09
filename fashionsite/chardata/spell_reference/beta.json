@@ -49780,6 +49780,17 @@
     15,
     15
    ],
+   "damage_by_target_state": [
+    {
+     "state": 251
+    },
+    {
+     "state": 251
+    },
+    {
+     "state": 251
+    }
+   ],
    "description": {
     "de": "Fügt den Gegnern im Wirkungsbereich Feuerschaden zu.\nBevor die Wirkungen eintreten, erhöht sich der Zauberschaden für jede Einheit im Wirkungsbereich, die sich im Zustand „Telefrag“ befindet.\nDer Flächenschaden ist nicht degressiv.\n\nVerbraucht die „Telefrag“-Zustände bei den Zielen.",
     "en": "Inflicts Fire damage on enemies in an area of effect.\nThe spell's damage increases for each Telefrag entity in the area of effect before applying effects.\nThe area-of-effect damage does not decrease with distance.\n\nConsumes the targets' Telefrag states.",
@@ -49830,6 +49841,29 @@
     -1,
     -1,
     -1
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
    ],
    "variant": 340
   },
@@ -50087,6 +50121,29 @@
     1,
     1
    ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
+   ],
    "variant": 344
   },
   {
@@ -50160,6 +50217,29 @@
     -1,
     -1,
     -1
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
    ],
    "variant": 332
   },
@@ -50341,6 +50421,22 @@
    "stacks": [
     1,
     1
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
    ],
    "variant": 343
   },
@@ -51083,6 +51179,15 @@
    "stacks": [
     3
    ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
+   ],
    "variant": 340
   },
   {
@@ -51267,6 +51372,15 @@
    "stacks": [
     1
    ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
+   ],
    "variant": 344
   },
   {
@@ -51315,6 +51429,15 @@
    ],
    "stacks": [
     -1
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
    ],
    "variant": 332
   },
@@ -51453,6 +51576,15 @@
    ],
    "stacks": [
     1
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      251
+     ]
+    }
    ],
    "variant": 343
   },

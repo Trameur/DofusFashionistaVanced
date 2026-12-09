@@ -12,6 +12,7 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 
 INOCULATION, POISONED_WIND, HEMLOCK, CONTAGION = 13569, 13529, 13577, 13575
 INFECTED = 263
+DARK_RAY, TELEFRAG = 13253, 251
 VERSIONS = ('dofus3', 'beta')
 
 
@@ -29,13 +30,13 @@ def _sadida(version, *spell_ids):
 
 class InoculationOnAnInfectedTargetTests(SimpleTestCase):
 
-    def test_only_inoculation_grows_on_a_target_state(self):
+    def test_only_inoculation_and_dark_ray_grow_on_a_target_state(self):
         for version in VERSIONS:
             grown = {(char_class, entry['id']): entry['damage_by_target_state']
                      for char_class, entries in get_spell_reference(version).items()
                      for entry in entries or [] if 'damage_by_target_state' in entry}
-            self.assertEqual({('Sadida', INOCULATION): [{'state': INFECTED}] * 2}, grown,
-                             version)
+            self.assertEqual({('Sadida', INOCULATION): [{'state': INFECTED}] * 2,
+                              ('Xelor', DARK_RAY): [{'state': TELEFRAG}] * 3}, grown, version)
 
     def test_the_sadida_casts_that_infect_are_read_from_the_game(self):
         for version in VERSIONS:
@@ -131,8 +132,9 @@ class InoculationOnAnInfectedTargetTests(SimpleTestCase):
         for version in VERSIONS:
             set_current_game_version(version)
             for char_class in get_spell_reference(version):
-                if char_class in ('default', 'Sadida'):
+                if char_class == 'default':
                     continue
                 faced = [spell.name for spell in castable_spells(char_class, 200, version)
                          if getattr(spell, 'face_target_state', None) is not None]
-                self.assertEqual([], faced, (version, char_class))
+                expected = {'Sadida': ['Inoculation'], 'Xelor': ['Dark Ray']}.get(char_class, [])
+                self.assertEqual(expected, faced, (version, char_class))
