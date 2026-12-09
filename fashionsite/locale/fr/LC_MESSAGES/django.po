@@ -9032,6 +9032,11 @@ msgstr[1] "%(kinds)s ingrédients · %(total)s au total"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "cast at %(counter)s, as the casts before it left it"
+msgstr "lancé à %(counter)s, valeur laissée par les sorts précédents"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "compté sur %(group)s, si la cible est la Proie"
 

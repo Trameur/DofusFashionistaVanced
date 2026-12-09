@@ -674,6 +674,10 @@ class SpellEntry:
     boost_problem: Optional[str] = None
     stacks_on_recast: bool = False
     recast_needs_prey: bool = False
+    # {id, start, faces, buffs, ap, moves} of the caster counter the turn carries
+    counter: Optional[Dict[str, Any]] = None
+    # Why the counter could not be read; never rendered
+    counter_problem: Optional[str] = None
 
 
 def _parse_damage_literal(literal: str) -> tuple[int, int]:
@@ -1255,6 +1259,9 @@ def build_spell_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[
         if matched_classes and converted.boost_problem:
             raise SystemExit("%s (%s): %s" % (converted.name, converted.ankama_id,
                                               converted.boost_problem))
+        if matched_classes and converted.counter_problem:
+            raise SystemExit("%s (%s): %s" % (converted.name, converted.ankama_id,
+                                              converted.counter_problem))
         if matched_classes:
             converted = _first_grade_when_one_level_opens_them(converted)
             for class_name in matched_classes:
@@ -1513,6 +1520,45 @@ def build_damage_taken_map(class_data: Mapping[str, Any],
         entry = damage_taken_entry(spell, spell_lookup)
         if entry is None:
             continue
+        for class_name in classes:
+            out.setdefault(class_name, []).append(dict(entry))
+    return out
+
+
+def build_counter_moves_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                            spells_by_class: Mapping[str, Sequence[SpellEntry]]
+                            ) -> Dict[str, List[Dict[str, Any]]]:
+    """{class: [entry]} of the class spells outside DAMAGE_SPELLS that move a counter a DAMAGE_SPELLS row or cost reads."""
+    breed_lookup = _build_breed_lookup(class_data)
+    books = _class_books(class_data)
+    spell_lookup = _build_spell_lookup(all_spells)
+    known = {class_name: {entry.ankama_id for entry in entries}
+             for class_name, entries in spells_by_class.items()}
+    read = {class_name: {entry.counter["id"] for entry in entries
+                         if entry.counter and set(entry.counter) & {"faces", "buffs", "ap"}}
+            for class_name, entries in spells_by_class.items()}
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for spell in sorted(all_spells, key=_sort_key):
+        requirements = spell.get("level_requirements") or []
+        classes = {class_name for class_name in _classes_for_spell(spell, breed_lookup)
+                   if read.get(class_name)
+                   and (class_name not in books or spell.get("ankama_id") in books[class_name])
+                   and spell.get("ankama_id") not in known[class_name]}
+        if not classes or len(spell.get("levels") or []) != len(requirements):
+            continue
+        moved = {int(counter) for level in spell.get("levels") or []
+                 for counter, _step, _gates in _counter_steps(spell.get("ankama_id"), level,
+                                                              spell_lookup)}
+        classes = {class_name for class_name in classes if moved and moved <= read[class_name]}
+        if not classes:
+            continue
+        counter = _turn_counter(spell, [], [], len(requirements), spell_lookup, {})
+        if not counter or not counter.get("moves"):
+            continue
+        entry = {"spell_id": spell.get("ankama_id"), "name": pick_name(spell),
+                 "levels": [int(level) for level in requirements],
+                 "casting": _casting(spell, len(requirements)),
+                 "counter": counter}
         for class_name in classes:
             out.setdefault(class_name, []).append(dict(entry))
     return out
@@ -1955,7 +2001,20 @@ def _first_grade_when_one_level_opens_them(entry: SpellEntry) -> SpellEntry:
                      if entry.crit_ranges is not None else None),
         casting=({key: values[:1] for key, values in entry.casting.items()}
                  if entry.casting else entry.casting),
+        counter=_first_grade_of_the_counter(entry.counter),
     )
+
+
+def _first_grade_of_the_counter(counter: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not counter:
+        return counter
+    out = dict(counter)
+    if "moves" in out:
+        out["moves"] = out["moves"][:1]
+    if "buffs" in out:
+        out["buffs"] = [(gates, token, normal[:1], critical[:1] if critical else critical)
+                        for gates, token, normal, critical in out["buffs"]]
+    return out
 
 
 def _not_a_self_buff(spell: Mapping[str, Any]) -> bool:
@@ -2093,11 +2152,29 @@ def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
                 "order": row["order"],
                 "group": None if row["group"] is _MISSING else row["group"],
                 "waits": _what_a_buff_row_waits_for(row["waits"]),
+                "gates": gates,
             }
         )
 
     supplemental.sort(key=lambda item: (BUFF_SORT_ORDER.get(item["token"], 1000), item["order"], item["element"]))
     return supplemental
+
+
+def _gated_buff_rows_off_at_the_start(spell: Mapping[str, Any], level_count: int,
+                                      spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                                      ) -> List[Dict[str, Any]]:
+    """The counter-gated buff rows _extract_stat_buff_rows leaves out, the start value failing them."""
+    if _not_a_self_buff(spell) or not spell.get("levels") or level_count <= 0:
+        return []
+    out = []
+    for (token, gates), row in _stat_buff_rows_by_gate(spell, level_count).items():
+        if not gates or _holds_at_the_start(spell, gates, spell_lookup):
+            continue
+        out.append({"token": token, "gates": gates, "order": row["order"],
+                    "normal": _fill_missing_row(row["normal"]),
+                    "critical": _fill_missing_row(row["critical"]) if row["critical"] else None})
+    out.sort(key=lambda item: (BUFF_SORT_ORDER.get(item["token"], 1000), item["order"], item["gates"]))
+    return out
 
 
 def _lands_on_an_ally_an_earlier_cast_marked(effect: Mapping[str, Any],
@@ -2427,6 +2504,13 @@ def _build_duplicated_row_aggregates(
 CASTER_COUNTER_BRANCH = re.compile(r"\*Ct(\d+)([=<>])(\d+)")
 COUNTER_INIT_EFFECT_ID = 4070
 COUNTER_LABEL = "Counter %s%s%s"
+# "Increases / Decreases the #1 counter by #3", the counter in dice min, the step in value
+COUNTER_STEP_EFFECT_IDS = {4071: 1, 4072: -1}
+# "#1: -#3 AP" and "#1: +#3 AP", the spell in dice min, the AP in value
+AP_COST_STEP_EFFECT_IDS = {285: -1, RAISES_ITS_AP_COST_EFFECT_ID: 1}
+# Rows running a child spell, the spell in dice min at the grade in dice max
+RUNS_A_CHILD_EFFECT_IDS = CASTS_A_SPELL_EFFECT_IDS | {2160}
+CHILD_DEPTH = 3
 
 
 def _counter_starts(spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
@@ -2562,6 +2646,136 @@ def _counter_from_the_card(spell: Mapping[str, Any],
         raise SystemExit("spell %s: its rows no longer hold one gate on counter %s at %s"
                          % (ankama_id, counter, value))
     return {counter: value}
+
+
+def _is_a_counter(spell_lookup: Optional[Mapping[int, Mapping[str, Any]]], spell_id: Any) -> bool:
+    levels = ((spell_lookup or {}).get(spell_id) or {}).get("levels") or []
+    return bool(levels) and any(effect.get("effect_id") == COUNTER_INIT_EFFECT_ID
+                                for effect in levels[0].get("effects") or [])
+
+
+def _grade(spell: Optional[Mapping[str, Any]], grade: Any) -> Optional[Mapping[str, Any]]:
+    for level in (spell or {}).get("levels") or []:
+        if level.get("grade") == grade:
+            return level
+    return None
+
+
+def _step_of(effect: Mapping[str, Any], spell_lookup, gates) -> Optional[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]]:
+    """(counter, step, gates) of a row raising or lowering a counter on the cast, else None."""
+    counter = (effect.get("dice") or {}).get("min")
+    if (effect.get("effect_id") not in COUNTER_STEP_EFFECT_IDS or effect.get("triggers") != "I"
+            or not _is_a_counter(spell_lookup, counter)):
+        return None
+    gates = tuple(gates) + tuple(CASTER_COUNTER_BRANCH.findall(str(effect.get("target_mask") or "")))
+    return (str(counter), COUNTER_STEP_EFFECT_IDS[effect["effect_id"]] * int(effect.get("value") or 0),
+            gates)
+
+
+def _counter_steps(spell_id: Any, level: Optional[Mapping[str, Any]], spell_lookup, gates=(), depth=0
+                   ) -> List[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]]:
+    """[(counter, step, gates)] a cast of this level makes, in order, with the gates each needs."""
+    out: List[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]] = []
+    for effect in (level or {}).get("effects") or []:
+        if effect.get("triggers") != "I" or _client_only(effect):
+            continue
+        step = _step_of(effect, spell_lookup, gates)
+        if step:
+            out.append(step)
+            continue
+        dice = effect.get("dice") or {}
+        if (effect.get("effect_id") not in RUNS_A_CHILD_EFFECT_IDS or depth >= CHILD_DEPTH
+                or dice.get("min") == spell_id):
+            continue
+        held = tuple(gates) + tuple(CASTER_COUNTER_BRANCH.findall(str(effect.get("target_mask") or "")))
+        child = _grade((spell_lookup or {}).get(dice.get("min")), dice.get("max"))
+        if _is_a_counter(spell_lookup, dice.get("min")):
+            out.extend(step for step in (_step_of(row, spell_lookup, held)
+                                         for row in (child or {}).get("effects") or [])
+                       if step and step[0] == str(dice.get("min")))
+        else:
+            out.extend(_counter_steps(dice.get("min"), child, spell_lookup, held, depth + 1))
+    return out
+
+
+_AP_STEPS_CACHE: Dict[int, Dict[Any, List[Tuple[int, Tuple[Tuple[str, str, str], ...]]]]] = {}
+
+
+def _ap_steps_by_spell(spell_lookup) -> Dict[Any, List[Tuple[int, Tuple[Tuple[str, str, str], ...]]]]:
+    """{spell id: [(AP, counter gates)]}, the rows changing a spell's AP cost at some counter values."""
+    found = _AP_STEPS_CACHE.get(id(spell_lookup))
+    if found is not None:
+        return found
+    found = {}
+    for other in (spell_lookup or {}).values():
+        for level in other.get("levels") or []:
+            for effect in level.get("effects") or []:
+                gates = tuple(CASTER_COUNTER_BRANCH.findall(str(effect.get("target_mask") or "")))
+                if effect.get("effect_id") not in AP_COST_STEP_EFFECT_IDS or not gates:
+                    continue
+                step = (AP_COST_STEP_EFFECT_IDS[effect["effect_id"]] * int(effect.get("value") or 0),
+                        gates)
+                steps = found.setdefault((effect.get("dice") or {}).get("min"), [])
+                if step not in steps:
+                    steps.append(step)
+    _AP_STEPS_CACHE.clear()
+    _AP_STEPS_CACHE[id(spell_lookup)] = found
+    return found
+
+
+def _gate_literal(gates: Sequence[Tuple[str, str, str]]) -> Tuple[Tuple[str, int], ...]:
+    return tuple((sign, int(value)) for _counter, sign, value in gates)
+
+
+def _turn_counter(spell: Mapping[str, Any], row_gates: Sequence[Optional[Tuple[str, str, str]]],
+                  buff_rows: Sequence[Tuple[int, Mapping[str, Any]]], level_count: int,
+                  spell_lookup, read_at: Mapping[str, int],
+                  row_values: Sequence[Any] = ()) -> Optional[Dict[str, Any]]:
+    """{id, start, faces, buffs, ap, moves} of the caster counter the spell reads or moves, else None."""
+    moves = [_counter_steps(spell.get("ankama_id"), level, spell_lookup)
+             for level in (spell.get("levels") or [])[:level_count]]
+    faces: Dict[Tuple[Tuple[str, str, str], ...], List[int]] = {}
+    for index, gate in enumerate(row_gates):
+        if gate:
+            faces.setdefault((gate,), []).append(index)
+    # One gated row is the tooltip at one value; faces with the same rows change nothing
+    if len(faces) < 2 or len({repr([row_values[index] for index in indexes])
+                              for indexes in faces.values()}) < 2:
+        faces = {}
+    for index, row in buff_rows:
+        if row.get("gates"):
+            faces.setdefault(tuple(row["gates"]), []).append(index)
+    others = _gated_buff_rows_off_at_the_start(spell, level_count, spell_lookup)
+    ap = _ap_steps_by_spell(spell_lookup).get(spell.get("ankama_id")) or []
+    counters = ({gate[0] for gates in faces for gate in gates}
+                | {gate[0] for row in others for gate in row["gates"]}
+                | {gate[0] for _step, gates in ap for gate in gates}
+                | {counter for steps in moves for counter, _step, _gates in steps}
+                | {gate[0] for steps in moves for _counter, _step, gates in steps for gate in gates})
+    if not counters:
+        return None
+    if len(counters) > 1:
+        raise SystemExit("spell %s reads or moves counters %s; one counter a spell is modelled"
+                         % (spell.get("ankama_id"), ", ".join(sorted(counters))))
+    counter = next(iter(counters))
+    start = dict(_counter_starts(spell_lookup, {counter}))
+    start.update(read_at or {})
+    if counter not in start:
+        raise SystemExit("spell %s reads counter %s, whose start value the counter spell does not give"
+                         % (spell.get("ankama_id"), counter))
+    out: Dict[str, Any] = {"id": int(counter), "start": int(start[counter])}
+    if faces:
+        out["faces"] = [(_gate_literal(gates), indexes)
+                        for gates, indexes in sorted(faces.items(), key=lambda item: item[1])]
+    if others:
+        out["buffs"] = [(_gate_literal(row["gates"]), row["token"], row["normal"], row["critical"])
+                        for row in others]
+    if ap:
+        out["ap"] = [(_gate_literal(gates), step) for step, gates in ap]
+    if any(moves):
+        out["moves"] = [[(step, _gate_literal(gates)) for _counter, step, gates in steps]
+                        for steps in moves]
+    return out
 
 
 def _counter_branches(spell: Mapping[str, Any]) -> Dict[str, Set[str]]:
@@ -3925,8 +4139,10 @@ def convert_spell(
     buff_rows = _extract_stat_buff_rows(spell, len(level_requirements), spell_lookup)
     waiting_buffs: Dict[int, str] = {}
     buff_problem = None
+    buff_indexes: List[Tuple[int, Mapping[str, Any]]] = []
     if buff_rows:
         for row in buff_rows:
+            buff_indexes.append((len(non_crit), row))
             if row["waits"] == "":
                 buff_problem = "its %s row waits on a trigger no token reads" % row["token"]
             elif row["waits"]:
@@ -4014,8 +4230,8 @@ def convert_spell(
     elif state_aggregates is not None and collapsed is not None:
         collapsed = _split_the_one_state_on_its_target(normal_rows, collapsed) or collapsed
     gates = _row_counter_gates(spell, normal_rows, spell_lookup)
-    aggregates = _label_counter_groups(
-        collapsed, gates, spell_lookup, _counter_from_the_card(spell, gates))
+    read_at = _counter_from_the_card(spell, gates)
+    aggregates = _label_counter_groups(collapsed, gates, spell_lookup, read_at)
     if boost:
         # A heal and a hit sharing their numbers are still two rows, and so are their boosted copies
         aggregates = [("", [index]) for index in range(len(normal_rows))]
@@ -4030,6 +4246,14 @@ def convert_spell(
         aggregates = _listed_waits_drawn(aggregates, CONDITIONAL_ROWS.get(spell.get("ankama_id")))
     if not non_crit and not _hits_enemies_with_a_hp_share(spell):
         return None
+    counter_problem = None
+    try:
+        counter = _turn_counter(spell, gates, buff_indexes, level_count, spell_lookup, read_at,
+                                [(elements[index], non_crit[index],
+                                  crit[index] if crit and index < len(crit) else None)
+                                 for index in range(len(non_crit))])
+    except SystemExit as problem:
+        counter, counter_problem = None, str(problem)
     holds_back = dict(_waiting_rows[1])
     holds_back.update(block_waits)
     holds_back.update(boosted)
@@ -4088,6 +4312,8 @@ def convert_spell(
         boost_problem=boost_problem,
         stacks_on_recast=_stacks_on_recast(spell, aggregates, conditional, delayed,
                                            normal_rows),
+        counter=counter,
+        counter_problem=counter_problem,
     )
     entry.recast_needs_prey = (entry.stacks_on_recast
                                and PREY_ONLY_GROWTH in RECAST_STACKS[ankama_id].lower())
@@ -4281,7 +4507,8 @@ def pick_name(source: Mapping[str, Any]) -> str:
 
 def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  taken_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
-                 hp_share_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
+                 hp_share_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
+                 moves_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -4296,6 +4523,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_damage_taken(taken_by_class))
     if hp_share_by_class is not None:
         lines.extend(render_hp_share_hits(hp_share_by_class))
+    if moves_by_class:
+        lines.extend(render_counter_moves(moves_by_class))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -4318,6 +4547,18 @@ def render_hp_share_hits(hp_share_by_class: Mapping[str, List[Dict[str, Any]]]) 
     for key in [cls for cls in ["default"] + CHARACTER_CLASSES if hp_share_by_class.get(cls)]:
         lines.append(f"    {key!r}: [")
         for entry in hp_share_by_class[key]:
+            text = pprint.pformat(entry, width=88, sort_dicts=False)
+            lines.append(textwrap.indent(text, " " * 8) + ",")
+        lines.append("    ],")
+    lines.append("}")
+    return lines
+
+
+def render_counter_moves(moves_by_class: Mapping[str, List[Dict[str, Any]]]) -> List[str]:
+    lines: List[str] = ["COUNTER_MOVES = {"]
+    for key in [cls for cls in CHARACTER_CLASSES if moves_by_class.get(cls)]:
+        lines.append(f"    {key!r}: [")
+        for entry in moves_by_class[key]:
             text = pprint.pformat(entry, width=88, sort_dicts=False)
             lines.append(textwrap.indent(text, " " * 8) + ",")
         lines.append("    ],")
@@ -4386,6 +4627,8 @@ def render_spell(entry: SpellEntry) -> List[str]:
         extra_args.append("stacks_on_recast=True")
     if entry.recast_needs_prey:
         extra_args.append("recast_needs_prey=True")
+    if entry.counter:
+        extra_args.append("counter=%s" % pprint.pformat(entry.counter, sort_dicts=False))
     if extra_args:
         closing += ", " + ", ".join(extra_args)
     closing += ")"
@@ -4488,7 +4731,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     all_spells = load_json(args.spells_json)
     spells_by_class = build_spell_map(class_data, all_spells)
     block = render_block(spells_by_class, build_damage_taken_map(class_data, all_spells),
-                         build_hp_share_map(class_data, all_spells))
+                         build_hp_share_map(class_data, all_spells),
+                         build_counter_moves_map(class_data, all_spells, spells_by_class))
     update_constants_file(args.constants, block)
     return 0
 

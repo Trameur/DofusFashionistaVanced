@@ -315,7 +315,7 @@ class Spell:
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False,
-                 recast_needs_prey=False, waiting_buffs=None):
+                 recast_needs_prey=False, waiting_buffs=None, counter=None):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -338,6 +338,8 @@ class Spell:
         self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
         self.recast_needs_prey = recast_needs_prey
+        # {'id', 'start', 'faces', 'buffs', 'ap', 'moves'}: the caster counter a cast reads and moves
+        self.counter = counter
 
     def ap_cost(self, level_index=-1):
         """AP a cast costs at that spell level, or None if it is not known."""
@@ -654,7 +656,10 @@ DAMAGE_SPELLS = {
             [['27-30', '30-34']],
             [['32-36', '36-41']],
             [EARTH],
-        ), is_linked=(2, 'Sirocco'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33207),
+        ), is_linked=(2, 'Sirocco'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33207, counter={'id': 33276,
+ 'start': 2,
+ 'ap': [((('=', 1),), -1), ((('>', 2),), 1)],
+ 'moves': [[(1, (('<', 3),))], [(1, (('<', 3),))]]}),
         Spell('Earth Pillars', [1], Effects(
             [['43-47'], ['43-47'], ['43-47'], ['43-47']],
             [['52-56'], ['52-56'], ['52-56'], ['52-56']],
@@ -669,7 +674,7 @@ DAMAGE_SPELLS = {
             [['27-31', '34-38']],
             [['33-37', '41-46']],
             [WATER],
-        ), is_linked=(2, 'Sacred Fire'), casting={'ap': [4, 4], 'per_turn': [1, 1], 'crit': [15, 15]}, spell_id=33213),
+        ), is_linked=(2, 'Sacred Fire'), casting={'ap': [4, 4], 'per_turn': [1, 1], 'crit': [15, 15]}, spell_id=33213, counter={'id': 33276, 'start': 2, 'moves': [[(1, (('<', 3),))], [(1, (('<', 3),))]]}),
         Spell('Submerged City', [1], Effects(
             [['44-48'], ['44-48'], ['44-48'], ['44-48']],
             [['53-58'], ['53-58'], ['53-58'], ['53-58']],
@@ -679,7 +684,7 @@ DAMAGE_SPELLS = {
             [['30-34'], ['30']],
             [['36-41'], ['30']],
             [FIRE, 'buff_pow'],
-        ), stacks=10, is_linked=(2, 'Azure Lance'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=33218),
+        ), stacks=10, is_linked=(2, 'Azure Lance'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=33218, counter={'id': 33276, 'start': 2, 'moves': [[(-1, (('>', 1), ('<', 4)))]]}),
         Spell('Dragon Fist', [140], Effects(
             [['33-37'], ['33-37'], ['33-37']],
             [['40-44'], ['40-44'], ['40-44']],
@@ -747,7 +752,11 @@ DAMAGE_SPELLS = {
  ('Counter 33278>1 - Hit in best element', [4]),
  ('', [5]),
  ('', [6]),
- ('', [7])], is_linked=(2, 'Crystalline Chorus'), casting={'ap': [4], 'cooldown': [2], 'crit': [20]}, spell_id=33231),
+ ('', [7])], is_linked=(2, 'Crystalline Chorus'), casting={'ap': [4], 'cooldown': [2], 'crit': [20]}, spell_id=33231, counter={'id': 33278,
+ 'start': 1,
+ 'faces': [((('=', 0),), [0, 1, 2, 3]),
+           ((('>', 1),), [4, 5, 6, 7]),
+           ((('=', 1),), [8, 9, 10, 11])]}),
         Spell('Shadow Realm', [1], Effects(
             [['46-50'], ['46-50'], ['46-50'], ['46-50'], ['25'], ['25'], ['25'], ['25']],
             [['55-60'], ['55-60'], ['55-60'], ['55-60'], ['25'], ['25'], ['25'], ['25']],
@@ -765,7 +774,9 @@ DAMAGE_SPELLS = {
             [['28-31', '35-38'], ['22-25', '28-31'], ['18-21', '22-25']],
             [FIRE, FIRE, FIRE],
             steals=[True, True, True],
-        ), aggregates=[('Counter 33276=2', [1]), ('Counter 33276=1', [0]), ('Counter 33276>2', [2])], is_linked=(2, 'Siren Song'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33311),
+        ), aggregates=[('Counter 33276=2', [1]), ('Counter 33276=1', [0]), ('Counter 33276>2', [2])], is_linked=(2, 'Siren Song'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33311, counter={'id': 33276,
+ 'start': 2,
+ 'faces': [((('=', 1),), [0]), ((('=', 2),), [1]), ((('>', 2),), [2])]}),
         Spell('Fish Tail', [135], Effects(
             [['28-31'], ['17-20']],
             [['34-37'], ['21-24']],
@@ -777,12 +788,15 @@ DAMAGE_SPELLS = {
             [['22-25', '28-31']],
             [EARTH],
             steals=[True],
-        ), is_linked=(2, 'Zephyr'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33313),
+        ), is_linked=(2, 'Zephyr'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=33313, counter={'id': 33276,
+ 'start': 2,
+ 'ap': [((('=', 1),), -1), ((('>', 2),), 1)],
+ 'moves': [[(-1, (('>', 1), ('<', 4)))], [(-1, (('>', 1), ('<', 4)))]]}),
         Spell('Barchan', [110, 177], Effects(
             [['26-29', '32-36'], ['26-29', '32-36'], ['26-29', '32-36']],
             [['31-35', '38-43'], ['31-35', '38-43'], ['31-35', '38-43']],
             [AIR, AIR, AIR],
-        ), aggregates=[('', [0])], is_linked=(2, 'Reminiscence'), casting={'ap': [4, 4], 'per_turn': [2, 2], 'crit': [15, 15]}, spell_id=33314),
+        ), aggregates=[('', [0])], is_linked=(2, 'Reminiscence'), casting={'ap': [4, 4], 'per_turn': [2, 2], 'crit': [15, 15]}, spell_id=33314, counter={'id': 33276, 'start': 2, 'moves': [[(1, (('<', 3),))], [(1, (('<', 3),))]]}),
         Spell('Zephyr', [1, 66, 132], Effects(
             [['7-9', '10-12', '13-15']],
             [['10-12', '13-15', '16-18']],
@@ -899,7 +913,9 @@ DAMAGE_SPELLS = {
             [['30-33', '36-39', '40-44']],
             [['36-39', '43-47', '48-53']],
             [FIRE],
-        ), is_linked=(1, 'Waterspout'), casting={'ap': [4, 4, 4], 'per_turn': [1, 1, 1], 'crit': [15, 15, 15]}, spell_id=33217),
+        ), is_linked=(1, 'Waterspout'), casting={'ap': [4, 4, 4], 'per_turn': [1, 1, 1], 'crit': [15, 15, 15]}, spell_id=33217, counter={'id': 33276,
+ 'start': 2,
+ 'moves': [[(1, (('<', 3),))], [(1, (('<', 3),))], [(1, (('<', 3),))]]}),
         Spell('Crystalline Chorus', [70, 137], Effects(
             [['23-26', '29-33'],
              ['23-26', '29-33'],
@@ -1171,7 +1187,11 @@ DAMAGE_SPELLS = {
             [['60', '80']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [1, 1], 'per_turn': [1, 1]}, spell_id=33235),
+        ), casting={'ap': [1, 1], 'per_turn': [1, 1]}, spell_id=33235, counter={'id': 33276,
+ 'start': 2,
+ 'faces': [((('=', 2),), [0])],
+ 'buffs': [((('=', 3),), 'buff_pow', ['100', '120'], None)],
+ 'moves': [[(-1, (('>', 1), ('<', 4)))], [(-1, (('>', 1), ('<', 4)))]]}),
         Spell('Opaline Sword', [80, 147], Effects(
             [],
             None,
@@ -5866,6 +5886,22 @@ HP_SHARE_HITS = {
                                'pt': 'Danos neutros: 15% dos PV do lançador',
                                'de': 'Neutralschaden: 15 % der LP des Zaubernden'}]}],
          'critical': None},
+    ],
+}
+COUNTER_MOVES = {
+    'Bellaphone': [
+        {'spell_id': 33239,
+         'name': 'Meditation',
+         'levels': [155],
+         'casting': {'ap': [1], 'per_turn': [1]},
+         'counter': {'id': 33276, 'start': 2, 'moves': [[(-1, (('>', 1), ('<', 4)))]]}},
+        {'spell_id': 33234,
+         'name': 'Exhalation',
+         'levels': [45, 112, 179],
+         'casting': {'ap': [2, 2, 1], 'per_turn': [0, 1, 1], 'cooldown': [2, 0, 0]},
+         'counter': {'id': 33276,
+                     'start': 2,
+                     'moves': [[(1, (('<', 3),))], [(1, (('<', 3),))], [(1, (('<', 3),))]]}},
     ],
 }
 # AUTO-GENERATED DAMAGE_SPELLS END
