@@ -3467,6 +3467,18 @@ msgstr ""
 msgid "The item list could not be loaded. Try again in a moment."
 msgstr ""
 
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Reset to the default list"
+msgstr ""
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Replace your forbidden items with the default list? Your forbidden resources are kept."
+msgstr ""
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "The list could not be reset. Try again in a moment."
+msgstr ""
+
 #: chardata/templates/chardata/exclusions.html
 msgid "Forbid by resource"
 msgstr ""

@@ -15,6 +15,7 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.conf import settings
+from django.db import transaction
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.views.decorators.http import require_POST, require_safe
 from django.utils import translation
@@ -28,11 +29,14 @@ from chardata import resource_ban
 from chardata.data_versions import current_data_version
 from chardata.lock_forbid import (_every_row_of, _item_id_to_local_or_name, add_items_to_exclusions,
                                   get_all_exclusions_ids, get_all_exclusions_with_names,
+                                  get_default_exclusions, get_inclusions_dict,
                                   remove_items_from_exclusions,
                                   set_exclusions_list_and_check_inclusions)
 from chardata.options import DOFUS_OPTIONS, get_available_options
+from chardata.setup_options import edit_options_state
 from chardata.translation_util import localized_stat_name
-from chardata.util import get_char_or_raise, HttpResponseJson, redirect_to_build_section
+from chardata.util import (get_char_or_raise, HttpResponseJson, redirect_to_build_section,
+                           remove_cache_for_char)
 from fashionistapulp.dofus_constants import TYPE_NAMES, type_names_for
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -341,6 +345,21 @@ def exclusions_post(request, char_id):
             _exclusions_the_page_draws(char, language, forbiddable_id, all_items)))
     return HttpResponseJson(json.dumps(
         _page_state(char, structure, language, forbiddable_id)))
+
+
+@require_POST
+def exclusions_reset(request, char_id):
+    """Sets the build's forbidden items back to the list a new build of its version gets; resources stay."""
+    char = get_char_or_raise(request, char_id)
+    locks_before = get_inclusions_dict(char)
+    with transaction.atomic():
+        set_exclusions_list_and_check_inclusions(char, get_default_exclusions(char))
+    remove_cache_for_char(char.id)
+    answer = {'forbids': forbid_section_state(char), 'more': edit_options_state(char)}
+    if get_inclusions_dict(char) != locks_before:
+        from chardata.inclusions_view import lock_section_state
+        answer['locks'] = lock_section_state(char)
+    return JsonResponse(answer)
 
 
 def _posted_resources(request):

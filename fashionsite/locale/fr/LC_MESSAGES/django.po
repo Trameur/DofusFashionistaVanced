@@ -3766,6 +3766,18 @@ msgstr "Interdire un item ou une panoplie"
 msgid "The item list could not be loaded. Try again in a moment."
 msgstr "La liste des items n'a pas pu être chargée. Réessaie dans un instant."
 
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Reset to the default list"
+msgstr "Revenir à la liste par défaut"
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Replace your forbidden items with the default list? Your forbidden resources are kept."
+msgstr "Remplacer tes items interdits par la liste par défaut ? Tes ressources interdites sont conservées."
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "The list could not be reset. Try again in a moment."
+msgstr "La liste n'a pas pu être réinitialisée. Réessaie dans un instant."
+
 #: chardata/templates/chardata/exclusions.html
 msgid "Forbid by resource"
 msgstr "Interdire par ressource"

@@ -106,6 +106,7 @@ urlpatterns = [
     re_path(r'^forbidcatalogue/$', exclusions_view.forbid_catalogue, name='forbid_catalogue'),
     re_path(r'^exclusions/(?P<char_id>\d+)/', exclusions_view.exclusions, name='exclusions'),
     re_path(r'^exclusionspost/(?P<char_id>\d+)/', exclusions_view.exclusions_post, name='exclusions_post'),
+    re_path(r'^exclusionsreset/(?P<char_id>\d+)/', exclusions_view.exclusions_reset, name='exclusions_reset'),
 
     re_path(r'^wizard/(?P<char_id>\d+)/', wizard_view.wizard, name='wizard'),
     re_path(r'^wizardpost/(?P<char_id>\d+)/', wizard_view.wizard_post, name='wizard_post'),

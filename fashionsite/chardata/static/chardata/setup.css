@@ -675,6 +675,17 @@ html.fm-dark .lock-items-section .lock-note {
     margin: 6px 0;
 }
 
+.forbid-items-section .forbids-reset-ask {
+    display: inline-block;
+    max-width: 100%;
+    margin: 8px 0 0;
+    box-sizing: border-box;
+}
+
+.forbid-items-section .forbids-reset-ask[hidden] {
+    display: none;
+}
+
 html.fm-dark .forbid-items-section .forbid-items-notes {
     color: #ff7a7a;
 }

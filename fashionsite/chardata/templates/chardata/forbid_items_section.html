@@ -7,6 +7,16 @@
     <p id="forbids-notes" class="small-explain red-text forbid-items-notes" role="status" hidden></p>
     <div class="tunnel-exclusions forbid-items-body">
         {% include "chardata/exclusions_search.html" %}
+        <div align="center" class="forbid-items-reset">
+            <button type="button" id="button-reset-forbids" class="button-generic" aria-controls="forbids-reset-ask" aria-expanded="false" data-url="{% game_url 'exclusions_reset' char_id %}" data-failed="{% trans "The list could not be reset. Try again in a moment." %}">{% trans "Reset to the default list" %}</button>
+            <div id="forbids-reset-ask" class="setup-preview-keep forbids-reset-ask" role="group" aria-labelledby="forbids-reset-question" hidden>
+                <p id="forbids-reset-question" class="setup-preview-keep-question" role="alert">{% trans "Replace your forbidden items with the default list? Your forbidden resources are kept." %}</p>
+                <div class="setup-preview-keep-buttons">
+                    <button type="button" id="forbids-reset-yes" class="button-generic">{% trans "Reset" %}</button>
+                    <button type="button" id="forbids-reset-no" class="button-generic">{% trans "Cancel" %}</button>
+                </div>
+            </div>
+        </div>
         {% include "chardata/exclusions_tables.html" with type_columns=forbids.type_columns %}
     </div>
     <template id="forbids-jqueryui">{% include "chardata/jqueryui.html" %}</template>

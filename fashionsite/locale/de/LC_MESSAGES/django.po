@@ -3756,6 +3756,18 @@ msgstr "Item oder Set verbieten"
 msgid "The item list could not be loaded. Try again in a moment."
 msgstr "Die Itemliste konnte nicht geladen werden. Versuche es gleich noch einmal."
 
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Reset to the default list"
+msgstr "Auf die Standardliste zurücksetzen"
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "Replace your forbidden items with the default list? Your forbidden resources are kept."
+msgstr "Deine verbotenen Gegenstände durch die Standardliste ersetzen? Deine verbotenen Ressourcen bleiben erhalten."
+
+#: chardata/templates/chardata/forbid_items_section.html
+msgid "The list could not be reset. Try again in a moment."
+msgstr "Die Liste konnte nicht zurückgesetzt werden. Versuche es gleich noch einmal."
+
 #: chardata/templates/chardata/exclusions.html
 msgid "Forbid by resource"
 msgstr "Nach Ressource verbieten"

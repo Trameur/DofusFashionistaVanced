@@ -2599,6 +2599,20 @@ $(document).ready(function() {
         window.setupMoreSending = function() {
             sent = read();
         };
+        window.setupMoreDofusRestore = function(saved) {
+            var shown = shownValues(saved.values);
+            var dofus = {};
+            $.each(table.levels, function(key) {
+                dofus[key] = shown[key];
+            });
+            write(dofus);
+            var now = read();
+            $.each(dofus, function(key) {
+                baseline[key] = now[key];
+            });
+            $section.find('.advanced-options-chosen').text(saved.summary);
+            showChanges();
+        };
         window.setupMoreRestore = function(saved, afterSave) {
             var editedMeanwhile = afterSave && sent !== null && setupMoreDiffers(names, sent, read());
             sent = null;
@@ -3869,6 +3883,44 @@ $(document).ready(function() {
     byId('button-forbid-resource').on('click', function(event) {
         event.preventDefault();
         forbidResourceNamed($resource.val());
+    });
+    function askReset(open) {
+        byId('forbids-reset-ask').prop('hidden', !open);
+        byId('button-reset-forbids').attr('aria-expanded', open ? 'true' : 'false');
+    }
+    byId('button-reset-forbids').on('click', function(event) {
+        event.preventDefault();
+        askReset(true);
+        byId('forbids-reset-yes').trigger('focus');
+    });
+    byId('forbids-reset-no').on('click', function(event) {
+        event.preventDefault();
+        askReset(false);
+        byId('button-reset-forbids').trigger('focus');
+    });
+    byId('forbids-reset-yes').on('click', function(event) {
+        event.preventDefault();
+        var button = byId('button-reset-forbids')[0];
+        var yes = this;
+        if (yes.disabled) {
+            return;
+        }
+        yes.disabled = true;
+        $.post(button.getAttribute('data-url')).done(function(saved) {
+            if (saved.more && typeof window.setupMoreDofusRestore === 'function') {
+                window.setupMoreDofusRestore(saved.more);
+            }
+            if (saved.locks && typeof window.setupLocksRestore === 'function') {
+                window.setupLocksRestore(saved.locks, false);
+            }
+            window.setupForbidsRestore(saved.forbids, false);
+        }).fail(function() {
+            view.notes([button.getAttribute('data-failed')]);
+        }).always(function() {
+            yes.disabled = false;
+            askReset(false);
+            button.focus();
+        });
     });
     $('#setup-more').on('change click', followBoxes);
     followBoxes();
