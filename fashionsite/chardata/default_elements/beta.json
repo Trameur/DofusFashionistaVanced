@@ -151,8 +151,8 @@
    "50": {"element": "agi", "inputs": "146368ac74b5", "turns": {"agi": 237.2, "cha": 225.0, "int": 211.0, "str": 233.1}},
    "100": {"element": "cha", "inputs": "32c74707fa78", "turns": {"agi": 502.5, "cha": 493.4, "int": 458.5, "str": 503.2}},
    "150": {"element": "str", "inputs": "dcc21b76d4fc", "turns": {"agi": 863.3, "cha": 933.0, "int": 975.9, "str": 1009.6}},
-   "180": {"element": "str", "inputs": "22ee9a2ae9bf", "turns": {"agi": 1187.1, "cha": 1143.5, "int": 1188.1, "str": 1297.5}},
-   "200": {"element": "int", "inputs": "b2402224aaef", "turns": {"agi": 1640.4, "cha": 1619.7, "int": 1660.0, "str": 1664.6}}
+   "180": {"element": "str", "inputs": "67475d6f443c", "turns": {"agi": 1187.1, "cha": 1143.5, "int": 1188.1, "str": 1297.5}},
+   "200": {"element": "int", "inputs": "ebe094f7a607", "turns": {"agi": 1640.4, "cha": 1619.7, "int": 1660.0, "str": 1664.6}}
   },
   "Sram": {
    "20": {"element": "int", "inputs": "93668f54de16", "turns": {"agi": 89.7, "cha": 137.4, "int": 173.4, "str": 160.2}},

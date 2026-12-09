@@ -5088,7 +5088,7 @@ DAMAGE_SPELLS = {
             [['8']],
             None,
             [FIRE],
-        ), is_linked=(2, 'Voodoo Sacrifice'), casting={'ap': [3], 'cooldown': [3]}, spell_id=13517, delayed={0: 'turn_end'}),
+        ), is_linked=(2, 'Voodoo Sacrifice'), casting={'ap': [3], 'cooldown': [3]}, spell_id=13517, conditional={0: 'target_uses_mp'}, delayed={0: 'turn_end'}),
         Spell('Mandrake', [185], Effects(
             [['30-34']],
             [['36-41']],
