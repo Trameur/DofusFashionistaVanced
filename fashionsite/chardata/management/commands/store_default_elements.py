@@ -199,6 +199,7 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
                if getattr(spell, 'cost_growth_cap', None) else [])
             + ([['caster_states', [sorted(states) for states in _caster_states(spell)]]]
                if any(_caster_states(spell)) else [])
+            + ([['counter', spell.counter]] if getattr(spell, 'counter', None) else [])
             for spell in spells]
     reads = []
     for element in ELEMENT_DAMAGE:

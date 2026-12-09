@@ -12,11 +12,11 @@
  "classes": {
   "Bellaphone": {
    "20": {"element": "agi", "inputs": "2c8bb0ce7ad0", "turns": {"agi": 230.3, "cha": 230.3, "int": 230.3, "str": 230.3}},
-   "50": {"element": "cha", "inputs": "e672a269f517", "turns": {"agi": 306.0, "cha": 314.8, "int": 306.0, "str": 306.0}},
-   "100": {"element": "cha", "inputs": "0a70bf291eef", "turns": {"agi": 609.8, "cha": 639.7, "int": 609.8, "str": 609.8}},
-   "150": {"element": "cha", "inputs": "ef83810dc80f", "turns": {"agi": 1124.6, "cha": 1223.0, "int": 1121.0, "str": 1130.7}},
-   "180": {"element": "cha", "inputs": "dc5e41dd1147", "turns": {"agi": 1726.3, "cha": 1730.0, "int": 1741.9, "str": 1726.3}},
-   "200": {"element": "cha", "inputs": "b91de7f09e90", "turns": {"agi": 2359.2, "cha": 2475.6, "int": 2396.5, "str": 2370.2}}
+   "50": {"element": "cha", "inputs": "1ac409211bc1", "turns": {"agi": 306.0, "cha": 314.8, "int": 306.0, "str": 306.0}},
+   "100": {"element": "cha", "inputs": "ae2cf70a38e5", "turns": {"agi": 609.8, "cha": 639.7, "int": 609.8, "str": 628.6}},
+   "150": {"element": "cha", "inputs": "0ab51dfd1ca3", "turns": {"agi": 1124.6, "cha": 1223.0, "int": 1121.0, "str": 1211.5}},
+   "180": {"element": "str", "inputs": "ff261d8b25aa", "turns": {"agi": 1726.3, "cha": 1730.0, "int": 1741.9, "str": 1799.0}},
+   "200": {"element": "cha", "inputs": "86750ef647cf", "turns": {"agi": 2359.2, "cha": 2475.6, "int": 2396.5, "str": 2397.1}}
   },
   "Cra": {
    "20": {"element": "str", "inputs": "1de5802293ca", "turns": {"agi": 154.1, "cha": 140.2, "int": 157.7, "str": 162.4}},
