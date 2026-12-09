@@ -142,12 +142,13 @@ class BellaphonePlaysOnTheBetaTests(TestCase):
                 self.assertEqual(set(), cast - own)
 
     def test_the_beta_default_element_table_lists_it_at_every_level(self):
-        from chardata.management.commands.store_default_elements import LEVELS, stored_table
+        from chardata.management.commands.store_default_elements import LEVELS, TIE_SHARE, stored_table
         table = stored_table('beta')['classes']['Bellaphone']
         self.assertEqual({str(level) for level in LEVELS}, set(table))
         for level, entry in table.items():
             with self.subTest(level=level):
-                self.assertEqual(max(entry['turns'].values()), entry['turns'][entry['element']])
+                self.assertGreaterEqual(entry['turns'][entry['element']],
+                                        (1 - TIE_SHARE) * max(entry['turns'].values()))
 
     def test_a_player_can_write_its_name_in_any_language(self):
         from chardata.nl_parser import _CLASS_ALIAS_INDEX, _normalize
