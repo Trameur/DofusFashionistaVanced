@@ -155,6 +155,8 @@ def buffs_only(castable):
     kept.gives_target_states = kept.takes_target_states = frozenset()
     kept.stacked = kept.counts_both_runs = False
     kept.worst_faces = 1
+    if getattr(castable, 'counter_views', None):
+        kept.counter_views = {face: buffs_only(view) for face, view in castable.counter_views.items()}
     return kept
 
 

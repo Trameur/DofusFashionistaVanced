@@ -472,9 +472,9 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     """Best cast order for one turn, on the target when one is given, or None when there is nothing to say."""
     from chardata.spell_combo import (best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
-                                      conditional_extras, damage_taken_by_cast,
-                                      delayed_by_cast, delayed_damage,
-                                      delayed_moments, stacks_in_force)
+                                      conditional_extras, counter_views_by_cast,
+                                      damage_taken_by_cast, delayed_by_cast,
+                                      delayed_damage, delayed_moments, stacks_in_force)
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
@@ -525,6 +525,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         times_cast[name] = times_cast.get(name, 0) + 1
     limit_notes = _limit_notes(spells, order, times_cast, ap)
     under_by_cast = damage_taken_by_cast(spells, order)
+    as_cast = counter_views_by_cast(spells, order)
     casts = []
     running = 0
     shown = 0
@@ -540,6 +541,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         shown = int(round(running))
         late_shown = int(round(held))
         castable = by_name[name]
+        cast, counted_at = as_cast[index]
         if castable.is_spell:
             shown_name = _localized_spell_name(name, language, game_version,
                                                castable.spell_id)
@@ -552,7 +554,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                              castable.weapon.name))
         casts.append({'name': shown_name,
                       'image_url': image_url,
-                      'ap': cast_cost(castable, earlier.get(name, 0)),
+                      'ap': cast_cost(cast, earlier.get(name, 0)),
                       'damage': shown - before - late_shown,
                       'late': late_shown,
                       'late_title': (str(_COUNTED_LATE_NOTE) % {'when': ', '.join(
@@ -560,9 +562,10 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           for when in moments.get(name, []))}
                           if late_shown else ''),
                       'running': shown,
-                      'note': _cast_note(castable, name, later,
-                                         shown - before, game_version,
-                                         earlier.get(name, 0)),
+                      'note': _with_counter_note(
+                          _cast_note(cast, name, later, shown - before, game_version,
+                                     earlier.get(name, 0)),
+                          castable, counted_at, game_version),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
@@ -807,6 +810,22 @@ def _cast_note(castable, name, later, damage, game_version=None, cast=0):
     if getattr(castable, 'buffs', None) or getattr(castable, 'taken', None):
         return str(_CAST_NOTES['buff'])
     return ''
+
+
+def _with_counter_note(note, castable, counted_at, game_version=None):
+    """The note, plus the counter value the cast was counted at when it is not the start one and changed the cast."""
+    from chardata.spell_combo import counter_face
+    counter = getattr(castable, 'counter', None) or {}
+    value = counted_at.get(counter.get('id'))
+    if value is None or value == counter['start']:
+        return note
+    if counter_face(counter, value) == counter_face(counter, counter['start']):
+        return note
+    label = _localized_aggregate_label('Counter %s=%s' % (counter['id'], value), game_version)
+    if label in note:
+        return note
+    added = str(_CAST_NOTES['counter']) % {'counter': label}
+    return '%s; %s' % (note, added) if note else added
 
 
 def _taken_line(taken, stacks, language, percent=None):
@@ -1565,6 +1584,7 @@ _CAST_NOTES = {
     'buff': _lazy('no damage of its own, it raises the casts that follow'),
     'delayed': _lazy('no damage now, its own lands later and is counted apart'),
     'group': _lazy('counted on %(group)s'),
+    'counter': _lazy('cast at %(counter)s, as the casts before it left it'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),
