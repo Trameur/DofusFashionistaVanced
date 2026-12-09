@@ -344,7 +344,7 @@ class Castable(object):
     modifiable_range = False
     min_reach = 0
 
-    def __init__(self, spell, level_index, crit, counter_value=None):
+    def __init__(self, spell, level_index, crit, counter_value=None, group=None):
         self.spell = spell
         self.name = spell.name
         self.spell_id = spell.spell_id
@@ -361,6 +361,10 @@ class Castable(object):
             digest = EffectsDigest(digest.non_crit_dams, digest.crit_dams,
                                    [(label, indices) for label, indices in digest.aggregates or []
                                     if not set(indices) <= off])
+        if group is not None:
+            digest = EffectsDigest(digest.non_crit_dams, digest.crit_dams,
+                                   [(label, indices) for label, indices in digest.aggregates or []
+                                    if label == group])
         rows = digest.crit_dams if crit else digest.non_crit_dams
         self.effects = rows[level_index] if level_index < len(rows) else []
         self.every_buff = [effect for index, effect in enumerate(self.effects)
@@ -1114,7 +1118,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
     {spell id: [SpellModifier]} from the worn items."""
     from chardata.spell_reference import (_rank_of, push_info, pushing_spell_ids,
                                           reference_by_spell_id, strips_pushback_resist,
-                                          target_state_moves, target_state_push)
+                                          target_state_face, target_state_moves,
+                                          target_state_push)
     by_class = get_damage_spells_for_version(game_version)
     pushing = pushing_spell_ids(game_version)
     spells = by_class.get(char_class, [])
@@ -1137,8 +1142,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                for entry in counter_moves_for_version(game_version).get(char_class, [])
                if entry['spell_id'] not in known]
 
-    def processed(spell, level_index, counter_value=None):
-        castable = Castable(spell, level_index, crit, counter_value)
+    def processed(spell, level_index, counter_value=None, group=None):
+        castable = Castable(spell, level_index, crit, counter_value, group)
         castable.at_highest_rank = (
             level_index == _decide_spell_level(spell.level_req, char_level))
         apply_spell_modifiers(castable, (modifiers or {}).get(spell.spell_id))
@@ -1189,8 +1194,23 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                     for name in _PLACED_BY_THE_REFERENCE:
                         setattr(view, name, getattr(castable, name))
                     castable.counter_views[face] = view
+        state = target_state_face(game_version, spell.spell_id, level_index)
+        if (state is not None and castable.push_target_state is None
+                and not reads_its_counter(castable)
+                and any(label == ON_A_STATE_GROUP
+                        for label, _indices in spell.get_effects_digest().aggregates or [])):
+            view = processed(spell, level_index, group=ON_A_STATE_GROUP)
+            for name in _PLACED_BY_THE_REFERENCE:
+                setattr(view, name, getattr(castable, name))
+            view.scored_group = '%s - State %d' % (ON_A_STATE_GROUP, state)
+            castable.face_target_state = state
+            castable.state_view = view
         out.append(castable)
     return out
+
+
+# The face a spell growing per enemy in a target state lands on the turn's one target in it
+ON_A_STATE_GROUP = 'Stack 1'
 
 
 # What castable_spells sets after the rows, the same on every face of a counter
@@ -1546,14 +1566,29 @@ def idle_counter_step(castable, counters):
                 and not getattr(castable, 'push_cells_with', 0))
 
 
-def counter_views_by_cast(spells, order):
-    """[(castable as cast, {counter id: value it was cast at})] along the order."""
+def target_state_gate(castable):
+    """The target state a cast's push or damage face hangs on, else None."""
+    state = getattr(castable, 'push_target_state', None)
+    return getattr(castable, 'face_target_state', None) if state is None else state
+
+
+def counter_views_by_cast(spells, order, target_states=None):
+    """[(castable as cast, {counter id: value it was cast at})] along the order, a cast on a
+    target in its face state as that face."""
     by_name = {spell.name: spell for spell in spells}
     counters = turn_counters(spells)
     values = dict(counters)
+    watched = frozenset(getattr(spell, 'face_target_state', None) for spell in spells) - {None}
+    marked = frozenset(target_states or ()) & watched
     out = []
     for name, _damage in order or []:
         castable = by_name.get(name)
+        if watched:
+            on = getattr(castable, 'face_target_state', None) in marked
+            marked = ((marked - (getattr(castable, 'takes_target_states', frozenset()) & watched))
+                      | (getattr(castable, 'gives_target_states', frozenset()) & watched))
+            if on:
+                castable = castable.state_view
         counter = (getattr(castable, 'counter', None) or {}).get('id')
         if counter not in counters:
             out.append((castable, {}))
@@ -1679,6 +1714,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return pending
 
     def _damage_of(spell, counts, pending, cast=0, on=None, faced=()):
+        if on and getattr(spell, 'state_view', None) is not None:
+            spell = spell.state_view
         buffed = dict(stats)
         for index, other in enumerate(spells):
             if not counts[index]:
@@ -1819,7 +1856,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     def allowed(index, held):
         return needs[index] <= held and not forbids[index] & held
 
-    gates = tuple(getattr(spell, 'push_target_state', None) for spell in spells)
+    gates = tuple(target_state_gate(spell) for spell in spells)
     watched = frozenset(state for state in gates if state is not None)
     marks = tuple((getattr(spell, 'takes_target_states', frozenset()) & watched,
                    getattr(spell, 'gives_target_states', frozenset()) & watched)
@@ -2175,6 +2212,7 @@ class _TurnKey(object):
         fields = dict(vars(castable))
         fields.pop('late_by_effect', None)
         views = fields.pop('counter_views', None)
+        state_view = fields.pop('state_view', None)
         if kind is Castable:
             fields['spell'] = castable.spell.buff_scaling
         else:
@@ -2184,6 +2222,10 @@ class _TurnKey(object):
             self.add(face)
             self.add_castable(view)
             self.add_late(view)
+        if state_view is not None:
+            self.add('state_view')
+            self.add_castable(state_view)
+            self.add_late(state_view)
 
     def add_late(self, castable):
         late = vars(castable).get('late_by_effect')

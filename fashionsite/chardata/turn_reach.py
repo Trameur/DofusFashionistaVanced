@@ -144,7 +144,8 @@ def buffs_only(castable):
     kept = copy.copy(castable)
     for name in _DAMAGE_FIELDS + ('alternatives', 'hits'):
         setattr(kept, name, [])
-    for name in ('recasts', 'stack_labels', 'hp_share', 'hp_share_level'):
+    for name in ('recasts', 'stack_labels', 'hp_share', 'hp_share_level', 'state_view',
+                 'face_target_state'):
         vars(kept).pop(name, None)
     kept.late_by_effect = {}
     kept.taken = None

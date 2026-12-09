@@ -474,7 +474,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
                                       damage_taken_by_cast, delayed_by_cast,
-                                      delayed_damage, delayed_moments, stacks_in_force)
+                                      delayed_damage, delayed_moments, stacks_in_force,
+                                      target_state_gate)
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
@@ -497,8 +498,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         return None
     standing = stacks_in_force(char.char_class, char.level, game_version,
                                buff_state)
-    offered = sorted({spell.push_target_state for spell in spells
-                      if getattr(spell, 'push_target_state', None) is not None})
+    offered = sorted({target_state_gate(spell) for spell in spells
+                      if target_state_gate(spell) is not None})
     lasting = lasting_target_states(game_version, char.char_class)
     chosen = target_states or {}
     marked = frozenset(state for state in offered if chosen.get(state, state in lasting))
@@ -525,7 +526,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         times_cast[name] = times_cast.get(name, 0) + 1
     limit_notes = _limit_notes(spells, order, times_cast, ap)
     under_by_cast = damage_taken_by_cast(spells, order)
-    as_cast = counter_views_by_cast(spells, order)
+    as_cast = counter_views_by_cast(spells, order, marked)
     casts = []
     running = 0
     shown = 0
