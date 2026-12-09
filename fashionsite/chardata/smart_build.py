@@ -651,7 +651,7 @@ RACE_TO_BUILD_PROFILE = {
     # water up to 4.4% of the turn, and air without range lost 1.8% (plain) and 11.5% (glass cannon)
     'Bellaphone': {
         'all': {
-            'meleeness': 0.1,
+            'meleeness': 0.0,
             'range_importance': 0.0,
             'vit_importance': 0.7,
             'dodge_importance': 0.3,
