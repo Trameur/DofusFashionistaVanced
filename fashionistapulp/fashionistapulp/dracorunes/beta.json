@@ -116,13 +116,14 @@
   }
  ],
  "item_types": [
+  "Weapon",
+  "Shield",
   "Hat",
   "Cloak",
   "Amulet",
   "Ring",
   "Belt",
-  "Boots",
-  "Weapon"
+  "Boots"
  ],
  "rounding": "floor",
  "power_takes_neutral": false,
