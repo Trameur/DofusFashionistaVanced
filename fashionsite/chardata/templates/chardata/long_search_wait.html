@@ -1,0 +1,151 @@
+{% extends 'chardata/base.html' %}
+
+{% load i18n %}
+{% load l10n %}
+
+{% block main %}
+{% if state == 'failed' or state == 'changed' %}
+<div class="long-search" id="long-search" data-state="{{ state }}">
+    {% if state == 'changed' %}
+    <p align="center">{% trans "Your build changed during this search, so its result was dropped. You can try again." %}</p>
+    {% else %}
+    <p align="center">{% trans "This search stopped before it ended. You can try again." %}</p>
+    {% endif %}
+    <form method="post" action="{{ start_url }}" onsubmit="loadingAndRunUnchecked();">
+        {% csrf_token %}
+        <input type="hidden" name="level" value="{{ level }}">
+        <p align="center"><button type="submit" class="submit-button button-generic">{% trans "Try again" %}</button></p>
+    </form>
+    <p align="center"><a href="{{ build_url }}">{% trans "Back to the build" %}</a></p>
+</div>
+{% else %}
+{% trans "Searches before yours: %(ahead)s. They run one at a time." as queued_text %}
+{% trans "Keep this page open: your search starts when its turn comes." as keep_text %}
+{% trans "Searching: %(elapsed)s s (at most %(budget)s s)" as searching_text %}
+{% trans "Almost done" as almost_done_text %}
+<noscript><meta http-equiv="refresh" content="10;url={{ result_url }}"></noscript>
+<div class="long-search" id="long-search" data-state="{{ state }}" data-ahead="{{ ahead|unlocalize }}" data-budget="{{ budget|unlocalize }}" data-state-url="{{ state_url }}" data-result-url="{{ result_url }}" data-build-url="{{ build_url }}">
+    <p align="center">{% trans "Keep this page open: your search starts when its turn comes." %}</p>
+</div>
+<script>
+(function() {
+    var MISSES_BEFORE_LEAVING = 3;
+    var box = document.getElementById('long-search');
+    var stateUrl = box.getAttribute('data-state-url');
+    var resultUrl = box.getAttribute('data-result-url');
+    var buildUrl = box.getAttribute('data-build-url');
+    var queuedText = '{{ queued_text|escapejs }}';
+    var keepText = '{{ keep_text|escapejs }}';
+    var searchingText = '{{ searching_text|escapejs }}';
+    var almostDone = '{{ almost_done_text|escapejs }}';
+    var facts = {state: box.getAttribute('data-state'), ahead: Number(box.getAttribute('data-ahead')) || 0,
+                 elapsed: 0, budget: Number(box.getAttribute('data-budget')) || 0};
+    var seenAt = Date.now();
+    var misses = 0;
+    var bar = null, fill = null, label = null, line = null;
+
+    function fillIn(text, values) {
+        return text.replace(/%?%\((\w+)\)s/g, function(_all, name) {
+            return String(values[name]);
+        }).replace(/%%/g, '%');
+    }
+
+    function show() {
+        var loading = document.querySelector('.loading');
+        if (!loading) {
+            return;
+        }
+        var main = document.querySelector('.maincontent');
+        if (main) {
+            main.style.display = 'none';
+        }
+        loading.style.display = 'block';
+        bar = document.querySelector('.loading-progress');
+        fill = bar ? bar.querySelector('span') : null;
+        label = document.querySelector('.loading-progress-label');
+        if (label) {
+            line = document.createElement('div');
+            line.className = 'loading-progress-label long-search-keep';
+            label.parentNode.insertBefore(line, label.nextSibling);
+        }
+    }
+
+    function draw() {
+        if (!label) {
+            return;
+        }
+        var text, done = 0, now = 0;
+        if (facts.state === 'running') {
+            var elapsed = facts.elapsed + Math.floor((Date.now() - seenAt) / 1000);
+            text = facts.budget && elapsed > facts.budget ? almostDone
+                : fillIn(searchingText, {elapsed: elapsed, budget: facts.budget});
+            done = facts.budget ? Math.min(elapsed / facts.budget, 1) * 100 : 0;
+            now = Math.min(elapsed, facts.budget);
+            line.textContent = '';
+        } else {
+            text = fillIn(queuedText, {ahead: facts.ahead});
+            line.textContent = keepText;
+        }
+        if (fill) {
+            fill.style.width = done + '%';
+        }
+        if (bar) {
+            bar.setAttribute('aria-valuemax', facts.budget);
+            bar.setAttribute('aria-valuenow', now);
+            bar.setAttribute('aria-valuetext', text);
+        }
+        label.textContent = text;
+    }
+
+    function later() {
+        setTimeout(poll, 4000);
+    }
+
+    function missed() {
+        misses += 1;
+        if (misses >= MISSES_BEFORE_LEAVING) {
+            window.location.replace(buildUrl);
+            return;
+        }
+        later();
+    }
+
+    function poll() {
+        if (!window.fetch) {
+            window.location.replace(resultUrl);
+            return;
+        }
+        fetch(stateUrl, {credentials: 'same-origin', cache: 'no-store'}).then(function(response) {
+            if (!response.ok) {
+                throw new Error('state ' + response.status);
+            }
+            return response.json();
+        }).then(function(data) {
+            misses = 0;
+            if (data.state === 'done' || data.state === 'failed' || data.state === 'changed') {
+                window.location.replace(resultUrl);
+                return;
+            }
+            facts = data;
+            seenAt = Date.now();
+            draw();
+            later();
+        }).catch(missed);
+    }
+
+    function start() {
+        show();
+        draw();
+        setInterval(draw, 1000);
+        poll();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

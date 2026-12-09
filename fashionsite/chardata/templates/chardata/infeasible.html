@@ -31,7 +31,7 @@
                 <p class="infeasible-cause">{% blocktrans %}The solver ran out of time after {{ seconds }} seconds without finding a set. That does not prove that none exists.{% endblocktrans %}</p>
                 {% endif %}
                 {% if cause == 'time' %}
-                {% trans "Search {round} of {rounds}" as round_text %}<form method="post" action="{{ again_url }}" class="infeasible-again" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});" data-chain="{% if closest_state == 'found' and all_met %}0{% else %}1{% endif %}" data-attempt="{{ attempt|default:0|unlocalize }}" data-rounds="{{ effort_rounds }}" data-storage-key="{{ effort_key }}" data-default="{{ effort_default }}" data-round-text="{{ round_text }}">
+                <form method="post" action="{{ again_url }}" class="infeasible-again" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
                     {% csrf_token %}
                     <p class="infeasible-cause"><button type="submit" class="button-generic">{% trans "Search again" %}</button> {% blocktrans with seconds=again_seconds %}The search starts over on another path, for up to {{ seconds }} seconds.{% endblocktrans %}</p>
                 </form>
@@ -140,7 +140,6 @@
         </td>
     </tr>
 </table>
-{% if cause == 'time' %}<script src="{% static "chardata/search_effort.js" %}"></script>{% endif %}
 
 {% endblock %}
 

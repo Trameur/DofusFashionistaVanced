@@ -1,7 +1,8 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The search effort level, kept on the player's device, sets how many searches run in a row when one ends on time without a set; Standard runs one, as before."""
+"""The search effort level, kept on the player's device, sets how long one search runs; Standard runs as before and nothing chains searches."""
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -15,8 +16,9 @@ from django.utils.translation import gettext
 from chardata.char_blobs import read_char_blob
 from chardata.create_project_view import create_project
 from chardata.models import Char
-from chardata.search_effort import (DEFAULT_EFFORT, EFFORT_LEVELS, EFFORT_STORAGE_KEY,
-                                    effort_context, rounds_of)
+from chardata.search_effort import (DEFAULT_EFFORT, EFFORT_BY_KEY, EFFORT_LEVELS,
+                                    EFFORT_STORAGE_KEY, chosen_level, effort_context,
+                                    level_text, scale_of)
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import _Clock, _ElasticModel
 from chardata.tests_a_search_stopped_on_time_without_a_set_says_so import (
     _SeededModel, _StopMixin, _found_runs)
@@ -27,18 +29,22 @@ from chardata.tests_the_setup_page_draws_the_live_weights_panel import _Page, se
 from chardata.tests_the_setup_panel_strings_are_translated_in_five_languages import (
     DASH, EMOJI, LANGUAGES, MARK, TRANSLATED, catalogue)
 from chardata.tests_the_setup_preview_matches_the_build_the_door_creates import classes_of
+from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
 from fashionistapulp.structure import set_current_game_version
 
 SCRIPT = os.path.join(os.path.dirname(__file__), 'static', 'chardata', 'search_effort.js')
 
+HIGH_TEXT = ('One search of up to %(minutes)s min. These searches run one at a time, so yours '
+             'may wait for its turn.')
+MAX_TEXT = ('One search of up to %(minutes)s min, run one at a time. Often ends on the same set '
+            'as a shorter search: meant for builds whose minimums are very hard to reach.')
 EFFORT_STRINGS = (
     'Search effort', 'Standard', 'High', 'Max', 'Your choice is kept on this device.',
-    'One search of up to %(seconds)s s. Enough for most builds.',
-    'If a search finds no set, up to %(rounds)s searches in a row, %(seconds)s s each. '
-    'Stops at the first set found.',
-    'Can take several minutes: up to %(rounds)s searches in a row, %(seconds)s s each, '
-    'stopping at the first set found. Mainly helps builds whose minimums are very hard to reach.',
-    'Search {round} of {rounds}',
+    'One search of up to %(seconds)s s. Enough for most builds.', HIGH_TEXT, MAX_TEXT,
+    'Searches before yours: %%(ahead)s. They run one at a time.',
+    'Keep this page open: your search starts when its turn comes.',
+    'This search stopped before it ended. You can try again.',
+    'Your build changed during this search, so its result was dropped. You can try again.',
 )
 GONE = (
     'Flash', 'Fast',
@@ -47,6 +53,11 @@ GONE = (
     'Looks for the best set on your criteria for up to %(seconds)s s per search. '
     'The build page tells you whether it was proven.',
     'Still searching: %%(elapsed)s s (at most %%(budget)s s)',
+    'If a search finds no set, up to %(rounds)s searches in a row, %(seconds)s s each. '
+    'Stops at the first set found.',
+    'Can take several minutes: up to %(rounds)s searches in a row, %(seconds)s s each, '
+    'stopping at the first set found. Mainly helps builds whose minimums are very hard to reach.',
+    'Search {round} of {rounds}',
 )
 KEPT = (
     'Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best '
@@ -55,64 +66,74 @@ KEPT = (
 )
 
 
-class TheLevelsAndTheirRoundsTests(SimpleTestCase):
+class TheLevelsAndTheirScalesTests(SimpleTestCase):
 
-    def test_standard_runs_one_search_high_two_and_max_four(self):
+    def test_standard_runs_the_usual_limit_high_twice_it_and_max_four_times(self):
         self.assertEqual([('standard', 1), ('high', 2), ('max', 4)],
-                         [(level.key, level.rounds) for level in EFFORT_LEVELS])
+                         [(level.key, level.scale) for level in EFFORT_LEVELS])
         self.assertEqual('standard', DEFAULT_EFFORT)
 
-    def test_an_unknown_or_retired_key_runs_one_search_like_standard(self):
+    def test_an_unknown_or_retired_key_runs_like_standard(self):
         for key in (None, '', 'flash', 'fast', 'MAX', 'ultra'):
             with self.subTest(key=key):
-                self.assertEqual(1, rounds_of(key))
+                self.assertEqual(1, scale_of(key))
 
-    def test_the_page_hands_the_script_every_level_and_its_rounds(self):
+    def test_the_level_a_request_runs_is_its_cookie_or_standard(self):
+        for cookie, level in ((None, 'standard'), ('high', 'high'), ('max', 'max'),
+                              ('flash', 'standard'), ('<script>', 'standard')):
+            with self.subTest(cookie=cookie):
+                request = RequestFactory().get('/')
+                if cookie is not None:
+                    request.COOKIES[EFFORT_STORAGE_KEY] = cookie
+                self.assertEqual(level, chosen_level(request))
+
+    def test_the_texts_derive_their_duration_from_the_solver_limit(self):
+        with translation.override('en'):
+            for key, msgid in (('high', HIGH_TEXT), ('max', MAX_TEXT)):
+                minutes = int(math.ceil(TIME_LIMIT_SECONDS * EFFORT_BY_KEY[key].scale / 60.0))
+                self.assertEqual(msgid % {'minutes': minutes}, level_text(EFFORT_BY_KEY[key]))
+
+    def test_the_page_hands_the_script_its_key_and_default(self):
         context = effort_context()
-        self.assertEqual({'standard': 1, 'high': 2, 'max': 4}, json.loads(context['rounds']))
         self.assertEqual(EFFORT_STORAGE_KEY, context['storage_key'])
         self.assertEqual(DEFAULT_EFFORT, context['default'])
+        self.assertNotIn('rounds', context)
 
 
-def chain(case, stored, attempts, chain_flag='1', shown=False):
-    """The attempts submitted, or with shown the round lines put on the waiting screen, when the failure page loads once per attempt in one tab."""
+def slider_cookies(case, stored, pick=None, jar=''):
+    """The cookies the slider writes when the setup page loads with stored in the device's storage, jar in its cookies, then pick chosen."""
     node = shutil.which('node')
     if node is None:
         case.skipTest('node is not installed')
     source = io.open(SCRIPT, encoding='utf-8').read()
     prelude = """
-var local = %(local)s, session = {}, submitted = [], lines = [], pageAttempt = null, chainFlag = %(flag)s;
-var heading = {parentNode: {insertBefore: function(line) { lines.push(line.textContent); }}, nextSibling: null};
-function store(map) {
-    return {getItem: function(k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; },
-            setItem: function(k, v) { map[k] = String(v); }};
+var local = %(local)s, cookies = [], submitted = [];
+var window = {localStorage: {getItem: function(k) { return Object.prototype.hasOwnProperty.call(local, k) ? local[k] : null; },
+                             setItem: function(k, v) { local[k] = String(v); }},
+              location: {protocol: 'https:'}};
+function step(index, key) {
+    return {getAttribute: function(name) { return {'data-index': String(index), 'data-power': key}[name]; },
+            classList: {toggle: function() {}}, textContent: key, addEventListener: function() {}};
 }
-var window = {localStorage: store(local), sessionStorage: store(session)};
-var form = {
-    getAttribute: function(name) {
-        return {'data-rounds': %(rounds)s, 'data-storage-key': %(key)s, 'data-default': 'standard',
-                'data-attempt': String(pageAttempt), 'data-round-text': 'Search {round} of {rounds}',
-                'action': '/searchagain/7/'}[name];
-    },
-    requestSubmit: function() { submitted.push(pageAttempt); }
-};
+var steps = [step(0, 'standard'), step(1, 'high'), step(2, 'max')];
+var handlers = {};
+var range = {value: '0', setAttribute: function() {}, focus: function() {},
+             addEventListener: function(name, handler) { handlers[name] = handler; }};
+var row = {getAttribute: function(name) { return name === 'data-storage-key' ? %(key)s : null; },
+           querySelectorAll: function(selector) { return selector.indexOf('step') >= 0 ? steps : []; }};
+var form = {requestSubmit: function() { submitted.push(1); }, getAttribute: function() { return '1'; }};
 var document = {
     readyState: 'complete',
-    createElement: function() { return {setAttribute: function() {}}; },
-    getElementById: function() { return null; },
-    querySelector: function(selector) {
-        if (selector.indexOf('form.infeasible-again') === 0) {
-            return selector.indexOf('[data-chain="' + chainFlag + '"]') >= 0 ? form : null;
-        }
-        return selector === '.loading .tailoring' ? heading : null;
-    }
+    getElementById: function(id) { return id === 'setup-power-row' ? row : (id === 'setup-power' ? range : null); },
+    querySelector: function() { return form; }
 };
+Object.defineProperty(document, 'cookie', {set: function(value) { cookies.push(value); },
+                                           get: function() { return %(jar)s; }});
 """ % {'local': json.dumps({} if stored is None else {EFFORT_STORAGE_KEY: stored}),
-       'flag': json.dumps(chain_flag), 'rounds': json.dumps(effort_context()['rounds']),
-       'key': json.dumps(EFFORT_STORAGE_KEY)}
-    loads = '\n'.join('pageAttempt = %d; (function() {\n%s\n})();' % (attempt, source)
-                      for attempt in attempts)
-    program = prelude + loads + '\nconsole.log(JSON.stringify(%s));\n' % ('lines' if shown else 'submitted')
+       'key': json.dumps(EFFORT_STORAGE_KEY), 'jar': json.dumps(jar)}
+    picked = '' if pick is None else "range.value = '%d'; handlers.change();\n" % pick
+    program = (prelude + source + '\n' + picked
+               + 'console.log(JSON.stringify({cookies: cookies, submitted: submitted}));\n')
     with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8', delete=False) as handle:
         handle.write(program)
         name = handle.name
@@ -124,7 +145,7 @@ var document = {
     return json.loads(done.stdout)
 
 
-class TheFailurePageChainsTheRoundsOfTheStoredLevelTests(SimpleTestCase):
+class TheSliderSharesTheChoiceWithTheServerTests(SimpleTestCase):
 
     def test_node_accepts_the_file(self):
         node = shutil.which('node')
@@ -133,34 +154,32 @@ class TheFailurePageChainsTheRoundsOfTheStoredLevelTests(SimpleTestCase):
         done = subprocess.run([node, '--check', SCRIPT], capture_output=True, text=True)
         self.assertEqual(0, done.returncode, done.stderr[-800:])
 
-    def test_a_new_visitor_and_standard_never_search_again_on_their_own(self):
-        for stored in (None, 'standard', 'flash', 'nonsense'):
+    def test_a_stored_level_reaches_a_cookie_and_a_new_visitor_gets_none(self):
+        for stored, level in (('standard', 'standard'), ('high', 'high'), ('max', 'max')):
             with self.subTest(stored=stored):
-                self.assertEqual([], chain(self, stored, [0, 1, 2, 3]))
+                cookie = slider_cookies(self, stored)['cookies'][-1]
+                self.assertTrue(cookie.startswith('%s=%s; path=/;' % (EFFORT_STORAGE_KEY, level)))
+                self.assertIn('SameSite=Lax', cookie)
+        for stored in (None, 'nonsense'):
+            with self.subTest(stored=stored):
+                self.assertEqual([], slider_cookies(self, stored)['cookies'])
 
-    def test_high_runs_one_more_search_and_max_three_more(self):
-        self.assertEqual([0], chain(self, 'high', [0, 1]))
-        self.assertEqual([0, 1, 2], chain(self, 'max', [0, 1, 2, 3]))
+    def test_picking_a_level_writes_its_cookie(self):
+        cookie = slider_cookies(self, None, pick=2)['cookies'][-1]
+        self.assertTrue(cookie.startswith('%s=max; path=/; max-age=31536000;' % EFFORT_STORAGE_KEY))
 
-    def test_the_waiting_screen_says_which_search_of_how_many_runs(self):
-        self.assertEqual(['Search 2 of 2'], chain(self, 'high', [0, 1], shown=True))
-        self.assertEqual(['Search 2 of 4', 'Search 3 of 4', 'Search 4 of 4'],
-                         chain(self, 'max', [0, 1, 2, 3], shown=True))
+    def test_a_cookie_left_without_a_stored_level_is_cleared(self):
+        jar = 'other=1; %s=max' % EFFORT_STORAGE_KEY
+        cookie = slider_cookies(self, None, jar=jar)['cookies'][-1]
+        self.assertTrue(cookie.startswith('%s=; path=/; max-age=0;' % EFFORT_STORAGE_KEY))
 
-    def test_a_search_again_pressed_after_the_chain_runs_one_search(self):
-        self.assertEqual([0, 1, 2], chain(self, 'max', [0, 1, 2, 3, 4, 5]))
-
-    def test_a_page_whose_attempt_did_not_move_stops_the_chain(self):
-        self.assertEqual([0, 1], chain(self, 'max', [0, 1, 1, 1]))
-
-    def test_a_fresh_solve_starts_a_new_chain(self):
-        self.assertEqual([0, 1, 2, 0, 1, 2], chain(self, 'max', [0, 1, 2, 3, 0, 1, 2, 3]))
-
-    def test_a_page_that_already_shows_a_set_meeting_every_minimum_never_chains(self):
-        self.assertEqual([], chain(self, 'max', [0, 1], chain_flag='0'))
+    def test_no_page_submits_a_search_on_its_own(self):
+        for stored in (None, 'high', 'max'):
+            with self.subTest(stored=stored):
+                self.assertEqual([], slider_cookies(self, stored)['submitted'])
 
 
-class TheFailurePageCarriesTheChainFactsTests(_StopMixin, TestCase):
+class TheFailurePageNoLongerChainsTests(_StopMixin, TestCase):
 
     def form_of(self, page):
         forms = [found for found in _Page(page).find('form')
@@ -168,39 +187,26 @@ class TheFailurePageCarriesTheChainFactsTests(_StopMixin, TestCase):
         self.assertEqual(1, len(forms))
         return forms[0][0]
 
-    def test_a_stop_on_time_hands_the_script_its_attempt_rounds_and_key(self):
+    def test_a_stop_on_time_offers_search_again_without_a_chain(self):
         char = self.build()
         self.stop(char)
         page = self.page(char)
         form = self.form_of(page)
-        self.assertEqual(('1', '0', EFFORT_STORAGE_KEY, 'standard'),
-                         (form['data-chain'], form['data-attempt'], form['data-storage-key'],
-                          form['data-default']))
-        self.assertEqual({'standard': 1, 'high': 2, 'max': 4}, json.loads(form['data-rounds']))
-        self.assertIn('chardata/search_effort.js', page)
+        self.assertNotIn('data-chain', form)
+        self.assertNotIn('data-rounds', form)
+        self.assertNotIn('chardata/search_effort.js', page)
 
-    def test_the_attempt_follows_each_search_again(self):
+    def test_search_again_still_starts_over_on_the_next_seed(self):
         char = self.build()
         clock = _Clock()
         pooled = _SeededModel(clock, 2)
         elastic = _ElasticModel(clock, _found_runs(2), [self.hat.id])
+        self.client.cookies[EFFORT_STORAGE_KEY] = 'max'
         with self.solving(pooled, elastic):
-            self.client.get('/fashion/%d/' % char.pk)
             self.client.post('/searchagain/%d/' % char.pk)
-        self.assertEqual([None, 1], pooled.seeds)
-        self.assertEqual(str(self.entry(char)['attempt']),
-                         self.form_of(self.page(char))['data-attempt'])
-        self.assertEqual(1, self.entry(char)['attempt'])
-
-    def test_the_round_line_reaches_the_page_in_its_language(self):
-        char = self.build()
-        self.stop(char)
-        page = self.page(char, 'fr')
-        with translation.override('fr'):
-            line = gettext('Search {round} of {rounds}')
-        self.assertEqual('Recherche {round} sur {rounds}', line)
-        self.assertNotIn('Search {round}', page)
-        self.assertEqual(line, self.form_of(page)['data-round-text'])
+            self.client.post('/searchagain/%d/' % char.pk)
+        self.assertEqual([1, 2], pooled.seeds)
+        self.assertEqual(2, self.entry(char)['attempt'])
 
 
 class TheSetupPageOffersTheLevelsTests(TestCase):
@@ -266,8 +272,11 @@ class TheEffortStringsAreTranslatedTests(SimpleTestCase):
                         self.assertIn('python-format', entry.flags)
 
     def test_french_speaks_to_the_player_with_tu(self):
-        entry = catalogue('fr', 'django').find('Your choice is kept on this device.')
-        self.assertTrue(entry.msgstr.startswith('Ton '))
+        catalog = catalogue('fr', 'django')
+        self.assertTrue(catalog.find('Your choice is kept on this device.').msgstr.startswith('Ton '))
+        self.assertIn('tienne', catalog.find(HIGH_TEXT).msgstr)
+        self.assertIn('Tu peux',
+                      catalog.find('This search stopped before it ended. You can try again.').msgstr)
 
     def test_no_catalogue_carries_a_retired_slider_string(self):
         for lang in LANGUAGES:

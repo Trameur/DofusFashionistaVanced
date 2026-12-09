@@ -8,7 +8,7 @@ from chardata import (
     encyclopedia_view, login_view, manage_account_view, contact_view,
     comment_view, coaching_view, workshop_view, profile_view,
     tag_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, forgemagie_view, inventory_view, guides_view,
-    fashionista_build_view, setup_preview,
+    fashionista_build_view, setup_preview, long_search_view,
 )
 
 urlpatterns = [
@@ -118,6 +118,10 @@ urlpatterns = [
     re_path(r'^keepclosest/(?P<char_id>\d+)/', fashion_action.keep_closest_set, name='keep_closest_set'),
     re_path(r'^searchagain/(?P<char_id>\d+)/', fashion_action.search_again, name='search_again'),
     re_path(r'^closestset/(?P<char_id>\d+)/', fashion_action.find_closest_set, name='find_closest_set'),
+    re_path(r'^longsearch/(?P<char_id>\d+)/start/', long_search_view.start_long_search, name='long_search_start'),
+    re_path(r'^longsearch/(?P<char_id>\d+)/wait/', long_search_view.long_search_wait, name='long_search_wait'),
+    re_path(r'^longsearch/(?P<char_id>\d+)/state/', long_search_view.long_search_state, name='long_search_state'),
+    re_path(r'^longsearch/(?P<char_id>\d+)/result/', long_search_view.long_search_result, name='long_search_result'),
 
     re_path(r'^solution/(?P<char_id>\d+)/(?P<empty>.*)/', solution_view.solution, name='solution'),
     re_path(r'^solutiongeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',

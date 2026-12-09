@@ -79,6 +79,32 @@ python manage.py clearsessions || echo "session cleanup skipped"
 echo "Dropping old social login data..."
 python manage.py clearsocial || echo skipped
 
+# No long search worker runs yet: free its lease, fail what the last one left
+# running and drop the old search rows.
+echo "Resetting the long search queue..."
+python manage.py long_search_worker --boot || echo "long search reset skipped"
+
+# High and Max searches run here, outside the requests, one at a time. The
+# worker stops after a few searches to hand back its memory and this loop
+# starts a fresh one; queued searches wait for it. After the exec below
+# gunicorn is PID 1, so docker stop signals gunicorn only and the worker is
+# killed with the container: the --boot reset above cleans up after it. A TERM
+# sent to this loop by hand reaches the worker, which fails its search and
+# hands over the lease.
+echo "Starting the long search worker..."
+(
+    worker=""
+    trap 'if [ -n "$worker" ]; then kill -TERM "$worker" 2>/dev/null; wait "$worker"; fi; exit 0' TERM
+    while true; do
+        python manage.py long_search_worker &
+        worker=$!
+        wait "$worker" || true
+        worker=""
+        echo "long search worker stopped, restarting"
+        sleep 5
+    done
+) &
+
 echo "Starting Gunicorn server..."
 # On small instances, 2 workers is usually more stable than 3.
 GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"

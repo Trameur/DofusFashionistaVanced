@@ -9728,21 +9728,34 @@ msgstr "Eine Suche von höchstens %(seconds)s s. Reicht für die meisten Builds.
 
 #: chardata/search_effort.py
 #, python-format
-msgid "If a search finds no set, up to %(rounds)s searches in a row, %(seconds)s s each. Stops at the first set found."
-msgstr "Findet eine Suche kein Set, bis zu %(rounds)s Suchen nacheinander, je %(seconds)s s. Endet beim ersten gefundenen Set."
+msgid "One search of up to %(minutes)s min. These searches run one at a time, so yours may wait for its turn."
+msgstr "Eine Suche von höchstens %(minutes)s Min. Diese Suchen laufen nacheinander, deine wartet also vielleicht, bis sie dran ist."
 
 #: chardata/search_effort.py
 #, python-format
-msgid "Can take several minutes: up to %(rounds)s searches in a row, %(seconds)s s each, stopping at the first set found. Mainly helps builds whose minimums are very hard to reach."
-msgstr "Kann mehrere Minuten dauern: bis zu %(rounds)s Suchen nacheinander, je %(seconds)s s, Ende beim ersten gefundenen Set. Hilft vor allem Builds mit sehr schwer erreichbaren Mindestwerten."
+msgid "One search of up to %(minutes)s min, run one at a time. Often ends on the same set as a shorter search: meant for builds whose minimums are very hard to reach."
+msgstr "Eine Suche von höchstens %(minutes)s Min., eine nach der anderen. Sie endet oft beim selben Set wie eine kürzere Suche: gedacht für Builds mit sehr schwer erreichbaren Mindestwerten."
 
 #: chardata/templates/chardata/setup_effort.html
 msgid "Your choice is kept on this device."
 msgstr "Deine Wahl wird auf diesem Gerät gespeichert."
 
-#: chardata/templates/chardata/infeasible.html
-msgid "Search {round} of {rounds}"
-msgstr "Suche {round} von {rounds}"
+#: chardata/templates/chardata/long_search_wait.html
+#, python-format
+msgid "Searches before yours: %%(ahead)s. They run one at a time."
+msgstr "Suchen vor deiner: %%(ahead)s. Sie laufen nacheinander."
+
+#: chardata/templates/chardata/long_search_wait.html
+msgid "Keep this page open: your search starts when its turn comes."
+msgstr "Lass diese Seite offen: deine Suche startet, sobald sie dran ist."
+
+#: chardata/templates/chardata/long_search_wait.html
+msgid "This search stopped before it ended. You can try again."
+msgstr "Diese Suche wurde vor dem Ende abgebrochen. Du kannst es noch einmal versuchen."
+
+#: chardata/templates/chardata/long_search_wait.html
+msgid "Your build changed during this search, so its result was dropped. You can try again."
+msgstr "Dein Build hat sich während dieser Suche geändert, daher wurde ihr Ergebnis verworfen. Du kannst es noch einmal versuchen."
 
 #: chardata/templates/chardata/infeasible.html
 #, python-format

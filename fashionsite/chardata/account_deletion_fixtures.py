@@ -7,13 +7,14 @@ from django.contrib.admin.models import ADDITION, LogEntry
 from django.contrib.auth.models import Group, Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
+from django.utils import timezone
 from fashionistapulp.modelresult import ModelResultMinimal
 from social_django.models import UserSocialAuth
 
 from chardata.login_view import _prehash_password
 from chardata.models import (BuildComment, BuildTag, BuildVote, Char,
                              CharBaseStats, CommentReport, InventoryFolder,
-                             InventoryItem, ItemInSharedBuild, SolutionGeneration,
+                             InventoryItem, ItemInSharedBuild, LongSearch, SolutionGeneration,
                              UserAlias, UserFollow, WorkshopItem, WorkshopStock,
                              WorkshopUndo)
 
@@ -69,6 +70,8 @@ def fill_every_relation(user, other):
         BuildTag.objects.create(char=build, name='tag', display_name='Tag')
         SolutionGeneration.objects.create(char=build, minimal_solution=b'x')
         ItemInSharedBuild.objects.create(ankama_id=1, char=build)
+        LongSearch.objects.create(char=build, level='high', scale=2, visitor='user:%d' % user.pk,
+                                  created=timezone.now(), seen=timezone.now())
     comment = BuildComment.objects.create(user=user, build=a_build(other, 'Theirs', shared=True),
                                           content='from the leaver')
     CommentReport.objects.create(user=other, comment=comment)

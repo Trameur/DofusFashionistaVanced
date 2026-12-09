@@ -23,7 +23,7 @@ from django.db import DatabaseError, transaction
 from django.db.models import Q
 from social_django.models import UserSocialAuth
 
-from chardata.models import BuildTag, Char, PageHit, UserAlias
+from chardata.models import BuildTag, Char, LongSearch, PageHit, UserAlias
 from chardata.rate_limit import clear_hits
 
 logger = logging.getLogger(__name__)
@@ -62,6 +62,7 @@ def destroy_account(user_pk):
                       UserSocialAuth.objects.filter(user=user).values_list('pk', flat=True)]
         # Typed by the owner, so gone with the account; the rest of a build goes at the purge
         BuildTag.objects.filter(char__owner=user).delete()
+        LongSearch.objects.filter(Q(char__owner=user) | Q(visitor='user:%s' % user.pk)).delete()
         Char.objects.filter(owner=user).update(
             owner=None, deleted=True, link_shared=False, name='', char_name='')
         LogEntry.objects.filter(

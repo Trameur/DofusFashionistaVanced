@@ -7,11 +7,20 @@
         }
     }
 
-    function keep(storage, key, value) {
+    function keep(key, value) {
         try {
-            window[storage].setItem(key, value);
+            window.localStorage.setItem(key, value);
         } catch (e) {
         }
+    }
+
+    function share(key, value, seconds) {
+        var secure = window.location && window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = key + '=' + encodeURIComponent(value) + '; path=/; max-age=' + seconds + '; SameSite=Lax' + secure;
+    }
+
+    function shared(key) {
+        return ('; ' + String(document.cookie || '')).indexOf('; ' + key + '=') >= 0;
     }
 
     function each(nodes, callback) {
@@ -45,7 +54,12 @@
                 text.classList.toggle('setup-power-off', text.getAttribute('data-power') !== level);
             });
             if (store) {
-                keep('localStorage', key, level);
+                keep(key, level);
+            }
+            if (store || chosen) {
+                share(key, level, 31536000);
+            } else if (shared(key)) {
+                share(key, '', 0);
             }
             if (typeof showChosenOptions === 'function') {
                 showChosenOptions();
@@ -53,9 +67,11 @@
         }
 
         var stored = readStored(key);
+        var chosen = false;
         each(steps, function(step) {
             if (step.getAttribute('data-power') === stored) {
                 range.value = step.getAttribute('data-index');
+                chosen = true;
             }
         });
         range.addEventListener('input', function() { show(true); });
@@ -70,56 +86,8 @@
         show(false);
     }
 
-    function chainSearch() {
-        var form = document.querySelector('form.infeasible-again[data-chain="1"]');
-        if (!form) {
-            return;
-        }
-        var rounds;
-        try {
-            rounds = JSON.parse(form.getAttribute('data-rounds'));
-        } catch (e) {
-            return;
-        }
-        var level = readStored(form.getAttribute('data-storage-key'));
-        var total = rounds[level] || rounds[form.getAttribute('data-default')] || 1;
-        var attempt = parseInt(form.getAttribute('data-attempt'), 10) || 0;
-        if (attempt + 1 >= total) {
-            return;
-        }
-        var chainKey = 'fm_search_chain:' + form.getAttribute('action');
-        var last = null;
-        try {
-            last = window.sessionStorage.getItem(chainKey);
-        } catch (e) {
-            return;
-        }
-        if (attempt > 0 && last !== null && attempt <= Number(last)) {
-            return;
-        }
-        keep('sessionStorage', chainKey, String(attempt));
-        var text = form.getAttribute('data-round-text');
-        var heading = document.querySelector('.loading .tailoring');
-        if (text && heading) {
-            var line = document.createElement('p');
-            line.className = 'loading-round';
-            line.setAttribute('align', 'center');
-            line.textContent = text.replace('{round}', attempt + 2).replace('{rounds}', total);
-            heading.parentNode.insertBefore(line, heading.nextSibling);
-        }
-        if (typeof form.requestSubmit === 'function') {
-            form.requestSubmit();
-        } else {
-            if (typeof form.onsubmit === 'function') {
-                form.onsubmit();
-            }
-            form.submit();
-        }
-    }
-
     function start() {
         setupSlider();
-        chainSearch();
     }
 
     if (document.readyState === 'loading') {

@@ -101,10 +101,27 @@ def wears_something(solution):
     return any(par_emplacement.values())
 
 
-def set_minimal_solution(char, solution):
+#: What set_minimal_solution writes when told the other fields its caller changed
+SOLUTION_FIELDS = ('minimal_solution', 'stuff_time', 'modified_time')
+
+
+def set_minimal_solution(char, solution, also=None):
+    """Stores solution on char; with also, writes only the solution's fields and those, never the rest of a stale char."""
     char.minimal_solution = pickle.dumps(solution)
     char.stuff_time = timezone.now()
+    if also is not None:
+        now_shared = type(char).objects.filter(pk=char.pk).values(
+            'link_shared', 'auto_publish').first()
+        if now_shared is not None:
+            char.link_shared = now_shared['link_shared']
+            char.auto_publish = now_shared['auto_publish']
+    published = False
     # Public by default: published the first time it is dressed, unless already chosen
     if char.auto_publish and not char.link_shared and wears_something(solution):
         char.link_shared = True
-    char.save()
+        published = True
+    if also is None:
+        char.save()
+    else:
+        char.save(update_fields=SOLUTION_FIELDS + tuple(also)
+                  + (('link_shared',) if published else ()))

@@ -24,8 +24,8 @@ from contextlib import contextmanager
 
 from django.utils.translation import gettext_lazy
 from django.conf import settings
-from django.db import transaction
-from django.http import HttpResponseRedirect
+from django.db import DatabaseError, transaction
+from django.http import Http404, HttpResponseRedirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 import pickle
@@ -47,7 +47,7 @@ from chardata.smart_build import get_char_aspects
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
 from chardata.solution_history import record_solution_generation
-from chardata.solution_memory import DatabaseSolutionMemory
+from chardata.solution_memory import DatabaseSolutionMemory, _beats
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
                                             turn_changers)
 from chardata.stats_weights import get_stats_weights
@@ -85,6 +85,8 @@ CLOSEST_TIE_BREAK_SECONDS = 30
 #: Seconds a fresh model took to build and set up, per game version; FIRST_BUILD_SECONDS before the first
 _BUILD_SECONDS = {}
 FIRST_BUILD_SECONDS = 20
+#: Times the usual solver limit and request budget, above 1 inside longer_search only
+_SCALE = 1
 
 
 def _warn_if_unproven(char, solved_status, proven):
@@ -97,13 +99,60 @@ def _warn_if_unproven(char, solved_status, proven):
         getattr(char, 'id', '?'), getattr(char, 'game_version', '?'))
 
 @contextmanager
+def longer_search(scale):
+    """Solves in the block run with scale times the usual solver limit and budget; one per process."""
+    global _SCALE
+    previous = lpproblem.SOLVER.timeLimit
+    _SCALE = scale
+    lpproblem.SOLVER.timeLimit = lpproblem.TIME_LIMIT_SECONDS * scale
+    try:
+        yield
+    finally:
+        _SCALE = 1
+        lpproblem.SOLVER.timeLimit = previous
+
+
+def _budget_seconds():
+    return GUARD_BUDGET_SECONDS * _SCALE
+
+
+def searched_seconds(result):
+    """The longest solver limit behind a remembered set: its own, its continued searches, or a longer search it withstood."""
+    search = getattr(result, 'search', None) or {}
+    return max(getattr(result, 'time_limit', None) or lpproblem.TIME_LIMIT_SECONDS,
+               search.get('limit') or 0, getattr(result, 'unbeaten_seconds', None) or 0)
+
+
+def settles(remembered, scale=1):
+    """Whether a remembered solve answers a search of scale times the usual limit: a proof, or a set searched that long."""
+    if remembered is None:
+        return False
+    status, _stats, result = remembered
+    if result is None:
+        return status == 'Infeasible'
+    return (scale <= 1 or bool(getattr(result, 'proven', None))
+            or searched_seconds(result) >= lpproblem.TIME_LIMIT_SECONDS * scale)
+
+
+def _keep_longer(model_input, remembered, found):
+    """Keeps the better of two sets; a remembered set the longer search did not beat now stands for that search."""
+    MEMORY.keep_better(model_input, found, False)
+    if found[2] is None or _beats(found, remembered):
+        return
+    longer = searched_seconds(found[2])
+    if longer > searched_seconds(remembered[2]):
+        remembered[2].unbeaten_seconds = longer
+        _overwrite_memory(model_input, remembered)
+
+
+@contextmanager
 def _solver_time_limit(deadline, longest=None):
     """CBC's limit cut to what is left before deadline and to longest seconds, yielded; None keeps the usual one."""
     limits = [] if deadline is None else [int(deadline - time.monotonic())]
     if longest is not None:
         limits.append(longest)
     limit = max(min(limits), MIN_SOLVE_SECONDS) if limits else None
-    if limit is None or limit >= lpproblem.TIME_LIMIT_SECONDS:
+    if limit is None or limit >= lpproblem.TIME_LIMIT_SECONDS * _SCALE:
         yield None
         return
     # One solver object per process; gunicorn's sync workers serve one request at a time
@@ -262,6 +311,15 @@ def _priced_solve(char, solve_input, unpriced, solve, deadline):
 
 def fashion(request, char_id, spells=False, seed=None):
     char = get_char_or_raise(request, char_id)
+    if not spells and seed is None:
+        from chardata.long_search_view import long_start
+        started = long_start(request, char)
+        if started is not None:
+            return started
+    return solve_now(request, char_id, char, spells, seed)
+
+
+def solve_now(request, char_id, char, spells=False, seed=None):
     try:
         with solver_turn(request, char):
             return _fashion(request, char_id, char, spells, seed)
@@ -269,7 +327,7 @@ def fashion(request, char_id, spells=False, seed=None):
         return refused_response(request, char, refused.reason)
 
 
-def _fashion(request, char_id, char, spells, seed):
+def _fashion(request, char_id, char, spells, seed, store=None):
     started = time.monotonic()
     remove_cache_for_char(char_id)
         
@@ -308,8 +366,7 @@ def _fashion(request, char_id, char, spells, seed):
 
         memoized_result = MEMORY.get(model_input)
         # Only 'Infeasible' is a proof; a stored search that ran out of time is solved again
-        stale = (memoized_result is not None and memoized_result[2] is None
-                 and memoized_result[0] != 'Infeasible')
+        stale = memoized_result is not None and not settles(memoized_result, _SCALE)
         if memoized_result is not None and not stale:
             solved_status, stats, result = memoized_result
         else:
@@ -353,6 +410,8 @@ def _fashion(request, char_id, char, spells, seed):
                 result.data_version = current_data_version(char.game_version)
                 if time_limit is not None:
                     result.time_limit = time_limit
+                elif _SCALE != 1:
+                    result.time_limit = lpproblem.SOLVER.timeLimit
                 search = _new_search(state, model_input,
                                      time_limit or lpproblem.SOLVER.timeLimit)
                 if search is not None:
@@ -360,7 +419,9 @@ def _fashion(request, char_id, char, spells, seed):
             # The memory key has no time limit, so a solve the shortened limit cut is not stored
             if ((time_limit is None or proven or solved_status == 'Infeasible')
                     and (result is not None or solved_status == 'Infeasible')):
-                if stale and result is None:
+                if stale and memoized_result[2] is not None:
+                    _keep_longer(model_input, memoized_result, (solved_status, stats, result))
+                elif stale and result is None:
                     _overwrite_memory(model_input, (solved_status, stats, result))
                 elif stale:
                     MEMORY.keep_better(model_input, (solved_status, stats, result), False)
@@ -372,7 +433,7 @@ def _fashion(request, char_id, char, spells, seed):
         return solve_with_weapon_hits(char, solve_once, model_input, deadline, longest)
 
     if plan is None:
-        deadline = started + GUARD_BUDGET_SECONDS
+        deadline = started + _budget_seconds()
         solved = solve(model_input, deadline if solves > 1 else None)
         solved_status, stats, result = _priced_solve(char, model_input, solved, solve, deadline)
     else:
@@ -382,10 +443,10 @@ def _fashion(request, char_id, char, spells, seed):
         return _without_a_set(request, char, model_input,
                               'proof' if solved_status == 'Infeasible' else 'time',
                               int(round(time.monotonic() - started)), seed,
-                              started + GUARD_BUDGET_SECONDS, spells)
+                              started + _budget_seconds(), spells, store=store)
 
     _bind_search(result, model_input, plan, search_turn(char))
-    _store_set(char, stats, result)
+    (store or _store_set)(char, stats, result)
     return _to_the_set(request, char, spells)
 
 
@@ -397,13 +458,19 @@ def _to_the_set(request, char, spells=False):
 
 
 def _store_set(char, stats, result):
-    if char.allow_points_distribution:
-        set_stats(char, stats)
-    char.solved_version = (getattr(result, 'data_version', '')
-                           or current_data_version(char.game_version))
-    char.solved_time = timezone.now()
-    set_minimal_solution(char, result)
-    record_solution_generation(char, result)
+    try:
+        with transaction.atomic():
+            if char.allow_points_distribution:
+                set_stats(char, stats)
+            char.solved_version = (getattr(result, 'data_version', '')
+                                   or current_data_version(char.game_version))
+            char.solved_time = timezone.now()
+            set_minimal_solution(char, result, ('solved_version', 'solved_time'))
+            record_solution_generation(char, result)
+    except DatabaseError:
+        if Char.objects.filter(pk=char.pk).exists():
+            raise
+        raise Http404
 
 
 def solves_per_search(char):
@@ -437,7 +504,7 @@ def _asks_a_maximum(model_input):
 
 
 def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline, spells=False,
-                   reuse=True):
+                   reuse=True, store=None):
     """Looks for the set closest to the minimums, then shows the failure page, or the set when it meets them all."""
     from chardata.closest_set import read_failure, remember_failure
     key = model_input.cache_key()
@@ -452,7 +519,7 @@ def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline
         cause = 'proof'
     elif (closest['state'] == 'found' and cause == 'time' and closest['meets_all']
           and closest.get('tie_break')):
-        _store_set(char, closest['stats'], _answer_of(char, model_input, closest))
+        (store or _store_set)(char, closest['stats'], _answer_of(char, model_input, closest))
         return _to_the_set(request, char, spells)
     remember_failure(request, char, key, dict(closest, cause=cause, seconds=seconds,
                                               attempt=attempt or 0))
@@ -604,7 +671,7 @@ def _guarded_solve(char, model_input, plan, solve):
     """The priority solve under floors taken from the balanced solve, all within GUARD_BUDGET_SECONDS."""
     kind, percent = plan
     started = time.monotonic()
-    budget_end = started + GUARD_BUDGET_SECONDS
+    budget_end = started + _budget_seconds()
     balanced_input = copy.copy(model_input)
     balanced_input.objective_values = balanced_weights(char, model_input.objective_values)
     if balanced_input.objective_values == model_input.objective_values:
@@ -623,7 +690,8 @@ def _guarded_solve(char, model_input, plan, solve):
     def has_time():
         return budget_end - time.monotonic() >= MIN_SOLVE_SECONDS
 
-    balanced = timed_solve(balanced_input, budget_end - MIN_SOLVE_SECONDS, BALANCED_SECONDS)
+    balanced = timed_solve(balanced_input, budget_end - MIN_SOLVE_SECONDS,
+                           BALANCED_SECONDS * _SCALE)
     reading = None
     solved = None
     if balanced[2] is None:

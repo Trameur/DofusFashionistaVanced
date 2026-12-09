@@ -1,6 +1,6 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The search effort levels of the /setup/ page: how many searches run in a row when one finds no set."""
-import json
+"""The search effort levels of the /setup/ page: Standard solves in the request, High and Max run one longer search in the queue."""
+import math
 from collections import namedtuple
 
 from django.utils.translation import gettext, gettext_lazy as _
@@ -10,7 +10,7 @@ from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
 EFFORT_STORAGE_KEY = 'fm_search_effort'
 DEFAULT_EFFORT = 'standard'
 
-EffortLevel = namedtuple('EffortLevel', 'key label rounds')
+EffortLevel = namedtuple('EffortLevel', 'key label scale')
 
 EFFORT_LEVELS = (
     EffortLevel(DEFAULT_EFFORT, _('Standard'), 1),
@@ -20,26 +20,29 @@ EFFORT_LEVELS = (
 EFFORT_BY_KEY = {level.key: level for level in EFFORT_LEVELS}
 
 
-def rounds_of(key):
-    """Searches one solve may run in a row at this level; an unknown key runs one, like Standard."""
+def scale_of(key):
+    """Times the Standard solver limit one search gets at this level; an unknown key gets Standard's."""
     level = EFFORT_BY_KEY.get(key)
-    return level.rounds if level is not None else EFFORT_BY_KEY[DEFAULT_EFFORT].rounds
+    return level.scale if level is not None else EFFORT_BY_KEY[DEFAULT_EFFORT].scale
 
 
-def rounds_json():
-    return json.dumps({level.key: level.rounds for level in EFFORT_LEVELS}, sort_keys=True)
+def chosen_level(request):
+    """The level the visitor's device last chose, kept in a cookie by search_effort.js."""
+    key = request.COOKIES.get(EFFORT_STORAGE_KEY)
+    return key if key in EFFORT_BY_KEY else DEFAULT_EFFORT
 
 
 def level_text(level):
-    values = {'rounds': level.rounds, 'seconds': TIME_LIMIT_SECONDS}
+    seconds = TIME_LIMIT_SECONDS * level.scale
+    values = {'seconds': seconds, 'minutes': int(math.ceil(seconds / 60.0))}
     if level.key == DEFAULT_EFFORT:
         return gettext('One search of up to %(seconds)s s. Enough for most builds.') % values
     if level.key == 'max':
-        return gettext('Can take several minutes: up to %(rounds)s searches in a row, %(seconds)s s '
-                       'each, stopping at the first set found. Mainly helps builds whose minimums '
-                       'are very hard to reach.') % values
-    return gettext('If a search finds no set, up to %(rounds)s searches in a row, %(seconds)s s '
-                   'each. Stops at the first set found.') % values
+        return gettext('One search of up to %(minutes)s min, run one at a time. Often ends on the '
+                       'same set as a shorter search: meant for builds whose minimums are very '
+                       'hard to reach.') % values
+    return gettext('One search of up to %(minutes)s min. These searches run one at a time, so '
+                   'yours may wait for its turn.') % values
 
 
 def effort_context():
@@ -49,4 +52,4 @@ def effort_context():
     default = [level for level in levels if level['key'] == DEFAULT_EFFORT][0]
     return {'levels': levels, 'default': DEFAULT_EFFORT, 'default_index': default['index'],
             'default_label': default['label'], 'last_index': len(levels) - 1,
-            'storage_key': EFFORT_STORAGE_KEY, 'rounds': rounds_json()}
+            'storage_key': EFFORT_STORAGE_KEY}

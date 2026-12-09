@@ -435,6 +435,39 @@ class RateCounter(models.Model):
     def __str__(self):
         return '%s x%d' % (self.key, self.count)
 
+
+class LongSearch(models.Model):
+    """A High or Max solve, run outside the request by the long_search_worker command."""
+    QUEUED = 'queued'
+    RUNNING = 'running'
+    FOUND = 'found'
+    NO_SET = 'no_set'
+    FAILED = 'failed'
+    #: The build changed during the search, whose result was dropped
+    CHANGED = 'changed'
+
+    char = models.ForeignKey(Char, on_delete=models.CASCADE)
+    level = models.CharField(max_length=10)
+    scale = models.IntegerField()
+    visitor = models.CharField(max_length=190, db_index=True)
+    address = models.CharField(max_length=64, blank=True, default='')
+    state = models.CharField(max_length=10, default=QUEUED, db_index=True)
+    created = models.DateTimeField(db_index=True)
+    seen = models.DateTimeField()
+    started = models.DateTimeField(null=True, blank=True)
+    beat = models.DateTimeField(null=True, blank=True)
+    finished = models.DateTimeField(null=True, blank=True)
+    failure = models.TextField(blank=True, default='')
+
+    def __str__(self):
+        return '%s %s %s' % (self.char_id, self.level, self.state)
+
+
+class LongSearchLease(models.Model):
+    """The one worker allowed to run long searches, while it keeps beating."""
+    holder = models.CharField(max_length=64)
+    beat = models.DateTimeField()
+
 # Signals live here, Django always imports models.py
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver

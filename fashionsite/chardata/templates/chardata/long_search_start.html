@@ -1,0 +1,30 @@
+{% extends 'chardata/base.html' %}
+
+{% load i18n %}
+
+{% block main %}
+<form method="post" action="{{ start_url }}" id="long-search-start">
+    {% csrf_token %}
+    <input type="hidden" name="level" value="{{ level }}">
+    <p align="center"><button type="submit" class="submit-button button-generic">{% trans "Tailor a New Set" %}</button></p>
+</form>
+<script>
+(function() {
+    var form = document.getElementById('long-search-start');
+    function start() {
+        try {
+            loadingAndRunUnchecked();
+        } catch (e) {
+        }
+        form.submit();
+    }
+    if (window.jQuery) {
+        jQuery(function() { setTimeout(start, 0); });
+    } else if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
+</script>
+{% endblock %}
