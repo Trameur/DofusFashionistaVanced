@@ -44082,6 +44082,29 @@
     -1,
     -1
    ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
+   ],
    "variant": 266
   },
   {
@@ -44480,6 +44503,29 @@
     1,
     1,
     1
+   ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
    ],
    "variant": 270
   },
@@ -45082,6 +45128,29 @@
     -1,
     -1
    ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
+   ],
    "variant": 276
   },
   {
@@ -45266,6 +45335,14 @@
     25,
     25
    ],
+   "damage_by_target_state": [
+    {
+     "state": 263
+    },
+    {
+     "state": 263
+    }
+   ],
    "description": {
     "de": "Erhöht den Zauberschaden für jeden infizierten Gegner und verursacht Luftschaden.\n\nBei infizierten Gegnern: Die Wirkungen werden auf alle infizierten Gegner angewendet.\n\nVerbraucht alle Infektionen im Umkreis des Ziels.",
     "en": "Increases the spell's damage for each Infected enemy and inflicts Air damage.\n\nOn an Infected enemy: applies the effects on all Infected enemies.\n\nConsumes all Infections around the target.",
@@ -45317,6 +45394,22 @@
    "stacks": [
     5,
     5
+   ],
+   "target_states": [
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      263
+     ]
+    },
+    {
+     "gives": [],
+     "lasting": [],
+     "takes": [
+      263
+     ]
+    }
    ],
    "variant": 278
   },
@@ -45656,6 +45749,22 @@
     1,
     1
    ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
+   ],
    "variant": 283
   },
   {
@@ -45808,6 +45917,22 @@
    "stacks": [
     1,
     1
+   ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    },
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
    ],
    "variant": 270
   },
@@ -46048,6 +46173,15 @@
    ],
    "stacks": [
     1
+   ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
    ],
    "variant": 267
   },
@@ -46370,6 +46504,15 @@
    ],
    "stacks": [
     1
+   ],
+   "target_states": [
+    {
+     "gives": [
+      263
+     ],
+     "lasting": [],
+     "takes": []
+    }
    ],
    "variant": 274
   },

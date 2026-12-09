@@ -224,6 +224,48 @@ def _push_by_target_state_per_rank(levels):
     return out if any(out) else None
 
 
+# "Base damage of the #1 spell +#3", the spell id in dice min
+RAISES_ITS_BASE_DAMAGE = 293
+
+# The card says the spell grows per enemy in a state; the turn reads its Stack 1 on such a target
+GROWS_ON_A_TARGET_STATE_FROM_THE_CARD = {
+    13569: "augmente les dommages du sort pour chaque ennemi infecté",   # Sadida, Inoculation
+}
+
+
+def _damage_by_target_state_per_rank(spell_id, levels, levels_of, card='', listed=None):
+    """[{'state': id}] per rank when a child cast on each enemy in that state raises the spell's
+    base damage before its hit, for the spells listed with their card sentence, or None."""
+    quote = (listed or {}).get(spell_id)
+    if quote is None:
+        return None
+    if quote not in (card or '').lower():
+        raise ValueError('spell %s no longer says %r' % (spell_id, quote))
+    out = []
+    for level in levels:
+        found = set()
+        for effect in level.get('effects') or []:
+            states = _target_states_in(effect.get('target_mask'), 'E')
+            if (effect.get('effect_id') not in CASTS_A_SPELL or not _on_cast_at_an_enemy(effect)
+                    or len(states) != 1):
+                continue
+            dice = effect.get('dice') or {}
+            child = [graded for graded in levels_of(dice.get('min')) or []
+                     if graded.get('grade') == dice.get('max')]
+            if any(row.get('effect_id') == RAISES_ITS_BASE_DAMAGE
+                   and (row.get('dice') or {}).get('min') == spell_id
+                   and 'C' in _mask_tokens(row.get('target_mask'))
+                   for row in (child[0].get('effects') if child else None) or []):
+                found |= states
+        if len(found) > 1:
+            raise ValueError('spell %s grows on two target states: %s' % (spell_id, sorted(found)))
+        out.append({'state': next(iter(found))} if found else None)
+    if not any(out):
+        raise ValueError('spell %s: no child cast on an enemy in a state raises its base damage'
+                         % spell_id)
+    return out
+
+
 def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
     """(given, taken, lasting) gate states of these effects and of the spells they cast."""
     given, taken, lasting = set(), set(), set()
@@ -233,8 +275,8 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
         needs = needed | _target_states_in(effect.get('target_mask'), 'E')
         effect_id, value = effect.get('effect_id'), effect.get('value')
         if effect_id in (ADD_STATE, REMOVE_STATE) and value in gates:
-            # Rows that need another target state are skipped
-            if needs <= {value}:
+            # Rows that need another target state are skipped, and so is a state given only where it stands
+            if needs <= {value} and not (effect_id == ADD_STATE and value in needs):
                 (given if effect_id == ADD_STATE else taken).add(value)
                 if effect_id == ADD_STATE and effect.get('duration') == FOR_THE_FIGHT:
                     lasting.add(value)
@@ -251,7 +293,7 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
     return given, taken, lasting
 
 
-def _add_target_states(out, levels_of, state_names=None):
+def _add_target_states(out, levels_of, state_names=None, grows=None):
     """Target-state pushes, and the casts that move those states, on every class entry."""
     entries = [entry for class_name, block in out.items() if class_name != 'default'
                for entry in block]
@@ -260,6 +302,12 @@ def _add_target_states(out, levels_of, state_names=None):
         ranks = _push_by_target_state_per_rank(levels_of(entry['id']) or [])
         if ranks:
             entry['push_by_target_state'] = ranks
+            gates |= {rank['state'] for rank in ranks if rank}
+        ranks = _damage_by_target_state_per_rank(entry['id'], levels_of(entry['id']) or [],
+                                                 levels_of,
+                                                 (entry.get('description') or {}).get('fr'), grows)
+        if ranks:
+            entry['damage_by_target_state'] = ranks
             gates |= {rank['state'] for rank in ranks if rank}
     if not gates:
         return
@@ -445,7 +493,7 @@ def read_modern(path, tag=None, dump_name='transformed_spells.json'):
         if spells:
             out[class_name] = (_shared_block(spells) if class_name == 'default'
                                else spells)
-    _add_target_states(out, levels_by_id.get)
+    _add_target_states(out, levels_by_id.get, grows=GROWS_ON_A_TARGET_STATE_FROM_THE_CARD)
     return out
 
 

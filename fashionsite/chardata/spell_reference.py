@@ -190,6 +190,12 @@ def target_state_push(game_version, spell_id, rank_index=-1):
     return _rank_of(_entry_of(game_version, spell_id) or {}, 'push_by_target_state', rank_index)
 
 
+def target_state_face(game_version, spell_id, rank_index=-1):
+    """The target state whose enemies each raise the spell's damage before its hit, else None."""
+    rank = _rank_of(_entry_of(game_version, spell_id) or {}, 'damage_by_target_state', rank_index)
+    return (rank or {}).get('state')
+
+
 def target_state_moves(game_version, spell_id, rank_index=-1):
     """(states given, states taken) on the target at that rank, two frozensets."""
     moved = _rank_of(_entry_of(game_version, spell_id) or {}, 'target_states', rank_index) or {}
