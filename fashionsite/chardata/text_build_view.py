@@ -34,7 +34,7 @@ from chardata.options import get_options, set_options
 from chardata.presets import gear_elements
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece,
-                                        read_items)
+                                        is_gift_code, read_items)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
 from chardata.util import set_response, safe_int
 from chardata.version_copy import import_offers, link_build_in
@@ -740,6 +740,10 @@ def _lis(request, texte, version_page, formulaire, action=None):
         if illisibles and not lu['ignored']:
             raison = 'not_a_link'
             erreur = _raisons_du_lien()['not_a_link']
+        elif is_gift_code(texte):
+            raison = 'gift_code'
+            erreur = _('This looks like an Ankama gift code, not a build. Gift '
+                       'codes are redeemed on your Ankama account, not here.')
         else:
             raison = 'no_item'
             erreur = _('No item in that text matched our catalogue for this '

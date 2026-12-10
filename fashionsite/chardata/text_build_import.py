@@ -452,6 +452,17 @@ class _Lecteur:
         return lus, non_lus
 
 
+_CODE_CADEAU = re.compile(r'[A-Z0-9]{4}(?:[ -]?[A-Z0-9]{4}){3}')
+
+
+def is_gift_code(text):
+    """True when the whole paste is one Ankama gift code."""
+    code = text.strip()
+    if not _CODE_CADEAU.fullmatch(code):
+        return False
+    return any(c.isdigit() for c in code) and any(c.isalpha() for c in code)
+
+
 def read_items(text, game_version, language):
     """Read a build from pasted text."""
     structure = get_structure(game_version)
