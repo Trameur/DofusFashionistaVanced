@@ -49,7 +49,7 @@ from fashionistapulp.structure import get_current_game_version
 from fashionistapulp.translation import get_supported_language
 
 from fashionistapulp.dofus_constants import (DAMAGE_TYPES, NEUTRAL,
-                                             NON_ELEMENTAL_HIT_TYPES)
+                                             NON_ELEMENTAL_HIT_TYPES, percent_resist_cap)
 
 import copy
 import logging
@@ -132,6 +132,10 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'char_stats_json': stats_json,
                          'best_combo': _best_combo(char, solution, game_version),
                          'target_version': target_version(game_version),
+                         'custom_rows': custom_target_rows(),
+                         'resist_cap': percent_resist_cap(game_version),
+                         'boost_fields': (boost_fields(game_version)
+                                          if target_version(game_version) else []),
                          'canonical_path': (
                              spells_linked_path(char, encoded_char_id)
                              if char.link_shared and encoded_char_id else ''),
@@ -1243,6 +1247,46 @@ def best_combo_linked_json(request, encoded_char_id):
     if not char.link_shared:
         raise PermissionDenied
     return _best_combo_response(request, char)
+
+
+_CUSTOM_ELEMENT_NAMES = {'earth': _lazy('Earth'), 'fire': _lazy('Fire'), 'water': _lazy('Water'),
+                         'air': _lazy('Air'), 'neut': _lazy('Neutral')}
+_CUSTOM_ELEMENT_ICONS = {'earth': 'chardata/Strength.png', 'fire': 'chardata/Intelligence.png',
+                         'water': 'chardata/Chance.png', 'air': 'chardata/Agility.png'}
+_BOOST_ORDER = ('str', 'int', 'cha', 'agi', 'pow', 'powweap', 'dam', 'cridam', 'ch', 'final',
+                'pshdam')
+_BOOST_NAMES = {'str': 'Strength', 'int': 'Intelligence', 'cha': 'Chance', 'agi': 'Agility',
+                'pow': 'Power', 'dam': 'Damage', 'cridam': 'Critical Damage',
+                'ch': 'Critical Hits', 'final': 'Final Damage', 'negfinal': 'Final Damage',
+                'pshdam': 'Pushback Damage', 'perspedam': '% Spell Damage',
+                'perweadam': '% Weapon Damage', 'earthdam': 'Earth Damage',
+                'firedam': 'Fire Damage', 'waterdam': 'Water Damage', 'airdam': 'Air Damage',
+                'neutdam': 'Neutral Damage'}
+
+
+def custom_target_rows():
+    """[{'key', 'name', 'icon'}] of the elements of a typed target, in the order its token reads them."""
+    from chardata.targets import ELEMENTS
+    return [{'key': element, 'name': _CUSTOM_ELEMENT_NAMES[element],
+             'icon': _CUSTOM_ELEMENT_ICONS.get(element, '')} for element in ELEMENTS]
+
+
+def boost_fields(game_version):
+    """[{'stat', 'label', 'min', 'max'}] of the ally boosts this version's buff spells make possible, in the order the box lists them."""
+    from chardata.spell_combo import BOOST_FLOOR, BOOST_LIMIT, boostable_stats
+    from chardata.translation_util import localized_stat_name
+    stats = sorted(boostable_stats(game_version),
+                   key=lambda stat: (_BOOST_ORDER.index(stat) if stat in _BOOST_ORDER
+                                     else len(_BOOST_ORDER), stat))
+    fields = []
+    for stat in stats:
+        label = localized_stat_name(_BOOST_NAMES[stat], game_version) if stat in _BOOST_NAMES \
+            else stat
+        if stat == 'powweap':
+            label = '%s %s' % (localized_stat_name('Power', game_version), _('(weapons)'))
+        fields.append({'stat': stat, 'label': label,
+                       'min': BOOST_FLOOR.get(stat, -BOOST_LIMIT), 'max': BOOST_LIMIT})
+    return fields
 
 
 def target_version(game_version):

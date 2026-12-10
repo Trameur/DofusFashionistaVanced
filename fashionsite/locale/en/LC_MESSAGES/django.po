@@ -7247,7 +7247,73 @@ msgid "%(name)s: %(total)s damage"
 msgstr ""
 
 #: chardata/templates/chardata/spells.html
-msgid "The spell cards below show raw damage, before any resistance."
+msgid "Each spell card below shows its raw damage, before any resistance, then its damage on the target."
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(damage)s damage on %(name)s"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(damage)s damage on %(name)s (%(hp)s HP)"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Use whole numbers within the limits."
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Ally boosts: none"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Ally boosts: %(count)s"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Ally boosts"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Stat points an ally adds to your turn, counted like a ticked buff."
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "On target: %(damage)s"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "On target: %(damage)s, then %(later)s later"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Custom"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Percent"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Fixed"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "HP (optional)"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Player: percent stops at %(cap)s%%"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
+msgid "Use this target"
 msgstr ""
 
 #: chardata/templates/chardata/spells.html

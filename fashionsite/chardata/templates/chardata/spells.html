@@ -67,7 +67,7 @@
          data-no-monster="{% trans "No monster found." %}"
          data-searching="{% trans "Searching the monsters" %}"
          data-load-error="{% trans "The monsters could not be loaded." %}"
-         data-cards-note="{% trans "The spell cards below show raw damage, before any resistance." %}"
+         data-cards-note="{% trans "Each spell card below shows its raw damage, before any resistance, then its damage on the target." %}"
          data-all-immune="{% trans "Every element of this grade is immune, so no spell deals damage to it." %}"
          data-builds-url="{% game_url 'build_targets' %}"
          data-self-id="{{ char_id }}"
@@ -81,7 +81,14 @@
          data-capped-note="{% trans "Percent resistances above the cap count as the cap." %}"
          data-their-hp-share="{% blocktrans with percent="__percent__" %}This turn takes {{ percent }}% of your HP{% endblocktrans %}"
          data-their-hp-share-over="{% trans "This turn takes more than all of your HP" %}"
-         data-counted="{% blocktrans with stages="__stages__" %}Counted: {{ stages }}.{% endblocktrans %}"{% endif %}>
+         data-counted="{% blocktrans with stages="__stages__" %}Counted: {{ stages }}.{% endblocktrans %}"
+         data-headline-custom="{% blocktrans with damage="__damage__" name="__name__" %}{{ damage }} damage on {{ name }}{% endblocktrans %}"
+         data-headline-custom-hp="{% blocktrans with damage="__damage__" name="__name__" hp="__hp__" %}{{ damage }} damage on {{ name }} ({{ hp }} HP){% endblocktrans %}"
+         data-custom-error="{% trans "Use whole numbers within the limits." %}"
+         data-boosts-none="{% trans "Ally boosts: none" %}"
+         data-boosts-label="{% blocktrans with count="__count__" %}Ally boosts: {{ count }}{% endblocktrans %}"
+         data-on-target="{% blocktrans with damage="__damage__" %}On target: {{ damage }}{% endblocktrans %}"
+         data-on-target-later="{% blocktrans with damage="__damage__" later="__later__" %}On target: {{ damage }}, then {{ later }} later{% endblocktrans %}"{% endif %}>
         <span class="best-combo-busy" aria-hidden="true"></span>
         <div class="best-combo-head">
             <span class="best-combo-title">{% trans "Best combo this turn" %}</span>
@@ -92,12 +99,14 @@
         <div class="best-combo-target">
             <button type="button" class="best-combo-target-button" aria-expanded="false" aria-controls="best-combo-picker">{% trans "Target: none (raw damage)" %}</button>
             <button type="button" class="best-combo-target-clear" title="{% trans "Clear the target and show raw damage" %}" hidden>{% trans "Clear" %}</button>
+            {% if boost_fields %}<button type="button" class="best-combo-boosts-button" aria-expanded="false" aria-controls="best-combo-boosts">{% trans "Ally boosts: none" %}</button>{% endif %}
         </div>
         <p class="best-combo-target-refused" role="status" hidden></p>
         <div class="best-combo-picker" id="best-combo-picker" role="group" aria-label="{% trans "Choose a target" %}" hidden>
             <div class="best-combo-picker-tabs" role="tablist">
                 <button type="button" role="tab" class="best-combo-picker-tab" id="best-combo-tab-monster" aria-selected="true" aria-controls="best-combo-tabpanel-monster">{% trans "Monster" %}</button>
                 <button type="button" role="tab" class="best-combo-picker-tab" id="best-combo-tab-character" aria-selected="false" aria-controls="best-combo-tabpanel-character" tabindex="-1">{% trans "Character" %}</button>
+                <button type="button" role="tab" class="best-combo-picker-tab" id="best-combo-tab-custom" aria-selected="false" aria-controls="best-combo-tabpanel-custom" tabindex="-1">{% trans "Custom" %}</button>
             </div>
             <div id="best-combo-tabpanel-monster" role="tabpanel" aria-labelledby="best-combo-tab-monster">
                 <label class="best-combo-picker-label" for="best-combo-monster-search">{% trans "Search a monster by name" %}</label>
@@ -120,7 +129,51 @@
                 </div>
                 <p class="best-combo-picker-status best-combo-link-status" id="best-combo-link-status" role="status"></p>
             </div>
+            <div id="best-combo-tabpanel-custom" class="best-combo-custom" role="tabpanel" aria-labelledby="best-combo-tab-custom" hidden>
+                <div class="best-combo-custom-grid">
+                    <span class="best-combo-custom-corner" aria-hidden="true"></span>
+                    <span class="best-combo-custom-head" id="best-combo-custom-head-percent">{% trans "Percent" %}</span>
+                    <span class="best-combo-custom-head" id="best-combo-custom-head-fixed">{% trans "Fixed" %}</span>
+                    {% for row in custom_rows %}
+                    <span class="best-combo-custom-name" id="best-combo-custom-name-{{ row.key }}">{% if row.icon %}<img class="best-combo-resist-icon" src="{% static row.icon %}" alt="">{% endif %}{{ row.name }}</span>
+                    <input type="number" class="best-combo-picker-search best-combo-number" data-custom="percent-{{ row.key }}" min="-999" max="999" step="1" placeholder="0" aria-labelledby="best-combo-custom-name-{{ row.key }} best-combo-custom-head-percent">
+                    <input type="number" class="best-combo-picker-search best-combo-number" data-custom="fixed-{{ row.key }}" min="-9999" max="9999" step="1" placeholder="0" aria-labelledby="best-combo-custom-name-{{ row.key }} best-combo-custom-head-fixed">
+                    {% endfor %}
+                </div>
+                <div class="best-combo-custom-grid best-combo-custom-extra">
+                    <label class="best-combo-custom-head" for="best-combo-custom-critical">{% trans "Critical Resist" %}</label>
+                    <label class="best-combo-custom-head" for="best-combo-custom-pushback">{% trans "Pushback Resist" %}</label>
+                    <label class="best-combo-custom-head" for="best-combo-custom-hp">{% trans "HP (optional)" %}</label>
+                    <input type="number" id="best-combo-custom-critical" class="best-combo-picker-search best-combo-number" data-custom="critical" min="-9999" max="9999" step="1" placeholder="0">
+                    <input type="number" id="best-combo-custom-pushback" class="best-combo-picker-search best-combo-number" data-custom="pushback" min="-9999" max="9999" step="1" placeholder="0">
+                    <input type="number" id="best-combo-custom-hp" class="best-combo-picker-search best-combo-number" data-custom="hp" min="0" max="99999999" step="1" inputmode="numeric">
+                </div>
+                <label class="best-combo-pushback best-combo-custom-player">
+                    <input type="checkbox" id="best-combo-custom-player">
+                    <span>{% blocktrans with cap=resist_cap %}Player: percent stops at {{ cap }}%{% endblocktrans %}</span>
+                </label>
+                <div class="best-combo-link-row best-combo-custom-use-row">
+                    <button type="button" class="best-combo-link-use best-combo-custom-use">{% trans "Use this target" %}</button>
+                </div>
+                <p class="best-combo-picker-status best-combo-custom-status" role="status"></p>
+            </div>
         </div>
+        {% if boost_fields %}
+        <div class="best-combo-picker best-combo-boosts" id="best-combo-boosts" role="group" aria-label="{% trans "Ally boosts" %}" hidden>
+            <p class="best-combo-picker-label">{% trans "Stat points an ally adds to your turn, counted like a ticked buff." %}</p>
+            <div class="best-combo-boosts-grid">
+                {% for field in boost_fields %}
+                <label class="best-combo-boost" for="best-combo-boost-{{ field.stat }}">
+                    <span class="best-combo-custom-head">{{ field.label }}</span>
+                    <input type="number" id="best-combo-boost-{{ field.stat }}" class="best-combo-picker-search best-combo-number" data-boost="{{ field.stat }}" data-label="{{ field.label }}" min="{{ field.min }}" max="{{ field.max }}" step="1" placeholder="0">
+                </label>
+                {% endfor %}
+            </div>
+            <div class="best-combo-link-row best-combo-custom-use-row">
+                <button type="button" class="best-combo-link-use best-combo-boosts-clear">{% trans "Clear" %}</button>
+            </div>
+        </div>
+        {% endif %}
         <div class="best-combo-target-summary" hidden>
             <p class="best-combo-resists" role="group" aria-label="{% trans "Resistances of the target" %}"></p>
             <p class="best-combo-hp-share"></p>
@@ -670,6 +723,11 @@
             inner_title_cell.append(
                 $("<div class='spell-meta spell-item-note'></div>").text(note));
         });
+        if (spell.canonical) {
+            onTargetCells[spell.name] = $("<div class='spell-meta spell-on-target' hidden></div>")
+                .appendTo(inner_title_cell);
+            showOnTargetLine(spell);
+        }
         // A spell above the character's level says so instead of folding its block.
         if (spell.available === false && $.isArray(spell.level)) {
             inner_title_cell.append(
@@ -835,6 +893,9 @@
                     }
                 }
             });
+        });
+        $.each(comboBoosts, function(stat, value) {
+            totalStats[stat] = (totalStats[stat] || 0) + value;
         });
         return totalStats;
     }
@@ -1682,6 +1743,10 @@
     var comboPending = null;
     var comboTimer = null;
     var comboTarget = '';
+    var comboBoosts = {};
+    var perSpell = null;
+    var onTargetCells = {};
+    var onTargetStale = false;
 
     // The panel is worked out server side, so that the cast order, the AP
     // budget and the per-turn limits stay in one place instead of being
@@ -1717,6 +1782,13 @@
         }
         panel.toggleClass('is-recalculating', !!busy);
         panel.attr('aria-busy', busy ? 'true' : 'false');
+        onTargetStale = !!busy;
+        showOnTargetLines();
+    }
+
+    function holdOnTargetLines() {
+        onTargetStale = true;
+        showOnTargetLines();
     }
 
     // The rank of each spell counts as much as the buffs: the server reads
@@ -1728,8 +1800,12 @@
                 spell_levels: JSON.stringify(byCanonicalName(spellLevel)),
                 pushback: $("#best-combo-pushback").prop('checked') ? 'true'
                                                                    : 'false'};
+        if (!$.isEmptyObject(comboBoosts)) {
+            payload.boosts = JSON.stringify(comboBoosts);
+        }
         if (comboTarget) {
             payload.target = comboTarget;
+            payload.per_spell = '1';
         }
         if (targetStateBoxes().length) {
             payload.target_states = JSON.stringify(targetStateChoices());
@@ -1740,7 +1816,7 @@
     function comboSignature(payload) {
         return payload.buff_state + '|' + payload.spell_levels + '|'
                + payload.pushback + '|' + (payload.target || '') + '|'
-               + (payload.target_states || '');
+               + (payload.target_states || '') + '|' + (payload.boosts || '');
     }
 
     // The page opens on the state the panel was rendered for, so the first
@@ -1897,7 +1973,7 @@
         return match ? match[1] : '';
     }
 
-    var TARGET_TOKEN = /^(m[1-9][0-9]{0,9}\.[1-9][0-9]{0,2}|b([1-9][0-9]{0,9}|s[A-Za-z0-9._-]{1,64}))$/;
+    var TARGET_TOKEN = /^(m[1-9][0-9]{0,9}\.[1-9][0-9]{0,2}|c(?:0|-?[1-9][0-9]{0,2})(?:\.(?:0|-?[1-9][0-9]{0,2})){4}_(?:0|-?[1-9][0-9]{0,3})(?:\.(?:0|-?[1-9][0-9]{0,3})){4}_(?:0|-?[1-9][0-9]{0,3})_(?:0|-?[1-9][0-9]{0,3})_(?:0|[1-9][0-9]{0,7})_[mp]|b([1-9][0-9]{0,9}|s[A-Za-z0-9._-]{1,64}))$/;
 
     function fillText(template, values) {
         var text = String(template || '');
@@ -2018,6 +2094,30 @@
         return panel.data('name-' + element) || element;
     }
 
+    function showOnTargetLine(spell) {
+        var cell = onTargetCells[spell.name];
+        var entry = perSpell && spell.canonical ? perSpell[spell.canonical] : null;
+        if (!cell) {
+            return;
+        }
+        if (!entry || onTargetStale) {
+            cell.attr('hidden', 'hidden').text('');
+            return;
+        }
+        var panel = $("#best-combo");
+        var later = Math.round(entry.on_target_delayed || 0);
+        cell.removeAttr('hidden').text(later
+            ? fillText(panel.data('on-target-later'), {
+                damage: Math.round(entry.on_target), later: later})
+            : fillText(panel.data('on-target'), {damage: Math.round(entry.on_target)}));
+    }
+
+    function showOnTargetLines() {
+        $.each(spellDigests, function(i, spell) {
+            showOnTargetLine(spell);
+        });
+    }
+
     function showTargetMode(combo) {
         var panel = $("#best-combo");
         if (!panel.data('target-version')) {
@@ -2029,6 +2129,8 @@
         var label = panel.find('.best-combo-target-button');
         panel.find('.best-combo-head').toggleClass('is-on-target', !!info);
         panel.find('.best-combo-target-clear').attr('hidden', info ? null : 'hidden');
+        perSpell = info && combo.per_spell ? combo.per_spell : null;
+        showOnTargetLines();
         if (!info) {
             label.text(panel.data('label-none'));
             panel.find('.best-combo-raw').attr('hidden', 'hidden').text('');
@@ -2043,20 +2145,32 @@
         }
         var hp = info.hp === null || info.hp === undefined ? '?' : info.hp;
         var isBuild = info.kind === 'build';
-        label.text(isBuild ? fillText(panel.data('label-build'), {name: info.name})
-                           : fillText(panel.data('label-target'),
-                                      {name: info.name, grade: info.grade}));
-        panel.find('.best-combo-total').text(isBuild
-            ? fillText(panel.data('headline-build'), {
-                damage: combo.total, name: info.name, level: info.level, hp: hp})
-            : fillText(panel.data('headline'), {
-                damage: combo.total, name: info.name, grade: info.grade, hp: hp}));
+        var isCustom = info.kind === 'custom';
+        var showsCounted = isBuild || (isCustom && info.player);
+        label.text(isBuild || isCustom
+                   ? fillText(panel.data('label-build'), {name: info.name})
+                   : fillText(panel.data('label-target'),
+                              {name: info.name, grade: info.grade}));
+        var headline;
+        if (isBuild) {
+            headline = fillText(panel.data('headline-build'), {
+                damage: combo.total, name: info.name, level: info.level, hp: hp});
+        } else if (isCustom) {
+            headline = info.hp === null || info.hp === undefined
+                ? fillText(panel.data('headline-custom'), {damage: combo.total, name: info.name})
+                : fillText(panel.data('headline-custom-hp'), {
+                    damage: combo.total, name: info.name, hp: info.hp});
+        } else {
+            headline = fillText(panel.data('headline'), {
+                damage: combo.total, name: info.name, grade: info.grade, hp: hp});
+        }
+        panel.find('.best-combo-total').text(headline);
         panel.find('.best-combo-raw').removeAttr('hidden')
              .text(fillText(panel.data('raw'), {damage: combo.raw_total}));
         var resists = summary.find('.best-combo-resists').empty();
         var capped = false;
         $.each(info.resistances || [], function(i, entry) {
-            if (isBuild) {
+            if (showsCounted) {
                 capped = capped || (entry.percent !== entry.counted
                                     && entry.percent !== null && entry.counted !== null);
                 entry = $.extend({}, entry, {percent: entry.counted});
@@ -2175,7 +2289,7 @@
             return;
         }
         var toggle = panel.find('.best-combo-target-button');
-        var picker = panel.find('.best-combo-picker');
+        var picker = panel.find('#best-combo-picker');
         var monsterTab = picker.find('#best-combo-tabpanel-monster');
         var search = monsterTab.find('.best-combo-picker-search');
         var status = monsterTab.find('.best-combo-picker-status');
@@ -2191,6 +2305,178 @@
         var linkField = picker.find('#best-combo-build-link');
         var linkStatus = picker.find('.best-combo-link-status');
         var buildsLoaded = false;
+        var customFields = picker.find('[data-custom]');
+        var customPlayer = picker.find('#best-combo-custom-player');
+        var customStatus = picker.find('.best-combo-custom-status');
+        var boostToggle = panel.find('.best-combo-boosts-button');
+        var boostBox = panel.find('#best-combo-boosts');
+        var boostFields = boostBox.find('[data-boost]');
+
+        function customField(name) {
+            return customFields.filter('[data-custom="' + name + '"]');
+        }
+
+        function customKeys() {
+            return $.map(customFields.filter('[data-custom^="percent-"]').toArray(), function(node) {
+                return node.getAttribute('data-custom').slice('percent-'.length);
+            });
+        }
+
+        function customNumber(field, low, high) {
+            var text = $.trim(field.val());
+            if (text === '') {
+                return 0;
+            }
+            if (!/^-?[0-9]{1,8}$/.test(text)) {
+                return null;
+            }
+            var value = parseInt(text, 10);
+            return value >= low && value <= high ? (value || 0) : null;
+        }
+
+        function customToken() {
+            var percent = [];
+            var fixed = [];
+            var wrong = null;
+            function read(name, low, high) {
+                var field = customField(name);
+                var value = customNumber(field, low, high);
+                if (value === null) {
+                    wrong = wrong || field;
+                    return 0;
+                }
+                return value;
+            }
+            $.each(customKeys(), function(i, key) {
+                percent.push(read('percent-' + key, -999, 999));
+                fixed.push(read('fixed-' + key, -9999, 9999));
+            });
+            var critical = read('critical', -9999, 9999);
+            var pushback = read('pushback', -9999, 9999);
+            var hp = read('hp', 0, 99999999);
+            if (wrong) {
+                wrong.trigger('focus');
+                return '';
+            }
+            var token = 'c' + percent.join('.') + '_' + fixed.join('.') + '_' + critical + '_'
+                        + pushback + '_' + hp + '_' + (customPlayer.prop('checked') ? 'p' : 'm');
+            return TARGET_TOKEN.test(token) ? token : '';
+        }
+
+        function fillCustom(token) {
+            var parts = token.slice(1).split('_');
+            var keys = customKeys();
+            function put(name, value) {
+                customField(name).val(Number(value) ? value : '');
+            }
+            $.each(keys, function(i, key) {
+                put('percent-' + key, parts[0].split('.')[i]);
+                put('fixed-' + key, parts[1].split('.')[i]);
+            });
+            put('critical', parts[2]);
+            put('pushback', parts[3]);
+            put('hp', parts[4]);
+            customPlayer.prop('checked', parts[5] === 'p');
+        }
+
+        function useCustom() {
+            var token = customToken();
+            customStatus.text(token ? '' : panel.data('custom-error'));
+            if (token) {
+                chooseGrade(token);
+            }
+        }
+
+        function boostsStoreKey() {
+            return 'fm_combo_boosts_' + panel.data('target-version');
+        }
+
+        function readBoostFields(tidy) {
+            var found = {};
+            boostFields.each(function() {
+                var field = $(this);
+                var text = $.trim(field.val());
+                if (!/^-?[0-9]{1,8}$/.test(text)) {
+                    if (tidy) {
+                        field.val('');
+                    }
+                    return;
+                }
+                var low = parseInt(field.attr('min'), 10);
+                var high = parseInt(field.attr('max'), 10);
+                var value = Math.max(low, Math.min(high, parseInt(text, 10))) || 0;
+                if (tidy) {
+                    field.val(value || '');
+                }
+                if (value) {
+                    found[field.attr('data-boost')] = value;
+                }
+            });
+            return found;
+        }
+
+        function showBoosts() {
+            var count = $.map(comboBoosts, function() { return 1; }).length;
+            boostToggle.text(count
+                ? fillText(panel.data('boosts-label'), {count: count})
+                : panel.data('boosts-none'));
+        }
+
+        function rememberBoosts() {
+            try {
+                if ($.isEmptyObject(comboBoosts)) {
+                    window.localStorage.removeItem(boostsStoreKey());
+                } else {
+                    window.localStorage.setItem(boostsStoreKey(), JSON.stringify(comboBoosts));
+                }
+            } catch (e) {}
+        }
+
+        function restoreBoosts() {
+            try {
+                var stored = JSON.parse(window.localStorage.getItem(boostsStoreKey()) || '{}');
+                if (stored && typeof stored === 'object') {
+                    boostFields.each(function() {
+                        var value = stored[this.getAttribute('data-boost')];
+                        if (typeof value === 'number' && value % 1 === 0) {
+                            this.value = value;
+                        }
+                    });
+                }
+            } catch (e) {}
+            comboBoosts = readBoostFields(true);
+            showBoosts();
+            return !$.isEmptyObject(comboBoosts);
+        }
+
+        function applyBoosts(tidy, ask) {
+            comboBoosts = readBoostFields(tidy);
+            rememberBoosts();
+            showBoosts();
+            $.each(spells, function(spellName, spell) {
+                setCellContent(spell);
+            });
+            if (ask) {
+                refreshBestCombo();
+            } else {
+                holdOnTargetLines();
+            }
+        }
+
+        function openBoosts() {
+            closePicker(false);
+            boostBox.removeAttr('hidden');
+            boostToggle.attr('aria-expanded', 'true');
+            boostFields.first().trigger('focus');
+        }
+
+        function closeBoosts(giveFocusBack) {
+            boostBox.attr('hidden', 'hidden');
+            boostToggle.attr('aria-expanded', 'false');
+            if (giveFocusBack) {
+                boostToggle.trigger('focus');
+            }
+        }
 
         function showBuilds(builds) {
             var own = $.grep(builds, function(entry) {
@@ -2244,9 +2530,11 @@
         }
 
         function openPicker() {
+            closeBoosts(false);
             picker.removeAttr('hidden');
             toggle.attr('aria-expanded', 'true');
-            search.trigger('focus');
+            picker.find('[role="tabpanel"]:not([hidden])').find('input, button')
+                  .filter(':visible').first().trigger('focus');
         }
 
         function closePicker(giveFocusBack) {
@@ -2352,11 +2640,43 @@
                 return;
             }
             event.preventDefault();
-            var next = tabs.eq((tabs.index(this) + 1) % tabs.length);
+            var step = event.key === 'ArrowLeft' ? tabs.length - 1 : 1;
+            var next = tabs.eq((tabs.index(this) + step) % tabs.length);
             showTab(next.attr('id').replace('best-combo-tab-', ''));
             next.trigger('focus');
         });
-        picker.find('.best-combo-link-use').on('click', useLink);
+        picker.find('.best-combo-link-use').not('.best-combo-custom-use').on('click', useLink);
+        picker.find('.best-combo-custom-use').on('click', useCustom);
+        customFields.add(customPlayer).on('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                useCustom();
+            }
+        });
+        boostToggle.on('click', function() {
+            if (boostBox.attr('hidden')) {
+                openBoosts();
+            } else {
+                closeBoosts(false);
+            }
+        });
+        boostFields.on('input', function() {
+            applyBoosts(false, false);
+        });
+        boostFields.on('change', function() {
+            applyBoosts(true, true);
+        });
+        boostBox.find('.best-combo-boosts-clear').on('click', function() {
+            boostFields.val('');
+            applyBoosts(true, true);
+            boostFields.first().trigger('focus');
+        });
+        boostBox.on('keydown', function(event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeBoosts(true);
+            }
+        });
         linkField.on('keydown', function(event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -2399,7 +2719,7 @@
                 return;
             }
             var field = $(event.target);
-            if (field.is(linkField)) {
+            if (field.is(linkField) || field.closest('.best-combo-custom').length) {
                 return;
             }
             var options = field.is('input')
@@ -2421,8 +2741,14 @@
             }
         });
 
+        if (restoreBoosts()) {
+            recalculateDamages();
+        }
         var wanted = urlTarget() || storedTarget();
         if (wanted) {
+            if (wanted.charAt(0) === 'c') {
+                fillCustom(wanted);
+            }
             setTarget(wanted);
         }
     }

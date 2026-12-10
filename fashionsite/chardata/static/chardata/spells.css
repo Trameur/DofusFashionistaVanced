@@ -387,6 +387,7 @@
 }
 
 .best-combo-target-button,
+.best-combo-boosts-button,
 .best-combo-target-clear,
 .best-combo-link-use,
 .best-combo-picker-tab,
@@ -397,7 +398,8 @@
     cursor: pointer;
 }
 
-.best-combo-target-button {
+.best-combo-target-button,
+.best-combo-boosts-button {
     border: 0;
     min-width: 0;
     padding: 2px 0;
@@ -421,6 +423,7 @@
 }
 
 .best-combo-target-button:focus-visible,
+.best-combo-boosts-button:focus-visible,
 .best-combo-target-clear:focus-visible,
 .best-combo-link-use:focus-visible,
 .best-combo-picker-tab:focus-visible,
@@ -439,6 +442,8 @@
 }
 
 .best-combo-picker-tabs {
+    display: flex;
+    flex-wrap: wrap;
     margin-bottom: 6px;
 }
 
@@ -488,6 +493,67 @@
     font: inherit;
     border: 1px solid currentColor;
     border-radius: 4px;
+}
+
+.best-combo-custom-grid,
+.best-combo-boosts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.best-combo-boosts-grid {
+    align-items: end;
+    row-gap: 8px;
+}
+
+.best-combo-custom-extra {
+    margin-top: 8px;
+    align-items: end;
+}
+
+.best-combo-custom-head {
+    font-size: .85em;
+    opacity: .8;
+}
+
+.best-combo-custom-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.best-combo-boost {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.best-combo-number {
+    min-width: 0;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.best-combo-number::-webkit-outer-spin-button,
+.best-combo-number::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.fm-dark .best-combo-number {
+    color-scheme: dark;
+}
+
+.best-combo-custom-use-row {
+    margin-top: 8px;
+}
+
+.best-combo-custom-player {
+    margin-top: 8px;
 }
 
 .best-combo-picker-status {
@@ -636,9 +702,15 @@
 
 @media (max-width: 480px) {
     .best-combo-target-button,
+    .best-combo-boosts-button,
     .best-combo-target-clear,
     .best-combo-link-use,
+    .best-combo-picker-tab,
     .best-combo-picker-option {
+        min-height: 44px;
+    }
+    .best-combo-custom-player {
+        align-items: center;
         min-height: 44px;
     }
     .best-combo-picker-search {

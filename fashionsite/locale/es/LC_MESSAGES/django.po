@@ -8036,8 +8036,74 @@ msgid "%(name)s: %(total)s damage"
 msgstr "%(name)s: %(total)s de daño"
 
 #: chardata/templates/chardata/spells.html
-msgid "The spell cards below show raw damage, before any resistance."
-msgstr "Las tarjetas de hechizos de abajo muestran el daño bruto, antes de cualquier resistencia."
+msgid "Each spell card below shows its raw damage, before any resistance, then its damage on the target."
+msgstr "Cada tarjeta de hechizo de abajo muestra su daño bruto, antes de cualquier resistencia, y luego su daño sobre el objetivo."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(damage)s damage on %(name)s"
+msgstr "%(damage)s de daño a %(name)s"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(damage)s damage on %(name)s (%(hp)s HP)"
+msgstr "%(damage)s de daño a %(name)s (%(hp)s PdV)"
+
+#: chardata/templates/chardata/spells.html
+msgid "Use whole numbers within the limits."
+msgstr "Usa números enteros dentro de los límites."
+
+#: chardata/templates/chardata/spells.html
+msgid "Ally boosts: none"
+msgstr "Buffs de aliado: ninguno"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Ally boosts: %(count)s"
+msgstr "Buffs de aliado: %(count)s"
+
+#: chardata/templates/chardata/spells.html
+msgid "Ally boosts"
+msgstr "Buffs de aliado"
+
+#: chardata/templates/chardata/spells.html
+msgid "Stat points an ally adds to your turn, counted like a ticked buff."
+msgstr "Puntos de característica que un aliado añade a tu turno, contados como un buff marcado."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "On target: %(damage)s"
+msgstr "Sobre el objetivo: %(damage)s"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "On target: %(damage)s, then %(later)s later"
+msgstr "Sobre el objetivo: %(damage)s, luego %(later)s más tarde"
+
+#: chardata/templates/chardata/spells.html
+msgid "Custom"
+msgstr "Personalizado"
+
+#: chardata/templates/chardata/spells.html
+msgid "Percent"
+msgstr "Porcentaje"
+
+#: chardata/templates/chardata/spells.html
+msgid "Fixed"
+msgstr "Fijo"
+
+#: chardata/templates/chardata/spells.html
+msgid "HP (optional)"
+msgstr "PdV (opcional)"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Player: percent stops at %(cap)s%%"
+msgstr "Jugador: el porcentaje se detiene en %(cap)s%%"
+
+#: chardata/templates/chardata/spells.html
+msgid "Use this target"
+msgstr "Usar este objetivo"
 
 #: chardata/templates/chardata/spells.html
 msgid "Every element of this grade is immune, so no spell deals damage to it."
