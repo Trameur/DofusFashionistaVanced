@@ -23,7 +23,6 @@ from fashionistapulp.structure import (fits_the_class, fits_the_wearer,
 logger = logging.getLogger(__name__)
 
 
-# DofusBook's character_class is not Ankama's numbering: the player picks the class
 def _classes_for(game_version):
     from chardata.version_compat import filter_classes_for_version
     noms = filter_classes_for_version(CHARACTER_CLASSES, game_version)

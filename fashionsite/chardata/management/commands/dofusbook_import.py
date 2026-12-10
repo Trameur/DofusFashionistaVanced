@@ -42,9 +42,14 @@ class Command(BaseCommand):
         for name in build['missing']:
             self.stdout.write(self.style.WARNING('  not in our catalogue: %s'
                                                  % name))
+        self.stdout.write('')
         if build['class_is_unknown']:
-            self.stdout.write('')
             self.stdout.write(
-                'Their character_class is their own numbering, not Ankama\'s, '
-                'and nothing in the payload names the class, so the player '
-                'picks it rather than us guessing.')
+                'No single class in allowed_classes, or one this game lacks: '
+                'the player picks it.')
+        else:
+            self.stdout.write('class: %s' % build['char_class'])
+        exos = [option for option, value in build['exo_options'].items() if value]
+        if exos:
+            self.stdout.write('exos: %s' % ', '.join(
+                '%s %s' % (option, build['exo_options'][option]) for option in exos))

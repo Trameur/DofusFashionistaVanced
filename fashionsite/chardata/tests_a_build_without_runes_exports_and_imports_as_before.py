@@ -20,7 +20,8 @@ PAGE_KEYS = {'char', 'char_id', 'version_label', 'link', 'going', 'staying', 'pa
              'vitality_scroll_forced'}
 BUILD_KEYS = {'game_version', 'source_host', 'build_id', 'name', 'level', 'item_ids', 'missing',
               'missing_ankama_ids', 'base_points', 'base_scrolled', 'rolls', 'fm_unmapped',
-              'fm_global', 'fm_weapon', 'fm_steal_weapon', 'fm_heal_weapon', 'class_is_unknown'}
+              'fm_global', 'fm_weapon', 'fm_steal_weapon', 'fm_heal_weapon', 'exo_options',
+              'class_is_unknown'}
 
 
 def link_of(page):

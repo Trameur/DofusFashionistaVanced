@@ -463,6 +463,59 @@ def item_rolls(payload, game_version, skip_slots=(), only_slots=None):
     return rolls, sans_cle
 
 
+def read_class(stuff, game_version):
+    """Our class key from their allowed_classes, Ankama breed ids; None for no class, several, or one this game lacks."""
+    from chardata.character_look import CLASS_TO_BREED
+    from chardata.version_compat import class_exists_in_version
+    classes = stuff.get('allowed_classes')
+    if not isinstance(classes, list) or len(classes) != 1 or isinstance(classes[0], bool):
+        return None
+    char_class = next((nom for nom, breed in CLASS_TO_BREED.items()
+                       if breed == classes[0]), None)
+    if char_class is None or not class_exists_in_version(char_class, game_version):
+        return None
+    return char_class
+
+
+def is_exo(item, stat, value):
+    """True when a line's final value passes the top of the piece's own line."""
+    from chardata import roxx_norm
+    catalogue = roxx_norm.catalogue_rolls(item)
+    ranges = getattr(item, 'stat_ranges', None) or {}
+    return value > ranges.get(stat.id, (0, catalogue.get(stat.id, 0)))[1]
+
+
+def read_exos(rolls, fm_global, game_version):
+    """({exo option: flag, or piece count where each piece takes its own exo}, build-wide lines that are not an exo)."""
+    from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
+    from fashionistapulp.structure import get_structure
+    structure = get_structure(game_version)
+    par_piece = exo_per_item(game_version)
+    option_par_cle = dict(EXO_OPTIONS)
+    exos = {}
+
+    def ajoute(option, nombre):
+        exos[option] = exo_count(exos.get(option)) + nombre if par_piece else True
+
+    for item_id, lignes in rolls.items():
+        item = structure.get_item_by_id(item_id)
+        for ligne in lignes:
+            option = option_par_cle.get(ligne['key'])
+            stat = structure.get_stat_by_key(ligne['key'])
+            if option and item is not None and is_exo(item, stat, ligne['value']):
+                ajoute(option, 1)
+    globale = {}
+    for code, valeur in fm_global.items():
+        option = option_par_cle.get(FM_CODES.get(code))
+        if (option and isinstance(valeur, int) and not isinstance(valeur, bool)
+                and valeur > 0):
+            ajoute(option, valeur)
+        else:
+            globale[code] = valeur
+    return ({option: exos.get(option, 0 if par_piece else False)
+             for _cle, option in EXO_OPTIONS}, globale)
+
+
 def read_build(url, opener=None):
     """Everything the caller needs to offer the player a build, or raise."""
     if is_short_link(url):
@@ -505,6 +558,10 @@ def read_build(url, opener=None):
     runes_lues, runes_ambigues, slots_ambigus = read_dracorunes(payload, game_version)
     rolls, sans_cle = item_rolls(payload, game_version,
                                  skip_slots=set(runes_lues) | set(slots_ambigus))
+    globale = payload.get('fmGlobal')
+    exos, globale = read_exos(rolls, globale if isinstance(globale, dict) else {},
+                              game_version)
+    char_class = read_class(stuff, game_version)
     lu = {
         'game_version': game_version,
         'source_host': host,
@@ -519,14 +576,18 @@ def read_build(url, opener=None):
         'rolls': rolls,
         'fm_unmapped': sans_cle,
         # Build-wide lines and the weapon element string: no piece holds them
-        'fm_global': dict((payload.get('fmGlobal') or {})
-                          if isinstance(payload.get('fmGlobal'), dict) else {}),
+        'fm_global': globale,
         'fm_weapon': payload.get('fmWeapon') or None,
         'fm_steal_weapon': payload.get('fmStealWeapon') or None,
         'fm_heal_weapon': payload.get('fmHealWeapon') or None,
-        # Their character_class is their own numbering, not Ankama's
-        'class_is_unknown': True,
+        'exo_options': exos,
+        'class_is_unknown': char_class is None,
     }
+    if char_class is not None:
+        lu['char_class'] = char_class
+    genre = stuff.get('character_gender')
+    if genre in (0, 1) and not isinstance(genre, bool):
+        lu['gender'] = genre
     if runes_lues:
         lu['dracorunes'] = [runes_lues[slot] for slot in sorted(runes_lues)]
         lu['dracorune_rolls'] = item_rolls(payload, game_version, only_slots=runes_lues)[0]
@@ -633,7 +694,6 @@ def _norm_rolls(norm, trouves, structure):
     for slot, item in trouves:
         defaut = roxx_norm.default_rolls(item)
         catalogue = roxx_norm.catalogue_rolls(item)
-        ranges = getattr(item, 'stat_ranges', None) or {}
         for index, changement in norm['pieces'][slot]:
             cle = roxx_norm.stat_key(index)
             stat = structure.get_stat_by_key(cle) if cle else None
@@ -644,8 +704,7 @@ def _norm_rolls(norm, trouves, structure):
             if valeur == catalogue.get(stat.id, 0):
                 continue
             rolls.setdefault(item.id, []).append({'key': cle, 'value': valeur})
-            haut = ranges.get(stat.id, (0, catalogue.get(stat.id, 0)))[1]
-            if cle in option_par_cle and valeur > haut:
+            if cle in option_par_cle and is_exo(item, stat, valeur):
                 exos[option_par_cle[cle]] = True
     return rolls, sans_cle, exos
 

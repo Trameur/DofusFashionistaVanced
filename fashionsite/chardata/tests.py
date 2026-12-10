@@ -28497,15 +28497,23 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         noms = [structure.get_item_by_id(i).name for i in build['item_ids']]
         self.assertEqual(['Crustic Ring', 'Koutoulou Mask'], noms)
 
-    def test_the_class_is_left_for_the_player_to_pick(self):
-        """Their character_class is their own numbering, not Ankama's: build
-        7894460 is called "Zobal M 200" and carries character_class 12, where
-        12 is Pandawa in Ankama's order. Nothing in the payload names the
-        class, so guessing it would put the wrong class on the project."""
+    def test_the_class_is_read_from_allowed_classes(self):
+        """Read again on 2026-12-10: build 7894460, called "Zobal M 200",
+        has no character_class any more and carries allowed_classes [12].
+        Their ids are Ankama's breed ids (their spell encyclopedia at
+        /sorts/12 lists the Pandawa spells), so the build is a Pandawa
+        whatever its name says. The old character_class alone is not read."""
         from chardata.dofusbook_import import read_build
         build = read_build(self.LIEN, opener=self._opener())
         self.assertTrue(build['class_is_unknown'])
         self.assertNotIn('char_class', build)
+        charge = dict(self.CHARGE, stuff=dict(self.CHARGE['stuff'],
+                                              allowed_classes=[12],
+                                              character_gender=0))
+        build = read_build(self.LIEN, opener=self._opener(charge=charge))
+        self.assertFalse(build['class_is_unknown'])
+        self.assertEqual('Pandawa', build['char_class'])
+        self.assertEqual(0, build['gender'])
 
     def test_an_empty_item_list_is_refused(self):
         """An unsupported x-lang answers 200 with items:[], so an empty build

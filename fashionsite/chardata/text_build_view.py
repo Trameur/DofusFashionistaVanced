@@ -763,7 +763,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
     char_class = formulaire.get('char_class') or ''
     if not char_class and lu['char_class'] in CHARACTER_CLASSES:
         char_class = lu['char_class']
-    # DofusCreator links carry a class we can read, DofusBook links do not
+    # A link's class, when it names exactly one
     if not char_class and build and build.get('char_class') in CHARACTER_CLASSES:
         char_class = build['char_class']
     niveau_lu = lu['char_level'] or (build['level'] if build else None)
