@@ -35,12 +35,13 @@ class TheRecordFormatTests(SimpleTestCase):
         record = self._record()
         record['enabled_stages'].append('V')
         record['sources']['V'] = copy.deepcopy(record['sources']['P'])
-        record['order'] = ['P', 'V']
+        record['order'] = record['order'] + ['V']
         record['sources']['order'] = copy.deepcopy(record['sources']['P'])
         with self.assertRaises(RecordError) as refused:
             check_record(record)
         self.assertIn('V', str(refused.exception))
         record['enabled_stages'].remove('V')
+        record['order'].remove('V')
         check_record(record)
 
     def test_the_dealt_stage_needs_its_dealt_multipliers(self):
@@ -54,6 +55,7 @@ class TheRecordFormatTests(SimpleTestCase):
     def test_a_known_field_without_a_source_is_refused_and_unknown_needs_none(self):
         record = self._record()
         record['percent_below_0'] = 'amplify'
+        del record['sources']['percent_below_0']
         with self.assertRaises(RecordError):
             check_record(record)
         record['percent_below_0'] = UNKNOWN

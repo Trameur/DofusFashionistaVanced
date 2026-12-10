@@ -1,20 +1,36 @@
 {
   "version": "beta",
-  "revision": 2,
-  "verified_on_tag": "3.8.2.3",
+  "revision": 3,
+  "verified_on_tag": "3.8.8.17",
   "enabled_stages": [
-    "P"
+    "F",
+    "P",
+    "R"
   ],
-  "order": "unknown",
+  "order": [
+    "X",
+    "F",
+    "P",
+    "R"
+  ],
   "rounding": {
     "X": "unknown",
-    "F": "unknown",
-    "P": "unknown"
+    "F": "none",
+    "P": "floor_float32",
+    "R": "floor_float32"
+  },
+  "dealt_multipliers": {
+    "spell_or_weapon": "R",
+    "final_damage": "R"
   },
   "tolerance_per_hit": 1,
-  "percent_at_or_above_100": "unknown",
-  "percent_below_0": "unknown",
-  "crit_flat_on_crit_only": "unknown",
+  "percent_at_or_above_100": "zero",
+  "percent_below_0": "amplify",
+  "percent_cap": {
+    "player": 50,
+    "non_player": 300
+  },
+  "crit_flat_on_crit_only": true,
   "pvp_lines": "none",
   "best_element_considers_target": false,
   "steal_heal_share": "unknown",
@@ -26,9 +42,70 @@
   "sources": {
     "P": [
       {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x18287018D-0x1828701C7: p = min(elemental percent 33-37 + 101, cap), factor = max(0, 1f - p * 0.01f) in float32, result floor((float)v * factor) clamped at 0. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      },
+      {
         "kind": "ankama_text",
         "where": "itemscraper/raw/3.8.2.3/en.json and fr.json, text 1119655",
         "date": "2026-11-24"
+      }
+    ],
+    "F": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x1828700F7 subtracts the element's fixed resistance (54-58) plus the critical resistance 87 as one integer subtraction, then clamps at 0, before the effect 265 armour buffs (0x18287015A) and the percent (0x18287018D). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "R": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107; 125/120, 150, the received % and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "order": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz: F at 0x1828700F7, effect 265 buffs at 0x18287015A, P at 0x18287018D-0x1828701C7, then R in efx.xam; X (the attacker side, efw) was not read. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "rounding": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): F is an integer subtraction (0x1828700F7); P computes in float32 and floors (0x18287018D-0x1828701C7); each R step floors (float)(v * s * 0.01) (efx.xam); the rounding of X is unknown (efw not read). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "percent_at_or_above_100": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x18287018D-0x1828701C7: factor = max(0, 1f - p * 0.01f), so a percent at or above 100 gives zero. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "percent_below_0": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x18287018D-0x1828701C7: p = min(sum, cap) has no lower bound, so a negative percent gives a factor above 1. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "percent_cap": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x18287018D-0x1828701C7: p = min(33-37 + 101, cap), the cap 50 for characters and 300 for every other fighter. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      }
+    ],
+    "crit_flat_on_crit_only": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.wzz at 0x1828700F7: characteristic 87 is added to the fixed resistance only on a critical effect, and only if an extra spell-side check passes; that check is unnamed and is not applied here. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
       }
     ],
     "pvp_lines": [
@@ -43,6 +120,13 @@
         "kind": "ankama_text",
         "where": "itemscraper/raw/3.8.2.3/en.json and fr.json, text 1007297",
         "date": "2026-11-24"
+      }
+    ],
+    "dealt_multipliers": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam multiplies the caster's dealt spell (123) or weapon (122) % and the final damage (107) after the resistances, each step floored, not on the raw roll. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
       }
     ]
   }

@@ -87,7 +87,8 @@ class TheCompareTargetTests(TestCase):
         self.client.force_login(owner)
         first = self.a_build('First-set', 'Iop')
         second = self.a_build('Second-set', 'Cra')
-        stats = {'earthres': 20, 'waterres': 20, 'respermee': 5, 'airresper': 999, 'hp': 3000}
+        stats = {'earthres': 20, 'waterres': 20, 'pshres': 7, 'respermee': 5, 'airresper': 999,
+                 'hp': 3000}
         solution = mock.Mock(item_list=[])
         solution.get_stats_total.return_value = stats
         with mock.patch('chardata.solution.get_solution', return_value=solution):
@@ -95,7 +96,8 @@ class TheCompareTargetTests(TestCase):
                 first.id, second.id, second.id))
         note = response.context['best_turn_note']
         self.assertIn('Not counted yet: ', note)
-        self.assertIn('Earth Resist 20', note)
+        self.assertNotIn('Earth Resist 20', note)
+        self.assertIn('Pushback Resist 7', note)
         self.assertIn('% Melee Resist 5', note)
         self.assertIn(str(_SUMMONS_NOTE), note)
         self.assertIn('Percent resistances above the cap count as the cap.', note)

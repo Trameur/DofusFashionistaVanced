@@ -12,7 +12,7 @@ RECORD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 STAGES = ('X', 'F', 'P', 'R', 'V', 'Z')
 APPLIED_STAGES = ('F', 'P', 'R', 'Z')
-ROUNDINGS = ('floor', 'round', 'none', 'unknown')
+ROUNDINGS = ('floor', 'floor_float32', 'round', 'none', 'unknown')
 SOURCE_KINDS = ('client_code', 'ankama_text', 'readings', 'fan_last_resort')
 UNKNOWN = 'unknown'
 
@@ -21,10 +21,11 @@ FIELDS = ('version', 'revision', 'verified_on_tag', 'enabled_stages', 'order', '
           'crit_flat_on_crit_only', 'pvp_lines', 'best_element_considers_target',
           'steal_heal_share', 'heal_stages', 'base_erosion_percent', 'shield_rules',
           'melee_rule', 'monster_keyword_meanings', 'sources')
-OPTIONAL_FIELDS = ('dealt_multipliers',)
+OPTIONAL_FIELDS = ('dealt_multipliers', 'percent_cap')
 UNSOURCED_FIELDS = ('version', 'revision', 'verified_on_tag', 'enabled_stages',
                     'tolerance_per_hit', 'sources')
 DEALT_KINDS = ('spell_or_weapon', 'final_damage')
+CAP_KINDS = ('player', 'non_player')
 DEALT_PLACES = ('X', 'R', 'after', UNKNOWN)
 CHOICES = {
     'percent_at_or_above_100': ('zero', UNKNOWN),
@@ -98,7 +99,7 @@ class RuleSet(object):
 
     def rounds(self):
         """Whether an enabled stage rounds, so a hit's mean needs every roll."""
-        return any(self.rounding_of(stage) in ('floor', 'round')
+        return any(self.rounding_of(stage) in ('floor', 'floor_float32', 'round')
                    for stage in self._record['enabled_stages'])
 
     def applied_order(self):
@@ -112,6 +113,11 @@ class RuleSet(object):
         """Where the caster's dealt % of this kind multiplies a hit: X (the raw roll), R or after the last stage."""
         place = (self._record.get('dealt_multipliers') or {}).get(kind, 'X')
         return 'X' if place == UNKNOWN else place
+
+    def percent_cap(self, is_player):
+        """The record's cap on the % resistance a hit meets, None when the record sets none."""
+        cap = (self._record.get('percent_cap') or {}).get('player' if is_player else 'non_player')
+        return None if cap in (None, UNKNOWN) else cap
 
     def counts_pvp_lines(self):
         """Whether a player's PvP resistances add to its own before the cap."""
@@ -177,6 +183,7 @@ def check_record(record):
     if record['pvp_lines'] == 'own_stage' and 'V' not in stages:
         raise RecordError('PvP lines of their own stage need stage V')
     _check_dealt(record, stages)
+    _check_percent_cap(record)
     for field in FIELDS + OPTIONAL_FIELDS:
         if field not in record or field in UNSOURCED_FIELDS or _is_unknown(record[field]):
             continue
@@ -199,6 +206,17 @@ def _check_dealt(record, stages):
             raise RecordError('dealt_multipliers %s sits in stage R, which is off' % kind)
         if place == UNKNOWN and 'R' in stages:
             raise RecordError('stage R needs every dealt multiplier placed')
+
+
+def _check_percent_cap(record):
+    caps = record.get('percent_cap')
+    if caps is None:
+        return
+    if not isinstance(caps, dict) or sorted(caps) != sorted(CAP_KINDS):
+        raise RecordError('percent_cap names %s' % (CAP_KINDS,))
+    for kind, cap in caps.items():
+        if cap != UNKNOWN and (type(cap) is not int or cap < 0):
+            raise RecordError('percent_cap %s: %r' % (kind, cap))
 
 
 def read_record(path):

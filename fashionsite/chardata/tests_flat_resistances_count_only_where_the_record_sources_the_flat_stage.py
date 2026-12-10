@@ -12,8 +12,8 @@ from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.dofus_constants import BaseDamage
 from fashionistapulp.structure import get_structure, set_current_game_version
 
-FLAT_VERSIONS = ('dofus2', 'touch')
-PERCENT_ONLY = ('dofus3', 'beta', 'retro')
+FLAT_VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch')
+PERCENT_ONLY = ('retro',)
 FLAT = 14
 CRIT_FLAT = 6
 
@@ -39,7 +39,7 @@ class TheFlatStageTests(SimpleTestCase):
     def setUp(self):
         self.addCleanup(set_current_game_version, 'dofus3')
 
-    def test_the_records_enable_the_flat_stage_only_on_dofus2_and_touch(self):
+    def test_the_records_enable_the_flat_stage_on_every_version_but_retro(self):
         for version in FLAT_VERSIONS:
             self.assertTrue(load_rules(version).enabled('F'), version)
         for version in PERCENT_ONLY:
@@ -53,6 +53,12 @@ class TheFlatStageTests(SimpleTestCase):
             self.assertEqual(100, mitigated(100, 0, load_rules(version), flat=FLAT))
 
     def test_each_version_truncates_in_its_own_order(self):
+        for version in ('dofus3', 'beta'):
+            rules = load_rules(version)
+            self.assertEqual(('F', 'P', 'R'), rules.applied_order())
+            self.assertEqual(10, mitigated(10, 25, rules, dealt=(150,)))
+            self.assertEqual(3, mitigated(10, 50, rules, flat=3))
+            self.assertEqual(0, mitigated(10, 0, rules, flat=12))
         dofus2 = load_rules('dofus2')
         self.assertEqual(('F', 'P', 'R'), dofus2.applied_order())
         self.assertEqual(10, mitigated(10, 25, dofus2, dealt=(150,)))
@@ -87,9 +93,9 @@ class TheFlatStageTests(SimpleTestCase):
                     self.assertEqual(30, plain)
                     self.assertEqual(30, critical)
 
-    def test_dofus2_multiplies_the_dealt_percent_after_the_resistances_and_touch_before(self):
+    def test_dofus3_and_dofus2_multiply_the_dealt_percent_after_the_resistances_and_touch_before(self):
         row = BaseDamage(min_dam=10, max_dam=10, element='earth')
-        expected = {'dofus2': 10, 'touch': 11}
+        expected = {'dofus3': 10, 'beta': 10, 'dofus2': 10, 'touch': 11}
         for version, landed in expected.items():
             set_current_game_version(version)
             stats = _stats(version, perspedam=50)
@@ -127,7 +133,7 @@ class TheFlatStageTests(SimpleTestCase):
             target = _build(version).replace(percent=(0,) * len(ELEMENTS), flat=None,
                                              crit_flat=0)
             rules = load_rules(version)
-            factors = {'dealt': (120, 80)} if version == 'dofus2' else {'after': (120, 80)}
+            factors = {'after': (120, 80)} if version == 'touch' else {'dealt': (120, 80)}
             landed = row_values([row], stats, False, True, final_multiplier(stats), target)[1]
             with self.subTest(version=version):
                 self.assertEqual(mitigated(10, 0, rules, **factors), landed)
