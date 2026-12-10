@@ -60,11 +60,12 @@ class ACommaListReadsEachNameTests(SimpleTestCase):
                     self.assertEqual([item.id for item in items], read['item_ids'])
                     self.assertEqual([], read['ignored'])
 
-    def test_a_list_with_one_unknown_name_is_not_split(self):
+    def test_a_list_with_one_unknown_name_reads_the_others_and_reports_it(self):
         structure, items = _pieces(2)
         names = [structure.get_item_name_in_language(item, 'en') for item in items]
         read = read_items(', '.join(names + ['Qqqq Zzzz Wwww']), 'dofus3', 'en')
-        self.assertLessEqual(len(read['item_ids']), 1)
+        self.assertEqual([item.id for item in items], read['item_ids'])
+        self.assertEqual(['Qqqq Zzzz Wwww'], read['ignored'])
 
 
 @override_settings(BUILD_SITES_ENABLED=ALL_SITES)

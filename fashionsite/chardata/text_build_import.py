@@ -8,6 +8,7 @@ from chardata.forgemagie_view import (_closest_pool_entry, _normalized_text,
                                       _search_level, _search_types)
 from chardata.inventory_view import _ocr_normalize, _ocr_stat_lexicon
 from chardata.stat_range import get_stat_range
+from chardata.text_build_loose_names import Noms, mots, noms_de
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from fashionistapulp.dofus_constants import (SLOTS, STATS_NAMES,
@@ -23,6 +24,9 @@ MAX_LIGNES = 300
 
 # Lines that get the slow closest-name search; the rest are reported as ignored
 MAX_CLOSEST_NAME_SEARCHES = 40
+
+# Longest piece cut in two to look for two names in it
+MAX_MOTS_COUPES = 8
 
 # The slots every version has; read_items caps at slots_for(version)
 MAX_OBJETS = len(SLOTS)
@@ -314,21 +318,138 @@ def _jets_de_la_piece(structure, item, jets, game_version,
     return appliques, lignes
 
 
-def _morceaux_exacts(ligne, index, langue):
-    """[(name, entry)] when the line is several names apart by commas, each one exact; else []."""
-    morceaux = [m for m in _SEPARATEURS.split(ligne) if m.strip()]
-    if len(morceaux) < 2:
-        return []
-    trouves = []
-    for morceau in morceaux:
-        morceau = _PUCE.sub('', morceau.strip())
-        requete = _sans_suffixe(_normalized_text(morceau))
-        entree = (_entree_exacte(requete, index, langue)
+def _noms_laches(structure, game_version):
+    """The word index the loosely typed names are read against."""
+    def construit():
+        mots_de_type = {}
+        types = _search_types(structure, True)
+        for type_name in types:
+            for mot in _mots_traduits([type_name]):
+                liste = mots(mot)
+                if len(liste) == 1:
+                    mots_de_type.setdefault(liste[0], set()).add(type_name)
+        niveau = _search_level(structure)
+        entrees = []
+        vus = set()
+        for type_name in types:
+            for item in structure.get_unique_items_by_type_and_level(type_name,
+                                                                     niveau):
+                if item.id in vus or item.removed:
+                    continue
+                vus.add(item.id)
+                noms = {structure.get_item_name_in_language(item, langue)
+                        for langue in LANGUES}
+                noms.add(item.name)
+                entrees.append((item.id, type_name,
+                                [n for n in noms if n and not n.startswith('[!]')]))
+        return Noms(entrees, mots_de_type)
+    return noms_de(game_version, structure, construit)
+
+
+def _panoplies(structure):
+    """{normalised set name in any language: set}, names two sets share left out."""
+    par_nom = {}
+    for panoplie in structure.get_sets_list():
+        noms = set(panoplie.localized_names.values()) | {panoplie.name}
+        for nom in noms:
+            if not nom or nom.startswith('[!]'):
+                continue
+            par_nom.setdefault(_normalized_text(nom), []).append(panoplie)
+    return {nom: liste[0] for nom, liste in par_nom.items()
+            if all(p.id == liste[0].id for p in liste)}
+
+
+class _Lecteur:
+    """Turns one line or piece of a line into pool entries."""
+
+    def __init__(self, structure, game_version, pool, index, langue):
+        self.structure = structure
+        self.game_version = game_version
+        self.index = index
+        self.langue = langue
+        self.par_id = {entree[1].id: entree for entree in pool}
+        self._noms = None
+        self._panoplies = None
+
+    def exacte(self, texte):
+        requete = _normalized_text(texte)
+        nue = _sans_suffixe(requete)
+        entree = (_entree_exacte(requete, self.index, self.langue)
                   if len(requete) >= MIN_LIGNE else None)
-        if entree is None:
+        if entree is None and nue != requete and len(nue) >= MIN_LIGNE:
+            entree = _entree_exacte(nue, self.index, self.langue)
+        return entree
+
+    def panoplie(self, texte):
+        """The entries of a set named exactly, or []."""
+        if self._panoplies is None:
+            self._panoplies = _panoplies(self.structure)
+        panoplie = self._panoplies.get(_sans_suffixe(_normalized_text(texte)))
+        if panoplie is None:
             return []
-        trouves.append((morceau, entree))
-    return trouves
+        return [self.par_id[item_id] for item_id in panoplie.items
+                if item_id in self.par_id]
+
+    def lache(self, texte):
+        if self._noms is None:
+            self._noms = _noms_laches(self.structure, self.game_version)
+        return self.par_id.get(self._noms.item(_sans_suffixe(_normalized_text(texte))))
+
+    def un_nom(self, texte):
+        """(entry, approximate) for a piece naming one item, or (None, False)."""
+        entree = self.exacte(texte)
+        if entree is not None:
+            return entree, False
+        entree = self.lache(texte)
+        return entree, entree is not None
+
+    def deux_noms(self, texte):
+        """[(piece, entry, approximate)] for a piece holding two names, or []."""
+        texte = texte.strip()
+        if len(texte.split()) > MAX_MOTS_COUPES:
+            return []
+        paires = []
+        for coupure in re.finditer(r'\s+', texte):
+            gauche = texte[:coupure.start()].strip()
+            droite = texte[coupure.end():].strip()
+            if (len(_normalized_text(gauche)) < MIN_LIGNE
+                    or len(_normalized_text(droite)) < MIN_LIGNE):
+                continue
+            a, approche_a = self.un_nom(gauche)
+            if a is None:
+                continue
+            b, approche_b = self.un_nom(droite)
+            if b is not None:
+                paires.append([(gauche, a, approche_a), (droite, b, approche_b)])
+        # Every way to cut the piece must name the same two items
+        if len({frozenset(e[1].id for _m, e, _a in p) for p in paires}) != 1:
+            return []
+        return min(paires, key=lambda p: sum(a for _m, _e, a in p))
+
+    def morceau(self, texte):
+        """[(piece, entry, approximate)] a piece of a line names."""
+        texte = _PUCE.sub('', texte.strip())
+        entrees = self.panoplie(texte)
+        if entrees:
+            return [(texte, entree, False) for entree in entrees]
+        entree, approche = self.un_nom(texte)
+        if entree is not None:
+            return [(texte, entree, approche)]
+        return self.deux_noms(texte)
+
+    def morceaux(self, ligne):
+        """([(piece, entry, approximate)], [unread pieces]) for a line of several pieces."""
+        morceaux = [m for m in _SEPARATEURS.split(ligne) if m.strip()]
+        if len(morceaux) < 2:
+            return [], []
+        lus, non_lus = [], []
+        for morceau in morceaux:
+            trouve = self.morceau(morceau)
+            if trouve:
+                lus.extend(trouve)
+            else:
+                non_lus.append(morceau.strip())
+        return lus, non_lus
 
 
 def read_items(text, game_version, language):
@@ -350,6 +471,7 @@ def read_items(text, game_version, language):
     # The game language can differ from the site one, guess it from the rolls
     langue_lue, lexique = _langue_du_texte(lignes, structure, language)
     pool, index = _pool(structure, langue_lue)
+    lecteur = _Lecteur(structure, game_version, pool, index, langue_lue)
 
     # Item the next roll lines belong to, until the next item name
     courante = None
@@ -421,28 +543,35 @@ def read_items(text, game_version, language):
         if emplacement:
             ligne = emplacement.group(2).strip()
 
-        requete = _normalized_text(ligne)
-        nue = _sans_suffixe(requete)
-        entree = (_entree_exacte(requete, index, langue_lue)
-                  if len(requete) >= MIN_LIGNE else None)
-        if entree is None and nue != requete and len(nue) >= MIN_LIGNE:
-            entree = _entree_exacte(nue, index, langue_lue)
+        entree = lecteur.exacte(ligne)
         approche = False
         if entree is None:
-            if len(nue) < MIN_LIGNE:
+            if len(_sans_suffixe(_normalized_text(ligne))) < MIN_LIGNE:
                 ignored.append(ligne)
                 continue
-            morceaux = _morceaux_exacts(ligne, index, langue_lue)
-            if morceaux:
-                for morceau, entree_du_morceau in morceaux:
-                    _ajoute(entree_du_morceau, morceau, False)
+            lus, non_lus = lecteur.morceaux(ligne)
+            if not lus:
+                lus = [(ligne, e, False) for e in lecteur.panoplie(ligne)]
+            if lus:
+                for morceau, entree_du_morceau, approche_du_morceau in lus:
+                    _ajoute(entree_du_morceau, morceau, approche_du_morceau)
+                ignored.extend(non_lus)
                 courante = None
                 continue
             if closest_searches >= MAX_CLOSEST_NAME_SEARCHES:
                 ignored.append(ligne)
                 continue
             closest_searches += 1
-            entree = _closest_pool_entry(nue, pool)
+            entree = _closest_pool_entry(_sans_suffixe(_normalized_text(ligne)), pool)
+            if entree is None:
+                entree = lecteur.lache(ligne)
+            if entree is None:
+                deux = lecteur.deux_noms(ligne)
+                for morceau, entree_du_morceau, approche_du_morceau in deux:
+                    _ajoute(entree_du_morceau, morceau, approche_du_morceau)
+                if deux:
+                    courante = None
+                    continue
             approche = entree is not None
         if entree is None:
             ignored.append(ligne)
