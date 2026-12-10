@@ -9,6 +9,13 @@
             can be baked here: a missing skin draws nothing and reports no error.{% endif %}
         </p>
         {% endif %}
+        <h2 class="admin-section-title">Now</h2>
+        <div class="admin-stats" data-live-url="{% url 'admin_live_json' %}">
+            <div class="admin-stat"><span class="admin-stat-num" data-live="humans_5">{{ live.humans_5 }}</span><span class="admin-stat-label">Readers, last 5 minutes</span><span class="admin-delta admin-delta-flat">robots <span data-live="robots_5">{{ live.robots_5 }}</span></span></div>
+            <div class="admin-stat"><span class="admin-stat-num" data-live="humans_30">{{ live.humans_30 }}</span><span class="admin-stat-label">Readers, last 30 minutes</span><span class="admin-delta admin-delta-flat">robots <span data-live="robots_30">{{ live.robots_30 }}</span></span></div>
+        </div>
+        <p class="admin-note">Browsers that reported a page, each once, whatever the period and the version. Refreshed every 30 seconds.</p>
+
         <div class="admin-stats">
             {% for label, tile in dash.overview.tiles %}
             <div class="admin-stat">

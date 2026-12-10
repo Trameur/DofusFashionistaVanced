@@ -521,12 +521,13 @@ class TheImportFailuresTabIsStaffOnlyTests(_ImportPage):
     def test_the_tab_shows_the_paste_and_filters_by_reason(self):
         self._post({'text': 'Nothing here matches any item at all'})
         self._post({'text': 'https://unknown-builds.example.net/b/42'})
+        today = timezone.localdate().isoformat()
         admin = Client()
         admin.force_login(self._superuser())
-        page = admin.get('/admin-tools/', {'tab': 'import_failures', 'period': '30d'})
+        page = admin.get('/admin-tools/', {'tab': 'import_failures', 'to': today})
         self.assertContains(page, 'Nothing here matches any item at all')
         self.assertContains(page, 'unknown-builds.example.net')
-        filtered = admin.get('/admin-tools/', {'tab': 'import_failures', 'period': '30d',
+        filtered = admin.get('/admin-tools/', {'tab': 'import_failures', 'to': today,
                                                'reason': 'no_item'})
         self.assertContains(filtered, 'Nothing here matches any item at all')
         self.assertNotContains(filtered, 'https://unknown-builds.example.net/b/42')

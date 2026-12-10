@@ -615,6 +615,30 @@
         enhance: enhance
     };
 
+    var LIVE_MS = 30000;
+
+    function refreshLive() {
+        var box = root.querySelector('.admin-panel:not(.admin-panel-off) [data-live-url]');
+        if (!box || document.visibilityState !== 'visible') { return; }
+        fetch(box.dataset.liveUrl, {credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}})
+            .then(function (r) {
+                if (!r.ok) { throw new Error('status ' + r.status); }
+                return r.json();
+            })
+            .then(function (data) {
+                [].forEach.call(box.querySelectorAll('[data-live]'), function (el) {
+                    var n = data[el.dataset.live];
+                    if (typeof n === 'number') { el.textContent = fmt.whole(n); }
+                });
+            })
+            .catch(function () {});
+    }
+
+    listeners.push(function (panel) {
+        if (panel.querySelector('[data-live-url]')) { refreshLive(); }
+    });
+    setInterval(refreshLive, LIVE_MS);
+
     var firstPanel = panelOf(state.tab);
     if (firstPanel) {
         firstPanel.dataset.key = keyOf(state);

@@ -6370,7 +6370,7 @@ class SharedSolutionPageTests(TestCase):
         build = self._shared_build()
         from chardata.tests_a_page_counts_once_a_browser_reports_it import read_and_report
         before = Char.objects.get(pk=build.pk).modified_time
-        resp = read_and_report(self.client, '/s/star/%s/' % encode_char_id(build.pk),
+        resp = read_and_report(self.client, '/s/star/%s/' % encode_char_id(build.pk), {'g': '1'},
                                HTTP_USER_AGENT=self.NAVIGATEUR)
         self.assertEqual(resp.status_code, 200)
         after = Char.objects.get(pk=build.pk)
@@ -6417,7 +6417,7 @@ class SharedSolutionPageTests(TestCase):
             viewed_at=vieux)
 
         from chardata.tests_a_page_counts_once_a_browser_reports_it import read_and_report
-        reponse = read_and_report(self.client, '/s/star/%s/' % encode_char_id(build.pk),
+        reponse = read_and_report(self.client, '/s/star/%s/' % encode_char_id(build.pk), {'g': '1'},
                                   HTTP_USER_AGENT=self.NAVIGATEUR)
         self.assertEqual(reponse.status_code, 200)
 
@@ -16027,7 +16027,7 @@ class AdminDashboardTests(TestCase):
             read_and_report(self.client, '/about/', HTTP_USER_AGENT=agent)
         self.assertFalse(PageHit.objects.filter(path='/about/').exists())
         self.assertEqual([f.name for f in PageHit._meta.get_fields()],
-                         ['id', 'day', 'path', 'game_version', 'count'])
+                         ['id', 'day', 'path', 'game_version', 'human', 'count'])
 
 
 class AdminDashboardFilterTests(TestCase):
@@ -24112,7 +24112,7 @@ class ProvenanceViewTests(TestCase):
     def test_it_reports_what_was_counted(self):
         from chardata import admin_stats
         from chardata.models import VisitSource
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         VisitSource.objects.create(day=today, source='youtube.com',
                                    medium='referral', language='es',
                                    country='CO', count=7)
@@ -24125,8 +24125,9 @@ class ProvenanceViewTests(TestCase):
     def test_the_support_rate_is_the_number_it_exists_for(self):
         """Visits are already known; the share of readers willing to pay is
         not, and it is what decides whether courting creators is worth it."""
+        from chardata import admin_stats
         from chardata.models import SupportClick, VisitSource
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         VisitSource.objects.create(day=today, source='google', medium='organic',
                                    count=1000)
         SupportClick.objects.create(day=today, language='fr', count=5)

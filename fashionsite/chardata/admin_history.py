@@ -37,7 +37,7 @@ MAX_BYTES = 2 * 1024 * 1024
 MAX_PROBLEMS = 40
 STATUSES = ('M', 'C', 'E', 'G')
 SNAPSHOT_KEY = 'site_history_snapshot_v1'
-PAYLOAD_KEY = 'site_history_payload_v1'
+PAYLOAD_KEY = 'site_history_payload_v2'
 CACHE_SECONDS = 600
 
 LIVE_VERSIONS = ('dofus2', 'dofus3', 'beta', 'retro', 'touch', 'touchbeta', 'retrobeta')
@@ -244,9 +244,12 @@ def _datetime_months(model, field, start):
     return counts
 
 
-def _day_months(model, field, since):
+def _day_months(model, field, since, where=None):
     counts = Counter()
-    rows = (model.objects.filter(day__gt=since).values('day')
+    rows = model.objects.filter(day__gt=since)
+    if where is not None:
+        rows = rows.filter(where)
+    rows = (rows.values('day')
             .annotate(n=Sum(field)))
     for row in rows:
         counts[_month(row['day'])] += row['n'] or 0
@@ -300,17 +303,17 @@ def _live_counts(since, floor=None):
             ('workshop', WorkshopItem, 'added_time')):
         counts[metric].update(_datetime_months(model, field, start))
     by_table = {}
-    for metric, model, field in (
-            ('solver', SolutionMemoryHits, 'count_hit'),
-            ('solver', SolutionMemoryHits, 'count_miss'),
-            ('support', SupportClick, 'count'),
-            ('imports', ImportSourceHit, 'attempts'),
-            ('imports_ok', ImportSourceHit, 'imported'),
-            ('exports', ExportHit, 'count'),
-            ('exports_counted', ExportHit, 'count'),
-            ('pages_real', PageHit, 'count')):
+    for metric, model, field, where in (
+            ('solver', SolutionMemoryHits, 'count_hit', None),
+            ('solver', SolutionMemoryHits, 'count_miss', None),
+            ('support', SupportClick, 'count', None),
+            ('imports', ImportSourceHit, 'attempts', None),
+            ('imports_ok', ImportSourceHit, 'imported', None),
+            ('exports', ExportHit, 'count', None),
+            ('exports_counted', ExportHit, 'count', None),
+            ('pages_real', PageHit, 'count', admin_stats.NOT_A_ROBOT)):
         if (model, field) not in by_table:
-            by_table[(model, field)] = _day_months(model, field, since)
+            by_table[(model, field)] = _day_months(model, field, since, where)
         counts[metric].update(by_table[(model, field)])
     return {metric: dict(by_month) for metric, by_month in counts.items()}
 

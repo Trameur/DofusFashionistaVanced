@@ -207,7 +207,7 @@ class AReportThatProvesNothingCountsNothingTests(TestCase):
         with mock.patch('chardata.page_seen_view.record_arrival',
                         side_effect=RuntimeError('the table is gone')):
             with self.assertLogs('chardata.page_seen_view', level='WARNING'):
-                report(self.client, token, REMOTE_ADDR='203.0.113.7')
+                report(self.client, token, {'g': '1'}, REMOTE_ADDR='203.0.113.7')
         self.assertEqual(1, PageHit.objects.get().count)
         self.assertEqual(1, Char.objects.get(pk=build.pk).view_count)
 

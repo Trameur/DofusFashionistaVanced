@@ -24,7 +24,7 @@ from chardata.models import (AdminSnapshot, BuildComment, BuildVote, Char,
 
 logger = logging.getLogger(__name__)
 
-CACHE_KEY = 'admin_dashboard_v5'
+CACHE_KEY = 'admin_dashboard_v6'
 CACHE_SECONDS = 300
 VERSIONS = [slug for slug, _label in ACTIVE_GAME_VERSIONS]
 VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS)
@@ -147,13 +147,18 @@ def _parse_day(text):
     return min(max(day, EARLIEST), timezone.localdate())
 
 
+def last_full_day():
+    """Yesterday: a day shows once it is over, never while it runs."""
+    return timezone.localdate() - datetime.timedelta(days=1)
+
+
 def resolve_period(key=None, start=None, end=None, scan=True):
     """A custom start and end wins over the preset key. Bad input falls back.
 
     Without scan, the all time preset never reads the tables: its start is the
     cached first day, else the earliest date, and the period is flagged approximate.
     """
-    today = timezone.localdate()
+    today = last_full_day()
     first, last = _parse_day(start), _parse_day(end)
     if first or last:
         first = first or EARLIEST
@@ -414,6 +419,21 @@ def _engagement(shared):
 #: the user agent was never stored.
 REAL_BROWSERS_SINCE = datetime.date(2026, 11, 8)
 
+#: Rows of readers, and rows counted before readers and robots were told apart
+NOT_A_ROBOT = Q(human=True) | Q(human__isnull=True)
+
+
+def sorted_since(model):
+    """The first day readers and robots were counted apart in this table, or None."""
+    return (model.objects.filter(human__isnull=False).order_by('day')
+            .values_list('day', flat=True).first())
+
+
+def robots(queryset, counted):
+    """What robots add in this range, and their share of everything counted there."""
+    n = queryset.filter(human=False).aggregate(n=Sum('count'))['n'] or 0
+    return {'count': n, 'share': _percent(n, n + counted)}
+
 
 def pages(period, version):
     # Older rows are hundreds of times larger: drawn together, today's bars vanish
@@ -421,8 +441,10 @@ def pages(period, version):
     if period.start < REAL_BROWSERS_SINCE:
         shown = Period('custom', REAL_BROWSERS_SINCE,
                        max(period.end, REAL_BROWSERS_SINCE), custom=True)
-    in_range = PageHit.objects.filter(day__gte=shown.start, day__lte=period.end)
+    every_row = PageHit.objects.filter(day__gte=shown.start, day__lte=period.end)
+    in_range = every_row.filter(NOT_A_ROBOT)
     hits = _for_version(in_range, version)
+    total = hits.aggregate(n=Sum('count'))['n'] or 0
     rows = hits.values('path').annotate(n=Sum('count')).order_by('-n')[:ROW_CAP]
     per_version = in_range.values('game_version').annotate(n=Sum('count')).order_by('-n')
     buckets = Counter()
@@ -437,6 +459,9 @@ def pages(period, version):
         'collecting_since': PageHit.objects.order_by('day').values_list('day', flat=True).first(),
         'real_browsers_since': REAL_BROWSERS_SINCE,
         'hides_older_days': period.start < REAL_BROWSERS_SINCE,
+        'total': total,
+        'robots': robots(_for_version(every_row, version), total),
+        'sorted_since': sorted_since(PageHit),
     }
 
 
@@ -617,8 +642,9 @@ def _split(counts, choices):
 
 def usage(period, version):
     """Pages shown per design, theme, theme mode, screen class, language and version."""
-    hits = _for_version(UsageHit.objects.filter(day__gte=period.start, day__lte=period.end),
-                        version)
+    every_row = _for_version(UsageHit.objects.filter(day__gte=period.start, day__lte=period.end),
+                             version)
+    hits = every_row.filter(NOT_A_ROBOT)
 
     def by(*fields):
         return {tuple(row[f] for f in fields) if len(fields) > 1 else row[fields[0]]: row['n']
@@ -654,6 +680,8 @@ def usage(period, version):
                              for device, label in DEVICES],
         'per_bucket': OrderedDict((key, period.series(per_day[key])) for key, _l in DESIGNS),
         'collecting_since': UsageHit.objects.order_by('day').values_list('day', flat=True).first(),
+        'robots': robots(every_row, total),
+        'sorted_since': sorted_since(UsageHit),
     }
 
 
@@ -736,7 +764,7 @@ SECTIONS = OrderedDict([
 ])
 
 #: Bump it whenever a section's output changes shape: snapshots of another shape are never read
-SNAPSHOT_VERSION = 1
+SNAPSHOT_VERSION = 2
 #: The "data" stamp of every tab is shown in this zone
 STAMP_ZONE = ZoneInfo('Europe/Paris')
 SNAPSHOT_LOCK_SECONDS = 600

@@ -39,7 +39,8 @@ class TheViewCounterReadsTheAddressTheProxySawTests(TestCase):
         self.path = '/s/star/%s/' % encode_char_id(self.build.pk)
 
     def _view(self, agent=A_READER, **meta):
-        response = read_and_report(self.client, self.path, HTTP_USER_AGENT=agent, **meta)
+        response = read_and_report(self.client, self.path, {'g': '1'},
+                                      HTTP_USER_AGENT=agent, **meta)
         self.assertEqual(200, response.status_code)
 
     def _views(self):
@@ -186,7 +187,8 @@ class BehindOneLoadBalancerTheAddressIsTheOneItAppendedTests(TestCase):
         build = _a_shared_build()
         path = '/s/star/%s/' % encode_char_id(build.pk)
         for number in range(5):
-            read_and_report(self.client, path, HTTP_USER_AGENT=A_READER, REMOTE_ADDR='10.0.1.5',
+            read_and_report(self.client, path, {'g': '1'}, HTTP_USER_AGENT=A_READER,
+                            REMOTE_ADDR='10.0.1.5',
                             HTTP_X_FORWARDED_FOR='198.51.100.%d, 203.0.113.50' % number)
         self.assertEqual(1, Char.objects.get(pk=build.pk).view_count)
 
@@ -194,7 +196,8 @@ class BehindOneLoadBalancerTheAddressIsTheOneItAppendedTests(TestCase):
         build = _a_shared_build()
         path = '/s/star/%s/' % encode_char_id(build.pk)
         for visitor in ('203.0.113.50', '203.0.113.51'):
-            read_and_report(self.client, path, HTTP_USER_AGENT=A_READER, REMOTE_ADDR='10.0.1.5',
+            read_and_report(self.client, path, {'g': '1'}, HTTP_USER_AGENT=A_READER,
+                            REMOTE_ADDR='10.0.1.5',
                             HTTP_X_FORWARDED_FOR=visitor)
         self.assertEqual(2, Char.objects.get(pk=build.pk).view_count)
 

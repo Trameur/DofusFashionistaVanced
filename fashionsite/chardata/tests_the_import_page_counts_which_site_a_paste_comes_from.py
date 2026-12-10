@@ -417,7 +417,7 @@ class TheImportTabShowsTheShareOfEachSourceTests(TestCase):
     def setUp(self):
         cache.clear()
         self.addCleanup(cache.clear)
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for source, host, version, attempts, imported, day in (
                 ('link', 'dofusbook.net', 'dofus3', 6, 3, today),
                 ('link_failed', 'dofusbook.net', 'dofus3', 2, 0, today),
@@ -460,7 +460,7 @@ class TheImportTabShowsTheShareOfEachSourceTests(TestCase):
         self.assertEqual(('dofusbook.net', 13, 5),
                          tuple(every_version['rows'][0][key]
                                for key in ('label', 'attempts', 'imported')))
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         longer = admin_stats.resolve_period(
             start=(today - datetime.timedelta(days=500)).isoformat(),
             end=today.isoformat())
@@ -498,7 +498,7 @@ class TheImportTabShowsTheShareOfEachSourceTests(TestCase):
 class TheSharesAddUpToAHundredTests(TestCase):
 
     def test_three_equal_sources_show_one_hundred_in_total(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for source in ('text', 'screenshot', 'link_unknown'):
             ImportSourceHit.objects.create(day=today, source=source, host='',
                                            game_version='dofus3', attempts=1)
@@ -513,7 +513,7 @@ class TheSharesAddUpToAHundredTests(TestCase):
 class TheImportChartAddsUpEachBarTests(TestCase):
 
     def test_a_week_bar_holds_every_day_of_that_week(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         monday = today - datetime.timedelta(days=today.weekday())
         ImportSourceHit.objects.create(day=monday, source='text', host='',
                                        game_version='dofus3', attempts=3)
@@ -526,7 +526,7 @@ class TheImportChartAddsUpEachBarTests(TestCase):
         self.assertEqual(7, sum(bars.values()))
 
     def test_a_month_bar_holds_every_day_of_that_month(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         ImportSourceHit.objects.create(day=today.replace(day=1), source='text',
                                        host='', game_version='dofus3', attempts=3)
         ImportSourceHit.objects.create(day=today, source='screenshot', host='',

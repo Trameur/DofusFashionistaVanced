@@ -6,21 +6,22 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
-from django.utils import timezone
 
 from chardata import admin_stats
 from chardata.models import Char, PageHit, SupportClick, VisitSource
 
 
-def _build(name='Hero copy', owner=None, link_shared=False, game_version='dofus3',
+def _build(name='Hero copy', owner=None, link_shared=False, game_version='dofus3', days_ago=0,
            **after_creation):
     build = Char.objects.create(
         name=name, char_name='hero', char_class='Iop', char_build='build', level=200,
         minimum_stats=b'', minimum_crits=b'', stats_weight=b'', options=b'',
         inclusions=b'', exclusions=b'', minimal_solution=b'',
         link_shared=link_shared, owner=owner, game_version=game_version)
-    created = build.created_time
+    created = build.created_time - datetime.timedelta(days=days_ago)
     moments = {'modified_time': created}
+    if days_ago:
+        moments['created_time'] = created
     for field, seconds in after_creation.items():
         moments[field] = None if seconds is None else created + datetime.timedelta(seconds=seconds)
     Char.objects.filter(pk=build.pk).update(**moments)
@@ -85,8 +86,8 @@ class EveryBuildFigureAgreesTests(TestCase):
     def setUp(self):
         self.period = admin_stats.resolve_period('30d')
         for version in admin_stats.VERSIONS:
-            _build(game_version=version)
-            _build(name='Kept', game_version=version)
+            _build(game_version=version, days_ago=1)
+            _build(name='Kept', game_version=version, days_ago=1)
 
     def test_the_created_builds(self):
         tiles = dict(admin_stats.overview(self.period, None)['tiles'])
@@ -115,13 +116,13 @@ class EveryBuildFigureAgreesTests(TestCase):
 class OlderPageReadsAreNotMixedInTests(TestCase):
 
     def setUp(self):
-        self.today = timezone.localdate()
-        self.since = self.today - datetime.timedelta(days=2)
+        self.last_day = admin_stats.last_full_day()
+        self.since = self.last_day - datetime.timedelta(days=2)
         since = mock.patch.object(admin_stats, 'REAL_BROWSERS_SINCE', self.since)
         since.start()
         self.addCleanup(since.stop)
         cache.clear()
-        PageHit.objects.create(day=self.today, path='/new/', game_version='dofus3', count=3)
+        PageHit.objects.create(day=self.last_day, path='/new/', game_version='dofus3', count=3)
         PageHit.objects.create(day=self.since, path='/new/', game_version='retro', count=2)
         PageHit.objects.create(day=self.since - datetime.timedelta(days=1), path='/old/',
                                game_version='dofus3', count=5000)
@@ -147,7 +148,7 @@ class OlderPageReadsAreNotMixedInTests(TestCase):
 
     def test_a_period_after_that_day_hides_nothing(self):
         with mock.patch.object(admin_stats, 'REAL_BROWSERS_SINCE',
-                               self.today - datetime.timedelta(days=400)):
+                               self.last_day - datetime.timedelta(days=400)):
             self.assertFalse(self._pages('7d')['hides_older_days'])
 
     def test_the_version_filter_still_applies(self):
@@ -169,11 +170,11 @@ class OlderArrivalsAreNotMixedInTests(TestCase):
 
     def setUp(self):
         self.client.force_login(User.objects.create_superuser('boss', 'b@x.test', 'pw-42-solid'))
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         since = mock.patch.object(admin_stats, 'REAL_BROWSERS_SINCE', today)
         since.start()
         self.addCleanup(since.stop)
-        self.yesterday = today - datetime.timedelta(days=1)
+        self.day_before = today - datetime.timedelta(days=1)
 
     def _html(self):
         return self.client.get(self.URL).content.decode('utf-8')
@@ -182,7 +183,7 @@ class OlderArrivalsAreNotMixedInTests(TestCase):
         return self.client.get(self.URL).context['periods']
 
     def test_an_older_direct_arrival_is_hidden(self):
-        VisitSource.objects.create(day=self.yesterday, source='direct', medium='none',
+        VisitSource.objects.create(day=self.day_before, source='direct', medium='none',
                                    language='ko', country='KR', count=98765)
         html = self._html()
         self.assertNotIn('98765', html)
@@ -191,36 +192,36 @@ class OlderArrivalsAreNotMixedInTests(TestCase):
         self.assertTrue(VisitSource.objects.filter(count=98765).exists())
 
     def test_an_older_arrival_with_a_source_is_hidden_too(self):
-        VisitSource.objects.create(day=self.yesterday, source='google', medium='organic',
+        VisitSource.objects.create(day=self.day_before, source='google', medium='organic',
                                    language='fr', country='FR', count=7)
         self.assertEqual([[], []], [period['rows'] for period in self._periods()])
         self.assertTrue(VisitSource.objects.filter(source='google').exists())
 
     def test_the_support_rate_only_reads_clicks_of_the_same_days(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         VisitSource.objects.create(day=today, source='direct', medium='none', count=100)
         SupportClick.objects.create(day=today, language='fr', count=1)
-        SupportClick.objects.create(day=self.yesterday, language='fr', count=50)
+        SupportClick.objects.create(day=self.day_before, language='fr', count=50)
         self.assertEqual([1.0, 1.0], [period['support_rate'] for period in self._periods()])
 
     def test_shares_add_up_over_the_same_days(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         VisitSource.objects.create(day=today, source='direct', medium='none', count=3)
         VisitSource.objects.create(day=today, source='google', medium='organic', count=1)
-        VisitSource.objects.create(day=self.yesterday, source='google', medium='organic', count=900)
+        VisitSource.objects.create(day=self.day_before, source='google', medium='organic', count=900)
         for period in self._periods():
             self.assertEqual({'direct': 75.0, 'google': 25.0},
                              {row['source']: row['share'] for row in period['rows']})
 
     def test_the_window_is_the_period_once_the_day_is_old_enough(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         with mock.patch.object(admin_stats, 'REAL_BROWSERS_SINCE',
                                today - datetime.timedelta(days=400)):
             self.assertEqual([today - datetime.timedelta(days=6), today - datetime.timedelta(days=29)],
                              [period['since'] for period in self._periods()])
 
     def test_a_direct_arrival_since_that_day_shows(self):
-        VisitSource.objects.create(day=timezone.localdate(), source='direct', medium='none',
+        VisitSource.objects.create(day=admin_stats.last_full_day(), source='direct', medium='none',
                                    language='fr', country='FR', count=4)
         self.assertIn('direct', self._html())
 

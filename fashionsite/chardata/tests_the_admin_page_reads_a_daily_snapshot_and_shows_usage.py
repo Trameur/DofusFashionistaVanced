@@ -67,7 +67,7 @@ class TheSnapshotIsReadWithoutRecomputingTests(_Staff):
         self.assertEqual(1, fake.call_count)
 
     def test_a_rebuild_between_paris_and_utc_midnight_is_stale_after_utc_midnight(self):
-        # 00:30 in Paris on 4 Dec is still 3 Dec for the periods
+        # 00:30 in Paris on 4 Dec is still 3 Dec for the periods, which end on the day before
         night = datetime.datetime(2026, 12, 3, 23, 30, tzinfo=UTC)
         fake = mock.Mock(side_effect=lambda period, version: {'end': period.end})
         with mock.patch.dict(admin_stats.SECTIONS, {'solver': fake}):
@@ -75,12 +75,12 @@ class TheSnapshotIsReadWithoutRecomputingTests(_Staff):
                 admin_stats.section('solver', admin_stats.resolve_period('7d'), None)
             with at(night + datetime.timedelta(minutes=20)):
                 data, _made = admin_stats.section('solver', admin_stats.resolve_period('7d'), None)
-            self.assertEqual(datetime.date(2026, 12, 3), data['end'])
+            self.assertEqual(datetime.date(2026, 12, 2), data['end'])
             self.assertEqual(1, fake.call_count)
             with at(datetime.datetime(2026, 12, 4, 0, 5, tzinfo=UTC)):
                 data, _made = admin_stats.section('solver', admin_stats.resolve_period('7d'), None)
         self.assertEqual(2, fake.call_count)
-        self.assertEqual(datetime.date(2026, 12, 4), data['end'])
+        self.assertEqual(datetime.date(2026, 12, 3), data['end'])
 
     def test_a_stale_snapshot_is_served_while_another_request_rebuilds_it(self):
         period = admin_stats.resolve_period('30d')
@@ -268,7 +268,7 @@ class ThePageQueryCountIsBoundedTests(_Staff):
         period = admin_stats.resolve_period('30d')
         with CaptureQueriesContext(connection) as empty:
             admin_stats.usage(period, None)
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for d in range(20):
             for design in ('atelier', 'classic', 'enhanced'):
                 self.usage(today - datetime.timedelta(days=d), 3, design=design,
@@ -281,7 +281,7 @@ class ThePageQueryCountIsBoundedTests(_Staff):
 class TheUsageSharesSumTo100Tests(_Staff):
 
     def test_every_split_adds_up_to_100(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         self.usage(today, 7, design='classic', theme='dark', theme_mode='chosen', device='phone',
                    language='fr')
         self.usage(today, 5, design='enhanced', language='', game_version='retro')
@@ -300,16 +300,16 @@ class TheUsageSharesSumTo100Tests(_Staff):
         self.assertIn('', [row['key'] for row in data['languages']])
 
     def test_a_version_filter_counts_that_version_only(self):
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         self.usage(today, 4, game_version='retro')
         self.usage(today, 6)
         self.assertEqual(4, admin_stats.usage(admin_stats.resolve_period('7d'), 'retro')['total'])
 
     def test_the_tab_says_since_when_it_counts_and_draws_each_split(self):
-        self.usage(timezone.localdate() - datetime.timedelta(days=2), 3, theme='dark')
-        self.usage(timezone.localdate(), 1, design='classic')
+        self.usage(admin_stats.last_full_day() - datetime.timedelta(days=2), 3, theme='dark')
+        self.usage(admin_stats.last_full_day(), 1, design='classic')
         html = self.client.get('/admin-tools/', {'tab': 'usage', 'period': '7d'}).content.decode()
-        since = (timezone.localdate() - datetime.timedelta(days=2))
+        since = (admin_stats.last_full_day() - datetime.timedelta(days=2))
         self.assertIn('Counting since', html)
         self.assertIn(str(since.year), html)
         self.assertEqual(6, html.count('class="admin-split"'))

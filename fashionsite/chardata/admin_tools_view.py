@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 
 from django.contrib.auth.models import User
 
-from chardata import admin_history, admin_import_failures, admin_stats
+from chardata import active_visitors, admin_history, admin_import_failures, admin_stats
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, SiteSetting
 from chardata.util import set_response, request_by_super_user
@@ -161,6 +161,7 @@ def admin_tools(request, char_id=0):
         context['history_loaded'] = admin_history.is_loaded()
     elif tab == 'overview':
         context['preview_cache'] = _preview_cache(refresh)
+        context['live'] = active_visitors.counts()
         fill = _estimated_months(period, version)
         context['charts'] = _charts(tab, dash, fill)
         context['estimates_note'] = bool(fill)
@@ -197,6 +198,15 @@ def admin_history_json(request):
     response = JsonResponse(admin_history.payload(
         refresh=request.GET.get('refresh') == '1'))
     response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def admin_live_json(request):
+    """Readers and robots who reported a page in the last 5 and 30 minutes, for the Overview tab."""
+    _require_admin(request)
+    response = JsonResponse(active_visitors.counts())
+    response['Cache-Control'] = 'private, no-store'
+    response['X-Robots-Tag'] = 'noindex'
     return response
 
 
@@ -424,21 +434,23 @@ def provenance(request):
     from django.db.models import Sum
     from chardata.models import SupportClick, VisitSource
 
-    today = timezone.localdate()
+    today = admin_stats.last_full_day()
 
     def from_day(days):
         return max(today - timedelta(days=days - 1), admin_stats.REAL_BROWSERS_SINCE)
 
+    counted = VisitSource.objects.filter(admin_stats.NOT_A_ROBOT, day__lte=today)
+
     def over(days):
         since = from_day(days)
-        rows = (VisitSource.objects.filter(day__gte=since)
+        rows = (counted.filter(day__gte=since)
                 .values('source', 'medium')
                 .annotate(visits=Sum('count')).order_by('-visits'))
         rows = list(rows)
         total = sum(r['visits'] for r in rows) or 0
         for r in rows:
             r['share'] = round(100.0 * r['visits'] / total, 1) if total else 0.0
-        clicks = (SupportClick.objects.filter(day__gte=since)
+        clicks = (SupportClick.objects.filter(day__gte=since, day__lte=today)
                   .aggregate(n=Sum('count'))['n']) or 0
         return {
             'days': days,
@@ -451,14 +463,16 @@ def provenance(request):
             # threshold written down in advance, courting content creators is
             # not worth the evenings it would cost.
             'support_rate': round(100.0 * clicks / total, 3) if total else None,
+            'robots': admin_stats.robots(VisitSource.objects.filter(day__gte=since, day__lte=today),
+                                        total),
         }
 
-    by_country = (VisitSource.objects
+    by_country = (counted
                   .filter(day__gte=from_day(30))
                   .exclude(country='')
                   .values('country').annotate(visits=Sum('count'))
                   .order_by('-visits')[:12])
-    by_language = (VisitSource.objects
+    by_language = (counted
                    .filter(day__gte=from_day(30))
                    .exclude(language='')
                    .values('language').annotate(visits=Sum('count'))
@@ -471,5 +485,6 @@ def provenance(request):
         'first_day': (VisitSource.objects.order_by('day')
                       .values_list('day', flat=True).first()),
         'real_browsers_since': admin_stats.REAL_BROWSERS_SINCE,
+        'sorted_since': admin_stats.sorted_since(VisitSource),
         'today': today,
     })

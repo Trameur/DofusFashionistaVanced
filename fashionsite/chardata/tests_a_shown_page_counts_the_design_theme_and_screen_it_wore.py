@@ -33,7 +33,7 @@ class AReportCountsOneViewUnderItsLookTests(TestCase):
     def test_the_line_holds_no_more_than_the_look_the_day_and_the_page(self):
         fields = {f.name for f in UsageHit._meta.get_fields()}
         self.assertEqual({'id', 'day', 'design', 'theme', 'theme_mode', 'device', 'language',
-                          'game_version', 'count'}, fields)
+                          'game_version', 'human', 'count'}, fields)
 
     def test_a_report_with_a_look_sets_no_cookie(self):
         token = the_token_in(self.client.get('/about/', HTTP_USER_AGENT=A_BROWSER))

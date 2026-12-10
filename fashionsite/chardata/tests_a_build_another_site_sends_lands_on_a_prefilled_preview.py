@@ -468,7 +468,7 @@ class TheCounterNamesTheSenderTests(_SentBuild):
         from django.contrib.auth.models import User
         from django.utils import timezone
         from chardata import admin_stats
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for source, host, attempts, imported in (('api', 'example.org', 4, 1),
                                                   ('api', '', 2, 0),
                                                   ('text', '', 5, 5)):

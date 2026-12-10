@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from chardata import active_visitors
 from chardata.encoded_char_id import decode_char_id
 from chardata.middleware import (arrival_source, looks_like_a_robot,
                                  read_seen_token, record_arrival)
@@ -40,25 +41,31 @@ def _from_our_own_page(request):
     return not origin or urlsplit(origin).netloc == request.get_host()
 
 
-def _count_the_page(request, claim):
-    key = {'day': timezone.localdate(), 'path': claim['p'], 'game_version': claim['v']}
+def is_human(request):
+    """A reader made a real gesture on a page that shows no sign of automation."""
+    return request.POST.get('g') == '1' and request.POST.get('a') != '1'
+
+
+def _count_the_page(request, claim, human):
+    key = {'day': timezone.localdate(), 'path': claim['p'], 'game_version': claim['v'],
+           'human': human}
     updated = PageHit.objects.filter(**key).update(count=F('count') + 1)
     if not updated:
         PageHit.objects.get_or_create(defaults={'count': 1}, **key)
 
 
-def _count_the_arrival(request, claim):
+def _count_the_arrival(request, claim, human):
     record_arrival(
         arrival_source(request.POST.get('us'), request.POST.get('um'),
                        request.POST.get('uc'), request.POST.get('r'),
                        request.get_host()),
-        claim['l'], request.META.get('HTTP_CF_IPCOUNTRY') or '')
+        claim['l'], request.META.get('HTTP_CF_IPCOUNTRY') or '', human)
 
 
-def _count_the_usage(request, claim):
+def _count_the_usage(request, claim, human):
     """One more page shown in this look; a value off the lists drops the whole line."""
     key = {'day': timezone.localdate(), 'game_version': claim['v'],
-           'language': claim['l'] if claim['l'] in LANGUAGES else ''}
+           'language': claim['l'] if claim['l'] in LANGUAGES else '', 'human': human}
     for field, column, allowed in USAGE_FIELDS:
         value = request.POST.get(field, '')
         if value not in allowed:
@@ -69,8 +76,8 @@ def _count_the_usage(request, claim):
         UsageHit.objects.get_or_create(defaults={'count': 1}, **key)
 
 
-def _count_the_build_view(request, claim):
-    if not claim.get('b'):
+def _count_the_build_view(request, claim, human):
+    if not human or not claim.get('b'):
         return
     build_id = decode_char_id(claim['b'])
     address = get_client_ip(request)
@@ -90,6 +97,11 @@ def _count_the_build_view(request, claim):
     views.filter(viewed_at__lt=window_start).delete()
 
 
+def _count_the_visitor(request, claim, human):
+    active_visitors.record(get_client_ip(request), request.META.get('HTTP_USER_AGENT') or '',
+                           human)
+
+
 def _count(request):
     if (not _from_our_own_page(request) or looks_like_a_robot(request)
             or len(request.body) > MAX_BODY):
@@ -97,10 +109,11 @@ def _count(request):
     claim = read_seen_token(request.POST.get('t', ''))
     if claim is None:
         return
+    human = is_human(request)
     for counter in (_count_the_page, _count_the_arrival, _count_the_usage,
-                    _count_the_build_view):
+                    _count_the_build_view, _count_the_visitor):
         try:
-            counter(request, claim)
+            counter(request, claim, human)
         except Exception:
             # Warning, not error: ERROR mails the admins on every request
             logger.warning('%s failed', counter.__name__, exc_info=True)

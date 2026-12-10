@@ -156,8 +156,8 @@ def _source_has_room(day, source, medium, campaign):
     return distinct < VISIT_SOURCES_PER_DAY
 
 
-def record_arrival(found, language, country):
-    """Count one arrival from arrival_source, aggregated by day."""
+def record_arrival(found, language, country, human):
+    """Count one arrival from arrival_source, aggregated by day; human False for a robot."""
     if found is None:
         return
     source, medium, campaign = found
@@ -168,6 +168,7 @@ def record_arrival(found, language, country):
         'language': language[:10],
         # Set by Cloudflare, 'XX' when unknown
         'country': country[:2].upper(),
+        'human': human,
     }
     updated = VisitSource.objects.filter(**key).update(count=F('count') + 1)
     if not updated:

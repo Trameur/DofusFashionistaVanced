@@ -392,7 +392,7 @@ class TheExportSectionShowsTheShareOfEachDestinationTests(TestCase):
     def setUp(self):
         cache.clear()
         self.addCleanup(cache.clear)
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for destination, host, version, count, day in (
                 ('dofusbook', '', 'dofus3', 6, today),
                 ('json', '', 'dofus3', 3, today),
@@ -425,7 +425,7 @@ class TheExportSectionShowsTheShareOfEachDestinationTests(TestCase):
         self.assertEqual(16, every_version['total'])
         self.assertEqual(('JSON file', 7),
                          (every_version['rows'][1]['label'], every_version['rows'][1]['count']))
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         longer = admin_stats.resolve_period(
             start=(today - datetime.timedelta(days=500)).isoformat(),
             end=today.isoformat())
@@ -435,7 +435,7 @@ class TheExportSectionShowsTheShareOfEachDestinationTests(TestCase):
 
     def test_three_equal_destinations_add_up_to_a_hundred(self):
         ExportHit.objects.all().delete()
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         for destination in ('dofusbook', 'json', 'api'):
             ExportHit.objects.create(day=today, destination=destination, host='',
                                      game_version='dofus3', count=1)
@@ -444,7 +444,7 @@ class TheExportSectionShowsTheShareOfEachDestinationTests(TestCase):
 
     def test_a_week_bar_holds_every_export_of_that_week(self):
         ExportHit.objects.all().delete()
-        today = timezone.localdate()
+        today = admin_stats.last_full_day()
         monday = today - datetime.timedelta(days=today.weekday())
         ExportHit.objects.create(day=monday, destination='json', host='',
                                  game_version='dofus3', count=3)

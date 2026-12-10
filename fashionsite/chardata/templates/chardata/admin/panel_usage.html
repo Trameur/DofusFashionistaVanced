@@ -2,8 +2,10 @@
     {% include 'chardata/admin/_filters_note.html' %}
         {% if dash.usage.collecting_since %}
         <p class="admin-note">Counting since {{ dash.usage.collecting_since }}, nothing before. A page counts once a browser shows it, like on the Pages tab. Each count keeps only the design, the theme, whether the theme was chosen, a screen class read from the window width, the page language and the game version: nothing about the reader.</p>
+        {% include 'chardata/admin/_robots_note.html' with since=dash.usage.sorted_since %}
         <div class="admin-stats">
             <div class="admin-stat"><span class="admin-stat-num">{{ dash.usage.total }}</span><span class="admin-stat-label">Pages shown ({{ dash.filters.period_label }})</span></div>
+            <div class="admin-stat"><span class="admin-stat-num">{{ dash.usage.robots.count }}</span><span class="admin-stat-label">Shown to robots, left out</span>{% if dash.usage.robots.share != None %}<span class="admin-delta admin-delta-flat">{{ dash.usage.robots.share }}% of all</span>{% endif %}</div>
             {% for row in dash.usage.designs %}<div class="admin-stat"><span class="admin-stat-num">{{ row.share|stringformat:".1f" }}%</span><span class="admin-stat-label">{{ row.label }}</span></div>
             {% endfor %}
             {% for row in dash.usage.themes %}{% if row.key == 'dark' %}<div class="admin-stat"><span class="admin-stat-num">{{ row.share|stringformat:".1f" }}%</span><span class="admin-stat-label">Dark theme</span></div>{% endif %}

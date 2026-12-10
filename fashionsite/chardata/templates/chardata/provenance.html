@@ -16,6 +16,10 @@
     This page starts on {{ real_browsers_since }}: earlier arrivals also count crawlers, and support rates over them would mean nothing. Those rows stay in the database.
     Support clicks are counted on the server, so a crawler following the link still adds one: read the rate as a ceiling.
   </p>
+  <p style="opacity:.8;margin:0 0 24px">
+    {% if sorted_since %}Readers and robots are counted apart since {{ sorted_since }}: robots are left out of every figure below and shown apart. Days before {{ sorted_since }} are unsorted and still include robots.
+    {% else %}Readers and robots are not counted apart yet: every day below is unsorted and still includes robots.{% endif %}
+  </p>
 
   {% for p in periods %}
   <h2 style="margin:28px 0 6px">Last {{ p.days }} days</h2>
@@ -26,6 +30,7 @@
     {% else %}
       Support clicks: {{ p.support_clicks }}.
     {% endif %}
+    Robots, left out: {{ p.robots.count }} arrival{{ p.robots.count|pluralize }}{% if p.robots.share != None %}, {{ p.robots.share }}% of all{% endif %}.
   </p>
 
   {% if p.rows %}

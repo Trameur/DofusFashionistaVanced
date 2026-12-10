@@ -5,6 +5,11 @@
         {% if dash.pages.hides_older_days %}
         <p class="admin-note"><strong>Days before {{ dash.pages.real_browsers_since }} are not shown.</strong> They also count crawlers posing as browsers, and cannot be corrected: the user agent was never stored. Those rows stay in the database. A crawler that runs scripts and shows the page on screen can still count.</p>
         {% endif %}
+        {% include 'chardata/admin/_robots_note.html' with since=dash.pages.sorted_since %}
+        <div class="admin-stats">
+            <div class="admin-stat"><span class="admin-stat-num">{{ dash.pages.total }}</span><span class="admin-stat-label">Page reads ({{ dash.filters.period_label }})</span></div>
+            <div class="admin-stat"><span class="admin-stat-num">{{ dash.pages.robots.count }}</span><span class="admin-stat-label">Page reads by robots, left out</span>{% if dash.pages.robots.share != None %}<span class="admin-delta admin-delta-flat">{{ dash.pages.robots.share }}% of all</span>{% endif %}</div>
+        </div>
         <h2 class="admin-section-title">Page reads {{ dash.pages.unit_word }}</h2>
         {{ charts.pages_per_week|safe }}
         <div class="admin-two">

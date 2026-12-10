@@ -332,10 +332,12 @@ class PageHit(models.Model):
     day = models.DateField(db_index=True)
     path = models.CharField(max_length=200)
     game_version = models.CharField(max_length=20, default='dofus3')
+    # None: counted before readers and robots were told apart
+    human = models.BooleanField(null=True)
     count = models.BigIntegerField(default=0)
 
     class Meta:
-        unique_together = ('day', 'path', 'game_version')
+        unique_together = ('day', 'path', 'game_version', 'human')
 
 
 class ImportSourceHit(models.Model):
@@ -406,11 +408,12 @@ class UsageHit(models.Model):
     device = models.CharField(max_length=7)
     language = models.CharField(max_length=8, blank=True)
     game_version = models.CharField(max_length=20, default='dofus3')
+    human = models.BooleanField(null=True)
     count = models.BigIntegerField(default=0)
 
     class Meta:
         unique_together = ('day', 'design', 'theme', 'theme_mode', 'device',
-                           'language', 'game_version')
+                           'language', 'game_version', 'human')
 
 
 class AdminSnapshot(models.Model):
@@ -468,6 +471,13 @@ class LongSearchLease(models.Model):
     holder = models.CharField(max_length=64)
     beat = models.DateTimeField()
 
+
+class ActiveVisitor(models.Model):
+    """A browser that reported a page lately: a salted hash that changes every day, nothing else."""
+    key = models.CharField(max_length=64, unique=True)
+    seen = models.DateTimeField(db_index=True)
+    human = models.BooleanField()
+
 # Signals live here, Django always imports models.py
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
@@ -485,11 +495,12 @@ class VisitSource(models.Model):
     language = models.CharField(max_length=10, blank=True)
     # Cloudflare's CF-IPCountry, blank without Cloudflare
     country = models.CharField(max_length=2, blank=True)
+    human = models.BooleanField(null=True)
     count = models.BigIntegerField(default=0)
 
     class Meta:
         unique_together = ('day', 'source', 'medium', 'campaign', 'language',
-                           'country')
+                           'country', 'human')
 
     def __str__(self):
         return '%s %s/%s %s' % (self.day, self.source, self.medium, self.count)
