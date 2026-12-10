@@ -21,6 +21,7 @@ from chardata import export_count, fashionista_build, text_build_view
 from chardata.api_view import _api_endpoint, _absent, _json
 from chardata.fashionista_build import FormatError
 from chardata.util import get_char_or_raise, set_response, version_free_canonical
+from fashionistapulp import weapon_forge
 from fashionistapulp.game_versions import get_game_version, switcher_order, version_keys
 
 VALIDATE_WINDOW = 600
@@ -185,6 +186,10 @@ def send_a_build(request):
         'warnings': fashionista_build.documented_warnings(),
         'stat_keys': _stat_keys(page_version),
         'classes': _classes(),
+        'genders': fashionista_build.GENDERS,
+        'weapon_kinds': weapon_forge.KINDS,
+        'weapon_elements': fashionista_build.WEAPON_ELEMENTS,
+        'weapon_tiers': weapon_forge.TIERS,
         'limits': {
             'link': fashionista_build.MAX_LINK_DATA,
             'json': fashionista_build.MAX_JSON,

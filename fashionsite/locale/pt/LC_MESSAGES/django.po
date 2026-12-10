@@ -9354,6 +9354,18 @@ msgid "This class does not exist in this game: the player picks another one."
 msgstr "Esta classe não existe neste jogo: o jogador escolhe outra."
 
 #: chardata/fashionista_build.py
+msgid "The gender must be male or female: it is ignored."
+msgstr "O gênero deve ser masculino ou feminino: ele é ignorado."
+
+#: chardata/fashionista_build.py
+msgid "Unknown weapon element: the best element is picked."
+msgstr "Elemento de arma desconhecido: o melhor elemento é escolhido."
+
+#: chardata/fashionista_build.py
+msgid "This game does not offer this weapon element: the best element is picked."
+msgstr "Este jogo não oferece este elemento de arma: o melhor elemento é escolhido."
+
+#: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
 msgstr "Um pergaminho acima do que este jogo permite é reduzido ao limite."
 
@@ -9428,6 +9440,10 @@ msgid "Our class key or Ankama's breed id, from the class table below. Without i
 msgstr "Nossa chave de classe ou o id de classe da Ankama, conforme a tabela de classes abaixo. Sem ele, o jogador escolhe a classe."
 
 #: chardata/templates/chardata/send_a_build.html
+msgid "the character's sex, 0 for male and 1 for female. Without it, male."
+msgstr "o sexo do personagem, 0 para masculino e 1 para feminino. Sem ele, masculino."
+
+#: chardata/templates/chardata/send_a_build.html
 msgid "From 1 to 200. Without it, 200."
 msgstr "De 1 a 200. Sem ele, 200."
 
@@ -9447,6 +9463,10 @@ msgstr "Os pontos de pergaminho, com as mesmas seis chaves. Sem este campo, cada
 #: chardata/templates/chardata/send_a_build.html
 msgid "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo."
 msgstr "os exos do build inteiro, cada um true ou false. No Dofus Retro, um número por atributo: quantas peças têm esse exo. Sem o campo ou sem uma chave, não há exo."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
+msgstr "para cada tipo de linha neutra da arma, o elemento para o qual ela é convertida, em um nível que o jogo oferece. Sem nível, strong; um elemento sozinho também funciona. Sem este campo, o melhor elemento é escolhido. Tipos, elementos e níveis:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."

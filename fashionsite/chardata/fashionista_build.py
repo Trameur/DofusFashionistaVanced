@@ -19,6 +19,7 @@ from fashionistapulp.dofus_constants import (CHARACTER_CLASSES,
                                              max_scroll_for_version, slots_for)
 from fashionistapulp.exo_options import (exo_count, exo_per_item,
                                          forgeable_slot_count)
+from fashionistapulp import weapon_forge
 from fashionistapulp.game_versions import get_game_version, switcher_order, version_keys
 from fashionistapulp.structure import (PET_VARIANT_ID_BASE, fits_the_class,
                                        get_structure, level_to_wear)
@@ -50,10 +51,18 @@ CHARACTERISTICS = tuple((name.lower(), name) for name, _key in STATS_NAMES)
 #: (field name, build option)
 EXOS = (('ap', 'ap_exo'), ('mp', 'mp_exo'), ('range', 'range_exo'))
 
-FIELDS = ('format', 'version', 'game', 'class', 'level', 'name', 'items',
-          'characteristics', 'scrolls', 'exos', 'source', 'back_url')
+#: (field value, our gender), 0 male and 1 female
+GENDERS = (('male', 0), ('female', 1))
+
+NEUTRAL_ELEMENT = 'neutral'
+WEAPON_ELEMENTS = weapon_forge.ELEMENTS + (NEUTRAL_ELEMENT,)
+
+FIELDS = ('format', 'version', 'game', 'class', 'gender', 'level', 'name',
+          'items', 'characteristics', 'scrolls', 'exos', 'weapon_elements',
+          'source', 'back_url')
 ITEM_FIELDS = ('id', 'type', 'stats')
 STAT_LINE_FIELDS = ('key', 'value')
+WEAPON_ELEMENT_FIELDS = ('element', 'tier')
 
 ERRORS = (
     ('too_large', gettext_lazy('This build is too large to be read.')),
@@ -90,6 +99,9 @@ WARNINGS = (
     ('stat_out_of_range', gettext_lazy('This value is outside what the piece can roll: it is kept as sent.')),
     ('unknown_class', gettext_lazy('Unknown class: the player picks one.')),
     ('class_not_in_game', gettext_lazy('This class does not exist in this game: the player picks another one.')),
+    ('unknown_gender', gettext_lazy('The gender must be male or female: it is ignored.')),
+    ('unknown_weapon_element', gettext_lazy('Unknown weapon element: the best element is picked.')),
+    ('weapon_element_not_in_game', gettext_lazy('This game does not offer this weapon element: the best element is picked.')),
     ('scroll_capped', gettext_lazy('A scroll above what this game allows is lowered to its cap.')),
     ('exo_count_capped', gettext_lazy('More exos than this game has forgeable pieces: the count is lowered to %(slots)s.')),
     ('name_truncated', gettext_lazy('The name is cut to the length build names allow.')),
@@ -249,6 +261,14 @@ def _class_of(value):
                  if number == breed), None)
 
 
+def _gender_of(value):
+    """0 male or 1 female for male, female, 0 or 1, else None."""
+    if isinstance(value, str):
+        return dict(GENDERS).get(value.strip().lower())
+    whole = _whole(value)
+    return whole if whole in (0, 1) else None
+
+
 class Reading:
     """What one payload says, and what is wrong with it."""
 
@@ -261,6 +281,8 @@ class Reading:
         self._per_code = {}
         self.game = None
         self.char_class = None
+        self.gender = None
+        self.weapon_elements = {}
         self.level = None
         self.name = ''
         self.source = ''
@@ -356,6 +378,55 @@ def _read_exos(reading, payload):
             count = slots
         counts[option] = count
     return counts
+
+
+def _read_weapon_elements(reading, payload):
+    """{kind: (element, tier), or None to keep it neutral}; what this game does not offer is left out."""
+    value = payload.get('weapon_elements')
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        reading.warn('unknown_weapon_element', 'weapon_elements')
+        return {}
+    choice = {}
+    for kind, entry in value.items():
+        path = 'weapon_elements.' + str(kind)[:40]
+        if isinstance(entry, dict):
+            _unknown_fields(reading, entry, WEAPON_ELEMENT_FIELDS, path + '.')
+            element, tier = entry.get('element'), entry.get('tier')
+        else:
+            element, tier = entry, None
+        if tier is None:
+            tier = weapon_forge.STRONG
+        if (kind not in weapon_forge.KINDS or not isinstance(element, str)
+                or element.strip().lower() not in WEAPON_ELEMENTS
+                or tier not in weapon_forge.TIERS):
+            reading.warn('unknown_weapon_element', path)
+            continue
+        element = element.strip().lower()
+        if kind not in weapon_forge.kinds(reading.game):
+            reading.warn('weapon_element_not_in_game', path)
+        elif element == NEUTRAL_ELEMENT:
+            choice[kind] = None
+        elif (element, tier) not in weapon_forge.offer(reading.game, kind):
+            reading.warn('weapon_element_not_in_game', path)
+        else:
+            choice[kind] = (element, tier)
+    return choice
+
+
+def _written_weapon_elements(game, choice):
+    """The weapon_elements field for a stored choice, without what this game does not offer."""
+    written = {}
+    for kind in weapon_forge.kinds(game):
+        if kind not in choice:
+            continue
+        entry = choice[kind]
+        if entry is None:
+            written[kind] = {'element': NEUTRAL_ELEMENT}
+        elif tuple(entry) in weapon_forge.offer(game, kind):
+            written[kind] = {'element': entry[0], 'tier': entry[1]}
+    return written
 
 
 def _read_entries(reading, payload):
@@ -616,6 +687,11 @@ def check(payload, language='en'):
         else:
             reading.char_class = char_class
 
+    if payload.get('gender') is not None:
+        reading.gender = _gender_of(payload.get('gender'))
+        if reading.gender is None:
+            reading.warn('unknown_gender', 'gender')
+
     name = payload.get('name')
     if name is not None:
         if not isinstance(name, str):
@@ -644,6 +720,7 @@ def check(payload, language='en'):
                               else ceiling)
                        for _field, name in CHARACTERISTICS}
     reading.exos = _read_exos(reading, payload)
+    reading.weapon_elements = _read_weapon_elements(reading, payload)
 
     entries = _read_entries(reading, payload)
     if entries is None or reading.errors:
@@ -689,10 +766,13 @@ def check(payload, language='en'):
         'exo_options': exo_options,
         'char_class': reading.char_class,
         'class_is_unknown': reading.char_class is None,
+        'weapon_forge': reading.weapon_elements,
         'back_url': reading.back_url,
         'back_host': reading.back_host,
         'sent': True,
     }
+    if reading.gender is not None:
+        reading.build['gender'] = reading.gender
     return reading
 
 
@@ -743,6 +823,8 @@ def report(payload, language='en'):
         'valid': reading.valid,
         'game': reading.game,
         'class': reading.char_class,
+        'gender': (dict((number, field) for field, number in GENDERS)[reading.gender]
+                   if reading.gender is not None else None),
         'level': reading.level,
         'name': reading.name or None,
         'items': reading.pieces,
@@ -750,6 +832,8 @@ def report(payload, language='en'):
         'scrolls': six(reading.scrolls),
         'exos': ({key: reading.exos[option] for key, option in EXOS}
                  if reading.exos is not None else None),
+        'weapon_elements': (_written_weapon_elements(reading.game, reading.weapon_elements)
+                            or None),
         'source': reading.source or None,
         'back_url': reading.back_url,
         'errors': _issues(reading.errors, language),
@@ -764,9 +848,9 @@ def refusal(code, language='en'):
     """The validator's answer when nothing could be read."""
     return {
         'format': FORMAT, 'version': FORMAT_VERSION, 'valid': False,
-        'game': None, 'class': None, 'level': None, 'name': None,
+        'game': None, 'class': None, 'gender': None, 'level': None, 'name': None,
         'items': [], 'characteristics': None, 'scrolls': None, 'exos': None,
-        'source': None, 'back_url': None,
+        'weapon_elements': None, 'source': None, 'back_url': None,
         'errors': _issues([{'code': code, 'path': ''}], language),
         'warnings': [], 'errors_omitted': 0, 'warnings_omitted': 0,
         'link': None,
@@ -846,6 +930,7 @@ def _export(char):
     }
     if char.char_class in CHARACTER_CLASSES:
         payload['class'] = char.char_class
+    payload['gender'] = 'female' if char.gender == 1 else 'male'
     payload['level'] = max(1, min(int(char.level or MAX_LEVEL), MAX_LEVEL))
     payload['name'] = display_name(char)[:NAME_LENGTH]
     payload['items'] = items
@@ -861,6 +946,10 @@ def _export(char):
         # 'gelano' means the Gelano carries the MP, not an exo
         payload['exos'] = {key: options.get(option) is True
                            for key, option in EXOS}
+    weapon_elements = _written_weapon_elements(
+        char.game_version, weapon_forge.read_choice(getattr(char, 'weapon_forge', '')))
+    if weapon_elements:
+        payload['weapon_elements'] = weapon_elements
     payload['source'] = SITE_HOST
     if char.link_shared:
         payload['back_url'] = SITE_URL + shared_build_path(char)
@@ -919,6 +1008,7 @@ def example_payload(game):
         'version': FORMAT_VERSION,
         'game': game,
         'class': char_class,
+        'gender': 'male',
         'level': level,
         'name': 'Example build',
         'items': entries,
@@ -930,6 +1020,11 @@ def example_payload(game):
         payload['exos'] = {'ap': 2, 'mp': 1, 'range': 0}
     else:
         payload['exos'] = {'ap': True, 'mp': False, 'range': False}
+    strong = [element for element, tier in weapon_forge.offer(game, 'damage')
+              if tier == weapon_forge.STRONG]
+    if strong:
+        payload['weapon_elements'] = {'damage': {'element': strong[0],
+                                                 'tier': weapon_forge.STRONG}}
     payload['source'] = 'example.org'
     payload['back_url'] = 'https://example.org/builds/42'
     return payload
@@ -967,6 +1062,17 @@ def json_schema():
             }},
         ],
     }
+    element = {'type': 'string', 'examples': list(WEAPON_ELEMENTS)}
+    weapon_element = {
+        'oneOf': [
+            element,
+            {'type': 'object', 'required': ['element'], 'properties': {
+                'element': element,
+                'tier': {'type': ['string', 'null'],
+                         'examples': list(weapon_forge.TIERS)},
+            }},
+        ],
+    }
     return {
         '$schema': 'https://json-schema.org/draft/2020-12/schema',
         '$id': SITE_URL + SCHEMA_PATH,
@@ -987,6 +1093,11 @@ def json_schema():
                  'examples': sorted(CLASS_TO_BREED.values())},
                 {'type': 'null'},
             ]},
+            'gender': {'oneOf': [
+                {'type': 'string', 'examples': [field for field, _n in GENDERS]},
+                {'enum': [number for _f, number in GENDERS]},
+                {'type': 'null'},
+            ]},
             'level': {'type': ['integer', 'null'], 'minimum': 1,
                       'maximum': MAX_LEVEL},
             'name': {'type': ['string', 'null']},
@@ -1001,6 +1112,13 @@ def json_schema():
                 'additionalProperties': False,
                 'properties': {key: {'type': ['boolean', 'integer'],
                                      'minimum': 0} for key, _o in EXOS},
+            },
+            'weapon_elements': {
+                'type': ['object', 'null'],
+                'description': 'Per kind of neutral weapon line, the element '
+                               'it is turned into; the tier is strong when '
+                               'left out.',
+                'properties': {kind: weapon_element for kind in weapon_forge.KINDS},
             },
             'source': {'type': ['string', 'null']},
             'back_url': {'type': ['string', 'null']},

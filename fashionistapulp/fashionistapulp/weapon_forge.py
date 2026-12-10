@@ -248,7 +248,7 @@ def write_option(element, tier):
 def applied(chosen):
     chosen = chosen or {}
     return [(kind, chosen[kind][0], chosen[kind][1]) for kind in KINDS
-            if kind in chosen and chosen[kind][0] != NEUTRAL]
+            if chosen.get(kind) and chosen[kind][0] != NEUTRAL]
 
 
 def write_choice(choice):

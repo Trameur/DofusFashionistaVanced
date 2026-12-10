@@ -8411,6 +8411,18 @@ msgid "This class does not exist in this game: the player picks another one."
 msgstr "This class does not exist in this game: the player picks another one."
 
 #: chardata/fashionista_build.py
+msgid "The gender must be male or female: it is ignored."
+msgstr "The gender must be male or female: it is ignored."
+
+#: chardata/fashionista_build.py
+msgid "Unknown weapon element: the best element is picked."
+msgstr "Unknown weapon element: the best element is picked."
+
+#: chardata/fashionista_build.py
+msgid "This game does not offer this weapon element: the best element is picked."
+msgstr "This game does not offer this weapon element: the best element is picked."
+
+#: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
 msgstr "A scroll above what this game allows is lowered to its cap."
 
@@ -8485,6 +8497,10 @@ msgid "Our class key or Ankama's breed id, from the class table below. Without i
 msgstr "Our class key or Ankama's breed id, from the class table below. Without it, the player picks the class."
 
 #: chardata/templates/chardata/send_a_build.html
+msgid "the character's sex, 0 for male and 1 for female. Without it, male."
+msgstr "the character's sex, 0 for male and 1 for female. Without it, male."
+
+#: chardata/templates/chardata/send_a_build.html
 msgid "From 1 to 200. Without it, 200."
 msgstr "From 1 to 200. Without it, 200."
 
@@ -8504,6 +8520,10 @@ msgstr "Scroll points, with the same six keys. Without this field, every charact
 #: chardata/templates/chardata/send_a_build.html
 msgid "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo."
 msgstr "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
+msgstr "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."

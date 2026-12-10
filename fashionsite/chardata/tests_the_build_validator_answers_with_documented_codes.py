@@ -122,6 +122,10 @@ def _warning_cases():
                                    + good['items'][1:]),
         'unknown_class': _with(**{'class': 'Wizard'}),
         'class_not_in_game': dict(_good('retro'), **{'class': 'Forgelance'}),
+        'unknown_gender': _with(gender='robot'),
+        'unknown_weapon_element': _with(weapon_elements={'damage': 'plasma'}),
+        'weapon_element_not_in_game': _with(
+            weapon_elements={'damage': {'element': 'fire', 'tier': 'medium'}}),
         'scroll_capped': _with(scrolls=dict(good['scrolls'], agility=400)),
         'exo_count_capped': dict(_good('retro'), exos={'ap': 12}),
         'name_truncated': _with(name='x' * 80),

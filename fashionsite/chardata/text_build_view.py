@@ -784,6 +784,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
     pieces_du_lien, overrides_du_lien, refuses_du_lien = [], {}, []
     forge_choice, forge_unread = (read_weapon_forge(build, version) if build
                                   else ({}, []))
+    if build and build.get('weapon_forge'):
+        forge_choice.update(build['weapon_forge'])
     if build:
         build = dracorune_import.rejected_as_rolls(build, version)
         structure = get_structure(version)

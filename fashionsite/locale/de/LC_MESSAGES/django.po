@@ -9438,6 +9438,18 @@ msgid "This class does not exist in this game: the player picks another one."
 msgstr "Diese Klasse gibt es in diesem Spiel nicht: Der Spieler wählt eine andere."
 
 #: chardata/fashionista_build.py
+msgid "The gender must be male or female: it is ignored."
+msgstr "Das Geschlecht muss männlich oder weiblich sein: Es wird ignoriert."
+
+#: chardata/fashionista_build.py
+msgid "Unknown weapon element: the best element is picked."
+msgstr "Unbekanntes Waffenelement: Das beste Element wird gewählt."
+
+#: chardata/fashionista_build.py
+msgid "This game does not offer this weapon element: the best element is picked."
+msgstr "Dieses Spiel bietet dieses Waffenelement nicht an: Das beste Element wird gewählt."
+
+#: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
 msgstr "Eine Schriftrolle über dem, was dieses Spiel erlaubt, wird auf die Obergrenze gesenkt."
 
@@ -9512,6 +9524,10 @@ msgid "Our class key or Ankama's breed id, from the class table below. Without i
 msgstr "Unser Klassenschlüssel oder Ankamas Klassen-ID, laut der Klassentabelle unten. Ohne ihn wählt der Spieler die Klasse."
 
 #: chardata/templates/chardata/send_a_build.html
+msgid "the character's sex, 0 for male and 1 for female. Without it, male."
+msgstr "das Geschlecht der Figur, 0 für männlich und 1 für weiblich. Ohne es männlich."
+
+#: chardata/templates/chardata/send_a_build.html
 msgid "From 1 to 200. Without it, 200."
 msgstr "Von 1 bis 200. Ohne Angabe 200."
 
@@ -9531,6 +9547,10 @@ msgstr "Schriftrollen-Punkte, mit denselben sechs Schlüsseln. Ohne dieses Feld 
 #: chardata/templates/chardata/send_a_build.html
 msgid "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo."
 msgstr "die Exos des ganzen Builds, jeweils true oder false. Bei Dofus Retro eine Zahl pro Wert: wie viele Teile dieses Exo tragen. Fehlt das Feld oder ein Schlüssel, gibt es kein Exo."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
+msgstr "pro Art neutraler Waffenzeile das Element, in das sie umgewandelt wird, auf einer Stufe, die das Spiel anbietet. Ohne Stufe strong; ein Element allein geht auch. Ohne dieses Feld wird das beste Element gewählt. Arten, Elemente und Stufen:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."
