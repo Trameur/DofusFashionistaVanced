@@ -7,7 +7,7 @@
   "report_module_sha1": "298f6a1cd959",
   "text_functions": "fashionistapulp/fashionistapulp/item_effects.py (sha1 9138d6fdb254)"
  },
- "game_data_sha1": "df1cc51d378d",
+ "game_data_sha1": "8e7b533fefb0",
  "measurement": {
   "file": "effects_dofus3_2026-12-08.json",
   "sha1": "ad5c9dfb8041",
@@ -6486,12 +6486,12 @@
     ],
     "en": [
      "{{spell,8393,1::Emerald Green}}:",
-     "• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons."
+     "• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons."
     ]
    },
    "fingerprint": {
     "fr": "4ea8399ed6239c21",
-    "en": "f73977fa8b233a99"
+    "en": "96536d50fff98d0f"
    },
    "status": "estimated",
    "rule": "emerald",
@@ -10467,7 +10467,7 @@
      "• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat)."
     ],
     "en": [
-     "{{spell,31720,1::Source Dofus}}:",
+     "{{spell,31720,1::Source Awakening}}:",
      "• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
     ]
    },
