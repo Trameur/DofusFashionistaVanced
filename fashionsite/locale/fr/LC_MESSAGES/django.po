@@ -4969,6 +4969,10 @@ msgstr "<b>Exports.</b> Quand tu exportes un de tes builds, ou qu'un autre site 
 msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
 msgstr "<b>Préférences d'affichage.</b> Quand une page t'a été affichée, nous comptons, par jour, par langue de la page et par version du jeu, le design et le thème dans lesquels elle s'est affichée (et si le thème suit ton système ou a été choisi sur le site) ainsi qu'une catégorie d'écran (téléphone, tablette ou ordinateur) déduite de la largeur de la fenêtre, pour savoir quels designs continuer à améliorer. Rien qui permette de t'identifier n'est gardé avec : ni adresse, ni navigateur, ni compte."
 
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser, which changes every day and cannot be turned back into them, for 35 minutes at most."
+msgstr "<b>Lecteurs et robots.</b> Pour garder les robots hors de ces comptes, chaque page affichée indique aussi si un vrai geste y a eu lieu (un défilement, un toucher ou un mouvement de souris) et si le navigateur semble automatisé. Pour montrer combien de personnes sont sur le site en ce moment, nous gardons un code calculé à partir de ton adresse et de ton navigateur, qui change chaque jour et ne permet pas de les retrouver, pendant 35 minutes au plus."
+
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
 msgstr "Cookies et stockage local"

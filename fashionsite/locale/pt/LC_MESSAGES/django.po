@@ -4884,6 +4884,10 @@ msgstr "<b>Exportações.</b> Quando você exporta um dos seus builds, ou quando
 msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
 msgstr "<b>Preferências de exibição.</b> Quando uma página é mostrada a você, contamos, por dia, idioma da página e versão do jogo, em qual design e tema ela foi exibida (e se o tema segue o seu sistema ou foi escolhido no site) e uma categoria de tela (celular, tablet ou computador) deduzida da largura da janela, para saber quais designs continuar melhorando. Nada que identifique você é guardado junto: nem endereço, nem navegador, nem conta."
 
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser, which changes every day and cannot be turned back into them, for 35 minutes at most."
+msgstr "<b>Leitores e robôs.</b> Para deixar os robôs fora dessas contagens, cada página exibida também informa se houve um gesto real nela (uma rolagem, um toque ou um movimento do mouse) e se o navegador parece automatizado. Para mostrar quantas pessoas estão no site agora, guardamos um código calculado a partir do seu endereço e do seu navegador, que muda todo dia e não permite recuperá-los, por no máximo 35 minutos."
+
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
 msgstr "Cookies e armazenamento local"

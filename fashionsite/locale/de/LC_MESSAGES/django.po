@@ -4937,6 +4937,10 @@ msgstr "<b>Exporte.</b> Wenn Sie einen Ihrer Builds exportieren oder eine andere
 msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
 msgstr "<b>Anzeigeeinstellungen.</b> Wenn Ihnen eine Seite angezeigt wurde, zählen wir pro Tag, Seitensprache und Spielversion, in welchem Design und Theme sie angezeigt wurde (und ob das Theme Ihrem System folgt oder auf der Website gewählt wurde), sowie eine Bildschirmklasse (Telefon, Tablet oder Desktop), die aus der Fensterbreite abgeleitet wird, damit wir wissen, welche Designs wir weiter verbessern. Nichts, was Sie identifiziert, wird dazu gespeichert: keine Adresse, kein Browser, kein Konto."
 
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser, which changes every day and cannot be turned back into them, for 35 minutes at most."
+msgstr "<b>Leser und Roboter.</b> Damit Roboter nicht mitgezählt werden, meldet jede angezeigte Seite außerdem, ob darauf eine echte Geste stattfand (Scrollen, Tippen oder eine Mausbewegung) und ob der Browser automatisiert wirkt. Um zu zeigen, wie viele Menschen gerade auf der Website sind, speichern wir höchstens 35 Minuten lang einen Code, der aus Ihrer Adresse und Ihrem Browser berechnet wird, sich jeden Tag ändert und sich nicht in diese zurückverwandeln lässt."
+
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
 msgstr "Cookies und lokaler Speicher"
