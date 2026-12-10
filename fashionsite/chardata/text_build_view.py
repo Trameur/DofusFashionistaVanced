@@ -112,8 +112,8 @@ def _raisons_du_lien():
     return {
         'not_a_link': _('We cannot read links from that site yet. Paste the '
                         'item names instead.'),
-        'short_link': _('Short d-bk.net links do not say which game the build '
-                        'belongs to. Open the link and paste the full address.'),
+        'short_link': _('That short link did not lead to a build we can read. '
+                        'Open it and paste the full address.'),
         'not_found': _('No public build at that link.'),
         'refused': _('That site refused our request.'),
         'unreachable': _('That site could not be reached. Try again later.'),
@@ -141,10 +141,37 @@ def separe_les_liens(texte):
             elif build_link_import.recognises(candidat):
                 lisibles.append(candidat)
             else:
-                illisibles.append(candidat)
+                dedans = lien_dans_le_lien(candidat)
+                (lisibles if dedans else illisibles).append(dedans or candidat)
         else:
             reste.append(ligne)
     return '\n'.join(reste), lisibles, illisibles
+
+
+_DECODAGES_MAX = 4
+
+_LIEN_DEDANS = re.compile(r'(?:https?://|www\.)[^\s"\'<>]+', re.I)
+
+
+def _se_lit(lien):
+    return (fashionista_link_import.is_build_link(lien)
+            or build_link_import.recognises(lien))
+
+
+def lien_dans_le_lien(lien):
+    """The first readable link wrapped, percent-encoded or not, inside a link from another site, or None; the wrapper is never fetched."""
+    texte = lien
+    for _passe in range(_DECODAGES_MAX + 1):
+        for trouve in _LIEN_DEDANS.finditer(texte, 1):
+            entier = trouve.group(0)
+            for candidat in (entier.split('&', 1)[0], entier):
+                if _se_lit(candidat):
+                    return candidat
+        decode = urllib.parse.unquote(texte)
+        if decode == texte:
+            break
+        texte = decode
+    return None
 
 
 _DNS_MAX_LENGTH = 253

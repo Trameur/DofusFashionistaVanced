@@ -8364,8 +8364,8 @@ msgid "Imported build"
 msgstr "Build importado"
 
 #: .\chardata\dofusbook_view.py
-msgid "Short d-bk.net links do not say which game the build belongs to. Open the link and paste the full address."
-msgstr "Os links curtos d-bk.net não dizem a que jogo o build pertence. Abra o link e cole o endereço completo."
+msgid "That short link did not lead to a build we can read. Open it and paste the full address."
+msgstr "Esse link curto não leva a um build que possamos ler. Abra-o e cole o endereço completo."
 
 #: .\chardata\dofusbook_view.py
 msgid "DofusBook refused the request."

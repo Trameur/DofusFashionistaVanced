@@ -107,6 +107,46 @@ class TheImportReadsEveryLinkTheSiteHandsOutTests(_ImportPage):
                          [(row.source, row.host, row.attempts)
                           for row in ImportSourceHit.objects.all()])
 
+    def test_every_page_of_a_shared_build_reads_under_every_prefix(self):
+        from chardata.encoded_char_id import encode_char_id
+        char, ids = self._made_build()
+        Char.objects.filter(pk=char.pk).update(link_shared=True)
+        code = encode_char_id(char.id)
+        paths = ['/%s/%d/' % (page, char.id) for page in (
+            'spells', 'best_combo', 'project', 'setup', 'stats', 'min_stats',
+            'options', 'inclusions', 'exclusions', 'wizard', 'fashion',
+            'tailoring', 'infeasible', 'loadproject')]
+        paths += ['/longsearch/%d/result/' % char.id,
+                  '/solution/%d/x/' % char.id,
+                  '/export/fashionista/%d/' % char.id,
+                  '/export/dofusbook/%d/' % char.id,
+                  '/best_combo_linked/%s/' % code,
+                  '/duplicatesomeonesproject/%s/' % code,
+                  '/api/v1/shared-builds/%s/' % code]
+        links = [SITE_URL + prefix + path for path in paths
+                 for prefix in ('', '/fr', '/retro', '/touch/de', '/dofus2', '/wakfu')]
+        unread = [link for link in links
+                  if fashionista_link_import.parse_link(link)
+                  not in (('solution', char.id), ('shared', code))]
+        self.assertEqual([], unread)
+        visitor = self._visitor()
+        for link in (links[0], links[-1]):
+            with self.subTest(link=link):
+                page = self._preview(visitor, link)
+                self.assertEqual(1, len(_hidden(page, 'count_token')), link)
+
+    def test_a_private_build_page_is_refused_to_a_visitor_and_read_by_its_owner(self):
+        char, _ids = self._made_build()
+        link = SITE_URL + '/fr/stats/%d/' % char.id
+        self.assertContains(self._preview(self._visitor(), link), 'That build is private.')
+        self.assertEqual(1, len(_hidden(self._preview(self.client, link), 'count_token')))
+
+    def test_our_pages_that_carry_no_build_stay_out_of_the_read(self):
+        for path in ('/', '/fr/sharedbuilds/', '/user/someone/', '/solutiongeneration/5/2/',
+                     '/encyclopedia/set/12-x/'):
+            with self.subTest(path=path):
+                self.assertFalse(fashionista_link_import.is_build_link(SITE_URL + path))
+
     def test_an_import_link_with_its_data_is_read(self):
         payload = fashionista_build.example_payload('dofus3')
         link = fashionista_build.link_for(payload, 'dofus3')

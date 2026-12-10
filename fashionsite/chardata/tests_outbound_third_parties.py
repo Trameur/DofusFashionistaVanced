@@ -14,6 +14,8 @@ _HOTE_ANNONCE = {
     'dofusbook.net': 'DofusBook',
     'retro.dofusbook.net': 'DofusBook',
     'touch.dofusbook.net': 'DofusBook',
+    'd-bk.net': 'DofusBook',
+    'www.d-bk.net': 'DofusBook',
     'dofuscreator.com': 'DofusCreator',
     'www.dofuscreator.com': 'DofusCreator',
     'www.google.com': 'reCAPTCHA',
@@ -47,7 +49,8 @@ def _politique():
 
 def _hotes_appeles():
     """Import HOSTS is keyed by host, export HOSTS by game version."""
-    hotes = (set(dofusbook_import.HOSTS) | set(dofusbook_export.HOSTS.values())
+    hotes = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
+             | set(dofusbook_export.HOSTS.values())
              | set(dofuscreator_import.HOSTS))
     chemin = os.path.join(_dossier(), 'util.py')
     with open(chemin, encoding='utf-8') as f:
@@ -137,6 +140,8 @@ class TheOutgoingCallCarriesNoReaderTests(SimpleTestCase):
         return {
             'import': self._capture(dofusbook_import.fetch_build,
                                     'retro.dofusbook.net', '2558915'),
+            'short link': self._capture(dofusbook_import.resolve_short_link,
+                                        'https://d-bk.net/fr/d/abc12'),
             'export': self._capture(dofusbook_export.known_ankama_ids,
                                     'retro',
                                     [[11542]] + [[] for _ in range(9)]),

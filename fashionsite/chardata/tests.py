@@ -28451,15 +28451,35 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
             with self.subTest(url=url):
                 self.assertIsNone(parse_link(url))
 
-    def test_a_short_link_is_refused_and_not_followed(self):
-        """Their d-bk.net redirect target could not be verified, and the
-        catalogue cannot catch the mistake: a Retro build landing on www would
-        resolve all its items under dofus3 and import silently wrong. One
-        click to paste the full link beats that."""
+    def test_a_short_link_is_read_from_its_redirect_and_never_followed_elsewhere(self):
+        """The catalogue cannot tell versions apart, so the host of the one
+        redirect d-bk.net answers decides it: www reads as dofus3, retro as
+        retro. A redirect anywhere else, or no redirect, is refused."""
         from chardata.dofusbook_import import ImportError_, read_build
-        with self.assertRaises(ImportError_) as pris:
-            read_build('https://d-bk.net/abcdef')
-        self.assertEqual('short_link', pris.exception.reason)
+        vus = []
+
+        def ouvreur(cible):
+            def ouvrir(request, timeout=None):
+                vus.append(request.full_url)
+                if 'd-bk.net' in request.full_url:
+                    raise urllib.error.HTTPError(
+                        request.full_url, 301, 'Moved', {'Location': cible}, None)
+                return self._opener()(request, timeout)
+            return ouvrir
+
+        build = read_build('https://d-bk.net/fr/d/abcdef', opener=ouvreur(
+            'https://www.dofusbook.net/desktop/fr/equipement/7894460-x/objets'))
+        self.assertEqual('dofus3', build['game_version'])
+        self.assertEqual(['https://d-bk.net/fr/d/abcdef',
+                          'https://www.dofusbook.net/api/stuffs/x/public/7894460'], vus)
+        for cible in ('https://evil.example/fr/stuff/7894460-x',
+                      'http://www.dofusbook.net/fr/stuff/7894460-x',
+                      'https://www.dofusbook.net/'):
+            vus.clear()
+            with self.subTest(cible=cible), self.assertRaises(ImportError_) as pris:
+                read_build('https://d-bk.net/abcdef', opener=ouvreur(cible))
+            self.assertEqual('short_link', pris.exception.reason)
+            self.assertEqual(['https://d-bk.net/abcdef'], vus)
 
     def test_the_ankama_id_is_what_maps_the_items(self):
         """Their `official` field is the Ankama id, which is what our own
@@ -28750,7 +28770,7 @@ class LinkImportOnTheOnePageTests(TestCase):
     def test_a_short_link_explains_why_it_is_refused(self):
         self._patch(erreur='short_link')
         page = self.client.post(self._url(), {'text': 'https://d-bk.net/abcdef'})
-        self.assertContains(page, 'do not say which game')
+        self.assertContains(page, 'short link did not lead to a build')
 
     def test_no_third_party_name_in_a_refusal(self):
         """Les refus valent pour n'importe quel site que le serveur saura

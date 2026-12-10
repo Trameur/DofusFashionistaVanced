@@ -22,6 +22,14 @@ _SCHEME = re.compile(r'^[a-z][a-z0-9+.-]*://', re.I)
 
 _SHARED_PAGES = ('s', 'spells_linked')
 
+_ENCODED_ID_PAGES = ('best_combo_linked', 'duplicatesomeonesproject')
+
+# Pages whose next segment is the build's own id; the solution page's privacy holds
+_BUILD_ID_PAGES = frozenset((
+    'solution', 'spells', 'best_combo', 'project', 'setup', 'stats',
+    'min_stats', 'options', 'inclusions', 'exclusions', 'wizard', 'fashion',
+    'tailoring', 'infeasible', 'loadproject', 'longsearch'))
+
 
 def _prefixes():
     return ({code for code, _name in settings.LANGUAGES}
@@ -54,8 +62,13 @@ def parse_link(url):
         return ('shared', segments[-1])
     if len(segments) >= 4 and segments[:3] == ['api', 'v1', 'shared-builds']:
         return ('shared', segments[3])
-    if len(segments) >= 2 and segments[0] == 'solution' and segments[1].isdigit():
+    if len(segments) >= 2 and segments[0] in _ENCODED_ID_PAGES:
+        return ('shared', segments[1])
+    if len(segments) >= 2 and segments[0] in _BUILD_ID_PAGES and segments[1].isdigit():
         return ('solution', int(segments[1]))
+    if (len(segments) >= 3 and segments[0] == 'export'
+            and segments[1] in ('fashionista', 'dofusbook') and segments[2].isdigit()):
+        return ('solution', int(segments[2]))
     if segments[:2] == ['import', 'build']:
         data = urllib.parse.parse_qs(parts.query).get('data')
         if data and data[0].strip():

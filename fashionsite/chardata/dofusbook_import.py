@@ -22,8 +22,12 @@ HOSTS = {
     'touch.dofusbook.net': 'touch',
 }
 
-# Refused: the redirect hides the host, so the version
+# Their short links: one redirect, read and not followed, whose host decides the version
 SHORT_HOSTS = ('d-bk.net', 'www.d-bk.net')
+
+_REDIRECT_CODES = (301, 302, 303, 307, 308)
+
+MAX_LOCATION = 2048
 
 # Dofus-Stuffer fansite: DofusBook stuffer link format, Dofus 3 builds
 STUFFER_HOSTS = {
@@ -84,6 +88,17 @@ def _urlopen_allowlisted(requete, timeout=None, hosts=()):
     return ouvreur.open(requete, timeout=timeout)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect comes back as the HTTPError of its 30x, Location in its headers."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _urlopen_no_redirect(requete, timeout=None):
+    return urllib.request.build_opener(_NoRedirect()).open(requete, timeout=timeout)
+
+
 def _open_allowlisted(requete, hosts, opener=None, timeout=TIMEOUT):
     """The answer's bytes; redirects stay on https and on hosts, BodyTooLarge past MAX_BODY."""
     ouvreur = opener or functools.partial(_urlopen_allowlisted, hosts=hosts)
@@ -131,6 +146,43 @@ def parse_link(url):
 def is_short_link(url):
     host, _chemin = _host_and_path(url)
     return host in SHORT_HOSTS
+
+
+def resolve_short_link(url, opener=None):
+    """The full link a short link redirects to, kept only on HOSTS over https; raises ImportError_."""
+    host, chemin = _host_and_path(url)
+    if host not in SHORT_HOSTS:
+        raise ImportError_('short_link')
+    requete = urllib.request.Request(
+        'https://%s%s' % (host, chemin.partition('#')[0]), headers={
+            'User-Agent': USER_AGENT,
+            'Referer': 'https://%s/' % host,
+            'Accept': 'text/html',
+        })
+    ouvreur = opener or _urlopen_no_redirect
+    try:
+        with ouvreur(requete, timeout=TIMEOUT) as reponse:
+            code = getattr(reponse, 'status', None) or reponse.getcode()
+            location = reponse.headers.get('Location')
+    except urllib.error.HTTPError as erreur:
+        code, location = erreur.code, (erreur.headers or {}).get('Location')
+        erreur.close()
+        if code == 404:
+            raise ImportError_('not_found')
+    except Exception:
+        raise ImportError_('unreachable')
+    if code not in _REDIRECT_CODES or not location or len(location) > MAX_LOCATION:
+        raise ImportError_('short_link')
+    cible = urllib.parse.urljoin(requete.full_url, location.strip())
+    try:
+        parties = urllib.parse.urlsplit(cible)
+        port = parties.port
+    except ValueError:
+        raise ImportError_('short_link')
+    if (parties.scheme != 'https' or port not in (None, 443)
+            or (parties.hostname or '') not in HOSTS):
+        raise ImportError_('short_link')
+    return cible
 
 
 def parse_stuffer_link(url):
@@ -414,7 +466,13 @@ def item_rolls(payload, game_version, skip_slots=(), only_slots=None):
 def read_build(url, opener=None):
     """Everything the caller needs to offer the player a build, or raise."""
     if is_short_link(url):
-        raise ImportError_('short_link')
+        cible = resolve_short_link(url, opener=opener)
+        try:
+            return read_build(cible, opener=opener)
+        except ImportError_ as erreur:
+            if erreur.reason == 'not_a_link':
+                raise ImportError_('short_link')
+            raise
     norm = parse_norm_link(url)
     if norm is not None:
         return read_norm_link(*norm)
