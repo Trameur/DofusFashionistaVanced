@@ -20,7 +20,7 @@
         <img alt="" id="loadingimg"></img>
     </div>
     <br>
-    {% with budget=char|solve_budget_seconds %}
+    {% with budget=char|solve_budget_seconds:request %}
     <div class="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ budget|unlocalize }}" aria-valuenow="0" data-budget="{{ budget|unlocalize }}"><span></span></div>
     {% endwith %}
     <div class="loading-progress-label"></div>

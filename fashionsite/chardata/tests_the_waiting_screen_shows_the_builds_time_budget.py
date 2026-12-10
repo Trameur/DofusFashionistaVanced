@@ -52,6 +52,13 @@ class TheBudgetIsTheBuildsOwnTests(_WaitingMixin, TestCase):
         budget = str(fashion_action.GUARD_BUDGET_SECONDS)
         self.assertEqual((budget, budget), self.budget(self.weights_page(self.build())))
 
+    def test_a_high_or_max_search_counts_towards_its_level_times_the_budget(self):
+        for level, scale in (('standard', 1), ('high', 2), ('max', 4)):
+            with self.subTest(level=level):
+                self.client.cookies['fm_search_effort'] = level
+                budget = str(fashion_action.GUARD_BUDGET_SECONDS * scale)
+                self.assertEqual((budget, budget), self.budget(self.weights_page(self.build())))
+
     def test_a_build_without_a_minimum_counts_towards_the_whole_budget(self):
         budget = str(fashion_action.GUARD_BUDGET_SECONDS)
         self.assertEqual((budget, budget), self.budget(self.weights_page(self.without_minimums())))

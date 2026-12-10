@@ -3,6 +3,7 @@
 {% load i18n %}
 
 {% block main %}
+<style id="keep-loading">.maincontent { display: none; } .loading { display: block; }</style>
 <form method="post" action="{{ start_url }}" id="long-search-start">
     {% csrf_token %}
     <input type="hidden" name="level" value="{{ level }}">

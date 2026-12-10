@@ -874,7 +874,9 @@
         setFlags();
         setThemeChoices();
         setLoadingImg();
-        $(".loading").hide();
+        if (!document.getElementById('keep-loading')) {
+            $(".loading").hide();
+        }
         $(".rerun-button").click(loadingAndRun)
         $(".copy-action-link").click(copyLinkClicked);
         $("#other-flags").hide();

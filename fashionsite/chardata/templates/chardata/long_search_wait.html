@@ -24,6 +24,7 @@
 {% trans "Searching: %(elapsed)s s (at most %(budget)s s)" as searching_text %}
 {% trans "Almost done" as almost_done_text %}
 <noscript><meta http-equiv="refresh" content="10;url={{ result_url }}"></noscript>
+<style id="keep-loading">.maincontent { display: none; } .loading { display: block; }</style>
 <div class="long-search" id="long-search" data-state="{{ state }}" data-ahead="{{ ahead|unlocalize }}" data-budget="{{ budget|unlocalize }}" data-state-url="{{ state_url }}" data-result-url="{{ result_url }}" data-build-url="{{ build_url }}">
     <p align="center">{% trans "Keep this page open: your search starts when its turn comes." %}</p>
 </div>
@@ -75,8 +76,9 @@
             return;
         }
         var text, done = 0, now = 0;
-        if (facts.state === 'running') {
-            var elapsed = facts.elapsed + Math.floor((Date.now() - seenAt) / 1000);
+        if (facts.state === 'running' || !facts.ahead) {
+            var elapsed = facts.state === 'running'
+                ? facts.elapsed + Math.floor((Date.now() - seenAt) / 1000) : 0;
             text = facts.budget && elapsed > facts.budget ? almostDone
                 : fillIn(searchingText, {elapsed: elapsed, budget: facts.budget});
             done = facts.budget ? Math.min(elapsed / facts.budget, 1) * 100 : 0;
@@ -98,7 +100,8 @@
     }
 
     function later() {
-        setTimeout(poll, 4000);
+        // A search about to start is polled often, so its count starts on time
+        setTimeout(poll, facts.state === 'queued' && !facts.ahead ? 1000 : 4000);
     }
 
     function missed() {
@@ -143,8 +146,7 @@
     }
 
     if (document.readyState === 'loading') {
-        // After base.html's ready handler, which hides the loading screen
-        document.addEventListener('DOMContentLoaded', function() { setTimeout(start, 0); });
+        document.addEventListener('DOMContentLoaded', start);
     } else {
         start();
     }
