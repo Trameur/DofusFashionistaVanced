@@ -54,11 +54,11 @@
     15
    ],
    "description": {
-    "de": "Teleportiert den Zaubernden auf das anvisierte Feld, schützt den Zaubernden und seine Verbündeten mit einem Schild und fügt Gegnern im Wirkungsbereich Luftschaden zu.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Teleports the caster to the targeted cell, applies a shield on the caster and their allies, and inflicts Air damage on enemies in an area of effect.\n\nIncreases the Bellaura's size for the current turn.",
-    "es": "Teletransporta al lanzador a la casilla objetivo, aplica un escudo al lanzador y a sus aliados, y ocasiona daños de aire a los enemigos en zona.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
+    "de": "Teleportiert den Zaubernden auf das anvisierte Feld, fügt den Gegnern Luftschaden zu und zieht die Ziele bis in die Mitte des Wirkungsbereichs.\n\nDie Anziehung hat keine Wirkung auf den Zaubernden.",
+    "en": "Teleports the caster to the targeted cell, inflicts Air damage on enemies and attracts targets up to the centre in an area of effect.\n\nThe attraction does not affect the caster.",
+    "es": "Teletransporta al lanzador a la casilla objetivo, ocasiona daños de aire a los enemigos y atrae a los objetivos hasta el centro en zona.\n\nLa atracción no afecta al lanzador.",
     "fr": "Téléporte le lanceur sur la case ciblée, occasionne des dommages Air aux ennemis et attire les cibles jusqu'au centre en zone.\n\nL'attirance n'affecte pas le lanceur.",
-    "pt": "Teletransporta o lançador para a célula visada, aplica um escudo no lançador e seus aliados e inflige danos de ar aos inimigos em zona.\n\nAumenta o tamanho da Belaura no turno em andamento."
+    "pt": "Teletransporta o lançador para a célula visada, inflige danos de ar aos inimigos e atrai os alvos para o centro em zona.\n\nA atração não afeta o lançador."
    },
    "id": 33201,
    "kind": {
@@ -115,11 +115,11 @@
     25
    ],
    "description": {
-    "de": "Schützt alle Verbündeten mit einem Schild, versetzt sie in den Zustand „Gipfel der Stürme“ und fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu:\n• Wirft einen Teil des vom Ziel erlittenen Schadens auf den Angreifer zurück.",
-    "en": "Applies a shield and the Storm Peak state on all allies and inflicts damage in the caster's best element on all enemies in the Bellaura:\n• Reflects part of the damage suffered by the target onto their attacker.",
-    "es": "Aplica un escudo y el estado Pico Tormentoso a todos los aliados y ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura:\n• Reenvía una parte de los daños que sufre el objetivo a su atacante.",
+    "de": "Schützt alle Verbündeten mit einem Schild, versetzt sie in den Zustand „Gipfel der Stürme“ und fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu:\n• Wirft einen Teil des vom Ziel erlittenen Schadens auf den Angreifer zurück.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
+    "en": "Applies a shield and the Storm Peak state on all allies and inflicts damage in the caster's best element on all enemies in the Bellaura:\n• Reflects part of the damage suffered by the target onto their attacker.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
+    "es": "Aplica un escudo y el estado Pico Tormentoso a todos los aliados y ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura:\n• Reenvía una parte de los daños que sufre el objetivo a su atacante.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.",
     "fr": "Applique un bouclier et l'état Pic des Tempêtes sur tous les alliés et occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura :\n• Renvoie une partie des dommages subis par la cible à son attaquant.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
-    "pt": "Aplica um escudo e o estado Pico das Tempestades em todos os aliados e inflige danos no melhor elemento do lançador a todos os inimigos na Belaura:\n• Reenvia uma parte dos danos sofridos pelo alvo ao atacante."
+    "pt": "Aplica um escudo e o estado Pico das Tempestades em todos os aliados e inflige danos no melhor elemento do lançador a todos os inimigos na Belaura:\n• Reenvia uma parte dos danos sofridos pelo alvo ao atacante.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas."
    },
    "id": 33202,
    "kind": {
@@ -230,11 +230,11 @@
     10
    ],
    "description": {
-    "de": "Fügt allen Gegnern in der Bellaura Erdschaden zu und stößt die Ziele an den Innenrand zurück.\nDie AP-Kosten hängen von der Größe der Bellaura ab.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Inflicts Earth damage on all enemies in the Bellaura and repels targets on the inner edge.\nThe AP cost depends on the Bellaura's size.\n\nIncreases the Bellaura's size for the current turn.",
-    "es": "Ocasiona daños de tierra a todos los enemigos dentro de la belaura y repele a los objetivos hacia el borde interior.\nEl coste en PA depende del tamaño de la belaura.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
+    "de": "Fügt allen Gegnern in der Bellaura Erdschaden zu und stößt die Ziele an den Innenrand zurück.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.\nDie AP-Kosten hängen von der Größe der Bellaura ab: 2/ 3/ 4 AP.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Inflicts Earth damage on all enemies in the Bellaura and repels targets on the inner edge.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.\nThe AP cost depends on the Bellaura's size: 2/3/4 AP.\n\nIncreases the Bellaura's size for the current turn.",
+    "es": "Ocasiona daños de tierra a todos los enemigos dentro de la belaura y repele a los objetivos hacia el borde interior.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.\nEl coste en PA depende del tamaño de la belaura: 2 / 3 / 4 PA.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
     "fr": "Occasionne des dommages Terre à tous les ennemis dans la Bellaura et repousse les cibles sur la bordure intérieure.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.\nLe coût en PA dépend de la taille de la Bellaura : 2 / 3 / 4 PA.\n\nAugmente la taille de la Bellaura pour le tour en cours.",
-    "pt": "Inflige danos de terra a todos os inimigos na Belaura e empurra os alvos na borda interior.\nO custo em PA depende do tamanho da Belaura.\n\nAumenta o tamanho da Belaura no turno em andamento."
+    "pt": "Inflige danos de terra a todos os inimigos na Belaura e empurra os alvos na borda interior.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas.\nO custo em PA depende do tamanho da Belaura: 2 / 3 / 4 PA.\n\nAumenta o tamanho da Belaura no turno em andamento."
    },
    "id": 33207,
    "kind": {
@@ -308,11 +308,11 @@
     25
    ],
    "description": {
-    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu.\n\nBeschwört in Nahkampfentfernung jeder Einheit in der Bellaura außerdem statische Säulen herbei.\n\nDie Säulen fügen Gegnern im Wirkungsbereich Erdschaden zu, der von den verbleibenden LP der Säulen abhängt, und werden in der nächsten Runde zerstört.",
-    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura.\n\nAlso summons static Pillars adjacent to each entity in the Bellaura.\n\nThe pillars inflict Earth damage based on their remaining HP on enemies in an area of effect and are destroyed on the following turn.",
-    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura.\n\nTambién invoca pilares estáticos en contacto con cada entidad dentro de la belaura.\n\nLos pilares ocasionan daños de tierra según su vida restante a los enemigos en zona y se destruyen en el siguiente turno.",
+    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu.\n\nDer Flächenschaden ist nicht degressiv und wirkt sich auch auf getragene Einheiten aus.\n\nBeschwört in Nahkampfentfernung jeder Einheit in der Bellaura außerdem statische Säulen herbei.\n\nDie Säulen fügen Gegnern im Wirkungsbereich Erdschaden zu, der von den verbleibenden LP der Säulen abhängt, und werden in der nächsten Runde zerstört.",
+    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura.\n\nThe area-of-effect damage does not decrease with distance and also affects carried entities.\n\nAlso summons static Pillars adjacent to each entity in the Bellaura.\n\nThe pillars inflict Earth damage based on their remaining HP on enemies in an area of effect and are destroyed on the following turn.",
+    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura.\n\nLos daños de zona no son regresivos y afectan también a las entidades portadas.\n\nTambién invoca pilares estáticos en contacto con cada entidad dentro de la belaura.\n\nLos pilares ocasionan daños de tierra según su vida restante a los enemigos en zona y se destruyen en el siguiente turno.",
     "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura.\n\nLes dommages de zone ne sont pas dégressifs et affectent également les entités portées.\n\nInvoque également des Piliers statiques au contact de chaque entité dans la Bellaura.\n\nLes piliers occasionnent des dommages Terre selon leur vie restante aux ennemis en zone et sont détruits au tour suivant.",
-    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura.\n\nTambém invoca Pilares estáticos para o corpo a corpo de cada entidade na Belaura.\n\nOs pilares infligem danos de terra de acordo com sua vida restante aos inimigos em zona e são destruídos no turno seguinte."
+    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura.\n\nOs danos em zona não são decrescentes e também afetam as entidades carregadas.\n\nTambém invoca Pilares estáticos para o corpo a corpo de cada entidade na Belaura.\n\nOs pilares infligem danos de terra de acordo com sua vida restante aos inimigos em zona e são destruídos no turno seguinte."
    },
    "id": 33208,
    "kind": {
@@ -375,11 +375,11 @@
     15
    ],
    "description": {
-    "de": "Teleportiert alle Ziele symmetrisch zur Mitte und fügt allen Gegnern in der Bellaura Wasserschaden zu.",
-    "en": "Teleports all targets symmetrically in relation to the centre and inflicts Water damage on all enemies in the Bellaura.",
-    "es": "Teletransporta a todos los objetivos simétricamente con respecto al centro y ocasiona daños de agua a todos los enemigos dentro de la belaura.",
+    "de": "Teleportiert alle Ziele symmetrisch zur Mitte und fügt allen Gegnern in der Bellaura Wasserschaden zu.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
+    "en": "Teleports all targets symmetrically in relation to the centre and inflicts Water damage on all enemies in the Bellaura.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
+    "es": "Teletransporta a todos los objetivos simétricamente con respecto al centro y ocasiona daños de agua a todos los enemigos dentro de la belaura.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.",
     "fr": "Téléporte toutes les cibles symétriquement par rapport au centre et occasionne des dommages Eau à tous les ennemis dans la Bellaura.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
-    "pt": "Teletransporta todos os alvos simetricamente em relação ao centro e inflige danos de água a todos os inimigos na Belaura."
+    "pt": "Teletransporta todos os alvos simetricamente em relação ao centro e inflige danos de água a todos os inimigos na Belaura.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas."
    },
    "id": 33212,
    "kind": {
@@ -423,11 +423,11 @@
     15
    ],
    "description": {
-    "de": "Fügt allen Gegnern Wasserschaden zu und stößt alle Ziele aus der Mitte der Bellaura weg.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Inflicts Water damage on all enemies and repels all targets from the centre in the Bellaura.\n\nIncreases the Bellaura's size for the current turn.",
-    "es": "Ocasiona daños de agua a todos los enemigos y repele a todos los objetivos desde el centro dentro de la belaura.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
+    "de": "Fügt allen Gegnern Wasserschaden zu und stößt alle Ziele aus der Mitte der Bellaura weg.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Inflicts Water damage on all enemies and repels all targets from the centre in the Bellaura.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.\n\nIncreases the Bellaura's size for the current turn.",
+    "es": "Ocasiona daños de agua a todos los enemigos y repele a todos los objetivos desde el centro dentro de la belaura.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
     "fr": "Occasionne des dommages Eau à tous les ennemis et repousse toutes les cibles depuis le centre dans la Bellaura.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.\n\nAugmente la taille de la Bellaura pour le tour en cours.",
-    "pt": "Inflige danos de água a todos os inimigos e empurra todos os alvos a partir do centro na Belaura.\n\nAumenta o tamanho da Belaura no turno em andamento."
+    "pt": "Inflige danos de água a todos os inimigos e empurra todos os alvos a partir do centro na Belaura.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas.\n\nAumenta o tamanho da Belaura no turno em andamento."
    },
    "id": 33213,
    "kind": {
@@ -501,11 +501,11 @@
     25
    ],
    "description": {
-    "de": "Versetzt das Ziel in den Zustand „Versunkene Stadt“, verursacht Schaden im besten Element des Zaubernden und minimiert die zufälligen Wirkungen aller Gegner in der Bellaura:\n• Heilt alle Verbündeten des Zaubernden in der Bellaura, wenn das Ziel angegriffen wird.",
-    "en": "Applies the Submerged City state, inflicts damage in the caster's best element and minimises the random effects of all enemies in the Bellaura:\n• Heals all the caster's allies in the Bellaura when the target is attacked.",
-    "es": "Aplica el estado Ciudad Engullida, ocasiona daños con el mejor elemento del lanzador y minimiza los efectos aleatorios de todos los enemigos dentro de la belaura:\n• Cura a todos los aliados del lanzador dentro de la belaura cuando el objetivo es atacado.",
+    "de": "Versetzt das Ziel in den Zustand „Versunkene Stadt“, verursacht Schaden im besten Element des Zaubernden und minimiert die zufälligen Wirkungen aller Gegner in der Bellaura:\n• Heilt alle Verbündeten des Zaubernden in der Bellaura, wenn das Ziel angegriffen wird.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
+    "en": "Applies the Submerged City state, inflicts damage in the caster's best element and minimises the random effects of all enemies in the Bellaura:\n• Heals all the caster's allies in the Bellaura when the target is attacked.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
+    "es": "Aplica el estado Ciudad Engullida, ocasiona daños con el mejor elemento del lanzador y minimiza los efectos aleatorios de todos los enemigos dentro de la belaura:\n• Cura a todos los aliados del lanzador dentro de la belaura cuando el objetivo es atacado.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.",
     "fr": "Applique l'état Cité Engloutie, occasionne des dommages dans le meilleur élément du lanceur et minimise les effets aléatoires de tous les ennemis dans la Bellaura :\n• Soigne tous les alliés du lanceur dans la Bellaura lorsque la cible est attaquée.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
-    "pt": "Aplica o estado Cidade Submersa, inflige danos no melhor elemento do lançador e minimiza os efeitos aleatórios de todos os inimigos na Belaura:\n• Cura todos os aliados do lançador na Belaura quando o alvo é atacado."
+    "pt": "Aplica o estado Cidade Submersa, inflige danos no melhor elemento do lançador e minimiza os efeitos aleatórios de todos os inimigos na Belaura:\n• Cura todos os aliados do lançador na Belaura quando o alvo é atacado.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas."
    },
    "id": 33214,
    "kind": {
@@ -568,11 +568,11 @@
     15
    ],
    "description": {
-    "de": "Erhöht die Schlagkraft des Zaubernden für jeden Gegner in der Bellaura und verursacht Feuerschaden.\n\nVerkleinert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Increases the caster's Power for each enemy in the Bellaura and inflicts Fire damage.\n\nReduces the Bellaura's size for the current turn.",
-    "es": "Aumenta la potencia del lanzador por cada enemigo que haya dentro de la belaura y ocasiona daños de fuego.\n\nReduce el tamaño de la belaura durante el turno en curso.",
+    "de": "Erhöht die Schlagkraft des Zaubernden für jede Einheit in der Bellaura und verursacht Feuerschaden bei Gegnern im Wirkungsbereich.\n\nVerkleinert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Increases the caster's Power for each entity in the Bellaura and inflicts Fire damage on enemies in an area of effect.\n\nReduces the Bellaura's size for the current turn.",
+    "es": "Aumenta la potencia del lanzador por cada entidad que haya en la belaura y ocasiona daños de fuego a los enemigos en zona.\n\nReduce el tamaño de la belaura durante el turno en curso.",
     "fr": "Augmente la Puissance du lanceur pour chaque entité dans la Bellaura et occasionne des dommages Feu aux ennemis en zone.\n\nRéduit la taille de la Bellaura pour le tour en cours.",
-    "pt": "Aumenta a potência do lançador a cada inimigo na Belaura e inflige danos de fogo.\n\nReduz o tamanho da Belaura no turno em andamento."
+    "pt": "Aumenta a potência do lançador a cada entidade na Belaura e inflige danos de fogo aos inimigos em zona.\n\nReduz o tamanho da Belaura no turno em andamento."
    },
    "id": 33218,
    "kind": {
@@ -617,8 +617,8 @@
     "de": "Teleportiert den Zaubernden auf das ausgewählte Feld und fügt Gegnern im Wirkungsbereich Feuerschaden zu.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
     "en": "Teleports the caster to the targeted cell and inflicts Fire damage on enemies in an area of effect.\n\nThe size of the area of effect depends on the Bellaura's size.",
     "es": "Teletransporta al lanzador a la casilla objetivo y ocasiona daños de fuego a los enemigos en zona.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
-    "fr": "Téléporte le lanceur sur la case ciblée et occasionne des dommages Feu aux ennemis en zone.\n\nLa taille de la zone dépend de la taille de la Bellaura.",
-    "pt": "Teletransporta o lançador para a célula visada e inflige danos de fogo aos inimigos em zona.\n\nO tamanho da zona depende do tamanho da Belaura."
+    "fr": "Téléporte le lanceur sur la case ciblée et occasionne des dommages Feu aux ennemis en zone.\n\nLa taille de la zone dépend de celle de la Bellaura.",
+    "pt": "Teletransporta o lançador para a célula visada e inflige danos de fogo aos inimigos em zona.\n\nO tamanho da zona depende do da Belaura."
    },
    "id": 33219,
    "kind": {
@@ -675,11 +675,11 @@
     25
    ],
    "description": {
-    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu, verringert die Heilung, die sie erhalten, und versetzt sie in den Zustand „Scharlachroter Schmelztiegel“:\n• Fügt dem Ziel Schaden im besten Element des Zaubernden zu, wenn es AP oder BP verwendet.",
-    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura, reduces the healing they receive and applies the Scarlet Crucible state on them:\n• Inflicts damage on the target in the caster's best element when the target uses AP or MP.",
-    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura, reduce las curas que reciben y les aplica el estado Crisol Escarlata:\n• Ocasiona daños con el mejor elemento del lanzador al objetivo cuando utiliza PA o PM.",
+    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu, verringert die Heilung, die sie erhalten, und versetzt sie in den Zustand „Scharlachroter Schmelztiegel“:\n• Fügt dem Ziel Schaden im besten Element des Zaubernden zu, wenn es AP verbraucht.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
+    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura, reduces the healing they receive and applies the Scarlet Crucible state on them:\n• Inflicts damage in the caster's best element on the target when it uses AP.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
+    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura, reduce las curas que reciben y les aplica el estado Crisol Escarlata:\n• Ocasiona daños con el mejor elemento del lanzador al objetivo cuando este utiliza PA.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.",
     "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura, réduit les soins qu'ils reçoivent et leur applique l'état Creuset Écarlate :\n• Occasionne des dommages dans le meilleur élément du lanceur à la cible lorsqu'elle utilise des PA.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
-    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura, reduz as curas que eles recebem e aplica neles o estado Crisol Escarlate:\n• Inflige danos no melhor elemento do lançador ao alvo quando este utiliza PA ou PM."
+    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura, reduz as curas que eles recebem e aplica neles o estado Crisol Escarlate:\n• Inflige danos no melhor elemento do lançador ao alvo quando este utiliza PA.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas."
    },
    "id": 33220,
    "kind": {
@@ -742,11 +742,11 @@
     2
    ],
    "description": {
-    "de": "Stößt Gegner im Wirkungsbereich zurück.",
-    "en": "Repels enemies in an area of effect.",
-    "es": "Empuja a los enemigos en zona.",
+    "de": "Verringert die Dauer von Wirkungen auf Verbündete und erhöht ihre Resistenzen im Wirkungsbereich.",
+    "en": "Reduces the duration of effects on allies and increases their resistances in an area of effect.",
+    "es": "Reduce la duración de los efectos en los aliados y aumenta sus resistencias en zona.",
     "fr": "Réduit la durée des effets sur les alliés et augmente leurs résistances en zone.",
-    "pt": "Empurra os inimigos em zona."
+    "pt": "Reduz a duração dos efeitos nos aliados e aumenta as resistências deles em zona."
    },
    "id": 33223,
    "kind": {
@@ -787,11 +787,11 @@
     3
    ],
    "description": {
-    "de": "Teleportiert alle Verbündeten in der Bellaura in den anvisierten Bereich.\nAuch bei Teleportation bleibt die Entfernung zum Zentrum der Bellaura erhalten. Sie erfolgt auf den ersten verfügbaren Felder im Uhrzeigersinn.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
-    "en": "Teleports all allies in the Bellaura to the targeted area.\nThe teleportation maintains the distance from the centre of the Bellaura and occurs on the first cells available in a clockwise direction.\n\nThe size of the area of effect depends on the Bellaura's size.",
-    "es": "Teletransporta a los aliados que estén en la belaura a la zona objetivo.\nLa teletransportación conserva la distancia con el centro de la belaura y se efectúa a las primeras casillas disponibles en el sentido de las agujas del reloj.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
+    "de": "Teleportiert alle Verbündeten in der Bellaura in den anvisierten Bereich.\nDie Teleportation erfolgt auf den ersten verfügbaren Felder im Uhrzeigersinn. Dabei bleibt die Entfernung zum Zentrum der Bellaura erhalten.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
+    "en": "Teleports all allies in the Bellaura to the targeted area.\nThe teleportation occurs on the first cells available in a clockwise direction and maintains the distance from the centre of the Bellaura.\n\nDoes not affect Rooted or Unmovable entities.\n\nThe size of the area of effect depends on the Bellaura's size.",
+    "es": "Teletransporta a los aliados que estén en la belaura a la zona objetivo.\nLa teletransportación se efectúa a las primeras casillas disponibles en el sentido de las agujas del reloj conservando la distancia con el centro de la belaura.\n\nNo afecta a las entidades arraigadas o indesplazables.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
     "fr": "Téléporte tous les alliés dans la Bellaura vers la zone ciblée.\nLa téléportation s'effectue sur les premières cases disponibles dans le sens horaire en conservant la distance avec le centre de la Bellaura.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.\n\nLa taille de la zone dépend de celle de la Bellaura.",
-    "pt": "Teletransporta todos os aliados na Belaura para a zona visada.\nO teletransporte mantém a distância para o centro da Belaura e é realizado nas primeiras células disponíveis em sentido horário.\n\nO tamanho da zona depende do da Belaura."
+    "pt": "Teletransporta todos os aliados na Belaura para a zona visada.\nO teletransporte é realizado nas primeiras células disponíveis em sentido horário e mantém a distância em relação ao centro da Belaura.\n\nNão afeta as entidades Enraizadas ou Irremovíveis.\n\nO tamanho da zona depende do da Belaura."
    },
    "id": 33226,
    "kind": {
@@ -851,11 +851,11 @@
     25
    ],
    "description": {
-    "de": "Heilt alle Verbündeten in der Bellaura im besten Element des Zaubernden und erhöht ihre Fernkampfresistenz.\n\nVersetzt den Zaubernden außerdem in den Zustand „Elfenbeinturm“:\n• Fügt den Gegnern des Zaubernden, die seine Bellaura betreten, Schaden in seinem besten Element zu.\n• Der Schaden kann nur einmal pro Gegner und pro Runde ausgelöst werden.",
-    "en": "Heals all allies in the Bellaura in the caster's best element and increases their ranged resistance.\n\nAlso applies the Ivory Tower state on the caster:\n• Inflicts damage in the caster's best element on any of the caster's enemies that enter the Bellaura.\n• The damage can only be triggered once per enemy per turn.",
-    "es": "Cura a todos los aliados dentro de la belaura con el mejor elemento del lanzador y aumenta su resistencia a distancia.\n\nAplica también el estado Torre de Marfil al lanzador:\n• Ocasiona daños a los enemigos del lanzador que entran dentro de la belaura con su mejor elemento.\n• Los daños solo pueden activarse una vez por enemigo y turno.",
+    "de": "Heilt alle Verbündeten in der Bellaura im besten Element des Zaubernden und erhöht ihre Fernkampfresistenz.\n\nDie Flächenheilung ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.\n\nVersetzt den Zaubernden außerdem in den Zustand „Elfenbeinturm“:\n• Fügt den Gegnern des Zaubernden, die seine Bellaura betreten, Schaden in seinem besten Element zu.\n• Der Schaden kann nur einmal pro Gegner und pro Runde ausgelöst werden.",
+    "en": "Heals all allies in the Bellaura in the caster's best element and increases their ranged resistance.\n\nThe area-of-effect healing does not decrease with distance, and the effects also affect carried entities.\n\nAlso applies the Ivory Tower state on the caster:\n• Inflicts damage in the caster's best element on any of the caster's enemies that enter the Bellaura.\n• The damage can only be triggered once per enemy per turn.",
+    "es": "Cura a todos los aliados dentro de la belaura con el mejor elemento del lanzador y aumenta su resistencia a distancia.\n\nLas curas de zona no son regresivas y los efectos afectan también a las entidades portadas.\n\nAplica también el estado Torre de Marfil al lanzador:\n• Ocasiona daños a los enemigos del lanzador que entran dentro de la belaura con su mejor elemento.\n• Los daños solo pueden activarse una vez por enemigo y turno.",
     "fr": "Soigne tous les alliés dans la Bellaura dans le meilleur élément du lanceur et augmente leur résistance à distance.\n\nLes soins de zone ne sont pas dégressifs et les effets affectent également les entités portées.\n\nApplique également l'état Tour d'Ivoire sur le lanceur :\n• Occasionne des dommages aux ennemis du lanceur qui entrent dans sa Bellaura dans son meilleur élément.\n• Les dommages ne peuvent être déclenchés qu'une seule fois par ennemi par tour.",
-    "pt": "Cura todos os aliados na Belaura no melhor elemento do lançador e aumenta a resistência a distância deles.\n\nTambém aplica o estado Torre de Marfim no lançador:\n• Inflige danos aos inimigos do lançador que entram na Belaura no melhor elemento dele.\n• Os danos só podem ser acionados uma vez por inimigo a cada turno."
+    "pt": "Cura todos os aliados na Belaura no melhor elemento do lançador e aumenta a resistência a distância deles.\n\nAs curas em zona não são decrescentes e os efeitos também afetam as entidades carregadas.\n\nTambém aplica o estado Torre de Marfim no lançador:\n• Inflige danos aos inimigos do lançador que entram na Belaura no melhor elemento dele.\n• Os danos só podem ser acionados uma vez por inimigo a cada turno."
    },
    "id": 33227,
    "kind": {
@@ -921,11 +921,11 @@
     20
    ],
    "description": {
-    "de": "Verursacht Schaden im besten Angriffselement des Zaubernden.\nDer Schaden ist höher, wenn das Ziel der einzige Gegner in der Bellaura ist.",
-    "en": "Inflicts damage in the caster's best element.\nThe damage is greater if the target is the only enemy in the Bellaura.",
-    "es": "Ocasiona daños con el mejor elemento del lanzador.\nLos daños son mayores si el objetivo es el único enemigo dentro de la belaura.",
+    "de": "Verursacht Schaden im besten Angriffselement des Zaubernden.\n\nDer Schaden ist höher, wenn das Ziel der einzige Gegner in der Bellaura ist.",
+    "en": "Inflicts damage in the caster's best element.\n\nThe damage is greater if the target is the only enemy in the Bellaura.",
+    "es": "Ocasiona daños con el mejor elemento del lanzador.\n\nLos daños son mayores si el objetivo es el único enemigo dentro de la belaura.",
     "fr": "Occasionne des dommages dans le meilleur élément du lanceur.\n\nLes dommages sont plus importants si la cible est le seul ennemi dans la Bellaura.",
-    "pt": "Inflige danos no melhor elemento do lançador.\nOs danos aumentam se o alvo for o único inimigo na Belaura."
+    "pt": "Inflige danos no melhor elemento do lançador.\n\nOs danos aumentam se o alvo for o único inimigo na Belaura."
    },
    "id": 33231,
    "kind": {
@@ -966,11 +966,11 @@
     3
    ],
    "description": {
-    "de": "Teleportiert die Ziele im Wirkungsbereich auf die ersten verfügbaren Felder in der Bellaura.\nHat keine Wirkung auf den Träger der Bellaura.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
-    "en": "Teleports targets in an area of effect to the first cells available in the Bellaura.\nDoes not affect the bearer of the Bellaura.\n\nThe size of the area of effect depends on the Bellaura's size.",
-    "es": "Teletransporta a los objetivos en zona a las primeras casillas disponibles dentro de la belaura.\nNo afecta al portador de la belaura.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
+    "de": "Teleportiert die Verbündeten im Wirkungsbereich auf die ersten freien Felder in der Bellaura.\n\nWirkt nicht auf den Träger der Bellaura sowie auf verwurzelte oder unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
+    "en": "Teleports allies in the area of effect to the first available cells in the Bellaura.\n\nDoes not affect the bearer of the Bellaura or Rooted or Unmovable entities.\n\nThe size of the area of effect depends on the Bellaura's size.",
+    "es": "Teletransporta a los aliados en zona a las primeras casillas disponibles dentro de la belaura.\n\nNo afecta al portador de la belaura ni a las entidades con Arraigado o Indesplazable.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
     "fr": "Téléporte les alliés en zone sur les premières cases disponibles dans la Bellaura.\n\nN'affecte pas le porteur de la Bellaura et les entités Enracinées ou Indéplaçables.\n\nLa taille de la zone dépend de celle de la Bellaura.",
-    "pt": "Teletransporta os alvos em zona para as primeiras células disponíveis na Belaura.\nNão afeta o portador da Belaura.\n\nO tamanho da zona depende do da Belaura."
+    "pt": "Teletransporta os aliados em zona para as primeiras células disponíveis na Belaura.\n\nNão afeta o portador da Belaura nem as entidades Enraizadas ou Irremovíveis.\n\nO tamanho da zona depende do da Belaura."
    },
    "id": 33232,
    "kind": {
@@ -1030,11 +1030,11 @@
     25
    ],
    "description": {
-    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu und macht alle Verbündeten unsichtbar.\n\nVersetzt den Zaubernden außerdem in den Zustand „Königreich der Schatten“:\n• Fügt den Gegnern des Zaubernden, die seine Bellaura verlassen, Schaden in seinem besten Element zu.\n• Der Schaden kann nur einmal pro Gegner und pro Runde ausgelöst werden.",
-    "en": "Inflicts damage on all enemies in the caster's best element and makes all allies Invisible in the Bellaura.\n\nAlso applies the Shadow Realm state on the caster:\n• Inflicts damage in the caster's best element on any of the caster's enemies that exit the Bellaura.\n• The damage can only be triggered once per enemy per turn.",
-    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos y vuelve invisibles a todos los aliados dentro de la belaura.\n\nTambién aplica el estado Reino de las Sombras al lanzador:\n• Ocasiona daños a los enemigos del lanzador que salen de su belaura con su mejor elemento.\n• Los daños solo pueden activarse una vez por enemigo y turno.",
+    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu und macht alle Verbündeten unsichtbar.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.\n\nVersetzt den Zaubernden außerdem in den Zustand „Königreich der Schatten“:\n• Fügt den Gegnern des Zaubernden, die seine Bellaura verlassen, Schaden in seinem besten Element zu.\n• Der Schaden kann nur einmal pro Gegner und pro Runde ausgelöst werden.",
+    "en": "Inflicts damage on all enemies in the caster's best element and makes all allies Invisible in the Bellaura.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.\n\nAlso applies the Shadow Realm state on the caster:\n• Inflicts damage in the caster's best element on any of the caster's enemies that exit the Bellaura.\n• The damage can only be triggered once per enemy per turn.",
+    "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos y vuelve invisibles a todos los aliados dentro de la belaura.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.\n\nTambién aplica el estado Reino de las Sombras al lanzador:\n• Ocasiona daños a los enemigos del lanzador que salen de su belaura con su mejor elemento.\n• Los daños solo pueden activarse una vez por enemigo y turno.",
     "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis et rend tous les alliés invisibles dans la Bellaura.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.\n\nApplique également l'état Royaume des Ombres sur le lanceur :\n• Occasionne des dommages aux ennemis du lanceur qui sortent de sa Bellaura dans son meilleur élément.\n• Les dommages ne peuvent être déclenchés qu'une seule fois par ennemi par tour.",
-    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos e deixa todos os aliados invisíveis na Belaura.\n\nTambém aplica o estado Reino das Sombras no lançador:\n• Inflige danos aos inimigos do lançador que saem da Belaura no melhor elemento dele.\n• Os danos só podem ser acionados uma vez por inimigo a cada turno."
+    "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos e deixa todos os aliados invisíveis na Belaura.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas.\n\nTambém aplica o estado Reino das Sombras no lançador:\n• Inflige danos aos inimigos do lançador que saem da Belaura no melhor elemento dele.\n• Os danos só podem ser acionados uma vez por inimigo a cada turno."
    },
    "id": 33233,
    "kind": {
@@ -1099,11 +1099,11 @@
     4
    ],
    "description": {
-    "de": "Wendet die Wirkungen der Bellaura für jeden Verbündeten in ihrem Innern auf ihren Träger an.",
-    "en": "Applies the Bellaura's effects on its bearer for each ally in the Bellaura.",
-    "es": "Aplica los efectos de la belaura a su portador por cada aliado en su interior.",
+    "de": "Wendet die Wirkungen der Bellaura für jede Einheit in ihrem Innern auf ihren Träger an.",
+    "en": "Applies the Bellaura's effects on its bearer for each entity in the Bellaura.",
+    "es": "Aplica los efectos de la belaura a su portador por cada entidad en su interior.",
     "fr": "Applique les effets de la Bellaura sur son porteur pour chaque entité à l'intérieur.",
-    "pt": "Aplica os efeitos da Belaura ao portador para cada aliado no interior."
+    "pt": "Aplica os efeitos da Belaura ao portador a cada entidade no interior."
    },
    "id": 33238,
    "kind": {
@@ -1145,11 +1145,11 @@
     1
    ],
    "description": {
-    "de": "Heilt den Zaubernden und verkleinert seine Bellaura.\nDie Höhe der Heilung hängt von der ursprüngliche Größe der Bellaura ab.\n\nDie Bellaura nimmt in der nächsten Runde wieder ihre ursprüngliche Größe an.",
-    "en": "Heals the caster and reduces their Bellaura's size.\nThe healing is greater based on the Bellaura's original size.\n\nThe Bellaura returns to its original size on the following turn.",
-    "es": "Cura al lanzador y reduce el tamaño de su belaura.\nLas curas son mayores según el tamaño inicial de la belaura.\n\nLa belaura vuelve a su tamaño inicial en el siguiente turno.",
+    "de": "Heilt den Zaubernden und verkleinert seine Bellaura.\n\nJe größer die Bellaura zu Beginn ist, desto höher fällt die Heilung aus.\n\nDie Bellaura nimmt in der nächsten Runde wieder ihre ursprüngliche Größe an.",
+    "en": "Heals the caster and reduces their Bellaura's size.\n\nThe larger the Bellaura's original size, the greater the healing.\n\nThe Bellaura returns to its original size on the following turn.",
+    "es": "Cura al lanzador y reduce el tamaño de su belaura.\n\nCuanto mayor es el tamaño inicial de la belaura, mayores son las curas.\n\nLa belaura vuelve a su tamaño inicial en el siguiente turno.",
     "fr": "Soigne le lanceur et réduit la taille de sa Bellaura.\n\nPlus la taille initiale de la Bellaura est grande, plus les soins sont importants.\n\nLa Bellaura reprend sa taille initiale au tour suivant.",
-    "pt": "Cura o lançador e reduz o tamanho de sua Belaura.\nAs curas aumentam de acordo com o tamanho inicial da Belaura.\n\nA Belaura recupera o tamanho inicial no turno seguinte."
+    "pt": "Cura o lançador e reduz o tamanho de sua Belaura.\n\nQuanto maior for o tamanho inicial da Belaura, maiores serão as curas.\n\nA Belaura recupera o tamanho inicial no turno seguinte."
    },
    "id": 33239,
    "kind": {
@@ -1191,11 +1191,11 @@
     2
    ],
    "description": {
-    "de": "Bringt den Zaubernden näher an den anvisierten Verbündeten heran und überträgt die Bellaura auf Letzteren.\n\nDie Bellaura kehrt in der nächsten Runde oder wenn das Ziel ausgeschaltet wird zum Zaubernden zurück.",
-    "en": "Moves the caster closer to the targeted ally and transfers the Bellaura to the target.\n\nThe Bellaura returns to the caster on the following turn or if the target dies.",
-    "es": "Acerca al lanzador al aliado objetivo y le transfiere la belaura.\n\nLa belaura vuelve al lanzador en el siguiente turno o si el objetivo muere.",
+    "de": "Bringt den Zaubernden näher an das Ziel heran und überträgt die Bellaura auf Letzteres.\n\nDie Bellaura kehrt in der nächsten Runde oder wenn das Ziel besiegt wird zum Zaubernden zurück.",
+    "en": "Moves the caster closer to the target and transfers the Bellaura to the target.\n\nThe Bellaura returns to the caster on the following turn or if the target dies.",
+    "es": "Acerca el lanzador al objetivo y le transfiere la belaura.\n\nLa belaura vuelve al lanzador en el siguiente turno o si el objetivo muere.",
     "fr": "Rapproche le lanceur vers la cible et lui transfère la Bellaura.\n\nLa Bellaura retourne vers le lanceur au tour suivant ou si la cible meurt.",
-    "pt": "Aproxima o lançador do aliado visado e transfere a Belaura para ele.\n\nA Belaura volta para o lançador no turno seguinte ou se o alvo morrer."
+    "pt": "Aproxima o lançador do alvo e transfere a Belaura para ele.\n\nA Belaura volta para o lançador no turno seguinte ou se o alvo morrer."
    },
    "id": 33240,
    "kind": {
@@ -1234,11 +1234,11 @@
     8
    ],
    "description": {
-    "de": "Deaktiviert die Bellaura, um dem Zaubernden eine Lebens-Untergrenze zu verleihen, die verhindert, dass er besiegt wird.\nIn der nächsten Runde wird die Bellaura reaktiviert und der Zaubernde geheilt.",
-    "en": "Deactivates the Bellaura to apply an HP threshold on the caster, which prevents them from dying.\nReactivates the Bellaura and heals the caster on the following turn.",
-    "es": "Desactiva la belaura y aplica un umbral de vida al lanzador para impedir que muera.\nReactiva la belaura y cura al lanzador en el siguiente turno.",
+    "de": "Verringert die Wirkungsdauer für alle Einheiten in der Bellaura und deaktiviert sie.\n\nVerleiht dem Zaubernden außerdem eine Lebens-Untergrenze:\n• Wird diese Grenze erreicht, werden die Zauberwirkungen aufgehoben, um die Vitalität des Zaubernden zu erhöhen.\n• Die Hälfte dieses Bonus verfällt früher.",
+    "en": "Reduces the duration of effects on all entities in the Bellaura and deactivates it.\n\nAlso applies an HP threshold on the caster:\n• When this threshold is reached, the spell's effects are removed to increase the caster's Vitality.\n• Half of this bonus dissipates earlier.",
+    "es": "Reduce la duración de los efectos en todas las entidades en la belaura y la desactiva.\n\nAplica también un umbral de vida al lanzador:\n• Cuando se alcanza este umbral, los efectos del hechizo se retiran y se aumenta la vitalidad del lanzador.\n• La mitad de este bonus se disipa antes.",
     "fr": "Réduit la durée des effets sur toutes les entités dans la Bellaura et la désactive.\n\nApplique également un seuil de vie sur le lanceur :\n• Lorsque ce seuil est atteint, les effets du sort sont retirés pour augmenter la Vitalité du lanceur.\n• La moitié de ce bonus se dissipe plus tôt.",
-    "pt": "Desativa a Belaura para aplicar um limite de vida ao lançador, impedindo-o de morrer.\nReativa a Belaura e cura o lançador no turno seguinte."
+    "pt": "Reduz a duração dos efeitos sobre todas as entidades na Belaura e a desativa.\n\nTambém aplica um limite de vida ao lançador:\n• Quando esse limite é atingido, os efeitos do feitiço são retirados para aumentar a vitalidade do lançador.\n• A metade desse bônus se dissipa antes."
    },
    "id": 33241,
    "kind": {
@@ -1326,11 +1326,11 @@
     4
    ],
    "description": {
-    "de": "Macht das Ziel blockunfähig und zwingt es, dem Zaubernden sofort und wenn er seine BP verwendet zu folgen.\n\nDie Wirkungen werden aufgehoben, sobald der Zaubernde oder das Ziel bewegt wurde.",
-    "en": "Makes the target Unable to Lock and forces it to follow the caster immediately and when the caster uses their MP.\n\nThe effects are removed if the caster or the target is moved.",
-    "es": "Vuelve al objetivo Imbloqueante y lo fuerza a seguir al lanzador inmediatamente y cuando utiliza sus PM.\n\nLos efectos se retiran si el lanzador o el objetivo son desplazados.",
+    "de": "Zwingt das Ziel, dem Zaubernden sofort oder beim Verwenden seiner BP zu folgen.\n\nDie Wirkungen werden aufgehoben, sobald der Zaubernde oder das Ziel bewegt wurde.",
+    "en": "Forces the target to follow the caster immediately and when they use their MP.\n\nThe effects are removed if the caster or the target is moved.",
+    "es": "Obliga al objetivo a seguir al lanzador de inmediato y cuando este utilice sus PM.\n\nLos efectos se retiran si el lanzador o el objetivo son desplazados.",
     "fr": "Force la cible à suivre le lanceur immédiatement et lorsqu'il utilise ses PM.\n\nLes effets sont retirés si le lanceur ou la cible sont déplacés.",
-    "pt": "Deixa o alvo Incapaz de Bloquear e o força a seguir o lançador imediatamente e quando ele utiliza seus PM.\n\nOs efeitos são retirados se o lançador ou o alvo for deslocado."
+    "pt": "Força o alvo a seguir o lançador imediatamente e quando ele utiliza seus PM.\n\nOs efeitos são retirados se o lançador ou o alvo for deslocado."
    },
    "id": 33310,
    "kind": {
@@ -1371,11 +1371,11 @@
     10
    ],
    "description": {
-    "de": "Verursacht Feuerschaden und verringert bei allen Gegnern in der Bellaura die erhaltene Heilung.\n\nJe kleiner die Bellaura ist, umso größer ist der Schaden.",
-    "en": "Inflicts Fire damage and reduces healing received by all enemies in the Bellaura.\n\nThe smaller the Bellaura's size, the greater the damage.",
-    "es": "Ocasiona daños de fuego y reduce las curas recibidas por todos los enemigos dentro de la belaura.\n\nCuanto más pequeño sea el tamaño de la belaura, mayores serán los daños.",
+    "de": "Entzieht allen Gegnern in der Bellaura Leben im Element Feuer.\n\nDer Flächenschaden ist nicht degressiv und wirkt sich auch auf getragene Einheiten aus.\n\nJe kleiner die Bellaura ist, umso größer ist der Schaden.",
+    "en": "Steals HP in the Fire element from all enemies in the Bellaura.\n\nThe area-of-effect damage does not decrease with distance and also affects carried entities.\n\nThe smaller the Bellaura's size, the greater the damage.",
+    "es": "Roba vida con el elemento fuego a todos los enemigos dentro de la belaura.\n\nLos daños de zona no son regresivos y afectan también a las entidades portadas.\n\nCuanto más pequeño sea el tamaño de la belaura, mayores serán los daños.",
     "fr": "Vole de la vie dans l'élément Feu à tous les ennemis dans la Bellaura.\n\nLes dommages de zone ne sont pas dégressifs et affectent également les entités portées.\n\nPlus la taille de la Bellaura est petite, plus les dommages sont importants.",
-    "pt": "Inflige danos de fogo e reduz as curas recebidas por todos os inimigos na Belaura.\n\nQuanto menor é o tamanho da Belaura, maiores são os danos."
+    "pt": "Rouba vida no elemento fogo de todos os inimigos na Belaura.\n\nOs danos em zona não são decrescentes e também afetam as entidades carregadas.\n\nQuanto menor é o tamanho da Belaura, maiores são os danos."
    },
    "id": 33311,
    "kind": {
@@ -1472,11 +1472,11 @@
     10
    ],
    "description": {
-    "de": "Stiehlt allen Gegnern in der Bellaura LP im Element Erde und zieht die Ziele an den Innenrand heran.\nDie AP-Kosten hängen von der Größe der Bellaura ab.\n\nVerkleinert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Steals HP in the Earth element from all enemies in the Bellaura and attracts targets on the inner edge.\nThe AP cost depends on the Bellaura's size.\n\nReduces the Bellaura's size for the current turn.",
-    "es": "Roba vida con el elemento tierra a todos los enemigos dentro de la belaura y atrae a los objetivos hacia el borde interior.\nEl coste en PA depende del tamaño de la belaura.\n\nReduce el tamaño de la belaura durante el turno en curso.",
+    "de": "Stiehlt allen Gegnern in der Bellaura LP im Element Erde und zieht die Ziele an den Innenrand heran.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.\nDie AP-Kosten hängen von der Größe der Bellaura ab: 2/ 3/ 4 AP.\n\nVerkleinert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Steals HP in the Earth element from all enemies in the Bellaura and attracts targets on the inner edge.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.\nThe AP cost depends on the Bellaura's size: 2/3/4 AP.\n\nReduces the Bellaura's size for the current turn.",
+    "es": "Roba vida con el elemento tierra a todos los enemigos dentro de la belaura y atrae a los objetivos hacia el borde interior.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.\nEl coste en PA depende del tamaño de la belaura: 2 / 3 / 4 PA.\n\nReduce el tamaño de la belaura durante el turno en curso.",
     "fr": "Vole de la vie dans l'élément Terre à tous les ennemis dans la Bellaura et attire les cibles sur la bordure intérieure.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.\nLe coût en PA dépend de la taille de la Bellaura : 2 / 3 / 4 PA.\n\nRéduit la taille de la Bellaura pour le tour en cours.",
-    "pt": "Rouba vida no elemento terra de todos os inimigos na Belaura e atrai os alvos na borda interior.\nO custo em PA depende do tamanho da Belaura.\n\nReduz o tamanho da Belaura no turno em andamento."
+    "pt": "Rouba vida no elemento terra de todos os inimigos na Belaura e atrai os alvos na borda interior.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas.\nO custo em PA depende do tamanho da Belaura: 2 / 3 / 4 PA.\n\nReduz o tamanho da Belaura no turno em andamento."
    },
    "id": 33313,
    "kind": {
@@ -1527,11 +1527,11 @@
     15
    ],
    "description": {
-    "de": "Fügt den Gegnern Luftschaden zu und stößt die Ziele im Wirkungsbereich zurück.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
-    "en": "Inflicts Air damage on enemies and repels targets in an area of effect.\n\nThe size of the area of effect depends on the Bellaura's size.",
-    "es": "Ocasiona daños de aire a los enemigos y repele a los objetivos en zona.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
+    "de": "Schützt die Verbündeten mit einem Schild, fügt den Gegnern Luftschaden zu und stößt die Ziele im Wirkungsbereich zurück.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Applies a shield on allies, inflicts Air damage on enemies and repels targets in an area of effect.\n\nThe size of the area of effect depends on the Bellaura's size.\n\nIncreases the Bellaura's size for the current turn.",
+    "es": "Aplica un escudo a los aliados, ocasiona daños de aire a los enemigos y repele a los objetivos en zona.\n\nEl tamaño de la zona depende del tamaño de la belaura.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
     "fr": "Applique un bouclier sur les alliés, occasionne des dommages Air aux ennemis et repousse les cibles en zone.\n\nLa taille de la zone dépend de celle de la Bellaura.\n\nAugmente la taille de la Bellaura pour le tour en cours.",
-    "pt": "Inflige danos de ar aos inimigos e afasta os alvos em zona.\n\nO tamanho da zona depende do da Belaura."
+    "pt": "Aplica um escudo nos aliados, inflige danos de ar aos inimigos e afasta os alvos em zona.\n\nO tamanho da zona depende do da Belaura.\n\nAumenta o tamanho da Belaura no turno em andamento."
    },
    "id": 33314,
    "kind": {
@@ -1810,11 +1810,11 @@
     10
    ],
    "description": {
-    "de": "Teleportiert das Ziel auf seine vorherige Position und fügt den Gegnern Erdschaden zu.\n\nEntzieht den Gegnern außerdem AP oder erhöht diejenigen des anvisierten Verbündeten, wenn er sich in der Bellaura befindet.",
-    "en": "Teleports the target to its previous position and inflicts Earth damage on enemies.\n\nAlso removes AP from enemies or increases the targeted ally's AP if they are in the Bellaura.",
-    "es": "Teletransporta al objetivo a su posición anterior y ocasiona daños de tierra a los enemigos.\n\nTambién retira PA a los enemigos o aumenta los del aliado objetivo si se encuentra dentro de la belaura.",
+    "de": "Teleportiert das Ziel auf seine vorherige Position, fügt den Gegnern Erdschaden zu und erhöht die AP des anvisierten Verbündeten.\n\nErhöht außerdem die AP des Zaubernden, wenn sich das Ziel in der Bellaura befindet.",
+    "en": "Teleports the target to its previous position, inflicts Earth damage on enemies or increases the targeted ally's AP.\n\nAlso increases the caster's AP if the target is in the Bellaura.",
+    "es": "Teletransporta al objetivo a su posición anterior, ocasiona daños de tierra a los enemigos o aumenta los PA del aliado objetivo.\n\nAumenta también los PA del lanzador si el objetivo está en la belaura.",
     "fr": "Téléporte la cible à sa position précédente, occasionne des dommages Terre aux ennemis ou augmente les PA de l'allié ciblé.\n\nAugmente également les PA du lanceur si la cible est dans la Bellaura.",
-    "pt": "Teletransporta o alvo de volta para a posição anterior e inflige danos de terra aos inimigos.\n\nTambém retira PA dos inimigos ou aumenta os do aliado visado se eles estiverem na Belaura."
+    "pt": "Teletransporta o alvo de volta para a posição anterior e inflige danos de terra aos inimigos ou aumenta os PA do aliado visado.\n\nTambém aumenta os PA do lançador se o alvo estiver na Belaura."
    },
    "id": 33203,
    "kind": {
@@ -2022,11 +2022,11 @@
     2
    ],
    "description": {
-    "de": "Vergrößert die Entfernung zwischen Zauberndem und anvisiertem Gegner und überträgt die Bellaura auf Letzteren.\n\nDie Bellaura kehrt in der nächsten Runde oder wenn das Ziel besiegt wird zum Zaubernden zurück.",
-    "en": "Moves the caster away from the targeted enemy and transfers the Bellaura to the target.\n\nThe Bellaura returns to the caster on the following turn or if the target dies.",
-    "es": "Aleja al lanzador del enemigo objetivo y le transfiere la belaura.\n\nLa belaura vuelve al lanzador en el siguiente turno o si el objetivo muere.",
+    "de": "Vergrößert die Entfernung zwischen Zauberndem und Ziel und überträgt die Bellaura auf Letzteren.\n\nDie Bellaura kehrt in der nächsten Runde oder wenn das Ziel besiegt wird zum Zaubernden zurück.",
+    "en": "Moves the caster away from the target and transfers the Bellaura to the target.\n\nThe Bellaura returns to the caster on the following turn or if the target dies.",
+    "es": "Aleja al lanzador del objetivo y le transfiere la belaura.\n\nLa belaura vuelve al lanzador en el siguiente turno o si el objetivo muere.",
     "fr": "Éloigne le lanceur de la cible et lui transfère la Bellaura.\n\nLa Bellaura retourne vers le lanceur au tour suivant ou si la cible meurt.",
-    "pt": "Afasta o lançador do inimigo visado e transfere a Belaura para ele.\n\nA Belaura volta para o lançador no turno seguinte ou se o alvo morrer."
+    "pt": "Afasta o lançador do alvo e transfere a Belaura para ele.\n\nA Belaura volta para o lançador no turno seguinte ou se o alvo morrer."
    },
    "id": 33236,
    "kind": {
@@ -2283,11 +2283,11 @@
     5
    ],
    "description": {
-    "de": "Verursacht Erdschaden und entzieht AP.\nEinem Ziel in der Bellaura werden zusätzliche AP entzogen.",
-    "en": "Inflicts Earth damage and removes AP.\nThe removal is greater on a target in the Bellaura.",
-    "es": "Ocasiona daños de tierra y retira PA.\nLa retirada es mayor en un objetivo dentro de la belaura.",
+    "de": "Fügt Gegnern Erdschaden zu, entzieht ihnen AP und zieht Ziele ins Zentrum des Wirkungsbereichs.",
+    "en": "Inflicts Earth damage on enemies, removes AP from them and attracts targets towards the centre in an area of effect.",
+    "es": "Ocasiona daños de tierra a los enemigos, les retira PA y atrae a los objetivos hacia el centro en zona.",
     "fr": "Occasionne des dommages Terre aux ennemis, leur retire des PA et attire les cibles vers le centre en zone.",
-    "pt": "Inflige danos de terra e retira PA.\nA retirada é maior em um alvo na Belaura."
+    "pt": "Inflige danos de terra aos inimigos, retira PA deles e atrai os alvos para o centro em zona."
    },
    "id": 33204,
    "kind": {
@@ -2303,11 +2303,11 @@
     169
    ],
    "name": {
-    "de": "Beerdigung",
-    "en": "Inhumation",
-    "es": "Inhumación",
+    "de": "Bergmassiv",
+    "en": "Jebel",
+    "es": "Yebel",
     "fr": "Djebel",
-    "pt": "Inumação"
+    "pt": "Djebel"
    },
    "per_turn": [
     2,
@@ -2347,11 +2347,11 @@
     0
    ],
    "description": {
-    "de": "Erodiert die Gegner und zieht die Ziele im Wirkungsbereich heran.",
-    "en": "Erodes enemies and attracts targets in an area of effect.",
-    "es": "Erosiona a los enemigos y atrae a los objetivos en zona.",
+    "de": "Erodiert Gegner und zieht Ziele im Wirkungsbereich zum anvisierten Feld.",
+    "en": "Erodes enemies and attracts targets towards the targeted cell in an area of effect.",
+    "es": "Erosiona a los enemigos y atrae a los objetivos hacia la casilla objetivo en zona.",
     "fr": "Érode les ennemis et attire les cibles vers la case ciblée en zone.",
-    "pt": "Erode os inimigos e atrai os alvos em zona."
+    "pt": "Erode os inimigos e atrai os alvos para a célula visada em zona."
    },
    "id": 33229,
    "kind": {
@@ -2475,11 +2475,11 @@
     10
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Wasserschaden zu.\nFügt Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, zusätzlichen Wasserschaden zu.",
-    "en": "Inflicts Water damage on enemies in an area of effect.\nInflicts additional Water damage on enemies both in the area of effect and in the Bellaura.",
-    "es": "Ocasiona daños de agua a los enemigos en zona.\nOcasiona daños de agua adicionales a los enemigos a la vez en la zona de efecto y en la belaura.",
+    "de": "Fügt Gegnern im Wirkungsbereich Wasserschaden zu.\n\nFügt Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, zusätzlichen Wasserschaden zu.",
+    "en": "Inflicts Water damage on enemies in an area of effect.\n\nInflicts additional Water damage on enemies both in the area of effect and in the Bellaura.",
+    "es": "Ocasiona daños de agua a los enemigos en zona.\n\nOcasiona daños de agua adicionales a los enemigos a la vez en la zona de efecto y en la belaura.",
     "fr": "Occasionne des dommages Eau aux ennemis en zone.\n\nOccasionne des dommages Eau supplémentaires aux ennemis à la fois dans la zone d'effet et dans la Bellaura.",
-    "pt": "Inflige danos de água aos inimigos em zona.\nInflige danos de água adicionais aos inimigos ao mesmo tempo na zona de efeito e na Belaura."
+    "pt": "Inflige danos de água aos inimigos em zona.\n\nInflige danos de água adicionais aos inimigos ao mesmo tempo na zona de efeito e na Belaura."
    },
    "id": 33211,
    "kind": {
@@ -2539,11 +2539,11 @@
     10
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Luftschaden zu.\nAußerdem werden die Ziele, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, symmetrisch zur Mitte teleportiert.\n\nHat keine direkte Wirkung auf den Zaubernden.",
-    "en": "Inflicts Air damage on enemies in an area of effect.\nAlso teleports the targets both in the area of effect and in the Bellaura symmetrically in relation to the centre.\n\nDoes not directly affect the caster.",
-    "es": "Ocasiona daños de aire a los enemigos en zona.\nTeletransporta también a los objetivos a la vez a la zona de efecto y a la belaura simétricamente con respecto al centro.\n\nNo afecta directamente al lanzador.",
+    "de": "Fügt Gegnern im Wirkungsbereich Luftschaden zu.\n\nAußerdem werden die Ziele, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, symmetrisch zur Mitte teleportiert.\nHat keine direkte Wirkung auf den Zaubernden.",
+    "en": "Inflicts Air damage on enemies in an area of effect.\n\nAlso teleports the targets both in the area of effect and in the Bellaura symmetrically in relation to the centre.\nDoes not directly affect the caster.",
+    "es": "Ocasiona daños de aire a los enemigos en zona.\n\nTeletransporta también a los objetivos a la vez a la zona de efecto y a la belaura simétricamente con respecto al centro.\nNo afecta directamente al lanzador.",
     "fr": "Occasionne des dommages Air aux ennemis en zone.\n\nTéléporte également les cibles à la fois dans la zone d'effet et dans la Bellaura symétriquement par rapport au centre.\nN'affecte pas directement le lanceur.",
-    "pt": "Inflige danos de ar aos inimigos em zona.\nTambém teletransporta os alvos ao mesmo tempo na zona de efeito e na Belaura simetricamente em relação ao centro.\n\nNão afeta diretamente o lançador."
+    "pt": "Inflige danos de ar aos inimigos em zona.\n\nTambém teletransporta os alvos ao mesmo tempo na zona de efeito e na Belaura simetricamente em relação ao centro.\nNão afeta diretamente o lançador."
    },
    "id": 33199,
    "kind": {
@@ -2603,11 +2603,11 @@
     20
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Erdschaden zu.\nEntzieht Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, außerdem Schlagkraft.",
-    "en": "Inflicts Earth damage on enemies in an area of effect.\nAlso reduces enemies' Power both in the area of effect and in the Bellaura.",
-    "es": "Ocasiona daños de tierra a los enemigos en zona.\nRetira también potencia a los enemigos a la vez en la zona de efecto y en la belaura.",
+    "de": "Fügt Gegnern im Wirkungsbereich Erdschaden zu.\n\nEntzieht Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, außerdem AP.",
+    "en": "Inflicts Earth damage on enemies in an area of effect.\n\nAlso removes enemies' AP both in the area of effect and in the Bellaura.",
+    "es": "Ocasiona daños de tierra a los enemigos en zona.\n\nRetira también PA a los enemigos a la vez en la zona de efecto y en la belaura.",
     "fr": "Occasionne des dommages Terre aux ennemis en zone.\n\nRetire également des PA aux ennemis à la fois dans la zone d'effet et dans la Bellaura.",
-    "pt": "Inflige danos de terra aos inimigos em zona.\nTambém retira potência dos inimigos ao mesmo tempo na zona de efeito e na Belaura."
+    "pt": "Inflige danos de terra aos inimigos em zona.\n\nTambém retira PA dos inimigos ao mesmo tempo na zona de efeito e na Belaura."
    },
    "id": 33205,
    "kind": {
@@ -2667,11 +2667,11 @@
     15
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Feuerschaden zu.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
-    "en": "Inflicts Fire damage on enemies in an area of effect.\n\nIncreases the Bellaura's size for the current turn.",
-    "es": "Ocasiona daños de fuego a los enemigos en zona.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
+    "de": "Fügt Gegnern im Wirkungsbereich Feuerschaden zu.\n\nVerringert außerdem die von Gegnern erhaltene Heilung, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden.\n\nVergrößert die Bellaura für die Dauer der aktuellen Runde.",
+    "en": "Inflicts Fire damage on enemies in an area of effect.\n\nAlso reduces heals received by enemies both in the area of effect and in the Bellaura.\n\nIncreases the Bellaura's size for the current turn.",
+    "es": "Ocasiona daños de fuego a los enemigos en zona.\n\nReduce también las curas que reciben los enemigos a la vez en la zona de efecto y en la belaura.\n\nAumenta el tamaño de la belaura durante el turno en curso.",
     "fr": "Occasionne des dommages Feu aux ennemis en zone.\n\nRéduit également les soins reçus par les ennemis à la fois dans la zone d'effet et dans la Bellaura.\n\nAugmente la taille de la Bellaura pour le tour en cours.",
-    "pt": "Inflige danos de fogo aos inimigos em zona.\n\nAumenta o tamanho da Belaura no turno em andamento."
+    "pt": "Inflige danos de fogo aos inimigos em zona.\n\nTambém reduz as curas recebidas pelos inimigos ao mesmo tempo na zona de efeito e na Belaura.\n\nAumenta o tamanho da Belaura no turno em andamento."
    },
    "id": 33217,
    "kind": {
@@ -2733,11 +2733,11 @@
     20
    ],
    "description": {
-    "de": "Fügt den Gegnern Schaden zu oder heilt die Verbündeten im besten Element des Zaubernden.\n\nDer Schaden wird für jeden Verbündeten in der Bellaura erhöht, bevor er angewendet wird.\nDie Heilung wird für jeden Gegner in der Bellaura erhöht, bevor sie angewendet wird.",
-    "en": "Inflicts damage on enemies or heals allies in the caster's best element.\n\nDamage is increased for each ally in the Bellaura before being applied.\nHealing is increased for each enemy in the Bellaura before being applied.",
-    "es": "Ocasiona daños a los enemigos o cura a los aliados con el mejor elemento del lanzador.\n\nLos daños aumentan por cada aliado dentro de la belaura antes de aplicarse.\nLas curas aumentan por cada enemigo dentro de la belaura antes de aplicarse.",
+    "de": "Heilt die Verbündeten im Wirkungsbereich und fügt Gegnern Schaden im besten Element des Zaubernden zu.\n\nDie Heilung wird für jeden Gegner in der Bellaura erhöht und der Schaden für jeden Verbündeten, bevor sie angewendet werden.",
+    "en": "Heals allies and inflicts damage on enemies in the caster's best element in an area of effect.\n\nHealing is increased for each enemy in the Bellaura, and the damage for each ally, before being applied.",
+    "es": "Cura a los aliados y ocasiona daños a los enemigos con el mejor elemento del lanzador en zona.\n\nLas curas aumentan por cada enemigo dentro de la belaura, y los daños, por cada aliado, hasta aplicarse.",
     "fr": "Soigne les alliés et occasionne des dommages aux ennemis dans le meilleur élément du lanceur en zone.\n\nLes soins sont augmentés pour chaque ennemi dans la Bellaura, et les dommages pour chaque allié, avant d'être appliqués.",
-    "pt": "Inflige danos aos inimigos ou cura os aliados no melhor elemento do lançador.\n\nOs danos aumentam para cada aliado na Belaura antes de serem aplicados.\nAs curas aumentam para cada inimigo na Belaura antes de serem aplicadas."
+    "pt": "Cura os aliados e inflige danos aos inimigos no melhor elemento do lançador em zona.\n\nAs curas aumentam a cada inimigo na Belaura, e os danos a cada aliado, antes de serem aplicados."
    },
    "id": 33225,
    "kind": {
@@ -2784,11 +2784,11 @@
     1
    ],
    "description": {
-    "de": "Erhöht die Schlagkraft des Zaubernden und verkleinert seine Bellaura.\nDie Höhe des Bonus hängt von der ursprüngliche Größe der Bellaura ab.\n\nDie Bellaura nimmt in der nächsten Runde wieder ihre ursprüngliche Größe an.",
-    "en": "Increases the caster's Power and reduces their Bellaura's size.\nThe bonus is greater based on the Bellaura's original size.\n\nThe Bellaura returns to its original size on the following turn.",
-    "es": "Aumenta la potencia del lanzador y reduce el tamaño de su belaura.\nEl bonus es mayor según el tamaño inicial de la belaura.\n\nLa belaura vuelve a su tamaño inicial en el siguiente turno.",
+    "de": "Erhöht die Schlagkraft des Zaubernden und verkleinert seine Bellaura.\n\nJe größer die Bellaura zu Beginn ist, desto höher fällt der Bonus aus.\n\nDie Bellaura nimmt in der nächsten Runde wieder ihre ursprüngliche Größe an.",
+    "en": "Increases the caster's Power and reduces their Bellaura's size.\n\nThe larger the Bellaura's original size, the greater the bonus.\n\nThe Bellaura returns to its original size on the following turn.",
+    "es": "Aumenta la potencia del lanzador y reduce el tamaño de su belaura.\n\nCuanto mayor es el tamaño inicial de la belaura, mayor es el bonus.\n\nLa belaura vuelve a su tamaño inicial en el siguiente turno.",
     "fr": "Augmente la Puissance du lanceur et réduit la taille de sa Bellaura.\n\nPlus la taille initiale de la Bellaura est grande, plus le bonus est important.\n\nLa Bellaura reprend sa taille initiale au tour suivant.",
-    "pt": "Aumenta a potência do lançador e reduz o tamanho de sua Belaura.\nO bônus aumenta de acordo com o tamanho inicial da Belaura.\n\nA Belaura recupera o tamanho inicial no turno seguinte."
+    "pt": "Aumenta a potência do lançador e reduz o tamanho de sua Belaura.\n\nQuanto maior for o tamanho inicial da Belaura, maior será o bônus.\n\nA Belaura recupera o tamanho inicial no turno seguinte."
    },
    "id": 33235,
    "kind": {
@@ -2843,11 +2843,11 @@
     20
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich entsprechend den verbleibenden LP des Zaubernden Neutralschaden zu.\nVerringert außerdem die Wirkungsdauer bei Verbündeten, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden.",
-    "en": "Inflicts Neutral damage on enemies based on the caster's remaining HP in an area of effect.\nAlso reduces the duration of effects on allies both in the area of effect and in the Bellaura.",
-    "es": "Ocasiona daños neutrales a los enemigos según la vida restante del lanzador en zona.\nReduce también la duración de los efectos en los aliados a la vez en la zona de efecto y en la belaura.",
+    "de": "Fügt Gegnern im Wirkungsbereich entsprechend den verbleibenden LP des Zaubernden Neutralschaden zu.\n\nAußerdem werden die Ziele, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden, zurückgestoßen.",
+    "en": "Inflicts Neutral damage on enemies based on the caster's remaining HP in an area of effect.\n\nAlso repels the targets both in the area of effect and in the Bellaura.",
+    "es": "Ocasiona daños neutrales a los enemigos según la vida restante del lanzador en zona.\n\nRepele también a los objetivos a la vez en la zona de efecto y en la belaura.",
     "fr": "Occasionne des dommages Neutre aux ennemis selon la vie restante du lanceur en zone.\n\nRepousse également les cibles à la fois dans la zone d'effet et dans la Bellaura.",
-    "pt": "Inflige danos neutros em zona aos inimigos de acordo com a vida restante do lançador.\nTambém reduz a duração dos efeitos nos aliados ao mesmo tempo na zona de efeito e na Belaura."
+    "pt": "Inflige danos neutros em zona aos inimigos de acordo com a vida restante do lançador.\n\nTambém empurra os alvos ao mesmo tempo na zona de efeito e na Belaura."
    },
    "id": 33224,
    "kind": {
@@ -2908,11 +2908,11 @@
     20
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich entsprechend ihren erodierten LP Neutralschaden zu.\nVerringert außerdem die Wirkungsdauer bei Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden.",
-    "en": "Inflicts Neutral damage on enemies based on their eroded health in an area of effect.\nAlso reduces the duration of effects on enemies both in the area of effect and in the Bellaura.",
-    "es": "Ocasiona daños neutrales a los enemigos según la vida erosionada de estos en zona.\nReduce también la duración de los efectos en los enemigos a la vez en la zona de efecto y en la belaura.",
+    "de": "Fügt Gegnern im Wirkungsbereich entsprechend ihren erodierten LP Neutralschaden zu.\n\nVerringert außerdem die Wirkungsdauer bei Gegnern, die sich sowohl im Wirkungsbereich als auch in der Bellaura befinden.",
+    "en": "Inflicts Neutral damage on enemies based on their eroded health in an area of effect.\n\nAlso reduces the duration of effects on enemies both in the area of effect and in the Bellaura.",
+    "es": "Ocasiona daños neutrales a los enemigos según la vida erosionada de estos en zona.\n\nReduce también la duración de los efectos en los enemigos a la vez en la zona de efecto y en la belaura.",
     "fr": "Occasionne des dommages Neutre aux ennemis selon leur vie érodée en zone.\n\nRéduit également la durée des effets sur les ennemis à la fois dans la zone d'effet et dans la Bellaura.",
-    "pt": "Inflige danos neutros aos inimigos de acordo com a vida erodida deles em zona.\nTambém reduz a duração dos efeitos nos inimigos ao mesmo tempo na zona de efeito e na Belaura."
+    "pt": "Inflige danos neutros aos inimigos de acordo com a vida erodida deles em zona.\n\nTambém reduz a duração dos efeitos nos inimigos ao mesmo tempo na zona de efeito e na Belaura."
    },
    "id": 33230,
    "kind": {
@@ -19859,11 +19859,11 @@
     2
    ],
    "description": {
-    "de": "Teleportiert den anvisierten Verbündeten auf das erste verfügbare Feld zwischen sich und dem Zaubernden.\nIst das Ziel ein Turm, wird es außerdem geheilt.",
-    "en": "Teleports the allied target to the first cell available between the caster and it.\nAlso heals the target if it is a Turret.",
-    "es": "Teletransporta al aliado objetivo a la primera casilla disponible entre el lanzador y él.\nCura también al objetivo si es una torreta.",
+    "de": "Teleportiert den anvisierten Verbündeten auf das erste verfügbare Feld zwischen sich und dem Zaubernden.\nIst das Ziel ein Turm, wird es außerdem geheilt.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.",
+    "en": "Teleports the allied target to the first cell available between the caster and it.\nAlso heals the target if it is a Turret.\n\nDoes not affect Rooted or Unmovable entities.",
+    "es": "Teletransporta al aliado objetivo a la primera casilla disponible entre el lanzador y él.\nCura también al objetivo si es una torreta.\n\nNo afecta a las entidades arraigadas o indesplazables.",
     "fr": "Téléporte l'allié ciblé sur la première case disponible entre le lanceur et lui.\nSoigne également la cible si c'est une Tourelle.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.",
-    "pt": "Teletransporta o alvo visado para a primeira célula disponível entre o lançador e ele.\nTambém cura o alvo se for uma Torre."
+    "pt": "Teletransporta o alvo visado para a primeira célula disponível entre o lançador e ele.\nTambém cura o alvo se for uma Torre.\n\nNão afeta as entidades Enraizadas ou Irremovíveis."
    },
    "id": 13862,
    "kind": {
@@ -45875,11 +45875,11 @@
     2
    ],
    "description": {
-    "de": "Infiziert und wirkt am Ende der Runde ein Luftgift bei Gegnern im Wirkungsbereich.\nDer Wirkungsbereich weitet sich um die Laubbäume und Püppchen aus.",
-    "en": "Infects and applies an end-of-turn Air poison on enemies in an area of effect.\nThe area of effect extends around Leafy Trees and Dolls.",
-    "es": "Infecta y aplica un veneno de aire de final de turno a los enemigos en zona.\nLa zona se expande alrededor de los árboles frondosos y de las muñecas.",
+    "de": "Infiziert und wirkt am Ende der Runde ein Luftgift bei Gegnern im Wirkungsbereich.\nDer Wirkungsbereich weitet sich um die Laubbäume und Püppchen des Zaubernden aus.",
+    "en": "Infects and applies an end-of-turn Air poison on enemies in an area of effect.\nThe area of effect extends around the caster's Leafy Trees and Dolls.",
+    "es": "Infecta y aplica un veneno de aire de final de turno a los enemigos en zona.\nLa zona se expande alrededor de los árboles frondosos y de las muñecas del lanzador.",
     "fr": "Infecte et applique un poison Air de fin de tour sur les ennemis en zone.\nLa zone s'étend autour des Arbres Feuillus et des Poupées du lanceur.",
-    "pt": "Infecta e aplica um veneno de ar de fim de turno aos inimigos em zona.\nA zona se estende ao redor das Árvores Frondosas e das Bonecas."
+    "pt": "Infecta e aplica um veneno de ar de fim de turno aos inimigos em zona.\nA zona se estende ao redor das Árvores Frondosas e das Bonecas do lançador."
    },
    "id": 13562,
    "kind": {
@@ -46003,11 +46003,11 @@
     2
    ],
    "description": {
-    "de": "Heilt eine Sadida-Beschwörung, teleportiert sie auf das erste freie Feld zwischen dem Zaubernden und der Beschwörung und pflanzt einen Baum auf dem anvisierten Feld.",
-    "en": "Heals a Sadida summons, teleports it to the first available cell between it and the caster, and plants a Tree on the targeted cell.",
-    "es": "Cura a una invocación sadida, la teletransporta a la primera casilla disponible entre el lanzador y ella, y planta un árbol en la casilla objetivo.",
+    "de": "Heilt eine Sadida-Beschwörung, teleportiert sie auf das erste freie Feld zwischen dem Zaubernden und der Beschwörung und pflanzt einen Baum auf dem anvisierten Feld.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.",
+    "en": "Heals a Sadida summons, teleports it to the first available cell between it and the caster, and plants a Tree on the targeted cell.\n\nDoes not affect Rooted or Unmovable entities.",
+    "es": "Cura a una invocación sadida, la teletransporta a la primera casilla disponible entre el lanzador y ella, y planta un árbol en la casilla objetivo.\n\nNo afecta a las entidades arraigadas o indesplazables.",
     "fr": "Soigne une invocation Sadida, la téléporte sur la première case disponible entre le lanceur et elle et plante un Arbre sur la case ciblée.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.",
-    "pt": "Cura uma invocação Sadida e a teletransporta para a primeira célula disponível entre ela e o lançador, e também planta uma Árvore na célula visada."
+    "pt": "Cura uma invocação Sadida e a teletransporta para a primeira célula disponível entre ela e o lançador, e também planta uma Árvore na célula visada.\n\nNão afeta as entidades Enraizadas ou Irremovíveis."
    },
    "id": 13565,
    "kind": {
@@ -48284,11 +48284,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Aura-Glyphe, die die Verbündeten Unsichtbar macht und den Gegnern Reichweite entzieht.\n\nWenn der Zaubernde einen Kämpfer besiegt, wird die Abklingzeit reduziert.",
-    "en": "Places a glyph-aura that makes allies invisible and removes Range from enemies.\n\nThe cooldown period is reduced when the caster kills a fighter.",
-    "es": "Pone un glifo aura que vuelve a los aliados invisibles y retira alcance a los enemigos.\n\nEl tiempo de espera se reduce cuando el lanzador acaba con un luchador.",
+    "de": "Platziert eine Aura-Glyphe, die die Verbündeten Unsichtbar macht und den Gegnern Reichweite entzieht.\nWirkt sich auch auf getragene Einheiten aus.\n\nWenn der Zaubernde einen Kämpfer besiegt, wird die Abklingzeit reduziert.",
+    "en": "Places a glyph-aura that makes allies invisible and removes Range from enemies.\nAlso affects carried entities.\n\nThe cooldown period is reduced when the caster kills a fighter.",
+    "es": "Pone un glifo aura que vuelve a los aliados invisibles y retira alcance a los enemigos.\nAfecta también a las entidades portadas.\n\nEl tiempo de espera se reduce cuando el lanzador acaba con un luchador.",
     "fr": "Pose un glyphe-aura qui rend les alliés invisibles et retire de la Portée aux ennemis.\nAffecte également les entités portées.\n\nLe temps de relance est réduit lorsque le lanceur achève un combattant.",
-    "pt": "Coloca um glifo-aura que deixa os aliados invisíveis e retira alcance dos inimigos.\n\nO intervalo de relançamento é reduzido quando o lançador abate um combatente."
+    "pt": "Coloca um glifo-aura que deixa os aliados invisíveis e retira alcance dos inimigos.\nTambém afeta as entidades carregadas.\n\nO intervalo de relançamento é reduzido quando o lançador abate um combatente."
    },
    "id": 12930,
    "kind": {

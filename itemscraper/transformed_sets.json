@@ -62189,11 +62189,11 @@
     },
     {
         "ankama_id": 1107,
-        "name_en": "Salamandrake Set",
+        "name_en": "Charcosaur Set",
         "name_fr": "Panoplie des Charbosaures",
-        "name_es": "Set de los mandragones",
-        "name_pt": "Conjunto dos Mandragões",
-        "name_de": "Set der Drachaunen",
+        "name_es": "Set de los carbosaurios",
+        "name_pt": "Conjunto dos Carvossauros",
+        "name_de": "Kohlensaurier-Set",
         "items": 3,
         "stats_list": [
             {
@@ -62700,11 +62700,11 @@
                         "-special spell-"
                     ]
                 ],
-                "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons.",
+                "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons.",
                 "special_spell_fr": "{{spell,8393,1::Vert Émeraude}} :\n• Lorsque le porteur termine son tour, il gagne 100% de son niveau en bouclier pendant 1 tour pour chaque ennemi à son contact (cumulable 4 fois). Les effets sont réduits de moitié si l'ennemi est une invocation.",
-                "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación.",
-                "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
-                "special_spell_de": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+                "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación.",
+                "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele (acumula até 4 vezes). Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
+                "special_spell_de": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
             },
             {
                 "effect_key": "3",
@@ -62725,11 +62725,11 @@
                         "-special spell-"
                     ]
                 ],
-                "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons.",
+                "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons.",
                 "special_spell_fr": "{{spell,8393,1::Vert Émeraude}} :\n• Lorsque le porteur termine son tour, il gagne 100% de son niveau en bouclier pendant 1 tour pour chaque ennemi à son contact (cumulable 4 fois). Les effets sont réduits de moitié si l'ennemi est une invocation.",
-                "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación.",
-                "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
-                "special_spell_de": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+                "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación.",
+                "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele (acumula até 4 vezes). Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
+                "special_spell_de": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
             }
         ],
         "equipment_ids": [

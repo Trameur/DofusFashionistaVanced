@@ -546664,8 +546664,8 @@
                     "formatted": "-3% Résistance Eau"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Feu",
                         "id": 37,
@@ -546673,12 +546673,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Feu"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Feu"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -546686,12 +546686,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 à 2 Dommage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Dommages"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -546699,8 +546699,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitalité"
                 }
             ],
             "is_weapon": false,
@@ -546738,8 +546738,8 @@
                     "formatted": "-3% Résistance Eau"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Feu",
                         "id": 37,
@@ -546747,12 +546747,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Feu"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Feu"
                 },
                 {
-                    "int_minimum": 6,
-                    "int_maximum": 10,
+                    "int_minimum": 10,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -546760,12 +546760,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "6 à 10 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "10 Vitalité"
                 },
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546773,8 +546773,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 à 100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 }
             ],
             "is_weapon": false,
@@ -546799,8 +546799,8 @@
             "description": "Un coup de ce marteau suffira à raviver votre flamme intérieure.",
             "effects": [
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546808,12 +546808,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 à 100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -546821,12 +546821,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "15 Puissance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Feu",
                         "id": 37,
@@ -546834,8 +546834,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Feu"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Feu"
                 },
                 {
                     "int_minimum": -3,
@@ -546920,8 +546920,8 @@
                     "formatted": "-3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Air",
                         "id": 16,
@@ -546929,12 +546929,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Air"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Air"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -546942,8 +546942,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 à 2 Dommage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Dommages"
                 },
                 {
                     "int_minimum": 1,
@@ -547007,8 +547007,8 @@
                     "formatted": "-3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Air",
                         "id": 16,
@@ -547016,12 +547016,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Air"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Air"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547029,12 +547029,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitalité"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Fuite",
                         "id": 59,
@@ -547042,8 +547042,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Fuite"
+                    "ignore_int_max": true,
+                    "formatted": "4 Fuite"
                 }
             ],
             "is_weapon": false,
@@ -547081,8 +547081,8 @@
                     "formatted": "-3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Air",
                         "id": 16,
@@ -547090,12 +547090,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Air"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Air"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -547103,12 +547103,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 20 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "20 Puissance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Fuite",
                         "id": 59,
@@ -547116,8 +547116,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Fuite"
+                    "ignore_int_max": true,
+                    "formatted": "4 Fuite"
                 },
                 {
                     "int_minimum": 6,
@@ -547189,8 +547189,8 @@
                     "formatted": "-3% Résistance Air"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Terre",
                         "id": 63,
@@ -547198,12 +547198,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Terre"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547211,8 +547211,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 à 30 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitalité"
                 },
                 {
                     "int_minimum": 1,
@@ -547241,8 +547241,8 @@
                     "formatted": "7 1 max."
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Tacle",
                         "id": 26,
@@ -547250,8 +547250,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Tacle"
+                    "ignore_int_max": true,
+                    "formatted": "4 Tacle"
                 }
             ],
             "is_weapon": false,
@@ -547289,8 +547289,8 @@
                     "formatted": "-3% Résistance Air"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Terre",
                         "id": 63,
@@ -547298,12 +547298,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Terre"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547311,12 +547311,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 20 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitalité"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -547324,8 +547324,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 à 2 Dommage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Dommages"
                 }
             ],
             "is_weapon": false,
@@ -547363,8 +547363,8 @@
                     "formatted": "-3% Résistance Air"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Terre",
                         "id": 63,
@@ -547372,12 +547372,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Terre"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Terre"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -547385,12 +547385,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 25 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "25 Puissance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Tacle",
                         "id": 26,
@@ -547398,8 +547398,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Tacle"
+                    "ignore_int_max": true,
+                    "formatted": "4 Tacle"
                 },
                 {
                     "int_minimum": 42,
@@ -547445,8 +547445,8 @@
             "description": "Les tortivoires, créatures au cœur de pierre, sont réputées pour toujours conserver leur sang froid. On dit que ce trait serait tiré de leur temps où elles n'étaient qu'ombrâmes.",
             "effects": [
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Terre",
                         "id": 15,
@@ -547454,12 +547454,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6 Résistances Terre"
+                    "ignore_int_max": true,
+                    "formatted": "6 Résistances Terre"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Feu",
                         "id": 14,
@@ -547467,12 +547467,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6 Résistances Feu"
+                    "ignore_int_max": true,
+                    "formatted": "6 Résistances Feu"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Eau",
                         "id": 82,
@@ -547480,12 +547480,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6 Résistances Eau"
+                    "ignore_int_max": true,
+                    "formatted": "6 Résistances Eau"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Air",
                         "id": 60,
@@ -547493,8 +547493,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6 Résistances Air"
+                    "ignore_int_max": true,
+                    "formatted": "6 Résistances Air"
                 },
                 {
                     "int_minimum": 1,
@@ -547532,8 +547532,8 @@
             "description": "Rien ne peut perturber un nacréléon. Qu'il pleuve, qu'il neige, qu'il vente, qu'il soit menacé ou qu'il soit jugé, il reste toujours de marbre.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Sagesse",
                         "id": 10,
@@ -547541,12 +547541,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Sagesse"
+                    "ignore_int_max": true,
+                    "formatted": "15 Sagesse"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -547554,12 +547554,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 5 Dommages"
+                    "ignore_int_max": true,
+                    "formatted": "5 Dommages"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Terre",
                         "id": 15,
@@ -547567,12 +547567,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Résistances Terre"
+                    "ignore_int_max": true,
+                    "formatted": "4 Résistances Terre"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Feu",
                         "id": 14,
@@ -547580,12 +547580,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Résistances Feu"
+                    "ignore_int_max": true,
+                    "formatted": "4 Résistances Feu"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Eau",
                         "id": 82,
@@ -547593,12 +547593,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Résistances Eau"
+                    "ignore_int_max": true,
+                    "formatted": "4 Résistances Eau"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Résistance Air",
                         "id": 60,
@@ -547606,12 +547606,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Résistances Air"
+                    "ignore_int_max": true,
+                    "formatted": "4 Résistances Air"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547619,8 +547619,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 à 30 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitalité"
                 }
             ],
             "is_weapon": false,
@@ -547645,8 +547645,8 @@
             "description": "Contrairement aux ékokâtrix, les albâtrix sont des bêtes sages qui réfléchissent avant d'agir. Ils se tiennent certainement à carreau avant que leur jugement n'arrive.",
             "effects": [
                 {
-                    "int_minimum": 31,
-                    "int_maximum": 40,
+                    "int_minimum": 40,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547654,12 +547654,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "31 à 40 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "40 Vitalité"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Sagesse",
                         "id": 10,
@@ -547667,12 +547667,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Sagesse"
+                    "ignore_int_max": true,
+                    "formatted": "15 Sagesse"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -547680,8 +547680,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 à 30 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "30 Puissance"
                 },
                 {
                     "int_minimum": 6,
@@ -547766,8 +547766,8 @@
             "description": "Les drâkérons sont des âmes féroces et sanguinaires. On raconte qu'ils tiennent ce caractère de leur vie avant qu'ils ne finissent en ombrâme.",
             "effects": [
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -547775,12 +547775,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 5 Dommages"
+                    "ignore_int_max": true,
+                    "formatted": "5 Dommages"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Neutre",
                         "id": 34,
@@ -547788,8 +547788,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4% Résistance Neutre"
+                    "ignore_int_max": true,
+                    "formatted": "4% Résistance Neutre"
                 },
                 {
                     "int_minimum": 1,
@@ -547892,8 +547892,8 @@
             "description": "Le kâméléombre, toujours tapi dans l'ombre, est une âme rusée qui sait s'adapter à n'importe quelle situation.",
             "effects": [
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -547901,12 +547901,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 20 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitalité"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -547914,12 +547914,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 à 30 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "30 Puissance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Neutre",
                         "id": 34,
@@ -547927,8 +547927,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4% Résistance Neutre"
+                    "ignore_int_max": true,
+                    "formatted": "4% Résistance Neutre"
                 },
                 {
                     "int_minimum": 1,
@@ -548018,8 +548018,8 @@
             "description": "Les ékokâtrix sont des âmes qui ne savent pas tenir en place. C'est cette imprévisibilité qui les rend d'autant plus redoutables.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -548027,12 +548027,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 à 15 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "15 Puissance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -548040,12 +548040,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4 Dommages"
+                    "ignore_int_max": true,
+                    "formatted": "4 Dommages"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Neutre",
                         "id": 34,
@@ -548053,8 +548053,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4% Résistance Neutre"
+                    "ignore_int_max": true,
+                    "formatted": "4% Résistance Neutre"
                 },
                 {
                     "int_minimum": -4,
@@ -548135,8 +548135,8 @@
                     "formatted": "16 à 17 vol Neutre"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -548144,8 +548144,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 25 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "25 Vitalité"
                 }
             ],
             "is_weapon": true,
@@ -548191,8 +548191,8 @@
                     "formatted": "-3% Résistance Feu"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Eau",
                         "id": 17,
@@ -548200,12 +548200,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Eau"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Eau"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -548213,8 +548213,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 à 50 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitalité"
                 },
                 {
                     "int_minimum": 1,
@@ -548243,8 +548243,8 @@
                     "formatted": "4 23 max."
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Critique",
                         "id": 29,
@@ -548252,8 +548252,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6% Critique"
+                    "ignore_int_max": true,
+                    "formatted": "6% Critique"
                 }
             ],
             "is_weapon": false,
@@ -548291,8 +548291,8 @@
                     "formatted": "-3% Résistance Feu"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Eau",
                         "id": 17,
@@ -548300,12 +548300,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Eau"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Eau"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Critique",
                         "id": 29,
@@ -548313,12 +548313,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 à 4% Critique"
+                    "ignore_int_max": true,
+                    "formatted": "4% Critique"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dommage",
                         "id": 30,
@@ -548326,8 +548326,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 à 6 Dommages"
+                    "ignore_int_max": true,
+                    "formatted": "6 Dommages"
                 }
             ],
             "is_weapon": false,
@@ -548365,8 +548365,8 @@
                     "formatted": "-3% Résistance Feu"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Résistance Eau",
                         "id": 17,
@@ -548374,12 +548374,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 à 3% Résistance Eau"
+                    "ignore_int_max": true,
+                    "formatted": "3% Résistance Eau"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalité",
                         "id": 9,
@@ -548387,8 +548387,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 à 50 Vitalité"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitalité"
                 },
                 {
                     "int_minimum": 26,
@@ -548404,8 +548404,8 @@
                     "formatted": "26 à 37 dommages Eau"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Puissance",
                         "id": 32,
@@ -548413,8 +548413,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 à 25 Puissance"
+                    "ignore_int_max": true,
+                    "formatted": "25 Puissance"
                 }
             ],
             "is_weapon": true,
@@ -548449,7 +548449,7 @@
                 {
                     "item_ankama_id": 34719,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548669,7 +548669,7 @@
                 {
                     "item_ankama_id": 34720,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548876,7 +548876,7 @@
                 {
                     "item_ankama_id": 34721,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -549104,7 +549104,7 @@
                 {
                     "item_ankama_id": 34722,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549324,7 +549324,7 @@
                 {
                     "item_ankama_id": 34723,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549531,7 +549531,7 @@
                 {
                     "item_ankama_id": 34724,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549759,7 +549759,7 @@
                 {
                     "item_ankama_id": 34725,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -549992,7 +549992,7 @@
                 {
                     "item_ankama_id": 34726,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550212,7 +550212,7 @@
                 {
                     "item_ankama_id": 34727,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550427,7 +550427,7 @@
                 {
                     "item_ankama_id": 34728,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550634,7 +550634,7 @@
                 {
                     "item_ankama_id": 34729,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550893,7 +550893,7 @@
                 {
                     "item_ankama_id": 34730,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -551212,7 +551212,7 @@
                 {
                     "item_ankama_id": 34731,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551419,7 +551419,7 @@
                 {
                     "item_ankama_id": 34732,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551613,7 +551613,7 @@
                 {
                     "item_ankama_id": 34733,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551867,7 +551867,7 @@
                 {
                     "item_ankama_id": 34734,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552100,7 +552100,7 @@
                 {
                     "item_ankama_id": 34735,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552320,7 +552320,7 @@
                 {
                     "item_ankama_id": 34736,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,

@@ -73844,7 +73844,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
             },
-            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale könnte die Energiequelle des Golems sein. Ihr meint, eine Präsenz in seinem Inneren zu spüren ...",
+            "description": "Dieses zurechtgeschliffene, von einem Dofus stammende Stück Schale diente dem Golem als Energiequelle.\n(Mit Doppelklick auf das Herz lasst ihr es mit der Energie der Schwestern verschmelzen.)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",
@@ -74050,7 +74050,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
             },
-            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.",
+            "description": "Ihr glaubt, eine ferne Stimme zu vernehmen, die Worte in einer so uralten Sprache flüstert, dass nur noch ein Raunen davon geblieben ist.\n\n(Mit Doppelklick auf den Gedanken erfahrt ihr den Standort des Verstecks, wenn ihr alle sechs vereint habt.)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",

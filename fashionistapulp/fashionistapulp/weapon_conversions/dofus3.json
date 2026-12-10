@@ -385,7 +385,7 @@
    "type_id": 335
   }
  ],
- "data_version": "3.8.2.5",
+ "data_version": "3.8.4.8",
  "game_version": "dofus3",
  "gems": [
   {
@@ -481,7 +481,13 @@
   26198,
   27268,
   30832,
-  34695
+  34695,
+  34721,
+  34724,
+  34727,
+  34730,
+  34733,
+  34736
  ],
  "unforgeable_source": "m_flags bit 0x40"
 }

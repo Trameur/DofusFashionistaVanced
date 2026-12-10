@@ -685,7 +685,7 @@ DAMAGE_SPELLS = {
             [['35-39']],
             [['42-47']],
             [AIR],
-        ), is_linked=(2, 'Inhumation'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=33201),
+        ), is_linked=(2, 'Jebel'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=33201),
         Spell('Storm Peak', [1], Effects(
             [['41-45'], ['41-45'], ['41-45'], ['41-45']],
             [['49-54'], ['49-54'], ['49-54'], ['49-54']],
@@ -933,7 +933,7 @@ DAMAGE_SPELLS = {
             [WATER, WATER],
             heals=[False, True],
         ), aggregates=[('', [0])], is_linked=(1, 'Dragon Fist'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=33210),
-        Spell('Inhumation', [35, 102, 169], Effects(
+        Spell('Jebel', [35, 102, 169], Effects(
             [['9-11', '12-14', '15-17']],
             [['12-14', '15-17', '18-20']],
             [EARTH],

@@ -13161,7 +13161,7 @@
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons."
+                    "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons."
                 },
                 {
                     "int_minimum": 183,
@@ -545779,7 +545779,7 @@
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "{{spell,31720,1::Source Dofus}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
+                    "formatted": "{{spell,31720,1::Source Awakening}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
                 },
                 {
                     "int_minimum": 1,
@@ -546664,8 +546664,8 @@
                     "formatted": "-3% Water Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Fire Resistance",
                         "id": 37,
@@ -546673,12 +546673,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Fire Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Fire Resistance"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -546686,12 +546686,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 to 2 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Damage"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -546699,15 +546699,15 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitality"
                 }
             ],
             "is_weapon": false,
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Salamandrake Set"
+                "name": "Charcosaur Set"
             }
         },
         {
@@ -546738,8 +546738,8 @@
                     "formatted": "-3% Water Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Fire Resistance",
                         "id": 37,
@@ -546747,12 +546747,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Fire Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Fire Resistance"
                 },
                 {
-                    "int_minimum": 6,
-                    "int_maximum": 10,
+                    "int_minimum": 10,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -546760,12 +546760,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "6 to 10 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "10 Vitality"
                 },
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546773,15 +546773,15 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 to 100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 }
             ],
             "is_weapon": false,
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Salamandrake Set"
+                "name": "Charcosaur Set"
             }
         },
         {
@@ -546799,8 +546799,8 @@
             "description": "A blow from this hammer is enough to rekindle your inner flame.",
             "effects": [
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546808,12 +546808,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 to 100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -546821,12 +546821,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Power"
+                    "ignore_int_max": true,
+                    "formatted": "15 Power"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Fire Resistance",
                         "id": 37,
@@ -546834,8 +546834,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Fire Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Fire Resistance"
                 },
                 {
                     "int_minimum": -3,
@@ -546881,7 +546881,7 @@
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Salamandrake Set"
+                "name": "Charcosaur Set"
             },
             "critical_hit_probability": 40,
             "critical_hit_bonus": 5,
@@ -546920,8 +546920,8 @@
                     "formatted": "-3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Air Resistance",
                         "id": 16,
@@ -546929,12 +546929,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Air Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Air Resistance"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -546942,8 +546942,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 to 2 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Damage"
                 },
                 {
                     "int_minimum": 1,
@@ -547007,8 +547007,8 @@
                     "formatted": "-3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Air Resistance",
                         "id": 16,
@@ -547016,12 +547016,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Air Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Air Resistance"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547029,12 +547029,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitality"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dodge",
                         "id": 59,
@@ -547042,8 +547042,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Dodge"
+                    "ignore_int_max": true,
+                    "formatted": "4 Dodge"
                 }
             ],
             "is_weapon": false,
@@ -547081,8 +547081,8 @@
                     "formatted": "-3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Air Resistance",
                         "id": 16,
@@ -547090,12 +547090,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Air Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Air Resistance"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -547103,12 +547103,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 20 Power"
+                    "ignore_int_max": true,
+                    "formatted": "20 Power"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Dodge",
                         "id": 59,
@@ -547116,8 +547116,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Dodge"
+                    "ignore_int_max": true,
+                    "formatted": "4 Dodge"
                 },
                 {
                     "int_minimum": 6,
@@ -547173,7 +547173,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/1348-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/1348-128.png"
             },
-            "description": "The Bellaphones would often touch the bark of a salamandrake to protect against bad luck. So this finery should at least protect you from that.",
+            "description": "Bellaphones would often touch Salamandrake bark to ward off bad luck – touch wood, as it were. So this jewellery should at least protect you from that.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -547189,8 +547189,8 @@
                     "formatted": "-3% Air Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Earth Resistance",
                         "id": 63,
@@ -547198,12 +547198,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Earth Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547211,8 +547211,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 to 30 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitality"
                 },
                 {
                     "int_minimum": 1,
@@ -547241,8 +547241,8 @@
                     "formatted": "Max. 7 1"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Lock",
                         "id": 26,
@@ -547250,8 +547250,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Lock"
+                    "ignore_int_max": true,
+                    "formatted": "4 Lock"
                 }
             ],
             "is_weapon": false,
@@ -547273,7 +547273,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/9422-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/9422-128.png"
             },
-            "description": "Bellaphones would use salamandrake sap to make jewellery.",
+            "description": "Bellaphones used Salamandrake sap to make jewellery.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -547289,8 +547289,8 @@
                     "formatted": "-3% Air Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Earth Resistance",
                         "id": 63,
@@ -547298,12 +547298,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Earth Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547311,12 +547311,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 20 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitality"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -547324,8 +547324,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 to 2 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "2 Damage"
                 }
             ],
             "is_weapon": false,
@@ -547347,7 +547347,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/19090-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/19090-128.png"
             },
-            "description": "Salamandrakes were named by the first Bellaphones. Their name combines aspects of their environment, where mangroves proliferate, their mandrake-root-like protrusions, as well as their general draconic and reptilian appearance.",
+            "description": "Salamandrakes were given their name by the first Bellaphones. It comes from their draconic, salamander-like build and the mangroves full of mandrake-like roots where they live.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -547363,8 +547363,8 @@
                     "formatted": "-3% Air Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Earth Resistance",
                         "id": 63,
@@ -547372,12 +547372,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Earth Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Earth Resistance"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -547385,12 +547385,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 25 Power"
+                    "ignore_int_max": true,
+                    "formatted": "25 Power"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Lock",
                         "id": 26,
@@ -547398,8 +547398,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Lock"
+                    "ignore_int_max": true,
+                    "formatted": "4 Lock"
                 },
                 {
                     "int_minimum": 42,
@@ -547445,8 +547445,8 @@
             "description": "As creatures with hearts of stone, tortoivories are renowned for always keeping their cool. It is said that this trait dates back to the time when they were mere umbranimas.",
             "effects": [
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Earth Resistance",
                         "id": 15,
@@ -547454,12 +547454,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6 Earth Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "6 Earth Resistance"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Fire Resistance",
                         "id": 14,
@@ -547467,12 +547467,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6 Fire Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "6 Fire Resistance"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Water Resistance",
                         "id": 82,
@@ -547480,12 +547480,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6 Water Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "6 Water Resistance"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Air Resistance",
                         "id": 60,
@@ -547493,8 +547493,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6 Air Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "6 Air Resistance"
                 },
                 {
                     "int_minimum": 1,
@@ -547532,8 +547532,8 @@
             "description": "Nothing can faze a nacremeleon. Come rain or snow or wind, whether they are threatened or being judged, they always remain unbothered.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Wisdom",
                         "id": 10,
@@ -547541,12 +547541,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Wisdom"
+                    "ignore_int_max": true,
+                    "formatted": "15 Wisdom"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -547554,12 +547554,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 5 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "5 Damage"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Earth Resistance",
                         "id": 15,
@@ -547567,12 +547567,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Earth Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4 Earth Resistance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Fire Resistance",
                         "id": 14,
@@ -547580,12 +547580,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Fire Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4 Fire Resistance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Water Resistance",
                         "id": 82,
@@ -547593,12 +547593,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Water Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4 Water Resistance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Air Resistance",
                         "id": 60,
@@ -547606,12 +547606,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Air Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4 Air Resistance"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547619,8 +547619,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 to 30 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitality"
                 }
             ],
             "is_weapon": false,
@@ -547645,8 +547645,8 @@
             "description": "Unlike ekotrixanimas, alabatrices are wise creatures who think before they act. They're certainly keeping a low profile until their final judgement.",
             "effects": [
                 {
-                    "int_minimum": 31,
-                    "int_maximum": 40,
+                    "int_minimum": 40,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547654,12 +547654,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "31 to 40 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "40 Vitality"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Wisdom",
                         "id": 10,
@@ -547667,12 +547667,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Wisdom"
+                    "ignore_int_max": true,
+                    "formatted": "15 Wisdom"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -547680,8 +547680,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 to 30 Power"
+                    "ignore_int_max": true,
+                    "formatted": "30 Power"
                 },
                 {
                     "int_minimum": 6,
@@ -547766,8 +547766,8 @@
             "description": "Drakeranimas are ferocious, bloodthirsty souls. It is said they get this trait from their lives before they turn into umbranimas.",
             "effects": [
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -547775,12 +547775,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 5 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "5 Damage"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutral Resistance",
                         "id": 34,
@@ -547788,8 +547788,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4% Neutral Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutral Resistance"
                 },
                 {
                     "int_minimum": 1,
@@ -547892,8 +547892,8 @@
             "description": "A kameleumbranima, always lurking in the shadows, is a cunning soul who knows how to adapt to any situation.",
             "effects": [
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -547901,12 +547901,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 20 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitality"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -547914,12 +547914,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 to 30 Power"
+                    "ignore_int_max": true,
+                    "formatted": "30 Power"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutral Resistance",
                         "id": 34,
@@ -547927,8 +547927,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4% Neutral Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutral Resistance"
                 },
                 {
                     "int_minimum": 1,
@@ -548018,8 +548018,8 @@
             "description": "Ekotrixanimas are souls who can't stay in one place. This unpredictability makes them all the more formidable.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -548027,12 +548027,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 to 15 Power"
+                    "ignore_int_max": true,
+                    "formatted": "15 Power"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -548040,12 +548040,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "4 Damage"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutral Resistance",
                         "id": 34,
@@ -548053,8 +548053,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4% Neutral Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutral Resistance"
                 },
                 {
                     "int_minimum": -4,
@@ -548135,8 +548135,8 @@
                     "formatted": "16 to 17 Neutral steal"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -548144,8 +548144,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 25 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "25 Vitality"
                 }
             ],
             "is_weapon": true,
@@ -548175,7 +548175,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/11393-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/11393-128.png"
             },
-            "description": "These sandals are both comfortable to wear and effective for kicking enemies when they're down.",
+            "description": "These sandals are both comfortable to wear and great for putting the boot in.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -548191,8 +548191,8 @@
                     "formatted": "-3% Fire Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Water Resistance",
                         "id": 17,
@@ -548200,12 +548200,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Water Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Water Resistance"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -548213,8 +548213,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 to 50 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitality"
                 },
                 {
                     "int_minimum": 1,
@@ -548243,8 +548243,8 @@
                     "formatted": "Max. 4 23"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Critical",
                         "id": 29,
@@ -548252,8 +548252,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6% Critical"
+                    "ignore_int_max": true,
+                    "formatted": "6% Critical"
                 }
             ],
             "is_weapon": false,
@@ -548275,7 +548275,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/10374-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/10374-128.png"
             },
-            "description": "This sari could be used as swimwear.",
+            "description": "This sari can double as a swimsuit.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -548291,8 +548291,8 @@
                     "formatted": "-3% Fire Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Water Resistance",
                         "id": 17,
@@ -548300,12 +548300,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Water Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Water Resistance"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Critical",
                         "id": 29,
@@ -548313,12 +548313,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 to 4% Critical"
+                    "ignore_int_max": true,
+                    "formatted": "4% Critical"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Damage",
                         "id": 30,
@@ -548326,8 +548326,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 to 6 Damage"
+                    "ignore_int_max": true,
+                    "formatted": "6 Damage"
                 }
             ],
             "is_weapon": false,
@@ -548349,7 +548349,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/183022-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/183022-128.png"
             },
-            "description": "Because of the shape of Hydragon scales, they are often used on weapons.",
+            "description": "The shape of Hydragon scales makes them particularly popular for use on weapons.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -548365,8 +548365,8 @@
                     "formatted": "-3% Fire Resistance"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Water Resistance",
                         "id": 17,
@@ -548374,12 +548374,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 to 3% Water Resistance"
+                    "ignore_int_max": true,
+                    "formatted": "3% Water Resistance"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitality",
                         "id": 9,
@@ -548387,8 +548387,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 to 50 Vitality"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitality"
                 },
                 {
                     "int_minimum": 26,
@@ -548404,8 +548404,8 @@
                     "formatted": "26 to 37 Water damage"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Power",
                         "id": 32,
@@ -548413,8 +548413,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 to 25 Power"
+                    "ignore_int_max": true,
+                    "formatted": "25 Power"
                 }
             ],
             "is_weapon": true,
@@ -548444,12 +548444,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/10371-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/10371-128.png"
             },
-            "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.",
+            "description": "Anger is like a wildfire: if you don't control it, it consumes you.",
             "recipe": [
                 {
                     "item_ankama_id": 34719,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548669,7 +548669,7 @@
                 {
                     "item_ankama_id": 34720,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548876,7 +548876,7 @@
                 {
                     "item_ankama_id": 34721,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -549104,7 +549104,7 @@
                 {
                     "item_ankama_id": 34722,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549324,7 +549324,7 @@
                 {
                     "item_ankama_id": 34723,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549531,7 +549531,7 @@
                 {
                     "item_ankama_id": 34724,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549754,12 +549754,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/1344-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/1344-128.png"
             },
-            "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre.",
+            "description": "The heaviest burden is to exist without living.",
             "recipe": [
                 {
                     "item_ankama_id": 34725,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -549992,7 +549992,7 @@
                 {
                     "item_ankama_id": 34726,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550212,7 +550212,7 @@
                 {
                     "item_ankama_id": 34727,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550427,7 +550427,7 @@
                 {
                     "item_ankama_id": 34728,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550634,7 +550634,7 @@
                 {
                     "item_ankama_id": 34729,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550893,7 +550893,7 @@
                 {
                     "item_ankama_id": 34730,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -551207,12 +551207,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/1346-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/1346-128.png"
             },
-            "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène",
+            "description": "\"Tea should be bitter like life, frothy like love and sweet like death.\"\n\n— a Bellaphone from the Ebony necropolis",
             "recipe": [
                 {
                     "item_ankama_id": 34731,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551414,12 +551414,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16929-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16929-128.png"
             },
-            "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nFor the spirits, may your songs console,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant",
+            "description": "\"Skies bring shadow, depths bring light,\n\nGlorious muses, priestesses of the night,\n\nMay your songs make the departed whole,\n\nMay the cycle continue for every soul.\"\n\n\n— Bellaphone ritual chant",
             "recipe": [
                 {
                     "item_ankama_id": 34732,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551613,7 +551613,7 @@
                 {
                     "item_ankama_id": 34733,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551862,12 +551862,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/11391-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/11391-128.png"
             },
-            "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial.",
+            "description": "\"Protect the sacred lake\". This was the mission entrusted to Tiama when she answered the call of the turquoise dragon, Aguabrial.",
             "recipe": [
                 {
                     "item_ankama_id": 34734,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552095,12 +552095,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/10373-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/10373-128.png"
             },
-            "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.",
+            "description": "In the beginning, six Primordial dragons laid their Dofus on the World of Ten, creating the Source. This rocky island, resembling a broken dragon egg, is a sanctuary of hanging gardens and mangroves. At its heart, six rivers of liquid Wakfu, one for each Dofus, converge towards a central lake, carrying fragments of enchanted shells with them.",
             "recipe": [
                 {
                     "item_ankama_id": 34735,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552320,7 +552320,7 @@
                 {
                     "item_ankama_id": 34736,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,

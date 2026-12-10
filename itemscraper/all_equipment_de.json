@@ -13161,7 +13161,7 @@
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+                    "formatted": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
                 },
                 {
                     "int_minimum": 183,
@@ -545779,7 +545779,7 @@
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "{{spell,31720,1::Dofus der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
+                    "formatted": "{{spell,31720,1::Erwachen der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf)."
                 },
                 {
                     "int_minimum": 1,
@@ -546664,8 +546664,8 @@
                     "formatted": "-3 % Wasserresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Feuerresistenz",
                         "id": 37,
@@ -546673,12 +546673,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Feuerresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -546686,12 +546686,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 bis 2 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "2 Schaden"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -546699,15 +546699,15 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitalität"
                 }
             ],
             "is_weapon": false,
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Set der Drachaunen"
+                "name": "Kohlensaurier-Set"
             }
         },
         {
@@ -546738,8 +546738,8 @@
                     "formatted": "-3 % Wasserresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Feuerresistenz",
                         "id": 37,
@@ -546747,12 +546747,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Feuerresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 6,
-                    "int_maximum": 10,
+                    "int_minimum": 10,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -546760,12 +546760,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "6 bis +10 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "10 Vitalität"
                 },
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546773,15 +546773,15 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 bis +100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 }
             ],
             "is_weapon": false,
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Set der Drachaunen"
+                "name": "Kohlensaurier-Set"
             }
         },
         {
@@ -546799,8 +546799,8 @@
             "description": "Ein Hammerschlag wird reichen, um das Feuer in eurem Inneren neu zu entfachen.",
             "effects": [
                 {
-                    "int_minimum": 51,
-                    "int_maximum": 100,
+                    "int_minimum": 100,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Initiative",
                         "id": 24,
@@ -546808,12 +546808,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "51 bis +100 Initiative"
+                    "ignore_int_max": true,
+                    "formatted": "100 Initiative"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -546821,12 +546821,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "15 Schlagkraft"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Feuerresistenz",
                         "id": 37,
@@ -546834,8 +546834,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Feuerresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Feuerresistenz"
                 },
                 {
                     "int_minimum": -3,
@@ -546881,7 +546881,7 @@
             "pods": 1,
             "parent_set": {
                 "id": 1107,
-                "name": "Set der Drachaunen"
+                "name": "Kohlensaurier-Set"
             },
             "critical_hit_probability": 40,
             "critical_hit_bonus": 5,
@@ -546904,7 +546904,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17720-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17720-128.png"
             },
-            "description": "Wyvern sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal.",
+            "description": "Tatzephyrwürmer sind Kreaturen mit großen, seidigen Schwingen. Ihre Federn sind das Erbe des Smaragd-Drachen, Aerafal.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -546920,8 +546920,8 @@
                     "formatted": "-3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Luftresistenz",
                         "id": 16,
@@ -546929,12 +546929,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Luftresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -546942,8 +546942,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 bis 2 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "2 Schaden"
                 },
                 {
                     "int_minimum": 1,
@@ -547007,8 +547007,8 @@
                     "formatted": "-3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Luftresistenz",
                         "id": 16,
@@ -547016,12 +547016,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Luftresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547029,12 +547029,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "15 Vitalität"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Ausweichen",
                         "id": 59,
@@ -547042,8 +547042,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis +4 Ausweichen"
+                    "ignore_int_max": true,
+                    "formatted": "4 Ausweichen"
                 }
             ],
             "is_weapon": false,
@@ -547065,7 +547065,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/5113-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/5113-128.png"
             },
-            "description": "Die Wyvern haben messerscharfe Federn entwickelt, um sich verteidigen zu können.",
+            "description": "Die Tatzephyrwürmer haben messerscharfe Federn entwickelt, um sich verteidigen zu können.",
             "effects": [
                 {
                     "int_minimum": -3,
@@ -547081,8 +547081,8 @@
                     "formatted": "-3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Luftresistenz",
                         "id": 16,
@@ -547090,12 +547090,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Luftresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -547103,12 +547103,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +20 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "20 Schlagkraft"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Ausweichen",
                         "id": 59,
@@ -547116,8 +547116,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis +4 Ausweichen"
+                    "ignore_int_max": true,
+                    "formatted": "4 Ausweichen"
                 },
                 {
                     "int_minimum": 6,
@@ -547189,8 +547189,8 @@
                     "formatted": "-3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Erdresistenz",
                         "id": 63,
@@ -547198,12 +547198,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis +3% Erdresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547211,8 +547211,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 bis +30 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitalität"
                 },
                 {
                     "int_minimum": 1,
@@ -547241,8 +547241,8 @@
                     "formatted": "71 max."
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Blocken",
                         "id": 26,
@@ -547250,8 +547250,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis +4 Blocken"
+                    "ignore_int_max": true,
+                    "formatted": "4 Blocken"
                 }
             ],
             "is_weapon": false,
@@ -547289,8 +547289,8 @@
                     "formatted": "-3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Erdresistenz",
                         "id": 63,
@@ -547298,12 +547298,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis +3% Erdresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547311,12 +547311,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +20 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitalität"
                 },
                 {
-                    "int_minimum": 1,
-                    "int_maximum": 2,
+                    "int_minimum": 2,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -547324,8 +547324,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "1 bis 2 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "2 Schaden"
                 }
             ],
             "is_weapon": false,
@@ -547363,8 +547363,8 @@
                     "formatted": "-3% Luftresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Erdresistenz",
                         "id": 63,
@@ -547372,12 +547372,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis +3% Erdresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Erdresistenz"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -547385,12 +547385,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +25 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "25 Schlagkraft"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Blocken",
                         "id": 26,
@@ -547398,8 +547398,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis +4 Blocken"
+                    "ignore_int_max": true,
+                    "formatted": "4 Blocken"
                 },
                 {
                     "int_minimum": 42,
@@ -547445,8 +547445,8 @@
             "description": "Ebenkröten haben ein Herz aus Stein und sind bekannt für ihre Kaltblütigkeit. Diese Eigenschaft soll angeblich ein Überbleibsel aus ihrem Dasein als Schattenseelen sein.",
             "effects": [
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Erdschaden",
                         "id": 15,
@@ -547454,12 +547454,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6 Resistenz gegen Erdschaden"
+                    "ignore_int_max": true,
+                    "formatted": "6 Resistenz gegen Erdschaden"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Feuerschaden",
                         "id": 14,
@@ -547467,12 +547467,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6 Resistenz gegen Feuerschaden"
+                    "ignore_int_max": true,
+                    "formatted": "6 Resistenz gegen Feuerschaden"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Wasserschaden",
                         "id": 82,
@@ -547480,12 +547480,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6 Resistenz gegen Wasserschaden"
+                    "ignore_int_max": true,
+                    "formatted": "6 Resistenz gegen Wasserschaden"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Luftschaden",
                         "id": 60,
@@ -547493,8 +547493,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6 Resistenz gegen Luftschaden"
+                    "ignore_int_max": true,
+                    "formatted": "6 Resistenz gegen Luftschaden"
                 },
                 {
                     "int_minimum": 1,
@@ -547532,8 +547532,8 @@
             "description": "Ein Perlmeleon lässt sich durch nichts aus der Ruhe bringen. Ob Regen, Schnee oder Sturm, ob bedroht oder vor Gericht gestellt: Das Perlmeleon bleibt ungerührt, als wäre es aus Marmor gemeißelt.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Weisheit",
                         "id": 10,
@@ -547541,12 +547541,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Weisheit"
+                    "ignore_int_max": true,
+                    "formatted": "15 Weisheit"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -547554,12 +547554,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 5 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "5 Schaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Erdschaden",
                         "id": 15,
@@ -547567,12 +547567,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4 Resistenz gegen Erdschaden"
+                    "ignore_int_max": true,
+                    "formatted": "4 Resistenz gegen Erdschaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Feuerschaden",
                         "id": 14,
@@ -547580,12 +547580,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4 Resistenz gegen Feuerschaden"
+                    "ignore_int_max": true,
+                    "formatted": "4 Resistenz gegen Feuerschaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Wasserschaden",
                         "id": 82,
@@ -547593,12 +547593,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4 Resistenz gegen Wasserschaden"
+                    "ignore_int_max": true,
+                    "formatted": "4 Resistenz gegen Wasserschaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Resistenz gegen Luftschaden",
                         "id": 60,
@@ -547606,12 +547606,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4 Resistenz gegen Luftschaden"
+                    "ignore_int_max": true,
+                    "formatted": "4 Resistenz gegen Luftschaden"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547619,8 +547619,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 bis +30 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "30 Vitalität"
                 }
             ],
             "is_weapon": false,
@@ -547645,8 +547645,8 @@
             "description": "Anders als die Echokatrizen sind die Alabastrizen besonnene Tiere, die erst überlegen und dann handeln. Bis das Urteil fällt, halten sie bestimmt die Füße still.",
             "effects": [
                 {
-                    "int_minimum": 31,
-                    "int_maximum": 40,
+                    "int_minimum": 40,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547654,12 +547654,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "31 bis +40 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "40 Vitalität"
                 },
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Weisheit",
                         "id": 10,
@@ -547667,12 +547667,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Weisheit"
+                    "ignore_int_max": true,
+                    "formatted": "15 Weisheit"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -547680,8 +547680,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 bis +30 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "30 Schlagkraft"
                 },
                 {
                     "int_minimum": 6,
@@ -547766,8 +547766,8 @@
             "description": "Drachseelerone sind wilde, blutrünstige Seelen. Dieses Temperament soll angeblich ein Überbleibsel aus ihrem früheren Leben sein, bevor sie zu Schattenseelen wurden.",
             "effects": [
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 5,
+                    "int_minimum": 5,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -547775,12 +547775,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 5 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "5 Schaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutralresistenz",
                         "id": 34,
@@ -547788,8 +547788,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4% Neutralresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutralresistenz"
                 },
                 {
                     "int_minimum": 1,
@@ -547892,8 +547892,8 @@
             "description": "Das Chamäleseelschatten lauert stets im Dunkeln. Es ist eine gerissene Seele, die sich jeder Lage anzupassen weiß.",
             "effects": [
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 20,
+                    "int_minimum": 20,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -547901,12 +547901,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +20 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "20 Vitalität"
                 },
                 {
-                    "int_minimum": 21,
-                    "int_maximum": 30,
+                    "int_minimum": 30,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -547914,12 +547914,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "21 bis +30 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "30 Schlagkraft"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutralresistenz",
                         "id": 34,
@@ -547927,8 +547927,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4% Neutralresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutralresistenz"
                 },
                 {
                     "int_minimum": 1,
@@ -548018,8 +548018,8 @@
             "description": "Echokatrizen sind Seelen, die es nirgendwo lange aushalten. Ihre Unberechenbarkeit macht sie umso gefährlicher.",
             "effects": [
                 {
-                    "int_minimum": 11,
-                    "int_maximum": 15,
+                    "int_minimum": 15,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -548027,12 +548027,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "11 bis +15 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "15 Schlagkraft"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -548040,12 +548040,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "4 Schaden"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Neutralresistenz",
                         "id": 34,
@@ -548053,8 +548053,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4% Neutralresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "4% Neutralresistenz"
                 },
                 {
                     "int_minimum": -4,
@@ -548135,8 +548135,8 @@
                     "formatted": "Entzug von 16 bis 17 Punkten im Element Neutral"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -548144,8 +548144,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +25 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "25 Vitalität"
                 }
             ],
             "is_weapon": true,
@@ -548191,8 +548191,8 @@
                     "formatted": "-3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Wasserresistenz",
                         "id": 17,
@@ -548200,12 +548200,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Wasserresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Wasserresistenz"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -548213,8 +548213,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 bis +50 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitalität"
                 },
                 {
                     "int_minimum": 1,
@@ -548243,8 +548243,8 @@
                     "formatted": "423 max."
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% KT",
                         "id": 29,
@@ -548252,8 +548252,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6% KT"
+                    "ignore_int_max": true,
+                    "formatted": "6% KT"
                 }
             ],
             "is_weapon": false,
@@ -548291,8 +548291,8 @@
                     "formatted": "-3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Wasserresistenz",
                         "id": 17,
@@ -548300,12 +548300,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Wasserresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Wasserresistenz"
                 },
                 {
-                    "int_minimum": 3,
-                    "int_maximum": 4,
+                    "int_minimum": 4,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% KT",
                         "id": 29,
@@ -548313,12 +548313,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "3 bis 4% KT"
+                    "ignore_int_max": true,
+                    "formatted": "4% KT"
                 },
                 {
-                    "int_minimum": 4,
-                    "int_maximum": 6,
+                    "int_minimum": 6,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schaden",
                         "id": 30,
@@ -548326,8 +548326,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "4 bis 6 Schaden"
+                    "ignore_int_max": true,
+                    "formatted": "6 Schaden"
                 }
             ],
             "is_weapon": false,
@@ -548365,8 +548365,8 @@
                     "formatted": "-3% Feuerresistenz"
                 },
                 {
-                    "int_minimum": 2,
-                    "int_maximum": 3,
+                    "int_minimum": 3,
+                    "int_maximum": 0,
                     "type": {
                         "name": "% Wasserresistenz",
                         "id": 17,
@@ -548374,12 +548374,12 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "2 bis 3% Wasserresistenz"
+                    "ignore_int_max": true,
+                    "formatted": "3% Wasserresistenz"
                 },
                 {
-                    "int_minimum": 41,
-                    "int_maximum": 50,
+                    "int_minimum": 50,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Vitalität",
                         "id": 9,
@@ -548387,8 +548387,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "41 bis +50 Vitalität"
+                    "ignore_int_max": true,
+                    "formatted": "50 Vitalität"
                 },
                 {
                     "int_minimum": 26,
@@ -548404,8 +548404,8 @@
                     "formatted": "26 bis 37 Wasserschaden"
                 },
                 {
-                    "int_minimum": 16,
-                    "int_maximum": 25,
+                    "int_minimum": 25,
+                    "int_maximum": 0,
                     "type": {
                         "name": "Schlagkraft",
                         "id": 32,
@@ -548413,8 +548413,8 @@
                         "is_active": false
                     },
                     "ignore_int_min": false,
-                    "ignore_int_max": false,
-                    "formatted": "16 bis +25 Schlagkraft"
+                    "ignore_int_max": true,
+                    "formatted": "25 Schlagkraft"
                 }
             ],
             "is_weapon": true,
@@ -548444,12 +548444,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/10371-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/10371-128.png"
             },
-            "description": "[!] La colère est comme un feu sauvage, si vous ne la contrôlez pas, elle vous consume.",
+            "description": "Wut ist wie ein Lauffeuer: Wenn ihr sie nicht beherrscht, verzehrt sie euch.",
             "recipe": [
                 {
                     "item_ankama_id": 34719,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548669,7 +548669,7 @@
                 {
                     "item_ankama_id": 34720,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -548876,7 +548876,7 @@
                 {
                     "item_ankama_id": 34721,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34878,
@@ -549104,7 +549104,7 @@
                 {
                     "item_ankama_id": 34722,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549324,7 +549324,7 @@
                 {
                     "item_ankama_id": 34723,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549531,7 +549531,7 @@
                 {
                     "item_ankama_id": 34724,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34880,
@@ -549754,12 +549754,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/1344-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/1344-128.png"
             },
-            "description": "[!] Le plus lourd fardeau, c'est d'exister sans vivre.",
+            "description": "Die schwerste Last ist es, zu existieren, ohne zu leben.",
             "recipe": [
                 {
                     "item_ankama_id": 34725,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -549992,7 +549992,7 @@
                 {
                     "item_ankama_id": 34726,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550212,7 +550212,7 @@
                 {
                     "item_ankama_id": 34727,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34879,
@@ -550427,7 +550427,7 @@
                 {
                     "item_ankama_id": 34728,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550634,7 +550634,7 @@
                 {
                     "item_ankama_id": 34729,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -550893,7 +550893,7 @@
                 {
                     "item_ankama_id": 34730,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34882,
@@ -551207,12 +551207,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/1346-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/1346-128.png"
             },
-            "description": "[!] « Le thé doit être amer comme la vie, mousseux comme l'amour et sucré comme la mort. »\n\n— un Bellaphone de la nécropole Ébène",
+            "description": "„Tee muss bitter sein wie das Leben, schaumig wie die Liebe und süß wie der Tod.“\n\n— ein Bellaphon aus der Ebenholz-Nekropole",
             "recipe": [
                 {
                     "item_ankama_id": 34731,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551419,7 +551419,7 @@
                 {
                     "item_ankama_id": 34732,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551613,7 +551613,7 @@
                 {
                     "item_ankama_id": 34733,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34881,
@@ -551862,12 +551862,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/11391-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/11391-128.png"
             },
-            "description": "[!] « Protéger le lac sacré ». Ce fut la mission confiée à Tiama lorsqu'elle répondit à l'appel du dragon turquoise, Aguabrial.",
+            "description": "„Den heiligen See beschützen“. Das war die Mission, die Tiama anvertraut wurde, als sie dem Ruf des türkisfarbenen Drachen Aguabrial folgte.",
             "recipe": [
                 {
                     "item_ankama_id": 34734,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552095,12 +552095,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/10373-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/10373-128.png"
             },
-            "description": "[!] Au commencement, six dragons Primordiaux déposèrent leurs Dofus sur le Monde des Dix, créant la Source. Cette île rocheuse, semblable à un œuf de dragon brisé, est un sanctuaire de jardins suspendus et de mangroves. En son cœur, six rivières de Wakfu liquide, une pour chaque Dofus, convergent vers un lac central, emportant avec elles des éclats de coquilles enchantées.",
+            "description": "Am Anfang legten sechs Urdrachen ihre Dofus in der Welt der Zehn ab und erschufen so die Quelle. Diese felsige Insel, die einem zerbrochenen Drachenei gleicht, ist ein Heiligtum aus hängenden Gärten und Mangroven. In ihrem Herzen fließen sechs Flüsse aus flüssigem Wakfu, einer für jedes Dofus, zu einem zentralen See zusammen und tragen verzauberte Schalensplitter mit sich.",
             "recipe": [
                 {
                     "item_ankama_id": 34735,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,
@@ -552320,7 +552320,7 @@
                 {
                     "item_ankama_id": 34736,
                     "item_subtype": "equipment",
-                    "quantity": 1
+                    "quantity": 20
                 },
                 {
                     "item_ankama_id": 34883,

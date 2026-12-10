@@ -10237,7 +10237,7 @@
     "de": "Zersprungener Spiegel",
     "en": "Broken Mirror",
     "es": "Espejo Roto",
-    "fr": "Tiama",
+    "fr": "Miroir brisé",
     "pt": "Espelho Quebrado"
   },
   "Broken Mirror - Echo": {
@@ -13207,6 +13207,13 @@
     "es": "Carbosaurios",
     "fr": "Charbosaures",
     "pt": "Carvossauros"
+  },
+  "Charcosaurs (Adventure Mode)": {
+    "de": "Kohlensaurier (Abenteuermodus)",
+    "en": "Charcosaurs (Adventure Mode)",
+    "es": "Carbosaurios (Modo Aventura)",
+    "fr": "Charbosaures (mode aventure)",
+    "pt": "Carvossauros (modo aventura)"
   },
   "Charge": {
     "de": "Stürmen",
@@ -24589,6 +24596,13 @@
     "es": "Eco",
     "fr": "Écho",
     "pt": "Eco"
+  },
+  "Echo (Adventure Mode)": {
+    "de": "Echo (Abenteuermodus)",
+    "en": "Echo (Adventure Mode)",
+    "es": "Eco (Modo Aventura)",
+    "fr": "Écho (mode aventure)",
+    "pt": "Eco (modo aventura)"
   },
   "Echo - Weakness": {
     "de": "Echo – Schwächung",
@@ -38097,7 +38111,7 @@
     "de": "Beerdigung",
     "en": "Inhumation",
     "es": "Inhumación",
-    "fr": "Djebel",
+    "fr": "Inhumation",
     "pt": "Inumação"
   },
   "Initiadon": {
@@ -39339,6 +39353,13 @@
     "fr": "Les Dents de la Mer de Sable",
     "pt": "Dentes do Mar de Areia"
   },
+  "Jebel": {
+    "de": "Bergmassiv",
+    "en": "Jebel",
+    "es": "Yebel",
+    "fr": "Djebel",
+    "pt": "Djebel"
+  },
   "Jellifier": {
     "de": "Gelierer",
     "en": "Jellifier",
@@ -39548,6 +39569,13 @@
     "es": "Merodeo Metálico",
     "fr": "Maraude à la Joie",
     "pt": "Saque a Dor"
+  },
+  "Judge's Denial": {
+    "de": "Leugnung der Richterin",
+    "en": "Judge's Denial",
+    "es": "Negación de la Jueza",
+    "fr": "Déni de la Juge",
+    "pt": "Negação da Juíza"
   },
   "Judgement of the Scales": {
     "de": "Urteil der Waage",
@@ -53787,6 +53815,13 @@
     "fr": "Célérité du Piou",
     "pt": "Velocidade do Piu"
   },
+  "Place Switch": {
+    "de": "Positionstausch",
+    "en": "Place Switch",
+    "es": "Intercambio de Posición",
+    "fr": "Échange de position",
+    "pt": "Troca de Lugar"
+  },
   "Placeboom": {
     "de": "Placeboom",
     "en": "Placeboom",
@@ -58575,6 +58610,13 @@
     "fr": "Rémission",
     "pt": "Remissão"
   },
+  "Removes all Prismatic Lights": {
+    "de": "Entfernt alle Prismatischen Lichter",
+    "en": "Removes all Prismatic Lights",
+    "es": "Retira todas las Luces Prismáticas",
+    "fr": "Retire toutes les Lumières Prismatiques",
+    "pt": "Retira todas as Luzes Prismáticas"
+  },
   "Renegade": {
     "de": "Abtrünniger",
     "en": "Renegade",
@@ -61164,6 +61206,20 @@
     "es": "Sakuteiki",
     "fr": "Sakuteiki",
     "pt": "Sakuteiki"
+  },
+  "Salamandrakes": {
+    "de": "Drachaunen",
+    "en": "Salamandrakes",
+    "es": "Mandragones",
+    "fr": "Mandragons",
+    "pt": "Mandragões"
+  },
+  "Salamandrakes (Adventure Mode)": {
+    "de": "Drachaune (Abenteuermodus)",
+    "en": "Salamandrakes (Adventure Mode)",
+    "es": "Mandragones (Modo Aventura)",
+    "fr": "Mandragons (mode aventure)",
+    "pt": "Mandragões (modo aventura)"
   },
   "Salammbô": {
     "de": "Salambo",
@@ -72330,6 +72386,13 @@
     "fr": "Sortilège de La Bête",
     "pt": "Feitiço da Besta"
   },
+  "The Bellaphone Lineage": {
+    "de": "Die Bellaphon-Familie",
+    "en": "The Bellaphone Lineage",
+    "es": "El linaje belíade",
+    "fr": "La Lignée Bellaphone",
+    "pt": "As linhagens de Beléfone"
+  },
   "The Best Defence": {
     "de": "Angriff ist die beste Verteidigung",
     "en": "The Best Defence",
@@ -73113,6 +73176,13 @@
     "es": "Brinco de Wey Mago",
     "fr": "Bond du Wa Mage",
     "pt": "Salto do Wei Mago"
+  },
+  "Tiama": {
+    "de": "Tiama",
+    "en": "Tiama",
+    "es": "Tiama",
+    "fr": "Tiama",
+    "pt": "Tiama"
   },
   "Tiama's Memory": {
     "de": "Erinnerung von Tiama",
@@ -81863,6 +81933,13 @@
     "es": "[!] Balestra du Dopeul",
     "fr": "Balestra du Dopeul",
     "pt": "Balestra"
+  },
+  "[!] Ballon d'air": {
+    "de": "[!] Ballon d'air",
+    "en": "[!] Ballon d'air",
+    "es": "[!] Ballon d'air",
+    "fr": "Ballon d'air",
+    "pt": "[!] Ballon d'air"
   },
   "[!] Barbare": {
     "de": "[!] Barbare",

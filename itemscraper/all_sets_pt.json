@@ -122843,7 +122843,7 @@
         },
         {
             "ankama_id": 1107,
-            "name": "Conjunto dos Mandragões",
+            "name": "Conjunto dos Carvossauros",
             "items": 3,
             "level": 15,
             "contains_cosmetics": false,
@@ -123635,7 +123635,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação."
+                        "formatted": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele (acumula até 4 vezes). Os efeitos são reduzidos pela metade se o inimigo for uma invocação."
                     }
                 ],
                 "3": [
@@ -123676,7 +123676,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação."
+                        "formatted": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele (acumula até 4 vezes). Os efeitos são reduzidos pela metade se o inimigo for uma invocação."
                     }
                 ]
             },

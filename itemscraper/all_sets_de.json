@@ -122843,7 +122843,7 @@
         },
         {
             "ankama_id": 1107,
-            "name": "Set der Drachaunen",
+            "name": "Kohlensaurier-Set",
             "items": 3,
             "level": 15,
             "contains_cosmetics": false,
@@ -123635,7 +123635,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+                        "formatted": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
                     }
                 ],
                 "3": [
@@ -123676,7 +123676,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
+                        "formatted": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert."
                     }
                 ]
             },

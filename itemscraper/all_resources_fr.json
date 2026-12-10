@@ -60227,7 +60227,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60240,7 +60240,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60277,7 +60277,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60290,7 +60290,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60327,7 +60327,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60340,7 +60340,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60377,7 +60377,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60390,7 +60390,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60427,7 +60427,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
-                        "id": 537,
+                        "id": 549,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60440,7 +60440,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60477,7 +60477,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Transforme les caractéristiques élémentaires offensives vers la Puissance",
-                        "id": 538,
+                        "id": 550,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60490,7 +60490,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Draconique : empêche l'utilisation des runes de forgemagie, de transcendance et draconiques",
-                        "id": 76,
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69495,7 +69495,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69537,7 +69537,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69579,7 +69579,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69621,7 +69621,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69663,7 +69663,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69705,7 +69705,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69747,7 +69747,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69789,7 +69789,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69831,7 +69831,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69873,7 +69873,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69915,7 +69915,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -69957,7 +69957,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70169,7 +70169,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70211,7 +70211,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70253,7 +70253,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70295,7 +70295,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70337,7 +70337,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70379,7 +70379,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70569,7 +70569,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70611,7 +70611,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70653,7 +70653,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70695,7 +70695,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70737,7 +70737,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -70779,7 +70779,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71021,7 +71021,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71063,7 +71063,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71105,7 +71105,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71147,7 +71147,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71189,7 +71189,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71231,7 +71231,7 @@
                     "int_maximum": 800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71456,7 +71456,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71503,7 +71503,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71550,7 +71550,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71597,7 +71597,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71644,7 +71644,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71691,7 +71691,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -71968,7 +71968,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72015,7 +72015,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72062,7 +72062,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72109,7 +72109,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72156,7 +72156,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72203,7 +72203,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72458,7 +72458,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72505,7 +72505,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72552,7 +72552,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72599,7 +72599,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72646,7 +72646,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72693,7 +72693,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -72970,7 +72970,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73017,7 +73017,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73064,7 +73064,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73111,7 +73111,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73158,7 +73158,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73205,7 +73205,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73460,7 +73460,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73507,7 +73507,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73554,7 +73554,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73601,7 +73601,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73648,7 +73648,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73695,7 +73695,7 @@
                     "int_maximum": 1400,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -73977,7 +73977,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74029,7 +74029,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74081,7 +74081,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74133,7 +74133,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74185,7 +74185,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74237,7 +74237,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74497,7 +74497,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74549,7 +74549,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74601,7 +74601,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74653,7 +74653,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74705,7 +74705,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -74757,7 +74757,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75039,7 +75039,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75091,7 +75091,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75143,7 +75143,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75195,7 +75195,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75247,7 +75247,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75299,7 +75299,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75559,7 +75559,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75611,7 +75611,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75663,7 +75663,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75715,7 +75715,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75767,7 +75767,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -75819,7 +75819,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76101,7 +76101,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76153,7 +76153,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76205,7 +76205,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76257,7 +76257,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76309,7 +76309,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76361,7 +76361,7 @@
                     "int_maximum": 1800,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76626,7 +76626,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76683,7 +76683,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76740,7 +76740,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76797,7 +76797,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76854,7 +76854,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -76911,7 +76911,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77099,7 +77099,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77156,7 +77156,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77213,7 +77213,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77270,7 +77270,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77327,7 +77327,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77384,7 +77384,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77587,7 +77587,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77644,7 +77644,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77701,7 +77701,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77758,7 +77758,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77815,7 +77815,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -77872,7 +77872,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78060,7 +78060,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78117,7 +78117,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78174,7 +78174,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78231,7 +78231,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78288,7 +78288,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78345,7 +78345,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78548,7 +78548,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de perte de Sérénité + (Max)",
-                        "id": 265,
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78605,7 +78605,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de gain de Sérénité + (Max)",
-                        "id": 263,
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78662,7 +78662,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Amour + (Max)",
-                        "id": 268,
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78719,7 +78719,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Endurance + (Max)",
-                        "id": 267,
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78776,7 +78776,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge de Maturité + (Max)",
-                        "id": 270,
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -78833,7 +78833,7 @@
                     "int_maximum": 0,
                     "type": {
                         "name": "Jauge d'Expérience de monture + (Max)",
-                        "id": 269,
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -80617,7 +80617,7 @@
         },
         {
             "ankama_id": 34632,
-            "name": "Revanche d'Émeraude",
+            "name": "Revanche Émeraude",
             "type": {
                 "name": "Clef",
                 "id": 50
@@ -80647,7 +80647,7 @@
         },
         {
             "ankama_id": 34634,
-            "name": "Revanche d'Ébène",
+            "name": "Revanche Ébène",
             "type": {
                 "name": "Clef",
                 "id": 50
@@ -80662,7 +80662,7 @@
         },
         {
             "ankama_id": 34635,
-            "name": "Revanche d'Ivoire",
+            "name": "Revanche Ivoire",
             "type": {
                 "name": "Clef",
                 "id": 50

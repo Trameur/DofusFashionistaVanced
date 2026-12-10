@@ -20021,9 +20021,9 @@ class SpellComboTests(SimpleTestCase):
                               'es': 'enemigo inicial', 'pt': 'inimigo inicial',
                               'de': 'ursprünglichen gegner'},
             'target_uses_ap': {
-                'en': 'when the target uses ap',
+                'en': 'uses ap',
                 'fr': "lorsqu'elle utilise des pa",
-                'es': 'cuando utiliza pa',
+                'es': 'utiliza pa',
                 'pt': 'quando este utiliza pa',
                 'de': 'wenn es ap'},
             'target_uses_mp': {

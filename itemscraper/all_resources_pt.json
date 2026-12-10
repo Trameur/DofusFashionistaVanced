@@ -60226,27 +60226,27 @@
                     "int_minimum": 4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 4"
+                    "formatted": "Transforma as características ofensivas de um elemento no elemento 4"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -60276,27 +60276,27 @@
                     "int_minimum": 2,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 2"
+                    "formatted": "Transforma as características ofensivas de um elemento no elemento 2"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -60326,27 +60326,27 @@
                     "int_minimum": 3,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 3"
+                    "formatted": "Transforma as características ofensivas de um elemento no elemento 3"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -60376,27 +60376,27 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 1"
+                    "formatted": "Transforma as características ofensivas de um elemento no elemento 1"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -60426,27 +60426,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
-                        "id": 537,
+                        "name": "Transforma as características defensivas de um elemento em outro elemento à escolha",
+                        "id": 549,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
+                    "formatted": "Transforma as características defensivas de um elemento em outro elemento à escolha"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -60476,27 +60476,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance",
-                        "id": 538,
+                        "name": "Transforma as características elementais ofensivas em potência",
+                        "id": 550,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance"
+                    "formatted": "Transforma as características elementais ofensivas em potência"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Impede as futuras forjamagias",
-                        "id": 76,
+                        "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Impede as futuras forjamagias"
+                    "formatted": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas"
                 }
             ],
             "pods": 1
@@ -69494,14 +69494,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +2000 (Máx. 800)"
+                    "formatted": "Medidor de Perda de Serenidade +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69536,14 +69536,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +2000 (Máx. 800)"
+                    "formatted": "Medidor de Ganho de Serenidade +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69578,14 +69578,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +2000 (Máx. 800)"
+                    "formatted": "Medidor de Amor +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69620,14 +69620,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +2000 (Máx. 800)"
+                    "formatted": "Medidor de Resistência +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69662,14 +69662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +2000 (Máx. 800)"
+                    "formatted": "Medidor de Maturidade +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69704,14 +69704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +2000 (Máx. 800)"
+                    "formatted": "Medidor de Experiência de Montaria +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69746,14 +69746,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +4000 (Máx. 800)"
+                    "formatted": "Medidor de Perda de Serenidade +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69788,14 +69788,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +4000 (Máx. 800)"
+                    "formatted": "Medidor de Ganho de Serenidade +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69830,14 +69830,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +4000 (Máx. 800)"
+                    "formatted": "Medidor de Amor +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69872,14 +69872,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +4000 (Máx. 800)"
+                    "formatted": "Medidor de Resistência +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69914,14 +69914,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +4000 (Máx. 800)"
+                    "formatted": "Medidor de Maturidade +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69956,14 +69956,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +4000 (Máx. 800)"
+                    "formatted": "Medidor de Experiência de Montaria +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70168,14 +70168,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +6000 (Máx. 800)"
+                    "formatted": "Medidor de Perda de Serenidade +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70210,14 +70210,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +6000 (Máx. 800)"
+                    "formatted": "Medidor de Ganho de Serenidade +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70252,14 +70252,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +6000 (Máx. 800)"
+                    "formatted": "Medidor de Amor +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70294,14 +70294,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +6000 (Máx. 800)"
+                    "formatted": "Medidor de Resistência +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70336,14 +70336,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +6000 (Máx. 800)"
+                    "formatted": "Medidor de Maturidade +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70378,14 +70378,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +6000 (Máx. 800)"
+                    "formatted": "Medidor de Experiência de Montaria +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70568,14 +70568,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +8000 (Máx. 800)"
+                    "formatted": "Medidor de Perda de Serenidade +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70610,14 +70610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +8000 (Máx. 800)"
+                    "formatted": "Medidor de Ganho de Serenidade +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70652,14 +70652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +8000 (Máx. 800)"
+                    "formatted": "Medidor de Amor +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70694,14 +70694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +8000 (Máx. 800)"
+                    "formatted": "Medidor de Resistência +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70736,14 +70736,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +8000 (Máx. 800)"
+                    "formatted": "Medidor de Maturidade +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70778,14 +70778,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +8000 (Máx. 800)"
+                    "formatted": "Medidor de Experiência de Montaria +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71020,14 +71020,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador + (Máx. 800)"
+                    "formatted": "Medidor de Perda de Serenidade + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71062,14 +71062,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador + (Máx. 800)"
+                    "formatted": "Medidor de Ganho de Serenidade + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71104,14 +71104,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda + (Máx. 800)"
+                    "formatted": "Medidor de Amor + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71146,14 +71146,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador + (Máx. 800)"
+                    "formatted": "Medidor de Resistência + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71188,14 +71188,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro + (Máx. 800)"
+                    "formatted": "Medidor de Maturidade + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71230,14 +71230,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura + (Máx. 800)"
+                    "formatted": "Medidor de Experiência de Montaria + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71455,14 +71455,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Perda de Serenidade +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71502,14 +71502,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Ganho de Serenidade +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71549,14 +71549,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Amor +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71596,14 +71596,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Resistência +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71643,14 +71643,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Maturidade +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71690,14 +71690,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +2000 (Máx. 1400)"
+                    "formatted": "Medidor de Experiência de Montaria +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71967,14 +71967,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Perda de Serenidade +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72014,14 +72014,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Ganho de Serenidade +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72061,14 +72061,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Amor +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72108,14 +72108,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Resistência +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72155,14 +72155,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Maturidade +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72202,14 +72202,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +4000 (Máx. 1400)"
+                    "formatted": "Medidor de Experiência de Montaria +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72457,14 +72457,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Perda de Serenidade +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72504,14 +72504,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Ganho de Serenidade +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72551,14 +72551,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Amor +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72598,14 +72598,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Resistência +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72645,14 +72645,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Maturidade +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72692,14 +72692,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +6000 (Máx. 1400)"
+                    "formatted": "Medidor de Experiência de Montaria +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72969,14 +72969,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Perda de Serenidade +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73016,14 +73016,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Ganho de Serenidade +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73063,14 +73063,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Amor +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73110,14 +73110,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Resistência +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73157,14 +73157,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Maturidade +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73204,14 +73204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +8000 (Máx. 1400)"
+                    "formatted": "Medidor de Experiência de Montaria +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73459,14 +73459,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador + (Máx. 1400)"
+                    "formatted": "Medidor de Perda de Serenidade + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73506,14 +73506,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador + (Máx. 1400)"
+                    "formatted": "Medidor de Ganho de Serenidade + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73553,14 +73553,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda + (Máx. 1400)"
+                    "formatted": "Medidor de Amor + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73600,14 +73600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador + (Máx. 1400)"
+                    "formatted": "Medidor de Resistência + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73647,14 +73647,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro + (Máx. 1400)"
+                    "formatted": "Medidor de Maturidade + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73694,14 +73694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura + (Máx. 1400)"
+                    "formatted": "Medidor de Experiência de Montaria + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73976,14 +73976,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Perda de Serenidade +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74028,14 +74028,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Ganho de Serenidade +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74080,14 +74080,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Amor +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74132,14 +74132,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Resistência +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74184,14 +74184,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Maturidade +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74236,14 +74236,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +2000 (Máx. 1800)"
+                    "formatted": "Medidor de Experiência de Montaria +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74496,14 +74496,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Perda de Serenidade +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74548,14 +74548,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Ganho de Serenidade +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74600,14 +74600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Amor +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74652,14 +74652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Resistência +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74704,14 +74704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Maturidade +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74756,14 +74756,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +4000 (Máx. 1800)"
+                    "formatted": "Medidor de Experiência de Montaria +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75038,14 +75038,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Perda de Serenidade +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75090,14 +75090,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Ganho de Serenidade +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75142,14 +75142,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Amor +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75194,14 +75194,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Resistência +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75246,14 +75246,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Maturidade +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75298,14 +75298,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +6000 (Máx. 1800)"
+                    "formatted": "Medidor de Experiência de Montaria +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75558,14 +75558,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Perda de Serenidade +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75610,14 +75610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Ganho de Serenidade +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75662,14 +75662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Amor +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75714,14 +75714,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Resistência +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75766,14 +75766,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Maturidade +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75818,14 +75818,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura +8000 (Máx. 1800)"
+                    "formatted": "Medidor de Experiência de Montaria +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76100,14 +76100,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Esbofeteador + (Máx. 1800)"
+                    "formatted": "Medidor de Perda de Serenidade + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76152,14 +76152,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Acariciador + (Máx. 1800)"
+                    "formatted": "Medidor de Ganho de Serenidade + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76204,14 +76204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Dragobunda + (Máx. 1800)"
+                    "formatted": "Medidor de Amor + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76256,14 +76256,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Fulminador + (Máx. 1800)"
+                    "formatted": "Medidor de Resistência + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76308,14 +76308,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Bebedouro + (Máx. 1800)"
+                    "formatted": "Medidor de Maturidade + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76360,14 +76360,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Medidor de Manjedoura + (Máx. 1800)"
+                    "formatted": "Medidor de Experiência de Montaria + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76625,14 +76625,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Esbofeteador +2000 (Máx. )"
+                    "formatted": "Medidor de Perda de Serenidade +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76682,14 +76682,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Acariciador +2000 (Máx. )"
+                    "formatted": "Medidor de Ganho de Serenidade +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76739,14 +76739,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Dragobunda +2000 (Máx. )"
+                    "formatted": "Medidor de Amor +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76796,14 +76796,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Fulminador +2000 (Máx. )"
+                    "formatted": "Medidor de Resistência +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76853,14 +76853,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Bebedouro +2000 (Máx. )"
+                    "formatted": "Medidor de Maturidade +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76910,14 +76910,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Manjedoura +2000 (Máx. )"
+                    "formatted": "Medidor de Experiência de Montaria +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77098,14 +77098,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Esbofeteador +4000 (Máx. )"
+                    "formatted": "Medidor de Perda de Serenidade +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77155,14 +77155,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Acariciador +4000 (Máx. )"
+                    "formatted": "Medidor de Ganho de Serenidade +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77212,14 +77212,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Dragobunda +4000 (Máx. )"
+                    "formatted": "Medidor de Amor +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77269,14 +77269,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Fulminador +4000 (Máx. )"
+                    "formatted": "Medidor de Resistência +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77326,14 +77326,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Bebedouro +4000 (Máx. )"
+                    "formatted": "Medidor de Maturidade +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77383,14 +77383,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Manjedoura +4000 (Máx. )"
+                    "formatted": "Medidor de Experiência de Montaria +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77586,14 +77586,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Esbofeteador +6000 (Máx. )"
+                    "formatted": "Medidor de Perda de Serenidade +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77643,14 +77643,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Acariciador +6000 (Máx. )"
+                    "formatted": "Medidor de Ganho de Serenidade +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77700,14 +77700,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Dragobunda +6000 (Máx. )"
+                    "formatted": "Medidor de Amor +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77757,14 +77757,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Fulminador +6000 (Máx. )"
+                    "formatted": "Medidor de Resistência +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77814,14 +77814,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Bebedouro +6000 (Máx. )"
+                    "formatted": "Medidor de Maturidade +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77871,14 +77871,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Manjedoura +6000 (Máx. )"
+                    "formatted": "Medidor de Experiência de Montaria +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78059,14 +78059,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Esbofeteador +8000 (Máx. )"
+                    "formatted": "Medidor de Perda de Serenidade +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78116,14 +78116,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Acariciador +8000 (Máx. )"
+                    "formatted": "Medidor de Ganho de Serenidade +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78173,14 +78173,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Dragobunda +8000 (Máx. )"
+                    "formatted": "Medidor de Amor +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78230,14 +78230,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Fulminador +8000 (Máx. )"
+                    "formatted": "Medidor de Resistência +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78287,14 +78287,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Bebedouro +8000 (Máx. )"
+                    "formatted": "Medidor de Maturidade +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78344,14 +78344,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Manjedoura +8000 (Máx. )"
+                    "formatted": "Medidor de Experiência de Montaria +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78547,14 +78547,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Esbofeteador + (Máx.)",
-                        "id": 265,
+                        "name": "Medidor de Perda de Serenidade + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Esbofeteador + (Máx. )"
+                    "formatted": "Medidor de Perda de Serenidade + (máx. )"
                 }
             ],
             "pods": 1
@@ -78604,14 +78604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Acariciador + (Máx.)",
-                        "id": 263,
+                        "name": "Medidor de Ganho de Serenidade + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Acariciador + (Máx. )"
+                    "formatted": "Medidor de Ganho de Serenidade + (máx. )"
                 }
             ],
             "pods": 1
@@ -78661,14 +78661,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Dragobunda + (Máx.)",
-                        "id": 268,
+                        "name": "Medidor de Amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Dragobunda + (Máx. )"
+                    "formatted": "Medidor de Amor + (máx. )"
                 }
             ],
             "pods": 1
@@ -78718,14 +78718,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Fulminador + (Máx.)",
-                        "id": 267,
+                        "name": "Medidor de Resistência + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Fulminador + (Máx. )"
+                    "formatted": "Medidor de Resistência + (máx. )"
                 }
             ],
             "pods": 1
@@ -78775,14 +78775,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Bebedouro + (Máx.)",
-                        "id": 270,
+                        "name": "Medidor de Maturidade + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Bebedouro + (Máx. )"
+                    "formatted": "Medidor de Maturidade + (máx. )"
                 }
             ],
             "pods": 1
@@ -78832,14 +78832,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Medidor de Manjedoura + (Máx.)",
-                        "id": 269,
+                        "name": "Medidor de Experiência de Montaria + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Medidor de Manjedoura + (Máx. )"
+                    "formatted": "Medidor de Experiência de Montaria + (máx. )"
                 }
             ],
             "pods": 1
@@ -80797,7 +80797,7 @@
         },
         {
             "ankama_id": 34880,
-            "name": "Bico de Vouivern",
+            "name": "Bico de Zefivern",
             "type": {
                 "name": "Osso",
                 "id": 2
