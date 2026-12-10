@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "",
+            "description": "Cuando VIII empieza a verlo todo rojo, sus adversarios no suelen durar mucho.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "",
+            "description": "Según los demás demonios, el fuerte carácter de VIII no tiene nada que envidiar al de la mismísima Medianoche.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113589,7 +113589,7 @@
         },
         {
             "ankama_id": 34951,
-            "name": "Traje matizado de la Demonio VIII",
+            "name": "Hombreras matizadas de la Demonio VIII",
             "type": {
                 "name": "Hombrera",
                 "id": 248
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "",
+            "description": "Como VIII, tendrás que estar siempre listo para luchar si quieres conservar tu reputación de guerrero implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113619,7 +113619,7 @@
         },
         {
             "ankama_id": 34952,
-            "name": "Traje de la Demonio VIII",
+            "name": "Hombreras de la Demonio VIII",
             "type": {
                 "name": "Hombrera",
                 "id": 248
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "",
+            "description": "Como VIII, tendrás que estar siempre listo para luchar si quieres conservar tu reputación de guerrero implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "",
+            "description": "Según los demás demonios, el fuerte carácter de VIII no tiene nada que envidiar al de la mismísima Medianoche.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "",
+            "description": "Cuando VIII empieza a verlo todo rojo, sus adversarios no suelen durar mucho.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113735,7 +113735,7 @@
         },
         {
             "ankama_id": 34955,
-            "name": "Cuernos matizados de la Demonio VIII",
+            "name": "Casco matizado de la Demonio VIII",
             "type": {
                 "name": "Sombrero de apariencia",
                 "id": 6
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "",
+            "description": "Demonio de la octava Hora, VIII es una guerrera de verdad. ¡Incluso se dice que haría palidecer de miedo y de envidia a cualquier demonio mínimamente «viril»!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113778,7 +113778,7 @@
         },
         {
             "ankama_id": 34956,
-            "name": "Cuernos de la Demonio VIII",
+            "name": "Casco de la Demonio VIII",
             "type": {
                 "name": "Sombrero de apariencia",
                 "id": 6
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "",
+            "description": "Demonio de la octava Hora, VIII es una guerrera de verdad. ¡Incluso se dice que haría palidecer de miedo y de envidia a cualquier demonio mínimamente «viril»!",
             "effects": [
                 {
                     "int_minimum": 0,

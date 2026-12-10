@@ -6018,11 +6018,11 @@
                 "Emote"
             ]
         ],
-        "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons.",
+        "special_spell_en": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons.",
         "special_spell_fr": "{{spell,8393,1::Vert Émeraude}} :\n• Lorsque le porteur termine son tour, il gagne 100% de son niveau en bouclier pendant 1 tour pour chaque ennemi à son contact (cumulable 4 fois). Les effets sont réduits de moitié si l'ennemi est une invocation.",
-        "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación.",
-        "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele. Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
-        "special_spell_de": "{{spell,8393,1::Smaragdgrün}}:\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Reichweite 100 % seiner Stufe als Schild. Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert.",
+        "special_spell_es": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación.",
+        "special_spell_pt": "{{spell,8393,1::Verde-Esmeralda}}:\n• Quando o portador termina seu turno, ele ganha 100% de seu nível em escudo durante 1 turno por inimigo em contato com ele (acumula até 4 vezes). Os efeitos são reduzidos pela metade se o inimigo for uma invocação.",
+        "special_spell_de": "{{spell,8393,1::Smaragdgrün:}}\n• Am Rundenende erhält der Träger 1 Runde lang für jeden Gegner in Nahkampfentfernung 100 % seiner Stufe als Schildpunkte (4 Mal kumulierbar). Handelt es sich beim Gegner um eine Beschwörung, werden die Wirkungen um die Hälfte verringert.",
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/23002-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3/v1/img/item/23002-64.png",
         "dofustouch": false,
@@ -191833,11 +191833,11 @@
                 "Experience x% (excluding arenas)"
             ]
         ],
-        "special_spell_en": "{{spell,31720,1::Source Dofus}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight).",
+        "special_spell_en": "{{spell,31720,1::Source Awakening}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight).",
         "special_spell_fr": "{{spell,31720,1::Éveil de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
-        "special_spell_es": "{{spell,31720,1::Dofus de la Fuente}}:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate).",
-        "special_spell_pt": "{{spell,31720,1::Dofus da Fonte}}:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate).",
-        "special_spell_de": "{{spell,31720,1::Dofus der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf).",
+        "special_spell_es": "{{spell,31720,1::Despertar de la Fuente}}:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate).",
+        "special_spell_pt": "{{spell,31720,1::Despertar da Fonte}}:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate).",
+        "special_spell_de": "{{spell,31720,1::Erwachen der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf).",
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/23040-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3/v1/img/item/23040-64.png",
         "dofustouch": false,
@@ -192245,18 +192245,18 @@
                 "% Water Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Fire Resist"
             ],
             [
-                1,
                 2,
+                null,
                 "Damage"
             ],
             [
-                11,
                 15,
+                null,
                 "Vitality"
             ]
         ],
@@ -192282,18 +192282,18 @@
                 "% Water Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Fire Resist"
             ],
             [
-                6,
                 10,
+                null,
                 "Vitality"
             ],
             [
-                51,
                 100,
+                null,
                 "Initiative"
             ]
         ],
@@ -192322,18 +192322,18 @@
         "crit_bonus": 5,
         "stats": [
             [
-                51,
                 100,
+                null,
                 "Initiative"
             ],
             [
-                11,
                 15,
+                null,
                 "Power"
             ],
             [
-                2,
                 3,
+                null,
                 "% Fire Resist"
             ],
             [
@@ -192374,13 +192374,13 @@
                 "% Earth Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Air Resist"
             ],
             [
-                1,
                 2,
+                null,
                 "Damage"
             ],
             [
@@ -192416,18 +192416,18 @@
                 "% Earth Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Air Resist"
             ],
             [
-                11,
                 15,
+                null,
                 "Vitality"
             ],
             [
-                3,
                 4,
+                null,
                 "Dodge"
             ]
         ],
@@ -192461,18 +192461,18 @@
                 "% Earth Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Air Resist"
             ],
             [
-                16,
                 20,
+                null,
                 "Power"
             ],
             [
-                3,
                 4,
+                null,
                 "Dodge"
             ],
             [
@@ -192508,13 +192508,13 @@
                 "% Air Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Earth Resist"
             ],
             [
-                21,
                 30,
+                null,
                 "Vitality"
             ],
             [
@@ -192528,8 +192528,8 @@
                 "Max."
             ],
             [
-                3,
                 4,
+                null,
                 "Lock"
             ]
         ],
@@ -192555,18 +192555,18 @@
                 "% Air Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Earth Resist"
             ],
             [
-                16,
                 20,
+                null,
                 "Vitality"
             ],
             [
-                1,
                 2,
+                null,
                 "Damage"
             ]
         ],
@@ -192600,18 +192600,18 @@
                 "% Air Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Earth Resist"
             ],
             [
-                16,
                 25,
+                null,
                 "Power"
             ],
             [
-                3,
                 4,
+                null,
                 "Lock"
             ],
             [
@@ -192637,23 +192637,23 @@
         "level": 31,
         "stats": [
             [
-                4,
                 6,
+                null,
                 "Earth Resist"
             ],
             [
-                4,
                 6,
+                null,
                 "Fire Resist"
             ],
             [
-                4,
                 6,
+                null,
                 "Water Resist"
             ],
             [
-                4,
                 6,
+                null,
                 "Air Resist"
             ],
             [
@@ -192679,38 +192679,38 @@
         "level": 33,
         "stats": [
             [
-                11,
                 15,
+                null,
                 "Wisdom"
             ],
             [
-                3,
                 5,
+                null,
                 "Damage"
             ],
             [
-                3,
                 4,
+                null,
                 "Earth Resist"
             ],
             [
-                3,
                 4,
+                null,
                 "Fire Resist"
             ],
             [
-                3,
                 4,
+                null,
                 "Water Resist"
             ],
             [
-                3,
                 4,
+                null,
                 "Air Resist"
             ],
             [
-                21,
                 30,
+                null,
                 "Vitality"
             ]
         ],
@@ -192739,18 +192739,18 @@
         "crit_bonus": 6,
         "stats": [
             [
-                31,
                 40,
+                null,
                 "Vitality"
             ],
             [
-                11,
                 15,
+                null,
                 "Wisdom"
             ],
             [
-                21,
                 30,
+                null,
                 "Power"
             ],
             [
@@ -192791,13 +192791,13 @@
         "level": 26,
         "stats": [
             [
-                3,
                 5,
+                null,
                 "Damage"
             ],
             [
-                3,
                 4,
+                null,
                 "% Neutral Resist"
             ],
             [
@@ -192848,18 +192848,18 @@
         "level": 28,
         "stats": [
             [
-                16,
                 20,
+                null,
                 "Vitality"
             ],
             [
-                21,
                 30,
+                null,
                 "Power"
             ],
             [
-                3,
                 4,
+                null,
                 "% Neutral Resist"
             ],
             [
@@ -192913,18 +192913,18 @@
         "crit_bonus": 0,
         "stats": [
             [
-                11,
                 15,
+                null,
                 "Power"
             ],
             [
-                3,
                 4,
+                null,
                 "Damage"
             ],
             [
-                3,
                 4,
+                null,
                 "% Neutral Resist"
             ],
             [
@@ -192958,8 +192958,8 @@
                 "(Neutral steal)"
             ],
             [
-                16,
                 25,
+                null,
                 "Vitality"
             ]
         ],
@@ -192985,13 +192985,13 @@
                 "% Fire Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Water Resist"
             ],
             [
-                41,
                 50,
+                null,
                 "Vitality"
             ],
             [
@@ -193005,8 +193005,8 @@
                 "Max."
             ],
             [
-                4,
                 6,
+                null,
                 "Critical Hits"
             ]
         ],
@@ -193032,18 +193032,18 @@
                 "% Fire Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Water Resist"
             ],
             [
-                3,
                 4,
+                null,
                 "Critical Hits"
             ],
             [
-                4,
                 6,
+                null,
                 "Damage"
             ]
         ],
@@ -193077,13 +193077,13 @@
                 "% Fire Resist"
             ],
             [
-                2,
                 3,
+                null,
                 "% Water Resist"
             ],
             [
-                41,
                 50,
+                null,
                 "Vitality"
             ],
             [
@@ -193092,8 +193092,8 @@
                 "(Water damage)"
             ],
             [
-                16,
                 25,
+                null,
                 "Power"
             ]
         ],

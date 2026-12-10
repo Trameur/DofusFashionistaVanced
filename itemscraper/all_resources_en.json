@@ -60226,27 +60226,27 @@
                     "int_minimum": 4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Converts offensive characteristics from one element to the element",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 4"
+                    "formatted": "Converts offensive characteristics from one element to the 4 element"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -60276,27 +60276,27 @@
                     "int_minimum": 2,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Converts offensive characteristics from one element to the element",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 2"
+                    "formatted": "Converts offensive characteristics from one element to the 2 element"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -60326,27 +60326,27 @@
                     "int_minimum": 3,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Converts offensive characteristics from one element to the element",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 3"
+                    "formatted": "Converts offensive characteristics from one element to the 3 element"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -60376,27 +60376,27 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Converts offensive characteristics from one element to the element",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 1"
+                    "formatted": "Converts offensive characteristics from one element to the 1 element"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -60426,27 +60426,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
-                        "id": 537,
+                        "name": "Converts defensive characteristics from one element to another element of your choice",
+                        "id": 549,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
+                    "formatted": "Converts defensive characteristics from one element to another element of your choice"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -60476,27 +60476,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance",
-                        "id": 538,
+                        "name": "Converts the offensive elemental characteristics to Power",
+                        "id": 550,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance"
+                    "formatted": "Converts the offensive elemental characteristics to Power"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "No future smithmagic",
-                        "id": 76,
+                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "No future smithmagic"
+                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
                 }
             ],
             "pods": 1
@@ -69494,14 +69494,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +2000 (max 800)"
+                    "formatted": "Serenity Loss Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69536,14 +69536,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +2000 (max 800)"
+                    "formatted": "Serenity Gain Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69578,14 +69578,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +2000 (max 800)"
+                    "formatted": "Love Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69620,14 +69620,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +2000 (max 800)"
+                    "formatted": "Endurance Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69662,14 +69662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +2000 (max 800)"
+                    "formatted": "Maturity Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69704,14 +69704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +2000 (max 800)"
+                    "formatted": "Mount Experience Gauge +2000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69746,14 +69746,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +4000 (max 800)"
+                    "formatted": "Serenity Loss Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69788,14 +69788,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +4000 (max 800)"
+                    "formatted": "Serenity Gain Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69830,14 +69830,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +4000 (max 800)"
+                    "formatted": "Love Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69872,14 +69872,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +4000 (max 800)"
+                    "formatted": "Endurance Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69914,14 +69914,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +4000 (max 800)"
+                    "formatted": "Maturity Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -69956,14 +69956,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +4000 (max 800)"
+                    "formatted": "Mount Experience Gauge +4000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70168,14 +70168,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +6000 (max 800)"
+                    "formatted": "Serenity Loss Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70210,14 +70210,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +6000 (max 800)"
+                    "formatted": "Serenity Gain Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70252,14 +70252,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +6000 (max 800)"
+                    "formatted": "Love Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70294,14 +70294,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +6000 (max 800)"
+                    "formatted": "Endurance Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70336,14 +70336,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +6000 (max 800)"
+                    "formatted": "Maturity Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70378,14 +70378,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +6000 (max 800)"
+                    "formatted": "Mount Experience Gauge +6000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70568,14 +70568,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +8000 (max 800)"
+                    "formatted": "Serenity Loss Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70610,14 +70610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +8000 (max 800)"
+                    "formatted": "Serenity Gain Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70652,14 +70652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +8000 (max 800)"
+                    "formatted": "Love Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70694,14 +70694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +8000 (max 800)"
+                    "formatted": "Endurance Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70736,14 +70736,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +8000 (max 800)"
+                    "formatted": "Maturity Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -70778,14 +70778,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +8000 (max 800)"
+                    "formatted": "Mount Experience Gauge +8000 (Max 800)"
                 }
             ],
             "pods": 1
@@ -71020,14 +71020,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge + (max 800)"
+                    "formatted": "Serenity Loss Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71062,14 +71062,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge + (max 800)"
+                    "formatted": "Serenity Gain Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71104,14 +71104,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge + (max 800)"
+                    "formatted": "Love Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71146,14 +71146,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge + (max 800)"
+                    "formatted": "Endurance Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71188,14 +71188,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge + (max 800)"
+                    "formatted": "Maturity Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71230,14 +71230,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge + (max 800)"
+                    "formatted": "Mount Experience Gauge + (Max 800)"
                 }
             ],
             "pods": 1
@@ -71455,14 +71455,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +2000 (max 1400)"
+                    "formatted": "Serenity Loss Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71502,14 +71502,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +2000 (max 1400)"
+                    "formatted": "Serenity Gain Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71549,14 +71549,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +2000 (max 1400)"
+                    "formatted": "Love Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71596,14 +71596,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +2000 (max 1400)"
+                    "formatted": "Endurance Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71643,14 +71643,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +2000 (max 1400)"
+                    "formatted": "Maturity Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71690,14 +71690,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +2000 (max 1400)"
+                    "formatted": "Mount Experience Gauge +2000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -71967,14 +71967,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +4000 (max 1400)"
+                    "formatted": "Serenity Loss Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72014,14 +72014,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +4000 (max 1400)"
+                    "formatted": "Serenity Gain Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72061,14 +72061,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +4000 (max 1400)"
+                    "formatted": "Love Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72108,14 +72108,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +4000 (max 1400)"
+                    "formatted": "Endurance Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72155,14 +72155,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +4000 (max 1400)"
+                    "formatted": "Maturity Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72202,14 +72202,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +4000 (max 1400)"
+                    "formatted": "Mount Experience Gauge +4000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72457,14 +72457,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +6000 (max 1400)"
+                    "formatted": "Serenity Loss Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72504,14 +72504,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +6000 (max 1400)"
+                    "formatted": "Serenity Gain Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72551,14 +72551,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +6000 (max 1400)"
+                    "formatted": "Love Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72598,14 +72598,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +6000 (max 1400)"
+                    "formatted": "Endurance Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72645,14 +72645,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +6000 (max 1400)"
+                    "formatted": "Maturity Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72692,14 +72692,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +6000 (max 1400)"
+                    "formatted": "Mount Experience Gauge +6000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -72969,14 +72969,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +8000 (max 1400)"
+                    "formatted": "Serenity Loss Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73016,14 +73016,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +8000 (max 1400)"
+                    "formatted": "Serenity Gain Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73063,14 +73063,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +8000 (max 1400)"
+                    "formatted": "Love Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73110,14 +73110,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +8000 (max 1400)"
+                    "formatted": "Endurance Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73157,14 +73157,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +8000 (max 1400)"
+                    "formatted": "Maturity Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73204,14 +73204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +8000 (max 1400)"
+                    "formatted": "Mount Experience Gauge +8000 (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73459,14 +73459,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge + (max 1400)"
+                    "formatted": "Serenity Loss Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73506,14 +73506,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge + (max 1400)"
+                    "formatted": "Serenity Gain Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73553,14 +73553,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge + (max 1400)"
+                    "formatted": "Love Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73600,14 +73600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge + (max 1400)"
+                    "formatted": "Endurance Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73647,14 +73647,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge + (max 1400)"
+                    "formatted": "Maturity Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73694,14 +73694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge + (max 1400)"
+                    "formatted": "Mount Experience Gauge + (Max 1400)"
                 }
             ],
             "pods": 1
@@ -73976,14 +73976,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +2000 (max 1800)"
+                    "formatted": "Serenity Loss Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74028,14 +74028,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +2000 (max 1800)"
+                    "formatted": "Serenity Gain Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74080,14 +74080,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +2000 (max 1800)"
+                    "formatted": "Love Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74132,14 +74132,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +2000 (max 1800)"
+                    "formatted": "Endurance Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74184,14 +74184,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +2000 (max 1800)"
+                    "formatted": "Maturity Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74236,14 +74236,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +2000 (max 1800)"
+                    "formatted": "Mount Experience Gauge +2000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74496,14 +74496,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +4000 (max 1800)"
+                    "formatted": "Serenity Loss Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74548,14 +74548,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +4000 (max 1800)"
+                    "formatted": "Serenity Gain Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74600,14 +74600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +4000 (max 1800)"
+                    "formatted": "Love Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74652,14 +74652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +4000 (max 1800)"
+                    "formatted": "Endurance Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74704,14 +74704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +4000 (max 1800)"
+                    "formatted": "Maturity Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -74756,14 +74756,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +4000 (max 1800)"
+                    "formatted": "Mount Experience Gauge +4000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75038,14 +75038,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +6000 (max 1800)"
+                    "formatted": "Serenity Loss Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75090,14 +75090,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +6000 (max 1800)"
+                    "formatted": "Serenity Gain Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75142,14 +75142,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +6000 (max 1800)"
+                    "formatted": "Love Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75194,14 +75194,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +6000 (max 1800)"
+                    "formatted": "Endurance Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75246,14 +75246,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +6000 (max 1800)"
+                    "formatted": "Maturity Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75298,14 +75298,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +6000 (max 1800)"
+                    "formatted": "Mount Experience Gauge +6000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75558,14 +75558,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge +8000 (max 1800)"
+                    "formatted": "Serenity Loss Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75610,14 +75610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge +8000 (max 1800)"
+                    "formatted": "Serenity Gain Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75662,14 +75662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge +8000 (max 1800)"
+                    "formatted": "Love Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75714,14 +75714,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge +8000 (max 1800)"
+                    "formatted": "Endurance Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75766,14 +75766,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge +8000 (max 1800)"
+                    "formatted": "Maturity Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -75818,14 +75818,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge +8000 (max 1800)"
+                    "formatted": "Mount Experience Gauge +8000 (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76100,14 +76100,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Slapper Gauge + (max 1800)"
+                    "formatted": "Serenity Loss Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76152,14 +76152,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Patter Gauge + (max 1800)"
+                    "formatted": "Serenity Gain Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76204,14 +76204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Dragobutt Gauge + (max 1800)"
+                    "formatted": "Love Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76256,14 +76256,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Lightning Thrower Gauge + (max 1800)"
+                    "formatted": "Endurance Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76308,14 +76308,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Drinking Trough Gauge + (max 1800)"
+                    "formatted": "Maturity Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76360,14 +76360,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Manger Gauge + (max 1800)"
+                    "formatted": "Mount Experience Gauge + (Max 1800)"
                 }
             ],
             "pods": 1
@@ -76625,14 +76625,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Slapper Gauge +2000 (max )"
+                    "formatted": "Serenity Loss Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76682,14 +76682,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Patter Gauge +2000 (max )"
+                    "formatted": "Serenity Gain Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76739,14 +76739,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Dragobutt Gauge +2000 (max )"
+                    "formatted": "Love Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76796,14 +76796,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Lightning Thrower Gauge +2000 (max )"
+                    "formatted": "Endurance Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76853,14 +76853,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Drinking Trough Gauge +2000 (max )"
+                    "formatted": "Maturity Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -76910,14 +76910,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Manger Gauge +2000 (max )"
+                    "formatted": "Mount Experience Gauge +2000 (Max )"
                 }
             ],
             "pods": 1
@@ -77098,14 +77098,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Slapper Gauge +4000 (max )"
+                    "formatted": "Serenity Loss Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77155,14 +77155,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Patter Gauge +4000 (max )"
+                    "formatted": "Serenity Gain Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77212,14 +77212,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Dragobutt Gauge +4000 (max )"
+                    "formatted": "Love Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77269,14 +77269,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Lightning Thrower Gauge +4000 (max )"
+                    "formatted": "Endurance Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77326,14 +77326,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Drinking Trough Gauge +4000 (max )"
+                    "formatted": "Maturity Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77383,14 +77383,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Manger Gauge +4000 (max )"
+                    "formatted": "Mount Experience Gauge +4000 (Max )"
                 }
             ],
             "pods": 1
@@ -77586,14 +77586,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Slapper Gauge +6000 (max )"
+                    "formatted": "Serenity Loss Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77643,14 +77643,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Patter Gauge +6000 (max )"
+                    "formatted": "Serenity Gain Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77700,14 +77700,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Dragobutt Gauge +6000 (max )"
+                    "formatted": "Love Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77757,14 +77757,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Lightning Thrower Gauge +6000 (max )"
+                    "formatted": "Endurance Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77814,14 +77814,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Drinking Trough Gauge +6000 (max )"
+                    "formatted": "Maturity Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -77871,14 +77871,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Manger Gauge +6000 (max )"
+                    "formatted": "Mount Experience Gauge +6000 (Max )"
                 }
             ],
             "pods": 1
@@ -78059,14 +78059,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Slapper Gauge +8000 (max )"
+                    "formatted": "Serenity Loss Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78116,14 +78116,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Patter Gauge +8000 (max )"
+                    "formatted": "Serenity Gain Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78173,14 +78173,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Dragobutt Gauge +8000 (max )"
+                    "formatted": "Love Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78230,14 +78230,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Lightning Thrower Gauge +8000 (max )"
+                    "formatted": "Endurance Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78287,14 +78287,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Drinking Trough Gauge +8000 (max )"
+                    "formatted": "Maturity Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78344,14 +78344,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Manger Gauge +8000 (max )"
+                    "formatted": "Mount Experience Gauge +8000 (Max )"
                 }
             ],
             "pods": 1
@@ -78547,14 +78547,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Slapper Gauge + (max)",
-                        "id": 265,
+                        "name": "Serenity Loss Gauge + (Max)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Slapper Gauge + (max )"
+                    "formatted": "Serenity Loss Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -78604,14 +78604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Patter Gauge + (max)",
-                        "id": 263,
+                        "name": "Serenity Gain Gauge + (Max)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Patter Gauge + (max )"
+                    "formatted": "Serenity Gain Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -78661,14 +78661,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dragobutt Gauge + (max)",
-                        "id": 268,
+                        "name": "Love Gauge + (Max)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dragobutt Gauge + (max )"
+                    "formatted": "Love Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -78718,14 +78718,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Lightning Thrower Gauge + (max)",
-                        "id": 267,
+                        "name": "Endurance Gauge + (Max)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Lightning Thrower Gauge + (max )"
+                    "formatted": "Endurance Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -78775,14 +78775,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drinking Trough Gauge + (max)",
-                        "id": 270,
+                        "name": "Maturity Gauge + (Max)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drinking Trough Gauge + (max )"
+                    "formatted": "Maturity Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -78832,14 +78832,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Manger Gauge + (max)",
-                        "id": 269,
+                        "name": "Mount Experience Gauge + (Max)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Manger Gauge + (max )"
+                    "formatted": "Mount Experience Gauge + (Max )"
                 }
             ],
             "pods": 1
@@ -80797,7 +80797,7 @@
         },
         {
             "ankama_id": 34880,
-            "name": "Wyngvern Beak",
+            "name": "Zephyvern Beak",
             "type": {
                 "name": "Bone",
                 "id": 2
@@ -80822,7 +80822,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24548-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24548-128.png"
             },
-            "description": "This substance appears to be all that remains of an umbranima. You can find a tremendous amount of it at the bottom of the Well of Souls.",
+            "description": "This substance appears to be all that remains of an Umbranima. You can find a tremendous amount of it at the bottom of the Well of Souls.",
             "pods": 1
         },
         {

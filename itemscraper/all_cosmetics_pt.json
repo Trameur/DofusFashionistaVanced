@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "",
+            "description": "Quando VIII começa a ver tudo vermelho, seus adversários geralmente não duram muito.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "",
+            "description": "Segundo os outros demônios, o temperamento forte de VIII não fica nada atrás do da própria Meia-Noite.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113589,7 +113589,7 @@
         },
         {
             "ankama_id": 34951,
-            "name": "Traje Matizado da Demônia VIII",
+            "name": "Ombreiras Matizadas da Demônia VIII",
             "type": {
                 "name": "Ombreira",
                 "id": 248
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "",
+            "description": "Assim como VIII, você precisará estar sempre pronto para lutar se quiser manter sua reputação de guerreiro implacável.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113619,7 +113619,7 @@
         },
         {
             "ankama_id": 34952,
-            "name": "Traje da Demônia VIII",
+            "name": "Ombreiras da Demônia VIII",
             "type": {
                 "name": "Ombreira",
                 "id": 248
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "",
+            "description": "Assim como VIII, você precisará estar sempre pronto para lutar se quiser manter sua reputação de guerreiro implacável.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "",
+            "description": "Segundo os outros demônios, o temperamento forte de VIII não fica nada atrás do da própria Meia-Noite.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "",
+            "description": "Quando VIII começa a ver tudo vermelho, seus adversários geralmente não duram muito.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113735,7 +113735,7 @@
         },
         {
             "ankama_id": 34955,
-            "name": "Chifres Matizados da Demônia VIII",
+            "name": "Capacete Matizado da Demônia VIII",
             "type": {
                 "name": "Chapéu de aparência",
                 "id": 6
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "",
+            "description": "Demônia da oitava Hora, VIII é uma guerreira de verdade. Dizem até que ela faria qualquer demônio minimamente “viril” empalidecer de medo e inveja!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113778,7 +113778,7 @@
         },
         {
             "ankama_id": 34956,
-            "name": "Chifres da Demônia VIII",
+            "name": "Capacete da Demônia VIII",
             "type": {
                 "name": "Chapéu de aparência",
                 "id": 6
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "",
+            "description": "Demônia da oitava Hora, VIII é uma guerreira de verdade. Dizem até que ela faria qualquer demônio minimamente “viril” empalidecer de medo e inveja!",
             "effects": [
                 {
                     "int_minimum": 0,

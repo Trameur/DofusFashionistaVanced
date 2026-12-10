@@ -60226,27 +60226,27 @@
                     "int_minimum": 4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Pasa características ofensivas de un elemento al elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 4"
+                    "formatted": "Pasa características ofensivas de un elemento al elemento 4"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60276,27 +60276,27 @@
                     "int_minimum": 2,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Pasa características ofensivas de un elemento al elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 2"
+                    "formatted": "Pasa características ofensivas de un elemento al elemento 2"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60326,27 +60326,27 @@
                     "int_minimum": 3,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Pasa características ofensivas de un elemento al elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 3"
+                    "formatted": "Pasa características ofensivas de un elemento al elemento 3"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60376,27 +60376,27 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément",
-                        "id": 536,
+                        "name": "Pasa características ofensivas de un elemento al elemento",
+                        "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques offensives d'un élément vers l'élément 1"
+                    "formatted": "Pasa características ofensivas de un elemento al elemento 1"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60426,27 +60426,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix",
-                        "id": 537,
+                        "name": "Pasa características defensivas de un elemento a otro elemento que se elija",
+                        "id": 549,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme des caractéristiques défensives d'un élément vers un autre élément au choix"
+                    "formatted": "Pasa características defensivas de un elemento a otro elemento que se elija"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60476,27 +60476,27 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance",
-                        "id": 538,
+                        "name": "Pasa las características elementales ofensivas a la potencia",
+                        "id": 550,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "[!] Transforme les caractéristiques élémentaires offensives vers la Puissance"
+                    "formatted": "Pasa las características elementales ofensivas a la potencia"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Ninguna forjamagia futura",
-                        "id": 76,
+                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 548,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Ninguna forjamagia futura"
+                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -69494,14 +69494,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +2000 (máx. 800)"
+                    "formatted": "Indicador de pérdida de serenidad +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69536,14 +69536,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +2000 (máx. 800)"
+                    "formatted": "Indicador de aumento de serenidad +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69578,14 +69578,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +2000 (máx. 800)"
+                    "formatted": "Indicador de amor +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69620,14 +69620,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +2000 (máx. 800)"
+                    "formatted": "Indicador de aguante +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69662,14 +69662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +2000 (máx. 800)"
+                    "formatted": "Indicador de madurez +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69704,14 +69704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +2000 (máx. 800)"
+                    "formatted": "Indicador de experiencia de montura +2000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69746,14 +69746,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +4000 (máx. 800)"
+                    "formatted": "Indicador de pérdida de serenidad +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69788,14 +69788,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +4000 (máx. 800)"
+                    "formatted": "Indicador de aumento de serenidad +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69830,14 +69830,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +4000 (máx. 800)"
+                    "formatted": "Indicador de amor +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69872,14 +69872,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +4000 (máx. 800)"
+                    "formatted": "Indicador de aguante +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69914,14 +69914,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +4000 (máx. 800)"
+                    "formatted": "Indicador de madurez +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -69956,14 +69956,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +4000 (máx. 800)"
+                    "formatted": "Indicador de experiencia de montura +4000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70168,14 +70168,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +6000 (máx. 800)"
+                    "formatted": "Indicador de pérdida de serenidad +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70210,14 +70210,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +6000 (máx. 800)"
+                    "formatted": "Indicador de aumento de serenidad +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70252,14 +70252,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +6000 (máx. 800)"
+                    "formatted": "Indicador de amor +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70294,14 +70294,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +6000 (máx. 800)"
+                    "formatted": "Indicador de aguante +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70336,14 +70336,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +6000 (máx. 800)"
+                    "formatted": "Indicador de madurez +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70378,14 +70378,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +6000 (máx. 800)"
+                    "formatted": "Indicador de experiencia de montura +6000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70568,14 +70568,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +8000 (máx. 800)"
+                    "formatted": "Indicador de pérdida de serenidad +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70610,14 +70610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +8000 (máx. 800)"
+                    "formatted": "Indicador de aumento de serenidad +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70652,14 +70652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +8000 (máx. 800)"
+                    "formatted": "Indicador de amor +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70694,14 +70694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +8000 (máx. 800)"
+                    "formatted": "Indicador de aguante +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70736,14 +70736,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +8000 (máx. 800)"
+                    "formatted": "Indicador de madurez +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -70778,14 +70778,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +8000 (máx. 800)"
+                    "formatted": "Indicador de experiencia de montura +8000 (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71020,14 +71020,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora + (máx. 800)"
+                    "formatted": "Indicador de pérdida de serenidad + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71062,14 +71062,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador + (máx. 800)"
+                    "formatted": "Indicador de aumento de serenidad + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71104,14 +71104,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas + (máx. 800)"
+                    "formatted": "Indicador de amor + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71146,14 +71146,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora + (máx. 800)"
+                    "formatted": "Indicador de aguante + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71188,14 +71188,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero + (máx. 800)"
+                    "formatted": "Indicador de madurez + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71230,14 +71230,14 @@
                     "int_minimum": 100,
                     "int_maximum": 800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre + (máx. 800)"
+                    "formatted": "Indicador de experiencia de montura + (máx. 800)"
                 }
             ],
             "pods": 1
@@ -71455,14 +71455,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +2000 (máx. 1400)"
+                    "formatted": "Indicador de pérdida de serenidad +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71502,14 +71502,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +2000 (máx. 1400)"
+                    "formatted": "Indicador de aumento de serenidad +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71549,14 +71549,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +2000 (máx. 1400)"
+                    "formatted": "Indicador de amor +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71596,14 +71596,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +2000 (máx. 1400)"
+                    "formatted": "Indicador de aguante +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71643,14 +71643,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +2000 (máx. 1400)"
+                    "formatted": "Indicador de madurez +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71690,14 +71690,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +2000 (máx. 1400)"
+                    "formatted": "Indicador de experiencia de montura +2000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -71967,14 +71967,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +4000 (máx. 1400)"
+                    "formatted": "Indicador de pérdida de serenidad +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72014,14 +72014,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +4000 (máx. 1400)"
+                    "formatted": "Indicador de aumento de serenidad +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72061,14 +72061,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +4000 (máx. 1400)"
+                    "formatted": "Indicador de amor +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72108,14 +72108,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +4000 (máx. 1400)"
+                    "formatted": "Indicador de aguante +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72155,14 +72155,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +4000 (máx. 1400)"
+                    "formatted": "Indicador de madurez +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72202,14 +72202,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +4000 (máx. 1400)"
+                    "formatted": "Indicador de experiencia de montura +4000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72457,14 +72457,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +6000 (máx. 1400)"
+                    "formatted": "Indicador de pérdida de serenidad +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72504,14 +72504,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +6000 (máx. 1400)"
+                    "formatted": "Indicador de aumento de serenidad +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72551,14 +72551,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +6000 (máx. 1400)"
+                    "formatted": "Indicador de amor +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72598,14 +72598,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +6000 (máx. 1400)"
+                    "formatted": "Indicador de aguante +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72645,14 +72645,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +6000 (máx. 1400)"
+                    "formatted": "Indicador de madurez +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72692,14 +72692,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +6000 (máx. 1400)"
+                    "formatted": "Indicador de experiencia de montura +6000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -72969,14 +72969,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +8000 (máx. 1400)"
+                    "formatted": "Indicador de pérdida de serenidad +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73016,14 +73016,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +8000 (máx. 1400)"
+                    "formatted": "Indicador de aumento de serenidad +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73063,14 +73063,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +8000 (máx. 1400)"
+                    "formatted": "Indicador de amor +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73110,14 +73110,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +8000 (máx. 1400)"
+                    "formatted": "Indicador de aguante +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73157,14 +73157,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +8000 (máx. 1400)"
+                    "formatted": "Indicador de madurez +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73204,14 +73204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +8000 (máx. 1400)"
+                    "formatted": "Indicador de experiencia de montura +8000 (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73459,14 +73459,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora + (máx. 1400)"
+                    "formatted": "Indicador de pérdida de serenidad + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73506,14 +73506,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador + (máx. 1400)"
+                    "formatted": "Indicador de aumento de serenidad + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73553,14 +73553,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas + (máx. 1400)"
+                    "formatted": "Indicador de amor + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73600,14 +73600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora + (máx. 1400)"
+                    "formatted": "Indicador de aguante + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73647,14 +73647,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero + (máx. 1400)"
+                    "formatted": "Indicador de madurez + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73694,14 +73694,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1400,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre + (máx. 1400)"
+                    "formatted": "Indicador de experiencia de montura + (máx. 1400)"
                 }
             ],
             "pods": 1
@@ -73976,14 +73976,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +2000 (máx. 1800)"
+                    "formatted": "Indicador de pérdida de serenidad +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74028,14 +74028,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +2000 (máx. 1800)"
+                    "formatted": "Indicador de aumento de serenidad +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74080,14 +74080,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +2000 (máx. 1800)"
+                    "formatted": "Indicador de amor +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74132,14 +74132,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +2000 (máx. 1800)"
+                    "formatted": "Indicador de aguante +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74184,14 +74184,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +2000 (máx. 1800)"
+                    "formatted": "Indicador de madurez +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74236,14 +74236,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +2000 (máx. 1800)"
+                    "formatted": "Indicador de experiencia de montura +2000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74496,14 +74496,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +4000 (máx. 1800)"
+                    "formatted": "Indicador de pérdida de serenidad +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74548,14 +74548,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +4000 (máx. 1800)"
+                    "formatted": "Indicador de aumento de serenidad +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74600,14 +74600,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +4000 (máx. 1800)"
+                    "formatted": "Indicador de amor +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74652,14 +74652,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +4000 (máx. 1800)"
+                    "formatted": "Indicador de aguante +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74704,14 +74704,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +4000 (máx. 1800)"
+                    "formatted": "Indicador de madurez +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -74756,14 +74756,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +4000 (máx. 1800)"
+                    "formatted": "Indicador de experiencia de montura +4000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75038,14 +75038,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +6000 (máx. 1800)"
+                    "formatted": "Indicador de pérdida de serenidad +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75090,14 +75090,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +6000 (máx. 1800)"
+                    "formatted": "Indicador de aumento de serenidad +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75142,14 +75142,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +6000 (máx. 1800)"
+                    "formatted": "Indicador de amor +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75194,14 +75194,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +6000 (máx. 1800)"
+                    "formatted": "Indicador de aguante +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75246,14 +75246,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +6000 (máx. 1800)"
+                    "formatted": "Indicador de madurez +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75298,14 +75298,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +6000 (máx. 1800)"
+                    "formatted": "Indicador de experiencia de montura +6000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75558,14 +75558,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora +8000 (máx. 1800)"
+                    "formatted": "Indicador de pérdida de serenidad +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75610,14 +75610,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador +8000 (máx. 1800)"
+                    "formatted": "Indicador de aumento de serenidad +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75662,14 +75662,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas +8000 (máx. 1800)"
+                    "formatted": "Indicador de amor +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75714,14 +75714,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora +8000 (máx. 1800)"
+                    "formatted": "Indicador de aguante +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75766,14 +75766,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero +8000 (máx. 1800)"
+                    "formatted": "Indicador de madurez +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -75818,14 +75818,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre +8000 (máx. 1800)"
+                    "formatted": "Indicador de experiencia de montura +8000 (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76100,14 +76100,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de aporreadora + (máx. 1800)"
+                    "formatted": "Indicador de pérdida de serenidad + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76152,14 +76152,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de acariciador + (máx. 1800)"
+                    "formatted": "Indicador de aumento de serenidad + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76204,14 +76204,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de dragonalgas + (máx. 1800)"
+                    "formatted": "Indicador de amor + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76256,14 +76256,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de fulminadora + (máx. 1800)"
+                    "formatted": "Indicador de aguante + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76308,14 +76308,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de abrevadero + (máx. 1800)"
+                    "formatted": "Indicador de madurez + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76360,14 +76360,14 @@
                     "int_minimum": 100,
                     "int_maximum": 1800,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": false,
-                    "formatted": "Indicador de pesebre + (máx. 1800)"
+                    "formatted": "Indicador de experiencia de montura + (máx. 1800)"
                 }
             ],
             "pods": 1
@@ -76625,14 +76625,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de aporreadora +2000 (máx. )"
+                    "formatted": "Indicador de pérdida de serenidad +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76682,14 +76682,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de acariciador +2000 (máx. )"
+                    "formatted": "Indicador de aumento de serenidad +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76739,14 +76739,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de dragonalgas +2000 (máx. )"
+                    "formatted": "Indicador de amor +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76796,14 +76796,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de fulminadora +2000 (máx. )"
+                    "formatted": "Indicador de aguante +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76853,14 +76853,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de abrevadero +2000 (máx. )"
+                    "formatted": "Indicador de madurez +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -76910,14 +76910,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de pesebre +2000 (máx. )"
+                    "formatted": "Indicador de experiencia de montura +2000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77098,14 +77098,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de aporreadora +4000 (máx. )"
+                    "formatted": "Indicador de pérdida de serenidad +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77155,14 +77155,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de acariciador +4000 (máx. )"
+                    "formatted": "Indicador de aumento de serenidad +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77212,14 +77212,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de dragonalgas +4000 (máx. )"
+                    "formatted": "Indicador de amor +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77269,14 +77269,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de fulminadora +4000 (máx. )"
+                    "formatted": "Indicador de aguante +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77326,14 +77326,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de abrevadero +4000 (máx. )"
+                    "formatted": "Indicador de madurez +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77383,14 +77383,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de pesebre +4000 (máx. )"
+                    "formatted": "Indicador de experiencia de montura +4000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77586,14 +77586,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de aporreadora +6000 (máx. )"
+                    "formatted": "Indicador de pérdida de serenidad +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77643,14 +77643,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de acariciador +6000 (máx. )"
+                    "formatted": "Indicador de aumento de serenidad +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77700,14 +77700,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de dragonalgas +6000 (máx. )"
+                    "formatted": "Indicador de amor +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77757,14 +77757,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de fulminadora +6000 (máx. )"
+                    "formatted": "Indicador de aguante +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77814,14 +77814,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de abrevadero +6000 (máx. )"
+                    "formatted": "Indicador de madurez +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -77871,14 +77871,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de pesebre +6000 (máx. )"
+                    "formatted": "Indicador de experiencia de montura +6000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78059,14 +78059,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de aporreadora +8000 (máx. )"
+                    "formatted": "Indicador de pérdida de serenidad +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78116,14 +78116,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de acariciador +8000 (máx. )"
+                    "formatted": "Indicador de aumento de serenidad +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78173,14 +78173,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de dragonalgas +8000 (máx. )"
+                    "formatted": "Indicador de amor +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78230,14 +78230,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de fulminadora +8000 (máx. )"
+                    "formatted": "Indicador de aguante +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78287,14 +78287,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de abrevadero +8000 (máx. )"
+                    "formatted": "Indicador de madurez +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78344,14 +78344,14 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de pesebre +8000 (máx. )"
+                    "formatted": "Indicador de experiencia de montura +8000 (máx. )"
                 }
             ],
             "pods": 1
@@ -78547,14 +78547,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de aporreadora + (máx.)",
-                        "id": 265,
+                        "name": "Indicador de pérdida de serenidad + (máx.)",
+                        "id": 543,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de aporreadora + (máx. )"
+                    "formatted": "Indicador de pérdida de serenidad + (máx. )"
                 }
             ],
             "pods": 1
@@ -78604,14 +78604,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de acariciador + (máx.)",
-                        "id": 263,
+                        "name": "Indicador de aumento de serenidad + (máx.)",
+                        "id": 546,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de acariciador + (máx. )"
+                    "formatted": "Indicador de aumento de serenidad + (máx. )"
                 }
             ],
             "pods": 1
@@ -78661,14 +78661,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de dragonalgas + (máx.)",
-                        "id": 268,
+                        "name": "Indicador de amor + (máx.)",
+                        "id": 541,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de dragonalgas + (máx. )"
+                    "formatted": "Indicador de amor + (máx. )"
                 }
             ],
             "pods": 1
@@ -78718,14 +78718,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de fulminadora + (máx.)",
-                        "id": 267,
+                        "name": "Indicador de aguante + (máx.)",
+                        "id": 545,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de fulminadora + (máx. )"
+                    "formatted": "Indicador de aguante + (máx. )"
                 }
             ],
             "pods": 1
@@ -78775,14 +78775,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de abrevadero + (máx.)",
-                        "id": 270,
+                        "name": "Indicador de madurez + (máx.)",
+                        "id": 542,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de abrevadero + (máx. )"
+                    "formatted": "Indicador de madurez + (máx. )"
                 }
             ],
             "pods": 1
@@ -78832,14 +78832,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Indicador de pesebre + (máx.)",
-                        "id": 269,
+                        "name": "Indicador de experiencia de montura + (máx.)",
+                        "id": 544,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Indicador de pesebre + (máx. )"
+                    "formatted": "Indicador de experiencia de montura + (máx. )"
                 }
             ],
             "pods": 1
@@ -80797,7 +80797,7 @@
         },
         {
             "ankama_id": 34880,
-            "name": "Pico galiverno",
+            "name": "Pico de cefiverno",
             "type": {
                 "name": "Hueso",
                 "id": 2
@@ -80822,7 +80822,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/24548-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/24548-128.png"
             },
-            "description": "Esta sustancia parece ser lo único que queda de una sombralma. Se pueden encontrar cantidades ingentes en el fondo del pozo de las almas.",
+            "description": "Esta sustancia parece ser lo único que queda de una sombralma. Se pueden encontrar cantidades ingentes en el fondo del Pozo de las Almas.",
             "pods": 1
         },
         {

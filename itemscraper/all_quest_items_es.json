@@ -73844,7 +73844,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
             },
-            "description": "Este trozo de cáscara de dofus tallado podría ser la fuente de energía del gólem. Sientes una presencia en su interior...",
+            "description": "Este trozo de cáscara de dofus tallado era la fuente de energía del gólem.\n(Haz doble clic en el corazón para fusionarlo con la energía de las hermanas)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",
@@ -74050,7 +74050,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
             },
-            "description": "Te parece oír palabras susurradas por una voz lejana, en una lengua tan antigua que hoy solo transmite murmullos.",
+            "description": "Te parece oír palabras susurradas por una voz lejana, en una lengua tan antigua que hoy solo transmite murmullos.\n\n(Haz doble clic en el pensamiento cuando hayas reunido los seis para descubrir la ubicación del escondite)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",

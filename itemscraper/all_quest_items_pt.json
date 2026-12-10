@@ -73565,7 +73565,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
             },
-            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "description": "Esta flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -73595,7 +73595,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
             },
-            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "description": "Esta flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -73625,7 +73625,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
             },
-            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "description": "Esta flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -73655,7 +73655,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
             },
-            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "description": "Esta flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -73685,7 +73685,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/35638-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/35638-128.png"
             },
-            "description": "Essa flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
+            "description": "Esta flor especialmente frágil murcha poucos minutos após ser colhida. Cirle Drawde precisa de flores frescas para fazer uma poção que impressione seu mestre.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -73844,7 +73844,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
             },
-            "description": "Este pedaço entalhado de casca de Dofus pode ser a fonte da energia do golem. Você tem a impressão de sentir uma presença no interior...",
+            "description": "Este pedaço entalhado de casca de Dofus era a fonte da energia do golem.\n(Clique duas vezes no coração para fundi-lo com a energia das irmãs)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",
@@ -74050,7 +74050,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
             },
-            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.",
+            "description": "Você tem a impressão de ouvir palavras sussurradas por uma voz distante, em uma língua tão antiga que dela só resta um murmúrio.\n\n(Clique duas vezes no pensamento quando tiver reunido os seis para descobrir a localização do esconderijo)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",

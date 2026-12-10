@@ -128475,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Mercenary Chest (30 and 40)",
+            "name": "Mercenary Chest (10, 20, 30 and 40)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128561,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Mercenary Chest (70 and 80)",
+            "name": "Mercenary Chest (50, 60, 70 and 80)",
             "type": {
                 "name": "Chest",
                 "id": 84
@@ -128647,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Mercenary Chest (110 and 120)",
+            "name": "Mercenary Chest (90, 100, 110 and 120)",
             "type": {
                 "name": "Chest",
                 "id": 84

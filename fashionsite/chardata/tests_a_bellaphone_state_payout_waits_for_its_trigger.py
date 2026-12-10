@@ -19,9 +19,9 @@ VERSIONS = ('beta', 'dofus3')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 SAYS = {
-    SCARLET_CRUCIBLE: {'en': 'when the target uses ap',
+    SCARLET_CRUCIBLE: {'en': 'uses ap',
                        'fr': "lorsqu'elle utilise des pa",
-                       'es': 'cuando utiliza pa',
+                       'es': 'utiliza pa',
                        'pt': 'quando este utiliza pa',
                        'de': 'wenn es ap'},
     IVORY_TOWER: {'en': 'enter the bellaura', 'fr': 'entrent dans sa bellaura',

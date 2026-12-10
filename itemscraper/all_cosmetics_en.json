@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "",
+            "description": "When VIII starts seeing red, her opponents generally don't last long.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "",
+            "description": "According to the other demons, VIII's fiery temper is a match even for that of Midnight herself.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113589,7 +113589,7 @@
         },
         {
             "ankama_id": 34951,
-            "name": "Many-Hued Demon VIII Costume",
+            "name": "Many-Hued Demon VIII Shoulder Pads",
             "type": {
                 "name": "Shoulder Pad",
                 "id": 248
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "",
+            "description": "Like VIII, you'll always have to be ready to fight if you want to keep your reputation as a relentless warrior.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113619,7 +113619,7 @@
         },
         {
             "ankama_id": 34952,
-            "name": "Demon VIII Costume",
+            "name": "Demon VIII Shoulder Pads",
             "type": {
                 "name": "Shoulder Pad",
                 "id": 248
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "",
+            "description": "Like VIII, you'll always have to be ready to fight if you want to keep your reputation as a relentless warrior.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "",
+            "description": "According to the other demons, VIII's fiery temper is a match even for that of Midnight herself.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "",
+            "description": "When VIII starts seeing red, her opponents generally don't last long.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113735,7 +113735,7 @@
         },
         {
             "ankama_id": 34955,
-            "name": "Many-Hued Demon VIII Horns",
+            "name": "Many-Hued Demon VIII Helmet",
             "type": {
                 "name": "Ceremonial hat",
                 "id": 6
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "",
+            "description": "Demon of the Eighth Hour, VIII is a warrior, and a real one at that. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113778,7 +113778,7 @@
         },
         {
             "ankama_id": 34956,
-            "name": "Demon VIII Horns",
+            "name": "Demon VIII Helmet",
             "type": {
                 "name": "Ceremonial hat",
                 "id": 6
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "",
+            "description": "Demon of the Eighth Hour, VIII is a warrior, and a real one at that. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
             "effects": [
                 {
                     "int_minimum": 0,

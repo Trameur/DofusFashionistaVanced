@@ -122843,7 +122843,7 @@
         },
         {
             "ankama_id": 1107,
-            "name": "Set de los mandragones",
+            "name": "Set de los carbosaurios",
             "items": 3,
             "level": 15,
             "contains_cosmetics": false,
@@ -123635,7 +123635,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación."
+                        "formatted": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación."
                     }
                 ],
                 "3": [
@@ -123676,7 +123676,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él. Los efectos se reducen a la mitad si el enemigo es una invocación."
+                        "formatted": "{{spell,8393,1::Verde Esmeralda}}:\n• Cuando el portador termina su turno, gana un 100% de su nivel en escudo durante 1 turno por cada enemigo en contacto con él (acumulable 4 veces). Los efectos se reducen a la mitad si el enemigo es una invocación."
                     }
                 ]
             },

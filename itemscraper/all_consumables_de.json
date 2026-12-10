@@ -128475,7 +128475,7 @@
         },
         {
             "ankama_id": 34285,
-            "name": "Truhe des Söldners (30 und 40)",
+            "name": "Truhe des Söldners (10, 20, 30 und 40)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128561,7 +128561,7 @@
         },
         {
             "ankama_id": 34287,
-            "name": "Truhe des Söldners (70 und 80)",
+            "name": "Truhe des Söldners (50, 60, 70 und 80)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84
@@ -128647,7 +128647,7 @@
         },
         {
             "ankama_id": 34289,
-            "name": "Truhe des Söldners (110 und 120)",
+            "name": "Truhe des Söldners (90, 100, 110 und 120)",
             "type": {
                 "name": "Schatztruhe",
                 "id": 84

@@ -73844,7 +73844,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/136174-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/136174-128.png"
             },
-            "description": "This carved piece of Dofus shell could be the golem's energy source. It feels as if there's a presence inside...",
+            "description": "This carved piece of Dofus shell was the golem's energy source.\n(Double-click on the heart to combine it with the sisters' energy)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",
@@ -74050,7 +74050,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/29002-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/29002-128.png"
             },
-            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.",
+            "description": "You think you hear words murmured by a distant voice in a language so ancient that only a whisper remains.\n\n(Double-click on the thought when you have collected all six to find out the location of the hideout)",
             "conditions": {
                 "is_operand": false,
                 "relation": "and",
@@ -74979,7 +74979,7 @@
         },
         {
             "ankama_id": 35094,
-            "name": "[!] Accord studieux",
+            "name": "Studious Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -74989,12 +74989,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         },
         {
             "ankama_id": 35095,
-            "name": "[!] Accord solennel",
+            "name": "Solemn Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75004,12 +75004,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         },
         {
             "ankama_id": 35096,
-            "name": "[!] Accord relaxant",
+            "name": "Relaxing Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75019,12 +75019,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         },
         {
             "ankama_id": 35097,
-            "name": "[!] Accord inspirant",
+            "name": "Inspiring Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75034,12 +75034,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         },
         {
             "ankama_id": 35098,
-            "name": "[!] Accord introspectif",
+            "name": "Introspective Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75049,12 +75049,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         },
         {
             "ankama_id": 35099,
-            "name": "[!] Accord stratégique",
+            "name": "Strategic Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75064,7 +75064,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "[!] Quelques accords chantonnés pour vous ouvrir l'accès.",
+            "description": "A few hummed chords to grant you access.",
             "pods": 0
         }
     ]

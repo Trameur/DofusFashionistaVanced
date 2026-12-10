@@ -122843,7 +122843,7 @@
         },
         {
             "ankama_id": 1107,
-            "name": "Salamandrake Set",
+            "name": "Charcosaur Set",
             "items": 3,
             "level": 15,
             "contains_cosmetics": false,
@@ -123635,7 +123635,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons."
+                        "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons."
                     }
                 ],
                 "3": [
@@ -123676,7 +123676,7 @@
                         },
                         "ignore_int_min": true,
                         "ignore_int_max": true,
-                        "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy. The effects are halved if the enemy is a summons."
+                        "formatted": "{{spell,8393,1::Emerald Green}}:\n• At the end of their turn, the bearer gains 100% of their level as shield for 1 turn for each adjacent enemy (stackable 4 times). The effects are halved if the enemy is a summons."
                     }
                 ]
             },

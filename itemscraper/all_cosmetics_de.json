@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "",
+            "description": "Wenn VIII rotsieht, machen es ihre Gegner meist nicht lange.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "",
+            "description": "Den anderen Dämonen zufolge steht VIIIs Temperament dem von Mitternacht selbst in nichts nach.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113589,7 +113589,7 @@
         },
         {
             "ankama_id": 34951,
-            "name": "Schillernde Kleidung von Dämonin VIII",
+            "name": "Schillernde Schulterplatten von Dämonin VIII",
             "type": {
                 "name": "Schulterplatte",
                 "id": 248
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "",
+            "description": "Wie VIII müsst ihr stets kampfbereit sein, wenn ihr euren Ruf als unerbittliche Krieger wahren wollt.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113619,7 +113619,7 @@
         },
         {
             "ankama_id": 34952,
-            "name": "Kleidung von Dämonin VIII",
+            "name": "Schulterplatten von Dämonin VIII",
             "type": {
                 "name": "Schulterplatte",
                 "id": 248
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "",
+            "description": "Wie VIII müsst ihr stets kampfbereit sein, wenn ihr euren Ruf als unerbittliche Krieger wahren wollt.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "",
+            "description": "Den anderen Dämonen zufolge steht VIIIs Temperament dem von Mitternacht selbst in nichts nach.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "",
+            "description": "Wenn VIII rotsieht, machen es ihre Gegner meist nicht lange.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113735,7 +113735,7 @@
         },
         {
             "ankama_id": 34955,
-            "name": "Schillernde Hörner von Dämonin VIII",
+            "name": "Schillernder Helm von Dämonin VIII",
             "type": {
                 "name": "Prunkkopfbedeckung",
                 "id": 6
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "",
+            "description": "Als Dämonin der achten Stunde ist VIII eine Kriegerin durch und durch. Man sagt sogar, sie würde jeden auch nur halbwegs „männlichen“ Dämon vor Angst und Neid erblassen lassen!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113778,7 +113778,7 @@
         },
         {
             "ankama_id": 34956,
-            "name": "Hörner von Dämonin VIII",
+            "name": "Helm von Dämonin VIII",
             "type": {
                 "name": "Prunkkopfbedeckung",
                 "id": 6
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "",
+            "description": "Als Dämonin der achten Stunde ist VIII eine Kriegerin durch und durch. Man sagt sogar, sie würde jeden auch nur halbwegs „männlichen“ Dämon vor Angst und Neid erblassen lassen!",
             "effects": [
                 {
                     "int_minimum": 0,

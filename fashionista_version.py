@@ -1,7 +1,7 @@
 """Centralized version metadata for Dofus Fashionista."""
 from __future__ import annotations
 
-FASHIONISTA_VERSION = "3.8.2.5"
+FASHIONISTA_VERSION = "3.8.4.8"
 FASHIONISTA_BETA_VERSION = "3.8.8.17"
 FASHIONISTA_DOFUS2_VERSION = "2.73.3.14"
 FASHIONISTA_RETRO_VERSION = "1.50.1"
