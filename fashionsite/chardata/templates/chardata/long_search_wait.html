@@ -134,6 +134,8 @@
     }
 
     function start() {
+        // This page counts the search itself: a menu link must not start a second count
+        window.startSolveProgress = function() {};
         show();
         draw();
         setInterval(draw, 1000);
@@ -141,7 +143,8 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', start);
+        // After base.html's ready handler, which hides the loading screen
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(start, 0); });
     } else {
         start();
     }
