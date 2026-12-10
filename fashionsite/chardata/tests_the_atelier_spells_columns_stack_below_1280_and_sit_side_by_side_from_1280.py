@@ -118,6 +118,9 @@ class TheClassicDesignKeepsItsTableTests(SimpleTestCase):
             html = handle.read()
         self.assertEqual(['spells0', 'spells1', 'spells2'], re.findall(r'<td class="spells-td"[^>]*>\s*<div id="(spells\d)">', html))
 
-    def test_the_classic_sheet_declares_no_grid(self):
+    def test_the_classic_sheet_declares_no_column_grid(self):
+        # The forms inside the best turn card may use a grid: they never lay out the columns
         for rule in SPELLS:
+            if all('.best-combo-' in selector for selector in rule['selectors']):
+                continue
             self.assertNotIn('grid-template-columns', rule['declarations'])
