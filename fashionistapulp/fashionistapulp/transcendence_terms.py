@@ -31,8 +31,8 @@ _BLOCKED_BY_KIND = {'element': ELEMENT_BLOCKED,
 
 
 def solver_takes_rune(type_name, weapon_key):
-    """True when the solver may put a rune on a piece of this type (no weapons)."""
-    return bool(forgeable_type(type_name, weapon_key)) and type_name != 'Weapon'
+    """True when the solver may put a rune on a piece of this type, a forgeable weapon included."""
+    return bool(forgeable_type(type_name, weapon_key))
 
 
 def transcendence_slot_count(version):
@@ -40,7 +40,8 @@ def transcendence_slot_count(version):
     if version not in TRANSCENDENCE_VERSIONS:
         return 0
     return sum(1 for slot in slots_for(version)
-               if solver_takes_rune(SLOT_NAME_TO_TYPE[slot], None))
+               if SLOT_NAME_TO_TYPE[slot] == 'Weapon'
+               or solver_takes_rune(SLOT_NAME_TO_TYPE[slot], None))
 
 
 def copy_takes_rune(type_name, weapon_key, overed=False, exo_carrier=False,

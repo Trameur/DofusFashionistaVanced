@@ -41,7 +41,7 @@ class TheTranscendenceCountIsOfferedWhereTheVersionHasRunesTests(TestCase):
                 set_current_game_version(version)
                 slots = get_available_options()['transcendence_slots']
                 self.assertEqual(transcendence_slot_count(version), slots)
-                self.assertEqual(8, slots)
+                self.assertEqual(9, slots)
 
     def test_the_setup_page_draws_the_field_from_zero_up_to_the_slot_count(self):
         for version in OFFERED:

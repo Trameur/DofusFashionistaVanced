@@ -25,23 +25,24 @@ class TheSolverTranscendsAtMostNItemsTests(BetaModelTestCase):
     def model(self, pieces=None):
         return SmallModel(list(pieces or self.pieces) + [self.weapon, self.shield])
 
-    def test_the_build_takes_exactly_n_runes_up_to_its_eight_pieces(self):
-        for allowed in (1, 2, 8, 9):
+    def test_the_build_takes_exactly_n_runes_up_to_its_nine_pieces(self):
+        for allowed in (1, 2, 9, 10):
             with self.subTest(allowed=allowed):
                 model = self.model()
                 self.solve(model, trans_input({'vit': 1}, allowed))
-                taken = min(allowed, 8)
+                taken = min(allowed, 9)
                 self.assertEqual(taken, len(model.chosen_transcendences()))
                 self.assertEqual(taken * beta_rune('vit', 3)['bonus'], stat_value(model, 'vit'))
                 total = model.problem.pulp_lp.constraints['trans_total']
                 self.assertEqual(allowed, -total.constant)
 
-    def test_weapons_never_take_one_and_shields_do(self):
+    def test_a_forgeable_weapon_and_a_shield_take_one(self):
         model = self.model()
         model.setup(trans_input({'vit': 1}, 9))
         members = {item_id for ids in model.transcendence_classes.values() for item_id in ids}
-        self.assertEqual({item.id for item in self.pieces} | {self.shield.id}, members)
-        self.assertNotIn(self.weapon.id, model.transcendence_candidates)
+        self.assertEqual({item.id for item in self.pieces} | {self.shield.id, self.weapon.id},
+                         members)
+        self.assertIn(self.weapon.id, model.transcendence_candidates)
         self.assertIn(self.shield.id, model.transcendence_candidates)
 
     def test_each_piece_takes_the_biggest_rune_its_line_leaves_room_for(self):
@@ -52,7 +53,7 @@ class TheSolverTranscendsAtMostNItemsTests(BetaModelTestCase):
         self.assertTrue(rune_fits(pata, 150) and not rune_fits(rata, 150))
         self.assertTrue(rune_fits(ta, 250) and not rune_fits(pata, 250))
         self.assertFalse(rune_fits(ta, 400))
-        model = SmallModel(pieces + [self.weapon])
+        model = SmallModel(pieces)
         self.solve(model, trans_input({'vit': 1}, 4))
         self.assertEqual({rata['id'], pata['id'], ta['id']},
                          {rune_id for _number, rune_id in model.chosen_transcendences()})
@@ -60,7 +61,7 @@ class TheSolverTranscendsAtMostNItemsTests(BetaModelTestCase):
         self.assertEqual(800 + rata['bonus'] + pata['bonus'] + ta['bonus'],
                          stat_value(model, 'vit'))
         self.assertEqual(3, len(model.transcendence_classes))
-        model = SmallModel(pieces + [self.weapon])
+        model = SmallModel(pieces)
         self.solve(model, trans_input({'vit': 1}, 2))
         self.assertEqual({rata['id'], pata['id']},
                          {rune_id for _number, rune_id in model.chosen_transcendences()})
