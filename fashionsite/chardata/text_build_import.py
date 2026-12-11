@@ -141,6 +141,22 @@ def _suffixe_niveau():
     return _SUFFIXE_NIVEAU
 
 
+_ENTETE_INFOBULLE = None
+
+
+def _entete_infobulle():
+    """The level line under a name in a game tooltip, "Niveau 102 + Amulette", never a name."""
+    global _ENTETE_INFOBULLE
+    if _ENTETE_INFOBULLE is None:
+        mots = {_normalized_text(mot) for mot in _mots_de_niveau()}
+        mots.update(('level', 'niveau', 'nivel', 'stufe'))
+        _ENTETE_INFOBULLE = re.compile(
+            r'\b(?:%s)\.?\s*\d{1,3}\s*\+'
+            % '|'.join(re.escape(mot) for mot in sorted(mots, key=len, reverse=True)
+                       if mot))
+    return _ENTETE_INFOBULLE
+
+
 def _sans_suffixe(requete):
     """The normalised name without a level or set count written after it."""
     while True:
@@ -400,8 +416,15 @@ class _Lecteur:
         self.index = index
         self.langue = langue
         self.par_id = {entree[1].id: entree for entree in pool}
+        self.mots_max = max((len(entree[0].split()) for entree in pool), default=0)
         self._noms = None
         self._panoplies = None
+
+    def peut_etre_un_nom(self, texte):
+        """False for a tooltip's level line or a line longer than any name, OCR noise."""
+        requete = _normalized_text(texte)
+        return (len(requete.split()) <= self.mots_max + 2
+                and not _entete_infobulle().search(requete))
 
     def exacte(self, texte):
         requete = _normalized_text(texte)
@@ -412,11 +435,19 @@ class _Lecteur:
             entree = _entree_exacte(nue, self.index, self.langue)
         return entree
 
-    def panoplie(self, texte):
-        """The entries of a set named exactly, or []."""
+    def _panoplie_nommee(self, texte):
         if self._panoplies is None:
             self._panoplies = _panoplies(self.structure)
-        panoplie = self._panoplies.get(_sans_suffixe(_normalized_text(texte)))
+        return self._panoplies.get(_sans_suffixe(_normalized_text(texte)))
+
+    def nomme_sa_panoplie(self, texte, item_id):
+        """True when the line names the set the item belongs to, as a tooltip does under its name."""
+        panoplie = self._panoplie_nommee(texte)
+        return panoplie is not None and item_id in panoplie.items
+
+    def panoplie(self, texte):
+        """The entries of a set named exactly, or []."""
+        panoplie = self._panoplie_nommee(texte)
         if panoplie is None:
             return []
         return [self.par_id[item_id] for item_id in panoplie.items
@@ -594,6 +625,8 @@ def read_items(text, game_version, language):
         entree = lecteur.exacte(ligne)
         approche = False
         if entree is None:
+            if courante is not None and lecteur.nomme_sa_panoplie(ligne, courante['item'].id):
+                continue
             if len(_sans_suffixe(_normalized_text(ligne))) < MIN_LIGNE:
                 ignored.append(ligne)
                 continue
@@ -606,7 +639,8 @@ def read_items(text, game_version, language):
                 ignored.extend(non_lus)
                 courante = None
                 continue
-            if closest_searches >= MAX_CLOSEST_NAME_SEARCHES:
+            if (closest_searches >= MAX_CLOSEST_NAME_SEARCHES
+                    or not lecteur.peut_etre_un_nom(ligne)):
                 ignored.append(ligne)
                 continue
             closest_searches += 1
