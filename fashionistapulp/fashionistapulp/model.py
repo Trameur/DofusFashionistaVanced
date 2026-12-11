@@ -1555,22 +1555,28 @@ class Model:
 
     def _values_without_one_rune(self, column):
         """{variable: value} once one copy of the column is off, its stat rows still balanced."""
+        return self._values_after({column: -1})
+
+    def _values_after(self, moves):
+        """{variable: value} once each column of moves {column: copies} moves by its copies, its stat rows still balanced."""
         variables = self.problem.pulp_vars
-        values = {column: column.varValue - 1}
+        values = {column: column.varValue + copies for column, copies in moves.items()}
         for stat in self.stats_list:
             row = self.restrictions.stat_total_constraints.get(stat.name)
-            change = row.expr.get(column) if row is not None else None
+            if row is None:
+                continue
+            change = sum((row.expr.get(column) or 0) * copies for column, copies in moves.items())
             if not change:
                 continue
             if stat.name in self.stat_maximum:
                 total = variables['total_%s' % stat.id]
                 cap = self.stat_maximum[stat.name]
-                values[total] = total.varValue - change
+                values[total] = total.varValue + change
                 values[variables['stat_%s' % stat.id]] = min(cap, values[total])
                 values[variables['capped_%s' % stat.id]] = 1 if values[total] > cap else 0
             else:
                 head = variables['stat_%s' % stat.id]
-                values[head] = head.varValue - change
+                values[head] = head.varValue + change
         return values
 
     def _keep_useful(self, chosen, names, owed, start, best):
@@ -1601,7 +1607,7 @@ class Model:
         return kept
 
     def useful_rune_choices(self, dracorunes, transcendences):
-        """(dracorunes, transcendences) less each rune the solution keeps every row and its objective without, the removals adding up across both kinds."""
+        """(dracorunes, transcendences) less each rune the solution keeps every row and its objective without, the removals adding up across both kinds, each transcendence rune then raised as _raise_transcendences says."""
         dracorune_columns = getattr(self, 'dracorune_columns', None) or {}
         transcendence_columns = getattr(self, 'transcendence_columns', None) or {}
         if (not (dracorunes or transcendences) or not (dracorune_columns or transcendence_columns)
@@ -1616,13 +1622,55 @@ class Model:
             kept_dracorunes = self._keep_useful(
                 dracorunes, {pair: name for name, pair in dracorune_columns.items()}, owed,
                 start, best)
-            kept_transcendences = self._keep_useful(
-                transcendences, {pair: name for name, pair in transcendence_columns.items()}, {},
-                start, best)
+            names = {pair: name for name, pair in transcendence_columns.items()}
+            kept_transcendences = self._keep_useful(transcendences, names, {}, start, best)
+            kept_transcendences = self._raise_transcendences(kept_transcendences, names, start)
         finally:
             for variable, value in start.items():
                 variable.varValue = value
         return kept_dracorunes, kept_transcendences
+
+    def _raise_transcendences(self, chosen, names, start):
+        """chosen with each rune on a stat the build weighs above 0 moved to the highest rune of that stat its class has a column for, when every row holds and the objective gains, or only does not lose while the shortfall is the objective."""
+        objective = self.problem.pulp_lp.objective
+        best = objective.value()
+        if not chosen or best is None:
+            return chosen
+        weights = self.input.get('objective_values') or {}
+        by_stat = getattr(self, 'transcendence_runes', None) or {}
+        runes = {rune['id']: rune for group in by_stat.values() for rune in group}
+        lenient = bool(getattr(self, '_shortfall_objective', None))
+        raised = []
+        for pair in sorted(chosen, key=repr):
+            number, rune_id = pair
+            rune = runes.get(rune_id)
+            source = self.problem.pulp_vars.get(names.get(pair))
+            if (rune is None or source is None or not source.varValue
+                    or (weights.get(rune['stat_key']) or 0) <= 0):
+                raised.append(pair)
+                continue
+            for higher in by_stat[rune['stat_key']]:
+                if higher['bonus'] <= rune['bonus']:
+                    break
+                target = self.problem.pulp_vars.get(names.get((number, higher['id'])))
+                if target is None or target.varValue is None:
+                    continue
+                values = self._values_after({source: -1, target: 1})
+                before = {variable: variable.varValue for variable in values}
+                for variable, value in values.items():
+                    start.setdefault(variable, variable.varValue)
+                    variable.varValue = value
+                now = objective.value()
+                margin = max(self._WASTED_RUNE_TOLERANCE, 1e-9 * abs(best))
+                if (now is not None and (now >= best - margin if lenient else now > best + margin)
+                        and self._solution_holds(values)):
+                    best = now
+                    pair = (number, higher['id'])
+                    break
+                for variable, value in before.items():
+                    variable.varValue = value
+            raised.append(pair)
+        return raised
 
     def useful_dracorunes(self, chosen):
         """chosen less each rune the solution keeps every row and its objective without, so a wasted rune is not shown."""
