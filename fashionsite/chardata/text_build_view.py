@@ -490,6 +490,22 @@ def _pose_les_exos(char, build):
     set_options(char, options)
 
 
+def _exos_du_texte(lus):
+    """The Exos line's options, worded as _exos_du_lien words a link's."""
+    return _exos_du_lien({'exo_options': lus}) if lus else []
+
+
+def _pose_les_exos_du_texte(char, lus):
+    """Set the options the Exos line names, after the link's; call before _place_items."""
+    if not lus:
+        return
+    options = get_options(char)
+    par_piece = exo_per_item(char.game_version)
+    for option, nombre in lus.items():
+        options[option] = nombre if par_piece else nombre > 0
+    set_options(char, options)
+
+
 def _pieces_left_out(build, structure):
     """The link's pieces left out because the game lets no one, or not this class, wear them."""
     language = get_supported_language()
@@ -889,6 +905,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'level': niveau,
             'char_class': char_class,
             'base_points': _caracteristiques_pour_apercu(caracteristiques),
+            'text_exos': _exos_du_texte(lu['exo_options']),
             'classes': _classes_for(version),
             'class_error': (_('Choose a class before bringing this build in.')
                             if formulaire.get('confirm') and not class_ok
@@ -911,6 +928,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         complet=bool(build and build.get('base_stats_complete')))
     if build:
         _pose_les_exos(char, build)
+    _pose_les_exos_du_texte(char, lu['exo_options'])
     # Never 'generated': the solver did not produce these items
     _place_items(char, item_ids,
                  origin='dofusbook' if build else 'pasted_text')

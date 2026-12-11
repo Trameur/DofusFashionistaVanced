@@ -177,6 +177,9 @@
         <p class="import-missing" id="import-link-fm-unmapped">{% trans "These forgemagie lines could not be read and are left out:" %} {{ link.fm_unmapped|join:", " }}</p>
         {% endif %}
         {% endif %}
+        {% if text_exos %}
+        <p class="import-missing" id="import-text-exos">{% blocktrans with stats=text_exos|join:", " %}The exos of the build become its exo options: {{ stats }}.{% endblocktrans %}</p>
+        {% endif %}
         {% if other_class %}
         <p class="import-missing" id="import-other-class">{% trans "These pieces are for another class, so they are left out:" %} {{ other_class|join:", " }}</p>
         {% endif %}

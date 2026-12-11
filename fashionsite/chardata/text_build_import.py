@@ -183,6 +183,10 @@ _LIGNE_POINTS = re.compile(
 _LIGNE_PARCHOS = re.compile(
     r'^\s*(?:%s)\s*:\s*(\S.*)?$'
     % '|'.join(re.escape(mot) for mot in _mots_traduits(['Scrolls'])), re.I)
+# The export's build-wide exo options, "Exos: AP 1 / MP 1 / Range 0"
+_LIGNE_EXOS = re.compile(
+    r'^\s*(?:%s)\s*:\s*(\S.*)?$'
+    % '|'.join(re.escape(mot) for mot in _mots_traduits(['Exos'])), re.I)
 # "Vitality 101". Use match, not search: search backtracks from every position
 _UNE_CARACTERISTIQUE = re.compile(
     r'([A-Za-zÀ-ɏ]+(?: +[A-Za-zÀ-ɏ]+)*)\s+(\d{1,4})')
@@ -203,6 +207,34 @@ def _caracteristiques_par_nom():
 
 
 _CARACTERISTIQUE_PAR_NOM = _caracteristiques_par_nom()
+
+
+def _exos_par_nom():
+    """{normalised AP, MP or Range word: exo option}, in the five languages."""
+    from django.utils.translation import gettext, override
+    par_nom = {}
+    for langue in LANGUES:
+        with override(langue):
+            for mot, option in (('AP', 'ap_exo'), ('MP', 'mp_exo'),
+                                ('Range', 'range_exo')):
+                par_nom.setdefault(_ocr_normalize(gettext(mot)), option)
+    return par_nom
+
+
+_EXO_PAR_NOM = _exos_par_nom()
+
+
+def _lit_exos(reste):
+    """{exo option: piece count} from "AP 1 / MP 1 / Range 0"."""
+    trouve = {}
+    for morceau in reste.split('/'):
+        m = _UNE_CARACTERISTIQUE.match(morceau.strip())
+        if not m:
+            continue
+        option = _EXO_PAR_NOM.get(_ocr_normalize(m.group(1)))
+        if option is not None:
+            trouve[option] = min(int(m.group(2)), MAX_OBJETS)
+    return trouve
 
 
 def _lit_caracteristiques(reste):
@@ -494,6 +526,7 @@ def read_items(text, game_version, language):
     version_lue = None
     points = {}
     parchos = {}
+    exos = None
 
     def _ajoute(entree, ligne, approche):
         """The piece the next roll lines belong to, or None when it is not added."""
@@ -530,6 +563,10 @@ def read_items(text, game_version, language):
         m = _LIGNE_PARCHOS.match(ligne)
         if m:
             parchos.update(_lit_caracteristiques(m.group(1) or ''))
+            continue
+        m = _LIGNE_EXOS.match(ligne)
+        if m:
+            exos = dict(exos or {}, **_lit_exos(m.group(1) or ''))
             continue
         m = _ENTETE.search(ligne)
         if m and char_class is None:
@@ -592,8 +629,10 @@ def read_items(text, game_version, language):
     overrides = {}
     refuses = []
     for piece in matched:
+        # Under our export's header a line the piece lacks is a site roll, not an OCR misread
         appliques, detail = _jets_de_la_piece(structure, piece['item'],
-                                              piece['jets_lus'], game_version)
+                                              piece['jets_lus'], game_version,
+                                              lignes_ajoutees=char_class is not None)
         piece['rolls'] = detail
         piece['out_of_range'] = any(d['out_of_range'] for d in detail)
         if appliques:
@@ -618,6 +657,8 @@ def read_items(text, game_version, language):
         'char_level': char_level,
         'base_points': points,
         'base_scrolled': parchos,
+        # {exo option: count} from the export's Exos line, None without one
+        'exo_options': exos,
         'overrides': overrides,
         'refused_rolls': refuses,
         'orphan_rolls': jets_orphelins,

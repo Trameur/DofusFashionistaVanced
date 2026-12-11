@@ -406,6 +406,53 @@ def _build_check(char, solution):
     }
 
 
+# The exo options' words, the same msgids as the stat chips
+_SHARE_EXO_WORDS = (('AP', 'ap_exo'), ('MP', 'mp_exo'), ('Range', 'range_exo'))
+
+
+def _share_roll_lines(structure, rolls, lexicon):
+    """The piece's own rolls and exos, one "+1 AP" line each, as the text import reads them."""
+    from chardata.text_build_import import _lit_ligne_de_stat
+    lines = []
+    for stat_id, value in sorted(rolls.items()):
+        stat = structure.get_stat_by_id(stat_id)
+        value = int(value)
+        if stat is None or not value:
+            continue
+        label = _(stat.name)
+        if label.startswith('% '):
+            line = '%+d%% %s' % (value, label[2:])
+        else:
+            line = '%+d %s' % (value, label)
+        # A line the import cannot read as this stat would be read as an item name
+        if _lit_ligne_de_stat(line, lexicon) != {'key': stat.key, 'value': value}:
+            continue
+        lines.append('  ' + line)
+    return lines
+
+
+def _share_exo_line(char):
+    """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's."""
+    from chardata.options import get_options as char_options, initial_exo_options
+    from fashionistapulp.exo_options import exo_count, exo_per_item
+    options = char_options(char)
+    per_item = exo_per_item(char.game_version)
+    defaults = initial_exo_options(char.game_version, char.level)
+    chips = []
+    shown = False
+    for word, option in _SHARE_EXO_WORDS:
+        value = options.get(option)
+        # Gelano (#1) carries that MP, it is no exo
+        if value == 'gelano':
+            continue
+        count = exo_count(value) if per_item else int(value is True)
+        shown = shown or bool(count) or bool(exo_count(defaults.get(option)))
+        chips.append('%s %d' % (_(word), count))
+    if not shown:
+        return None
+    return '%s: %s' % (_('Exos'), ' / '.join(chips))
+
+
 def _build_share_text(request, char, solution, facts=None, time_limit=None, tolerance=None):
     """Plain-text summary for Discord / forums; facts is (proven, seconds), time_limit a shortened solve's limit and tolerance a quick search's percent, if known."""
     classe = LOCALIZED_CHARACTER_CLASSES.get(char.char_class,
@@ -415,6 +462,13 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
     lines = ['%s - %s %s %d - %s' % (title, classe, _('lvl'), char.level,
                                      get_game_version(char.game_version).label),
              '']
+    try:
+        from chardata.inventory_solver import get_effective_stat_overrides
+        rolls = get_effective_stat_overrides(char) or {}
+    except Exception:
+        logger.exception('Failed to read the rolls for share text (char %s)', char.id)
+        rolls = {}
+    lexicon = None
     for slot in _SHARE_SLOT_ORDER:
         for item in solution.items.get(slot, []):
             name = getattr(item, 'name', None)
@@ -423,6 +477,14 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
                 lines.append('%s: %s' % (_(slot),
                                          getattr(item, 'localized_name', None)
                                          or name))
+                if rolls.get(getattr(item, 'id', None)):
+                    if lexicon is None:
+                        from chardata.inventory_view import _ocr_stat_lexicon
+                        lexicons = _ocr_stat_lexicon(get_structure())
+                        lexicon = (lexicons.get(get_supported_language())
+                                   or lexicons.get('en') or {})
+                    lines += _share_roll_lines(get_structure(), rolls[item.id],
+                                               lexicon)
     try:
         stats = solution.get_stats_total()
         chips = []
@@ -452,6 +514,13 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
                 for nom, _cle in STATS_NAMES)))
     except Exception:
         logger.exception('Failed to build base stats for share text (char %s)',
+                         char.id)
+    try:
+        exo_line = _share_exo_line(char)
+        if exo_line:
+            lines.append(exo_line)
+    except Exception:
+        logger.exception('Failed to build the exo line for share text (char %s)',
                          char.id)
     # Same msgids as the "Why this result?" panel. None (old pickle) says nothing
     try:
