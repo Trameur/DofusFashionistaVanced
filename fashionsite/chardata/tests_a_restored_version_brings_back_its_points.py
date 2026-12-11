@@ -77,8 +77,8 @@ class ARestoredVersionBringsBackItsPointsTests(TestCase):
         self._restore(owner, char, generation)
 
         self.assertEqual(get_stats_and_scrolled(char), before)
-        self.assertEqual(pickle.loads(char.minimal_solution).item_per_slot.get('hat'),
-                         hats[1].id)
+        restored = char.minimal_solution
+        self.assertEqual(pickle.loads(restored).item_per_slot.get('hat'), hats[1].id)
 
     def test_manually_placed_points_are_left_alone(self):
         owner, char, hats = self._build_char_with_items()
