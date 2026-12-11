@@ -17,6 +17,7 @@
 from django.http import Http404, HttpResponseBadRequest, HttpResponseRedirect
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
+from django.db import transaction
 from django.db.models import Count
 from django.core.cache import cache
 import hashlib
@@ -65,7 +66,8 @@ from chardata.solution import (gap_percent, get_solution, get_solver_facts,
 from fashionistapulp import weapon_forge
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SECONDS
 from chardata.stats_weights import get_stats_weights
-from chardata.solution_history import get_generation_preview_items, get_generation_solution
+from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
+                                       restore_generation_points)
 from chardata.solution_scores import calculate_project_build_score
 from chardata.spell_buffs import compute_full_buff_stats
 from django.utils.formats import number_format
@@ -822,11 +824,13 @@ def restore_generation(request, char_id, generation_id):
                                    game_version=char.game_version)
     if get_generation_solution(char, generation) is None:
         raise Http404
-    char.minimal_solution = generation.minimal_solution
-    char.solved_version = generation.data_version
-    char.solved_time = generation.created_time
-    char.stuff_time = generation.created_time
-    char.save()
+    with transaction.atomic():
+        restore_generation_points(char, generation)
+        char.minimal_solution = generation.minimal_solution
+        char.solved_version = generation.data_version
+        char.solved_time = generation.created_time
+        char.stuff_time = generation.created_time
+        char.save()
     from chardata.util import remove_cache_for_char
     remove_cache_for_char(char.id)
     return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))

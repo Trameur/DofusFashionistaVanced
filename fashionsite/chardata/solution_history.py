@@ -10,7 +10,7 @@ import pickle
 from chardata.image_store import get_image_url
 from chardata.models import SolutionGeneration
 from chardata.solution import get_solution_from_blob
-from fashionistapulp.dofus_constants import slots_for
+from fashionistapulp.dofus_constants import slots_for, STATS_NAMES
 from fashionistapulp.modelresult import get_item_in_slot
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -56,6 +56,30 @@ def get_generation_solution(char, generation):
         return None
     return get_solution_from_blob(char, generation.minimal_solution,
                                   refresh_base_stats=False)
+
+
+def restore_generation_points(char, generation):
+    """Writes back the points and scrolls a generation was solved with, when the solver placed them; True if it did."""
+    if not char.allow_points_distribution:
+        return False
+    try:
+        minimal = pickle.loads(generation.minimal_solution)
+    except Exception:
+        return False
+    points = getattr(minimal, 'stats', None) or {}
+    scrolls = (getattr(minimal, 'input', None) or {}).get('base_stats_by_attr') or {}
+    # All zero: solved with manual points, its scrolls column then holds the totals
+    if not any(points.get(abr) for _name, abr in STATS_NAMES):
+        return False
+    from chardata.base_stats_view import store_base_stats
+    post = {}
+    for name, abr in STATS_NAMES:
+        if abr in points and name in scrolls:
+            post['points_%s' % abr] = points[abr]
+            post['scrolled_%s' % abr] = scrolls[name]
+    rows = {key.split('_', 1)[1] for key in post}
+    store_base_stats(char, post, rows)
+    return True
 
 
 def get_generation_preview_items(generation, limit=12):
