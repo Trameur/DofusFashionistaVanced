@@ -1309,9 +1309,10 @@ class Model:
                     number, worn, class_columns,
                     [entry for item_id in members for entry in draconized.get(item_id, ())])
                 every.extend(class_columns)
+        raisable = self._transcendence_raisable(context)
         for offset, type_name in enumerate(sorted(slots)):
             every.extend(self._add_transcendence_slot(
-                len(classes) + offset, slots[type_name], draconized, rows))
+                len(classes) + offset, slots[type_name], draconized, rows, raisable))
         if every:
             self._add_transcendence_global_rows(every, count, wearable)
 
@@ -1323,8 +1324,8 @@ class Model:
         worn = self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
         return TYPE_NAME_TO_SLOT_NUMBER.get(self._type_of(item_id)) == 1 and worn.upBound == 1
 
-    def _add_transcendence_slot(self, number, entries, draconized, rows):
-        """A column per rune the pieces of a one-slot type keep, a row per rune for the pieces it fits, and T1 to T4 for the one worn piece."""
+    def _add_transcendence_slot(self, number, entries, draconized, rows, raisable=frozenset()):
+        """A column per rune the pieces of a one-slot type keep, a row per rune for the pieces it fits, and T1 to T4 for the one worn piece; a rune on a raisable stat skips the pieces a higher rank column fits."""
         members = [item_id for item_id, _kept in entries]
         worn = {item_id: self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
                 for item_id in members}
@@ -1364,6 +1365,12 @@ class Model:
                     for _column, rune in ordered}
             nested = all(fits[ordered[k][1]['id']] <= fits[ordered[k + 1][1]['id']]
                          for k in range(len(ordered) - 1))
+            if stat_key in raisable and len(ordered) > 1:
+                fits = {rune['id']: fits[rune['id']].difference(
+                            *(fits[other['id']] for _other_column, other in ordered
+                              if other['bonus'] > rune['bonus']))
+                        for _column, rune in ordered}
+                nested = False
             for k, (column, rune) in enumerate(ordered):
                 fitting = fits[rune['id']]
                 if len(fitting) == len(members):
@@ -1398,6 +1405,17 @@ class Model:
         raised = {stat_id for stat_id, weight in context.weights.items() if weight > 0}
         lowered = {stat_id for stat_id, weight in context.weights.items() if weight < 0}
         return keys(raised | context.lower), keys(lowered | context.upper)
+
+    def _transcendence_raisable(self, context):
+        """Keys of the stats a higher rank never does worse on: weighed above 0, with no maximum, cap or condition bounding them from above."""
+        found = set()
+        for stat_id, weight in context.weights.items():
+            if weight <= 0 or stat_id in context.upper or stat_id in context.capped:
+                continue
+            stat = self.structure.get_stat_by_id(stat_id)
+            if stat is not None:
+                found.add(stat.key)
+        return frozenset(found)
 
     def _transcendence_dominance(self, context):
         """(pinned, free weights, bounded weights) as stat keys: the stats a minimum or condition reads, the weight of each stat nothing but its own row reads, and that of each other stat a maximum or cap bounds."""

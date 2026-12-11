@@ -1,6 +1,8 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A stored transcendence rune is the highest rank of its stat that fits its piece, when the stat scores and no row forbids it."""
 
+from unittest import mock
+
 from fashionistapulp.model import MAXIMUM_ABSOLUTE
 
 from chardata.dracorune_fixtures import BetaModelTestCase, SmallModel, piece, stat_id
@@ -44,7 +46,9 @@ class ATranscendenceRuneIsNeverALowerRankOfOneThatFitsTests(BetaModelTestCase):
         self.assertEqual([self.pata['id']], [rune for _number, rune in model.chosen_transcendences()])
 
     def test_the_lower_rank_a_stopped_search_kept_is_raised_where_the_higher_one_fits(self):
-        model = self.solved({'lock': 60}, LOCK_MINIMUM)
+        # Without the slot rows that already keep the lower rank off that cloak
+        with mock.patch.object(SmallModel, '_transcendence_raisable', return_value=frozenset()):
+            model = self.solved({'lock': 60}, LOCK_MINIMUM)
         self.assertEqual({'cloak': (self.plain.id, self.rata['id'])},
                          model.get_result_minimal().transcendences)
         self.lower_rank_kept(model)

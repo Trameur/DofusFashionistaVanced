@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The rows of a one-slot type accept a rune exactly when the worn piece holds it, nested fit sets or not."""
+"""The rows of a one-slot type accept a rune exactly when the worn piece holds it and no higher rank column of a raisable stat, nested fit sets or not."""
 
 import itertools
 import re
@@ -42,9 +42,14 @@ class _SlotRowsCase(BetaModelTestCase):
               mock.patch.object(slot_model, 'rune_fits', self.fits),
               mock.patch.object(terms, 'rune_fits', self.fits)):
             self.model = SmallModel(pieces)
-            self.model.setup(trans_input({self.target: 1, 'fireresper': 3, 'pow': 1, 'vit': 0.05},
-                                         8, 4))
+            model_input = trans_input({self.target: 1, 'fireresper': 3, 'pow': 1, 'vit': 0.05},
+                                      8, 4)
+            self.model.setup(model_input)
         self.members = [item.id for item in pieces]
+        self.raisable = self.model._transcendence_raisable(
+            self.model.dracorune_context(model_input, pieces))
+        self.columns = [(self.var(name), self.runes[rune_id]) for name, (_number, rune_id)
+                        in sorted(self.model.transcendence_columns.items())]
 
     def var(self, name):
         return self.model.problem.pulp_vars[name]
@@ -55,16 +60,23 @@ class _SlotRowsCase(BetaModelTestCase):
         if worn is None or len(chosen) > 1:
             return False
         (rune,) = chosen
-        return (self.fits(rune, self.lines[worn].get(rune['stat_key']))
-                and rune_allowed_on(kind, rune['stat_key']))
+        line = self.lines[worn].get(rune['stat_key'])
+        return (self.fits(rune, line) and rune_allowed_on(kind, rune['stat_key'])
+                and not self.a_higher_rank_fits(rune, line))
+
+    def a_higher_rank_fits(self, rune, line):
+        return rune['stat_key'] in self.raisable and any(
+            other['stat_key'] == rune['stat_key'] and other['bonus'] > rune['bonus']
+            and self.fits(other, line) for _column, other in self.columns)
 
     def check_the_rows(self):
         lp = self.model.problem.pulp_lp
         rows = [row for name, row in lp.constraints.items()
                 if SLOT_ROW.match(name) or name.startswith('draco_link_')]
         self.assertTrue(any(name.startswith('trans_fit_0_pow_') for name in lp.constraints))
-        columns = [(self.var(name), self.runes[rune_id])
-                   for name, (_number, rune_id) in sorted(self.model.transcendence_columns.items())]
+        self.assertIn('pow', self.raisable)
+        self.assertNotIn('fireresper', self.raisable)
+        columns = self.columns
         variants = {item_id: {} for item_id in self.members}
         for name, (item_id, key) in self.model.dracorune_columns.items():
             variants[item_id].setdefault(dracorune_kind(key), []).append(self.var(name))
