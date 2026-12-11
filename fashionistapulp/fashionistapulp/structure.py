@@ -37,6 +37,7 @@ from .fashion_util import normalize_name, strip_accents
 from .fashionista_config import (get_items_db_path, load_items_db_from_dump)
 from .game_versions import get_game_version
 from .item import Item
+from .passives import read_passive_sources
 from .set import Set
 from .translation import NON_EN_LANGUAGES
 from .wakfu_db import (ITEM_PICTURE_TABLE, ITEM_RARITY_TABLE,
@@ -234,6 +235,7 @@ class Structure:
             self.post_process_item_names()
             self.post_process_set_names()
             self.index_the_rows_that_are_one_item()
+            self.passive_sources = read_passive_sources(self.items_list, self.sets_list)
         
         finally:
             self.conn.close()

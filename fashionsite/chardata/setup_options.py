@@ -11,17 +11,20 @@ from chardata.dracorune_locks import locks_above_count
 from chardata.options import DOFUS_OPTIONS, get_available_options, get_options, initial_build_options
 from chardata.options_view import (apply_posted_dofus, inventory_source_context, options_state,
                                    store_posted_options)
+from chardata.required_passives import (OFFERED_FIELD, known_required_passives, passive_entries,
+                                        required_passive_names)
 from chardata.setup_preview import MAX_LEVEL
 from chardata.wizard_view import HUNDRED
 from fashionistapulp.dofus_constants import max_scroll_for_version
 from fashionistapulp.exo_options import EXO_OPTIONS, exo_count
-from fashionistapulp.model import TRANSCENDENCE_OPTION
+from fashionistapulp.model import REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 
 GROUP_FIELD = 'setup_options'
-GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'scrolls', 'points', 'inventory')
+GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'passives', 'scrolls', 'points',
+          'inventory')
 EDIT_GROUPS = ('temporix', 'exos', 'dracorunes', 'transcendence', 'mounts', 'policy', 'dofus',
-               'prysmaradite', 'trophies', 'shields', 'inventory')
+               'passives', 'prysmaradite', 'trophies', 'shields', 'inventory')
 DOFUS_ADD_FIELD = 'dofus_add'
 DOFUS_REMOVE_FIELD = 'dofus_remove'
 # What fashion_action.get_options reads when the key is not stored
@@ -65,6 +68,8 @@ def _option_keys(group, available):
         return (SHIELDS_FIELD,) if available.get('shields') else ()
     if group == 'inventory':
         return (INVENTORY_FIELD, FOLDER_FIELD)
+    if group == 'passives':
+        return (REQUIRED_PASSIVES_OPTION,) if passive_entries() else ()
     return ()
 
 
@@ -183,6 +188,12 @@ def _folders(request, game_version):
             for folder in get_user_folders(request.user, game_version)]
 
 
+def _levels(dofuses, passives):
+    levels = {entry['key']: entry['level'] for entry in dofuses}
+    levels.update((entry['field'], entry['level']) for entry in passives)
+    return levels
+
+
 def more_options_context(request, char, game_version):
     """The /setup/ "More options" section, drawn with the defaults of the page's level."""
     available = get_available_options()
@@ -211,13 +222,18 @@ def more_options_context(request, char, game_version):
               ['dofus', [entry['key'] for entry in dofuses] + list(_option_keys('dofus', available))],
               ['scrolls', [SCROLL_FIELD]],
               ['points', [POINTS_FIELD]]]
+    passives = passive_entries(structure)
+    for entry in passives:
+        base[entry['field']] = None
+    groups.insert(5, ['passives', [entry['field'] for entry in passives]])
     if folders:
         base[INVENTORY_FIELD] = 'all'
         groups.append(['inventory', [INVENTORY_FIELD]])
     table = {'groups': [group for group in groups if group[1]],
              'base': base,
              'ladder': _ladder(game_version, available),
-             'levels': {entry['key']: entry['level'] for entry in dofuses}}
+             'levels': _levels(dofuses, passives),
+             'passives': [entry['field'] for entry in passives]}
     return {'per_item': available['exo_per_item'],
             'exo_slots': available['exo_slots'],
             'gelano': available['gelano'],
@@ -225,6 +241,8 @@ def more_options_context(request, char, game_version):
             'transcendence_slots': available.get('transcendence_slots', 0),
             'mounts': _option_keys('mounts', available),
             'dofuses': dofuses,
+            'passives': passives,
+            'passives_offered': OFFERED_FIELD,
             'prysmaradite': available['prysmaradite'],
             'trophies': available['trophies'],
             'hundred': max_scroll_for_version(game_version) > HUNDRED,
@@ -267,6 +285,9 @@ def edit_values(char, available=None, state=None):
     values[POLICY_FIELD] = _policy_value(state.get('dofus', True), available)
     for entry in available['dofuses']:
         values[entry['key']] = CHECKED if state['dofuses'].get(entry['key']) else None
+    required = set(known_required_passives(state))
+    for entry in passive_entries():
+        values[entry['field']] = CHECKED if entry['spell_id'] in required else None
     if available.get('temporix'):
         values[TEMPORIX_FIELD] = CHECKED if state.get('temporix') else None
     if available.get('shields'):
@@ -331,6 +352,9 @@ def options_summary(char, available=None, state=None):
     if forbidden:
         parts.append(ngettext('%(count)s Dofus forbidden', '%(count)s Dofus forbidden',
                               forbidden) % {'count': forbidden})
+    passives = required_passive_names(state)
+    if passives:
+        parts.append(_named(gettext('Required passives'), ', '.join(passives)))
     for name, label in (('prysmaradite', 'Prysmaradite'), ('trophies', 'Trophies')):
         if available.get(name) and not state.get(name):
             parts.append(_named(gettext(label), gettext('No')))
@@ -358,6 +382,7 @@ def edit_options_context(request, char):
     structure = get_structure()
     dofuses = [dict(entry, level=structure.get_item_by_name(DOFUS_OPTIONS[entry['key']]).level)
                for entry in available['dofuses']]
+    passives = passive_entries(structure)
     folders = inventory_source_context(request, char)['inventory_folders']
     groups = [['temporix', list(_option_keys('temporix', available))],
               ['exos', list(EXO_FIELDS)],
@@ -366,6 +391,7 @@ def edit_options_context(request, char):
               ['mounts', list(_option_keys('mounts', available))],
               ['policy', [POLICY_FIELD]],
               ['dofus', [entry['key'] for entry in dofuses]],
+              ['passives', [entry['field'] for entry in passives]],
               ['prysmaradite', list(_edit_option_keys('prysmaradite', available))],
               ['trophies', list(_edit_option_keys('trophies', available))],
               ['shields', list(_option_keys('shields', available))]]
@@ -374,7 +400,8 @@ def edit_options_context(request, char):
     table = {'groups': [group for group in groups if group[1]],
              'base': values,
              'ladder': [],
-             'levels': {entry['key']: entry['level'] for entry in dofuses}}
+             'levels': _levels(dofuses, passives),
+             'passives': [entry['field'] for entry in passives]}
     return {'edit': True,
             'per_item': available['exo_per_item'],
             'exo_slots': available['exo_slots'],
@@ -384,6 +411,8 @@ def edit_options_context(request, char):
             'transcendence_slots': available.get('transcendence_slots', 0),
             'mounts': _option_keys('mounts', available),
             'dofuses': dofuses,
+            'passives': passives,
+            'passives_offered': OFFERED_FIELD,
             'prysmaradite': available['prysmaradite'],
             'trophies': available['trophies'],
             'set_limit_trophies': available['set_limit_trophies'],

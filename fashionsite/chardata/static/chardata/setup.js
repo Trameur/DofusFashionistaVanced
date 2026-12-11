@@ -2529,7 +2529,7 @@ $(document).ready(function() {
             var $box = field(key);
             var tooHigh = needed > level;
             $box.prop('disabled', tooHigh);
-            $box.closest('.setup-more-box').toggleClass('setup-more-too-high', tooHigh);
+            $box.closest('.setup-more-box, .setup-more-passive').toggleClass('setup-more-too-high', tooHigh);
         });
     }
 
@@ -2545,7 +2545,10 @@ $(document).ready(function() {
                 .appendTo($section);
         });
         if (editing && baseline) {
-            var changes = setupMoreDofusChanges(Object.keys(table.levels), baseline, read());
+            var dofusKeys = Object.keys(table.levels).filter(function(key) {
+                return (table.passives || []).indexOf(key) < 0;
+            });
+            var changes = setupMoreDofusChanges(dofusKeys, baseline, read());
             $.each([['dofus_add', changes.add], ['dofus_remove', changes.remove]], function(i, field) {
                 $.each(field[1], function(j, key) {
                     $('<input type="hidden" class="setup-more-group">').attr({name: field[0], value: key})

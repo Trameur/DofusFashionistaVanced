@@ -29,6 +29,7 @@ from .transcendence_terms import (TRANSCENDENCE_VERSIONS, class_key, copy_runes,
 from .exo_options import exo_count, forgeable_type
 from .game_versions import get_game_version, main_game
 from .item_effects import effect_term, load_effect_table
+from .passives import passives_in_lines
 from .temporix import (is_on as temporix_is_on, shiny_items_by_id,
                        temporix_only_item_ids)
 from .dofus_constants import TYPE_NAME_TO_SLOT_NUMBER, SLOT_NAME_TO_TYPE, get_stat_maximum, percent_resist_cap, get_soft_caps_for, tier_widths_after_scroll, scrolls_push_cost_curve, NON_STAT_WEIGHT_KEYS
@@ -65,6 +66,8 @@ TRANSCENDENCE_OPTION = 'transcendence'
 TRANSCENDENCE_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
+REQUIRED_PASSIVES_OPTION = 'required_passives'
+PASSIVE_PREFIX = 'passive'
 
 
 def _positive_count(options, key):
@@ -132,6 +135,14 @@ def _effective_hp_terms(floor):
     """(coefficient, stat name) of the effective HP row for that floor."""
     return ([(1, 'HP'), (1, 'Vitality')]
             + [(floor / 500.0, name) for name in PERCENT_RESISTS])
+
+
+def required_passives(options):
+    """The spell ids of the passives the options require, () for a build that never set any."""
+    if not isinstance(options, dict):
+        return ()
+    return tuple(sorted({spell_id for spell_id in options.get(REQUIRED_PASSIVES_OPTION) or ()
+                         if isinstance(spell_id, int) and not isinstance(spell_id, bool)}))
 
 
 def _minimum_dependencies(version):
@@ -312,6 +323,7 @@ class Model:
         self.create_light_set_variables()
         self.create_prysmaradite_variables()
         self.create_capped_resistance_variables()
+        self.create_passive_variables()
     
     def create_capped_resistance_variables(self):
         adv_mins = self.structure.get_adv_mins()
@@ -406,6 +418,45 @@ class Model:
 
     def create_prysmaradite_variables(self):
         self.problem.setup_variable('prysmaradite', 1, 0,  1)
+
+    def create_passive_variables(self):
+        """Each passive the model can give, read on its item's presence when one item is its only source, on a variable of its own when a set or another item also grants it."""
+        item_ids = {item.id for item in self.items_list}
+        set_ids = {item_set.id for item_set in self.sets_list}
+        self._passive_sources = {}
+        self._passive_columns = {}
+        for spell_id, passive in sorted(self.structure.passive_sources.items()):
+            sources = [('p', item_id) for item_id in passive.items if item_id in item_ids]
+            for set_id, pieces in passive.sets:
+                if set_id in set_ids:
+                    sources.extend(('ss', '%d_%d' % (set_id, count + 1))
+                                   for count in range(pieces, self._max_set_pieces + 1))
+            if not sources:
+                continue
+            if len(sources) == 1:
+                self._passive_columns[spell_id] = sources[0]
+                continue
+            self.problem.setup_variable(PASSIVE_PREFIX, spell_id, 0, 1)
+            self._passive_columns[spell_id] = (PASSIVE_PREFIX, spell_id)
+            self._passive_sources[spell_id] = sources
+        self._passive_carrier_columns = self._passive_carriers()
+
+    def _passive_carriers(self):
+        """{item id: column} of the items whose only passive also comes from another source: their effect is that passive's."""
+        carriers = {}
+        for spell_id, sources in self._passive_sources.items():
+            for category, item_id in sources:
+                if category != 'p':
+                    continue
+                item = self.structure.get_item_by_id(item_id)
+                if set(passives_in_lines(item.localized_extras)) == {spell_id}:
+                    carriers[item_id] = self._passive_columns[spell_id]
+        return carriers
+
+    def _add_item_term(self, item_id, term):
+        carriers = getattr(self, '_passive_carrier_columns', None) or {}
+        category, key = carriers.get(item_id, ('p', item_id))
+        self.problem.add_to_of(category, key, term)
         
         
     def add_weird_item_weights_to_objective_funcion(self, objective_values, level):
@@ -428,7 +479,7 @@ class Model:
                 continue
             item = self._effect_table_item(key)
             if item is not None:
-                self.problem.add_to_of('p', item.id, term)
+                self._add_item_term(item.id, term)
 
     def _effect_table_item(self, key):
         if key.startswith('site:'):
@@ -1731,6 +1782,7 @@ class Model:
         self.create_sets_equipped_constraints()
         self.create_prysmaradite_constraints()
         self.create_not_worn_together_constraints()
+        self.create_passive_constraints()
         
     def _gelano_locks_read_by_the_option(self, locked_equips, options):
         """The locks on either Gelano row moved to the row the MP exo option lets the build wear."""
@@ -1764,6 +1816,7 @@ class Model:
                                   model_input.options, getattr(model_input, 'crit_hinges', None))
         self.modify_locked_equip_constraints(locked_equips)
         self.modify_not_worn_together_constraints(locked_equips)
+        self.modify_required_passives(required_passives(model_input.options))
         self.modify_forbidden_items_constraints(model_input.forbidden_equips,
                                                 model_input.options,
                                                 model_input.char_class,
@@ -1783,6 +1836,21 @@ class Model:
         self.write_objective_function(model_input.objective_values, model_input.char_level,
                                       self.item_terms)
     
+    def create_passive_constraints(self):
+        """A passive with several sources is there exactly when one of them is worn, and counts once."""
+        for spell_id, sources in self._passive_sources.items():
+            self.problem.restriction_lt_eq(0, [(1, PASSIVE_PREFIX, spell_id)]
+                                           + [(-1, category, key) for category, key in sources])
+            for category, key in sources:
+                self.problem.restriction_lt_eq(0, [(1, category, key), (-1, PASSIVE_PREFIX, spell_id)])
+
+    def modify_required_passives(self, spell_ids):
+        """The passives the build must have; one unknown to this version is left out."""
+        required = set(spell_ids)
+        for spell_id, (category, key) in self._passive_columns.items():
+            variable = self.problem.pulp_vars['%s_%s' % (category, key)]
+            variable.lowBound = 1 if spell_id in required else 0
+
     def create_type_constraints(self):
         types_list = self.structure.get_types_list()
         for item_type in types_list:
@@ -2797,13 +2865,23 @@ class Model:
             self.write_objective_function(self.input['objective_values'], self.input['char_level'],
                                           getattr(self, 'item_terms', None))
         try:
-            self.problem.run(warm_start, seed, gap)
+            self.problem.run(self._start_with_passives(warm_start), seed, gap)
         except pulp.PulpSolverError:
             if retries > 0:            
                 self.run(retries-1, True, warm_start, seed, gap)
             else:
                 raise
                 
+    def _start_with_passives(self, warm_start):
+        """The start with each passive column set from its sources, as a start stored before those columns existed lacks them."""
+        if warm_start is None:
+            return None
+        start = dict(warm_start)
+        for spell_id, sources in getattr(self, '_passive_sources', {}).items():
+            worn = any(start.get('%s_%s' % (category, key), 0) >= 0.5 for category, key in sources)
+            start['%s_%s' % (PASSIVE_PREFIX, spell_id)] = 1 if worn else 0
+        return start
+
     def get_result_string(self):
         if self.problem.get_status() == 'Infeasible':
             return 'Infeasible'

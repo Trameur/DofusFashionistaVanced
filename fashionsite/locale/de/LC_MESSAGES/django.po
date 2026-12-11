@@ -10968,6 +10968,27 @@ msgstr "Mindestabstand beim Wirken (Felder)"
 msgid "Ranged turn from %(distance)s cells: spells and weapons that do not reach that far, your range included, are left out, only their buffs on you count."
 msgstr "Fernkampfrunde ab %(distance)s Feldern: Zauber und Waffen, die nicht so weit reichen, deine Reichweite eingerechnet, bleiben außen vor, nur ihre Buffs auf dich zählen."
 
+#: chardata/setup_options.py
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Required passives"
+msgstr "Erforderliche Passive"
+
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Check a passive the build must have: the optimizer takes whichever source fits the set best. Worn from two sources, a passive still counts once."
+msgstr "Hake eine Passive an, die der Build haben muss: Der Optimierer nimmt die Quelle, die am besten zum Set passt. Kommt eine Passive aus zwei Quellen, zählt sie nur einmal."
+
+#: chardata/required_passives.py
+#, python-format
+msgid "%(first)s or %(second)s"
+msgstr "%(first)s oder %(second)s"
+
+#: chardata/required_passives.py
+#, python-format
+msgid "%(count)s piece of %(set)s"
+msgid_plural "%(count)s pieces of %(set)s"
+msgstr[0] "%(count)s Teil von %(set)s"
+msgstr[1] "%(count)s Teile von %(set)s"
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."
 

@@ -39,6 +39,7 @@ from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides)
 from chardata.min_stats import get_min_stats_digested, solver_maximums
+from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
 from chardata.presets import (balanced_weights, cross_reading, guard_minimums, guard_plan,
@@ -59,7 +60,8 @@ from chardata.util_views import error
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp import lpproblem, temporix
-from fashionistapulp.model import (MAXIMUM_ABSOLUTE, Model, ModelInput, TRANSCENDENCE_OPTION,
+from fashionistapulp.model import (MAXIMUM_ABSOLUTE, Model, ModelInput,
+                                    REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION,
                                     dracorune_count,
                                     readable_runes, readable_transcendence_runes,
                                     transcendence_count)
@@ -181,7 +183,14 @@ def get_options(request, char_id):
              if LOCKS_KEY in options else {})
     model_options.update(dracorune_model_option(options, char.game_version, locks))
     model_options.update(transcendence_model_option(options, char.game_version))
+    model_options.update(required_passives_model_option(options))
     return model_options
+
+
+def required_passives_model_option(options):
+    """The passives the build requires, only when it requires some this version can give."""
+    required = known_required_passives(options)
+    return {REQUIRED_PASSIVES_OPTION: required} if required else {}
 
 
 def transcendence_model_option(options, game_version):

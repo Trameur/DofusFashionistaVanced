@@ -87,6 +87,17 @@
         </div>
     </div>
     {% endif %}
+    {% if more.passives %}
+    <div class="advanced-options-row" role="group" aria-labelledby="setup-more-passives">
+        <span id="setup-more-passives" class="advanced-options-name">{% trans "Required passives" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <input type="hidden" name="{{ more.passives_offered }}" value="1">
+            {% for p in more.passives %}<label class="setup-more-passive"><input type="checkbox" name="{{ p.field }}"{% if more.defaults|get_item:p.field %} checked{% endif %} autocomplete="off"><span>{{ p.name }} <span class="setup-more-passive-sources">({{ p.sources }})</span></span></label>
+            {% endfor %}
+            <p class="small-explain">{% trans "Check a passive the build must have: the optimizer takes whichever source fits the set best. Worn from two sources, a passive still counts once." %}</p>
+        </div>
+    </div>
+    {% endif %}
     {% if more.edit %}
     {% if more.shields %}
     <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-shields">

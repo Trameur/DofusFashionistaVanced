@@ -22,10 +22,11 @@ from chardata.inventory_solver import get_inventory_mode
 from chardata.lock_forbid import add_items_to_exclusions, remove_items_from_exclusions
 from chardata.options import get_options, set_options, DOFUS_OPTIONS,\
     get_dofus_not_for_char, get_available_options
+from chardata.required_passives import posted_required_passives
 from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from django.views.decorators.http import require_POST
 from fashionistapulp.exo_options import EXO_OPTIONS
-from fashionistapulp.model import TRANSCENDENCE_OPTION
+from fashionistapulp.model import REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
                                  MIN_DISTANCE, MIXED, OPTION as TURN_REACH, RANGED, REACHES,
@@ -185,6 +186,10 @@ def parse_options_post(request, char=None):
     count = _posted_transcendence(request.POST, available.get('transcendence_slots'), char)
     if count is not None:
         options[TRANSCENDENCE_OPTION] = count
+
+    passives = posted_required_passives(request.POST, char)
+    if passives is not None:
+        options[REQUIRED_PASSIVES_OPTION] = passives
 
     options.update(posted_turn_choice(request.POST, char))
 

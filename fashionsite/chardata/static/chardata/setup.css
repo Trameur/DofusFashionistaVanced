@@ -791,7 +791,13 @@ html.fm-modern .setup-more .setup-more-box, html.fm-enhanced .setup-more .setup-
     margin: 0;
 }
 
-.setup-more .setup-more-box.setup-more-too-high {
+.setup-more-passive-sources {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.setup-more .setup-more-box.setup-more-too-high,
+.setup-more .setup-more-passive.setup-more-too-high {
     opacity: 0.5;
     cursor: not-allowed;
 }

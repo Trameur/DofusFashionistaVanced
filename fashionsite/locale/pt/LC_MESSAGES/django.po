@@ -10884,6 +10884,27 @@ msgstr "Distância mínima de lançamento (células)"
 msgid "Ranged turn from %(distance)s cells: spells and weapons that do not reach that far, your range included, are left out, only their buffs on you count."
 msgstr "Turno à distância a partir de %(distance)s células: feitiços e armas que não chegam tão longe, contando o seu alcance, ficam de fora, só contam os buffs que dão a você."
 
+#: chardata/setup_options.py
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Required passives"
+msgstr "Passivas obrigatórias"
+
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Check a passive the build must have: the optimizer takes whichever source fits the set best. Worn from two sources, a passive still counts once."
+msgstr "Marque uma passiva que o build deve ter: o otimizador escolhe a fonte que melhor se encaixa no set. Vinda de duas fontes, uma passiva conta só uma vez."
+
+#: chardata/required_passives.py
+#, python-format
+msgid "%(first)s or %(second)s"
+msgstr "%(first)s ou %(second)s"
+
+#: chardata/required_passives.py
+#, python-format
+msgid "%(count)s piece of %(set)s"
+msgid_plural "%(count)s pieces of %(set)s"
+msgstr[0] "%(count)s peça de %(set)s"
+msgstr[1] "%(count)s peças de %(set)s"
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este jogo não tem exos: eles ficam de fora."
 
