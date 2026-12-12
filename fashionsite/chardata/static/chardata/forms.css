@@ -692,6 +692,7 @@ img.button-remove.inclusion-remove-icon {
 button.button-generic.inclusion-customize-button {
     font-size: 0.8em;
     padding: 2px 8px;
+    white-space: normal;
 }
 
 input.button-gap-after {
