@@ -372,14 +372,15 @@ def get_items_of_type(request, char_id):
         return HttpResponseBadRequest()
     itype = SLOT_NAME_TO_TYPE[slot]
     structure = get_structure()
+    runes = _swap_runes(char, slot, 'true') if _swap_dracorunes(request) else None
     
     cache_key = get_picker_cache_key(
         char, structure.get_type_id_by_name(itype), search_term, 'add',
-        jsonpickle.encode(stat_filters, unpicklable=False))
+        jsonpickle.encode(stat_filters, unpicklable=False), runes is not None)
     items = cache.get(cache_key)
     
     if items == None:
-        items = _order_items(itype, char, search_term, stat_filters)
+        items = _order_items(itype, char, search_term, stat_filters, runes)
     cache.set(cache_key, items, 300)
 
     owned_ids = _owned_item_ids(request, char)
@@ -401,7 +402,13 @@ def get_items_of_type(request, char_id):
 
     itemResults = []
     for item in items_to_return:
-        if item.name in structure.or_items:
+        if isinstance(item, DracoruneCopy):
+            for _row_key, _piece, result_item in _dracorune_rows(
+                    char, structure, item, runes, owned_ids, inventory_only,
+                    effective_overrides):
+                evolve_result_item(result_item)
+                itemResults.append(result_item)
+        elif item.name in structure.or_items:
             for or_item in structure.get_or_item_by_name(item.name):
                 owned = owned_ids is not None and or_item.id in owned_ids
                 if inventory_only and not owned:

@@ -11,7 +11,7 @@ from django.test import SimpleTestCase, TestCase
 
 from chardata.dracorune_fixtures import OPTIONS
 from chardata.models import Char
-from chardata.solution_view import _dracorune_slots
+from chardata.dracorune_locks import rune_slots
 from fashionistapulp import dracorunes
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, STATS_NAMES, slots_for
 from fashionistapulp.modelresult import ModelResultMinimal
@@ -35,7 +35,7 @@ class TheSlotsTheBoxShowsForTests(SimpleTestCase):
         for version in ('beta', 'dofus3'):
             runes = dracorunes.load_runes(version)
             with self.subTest(version=version):
-                found = _dracorune_slots(version)
+                found = rune_slots(version)
                 self.assertEqual([slot for slot in slots_for(version)
                                   if SLOT_NAME_TO_TYPE[slot] in runes['item_types']], found)
                 self.assertIn('hat', found)
@@ -44,14 +44,14 @@ class TheSlotsTheBoxShowsForTests(SimpleTestCase):
     def test_a_version_without_one_lists_none(self):
         for version in ('dofus2', 'touch', 'retro'):
             with self.subTest(version=version):
-                self.assertEqual([], _dracorune_slots(version))
+                self.assertEqual([], rune_slots(version))
 
 
 class ThePopupScriptTests(SimpleTestCase):
 
-    def test_the_box_is_drawn_only_in_the_swap_popup_for_a_listed_slot(self):
+    def test_the_box_is_drawn_in_the_swap_popup_and_the_lock_picker_for_a_listed_slot(self):
         script = popup()
-        self.assertIn("if (itemNames && popupDracoruneSlot(key.toString()))", script)
+        self.assertIn("if ((itemNames || popupDracoruneLockPicker()) && popupDracoruneSlot(key.toString()))", script)
         self.assertIn('gettext("Show Dracorune variants")', script)
 
     def test_the_choice_is_kept_on_the_device(self):
@@ -107,7 +107,7 @@ class TheSolutionPageTests(TestCase):
         return json.loads(found.group(1))
 
     def test_the_beta_page_lists_its_rune_slots(self):
-        self.assertEqual(_dracorune_slots('beta'), self.page('beta'))
+        self.assertEqual(rune_slots('beta'), self.page('beta'))
 
     def test_a_page_without_a_runes_file_lists_none(self):
         self.assertEqual([], self.page('dofus2'))

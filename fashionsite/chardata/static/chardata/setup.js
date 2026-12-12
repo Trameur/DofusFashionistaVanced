@@ -2970,7 +2970,7 @@ function lockSection(data, view) {
     var storedThen = null;
 
     function idOf(piece) {
-        return piece ? String(piece.id) : '';
+        return piece ? String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : '') : '';
     }
 
     function ids() {
@@ -3122,6 +3122,8 @@ $(document).ready(function() {
     if (typeof window.apiBase === 'undefined') {
         window.apiBase = root.getAttribute('data-api-base') || '';
     }
+    window.popupDracoruneSlots = data.dracorune_slots || [];
+    window.popupDracoruneLocks = true;
 
     function byId(id) {
         return $(document.getElementById(id));
@@ -3146,6 +3148,9 @@ $(document).ready(function() {
         cell: function(slot, piece) {
             byId('item-id-' + slot).val(piece ? piece.id : '');
             byId(slot + '-name').text(piece ? piece.name : '');
+            if (piece && piece.dracorune_label) {
+                byId(slot + '-name').append($('<br>'), $('<span class="small-explain"></span>').text(piece.dracorune_label));
+            }
             byId('item-level-' + slot).text(piece && piece.level !== null && piece.level !== undefined
                                             ? gettext("Lvl.") + " " + piece.level : '');
             byId('item-picture-' + slot).attr('src', (piece && piece.file) || data.images[slot]);
@@ -3260,11 +3265,13 @@ $(document).ready(function() {
         byId('button-add-' + slot).on('click', function(event) {
             event.stopPropagation();
             clearSwitchDiv('', loaderImage());
-            populateSwitchDivInitial(slot, 1, null, charId, "", function(itemId) {
+            populateSwitchDivInitial(slot, 1, null, charId, "", function(itemId, pickedSlot, pickedChar, dracorune, row) {
                 closePicker();
                 $.post(detailsUrl, {item: itemId}, function(info) {
                     if (info && info.id !== undefined) {
-                        section.pick(slot, {id: info.id, name: info.name, level: info.level, file: info.file});
+                        section.pick(slot, {id: info.id, name: info.name, level: info.level, file: info.file,
+                                            dracorune: dracorune || null,
+                                            dracorune_label: dracorune && row ? row.dracorune_label || null : null});
                     }
                 });
             }, false);

@@ -18,6 +18,7 @@ import json
 import jsonpickle
 
 from chardata.translation_util import localized_stat_name, singular_stat_label
+from chardata.dracorune_locks import lock_rune, locked_runes, rune_slots
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
     set_inclusions_dict_and_check_exclusions,
@@ -188,10 +189,13 @@ def apply_edit_lock_group(char, post):
     answer = None
     if 'slots' in groups:
         slots = slots_for(char.game_version)
-        wanted = {slot: post.get(LOCK_VALUE_PREFIX + slot, '')
+        posted = {slot: _lock_value(post.get(LOCK_VALUE_PREFIX + slot, ''))
                   for slot in post.getlist(LOCK_SLOT_FIELD) if slot in slots}
+        wanted = {slot: value for slot, (value, _key) in posted.items()}
         if wanted:
+            before = get_inclusions_dict(char)
             _stored, notes, lifted = store_locks(char, wanted)
+            _lock_runes(char, posted, before)
             answer = {'notes': notes, 'lifted': _lifted_text(lifted)}
     if 'overrides' in groups:
         for line in post.getlist(OVERRIDE_FIELD):
@@ -199,6 +203,25 @@ def apply_edit_lock_group(char, post):
             if len(parts) == 3:
                 store_stat_override(char, *parts)
     return answer
+
+
+def _lock_value(value):
+    """(item id, Dracorune variant key or None) of a posted lock, written "<id>" or "<id>|<key>"."""
+    item_id, bar, key = (value or '').partition('|')
+    return item_id, (key or None) if bar else None
+
+
+def _lock_runes(char, posted, before):
+    """Locks the posted rune on each slot now locked on its piece; a plain copy of the piece locked before drops its rune."""
+    stored = get_inclusions_dict(char)
+    for slot, (value, key) in sorted(posted.items()):
+        item_id = _posted_id(value)
+        if item_id == '' or stored.get(slot) != item_id:
+            continue
+        if key is not None:
+            lock_rune(char, slot, item_id, key)
+        elif before.get(slot) == item_id:
+            lock_rune(char, slot, item_id, None)
 
 
 def _lifted_text(lifted):
@@ -232,9 +255,12 @@ def lock_section_state(char):
     stored = get_inclusions_dict(char)
     stored = {slot: stored.get(slot, '') for slot in slots}
     pieces = {}
+    runes = locked_runes(char)
     for slot in slots:
         item = structure.get_item_by_id(stored[slot]) if stored[slot] != '' else None
         pieces[slot] = _piece(structure, item) if item is not None else None
+        if pieces[slot] is not None and slot in runes:
+            pieces[slot]['dracorune'], pieces[slot]['dracorune_label'] = runes[slot]
     names = [pieces[slot]['name'] for slot in slots if pieces[slot] is not None]
     if names:
         summary = _('%(name)s: %(value)s') % {
@@ -258,6 +284,7 @@ def lock_section(request, char):
     return {'summary': state['summary'],
             'has_emblem_slots': 'emblem1' in slots,
             'data': {'slots': slots,
+                     'dracorune_slots': rune_slots(char.game_version),
                      'state': state,
                      'images': _slot_images(slots),
                      'loader': get_ajax_loader_URL(request),

@@ -58,6 +58,10 @@ function popupDracoruneSlot(slot) {
         && popupDracoruneSlots.indexOf(slot) !== -1;
 }
 
+function popupDracoruneLockPicker() {
+    return typeof popupDracoruneLocks !== 'undefined' && popupDracoruneLocks === true;
+}
+
 function popupDracoruneVariantsOn(slot, orderByStat) {
     return popupDracoruneVariants && popupDracoruneSlot(slot)
         && !(slot == 'weapon' && orderByStat === false);
@@ -292,7 +296,7 @@ function populateSwitchDivInitial(key, page, itemNames, char_id, thisItemName, c
     } else {
         popupInventoryOnly = false;
     }
-    if (itemNames && popupDracoruneSlot(key.toString())) {
+    if ((itemNames || popupDracoruneLockPicker()) && popupDracoruneSlot(key.toString())) {
         var hitsOrder = key.toString() == 'weapon' && orderByStat === false;
         var dracoruneLabel = $("<label style='display:block;margin-top:6px;text-align:left;cursor:pointer;'>\
             <input type='checkbox' id='popup-dracorune-variants'> " + gettext("Show Dracorune variants") + "</label>");
@@ -435,6 +439,9 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                });
     } else {
         var addQuery = {slot: key.toString(), page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter};
+        if (popupDracoruneLockPicker() && popupDracoruneVariantsOn(key.toString(), orderByStat)) {
+            addQuery.dracorune_variants = true;
+        }
         if (typeof popupGender === 'function' && popupGender() !== null) {
             addQuery.gender = popupGender();
         }
@@ -716,7 +723,7 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
         }
         var button = $("<button class='button-generic'>" + gettext("Select") + "</button>");
         button.click(function () {
-            callBack(item.id, slot, char_id, item.dracorune ? item.dracorune.key : null);
+            callBack(item.id, slot, char_id, item.dracorune ? item.dracorune.key : null, item);
         });
         if (violationsAreFatal) {
             button.attr('disabled', 'disabled');
