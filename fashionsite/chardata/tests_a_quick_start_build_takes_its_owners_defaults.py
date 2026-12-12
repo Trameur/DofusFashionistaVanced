@@ -93,3 +93,22 @@ class EveryoneElseKeepsQuickStartAsItWasTests(_QuickStarts):
         guest = self.build_of(None)
         other = self.build_of(self.other)
         self.assertEqual(dict(other, publish=False), guest)
+
+
+class AGroupKeepsItsLevelDefaultsBesideTheStoredFieldTests(TestCase):
+
+    def setUp(self):
+        self.addCleanup(set_current_game_version, 'dofus3')
+        self.owner = a_password_account()
+        self.client.force_login(self.owner)
+
+    def test_a_range_exo_alone_gives_a_level_100_build_no_ap_or_mp_exo(self):
+        from chardata.tests_the_setup_more_options_post_todays_build_until_the_player_changes_them import drawn_values
+        from chardata.tests_the_setup_page_draws_the_live_weights_panel import _Page
+        page = _Page(self.client.get('/settings/').content.decode('utf-8'))
+        data = {name: value for name, value in drawn_values(page).items() if value is not None}
+        data.update(new_builds='1', range_exo='yes')
+        self.assertEqual(200, self.client.post('/settings/save/', data).status_code)
+        build = stored(a_build(self.client, level='100'))
+        self.assertEqual((False, False, True),
+                         tuple(build['options'][key] for key in ('ap_exo', 'mp_exo', 'range_exo')))

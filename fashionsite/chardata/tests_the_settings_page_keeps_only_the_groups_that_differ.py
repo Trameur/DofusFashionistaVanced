@@ -66,15 +66,17 @@ class OnlyTheChangedGroupsAreKeptTests(_Settings):
         self.assertEqual({'groups': ['scrolls'], 'fields': {'scrolling': 'clean'}},
                          self.save('dofus3', values))
 
-    def test_one_unchecked_dofus_keeps_the_whole_dofus_group(self):
+    def test_one_unchecked_dofus_keeps_that_field_alone(self):
         values, table = self.drawn()
         dofus_names = dict(table['groups'])['dofus']
         first = next(name for name in dofus_names if values[name] is not None)
         values[first] = None
-        entry = self.save('dofus3', values)
-        self.assertEqual(['dofus'], entry['groups'])
-        self.assertEqual(sorted(dofus_names), sorted(entry['fields']))
-        self.assertIsNone(entry['fields'][first])
+        self.assertEqual({'groups': ['dofus'], 'fields': {first: None}}, self.save('dofus3', values))
+
+    def test_a_range_exo_alone_keeps_the_range_field_alone(self):
+        values, _table = self.drawn()
+        self.assertEqual({'groups': ['exos'], 'fields': {'range_exo': 'yes'}},
+                         self.save('dofus3', dict(values, range_exo='yes')))
 
     def test_the_stored_values_are_drawn_back_on_the_page(self):
         values, _table = self.drawn()

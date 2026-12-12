@@ -36,19 +36,29 @@ def settings_table(game_version):
 
 
 def kept_entry(table, entry):
-    """The stored entry cut to the groups and fields the version still offers; None when nothing is left."""
+    """The stored entry cut to the fields the version still offers and that differ from the site's; None when nothing is left."""
     if not entry:
         return None
     offered = dict((group, names) for group, names in table['groups'])
+    site = defaults_at(table, MAX_LEVEL)
     groups = [group for group in entry['groups'] if group in offered]
     fields = {name: entry['fields'][name] for group in groups for name in offered[group]
-              if name in entry['fields']}
+              if name in entry['fields'] and not _same(site.get(name), entry['fields'][name])}
     groups = [group for group in groups if any(name in fields for name in offered[group])]
     return {'groups': groups, 'fields': fields} if groups else None
 
 
 def account_entry(user, game_version, table):
     return kept_entry(table, user_preferences.new_build_defaults(user, game_version))
+
+
+def fields_at(table, entry, level):
+    """Every field of the stored groups for a build of this level: the stored ones, the others at the level's defaults."""
+    defaults = defaults_at(table, level)
+    offered = dict((group, names) for group, names in table['groups'])
+    fields = {name: defaults.get(name) for group in entry['groups'] for name in offered[group]}
+    fields.update(entry['fields'])
+    return fields
 
 
 def _posted_values(post, more):
@@ -75,7 +85,7 @@ def _posted_values(post, more):
 
 
 def posted_entry(post, game_version):
-    """The groups a post of the Settings page sets apart from the site's defaults, with their fields; None when it keeps them all."""
+    """The groups a post of the Settings page sets apart from the site's defaults, with the fields that differ; None when it keeps them all."""
     more = settings_table(game_version)
     table = more['table']
     values = _posted_values(post, more)
@@ -85,7 +95,7 @@ def posted_entry(post, game_version):
     if not groups:
         return None
     fields = {name: values.get(name) for group, names in table['groups'] if group in groups
-              for name in names}
+              for name in names if not _same(defaults.get(name), values.get(name))}
     return {'groups': groups, 'fields': fields}
 
 
@@ -117,11 +127,12 @@ def apply_build_defaults(request, char):
         return
     char.auto_publish = char.auto_publish and user_preferences.get(
         user, user_preferences.PUBLISH_NEW_BUILDS)
-    entry = account_entry(user, char.game_version, settings_table(char.game_version)['table'])
+    table = settings_table(char.game_version)['table']
+    entry = account_entry(user, char.game_version, table)
     if entry:
         post = QueryDict(mutable=True)
         post.setlist(GROUP_FIELD, entry['groups'])
-        for name, value in entry['fields'].items():
+        for name, value in fields_at(table, entry, char.level).items():
             if value is not None:
                 post[name] = value
         if 'passives' in entry['groups']:

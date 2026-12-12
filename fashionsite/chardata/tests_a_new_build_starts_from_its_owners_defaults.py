@@ -11,7 +11,7 @@ from chardata.models import Char, CharBaseStats
 from chardata.tests_a_setup_option_group_is_stored_only_when_the_player_changed_it import (
     _Creations, markers)
 from chardata.tests_the_setup_more_options_post_todays_build_until_the_player_changes_them import (
-    drawn_values, section_table)
+    drawn_values, group_fields, section_table)
 from chardata.tests_the_setup_page_draws_the_live_weights_panel import setup_page
 from chardata.tests_the_setup_script_sends_the_form_and_shows_only_the_last_change import run_script
 from fashionistapulp.structure import set_current_game_version
@@ -21,6 +21,7 @@ SITE_NOTE = 'Left as they are, these options start your build like any new build
 DOFUS3 = {'groups': ['exos', 'scrolls'],
           'fields': {'ap_exo': 'no', 'mp_exo': 'gelano', 'range_exo': 'yes', 'scrolling': 'clean'}}
 RETRO = {'groups': ['exos'], 'fields': {'ap_exo': '2', 'mp_exo': '1', 'range_exo': '0'}}
+RETRO_KEPT = {'groups': ['exos'], 'fields': {'ap_exo': '2'}}
 
 
 def publish_box(page):
@@ -64,7 +65,7 @@ class TheOwnerSeesTheirDefaultsTests(_Owners):
 
     def test_the_versions_keep_apart(self):
         html, page = self.page_of(self.owner, 'retro')
-        self.assertEqual(RETRO, section_table(html)['profile'])
+        self.assertEqual(RETRO_KEPT, section_table(html)['profile'])
         self.assertEqual('2', drawn_values(page)['ap_exo'])
 
 
@@ -91,17 +92,16 @@ class EveryoneElseGetsTheSiteDefaultsTests(_Owners):
 
 class TheScriptKeepsTheOwnersValuesTests(_Owners):
 
-    def test_a_level_change_keeps_the_profile_fields_and_moves_the_others(self):
+    def test_a_level_change_keeps_the_stored_fields_and_moves_the_others_of_their_group(self):
         html, page = self.page_of(self.owner, 'retro')
         table = section_table(html)
         current = drawn_values(page)
         moved = run_script(self, 'var table = %s; var current = %s;'
                                  ' var kept = setupMoreFollow(table, 200, 50, current, {},'
                                  ' setupMoreProfileTouched(table)).values;'
-                                 ' var plain = setupMoreFollow(table, 200, 50, current, {}, {}).values;'
-                                 ' return [kept.mp_exo, plain.mp_exo];'
+                                 ' return [kept.ap_exo === undefined, kept.mp_exo];'
                            % (json.dumps(table), json.dumps(current)))
-        self.assertEqual([None, '0'], moved)
+        self.assertEqual([True, '0'], moved)
 
     def test_a_table_without_a_profile_touches_nothing(self):
         self.assertEqual({}, run_script(self, 'return setupMoreProfileTouched({groups: []});'))
@@ -109,13 +109,38 @@ class TheScriptKeepsTheOwnersValuesTests(_Owners):
 
 class TheCreatedBuildTests(_Creations):
 
+    def page_post(self, level):
+        """What the owner's /setup/ page posts once its level is set: the section's fields and the markers its script adds."""
+        self.client.force_login(self.owner)
+        html, page = setup_page(self.client, 'dofus3')
+        table = section_table(html)
+        values, groups = run_script(
+            self, 'var table = %s; var values = %s;'
+                  ' var moved = setupMoreFollow(table, 200, %d, values, {},'
+                  ' setupMoreProfileTouched(table)).values;'
+                  ' for (var key in moved) { values[key] = moved[key]; }'
+                  ' return [values, setupMoreChanged(table.groups,'
+                  ' setupMoreDefaults(table, %d), values)];'
+                  % (json.dumps(table), json.dumps(drawn_values(page)), level, level))
+        names = group_fields(table)
+        return [(name, value) for name, value in values.items()
+                if name in names and value is not None] + markers(*groups)
+
+    def exos(self, char):
+        options = self.stored(char)['options']
+        return tuple(options[key] for key in ('ap_exo', 'mp_exo', 'range_exo'))
+
     def test_the_owner_values_posted_by_the_page_are_stored(self):
-        fields = [(name, value) for name, value in DOFUS3['fields'].items()]
-        char = self.create('dofus3', fields + markers(*DOFUS3['groups']))
-        stored = self.stored(char)
-        self.assertEqual((False, 'gelano', True),
-                         tuple(stored['options'][key] for key in ('ap_exo', 'mp_exo', 'range_exo')))
-        self.assertEqual({0}, {row[1] for row in stored['scrolls']})
+        user_preferences.set_new_build_defaults(self.owner, 'dofus3', DOFUS3)
+        char = self.create('dofus3', self.page_post(200))
+        self.assertEqual((False, 'gelano', True), self.exos(char))
+        self.assertEqual({0}, {row[1] for row in self.stored(char)['scrolls']})
+
+    def test_a_range_exo_alone_leaves_a_low_build_its_level_exos(self):
+        user_preferences.set_new_build_defaults(
+            self.owner, 'dofus3', {'groups': ['exos'], 'fields': {'range_exo': 'yes'}})
+        self.assertEqual((False, False, True), self.exos(self.create('dofus3', self.page_post(100),
+                                                                     level=100)))
 
     def test_saving_settings_leaves_the_existing_builds_alone(self):
         char = self.create('dofus3')
