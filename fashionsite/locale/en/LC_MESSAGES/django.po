@@ -7834,6 +7834,9 @@ msgstr ""
 msgid "Show my new builds in the gallery once they have gear"
 msgstr ""
 
+msgid "These options start from your settings. Changes here apply to this build only."
+msgstr ""
+
 msgid "Show this build in the gallery once it has gear"
 msgstr ""
 

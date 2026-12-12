@@ -8755,6 +8755,9 @@ msgstr "Opções padrão dos builds novos e outras configurações"
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Mostrar meus builds novos na galeria assim que tiverem equipamento"
 
+msgid "These options start from your settings. Changes here apply to this build only."
+msgstr "Estas opções partem das suas configurações. O que você mudar aqui vale só para este build."
+
 msgid "Show this build in the gallery once it has gear"
 msgstr "Mostrar este build na galeria assim que tiver equipamento"
 

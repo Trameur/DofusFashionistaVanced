@@ -238,11 +238,11 @@
             </div>
             {% endif %}
 
-            {# The switch is shown and ticked; hidden for a visitor without an account #}
+            {# The switch is shown, ticked unless the account's settings say otherwise; hidden for a visitor without an account #}
             {% if user.is_authenticated %}
             <div id="publish-choice" class="setup-choice-box">
                 <input type="hidden" name="publish_choice" value="1">
-                <label><input type="checkbox" name="publish" value="on" checked id="publish-cb">
+                <label><input type="checkbox" name="publish" value="on"{% if publish_default %} checked{% endif %} id="publish-cb">
                 <span class='input-name'>{% trans "Show this build in the gallery once it has gear" %}</span></label>
                 <div class="small-explain">{% trans "You can change this at any time from the build page." %}</div>
             </div>

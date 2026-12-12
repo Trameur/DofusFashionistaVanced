@@ -996,6 +996,17 @@ function setupMoreDiffers(names, before, after) {
     return false;
 }
 
+function setupMoreProfileTouched(table) {
+    var touched = {};
+    var fields = (table.profile || {}).fields || {};
+    for (var key in fields) {
+        if (setupMoreOwn(fields, key)) {
+            touched[key] = true;
+        }
+    }
+    return touched;
+}
+
 function setupMoreFollow(table, before, after, current, kept, touched) {
     var was = setupMoreDefaults(table, before);
     var next = setupMoreDefaults(table, after);
@@ -2640,6 +2651,7 @@ $(document).ready(function() {
         showChanges();
         return;
     }
+    touched = setupMoreProfileTouched(table);
     $level.on('change', follow);
     $section.closest('form').on('change', showCawwot);
     follow();

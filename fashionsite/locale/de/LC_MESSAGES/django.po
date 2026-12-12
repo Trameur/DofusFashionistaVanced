@@ -8839,6 +8839,9 @@ msgstr "Voreinstellungen für neue Builds und weitere Einstellungen"
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Meine neuen Builds in der Galerie zeigen, sobald sie Ausrüstung haben"
 
+msgid "These options start from your settings. Changes here apply to this build only."
+msgstr "Diese Optionen gehen von deinen Einstellungen aus. Änderungen hier gelten nur für diesen Build."
+
 msgid "Show this build in the gallery once it has gear"
 msgstr "Diesen Build in der Galerie zeigen, sobald er Ausrüstung hat"
 

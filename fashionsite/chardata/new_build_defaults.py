@@ -94,3 +94,13 @@ def settings_context(user, game_version):
     more['defaults'] = dict(more['defaults'], **(entry['fields'] if entry else {}))
     more['settings'] = True
     return more
+
+
+def with_account_defaults(user, game_version, more):
+    """The /setup/ section with the account's values over the level's defaults, listed in table.profile so the page keeps them when the level moves."""
+    entry = account_entry(user, game_version, more['table']) if user.is_authenticated else None
+    if entry:
+        more['defaults'] = dict(more['defaults'], **entry['fields'])
+        more['table']['profile'] = entry
+        more['profile'] = True
+    return more

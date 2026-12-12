@@ -18,7 +18,11 @@
     <p class="small-explain setup-more-note">{% trans "These options start every new build you create here or with Quick Start. Builds you already have keep their own options." %}</p>
     {% else %}
     <summary><span class="fm-no fm-x" aria-hidden="true"></span><span class="fm-h2">{% trans "More options" %}</span><span id="setup-more-badge" class="setup-badge setup-more-badge" hidden></span><span class="fm-more-hint fm-x">{% trans "Exos, Dofus and trophies, mounts, scrolls, inventory, details of your build" %}</span></summary>
+    {% if more.profile %}
+    <p class="small-explain setup-more-note">{% trans "These options start from your settings. Changes here apply to this build only." %}</p>
+    {% else %}
     <p class="small-explain setup-more-note">{% trans "Left as they are, these options start your build like any new build. You can change them later from the build page." %}</p>
+    {% endif %}
     {% endif %}
     <div class="advanced-options-row" role="group" aria-labelledby="setup-more-exos">
         <span id="setup-more-exos" class="advanced-options-name">{% trans "Exos" %}</span>

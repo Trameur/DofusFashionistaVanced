@@ -41,6 +41,8 @@ from chardata.build_name import cleaned_at_creation
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.search_effort import effort_context
+from chardata import user_preferences
+from chardata.new_build_defaults import with_account_defaults
 from chardata.char_blobs import read_char_blob
 from chardata.fashion_action import settings_changed_since_the_set
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
@@ -145,7 +147,9 @@ def setup(request, char_id=0):
     else:
         preview_panel = edit_panel_context(char)
     if is_new_char:
-        more = more_options_context(request, char, game_version) if can_create else None
+        more = (with_account_defaults(request.user, game_version,
+                                      more_options_context(request, char, game_version))
+                if can_create else None)
     else:
         more = edit_options_context(request, char)
     base = base_stats_section(char, game_version, not is_new_char) if more else None
@@ -182,6 +186,8 @@ def setup(request, char_id=0):
                          **temporix_window(),
                          **preview_panel,
                          'more': more,
+                         'publish_default': user_preferences.get(request.user,
+                                                                 user_preferences.PUBLISH_NEW_BUILDS),
                          'effort': effort_context() if more else None,
                          'base': base,
                          'locks': locks,

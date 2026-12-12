@@ -8893,6 +8893,9 @@ msgstr "Options par défaut des nouveaux builds et autres paramètres"
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Montrer mes nouveaux builds dans la galerie une fois qu’ils ont un stuff"
 
+msgid "These options start from your settings. Changes here apply to this build only."
+msgstr "Ces options partent de tes paramètres. Ce que tu changes ici ne vaut que pour ce build."
+
 msgid "Show this build in the gallery once it has gear"
 msgstr "Montrer ce build dans la galerie une fois qu’il a un stuff"
 
