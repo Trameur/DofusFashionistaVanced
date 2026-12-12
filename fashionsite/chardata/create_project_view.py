@@ -317,14 +317,14 @@ def _wanted_item(request, game_version):
 
 
 def wants_to_publish(request):
-    """Whether a new build is published once dressed: signed in yes, anonymous never."""
+    """Whether a new build is published once dressed: as the page's box or the account's settings say, anonymous never."""
     if request.user.is_anonymous:
         return False
     # An unticked box sends nothing; the hidden publish_choice says the box was there
     if 'publish_choice' in request.POST:
         return bool(request.POST.get('publish'))
-    # No box on this page (quick start, import)
-    return True
+    # No box on this page (quick start, import, a copy of someone else's build)
+    return user_preferences.get(request.user, user_preferences.PUBLISH_NEW_BUILDS)
 
 
 def _too_many_focus_boxes():

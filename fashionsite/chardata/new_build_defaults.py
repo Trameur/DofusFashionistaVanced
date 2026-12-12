@@ -128,8 +128,6 @@ def apply_build_defaults(request, char):
     user = request.user
     if not user.is_authenticated:
         return
-    char.auto_publish = char.auto_publish and user_preferences.get(
-        user, user_preferences.PUBLISH_NEW_BUILDS)
     table = settings_table(char.game_version)['table']
     entry = account_entry(user, char.game_version, table)
     if entry:

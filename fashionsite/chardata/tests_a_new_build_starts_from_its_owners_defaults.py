@@ -145,12 +145,16 @@ class TheCreatedBuildTests(_Creations):
     def test_saving_settings_leaves_the_existing_builds_alone(self):
         char = self.create('dofus3')
         before = self.stored(char)
+        published = Char.objects.get(pk=char.pk).auto_publish
+        self.assertTrue(published)
         user_preferences.set_new_build_defaults(self.owner, 'dofus3', DOFUS3)
         self.client.force_login(self.owner)
         response = self.client.post('/settings/save/', {'new_builds': '1', 'scrolling': 'clean',
                                                         'publish_new_builds': '0'})
         self.assertEqual(200, response.status_code)
         self.assertEqual(before, self.stored(Char.objects.get(pk=char.pk)))
+        self.assertEqual(published, Char.objects.get(pk=char.pk).auto_publish)
+        self.assertIn('dofus', user_preferences.new_build_defaults(self.owner, 'dofus3')['groups'])
         self.assertEqual(before['scrolls'], sorted(CharBaseStats.objects.filter(char=char)
                                                    .values_list('stat', 'scrolled_value',
                                                                 'total_value')))

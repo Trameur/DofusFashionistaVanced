@@ -259,7 +259,7 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     char.link_shared = False
     # Same default as the creation page: published once it is dressed, for a
     # logged in author only. This path has no form of its own (quick start,
-    # and the build import), so it takes the default as it stands.
+    # and the build import), so it takes the account's setting.
     char.auto_publish = wants_to_publish(request)
     char.game_version = game_version
 
