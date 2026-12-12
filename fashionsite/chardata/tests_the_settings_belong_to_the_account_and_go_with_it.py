@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The settings are saved on the account only, keep only what the site knows, stay under their cap, and go when the account goes."""
+from unittest import mock
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 
@@ -43,6 +45,14 @@ class OnlyAnAccountSavesSettingsTests(TestCase):
         user = User.objects.create_user('bare', 'bare@test.local', 'pw-bare-5')
         user_preferences.set_swap_dracorunes(user, True)
         self.assertTrue(UserAlias.objects.get(user=user).preferences[user_preferences.SWAP_DRACORUNES])
+
+    def test_a_first_save_racing_another_one_finds_the_row_it_created(self):
+        user = a_password_account()
+        empty = UserAlias.objects.none()
+        with mock.patch.object(UserAlias.objects, 'filter', return_value=empty):
+            user_preferences.set_swap_dracorunes(user, True)
+        self.assertEqual(1, UserAlias.objects.filter(user=user).count())
+        self.assertTrue(user_preferences.get(user, user_preferences.SWAP_DRACORUNES))
 
     def test_a_partial_save_keeps_the_settings_not_posted(self):
         user = a_password_account()

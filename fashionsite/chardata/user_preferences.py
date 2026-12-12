@@ -25,7 +25,7 @@ def _alias(user, create=False):
         return None
     alias = UserAlias.objects.filter(user_id=user.pk).first()
     if alias is None and create:
-        alias = UserAlias.objects.create(user_id=user.pk)
+        alias, _created = UserAlias.objects.get_or_create(user_id=user.pk)
     return alias
 
 
