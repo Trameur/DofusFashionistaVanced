@@ -48,10 +48,10 @@ class TheOrderedListTests(SimpleTestCase):
         set_current_game_version('beta')
         self.addCleanup(set_current_game_version, 'dofus3')
 
-    def ordered(self, weights, type_name='Ring'):
+    def ordered(self, weights, type_name='Ring', stat_filters=()):
         char = SimpleNamespace(level=200, stats_weight=pickle.dumps(weights),
                                game_version='beta', id=None)
-        return item_exchange._order_items(type_name, char, None, [], runes())
+        return item_exchange._order_items(type_name, char, None, list(stat_filters), runes())
 
     def score(self, entry, weights):
         found = structure()
@@ -109,6 +109,20 @@ class TheOrderedListTests(SimpleTestCase):
                 if isinstance(row, item_exchange.DracoruneCopy)]
         self.assertTrue(keys)
         self.assertEqual(set(keys), {key for key in keys if key.endswith('>air')})
+
+    def test_a_copy_that_moves_a_filtered_line_away_is_dropped(self):
+        source, target = element_move()
+        weights = weights_moving_to_the_target()
+        filters = [{'key': source, 'min': 1}]
+        rows = self.ordered(weights, stat_filters=filters)
+        moved = [row for row in self.ordered(weights)
+                 if isinstance(row, item_exchange.DracoruneCopy)
+                 and row.dracorune_key.startswith('element:%s>' % source)]
+        self.assertTrue(moved, 'no copy moves the line, this proves nothing')
+        self.assertTrue([row for row in rows if not isinstance(row, item_exchange.DracoruneCopy)])
+        self.assertEqual([], [row.dracorune_key for row in rows
+                              if isinstance(row, item_exchange.DracoruneCopy)
+                              and row.dracorune_key.startswith('element:%s>' % source)])
 
     def test_a_copy_survives_the_cache(self):
         copy = next(row for row in self.ordered(weights_moving_to_the_target())

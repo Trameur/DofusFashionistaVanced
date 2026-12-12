@@ -187,7 +187,7 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None):
         score = _rate(structure, item, weights)
         rows.append((score, item))
         best = _best_variant(structure, item, weights, runes, signature)
-        if best is not None:
+        if best is not None and _copy_passes(structure, item, best[2], stat_filters):
             rows.append((score + best[1], DracoruneCopy(item, best[0])))
     rows.sort(key=lambda row: row[0], reverse=True)
     return [entry for _score, entry in rows]
@@ -224,7 +224,7 @@ def _item_variants(structure, item, runes, signature):
 
 
 def _best_variant(structure, item, weights, runes, signature):
-    """(variant key, score gain) of the variant adding the most to the item's score, None when none adds anything."""
+    """(variant key, score gain, delta) of the variant adding the most to the item's score, None when none adds anything."""
     if item.name in structure.or_items:
         item = structure.get_or_item_by_name(item.name)[0]
     best = None
@@ -236,8 +236,20 @@ def _best_variant(structure, item, weights, runes, signature):
                 gain += change * weights[stat.key]
         if gain > 0 and (best is None or gain > best[1]
                          or (gain == best[1] and variant.key < best[0])):
-            best = (variant.key, gain)
+            best = (variant.key, gain, variant.delta)
     return best
+
+
+def _copy_passes(structure, item, delta, stat_filters):
+    """Whether the item's lines moved by the variant delta still meet every stat filter."""
+    if not stat_filters:
+        return True
+    lines = _get_item_stats_by_key(item)
+    for stat_id, change in delta:
+        stat = structure.get_stat_by_id(stat_id)
+        if stat is not None:
+            lines[stat.key] = lines.get(stat.key, 0) + change
+    return all(lines.get(wanted['key'], 0) >= wanted['min'] for wanted in stat_filters)
 
 
 def _swap_dracorunes(request):
