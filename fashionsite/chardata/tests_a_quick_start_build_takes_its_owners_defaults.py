@@ -112,3 +112,30 @@ class AGroupKeepsItsLevelDefaultsBesideTheStoredFieldTests(TestCase):
         build = stored(a_build(self.client, level='100'))
         self.assertEqual((False, False, True),
                          tuple(build['options'][key] for key in ('ap_exo', 'mp_exo', 'range_exo')))
+
+
+def a_passive_above(level):
+    """(field, spell id) of an offered passive whose every source is above the level."""
+    from chardata.required_passives import FIELD, offered_passives
+    set_current_game_version('dofus3')
+    spell_id = next(spell_id for spell_id, needed, _items, _sets in offered_passives()
+                    if level < needed <= 200)
+    return FIELD % spell_id, spell_id
+
+
+class APassiveAboveTheLevelIsNotRequiredTests(TestCase):
+
+    def setUp(self):
+        self.addCleanup(set_current_game_version, 'dofus3')
+        self.owner = a_password_account()
+        self.client.force_login(self.owner)
+
+    def test_a_level_100_quick_start_build_drops_a_stored_higher_passive(self):
+        from fashionistapulp.model import REQUIRED_PASSIVES_OPTION
+        field, spell_id = a_passive_above(100)
+        user_preferences.set_new_build_defaults(
+            self.owner, 'dofus3', {'groups': ['passives'], 'fields': {field: 'on'}})
+        high = stored(a_build(self.client))
+        low = stored(a_build(self.client, level='100'))
+        self.assertIn(spell_id, high['options'].get(REQUIRED_PASSIVES_OPTION, []))
+        self.assertNotIn(spell_id, low['options'].get(REQUIRED_PASSIVES_OPTION, []))

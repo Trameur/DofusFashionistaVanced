@@ -53,11 +53,14 @@ def account_entry(user, game_version, table):
 
 
 def fields_at(table, entry, level):
-    """Every field of the stored groups for a build of this level: the stored ones, the others at the level's defaults."""
+    """Every field of the stored groups for a build of this level: the stored ones, the others at the level's defaults, none above the level."""
     defaults = defaults_at(table, level)
     offered = dict((group, names) for group, names in table['groups'])
     fields = {name: defaults.get(name) for group in entry['groups'] for name in offered[group]}
     fields.update(entry['fields'])
+    for name, needed in table['levels'].items():
+        if needed > level and name in fields:
+            fields[name] = None
     return fields
 
 

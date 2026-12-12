@@ -154,3 +154,17 @@ class TheCreatedBuildTests(_Creations):
         self.assertEqual(before['scrolls'], sorted(CharBaseStats.objects.filter(char=char)
                                                    .values_list('stat', 'scrolled_value',
                                                                 'total_value')))
+
+
+class APassiveAboveTheLevelIsDroppedByTheServerTests(_Creations):
+
+    def test_a_posted_passive_above_the_level_is_not_required(self):
+        from chardata.required_passives import OFFERED_FIELD
+        from chardata.tests_a_quick_start_build_takes_its_owners_defaults import a_passive_above
+        from fashionistapulp.model import REQUIRED_PASSIVES_OPTION
+        field, spell_id = a_passive_above(100)
+        posted = [(field, 'on'), (OFFERED_FIELD, '1')] + markers('passives')
+        high = self.stored(self.create('dofus3', posted))['options']
+        low = self.stored(self.create('dofus3', posted, level=100))['options']
+        self.assertIn(spell_id, high.get(REQUIRED_PASSIVES_OPTION, []))
+        self.assertNotIn(spell_id, low.get(REQUIRED_PASSIVES_OPTION, []))

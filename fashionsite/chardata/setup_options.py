@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The option groups of /setup/ and of the build details page, stored only for the groups the player changed."""
+from types import SimpleNamespace
+
 from django.utils.translation import gettext, ngettext
 
 from chardata.base_stats_view import posted_distribution
@@ -11,7 +13,8 @@ from chardata.dracorune_locks import locks_above_count
 from chardata.options import DOFUS_OPTIONS, get_available_options, get_options, initial_build_options
 from chardata.options_view import (apply_posted_dofus, inventory_source_context, options_state,
                                    store_posted_options)
-from chardata.required_passives import (OFFERED_FIELD, known_required_passives, passive_entries,
+from chardata.required_passives import (FIELD as PASSIVE_FIELD, OFFERED_FIELD,
+                                        known_required_passives, offered_passives, passive_entries,
                                         required_passive_names)
 from chardata.setup_preview import MAX_LEVEL
 from chardata.wizard_view import HUNDRED
@@ -88,11 +91,24 @@ def _store_groups(request, char, groups, option_keys=_option_keys):
         store_posted_options(request, char, keys)
 
 
+def _within_level(request, char):
+    """The request without the required passives whose every source is above the build's level."""
+    too_high = [PASSIVE_FIELD % spell_id for spell_id, level, _items, _sets in offered_passives()
+                if level > char.level]
+    if not any(name in request.POST for name in too_high):
+        return request
+    post = request.POST.copy()
+    for name in too_high:
+        post.pop(name, None)
+    return SimpleNamespace(POST=post, user=request.user)
+
+
 def apply_option_groups(request, char):
     """Stores each group the player changed as the wizard stores it; a group left alone keeps the new build's defaults."""
     groups = posted_groups(request.POST)
     if not groups:
         return
+    request = _within_level(request, char)
     _store_groups(request, char, sorted(groups, key=lambda group: (group == 'inventory', group)))
     if 'dofus' in groups:
         apply_posted_dofus(request, char)
