@@ -345,11 +345,17 @@ def _rate(structure, item, weights):
             rating += stat[1] * weights[structure.get_stat_by_id(stat[0]).key]
     return rating
     
+def _switch(result, item, slot, stat_overrides, dracorune):
+    """result.switch_item, given the Dracorune only when there is one."""
+    if dracorune is None:
+        return result.switch_item(item, slot, stat_overrides)
+    return result.switch_item(item, slot, stat_overrides, dracorune=dracorune)
+
 def check_if_violates(item, slot, char, stat_overrides=None, dracorune=None):
     result = get_solution(char)
     if result is None:
         return []
-    result.switch_item(item, slot, stat_overrides, dracorune)
+    _switch(result, item, slot, stat_overrides, dracorune)
     minimums = get_min_stats_digested_by_key(char)
     return result.get_all_project_violations(item.type, minimums)
 
@@ -615,8 +621,8 @@ def switch_item(request, char_id):
             return HttpResponseBadRequest()
         dracorune = (key, runes)
     result = get_solution(char)
-    worn = result.switch_item(item, slot,
-                              get_effective_stat_overrides(char) or None, dracorune)
+    worn = _switch(result, item, slot,
+                   get_effective_stat_overrides(char) or None, dracorune)
     if dracorune is not None and worn.dracorune is None:
         return HttpResponseBadRequest()
     set_solution(char, result)
@@ -646,7 +652,7 @@ def _get_difference(item, slot, char, stat_overrides=None, dracorune=None):
     if result is None:
         return []
     current_stats = result.stats_total.copy()
-    result.switch_item(item, slot, stat_overrides, dracorune)
+    _switch(result, item, slot, stat_overrides, dracorune)
     new_stats = result.stats_total.copy()
 
     difference = {}
@@ -681,7 +687,7 @@ def _swung(result_item, weapon_obj, result, stats):
 
 def _get_weapon_rate(weapon, char, result, stat_overrides=None, dracorune=None):
     structure = get_structure()
-    result_item = result.switch_item(weapon, 'weapon', stat_overrides, dracorune)
+    result_item = _switch(result, weapon, 'weapon', stat_overrides, dracorune)
     new_stats = result.stats_total.copy()
     weapon_obj = _weapon_of(structure, weapon)
     if weapon_obj is None:
@@ -757,7 +763,7 @@ def _get_weapon_info(weapon, char, stat_overrides=None, dracorune=None):
     weapon_info = {}
     structure = get_structure()
     result = get_solution(char)
-    result_item = result.switch_item(weapon, 'weapon', stat_overrides, dracorune)
+    result_item = _switch(result, weapon, 'weapon', stat_overrides, dracorune)
     new_stats = result.stats_total.copy()
     weapon_obj = _weapon_of(structure, weapon)
     if weapon_obj is None:
