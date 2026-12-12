@@ -597,9 +597,10 @@ class ModelResult():
                         self.stats_total[stat_key] = min(self.stats_total[stat_key], max_cap)
         return self.stats_total
         
-    def switch_item(self, item, slot, stat_overrides=None):
+    def switch_item(self, item, slot, stat_overrides=None, dracorune=None):
+        """Wears item in slot; dracorune is (variant key, runes data) to wear it draconized."""
         result_item = ModelResultItem(self._worn(item, stat_overrides),
-                                      stat_overrides)
+                                      stat_overrides, dracorune)
         result_item.set_slot(slot)
         to_remove = None
         for candidate_item in self.item_list:
