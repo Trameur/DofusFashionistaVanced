@@ -3094,7 +3094,7 @@ function lockSection(data, view) {
         },
         applyDraft: function(draft) {
             (draft.slots || []).forEach(function(entry) {
-                if (slots.indexOf(entry[0]) >= 0 && String(baseline[entry[0]] || '') === String(entry[1] || '')) {
+                if (slots.indexOf(entry[0]) >= 0 && String(baseline[entry[0]] || '').split('|')[0] === String(entry[1] || '').split('|')[0]) {
                     put(entry[0], entry[2]);
                     view.note(entry[0], null);
                 }

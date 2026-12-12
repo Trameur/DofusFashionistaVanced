@@ -206,6 +206,10 @@ class ThePageScriptTests(SimpleTestCase):
         self.assertIn("String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : (piece.plain_copy ? '|' : ''))", script)
         self.assertIn('plain_copy: !dracorune && popupDracoruneVariantsOn(slot, true)', script)
 
+    def test_a_pending_draft_matches_its_slot_by_the_piece_without_the_rune(self):
+        self.assertIn("String(baseline[entry[0]] || '').split('|')[0] === String(entry[1] || '').split('|')[0]",
+                      self.script('setup.js'))
+
     def test_the_picker_asks_for_copies_only_for_the_lock_section(self):
         script = self.script('solution_popup.js')
         self.assertIn('if (popupDracoruneLockPicker() && popupDracoruneVariantsOn(', script)
