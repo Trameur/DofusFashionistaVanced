@@ -8,7 +8,7 @@ from chardata import (
     encyclopedia_view, login_view, manage_account_view, contact_view,
     comment_view, coaching_view, workshop_view, profile_view,
     tag_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, forgemagie_view, inventory_view, guides_view,
-    fashionista_build_view, setup_preview, long_search_view,
+    fashionista_build_view, setup_preview, long_search_view, user_settings_view,
 )
 
 urlpatterns = [
@@ -22,6 +22,7 @@ urlpatterns = [
 
     re_path(r'^manageaccount/', manage_account_view.manage_account, name='manage_account'),
     re_path(r'^saveaccount/', manage_account_view.save_account, name='save_account'),
+    re_path(r'^settings/save/$', user_settings_view.save_settings, name='save_settings'),
 
     re_path(r'^loadprojects/', views.load_projects, name='load_projects'),
     re_path(r'^loadprojectserror/(?P<error>.+)/', views.load_projects_error, name='load_projects_error'),

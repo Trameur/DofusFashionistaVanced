@@ -34,7 +34,7 @@ from chardata import home_view, login_view, views, projects_view, base_stats_vie
   compare_sets_view, item_exchange, util_views, shared_builds_view, encyclopedia_view, comment_view, \
     coaching_view, workshop_view, profile_view, tag_view, api_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, csp_report_view, forgemagie_view, \
     inventory_view, guides_view, admin_tools_view, character_assets, fashionista_build_view, \
-    page_seen_view, admin_import_failures, long_search_view
+    page_seen_view, admin_import_failures, long_search_view, user_settings_view
 from chardata.models import Char
 from chardata.encoded_char_id import encode_char_id
 admin.autodiscover()
@@ -938,6 +938,7 @@ urlpatterns = [
 
     re_path(r'^manageaccount/', manage_account_view.manage_account, name = 'manage_account'),
     re_path(r'^saveaccount/', manage_account_view.save_account, name = 'save_account'),
+    re_path(r'^settings/save/$', user_settings_view.save_settings, name='save_settings'),
     re_path(r'^confirm_email_change/(?P<token>[^/]+)/$', manage_account_view.confirm_email_change,
             name='confirm_email_change'),
     re_path(r'^email_change/(?P<outcome>ok|invalid|taken)/$', manage_account_view.email_change_result,

@@ -113,6 +113,8 @@ class UserAlias(models.Model):
     language = models.CharField(max_length=10, null=True, blank=True)
     # Character preview size in percent
     preview_size = models.IntegerField(default=100)
+    # Read and written only through chardata.user_preferences
+    preferences = models.JSONField(default=dict, blank=True)
 
 class BuildVote(models.Model):
     """Track user votes (likes/favorites) for shared builds"""

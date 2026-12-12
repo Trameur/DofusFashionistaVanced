@@ -259,6 +259,8 @@ Disallow: /manageaccount/
 Disallow: /*/manageaccount/
 Disallow: /saveaccount/
 Disallow: /*/saveaccount/
+Disallow: /settings/
+Disallow: /*/settings/
 Disallow: /save_char/
 Disallow: /*/save_char/
 Disallow: /login/

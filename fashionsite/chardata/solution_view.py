@@ -1184,7 +1184,7 @@ RESERVED_PATH_WORDS = frozenset((
     'options', 'optionspost', 'out', 'postcomment', 'project', 'random', 'register',
     'remove', 'removetag', 'reportcomment', 'save_char', 'saveaccount',
     'saveproject', 'saveprojecttouser', 'send', 'setitemforbidden',
-    'setitemlocked', 'setitemstatoverride', 'setslotlockempty', 'setup',
+    'setitemlocked', 'setitemstatoverride', 'setslotlockempty', 'settings', 'setup',
     'setuppreview',
     'solution', 'spells', 'statspost', 'unfollow', 'update_item',
     'update_set', 'votebuild', 'weightsminspost', 'wizard', 'wizardgetsliders',
