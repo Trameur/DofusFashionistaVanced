@@ -1,0 +1,62 @@
+{% extends "chardata/base.html" %}
+
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+    {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
+    {% if more %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">
+    <style>
+    .advanced-options { max-width: 560px; margin: 0 auto 12px; text-align: left; }
+    .advanced-options > summary { cursor: pointer; padding: 6px 4px; font-size: 15px; }
+    .advanced-options-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 4px; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+    .advanced-options-name { flex: 0 0 120px; font-size: 15px; }
+    .advanced-options-field { flex: 1 1 260px; min-width: 0; }
+    .advanced-options-field > label { display: block; padding: 3px 0; }
+    .user-settings form { max-width: 640px; margin: 0 auto; text-align: left; }
+    .user-settings .advanced-options { max-width: none; }
+    .user-settings-actions { align-items: center; }
+    @media (max-width: 480px) {
+        .advanced-options-name { flex-basis: 100%; font-size: 13px; font-weight: 700; }
+        .advanced-options-field > label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; }
+        .advanced-options-field input[type="radio"] { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; }
+    }
+    </style>{% endif %}
+{% endblock %}
+
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Settings" %}{% endblock %}
+
+{% block main %}
+
+<h1 align="center">{% trans "Settings" %}</h1>
+<div class="setup-atelier user-settings">
+    {% if more %}
+    <form method="post" action="{% game_url 'save_settings' %}" id="user-settings">
+        {% csrf_token %}
+        <input type="hidden" name="from_page" value="1">
+        <input type="hidden" name="new_builds" value="1">
+        <div class="advanced-options setup-more fm-setup-card user-settings-publish">
+            <div class="advanced-options-row" role="group" aria-labelledby="user-settings-gallery">
+                <span id="user-settings-gallery" class="advanced-options-name">{% trans "Gallery" %}</span>
+                <div class="advanced-options-field setup-more-field">
+                    <input type="hidden" name="publish_new_builds" value="0">
+                    <label><input type="checkbox" name="publish_new_builds" value="1" data-site-checked="true"{% if publish %} checked{% endif %} autocomplete="off"> {% trans "Show my new builds in the gallery once they have gear" %}</label>
+                </div>
+            </div>
+        </div>
+        {% include "chardata/setup_more_options.html" %}
+        <div class="setup-more-actions user-settings-actions">
+            <button type="submit" class="button-generic">{% trans "Save" %}</button>
+            <button type="button" class="setup-action" id="user-settings-reset">{% trans "Reset to site defaults" %}</button>
+            <span role="status" class="small-explain">{% if saved %}{% trans "Saved" %}{% endif %}</span>
+        </div>
+    </form>
+    {% else %}
+    <p align="center">{% trans "Log in to keep your settings." %} <a href="{% game_url 'login_page' %}">{% trans "Login" %}</a></p>
+    {% endif %}
+</div>
+{% if more %}<script src="{% static "chardata/user_settings.js" %}"></script>{% endif %}
+
+{% endblock %}

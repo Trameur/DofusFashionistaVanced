@@ -348,3 +348,7 @@
   html:not(.fm-modern, .fm-enhanced) .version-link { padding: 7px 7px; }
   html:not(.fm-modern, .fm-enhanced) button.fm-vs-more { width: 18px; }
 }
+
+@media (max-width: 767px) {
+  .login .fm-login-settings { display: none !important; }
+}

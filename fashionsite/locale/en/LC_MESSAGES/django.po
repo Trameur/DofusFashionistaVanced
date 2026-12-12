@@ -7816,6 +7816,24 @@ msgstr ""
 msgid "Send your build to another build site straight from the solution page, forgemagie included (Dofus 3, Touch and Retro)."
 msgstr ""
 
+msgid "Defaults for new builds"
+msgstr ""
+
+msgid "These options start every new build you create here or with Quick Start. Builds you already have keep their own options."
+msgstr ""
+
+msgid "Reset to site defaults"
+msgstr ""
+
+msgid "Log in to keep your settings."
+msgstr ""
+
+msgid "Defaults for new builds and other settings"
+msgstr ""
+
+msgid "Show my new builds in the gallery once they have gear"
+msgstr ""
+
 msgid "Show this build in the gallery once it has gear"
 msgstr ""
 

@@ -1,9 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The Settings page of an account, and the endpoint that saves it."""
-from django.http import HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
+from django.http import (HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect,
+                         JsonResponse)
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from chardata import user_preferences
+from chardata.new_build_defaults import posted_entry, settings_context
+from chardata.util import set_response, version_reverse
 
 ON = ('1', 'on', 'true')
 
@@ -14,15 +18,42 @@ def _posted_flags(post, preferences):
             preferences[key] = post.get(key) in ON
 
 
+def _posted_new_builds(post, preferences, game_version):
+    builds = dict(preferences.get(user_preferences.NEW_BUILDS, {}))
+    entry = posted_entry(post, game_version)
+    if entry is None:
+        builds.pop(game_version, None)
+    else:
+        builds[game_version] = entry
+    preferences[user_preferences.NEW_BUILDS] = builds
+
+
+@never_cache
+def user_settings(request):
+    """The account's settings, for the version of the address; a visitor is asked to log in."""
+    game_version = getattr(request, 'game_version', 'dofus3')
+    context = {'saved': request.GET.get('saved') == '1'}
+    if request.user.is_authenticated:
+        context['more'] = settings_context(request.user, game_version)
+        context['publish'] = user_preferences.get(request.user,
+                                                  user_preferences.PUBLISH_NEW_BUILDS)
+    return set_response(request, 'chardata/user_settings.html', context)
+
+
 @require_POST
 def save_settings(request):
     """Saves the settings posted, leaving every other one as stored."""
     if not request.user.is_authenticated:
         return HttpResponseForbidden()
+    game_version = getattr(request, 'game_version', 'dofus3')
     preferences = user_preferences.read(request.user)
     _posted_flags(request.POST, preferences)
+    if 'new_builds' in request.POST:
+        _posted_new_builds(request.POST, preferences, game_version)
     try:
         user_preferences.write(request.user, preferences)
     except user_preferences.TooLarge:
         return HttpResponseBadRequest()
+    if 'from_page' in request.POST:
+        return HttpResponseRedirect(version_reverse(request, 'user_settings') + '?saved=1')
     return JsonResponse({'saved': True})

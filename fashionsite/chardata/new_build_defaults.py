@@ -1,0 +1,96 @@
+# Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
+"""What an account's new builds start with: the /setup/ "More options" groups it set apart from the site's, per version."""
+from types import SimpleNamespace
+
+from chardata import user_preferences
+from chardata.models import Char
+from chardata.options import get_available_options
+from chardata.options_view import parse_options_post
+from chardata.required_passives import posted_required_passives
+from chardata.setup_options import (CHECKED, DOFUS_GROUP_OPTIONS, EXO_FIELDS, MOUNT_FIELDS,
+                                    POINTS_FIELD, SCROLL_FIELD, _exo_value, defaults_at,
+                                    more_options_for)
+from chardata.setup_preview import MAX_LEVEL
+from fashionistapulp.model import TRANSCENDENCE_OPTION
+
+DRACORUNE_FIELD = 'dracorunes'
+
+
+def _blank(value):
+    return value is None or value == ''
+
+
+def _same(wanted, found):
+    if _blank(wanted) or _blank(found):
+        return _blank(wanted) == _blank(found)
+    return str(wanted) == str(found)
+
+
+def settings_table(game_version):
+    """The section as the Settings page draws it: at the highest level, without the item source."""
+    return more_options_for(Char(level=MAX_LEVEL, game_version=game_version), game_version, [])
+
+
+def kept_entry(table, entry):
+    """The stored entry cut to the groups and fields the version still offers; None when nothing is left."""
+    if not entry:
+        return None
+    offered = dict((group, names) for group, names in table['groups'])
+    groups = [group for group in entry['groups'] if group in offered]
+    fields = {name: entry['fields'][name] for group in groups for name in offered[group]
+              if name in entry['fields']}
+    groups = [group for group in groups if any(name in fields for name in offered[group])]
+    return {'groups': groups, 'fields': fields} if groups else None
+
+
+def account_entry(user, game_version, table):
+    return kept_entry(table, user_preferences.new_build_defaults(user, game_version))
+
+
+def _posted_values(post, more):
+    """The value of every field of the section, read from a post and clamped as a build stores it."""
+    available = get_available_options()
+    options = parse_options_post(SimpleNamespace(POST=post), None)
+    values = {}
+    for name in EXO_FIELDS:
+        value = _exo_value(options.get(name, False), available['exo_per_item'])
+        values[name] = 'no' if value == 'gelano' and not available['gelano'] else value
+    for name in (DRACORUNE_FIELD, TRANSCENDENCE_OPTION):
+        values[name] = str(options.get(name, 0))
+    for name in MOUNT_FIELDS + DOFUS_GROUP_OPTIONS:
+        values[name] = CHECKED if options.get(name) else None
+    for entry in more['dofuses']:
+        values[entry['key']] = CHECKED if post.get(entry['key']) is not None else None
+    required = posted_required_passives(post) or []
+    for entry in more['passives']:
+        values[entry['field']] = CHECKED if entry['spell_id'] in required else None
+    scrolls = ('fully', 'clean', 'hundred') if more['hundred'] else ('fully', 'clean')
+    values[SCROLL_FIELD] = post.get(SCROLL_FIELD) if post.get(SCROLL_FIELD) in scrolls else 'fully'
+    values[POINTS_FIELD] = POINTS_FIELD if post.get(POINTS_FIELD) == POINTS_FIELD else None
+    return values
+
+
+def posted_entry(post, game_version):
+    """The groups a post of the Settings page sets apart from the site's defaults, with their fields; None when it keeps them all."""
+    more = settings_table(game_version)
+    table = more['table']
+    values = _posted_values(post, more)
+    defaults = defaults_at(table, MAX_LEVEL)
+    groups = [group for group, names in table['groups']
+              if any(not _same(defaults.get(name), values.get(name)) for name in names)]
+    if not groups:
+        return None
+    fields = {name: values.get(name) for group, names in table['groups'] if group in groups
+              for name in names}
+    return {'groups': groups, 'fields': fields}
+
+
+def settings_context(user, game_version):
+    """The section of the Settings page, drawn with the account's values over the site's."""
+    more = settings_table(game_version)
+    table = more['table']
+    entry = account_entry(user, game_version, table)
+    table['site'] = defaults_at(table, MAX_LEVEL)
+    more['defaults'] = dict(more['defaults'], **(entry['fields'] if entry else {}))
+    more['settings'] = True
+    return more

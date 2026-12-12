@@ -22,6 +22,7 @@ urlpatterns = [
 
     re_path(r'^manageaccount/', manage_account_view.manage_account, name='manage_account'),
     re_path(r'^saveaccount/', manage_account_view.save_account, name='save_account'),
+    re_path(r'^settings/$', user_settings_view.user_settings, name='user_settings'),
     re_path(r'^settings/save/$', user_settings_view.save_settings, name='save_settings'),
 
     re_path(r'^loadprojects/', views.load_projects, name='load_projects'),

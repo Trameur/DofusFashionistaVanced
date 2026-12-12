@@ -308,6 +308,7 @@
                 {% else %}
                     {% blocktrans with user.get_full_name|default:user.username as user %}Welcome, <a id="logged_user_alias" href="{{manage_account_link}}">{{user}}</a>! {% endblocktrans %}
                 {% endif %}
+                <span class="fm-login-settings">· <a href="{% game_url 'user_settings' %}">{% trans "Settings" %}</a></span>
                 ·
                          <form action="{% url 'logout' %}" method="post" style="display: inline; margin: 0;">
                              {% csrf_token %}

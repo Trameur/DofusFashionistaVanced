@@ -1,7 +1,7 @@
 {% load i18n %}
 {% load static_s3 %}
 {% load get_item %}
-<details id="setup-more" class="advanced-options setup-more fm-setup-card" data-level="{{ more.level }}"{% if more.edit %} data-edit="true"{% endif %}>
+<details id="setup-more" class="advanced-options setup-more fm-setup-card" data-level="{{ more.level }}"{% if more.edit %} data-edit="true"{% endif %}{% if more.settings %} open{% endif %}>
     {% if more.edit %}
     <summary>{% trans "Options" %}<span id="setup-more-chosen" class="advanced-options-chosen small-explain">{{ more.summary }}</span><span id="setup-more-badge" class="setup-badge setup-more-badge" hidden></span></summary>
     {% if more.temporix %}
@@ -13,6 +13,9 @@
         </div>
     </div>
     {% endif %}
+    {% elif more.settings %}
+    <summary><span class="fm-h2">{% trans "Defaults for new builds" %}</span></summary>
+    <p class="small-explain setup-more-note">{% trans "These options start every new build you create here or with Quick Start. Builds you already have keep their own options." %}</p>
     {% else %}
     <summary><span class="fm-no fm-x" aria-hidden="true"></span><span class="fm-h2">{% trans "More options" %}</span><span id="setup-more-badge" class="setup-badge setup-more-badge" hidden></span><span class="fm-more-hint fm-x">{% trans "Exos, Dofus and trophies, mounts, scrolls, inventory, details of your build" %}</span></summary>
     <p class="small-explain setup-more-note">{% trans "Left as they are, these options start your build like any new build. You can change them later from the build page." %}</p>
@@ -83,7 +86,7 @@
                 {% endif %}
             </div>
             <p class="small-explain">{% trans "Uncheck what the build must not use. A Dofus above the level of the build stays greyed out." %}</p>
-            {% if not more.edit %}<p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>{% endif %}
+            {% if not more.edit and not more.settings %}<p id="setup-more-cawwot" class="small-explain" hidden>{% trans "With Wisdom checked, Optimize now keeps only the Cawwot among the Dofus, with no trophy, unless Prospecting or Pods is checked without an element." %}</p>{% endif %}
         </div>
     </div>
     {% endif %}
@@ -121,7 +124,7 @@
         <span id="setup-more-points" class="advanced-options-name">{% trans "Characteristic points" %}</span>
         <div class="advanced-options-field setup-more-field">
             <label><input type="checkbox" name="choose_stats" value="choose_stats"{% if more.defaults.choose_stats %} checked{% endif %} autocomplete="off"> {% trans "Distribute the points for me (the points will be applied when designing a set)" %}</label>
-            <p class="small-explain">{% trans "Unchecked, you place them yourself in Base Characteristics, below." %}</p>
+            {% if not more.settings %}<p class="small-explain">{% trans "Unchecked, you place them yourself in Base Characteristics, below." %}</p>{% endif %}
         </div>
     </div>
     {% endif %}

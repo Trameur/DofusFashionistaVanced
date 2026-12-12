@@ -196,6 +196,11 @@ def _levels(dofuses, passives):
 
 def more_options_context(request, char, game_version):
     """The /setup/ "More options" section, drawn with the defaults of the page's level."""
+    return more_options_for(char, game_version, _folders(request, game_version))
+
+
+def more_options_for(char, game_version, folders):
+    """The "More options" section of a build of this version and level, offering the item source of `folders`."""
     available = get_available_options()
     structure = get_structure()
     excluded = set(get_default_exclusions(char))
@@ -214,7 +219,6 @@ def more_options_context(request, char, game_version):
     base[SCROLL_FIELD] = 'fully'
     distributed = Char._meta.get_field('allow_points_distribution').default
     base[POINTS_FIELD] = POINTS_FIELD if distributed else None
-    folders = _folders(request, game_version)
     groups = [['exos', list(EXO_FIELDS)],
               ['dracorunes', list(_option_keys('dracorunes', available))],
               ['transcendence', list(_option_keys('transcendence', available))],

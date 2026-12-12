@@ -8875,6 +8875,24 @@ msgstr "Le nom du build et la classe ne partent pas : leur format de lien n’a 
 msgid "Send your build to another build site straight from the solution page, forgemagie included (Dofus 3, Touch and Retro)."
 msgstr "Envoie ton build vers un autre site de builds directement depuis la page de solution, forgemagie comprise (Dofus 3, Touch et Retro)."
 
+msgid "Defaults for new builds"
+msgstr "Options par défaut des nouveaux builds"
+
+msgid "These options start every new build you create here or with Quick Start. Builds you already have keep their own options."
+msgstr "Ces options démarrent chaque nouveau build que tu crées ici ou avec le Démarrage rapide. Les builds que tu as déjà gardent leurs propres options."
+
+msgid "Reset to site defaults"
+msgstr "Revenir aux réglages du site"
+
+msgid "Log in to keep your settings."
+msgstr "Connecte-toi pour garder tes paramètres."
+
+msgid "Defaults for new builds and other settings"
+msgstr "Options par défaut des nouveaux builds et autres paramètres"
+
+msgid "Show my new builds in the gallery once they have gear"
+msgstr "Montrer mes nouveaux builds dans la galerie une fois qu’ils ont un stuff"
+
 msgid "Show this build in the gallery once it has gear"
 msgstr "Montrer ce build dans la galerie une fois qu’il a un stuff"
 
