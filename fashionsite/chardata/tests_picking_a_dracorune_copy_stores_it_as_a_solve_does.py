@@ -67,7 +67,8 @@ class PickingADracoruneCopyTests(TestCase):
         return self.client.post('/beta/exchange/%d/' % char.id, data)
 
     def saved(self, char):
-        return pickle.loads(Char.objects.get(id=char.id).minimal_solution)
+        stored = Char.objects.get(id=char.id).minimal_solution
+        return pickle.loads(stored)
 
     def options(self, char):
         return read_char_blob(Char.objects.get(id=char.id).options, {}, 'options')
