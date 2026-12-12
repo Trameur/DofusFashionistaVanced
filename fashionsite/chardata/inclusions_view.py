@@ -206,21 +206,21 @@ def apply_edit_lock_group(char, post):
 
 
 def _lock_value(value):
-    """(item id, Dracorune variant key or None) of a posted lock, written "<id>" or "<id>|<key>"."""
+    """(item id, variant key) of a posted lock: "<id>" gives None, "<id>|" the plain copy '', "<id>|<key>" the key."""
     item_id, bar, key = (value or '').partition('|')
-    return item_id, (key or None) if bar else None
+    return item_id, key if bar else None
 
 
 def _lock_runes(char, posted, before):
-    """Locks the posted rune on each slot now locked on its piece; a plain copy of the piece locked before drops its rune."""
+    """Locks the posted rune on each slot now locked on its piece; only a plain copy picked as such ("<id>|") drops the rune of the piece locked before."""
     stored = get_inclusions_dict(char)
     for slot, (value, key) in sorted(posted.items()):
         item_id = _posted_id(value)
         if item_id == '' or stored.get(slot) != item_id:
             continue
-        if key is not None:
+        if key:
             lock_rune(char, slot, item_id, key)
-        elif before.get(slot) == item_id:
+        elif key == '' and before.get(slot) == item_id:
             lock_rune(char, slot, item_id, None)
 
 

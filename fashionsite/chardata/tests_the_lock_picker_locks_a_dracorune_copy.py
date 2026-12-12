@@ -135,8 +135,20 @@ class LockingACopyTests(_LockPicker):
     def test_a_plain_copy_of_the_piece_locked_with_a_rune_drops_the_rune(self):
         char = self.char()
         self.lock(char, 'hat', '%d|%s' % (self.hat.id, self.key))
-        self.lock(char, 'hat', str(self.hat.id))
+        self.lock(char, 'hat', '%d|' % self.hat.id)
         self.assertEqual((self.hat.id, None), self.stored(char))
+
+    def test_the_bare_piece_picked_again_keeps_the_rune_a_solve_left_on_it(self):
+        char = self.char(worn={'hat': self.hat.id}, runes_on={'hat': (self.hat.id, self.key)})
+        self.lock(char, 'hat', str(self.hat.id))
+        self.assertEqual((self.hat.id, {'hat': self.key}), self.stored(char))
+        self.lock(char, 'hat', str(self.hat.id))
+        self.assertEqual((self.hat.id, {'hat': self.key}), self.stored(char))
+
+    def test_a_plain_copy_of_a_piece_not_locked_before_follows_the_solution(self):
+        char = self.char(worn={'hat': self.hat.id}, runes_on={'hat': (self.hat.id, self.key)})
+        self.lock(char, 'hat', '%d|' % self.hat.id)
+        self.assertEqual((self.hat.id, {'hat': self.key}), self.stored(char))
 
     def test_a_plain_new_piece_still_follows_the_rune_of_the_solution(self):
         char = self.char(worn={'hat': self.hat.id}, runes_on={'hat': (self.hat.id, self.key)},
@@ -191,7 +203,8 @@ class ThePageScriptTests(SimpleTestCase):
     def test_the_lock_section_turns_the_box_on_and_tells_a_copy_from_its_piece(self):
         script = self.script('setup.js')
         self.assertIn('window.popupDracoruneLocks = true;', script)
-        self.assertIn("String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : '')", script)
+        self.assertIn("String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : (piece.plain_copy ? '|' : ''))", script)
+        self.assertIn('plain_copy: !dracorune && popupDracoruneVariantsOn(slot, true)', script)
 
     def test_the_picker_asks_for_copies_only_for_the_lock_section(self):
         script = self.script('solution_popup.js')

@@ -2970,7 +2970,10 @@ function lockSection(data, view) {
     var storedThen = null;
 
     function idOf(piece) {
-        return piece ? String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : '') : '';
+        if (!piece) {
+            return '';
+        }
+        return String(piece.id) + (piece.dracorune ? '|' + piece.dracorune : (piece.plain_copy ? '|' : ''));
     }
 
     function ids() {
@@ -3271,6 +3274,7 @@ $(document).ready(function() {
                     if (info && info.id !== undefined) {
                         section.pick(slot, {id: info.id, name: info.name, level: info.level, file: info.file,
                                             dracorune: dracorune || null,
+                                            plain_copy: !dracorune && popupDracoruneVariantsOn(slot, true),
                                             dracorune_label: dracorune && row ? row.dracorune_label || null : null});
                     }
                 });
