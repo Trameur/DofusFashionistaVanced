@@ -21,14 +21,7 @@ def checked(build, version):
     valid = []
     for item_id, key in wanted:
         item = structure.get_item_by_id(item_id)
-        try:
-            takes = (runes is not None and item is not None
-                     and dracorune_terms.is_eligible(item, structure, runes)
-                     and any(variant.key == key for variant
-                             in dracorune_terms.item_variants(item, runes, structure)))
-        except (KeyError, TypeError, ValueError):
-            takes = False
-        if takes:
+        if dracorune_terms.offers(item, key, structure, runes):
             valid.append((item_id, key))
         else:
             unread.append(item_id)

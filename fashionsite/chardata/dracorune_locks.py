@@ -1,7 +1,6 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The Dracorune a player cannot take off a locked piece: options key {slot: variant key}, kept only while the slot stays locked on that piece."""
 
-import logging
 import pickle
 
 from chardata.char_blobs import read_char_blob
@@ -10,8 +9,6 @@ from fashionistapulp.model import readable_runes
 from fashionistapulp.structure import get_structure
 
 KEY = 'dracorune_locks'
-
-logger = logging.getLogger(__name__)
 
 
 def stored_locks(char):
@@ -33,14 +30,7 @@ def valid_locks(locks, inclusions, version):
         item = structure.get_item_by_id(inclusions.get(slot)) if inclusions.get(slot) else None
         if item is None or not isinstance(key, str):
             continue
-        try:
-            if not dracorune_terms.is_eligible(item, structure, runes):
-                continue
-            variants = dracorune_terms.item_variants(item, runes, structure)
-        except (KeyError, TypeError, ValueError):
-            logger.warning('The dracorune lock %r of slot %s cannot be read', key, slot)
-            continue
-        if any(variant.key == key for variant in variants):
+        if dracorune_terms.offers(item, key, structure, runes):
             found[slot] = key
     return found
 

@@ -217,6 +217,18 @@ def is_eligible(item, structure, runes):
         item.ankama_id, structure.game_version, runes)
 
 
+def offers(item, key, structure, runes):
+    """True when the item can wear the variant key under these runes; an unreadable item or key is False."""
+    if item is None or not runes or not isinstance(key, str):
+        return False
+    try:
+        return (is_eligible(item, structure, runes)
+                and any(variant.key == key
+                        for variant in item_variants(item, runes, structure)))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def candidates(items, runes, structure):
     """({item_id: [Variant]}, [(item_id, message)]) for the eligible items."""
     found = {}
