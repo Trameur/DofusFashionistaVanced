@@ -19,6 +19,7 @@ from chardata.create_project_view import (guest_create_refused,
 from chardata.lock_forbid import get_default_exclusions, set_exclusions_list_and_check_inclusions
 from chardata.anon_projects import remember_anon_char
 from chardata.models import Char, CharBaseStats
+from chardata.new_build_defaults import apply_build_defaults
 from chardata.options import initial_exo_options, set_options
 from chardata.presets import (DEFAULT_STYLE, element_choices, offered_element, offered_style,
                               play_styles, style_aspects, version_class)
@@ -314,6 +315,7 @@ def _create_from_coaching(request, game_version, element):
     gender = next((piece['sexes'][0] for piece in pieces if piece['sexes']), 0)
     char = create_build(request, char_class, char_level, aspects, game_version,
                         gender=gender)
+    apply_build_defaults(request, char)
     note_guest_create(request)
 
     # The item the fiche asked for, locked into its slot. After create_build

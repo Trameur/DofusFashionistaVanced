@@ -2,15 +2,19 @@
 """What an account's new builds start with: the /setup/ "More options" groups it set apart from the site's, per version."""
 from types import SimpleNamespace
 
+from django.http import QueryDict
+
 from chardata import user_preferences
-from chardata.models import Char
+from chardata.models import Char, CharBaseStats
 from chardata.options import get_available_options
 from chardata.options_view import parse_options_post
-from chardata.required_passives import posted_required_passives
-from chardata.setup_options import (CHECKED, DOFUS_GROUP_OPTIONS, EXO_FIELDS, MOUNT_FIELDS,
-                                    POINTS_FIELD, SCROLL_FIELD, _exo_value, defaults_at,
+from chardata.required_passives import OFFERED_FIELD, posted_required_passives
+from chardata.setup_options import (CHECKED, DOFUS_GROUP_OPTIONS, EXO_FIELDS, GROUP_FIELD,
+                                    MOUNT_FIELDS, POINTS_FIELD, SCROLL_FIELD, _exo_value,
+                                    apply_option_groups, creation_scroll, defaults_at,
                                     more_options_for)
 from chardata.setup_preview import MAX_LEVEL
+from fashionistapulp.dofus_constants import max_scroll_for_version
 from fashionistapulp.model import TRANSCENDENCE_OPTION
 
 DRACORUNE_FIELD = 'dracorunes'
@@ -104,3 +108,27 @@ def with_account_defaults(user, game_version, more):
         more['table']['profile'] = entry
         more['profile'] = True
     return more
+
+
+def apply_build_defaults(request, char):
+    """Replays the owner's stored groups on a build Quick Start just created, as /setup/ stores a group the player changed."""
+    user = request.user
+    if not user.is_authenticated:
+        return
+    char.auto_publish = char.auto_publish and user_preferences.get(
+        user, user_preferences.PUBLISH_NEW_BUILDS)
+    entry = account_entry(user, char.game_version, settings_table(char.game_version)['table'])
+    if entry:
+        post = QueryDict(mutable=True)
+        post.setlist(GROUP_FIELD, entry['groups'])
+        for name, value in entry['fields'].items():
+            if value is not None:
+                post[name] = value
+        if 'passives' in entry['groups']:
+            post[OFFERED_FIELD] = '1'
+        apply_option_groups(SimpleNamespace(POST=post, user=user), char)
+        full = max_scroll_for_version(char.game_version, char.level)
+        scroll = creation_scroll(post, full)
+        if scroll != full:
+            CharBaseStats.objects.filter(char=char).update(scrolled_value=scroll, total_value=scroll)
+    char.save()
