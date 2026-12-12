@@ -315,6 +315,14 @@ msgstr "Zurücksetzen"
 msgid "Add filter"
 msgstr "Filter hinzufügen"
 
+#: chardata/static/chardata/solution_popup.js:298
+msgid "Show Dracorune variants"
+msgstr "Drachenrunen-Varianten zeigen"
+
+#: chardata/static/chardata/solution_popup.js:308
+msgid "Only when ordered by stats"
+msgstr "Nur bei Sortierung nach Werten"
+
 #: .\chardata\static\chardata\solution_popup.js:231
 msgid "Only my items"
 msgstr "Nur meine Gegenstände"

@@ -36,6 +36,36 @@ var loadUrl = "";
 var popupStatFilters = [];
 var popupInventoryOnly = false;
 var popupSourceFilter = '';
+var POPUP_DRACORUNES_KEY = 'fm_swap_dracorunes';
+var popupDracoruneVariants = (function() {
+    try {
+        return window.localStorage.getItem(POPUP_DRACORUNES_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+})();
+
+function keepPopupDracoruneVariants(checked) {
+    popupDracoruneVariants = checked;
+    try {
+        window.localStorage.setItem(POPUP_DRACORUNES_KEY, checked ? '1' : '0');
+    } catch (e) {
+    }
+}
+
+function popupDracoruneSlot(slot) {
+    return typeof popupDracoruneSlots !== 'undefined' && Array.isArray(popupDracoruneSlots)
+        && popupDracoruneSlots.indexOf(slot) !== -1;
+}
+
+function popupDracoruneVariantsOn(slot, orderByStat) {
+    return popupDracoruneVariants && popupDracoruneSlot(slot)
+        && !(slot == 'weapon' && orderByStat === false);
+}
+
+function popupRowKey(item) {
+    return item.row_key ? item.row_key : item.id;
+}
 
 function popupInventoryAvailable() {
     // Not every page opening the popup defines these (e.g. the wizard weapon picker).
@@ -262,6 +292,23 @@ function populateSwitchDivInitial(key, page, itemNames, char_id, thisItemName, c
     } else {
         popupInventoryOnly = false;
     }
+    if (itemNames && popupDracoruneSlot(key.toString())) {
+        var hitsOrder = key.toString() == 'weapon' && orderByStat === false;
+        var dracoruneLabel = $("<label style='display:block;margin-top:6px;text-align:left;cursor:pointer;'>\
+            <input type='checkbox' id='popup-dracorune-variants'> " + gettext("Show Dracorune variants") + "</label>");
+        dracoruneLabel.find('input').prop('checked', popupDracoruneVariants)
+            .prop('disabled', hitsOrder)
+            .on('change', function() {
+                keepPopupDracoruneVariants($(this).is(':checked'));
+                populateSwitchDiv(key, 1, itemNames, char_id,
+                                  $('#input-search-term').val() || null,
+                                  callBack, showComparison, orderByStat);
+            });
+        if (hitsOrder) {
+            dracoruneLabel.css('cursor', 'default').attr('title', gettext("Only when ordered by stats"));
+        }
+        $(".search-div").append(dracoruneLabel);
+    }
     if (popupStatFilters.length === 0) {
         popupStatFilters.push({key: '', min: ''});
     }
@@ -369,7 +416,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
     var statFiltersPayload = JSON.stringify(getStatFiltersPayload());
     if (itemNames) {
         $.post(apiBase + "/itemexchange/" + char_id + "/",
-               {slot: key.toString(), equip: itemNames[key], page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter},
+               {slot: key.toString(), equip: itemNames[key], page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter, dracorune_variants: popupDracoruneVariantsOn(key.toString(), orderByStat)},
                function(data) {
                    var response = data;
                    populateItems(response.items, response.violations, char_id, searchTerm, key.toString(), response.differences, callBack, showComparison, response.weapon_info);
@@ -414,7 +461,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
 function checkIfViolationsAreFatal(item, violations, char_id) {
     var violationsAreFatal = false;
     if (violations != null) {
-        $.each(violations[item.id], function(key, violation) {
+        $.each(violations[popupRowKey(item)], function(key, violation) {
             violationsAreFatal |= violation.cant_equip;
         });
     }
@@ -427,10 +474,10 @@ function setItemViolations(item, violations, char_id) {
     var violationsAreFatal = false;
     var removedOnly = false;
     if (violations != null) {
-        $.each(violations[item.id], function(key, violation) {
+        $.each(violations[popupRowKey(item)], function(key, violation) {
             violationsAreFatal |= violation.cant_equip;
         });
-        $.each(violations[item.id], function(key, violation) {
+        $.each(violations[popupRowKey(item)], function(key, violation) {
             if (violation.is_red) {
                 violationsString += "<span class='item-exchange-violations-error'>";
             } else {
@@ -515,7 +562,7 @@ function setItemViolations(item, violations, char_id) {
             }
             violationsString += "</span><br>";
         });
-        if (violations[item.id].length > 0) {
+        if (violations[popupRowKey(item)].length > 0) {
             if (violationsAreFatal) {
                 violationsString += "<span class='item-exchange-violations-error'>";
                 violationsString += gettext("You cannot equip this item.");
@@ -597,7 +644,7 @@ function setConditionLines(item) {
 function createComparison(differences, item){
     var comparison = "";
     if (differences != null) {
-        $.each(differences[item.id], function(i, statLine) {
+        $.each(differences[popupRowKey(item)], function(i, statLine) {
             if (statLine.formatting.indexOf("#r") != -1) {
                 comparison += '<span class="solution-negative-stat-text">' + statLine.text + "</span>";
             } else {
@@ -646,6 +693,9 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
             headerString += '<br><span class="item-set-name">' + gettext('Set') + ': '
                 + item.localized_set_name + '</span>';
         }
+        if (item.dracorune_label) {
+            headerString += '<br>' + $('<span class="item-set-name"></span>').text(item.dracorune_label).prop('outerHTML');
+        }
         var sourceLine = describeItemSource(item);
         if (sourceLine) {
             headerString += '<br><span class="item-source-line">' + sourceLine + '</span>';
@@ -666,7 +716,7 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
         }
         var button = $("<button class='button-generic'>" + gettext("Select") + "</button>");
         button.click(function () {
-            callBack(item.id, slot, char_id);
+            callBack(item.id, slot, char_id, item.dracorune ? item.dracorune.key : null);
         });
         if (violationsAreFatal) {
             button.attr('disabled', 'disabled');
@@ -704,34 +754,35 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
 }
 
 function createWeaponHitDescription(weaponInfo, item){
+    var info = weaponInfo[popupRowKey(item)];
     string = '';
-    if (weaponInfo[item.id].is_mageable && weaponInfo[item.id].element_key != 'neut'
-        && weaponInfo[item.id].forge_item){
+    if (info.is_mageable && info.element_key != 'neut'
+        && info.forge_item){
         transRatingString = gettext("The average damage/AP of this weapon with %(item)s (%(element)s) would be");
         d = {
-            item: weaponInfo[item.id].forge_item,
-            element: weaponInfo[item.id].element
+            item: info.forge_item,
+            element: info.element
         };
         string += interpolate(transRatingString, d, true);
     } else {
         string = gettext("The average damage/AP of this weapon would be");
     }
-    var rating = weaponInfo[item.id].rating.toFixed(1);
+    var rating = info.rating.toFixed(1);
     if (rating < 0) {
         rating = 0 - rating;
     }
     string += ' <b>' + rating + '</b>.';
     string += '<br>';
-    if (weaponInfo[item.id].min_noncrit_dam > 0) {
+    if (info.min_noncrit_dam > 0) {
         string += gettext('With the current set this weapon would hit ');
     } else {
         string += gettext('With the current set this weapon would <font color="#CC0000">heal</font> ');
     }
     
-    var minNoncritDam = weaponInfo[item.id].min_noncrit_dam;
-    var maxNoncritDam = weaponInfo[item.id].max_noncrit_dam;
-    var minCritDam = weaponInfo[item.id].min_crit_dam;
-    var maxCritDam = weaponInfo[item.id].max_crit_dam;
+    var minNoncritDam = info.min_noncrit_dam;
+    var maxNoncritDam = info.max_noncrit_dam;
+    var minCritDam = info.min_crit_dam;
+    var maxCritDam = info.max_crit_dam;
     if (minNoncritDam < 0) {
         minNoncritDam = 0 - minNoncritDam;
     }

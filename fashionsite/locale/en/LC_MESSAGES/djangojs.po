@@ -656,6 +656,14 @@ msgctxt "one letter Saturday"
 msgid "S"
 msgstr ""
 
+#: chardata/static/chardata/solution_popup.js:298
+msgid "Show Dracorune variants"
+msgstr ""
+
+#: chardata/static/chardata/solution_popup.js:308
+msgid "Only when ordered by stats"
+msgstr ""
+
 #: fashionsite/chardata/static/chardata/solution_popup.js
 msgid "Only my items"
 msgstr ""

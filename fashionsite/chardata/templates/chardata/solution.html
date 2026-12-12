@@ -1191,6 +1191,7 @@
 
         var isGuest = {{is_guest_json | safe}};
         var popupUserAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
+        var popupDracoruneSlots = {{ dracorune_slots_json|default:"[]"|safe }};
         var options = {{options_json | safe}};
         var baseOptions = {% if base_options_json %}{{base_options_json | safe}}{% else %}options{% endif %};
         var EXO_PER_ITEM = {% if exo_per_item %}true{% else %}false{% endif %};
@@ -1456,9 +1457,13 @@
             updateLinkSharing();
         }
         
-        function switchItem(itemName, slot, char_id) {
+        function switchItem(itemName, slot, char_id, dracorune) {
+            var posted = {itemName: itemName, slot: slot};
+            if (dracorune) {
+                posted.dracorune = dracorune;
+            }
             $.post(apiBase + "/exchange/" + char_id + "/",
-                   {itemName: itemName, slot: slot},
+                   posted,
                    function(data) {
                        location.reload();
                    });

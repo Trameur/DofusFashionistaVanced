@@ -63,7 +63,7 @@ from chardata.url_language import SITE_URL
 import chardata.smart_build
 from chardata.solution import (gap_percent, get_solution, get_solver_facts,
                                set_minimal_solution)
-from fashionistapulp import weapon_forge
+from fashionistapulp import dracorunes, weapon_forge
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SECONDS
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
@@ -78,12 +78,13 @@ from chardata import build_sites, dofusbook_export
 from chardata.util import set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
     HttpResponseText, HttpResponseJson, get_base_stats_by_attr, \
     version_reverse, get_stats_and_scrolled, remove_cache_for_char, posted_gender
-from fashionistapulp.dofus_constants import (percent_resist_cap, STAT_ORDER, STATS_NAMES,
+from fashionistapulp.dofus_constants import (percent_resist_cap, SLOT_NAME_TO_TYPE,
+                                             STAT_ORDER, STATS_NAMES,
                                              TYPE_NAME_TO_SLOT,
                                              TYPE_NAME_TO_SLOT_NUMBER,
                                              max_scroll_for_version, slots_for)
 from fashionistapulp.game_versions import get_game_version
-from fashionistapulp.model import MAXIMUM_TRUNCATE
+from fashionistapulp.model import MAXIMUM_TRUNCATE, readable_runes
 
 from static_s3.templatetags.static_s3 import static
 from fashionistapulp.structure import get_structure, level_to_wear
@@ -836,6 +837,13 @@ def restore_generation(request, char_id, generation_id):
     return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
 
 
+def _dracorune_slots(version):
+    """The slots whose swap list can show Dracorune copies, none without a runes file."""
+    runes = readable_runes(version)
+    return [slot for slot in slots_for(version)
+            if dracorunes.eligible(SLOT_NAME_TO_TYPE[slot], runes)]
+
+
 def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, generation=None):
     if char is None:
         char = get_object_or_404(Char, pk=char_id)
@@ -994,6 +1002,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'link_external_image': json.dumps(get_external_image_URL(request)),
               'is_guest': is_guest,
               'is_guest_json': json.dumps(is_guest),
+              'dracorune_slots_json': json.dumps(_dracorune_slots(char.game_version)),
               'encoded_char_id': encoded_char_id,
               'link_shared': char.link_shared,
               # Why the gallery hides this build, if it does

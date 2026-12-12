@@ -314,6 +314,14 @@ msgstr "Limpiar"
 msgid "Add filter"
 msgstr "Agregar filtro"
 
+#: chardata/static/chardata/solution_popup.js:298
+msgid "Show Dracorune variants"
+msgstr "Mostrar las variantes con Dracorruna"
+
+#: chardata/static/chardata/solution_popup.js:308
+msgid "Only when ordered by stats"
+msgstr "Solo al ordenar por características"
+
 #: .\chardata\static\chardata\solution_popup.js:231
 msgid "Only my items"
 msgstr "Solo mis objetos"
