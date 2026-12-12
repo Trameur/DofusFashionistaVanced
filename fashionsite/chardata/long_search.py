@@ -9,7 +9,8 @@ import time
 from datetime import timedelta
 
 from django.contrib.auth.models import AnonymousUser
-from django.db import IntegrityError, close_old_connections, connection, transaction
+from django.db import (IntegrityError, OperationalError, close_old_connections, connection,
+                       transaction)
 from django.db.models import Q
 from django.http import HttpRequest
 from django.utils import timezone
@@ -115,15 +116,29 @@ def touch(job, now=None):
         LongSearch.objects.filter(pk=job.pk).update(seen=now)
 
 
+#: MySQL deadlock and lock wait timeout: every poll and the worker run the same sweep, the next one ends it
+SWEEP_LOCK_ERRORS = (1213, 1205)
+
+
+def _fail(searches, now):
+    try:
+        with transaction.atomic():
+            searches.update(state=LongSearch.FAILED, finished=now)
+    except OperationalError as error:
+        if not error.args or error.args[0] not in SWEEP_LOCK_ERRORS:
+            raise
+        logger.info('long search sweep skipped: %s', error.args[0])
+
+
 def expire(now=None):
     """Marks searches whose worker stopped beating, and queued ones nobody waits for or no worker will run, as failed."""
     now = now or timezone.now()
-    LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
-        seconds=DEAD_SECONDS)).update(state=LongSearch.FAILED, finished=now)
+    _fail(LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
+        seconds=DEAD_SECONDS)), now)
     queued = LongSearch.objects.filter(state=LongSearch.QUEUED)
     if worker_alive(now):
         queued = queued.filter(seen__lt=now - timedelta(seconds=UNSEEN_SECONDS))
-    queued.update(state=LongSearch.FAILED, finished=now)
+    _fail(queued, now)
 
 
 def ahead_of(job):
