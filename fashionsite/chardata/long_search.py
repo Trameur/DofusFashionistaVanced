@@ -176,7 +176,7 @@ def queue(request, char, level, scale, kind=SOLVE, args=None):
             level, scale = DEFAULT_EFFORT, 1
         if (LongSearch.objects.filter(visitor=visitor, state__in=ACTIVE).count()
                 >= ACTIVE_PER_VISITOR):
-            return None, TOO_MANY
+            return None, BUSY
         if scale <= 1:
             if _over_client_ceilings(request):
                 return None, TOO_MANY

@@ -225,6 +225,17 @@ class TheLanesBoundHowManySearchesRunTests(_QueueMixin, TestCase):
         self.assertEqual(0, borrowed.call_count)
         self.assertFalse(LongSearch.objects.filter(char=char).exists())
 
+    def test_a_fourth_search_of_one_visitor_answers_busy_and_asks_again_by_itself(self):
+        for _ in range(long_search.ACTIVE_PER_VISITOR):
+            self.standard(self.build())
+        char = self.build()
+        with self.solving(_SeededModel(_Clock(), 30), _ElasticModel(_Clock(), [], [])) as borrowed:
+            response = self.client.get('/fashion/%d/' % char.pk)
+        self.assertEqual((429, '15'), (response.status_code, response['Retry-After']))
+        self.assertIn('http-equiv="refresh"', response.content.decode('utf-8'))
+        self.assertEqual(0, borrowed.call_count)
+        self.assertFalse(LongSearch.objects.filter(char=char).exists())
+
     def test_past_the_client_ceiling_the_tailor_link_answers_too_many(self):
         char = self.build()
         with mock.patch('chardata.rate_limit.hits', return_value=10 ** 6):
