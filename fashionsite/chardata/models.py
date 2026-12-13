@@ -442,7 +442,7 @@ class RateCounter(models.Model):
 
 
 class LongSearch(models.Model):
-    """A High or Max solve, run outside the request by the long_search_worker command."""
+    """A solve run outside the request by the long_search_worker command, one lane per process."""
     QUEUED = 'queued'
     RUNNING = 'running'
     FOUND = 'found'
@@ -463,13 +463,22 @@ class LongSearch(models.Model):
     beat = models.DateTimeField(null=True, blank=True)
     finished = models.DateTimeField(null=True, blank=True)
     failure = models.TextField(blank=True, default='')
+    #: The worker lane running it, None while queued
+    lane = models.IntegerField(null=True, blank=True)
+    tries = models.IntegerField(default=0)
+    #: 'solve', 'continue' or 'closest'
+    kind = models.CharField(max_length=10, default='solve')
+    #: JSON of what the kind needs: seed, spells, the closest solve's cause, extend
+    args = models.TextField(blank=True, default='')
+    #: Searched on past its first stop, the parked in-request rule now run by the worker
+    extended = models.BooleanField(default=False)
 
     def __str__(self):
         return '%s %s %s' % (self.char_id, self.level, self.state)
 
 
 class LongSearchLease(models.Model):
-    """The one worker allowed to run long searches, while it keeps beating."""
+    """The one worker allowed to run a lane's searches, while it keeps beating; pk is the lane plus one."""
     holder = models.CharField(max_length=64)
     beat = models.DateTimeField()
 
