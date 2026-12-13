@@ -1,7 +1,7 @@
 services:
   # MySQL database
   mysql:
-    image: mysql:8.4.13
+    image: mysql:9.7.4.1
     container_name: fashionista_mysql
     restart: unless-stopped
     stop_grace_period: 2m
