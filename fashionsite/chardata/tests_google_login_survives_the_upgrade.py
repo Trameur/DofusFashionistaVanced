@@ -43,7 +43,7 @@ def google_api(sub=SUB, email=EMAIL):
                                  'family_name': 'Dupont'})
         return FakeResponse({'access_token': 'token-for-the-test', 'token_type': 'Bearer',
                              'expires_in': 3599, 'id_token': 'unused'})
-    return mock.patch('social_core.backends.base.requests.request', side_effect=answer)
+    return mock.patch('social_core.backends.base.SecureRedirectSession.request', side_effect=answer)
 
 
 @override_settings(SOCIAL_AUTH_GOOGLE_OAUTH2_KEY='test-client', SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET='test-secret')
