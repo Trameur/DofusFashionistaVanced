@@ -468,13 +468,15 @@ EMAIL_CONFIRMATION_SALT = settings.GEN_CONFIGS["EMAIL_CONFIRMATION_SALT"]
 def _generate_token_for_user(user):
     # The id keeps a link from activating a later account that takes the same name
     return salted_hmac(EMAIL_CONFIRMATION_SALT,
-                       '%s|%d' % (user.username, user.pk)).hexdigest()
+                       '%s|%d' % (user.username, user.pk),
+                       algorithm='sha1').hexdigest()
 
 PASSWORD_RESET_SALT = settings.GEN_CONFIGS["PASSWORD_RESET_SALT"]
 
 
 def _password_reset_hmac(username, password, email):
-    return salted_hmac(PASSWORD_RESET_SALT, '%s|%s|%s' % (username, password, email)).hexdigest()
+    return salted_hmac(PASSWORD_RESET_SALT, '%s|%s|%s' % (username, password, email),
+                       algorithm='sha1').hexdigest()
 
 
 def _generate_token_for_password_reset(username, password, email):

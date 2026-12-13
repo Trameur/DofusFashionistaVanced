@@ -73,7 +73,8 @@ def _applied_key(user):
 def _account_fingerprint(user):
     applied = hits(_applied_key(user), EMAIL_CHANGE_MAX_AGE)
     return salted_hmac(EMAIL_CHANGE_SALT,
-                       '%s|%s|%d' % (user.email or '', user.password, applied)).hexdigest()
+                       '%s|%s|%d' % (user.email or '', user.password, applied),
+                       algorithm='sha1').hexdigest()
 
 
 def _email_change_token(user, new_address):
