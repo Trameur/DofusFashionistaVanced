@@ -260,6 +260,16 @@ class ATruncateThatNeverBindsScoresLikeNoMaximumTests(_ASolve):
         return sorted(name for name, variable in model.problem.pulp_vars.items()
                       if name.startswith('x_') and (variable.varValue or 0) > 0.5)
 
+    def scored(self, model):
+        """The worn pieces by type, set and weighted lines: two pieces that score the same are one entry."""
+        weighted = {self.structure.get_stat_by_key(key).id for key in self.weights}
+        pieces = []
+        for name in self.worn(model):
+            item = self.structure.get_item_by_id(int(name[2:].replace('_', '-')))
+            pieces.append((item.type, item.set or 0,
+                           sorted((stat, value) for stat, value in item.stats if stat in weighted)))
+        return sorted(pieces)
+
     def assert_same_solve(self, weights, name, value, same_set=True):
         plain = self.solve_with(weights)
         capped = self.capped = self.solve_with(weights, {name: {'value': value,
@@ -267,7 +277,7 @@ class ATruncateThatNeverBindsScoresLikeNoMaximumTests(_ASolve):
         self.assertAlmostEqual(plain.problem.pulp_lp.objective.value(),
                                capped.problem.pulp_lp.objective.value(), places=3)
         if same_set:
-            self.assertEqual(self.worn(plain), self.worn(capped))
+            self.assertEqual(self.scored(plain), self.scored(capped))
 
     def test_initiative_truncated_beyond_its_range_reads_its_own_value_and_keeps_the_set(self):
         self.assert_same_solve({'str': 1, 'vit': 1, 'init': 3}, 'Initiative', 1000000)
