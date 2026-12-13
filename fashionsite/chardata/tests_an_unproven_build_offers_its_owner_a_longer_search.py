@@ -117,5 +117,5 @@ class TheUnprovenBuildBannerTests(_FlowMixin, TestCase):
                 self.assertIn(word, page)
             self.assertNotIn(BANNER, page)
             self.assertNotIn(MAX_BUTTON, page)
-            self.assertNotIn('—', page.split('solver-unproven-notice')[1][:2000])
-            self.assertNotIn('–', page.split('solver-unproven-notice')[1][:2000])
+            self.assertNotIn('\u2014', page.split('solver-unproven-notice')[1][:2000])
+            self.assertNotIn('\u2013', page.split('solver-unproven-notice')[1][:2000])
