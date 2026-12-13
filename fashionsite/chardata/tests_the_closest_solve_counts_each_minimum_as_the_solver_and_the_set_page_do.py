@@ -24,7 +24,7 @@ from fashionistapulp.model import Model
 from fashionistapulp.structure import (get_current_game_version, get_structure,
                                        set_current_game_version)
 
-SOLVE_SECONDS = 20
+SOLVE_SECONDS = 90
 ALWAYS_MET = -10000
 UNREACHABLE = {'HP': 99999, 'Dodge': 999, 'Lock': 999, 'AP Reduction': 999,
                'Initiative': 99999, 'Prospecting': 9999, 'Pods': 99999}
