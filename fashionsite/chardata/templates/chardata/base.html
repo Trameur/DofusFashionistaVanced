@@ -450,7 +450,7 @@
            </div>
            
           <div class="space"></div>
-          {% include "chardata/sidebar-stats.html" %}
+          {% if stat_users_n %}{% include "chardata/sidebar-stats.html" %}{% endif %}
         </div>
 
         <script>

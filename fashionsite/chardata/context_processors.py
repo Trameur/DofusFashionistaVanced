@@ -15,7 +15,11 @@ def site_stats(request):
     from chardata import site_stats as shared
     stats = cache.get(shared.CACHE_KEY)
     if stats is None:
-        stats = shared.for_template(shared.raw_stats(), ACTIVE_GAME_VERSIONS)
+        try:
+            stats = shared.for_template(shared.raw_stats(), ACTIVE_GAME_VERSIONS)
+        except Exception:
+            logger.warning('the site stats could not be read', exc_info=True)
+            return {}
         cache.set(shared.CACHE_KEY, stats, shared.CACHE_SECONDS)
     return stats
 
