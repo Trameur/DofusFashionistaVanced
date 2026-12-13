@@ -75,6 +75,20 @@ class TiedRunesTests(BetaModelTestCase):
         self.assertEqual(objective, str(lp.objective))
 
 
+class TheHeldPrefixesNameRealColumnsTests(BetaModelTestCase):
+    def test_each_held_prefix_matches_a_column_of_the_model(self):
+        model = SmallModel(pieces())
+        model.setup(build_input({'vit': 1}, 2, MINIMUMS))
+        names = list(model.problem.pulp_vars)
+        for prefix in ('x_', 'stat_point_', 'exo_'):
+            with self.subTest(prefix=prefix):
+                self.assertIn(prefix, model._HELD_PREFIXES)
+                self.assertTrue(any(name.startswith(prefix) for name in names))
+        for prefix in model._HELD_PREFIXES:
+            with self.subTest(held=prefix):
+                self.assertTrue(any(name.startswith(prefix) for name in names) or prefix == 'p_')
+
+
 class ScoringRunesTests(BetaModelTestCase):
 
     def test_a_second_rune_that_adds_score_is_kept(self):
