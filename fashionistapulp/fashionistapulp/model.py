@@ -2111,6 +2111,7 @@ class Model:
             restriction.changeRHS(-locked_dic_names[item_name] if item_name in list(locked_equips.values()) else 0)
             
     def create_set_constraints(self):
+        pieces = {}
         for item_set in self.sets_list:
             
             valid_items_in_set = []
@@ -2121,28 +2122,24 @@ class Model:
             restriction = self.problem.restriction_eq(0, [(1, 'x', item) for item in valid_items_in_set]
                                                             + [(-1, 's', item_set.id)])
             self.restrictions.first_set_constraints[item_set.name] = restriction
-        
+            pieces[item_set.id] = len(valid_items_in_set)
+
         most = self._max_set_pieces
         for item_set in self.sets_list:
-            restrictions_list = []
-            for slot in range (1, most + 1):
-                restriction = self.problem.restriction_lt_eq(0, [(slot, 'ss', '%d_%d' % (item_set.id, slot + 1)), (-1, 's', item_set.id)])   
-                restrictions_list.append(restriction)
-            self.restrictions.second_presence_constraints[item_set.name] = restrictions_list
+            self._add_set_tier_rows(item_set, most, pieces[item_set.id])
 
-        for item_set in self.sets_list:
-            restriction = self.problem.restriction_eq(1, [(1, 'ss', '%d_%d' % (item_set.id, slot + 1)) for slot in range (0, most + 1)]) 
-            self.restrictions.third_set_constraints[item_set.name] = restriction
-        
-        for item_set in self.sets_list:
-            restrictions_list = []
-            for slot in range (0, most + 1):
-                restriction = self.problem.restriction_lt_eq(most + slot,
-                                                             [(most, 'ss', '%d_%d' % (item_set.id, slot + 1)),
-                                                              (1, 's', item_set.id)])
-                restrictions_list.append(restriction)
-            self.restrictions.fourth_set_constraints[item_set.name] = restrictions_list
-    
+    def _add_set_tier_rows(self, item_set, most, pieces):
+        """One tier binary per piece count, the one taken being s; a count over the set's pieces is out."""
+        tiers = [(count, 'ss', '%d_%d' % (item_set.id, count + 1)) for count in range(0, most + 1)]
+        self.restrictions.third_set_constraints[item_set.name] = self.problem.restriction_eq(
+            1, [(1, family, key) for _count, family, key in tiers])
+        self.restrictions.fourth_set_constraints[item_set.name] = self.problem.restriction_eq(
+            0, [(count, family, key) for count, family, key in tiers if count]
+            + [(-1, 's', item_set.id)])
+        for count, family, key in tiers:
+            if count > pieces:
+                self.problem.pulp_vars['%s_%s' % (family, key)].upBound = 0
+
     def create_set_max_cap_constraints(self):
         """Big-M constraints for the stat caps a set tier or a worn item imposes (e.g. Cire Momore MP/Range limits)."""
         overage_ss_per_stat = {}
