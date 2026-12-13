@@ -5,6 +5,10 @@ services:
     container_name: fashionista_mysql
     restart: unless-stopped
     stop_grace_period: 2m
+    mem_limit: 2g
+    command:
+      - --innodb-buffer-pool-size=768M
+      - --binlog-expire-logs-seconds=604800
     logging:
       driver: "json-file"
       options:
@@ -32,6 +36,7 @@ services:
     build: .
     container_name: fashionista_web
     restart: unless-stopped
+    mem_limit: 4608m
     logging:
       driver: "json-file"
       options:
@@ -76,6 +81,7 @@ services:
     image: nginx:alpine
     container_name: fashionista_nginx
     restart: unless-stopped
+    mem_limit: 128m
     logging:
       driver: "json-file"
       options:
