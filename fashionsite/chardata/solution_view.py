@@ -671,7 +671,7 @@ def _theoretical_build(char, blob, solution, refresh_base_stats=True):
     return theoretical_build(char, minimal, solution, refresh_base_stats)
 
 
-def _get_shared_solution_params(char):
+def _get_shared_solution_params(char, solution=None):
     cache_key = _get_shared_solution_cache_key(char)
     cached_params = cache.get(cache_key)
     if cached_params is not None:
@@ -679,7 +679,8 @@ def _get_shared_solution_params(char):
 
     inclusions = get_all_inclusions_en_names(char)
     exclusions = get_all_exclusions_en_names(char)
-    solution = get_solution(char)
+    if solution is None:
+        solution = get_solution(char)
     solution_result = SolutionResult(solution,
                                      inclusions,
                                      exclusions,
@@ -735,7 +736,7 @@ def solution(request, char_id, empty=False):
             input_['base_stats_by_attr'] = get_base_stats_by_attr(request, char_id)
             input_['char_level'] = char.level
             set_minimal_solution(char, ModelResultMinimal.generate_empty_solution(input_))
-    return _solution(request, char_id, False, char=char)
+    return _solution(request, char_id, False, char=char, live_solution=solution)
 
 
 def tailoring(request, char_id):
@@ -761,7 +762,8 @@ def _score_delta_text(delta):
     return '+%d' % delta if delta > 0 else str(delta)
 
 
-def _build_generation_history(request, char, current_generation=None, current_score=None):
+def _build_generation_history(request, char, current_generation=None, current_score=None,
+                              current_solution=None):
     generations = list(SolutionGeneration.objects
                        .filter(char=char, game_version=char.game_version)
                        .order_by('-created_time', '-id')[:10])
@@ -770,7 +772,8 @@ def _build_generation_history(request, char, current_generation=None, current_sc
         generations.append(current_generation)
     if current_score is None:
         try:
-            current_score = calculate_project_build_score(char, get_solution(char))
+            current_score = calculate_project_build_score(
+                char, (current_solution or get_solution)(char))
         except Exception:
             current_score = None
     entries = []
@@ -848,9 +851,18 @@ def restore_generation(request, char_id, generation_id):
     return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
 
 
-def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, generation=None):
+def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, generation=None,
+              live_solution=None):
     if char is None:
         char = get_object_or_404(Char, pk=char_id)
+
+    # Each build reads the base stats again: one per request
+    built = [live_solution]
+
+    def current_solution(char=char):
+        if built[0] is None:
+            built[0] = get_solution(char)
+        return built[0]
 
     snapshot_solution = None
     is_generation_snapshot = generation is not None
@@ -863,12 +875,12 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     solver_maximums = []
     solver_closest = None
     if is_guest and char.link_shared and generation is None:
-        solution_params = _get_shared_solution_params(char)
+        solution_params = _get_shared_solution_params(char, live_solution)
     else:
         inclusions = get_all_inclusions_en_names(char)
         exclusions = get_all_exclusions_en_names(char)
         empty_slots = get_empty_slots(char)
-        solution = snapshot_solution if snapshot_solution is not None else get_solution(char)
+        solution = snapshot_solution if snapshot_solution is not None else current_solution()
         solution_result = SolutionResult(solution,
                                          inclusions,
                                          exclusions,
@@ -918,7 +930,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     vote_data = _get_live_vote_data(request, char)
     class_avatar = get_class_avatar(char)
     character_look = get_character_look(
-        char, snapshot_solution if snapshot_solution is not None else get_solution(char),
+        char, snapshot_solution if snapshot_solution is not None else current_solution(),
         getattr(request, 'game_version', 'dofus3'))
     seo_class = str(LOCALIZED_CHARACTER_CLASSES.get(char.char_class, char.char_class or ''))
     seo_build = WrappedChar(char).build_string() if char.char_build else ''
@@ -928,7 +940,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     build_check = None
     build_score = None
     try:
-        _sol_for_text = snapshot_solution if snapshot_solution is not None else get_solution(char)
+        _sol_for_text = snapshot_solution if snapshot_solution is not None else current_solution()
         if _sol_for_text is not None:
             share_text = _build_share_text(
                 request, char, _sol_for_text,
@@ -961,7 +973,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         # Local import: spells_view imports this module
         from chardata.spells_view import _best_combo
         _sol_for_turn = (snapshot_solution if snapshot_solution is not None
-                         else get_solution(char))
+                         else current_solution())
         if _sol_for_turn is not None:
             _combo = _best_combo(char, _sol_for_turn,
                                  getattr(request, 'game_version', 'dofus3'),
@@ -1052,7 +1064,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               # A snapshot passes None: deltas compare against the current build
               'generation_history': [] if is_guest else _build_generation_history(
                   request, char, generation,
-                  None if is_generation_snapshot else build_score),
+                  None if is_generation_snapshot else build_score, current_solution),
               'is_generation_snapshot': is_generation_snapshot,
               'generation_created_time': generation.created_time if generation else None,
               'restore_generation_url': (
@@ -1169,7 +1181,8 @@ def solution_linked(request, char_name, encoded_char_id):
         raise Http404
     # Missing or unreadable solution: 404, not 500
     try:
-        if get_solution(char) is None:
+        solution = get_solution(char)
+        if solution is None:
             raise Http404
     except Http404:
         raise
@@ -1180,7 +1193,7 @@ def solution_linked(request, char_name, encoded_char_id):
 
     # Counted by page_seen_view once a browser reports having shown the page
     request.seen_build = encoded_char_id
-    return _solution(request, char.pk, True, encoded_char_id, char=char)
+    return _solution(request, char.pk, True, encoded_char_id, char=char, live_solution=solution)
 
 # robots.txt `Disallow: /*/word/` words, matched at any depth, so also in /s/<name>/
 RESERVED_PATH_WORDS = frozenset((
