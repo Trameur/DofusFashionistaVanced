@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The search effort levels of the /setup/ page: Standard solves in the request, High and Max run one longer search in the queue."""
+"""The search effort levels of the /setup/ page: Standard runs one search in the queue, High and Max one longer search."""
 import math
 from collections import namedtuple
 

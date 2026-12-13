@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""High and Max searches wait in one queue, run one at a time with a longer limit, and land where a solve in the request lands."""
+"""Searches wait in one queue, High and Max run one at a time with a longer limit, and all land where a solve in the request lands."""
 import io
 import json
 import os
@@ -68,6 +68,15 @@ class _LongMixin(_StopMixin):
         long_search.LongSearchLease.objects.update(
             beat=timezone.now() - timedelta(seconds=long_search.DEAD_SECONDS + 1))
 
+    def no_worker(self):
+        """No lane beats: the solve runs in the request as before the queue."""
+        long_search.LongSearchLease.objects.all().delete()
+
+    def die(self, job):
+        """The job's worker stops beating while it runs."""
+        LongSearch.objects.filter(pk=job.pk).update(
+            beat=timezone.now() - timedelta(seconds=long_search.DEAD_SECONDS + 1))
+
     def other(self, name):
         user = User.objects.create_user(name, '%s@test.local' % name, 'pw-%s-42' % name)
         client = Client()
@@ -120,12 +129,14 @@ class TheQueueRunsOneSearchAtATimeInOrderTests(_LongMixin, TestCase):
 
 class ADeadSearchIsFailedAndCanBeRetriedTests(_LongMixin, TestCase):
 
-    def test_a_running_search_without_a_beat_fails_and_the_page_offers_to_try_again(self):
+    def test_a_running_search_without_a_beat_runs_again_once_then_fails_and_offers_to_try_again(self):
         char = self.build()
         job = self.queue(char)
         long_search.claim_next()
-        LongSearch.objects.filter(pk=job.pk).update(
-            beat=timezone.now() - timedelta(seconds=long_search.DEAD_SECONDS + 1))
+        self.die(job)
+        self.assertEqual('queued', self.client.get('/longsearch/%d/state/' % char.pk).json()['state'])
+        self.assertEqual(job.pk, long_search.claim_next().pk)
+        self.die(job)
         self.assertEqual('failed', self.client.get('/longsearch/%d/state/' % char.pk).json()['state'])
         page = self.client.get('/longsearch/%d/wait/' % char.pk).content.decode('utf-8')
         self.assertIn('This search stopped before it ended. You can try again.', page)
@@ -135,10 +146,12 @@ class ADeadSearchIsFailedAndCanBeRetriedTests(_LongMixin, TestCase):
         self.assertEqual('/longsearch/%d/wait/' % char.pk, again.url)
         self.assertEqual(LongSearch.QUEUED, LongSearch.objects.filter(char=char).latest('id').state)
 
-    def test_a_new_worker_fails_the_search_the_last_one_left_running(self):
+    def test_a_new_worker_runs_once_more_the_search_the_last_one_left_running_then_fails_it(self):
         char = self.build()
         job = self.queue(char)
         long_search.claim_next()
+        again = long_search.claim_next()
+        self.assertEqual((job.pk, 2), (again.pk, again.tries))
         self.assertIsNone(long_search.claim_next())
         job.refresh_from_db()
         self.assertEqual(LongSearch.FAILED, job.state)
@@ -213,21 +226,34 @@ class TheResultLandsWhereASolveLandsTests(_LongMixin, TestCase):
         self.assertIn('action="/keepclosest/%d/"' % char.pk, page)
 
 
-class StandardSolvesInTheRequestAsBeforeTests(_LongMixin, TestCase):
+class StandardSearchesGoToTheQueueTests(_LongMixin, TestCase):
 
-    def test_no_cookie_and_standard_solve_in_the_request_and_queue_nothing(self):
+    def test_no_cookie_and_standard_queue_a_standard_search_and_solve_nothing_in_the_request(self):
         for level in (None, 'standard', 'flash'):
             with self.subTest(level=level):
                 char = self.build()
                 if level is not None:
                     self.client.cookies[EFFORT_STORAGE_KEY] = level
                 response, pooled, _elastic = self.stop(char)
-                self.assertEqual('/infeasible/%d/' % char.pk, response.url)
-                self.assertEqual([None], pooled.seeds)
+                self.assertEqual('/longsearch/%d/wait/' % char.pk, response.url)
+                self.assertEqual([], pooled.seeds)
+                job = LongSearch.objects.get(char=char)
+                self.assertEqual(('standard', 1, LongSearch.QUEUED),
+                                 (job.level, job.scale, job.state))
+
+    def test_without_a_worker_standard_solves_in_the_request(self):
+        self.no_worker()
+        char = self.build()
+        response, pooled, _elastic = self.stop(char)
+        self.assertEqual('/infeasible/%d/' % char.pk, response.url)
+        self.assertEqual([None], pooled.seeds)
         self.assertFalse(LongSearch.objects.exists())
 
     def test_a_remembered_answer_comes_at_once_at_max(self):
         char = self.build()
+        # No minimum: a proof needs no closest set, so the memory answers it all
+        Char.objects.filter(pk=char.pk).update(minimum_stats=pickle.dumps({}))
+        char.refresh_from_db()
         self.client.cookies[EFFORT_STORAGE_KEY] = 'max'
         clock = _Clock()
         with self.solving(_SeededModel(clock), _ElasticModel(clock, _found_runs(1), [self.hat.id]),
@@ -268,16 +294,16 @@ class PollingShowsNothingPrivateTests(_LongMixin, TestCase):
 
 class TheGuardKeepsOneSearchPerVisitorTests(_LongMixin, TestCase):
 
-    def test_a_second_build_of_the_same_visitor_solves_in_the_request(self):
+    def test_a_second_long_search_of_the_same_visitor_runs_as_standard(self):
         self.queue(self.build())
         second = self.build()
         clock = _Clock()
         pooled = _SeededModel(clock, 30)
         with self.solving(pooled, _ElasticModel(clock, _found_runs(1), [self.hat.id])):
             posted = self.client.post('/longsearch/%d/start/' % second.pk, {'level': 'max'})
-        self.assertEqual('/infeasible/%d/' % second.pk, posted.url)
-        self.assertEqual([None], pooled.seeds)
-        self.assertEqual(1, LongSearch.objects.count())
+        self.assertEqual('/longsearch/%d/wait/' % second.pk, posted.url)
+        self.assertEqual([], pooled.seeds)
+        self.assertEqual(1, LongSearch.objects.get(char=second).scale)
 
     def test_the_same_build_goes_back_to_its_search(self):
         char = self.build()
@@ -287,7 +313,7 @@ class TheGuardKeepsOneSearchPerVisitorTests(_LongMixin, TestCase):
         self.assertEqual('/longsearch/%d/wait/' % char.pk, again.url)
         self.assertEqual([job.pk], list(LongSearch.objects.values_list('pk', flat=True)))
 
-    def test_past_the_daily_ceiling_the_search_runs_in_the_request(self):
+    def test_past_the_daily_ceiling_the_search_runs_as_standard(self):
         char = self.build()
         now = timezone.now()
         LongSearch.objects.bulk_create([
@@ -298,9 +324,9 @@ class TheGuardKeepsOneSearchPerVisitorTests(_LongMixin, TestCase):
         pooled = _SeededModel(clock, 30)
         with self.solving(pooled, _ElasticModel(clock, _found_runs(1), [self.hat.id])):
             posted = self.client.post('/longsearch/%d/start/' % char.pk, {'level': 'max'})
-        self.assertEqual('/infeasible/%d/' % char.pk, posted.url)
-        self.assertEqual(long_search.DAILY_PER_VISITOR, LongSearch.objects.count())
-        self.assertNotIn(b'limit', posted.content.lower())
+        self.assertEqual('/longsearch/%d/wait/' % char.pk, posted.url)
+        self.assertEqual(1, LongSearch.objects.filter(scale=1).count())
+        self.assertEqual(long_search.DAILY_PER_VISITOR + 1, LongSearch.objects.count())
 
 
 class _HookModel(_LimitModel):
@@ -396,6 +422,7 @@ class AnEditDuringTheSearchIsNeverRevertedTests(_LongMixin, TestCase):
         self.assertEqual(before, bytes(char.minimal_solution or b''))
 
     def test_a_build_unpublished_during_a_solve_in_the_request_stays_unpublished(self):
+        self.no_worker()
         char = self.build()
         Char.objects.filter(pk=char.pk).update(link_shared=True, auto_publish=True)
         clock = _Clock()
@@ -409,6 +436,7 @@ class AnEditDuringTheSearchIsNeverRevertedTests(_LongMixin, TestCase):
         self.assertTrue(char.minimal_solution)
 
     def test_a_build_left_to_publish_itself_is_published_when_first_dressed(self):
+        self.no_worker()
         char = self.build()
         Char.objects.filter(pk=char.pk).update(link_shared=False, auto_publish=True)
         clock = _Clock()
@@ -419,6 +447,7 @@ class AnEditDuringTheSearchIsNeverRevertedTests(_LongMixin, TestCase):
         self.assertTrue(char.link_shared)
 
     def test_a_build_deleted_during_a_solve_in_the_request_is_not_found(self):
+        self.no_worker()
         char = self.build()
         clock = _Clock()
         pooled = _HookModel(clock, 3, 'Optimal', [self.hat.id],
@@ -429,6 +458,7 @@ class AnEditDuringTheSearchIsNeverRevertedTests(_LongMixin, TestCase):
         self.assertFalse(Char.objects.filter(pk=char.pk).exists())
 
     def test_a_solve_in_the_request_writes_its_set_and_leaves_a_rename_made_meanwhile(self):
+        self.no_worker()
         char = self.build()
         clock = _Clock()
         pooled = _HookModel(clock, 3, 'Optimal', [self.hat.id],
@@ -577,7 +607,7 @@ class OneBuildHasOneSearchTests(_LongMixin, TestCase):
         self.assertFalse(LongSearch.objects.filter(pk=second.pk).exists())
         self.assertEqual(first.pk, long_search.latest(char).pk)
 
-    def test_past_the_queue_cap_a_new_search_runs_in_the_request(self):
+    def test_past_the_queue_cap_a_new_search_runs_as_standard(self):
         busy = self.build()
         now = timezone.now()
         LongSearch.objects.bulk_create([
@@ -589,8 +619,8 @@ class OneBuildHasOneSearchTests(_LongMixin, TestCase):
         pooled = _SeededModel(clock, 30)
         with self.solving(pooled, _ElasticModel(clock, _found_runs(1), [self.hat.id])):
             posted = self.client.post('/longsearch/%d/start/' % char.pk, {'level': 'max'})
-        self.assertEqual('/infeasible/%d/' % char.pk, posted.url)
-        self.assertFalse(LongSearch.objects.filter(char=char).exists())
+        self.assertEqual('/longsearch/%d/wait/' % char.pk, posted.url)
+        self.assertEqual(1, LongSearch.objects.get(char=char).scale)
 
     def test_the_table_keeps_no_raw_address(self):
         job = self.queue(self.build())
@@ -647,7 +677,7 @@ class TheWorkerHandsTheQueueOnTests(_LongMixin, TestCase):
         self.assertEqual('failed', self.client.get(
             '/longsearch/%d/state/' % waiting.char_id).json()['state'])
 
-    def test_boot_fails_what_was_running_frees_the_lease_and_drops_old_rows(self):
+    def test_boot_queues_again_what_was_running_frees_the_lease_and_drops_old_rows(self):
         job = self.queue(self.build())
         long_search.claim_next()
         old = timezone.now() - timedelta(days=long_search.KEPT_DAYS + 1)
@@ -655,10 +685,15 @@ class TheWorkerHandsTheQueueOnTests(_LongMixin, TestCase):
                                           state=LongSearch.FOUND, created=old, seen=old)
         call_command('long_search_worker', boot=True)
         job.refresh_from_db()
+        self.assertEqual((LongSearch.QUEUED, None), (job.state, job.lane))
+        long_search.hold_lease('next-worker')
+        long_search.claim_next()
+        call_command('long_search_worker', boot=True)
+        job.refresh_from_db()
         self.assertEqual(LongSearch.FAILED, job.state)
         self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
         self.assertTrue(long_search.worker_alive())
-        self.assertTrue(long_search.hold_lease('next-worker'))
+        self.assertTrue(long_search.hold_lease('third-worker'))
         self.assertFalse(LongSearch.objects.filter(pk=stale.pk).exists())
 
 

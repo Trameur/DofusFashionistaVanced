@@ -18,6 +18,7 @@ import copy
 import json
 import logging
 import math
+import threading
 import time
 import zlib
 from contextlib import contextmanager
@@ -89,6 +90,30 @@ _BUILD_SECONDS = {}
 FIRST_BUILD_SECONDS = 20
 #: Times the usual solver limit and request budget, above 1 inside longer_search only
 _SCALE = 1
+_LOCAL = threading.local()
+
+
+class SearchNeeded(Exception):
+    """Raised inside memory_only where a solve would start the solver."""
+
+
+@contextmanager
+def memory_only():
+    """Solves in the block answer from the solution memory alone, raising SearchNeeded otherwise."""
+    _LOCAL.memory_only = True
+    try:
+        yield
+    finally:
+        _LOCAL.memory_only = False
+
+
+def _no_solver_here():
+    if getattr(_LOCAL, 'memory_only', False):
+        raise SearchNeeded()
+
+
+def deadline_in(seconds):
+    return time.monotonic() + seconds
 
 
 def _warn_if_unproven(char, solved_status, proven):
@@ -319,13 +344,9 @@ def _priced_solve(char, solve_input, unpriced, solve, deadline):
 
 
 def fashion(request, char_id, spells=False, seed=None):
+    from chardata.long_search_view import search_for
     char = get_char_or_raise(request, char_id)
-    if not spells and seed is None:
-        from chardata.long_search_view import long_start
-        started = long_start(request, char)
-        if started is not None:
-            return started
-    return solve_now(request, char_id, char, spells, seed)
+    return search_for(request, char, spells, seed)
 
 
 def solve_now(request, char_id, char, spells=False, seed=None):
@@ -336,7 +357,8 @@ def solve_now(request, char_id, char, spells=False, seed=None):
         return refused_response(request, char, refused.reason)
 
 
-def _fashion(request, char_id, char, spells, seed, store=None):
+def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
+    """Solves the build and lands on its set or its failure; fresh collects the results the solver found now."""
     started = time.monotonic()
     remove_cache_for_char(char_id)
         
@@ -379,6 +401,7 @@ def _fashion(request, char_id, char, spells, seed, store=None):
         if memoized_result is not None and not stale:
             solved_status, stats, result = memoized_result
         else:
+            _no_solver_here()
             # Wall clock of the solve alone
             started = time.monotonic()
             # A TemporiX model never comes from or goes back to the shared pool
@@ -417,6 +440,8 @@ def _fashion(request, char_id, char, spells, seed, store=None):
                 result.solve_seconds = time.monotonic() - started
                 result.candidate_pool = pool
                 result.data_version = current_data_version(char.game_version)
+                if fresh is not None:
+                    fresh.append(result)
                 if time_limit is not None:
                     result.time_limit = time_limit
                 elif _SCALE != 1:
@@ -577,6 +602,7 @@ def _closest_solve(char, model_input, cause, deadline):
 
     if left() < MIN_SOLVE_SECONDS + _BUILD_SECONDS.get(version, FIRST_BUILD_SECONDS):
         return {'state': 'no_time'}
+    _no_solver_here()
     try:
         started = time.monotonic()
         model = Model(stat_overrides=solve_input.stat_overrides,
@@ -881,23 +907,38 @@ def continuation_input(request, char, minimal):
     return solve_input
 
 
-@require_POST
-def continue_search(request, char_id):
-    """Searches on from the stored set of a solve stopped on time and keeps the better set."""
-    started = time.monotonic()
-    char = get_char_or_raise(request, char_id)
+def continue_stored_search(request, char, deadline):
+    """Searches on from the build's stored set when its search can go on, keeping the better set; True when it searched."""
     blob = char.minimal_solution
     minimal = read_char_blob(blob, None, 'minimal_solution', char)
     solve_input = continuation_input(request, char, minimal)
-    if solve_input is not None:
+    if solve_input is None:
+        return False
+    _continue_search(request, char, blob, minimal, solve_input, deadline)
+    remove_cache_for_char(char.id)
+    return True
+
+
+@require_POST
+def continue_search(request, char_id):
+    """Searches on from the stored set of a solve stopped on time and keeps the better set."""
+    from chardata.long_search import CONTINUE
+    from chardata.long_search_view import queued_or
+    char = get_char_or_raise(request, char_id)
+    minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    if continuation_input(request, char, minimal) is None:
+        return _to_the_set(request, char)
+
+    def in_request():
+        deadline = deadline_in(GUARD_BUDGET_SECONDS)
         try:
             with solver_turn(request, char):
-                _continue_search(request, char, blob, minimal, solve_input,
-                                 started + GUARD_BUDGET_SECONDS)
+                continue_stored_search(request, char, deadline)
         except SolverRefused as refused:
             return refused_response(request, char, refused.reason)
-        remove_cache_for_char(char.id)
-    return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
+        return _to_the_set(request, char)
+
+    return queued_or(request, char, CONTINUE, None, in_request)
 
 
 @require_POST
@@ -924,24 +965,37 @@ def search_again(request, char_id):
     return fashion(request, char_id, seed=previous.get('attempt', 0) + 1)
 
 
+def closest_search(request, char, model_input, failure, deadline, store=None):
+    """The closest set solve of a failure with no time left for it: its cause, seconds and attempt."""
+    remove_cache_for_char(char.id)
+    return _without_a_set(request, char, model_input, failure.get('cause', 'time'),
+                          failure.get('seconds'), failure.get('attempt', 0), deadline,
+                          reuse=False, store=store)
+
+
 @require_POST
 def find_closest_set(request, char_id):
     """Looks for the closest set on a budget of its own, when the failed solve left it no time."""
     from chardata.closest_set import current_input, read_failure
-    started = time.monotonic()
+    from chardata.long_search import CLOSEST
+    from chardata.long_search_view import queued_or
     char = get_char_or_raise(request, char_id)
     model_input = current_input(request, char)
     previous = read_failure(request, char, model_input) if model_input is not None else None
     if previous is None:
         return fashion(request, char_id)
-    try:
-        with solver_turn(request, char):
-            remove_cache_for_char(char.id)
-            return _without_a_set(request, char, model_input, previous.get('cause', 'time'),
-                                  previous.get('seconds'), previous.get('attempt', 0),
-                                  started + GUARD_BUDGET_SECONDS, reuse=False)
-    except SolverRefused as refused:
-        return refused_response(request, char, refused.reason)
+    failure = {'cause': previous.get('cause', 'time'), 'seconds': previous.get('seconds'),
+               'attempt': previous.get('attempt', 0)}
+
+    def in_request():
+        deadline = deadline_in(GUARD_BUDGET_SECONDS)
+        try:
+            with solver_turn(request, char):
+                return closest_search(request, char, model_input, failure, deadline)
+        except SolverRefused as refused:
+            return refused_response(request, char, refused.reason)
+
+    return queued_or(request, char, CLOSEST, failure, in_request)
 
 
 def _continue_search(request, char, blob, minimal, solve_input, deadline):
@@ -1007,6 +1061,8 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline):
     found.solve_seconds = seconds
     found.candidate_pool = getattr(minimal, 'candidate_pool', None)
     found.data_version = minimal.data_version
+    if getattr(minimal, 'extended', False):
+        found.extended = True
     if not proven:
         found.search = dict(search, objective=after, bound=bound, limit=limit, rounds=rounds,
                             start=_pack_start(state['values']))
