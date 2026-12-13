@@ -8890,6 +8890,15 @@ msgstr "Connecte-toi pour garder tes paramètres."
 msgid "Defaults for new builds and other settings"
 msgstr "Options par défaut des nouveaux builds et autres paramètres"
 
+msgid "Swap list"
+msgstr "Échange d’objets"
+
+msgid "Show Dracorune variants"
+msgstr "Afficher les variantes Dracorune"
+
+msgid "Take set bonuses into account"
+msgstr "Tenir compte des bonus de panoplie"
+
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Montrer mes nouveaux builds dans la galerie une fois qu’ils ont un stuff"
 

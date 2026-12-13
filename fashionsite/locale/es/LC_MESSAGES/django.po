@@ -8782,6 +8782,15 @@ msgstr "Inicia sesión para guardar tu configuración."
 msgid "Defaults for new builds and other settings"
 msgstr "Opciones por defecto de los builds nuevos y otras configuraciones"
 
+msgid "Swap list"
+msgstr "Cambio de objetos"
+
+msgid "Show Dracorune variants"
+msgstr "Mostrar las variantes con Dracorruna"
+
+msgid "Take set bonuses into account"
+msgstr "Tener en cuenta los bonus de panoplia"
+
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Mostrar mis builds nuevos en la galería cuando tengan equipo"
 

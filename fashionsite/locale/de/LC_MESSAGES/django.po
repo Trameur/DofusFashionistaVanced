@@ -8836,6 +8836,15 @@ msgstr "Melde dich an, um deine Einstellungen zu behalten."
 msgid "Defaults for new builds and other settings"
 msgstr "Voreinstellungen für neue Builds und weitere Einstellungen"
 
+msgid "Swap list"
+msgstr "Gegenstände tauschen"
+
+msgid "Show Dracorune variants"
+msgstr "Drachenrunen-Varianten zeigen"
+
+msgid "Take set bonuses into account"
+msgstr "Set-Boni berücksichtigen"
+
 msgid "Show my new builds in the gallery once they have gear"
 msgstr "Meine neuen Builds in der Galerie zeigen, sobald sie Ausrüstung haben"
 

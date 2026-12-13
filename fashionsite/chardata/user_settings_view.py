@@ -28,6 +28,15 @@ def _posted_new_builds(post, preferences, game_version):
     preferences[user_preferences.NEW_BUILDS] = builds
 
 
+def swap_account(request):
+    """The viewer's two swap list boxes and where a change is saved, None for a visitor."""
+    flags = user_preferences.swap_flags(getattr(request, 'user', None))
+    if flags is None:
+        return None
+    flags['url'] = version_reverse(request, 'save_swap_setting')
+    return flags
+
+
 @never_cache
 def user_settings(request):
     """The account's settings, for the version of the address; a visitor is asked to log in."""
@@ -37,6 +46,7 @@ def user_settings(request):
         context['more'] = settings_context(request.user, game_version)
         context['publish'] = user_preferences.get(request.user,
                                                   user_preferences.PUBLISH_NEW_BUILDS)
+        context['swap'] = user_preferences.swap_flags(request.user)
     return set_response(request, 'chardata/user_settings.html', context)
 
 
@@ -56,4 +66,17 @@ def save_settings(request):
         return HttpResponseBadRequest()
     if 'from_page' in request.POST:
         return HttpResponseRedirect(version_reverse(request, 'user_settings') + '?saved=1')
+    return JsonResponse({'saved': True})
+
+
+@require_POST
+def save_swap_setting(request):
+    """Stores one box of the swap list, ticked or not, on the account."""
+    if not request.user.is_authenticated:
+        return HttpResponseForbidden()
+    key = request.POST.get('key')
+    on = request.POST.get('on')
+    if key not in user_preferences.SWAP_FLAGS or on not in ('true', 'false'):
+        return HttpResponseBadRequest()
+    user_preferences.set_flag(request.user, key, on == 'true')
     return JsonResponse({'saved': True})

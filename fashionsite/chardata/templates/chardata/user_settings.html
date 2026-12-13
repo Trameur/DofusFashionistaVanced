@@ -45,6 +45,15 @@
                     <label><input type="checkbox" name="publish_new_builds" value="1" data-site-checked="true"{% if publish %} checked{% endif %} autocomplete="off"> {% trans "Show my new builds in the gallery once they have gear" %}</label>
                 </div>
             </div>
+            <div class="advanced-options-row" role="group" aria-labelledby="user-settings-swap">
+                <span id="user-settings-swap" class="advanced-options-name">{% trans "Swap list" %}</span>
+                <div class="advanced-options-field setup-more-field">
+                    <input type="hidden" name="swap_dracorunes" value="0">
+                    <label><input type="checkbox" name="swap_dracorunes" value="1" data-site-checked="false"{% if swap.swap_dracorunes %} checked{% endif %} autocomplete="off"> {% trans "Show Dracorune variants" %}</label>
+                    <input type="hidden" name="swap_set_bonuses" value="0">
+                    <label><input type="checkbox" name="swap_set_bonuses" value="1" data-site-checked="false"{% if swap.swap_set_bonuses %} checked{% endif %} autocomplete="off"> {% trans "Take set bonuses into account" %}</label>
+                </div>
+            </div>
         </div>
         {% include "chardata/setup_more_options.html" %}
         <div class="setup-more-actions user-settings-actions">

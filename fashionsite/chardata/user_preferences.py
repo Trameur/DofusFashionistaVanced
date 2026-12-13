@@ -7,9 +7,10 @@ from fashionistapulp.game_versions import GAME_VERSIONS
 
 MAX_BYTES = 16 * 1024
 SWAP_DRACORUNES = 'swap_dracorunes'
+SWAP_SET_BONUSES = 'swap_set_bonuses'
 PUBLISH_NEW_BUILDS = 'publish_new_builds'
 NEW_BUILDS = 'new_builds'
-FLAGS = {SWAP_DRACORUNES: False, PUBLISH_NEW_BUILDS: True}
+FLAGS = {SWAP_DRACORUNES: False, SWAP_SET_BONUSES: False, PUBLISH_NEW_BUILDS: True}
 DEFAULT_GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'passives', 'scrolls',
                   'points')
 MAX_NAME = 64
@@ -95,6 +96,17 @@ def set_flag(user, key, on):
 
 def set_swap_dracorunes(user, on):
     return set_flag(user, SWAP_DRACORUNES, on)
+
+
+SWAP_FLAGS = (SWAP_DRACORUNES, SWAP_SET_BONUSES)
+
+
+def swap_flags(user):
+    """The two swap list boxes of an account, None for a visitor without one."""
+    if user is None or not user.is_authenticated:
+        return None
+    preferences = read(user)
+    return {key: preferences.get(key, FLAGS[key]) for key in SWAP_FLAGS}
 
 
 def new_build_defaults(user, game_version):

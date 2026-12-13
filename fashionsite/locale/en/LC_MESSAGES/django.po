@@ -7831,6 +7831,15 @@ msgstr ""
 msgid "Defaults for new builds and other settings"
 msgstr ""
 
+msgid "Swap list"
+msgstr ""
+
+msgid "Show Dracorune variants"
+msgstr ""
+
+msgid "Take set bonuses into account"
+msgstr ""
+
 msgid "Show my new builds in the gallery once they have gear"
 msgstr ""
 
