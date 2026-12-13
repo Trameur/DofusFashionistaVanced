@@ -608,6 +608,19 @@ html.fm-modern .setup-more, html.fm-enhanced .setup-more {
     padding: 0 6px;
 }
 
+.base-stats-point-cap-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 4px;
+}
+
+.base-stats-point-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .base-stats-section .points_input[readonly],
 .base-stats-section .put-points-button:disabled {
     opacity: 0.45;

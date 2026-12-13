@@ -40,6 +40,7 @@ from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides)
 from chardata.min_stats import get_min_stats_digested, solver_maximums
+from chardata.base_stats_view import solver_point_caps
 from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
@@ -284,7 +285,8 @@ def _model_input(request, char, weights):
                       gender=char.gender or 0,
                       char_name=get_structure().name_a_piece_asks_for(
                           char.char_name or ''),
-                      maximum_stats=solver_maximums(char))
+                      maximum_stats=solver_maximums(char),
+                      point_caps=solver_point_caps(char))
 
 
 def _prices_spell_modifiers():

@@ -1046,6 +1046,14 @@ function baseStatsWhole(value) {
     return /^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(text) ? Math.round(Number(text)) : 0;
 }
 
+function baseStatsPointCap(value) {
+    var text = String(value === undefined || value === null ? '' : value).replace(/^\s+|\s+$/g, '');
+    if (!/^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(text)) {
+        return '';
+    }
+    return String(Math.max(0, Math.min(Math.round(Number(text)), 3000)));
+}
+
 function baseStatsLevel(value) {
     var text = String(value === undefined || value === null ? '' : value).replace(/^\s+|\s+$/g, '');
     var level = /^[+-]?[0-9]+$/.test(text) ? Number(text) : 200;
@@ -1168,6 +1176,13 @@ function baseStatsGroups(baseline, current) {
     }
     if (!!baseline.choose_stats !== !!current.choose_stats) {
         groups.push('distribution');
+    }
+    for (var i = 0; i < BASE_STATS.length; i++) {
+        var name = 'point_cap_' + BASE_STATS[i];
+        if ((baseline[name] || '') !== (current[name] || '')) {
+            groups.push('point_caps');
+            break;
+        }
     }
     return groups;
 }
@@ -2709,6 +2724,7 @@ $(document).ready(function() {
         $.each(BASE_STATS, function(i, stat) {
             values['scrolled_' + stat] = baseStatsWhole(field('scrolled_' + stat).val());
             values['points_' + stat] = baseStatsWhole(field('points_' + stat).val());
+            values['point_cap_' + stat] = baseStatsPointCap(field('point_cap_' + stat).val());
         });
         values.choose_stats = distributed();
         return values;
@@ -2725,6 +2741,13 @@ $(document).ready(function() {
         });
         if (editing) {
             field('choose_stats').prop('checked', !!values.choose_stats);
+            $.each(BASE_STATS, function(i, stat) {
+                var $cap = field('point_cap_' + stat);
+                var cap = values['point_cap_' + stat] || '';
+                if (baseStatsPointCap($cap.val()) !== cap) {
+                    $cap.val(cap);
+                }
+            });
         }
     }
 
@@ -2765,6 +2788,7 @@ $(document).ready(function() {
             byId('button-put-points-' + stat).prop('disabled', values.choose_stats || put === null);
         });
         $root.find('.base-stats-cap').text(cap());
+        $root.find('.base-stats-point-caps').prop('hidden', !values.choose_stats);
         showChanges();
     }
 
@@ -2798,6 +2822,15 @@ $(document).ready(function() {
     }
 
     $root.on('input', 'input.scrolled_input, input.points_input', refresh);
+    $root.on('input', 'input[name^="point_cap_"]', refresh);
+    $root.on('change', 'input[name^="point_cap_"]', function() {
+        var normal = baseStatsPointCap(this.value);
+        if (this.value !== normal) {
+            this.value = normal;
+        }
+        refresh();
+        pending();
+    });
     $root.on('change', 'input.scrolled_input, input.points_input', function() {
         if ($(this).hasClass('scrolled_input')) {
             scrollsTyped = true;

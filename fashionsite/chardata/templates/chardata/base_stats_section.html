@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load static_s3 i18n %}
 <details id="characteristics" class="advanced-options setup-more fm-setup-card base-stats-section"{% if base.edit %} data-edit="true"{% else %} hidden{% endif %}>
     {% if base.edit %}
     <summary>{% trans "Base Characteristics" %}<span class="advanced-options-chosen small-explain base-stats-chosen">{{ base.summary }}</span><span id="characteristics-badge" class="setup-badge setup-more-badge" hidden></span></summary>
@@ -6,6 +6,15 @@
         <span id="characteristics-points" class="advanced-options-name">{% trans "Characteristic points" %}</span>
         <div class="advanced-options-field setup-more-field">
             <label><input type="checkbox" name="choose_stats" value="choose_stats" autocomplete="off"> {% trans "Distribute the points for me (the points will be applied when designing a set)" %}</label>
+        </div>
+    </div>
+    <div class="advanced-options-row base-stats-point-caps" role="group" aria-labelledby="characteristics-point-caps"{% if not base.data.values.choose_stats %} hidden{% endif %}>
+        <span id="characteristics-point-caps" class="advanced-options-name">{% trans "Maximum from points" %}</span>
+        <div class="advanced-options-field setup-more-field">
+            <div class="base-stats-point-cap-list">
+                {% for name, key in base.stats %}<label class="base-stats-point-cap"><img alt="" class="stat-icon" src="{% static "chardata/"|add:name|add:".png" %}"><input class="stat-input white-pretty-input" type="number" name="point_cap_{{ key }}" min="0" max="{{ base.data.total }}" placeholder="&#8734;" autocomplete="off" aria-label="{% trans "Maximum from points" %} {% trans name %}"></label>{% endfor %}
+            </div>
+            <span class="small-explain">{% trans "Optional: the most each characteristic may gain from the distributed points, scrolls apart. Empty means no maximum." %}</span>
         </div>
     </div>
     <div class="advanced-options-row" role="group" aria-labelledby="characteristics-scrolls">

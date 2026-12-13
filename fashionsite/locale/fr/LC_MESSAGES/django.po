@@ -3263,6 +3263,17 @@ msgstr ""
 msgid "Close"
 msgstr "Fermer"
 
+#: .\chardata\templates\chardata\base_stats_section.html:11
+#: .\chardata\base_stats_view.py:235
+msgid "Maximum from points"
+msgstr "Maximum par les points"
+
+#: .\chardata\templates\chardata\base_stats_section.html:17
+msgid ""
+"Optional: the most each characteristic may gain from the distributed "
+"points, scrolls apart. Empty means no maximum."
+msgstr "Facultatif : le maximum que chaque caractéristique peut gagner avec les points distribués, parchemins à part. Vide signifie aucun maximum."
+
 #: .\chardata\templates\chardata\chardata.html:20
 msgid ""
 "Distribute the points for me (the points will be applied when designing a "

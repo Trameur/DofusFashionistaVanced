@@ -3032,6 +3032,17 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: .\chardata\templates\chardata\base_stats_section.html:11
+#: .\chardata\base_stats_view.py:235
+msgid "Maximum from points"
+msgstr ""
+
+#: .\chardata\templates\chardata\base_stats_section.html:17
+msgid ""
+"Optional: the most each characteristic may gain from the distributed "
+"points, scrolls apart. Empty means no maximum."
+msgstr ""
+
 #: .\chardata\templates\chardata\chardata.html:20
 msgid ""
 "Distribute the points for me (the points will be applied when designing a "

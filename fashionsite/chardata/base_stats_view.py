@@ -18,6 +18,7 @@ from django.http import HttpResponseRedirect
 from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
+from chardata.char_blobs import read_char_blob
 from chardata.models import CharBaseStats
 from chardata.util import (safe_int, get_char_or_raise, HttpResponseJson, build_section_url,
                            redirect_to_build_section)
@@ -39,10 +40,14 @@ HIGHEST_LEVEL = 230
 GROUP_FIELD = 'setup_base_stats'
 TABLE_GROUP = 'table'
 DISTRIBUTION_GROUP = 'distribution'
-GROUPS = (TABLE_GROUP, DISTRIBUTION_GROUP)
+POINT_CAPS_GROUP = 'point_caps'
+GROUPS = (TABLE_GROUP, DISTRIBUTION_GROUP, POINT_CAPS_GROUP)
 ROW_FIELD = 'setup_base_stats_row'
 NUMBER = re.compile(r'[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)')
 DISTRIBUTION_FIELD = 'choose_stats'
+# {stat key: most characteristic value the distributed points may give}, in the options blob
+POINT_CAPS_OPTION = 'point_caps'
+POINT_CAP_FIELD = 'point_cap_%s'
 
 
 def _bounded(value, ceiling):
@@ -121,6 +126,8 @@ def apply_edit_base_stats_group(char, post):
         store_base_stats(char, post, set(post.getlist(ROW_FIELD)), section_whole)
     if DISTRIBUTION_GROUP in groups:
         char.allow_points_distribution = posted_distribution(post)
+    if POINT_CAPS_GROUP in groups:
+        store_point_caps(char, posted_point_caps(post))
 
 
 def typed_at_creation(char, post):
@@ -133,6 +140,37 @@ def posted_distribution(post):
     raw = post.get(DISTRIBUTION_FIELD)
     return (raw is not None and
             str(raw).strip().lower() not in ('false', '0', 'no', 'off'))
+
+def posted_point_caps(post):
+    """{stat key: cap} of the posted caps; an empty or unreadable one is no cap."""
+    caps = {}
+    for _name, abr in STATS_NAMES:
+        text = str(post.get(POINT_CAP_FIELD % abr, '')).strip()
+        if NUMBER.fullmatch(text):
+            caps[abr] = _bounded(section_whole(text), MAX_TOTAL_VALUE)
+    return caps
+
+
+def point_caps(char):
+    """{stat key: cap} the build stores, only the readable ones."""
+    options = read_char_blob(char.options, {}, 'options', char)
+    stored = options.get(POINT_CAPS_OPTION) if isinstance(options, dict) else None
+    if not isinstance(stored, dict):
+        return {}
+    keys = {abr for _name, abr in STATS_NAMES}
+    return {abr: _bounded(cap, MAX_TOTAL_VALUE) for abr, cap in stored.items()
+            if abr in keys and isinstance(cap, int) and not isinstance(cap, bool)}
+
+
+def solver_point_caps(char):
+    """The caps the solver applies: none when the player places the points."""
+    return point_caps(char) if char.allow_points_distribution else {}
+
+
+def store_point_caps(char, caps):
+    from chardata.options import set_options
+    set_options(char, {POINT_CAPS_OPTION: dict(caps)})
+
 
 def _clamped_to_what_the_game_allows(stats, max_scroll):
     """Bring a scroll above the game's cap back down, without touching distributed points."""
@@ -172,6 +210,9 @@ def section_values(char):
         values['scrolled_%s' % abr] = scrolled
         values['points_%s' % abr] = max(0, stats['total_%s' % abr] - scrolled)
     values[DISTRIBUTION_FIELD] = bool(char.allow_points_distribution)
+    caps = point_caps(char)
+    for _name, abr in STATS_NAMES:
+        values[POINT_CAP_FIELD % abr] = '' if abr not in caps else str(caps[abr])
     return values
 
 
@@ -182,6 +223,8 @@ def _creation_values(game_version, level):
         values['scrolled_%s' % abr] = full
         values['points_%s' % abr] = 0
     values[DISTRIBUTION_FIELD] = True
+    for _name, abr in STATS_NAMES:
+        values[POINT_CAP_FIELD % abr] = ''
     return values
 
 
@@ -195,6 +238,11 @@ def section_summary(values):
                                                          for name, abr in STATS_NAMES))
     if values[DISTRIBUTION_FIELD]:
         points = gettext('Automatic')
+        capped = ', '.join('%s %s' % (gettext(name), values[POINT_CAP_FIELD % abr])
+                           for name, abr in STATS_NAMES
+                           if values.get(POINT_CAP_FIELD % abr, '') != '')
+        if capped:
+            points = '%s (%s)' % (points, _named(gettext('Maximum from points'), capped))
     else:
         points = ', '.join('%s %d' % (gettext(name), values['points_%s' % abr])
                            for name, abr in STATS_NAMES
@@ -238,4 +286,5 @@ def base_stats_section(char, game_version, edit):
             'summary': section_summary(values) if edit else '',
             'max_scroll': max_scroll_for_version(game_version, char.level),
             'hundred': max_scroll_for_version(game_version, char.level) > HUNDRED,
+            'stats': STATS_NAMES,
             'data': data}

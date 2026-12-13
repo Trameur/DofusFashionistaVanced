@@ -89,6 +89,7 @@ class TheEditPageDrawsTheStoredTableTests(_Section):
                 html = self.edit_page(char)
                 data = section_data(html)
                 expected = {'choose_stats': False}
+                expected.update({'point_cap_%s' % key: '' for key in KEYS})
                 for key, (scroll, point) in zip(KEYS, [(37, 300), (0, 0), (100, 101), (12, 7), (55, 0), (3, 250)]):
                     expected['scrolled_%s' % key] = scroll
                     expected['points_%s' % key] = point
@@ -451,8 +452,12 @@ var scrollButtons = {};
     ids['button-put-points-' + stat] = El({classes: ['put-points-button'], inRoot: true,
                                            id: 'button-put-points-' + stat});
 });
+var capRow = El();
 if (SETUP.edit) {
     fields.choose_stats = El({name: 'choose_stats', inRoot: true});
+    ['vit', 'wis', 'str', 'int', 'cha', 'agi'].forEach(function(stat) {
+        fields['point_cap_' + stat] = El({name: 'point_cap_' + stat, inRoot: true});
+    });
 }
 var document = {getElementById: function(id) { return ids[id] || null; }};
 
@@ -507,6 +512,7 @@ function findIn(host, selector) {
         if (selector === '.setup-more-badge') { return [badge]; }
         if (selector === '.base-stats-chosen') { return [chosen]; }
         if (selector === '.base-stats-cap') { return [capText]; }
+        if (selector === '.base-stats-point-caps') { return [capRow]; }
         if (selector === 'input.base-stats-group') { return root.appended.slice(); }
         return [];
     }
@@ -549,6 +555,7 @@ function matches(el, selector) {
         if (part === '.put-points-button') { return el.classes.indexOf('put-points-button') >= 0; }
         if (part === 'input.scrolled_input') { return el.classes.indexOf('scrolled_input') >= 0; }
         if (part === 'input.points_input') { return el.classes.indexOf('points_input') >= 0; }
+        if (part === 'input[name^="point_cap_"]') { return (el.name || '').indexOf('point_cap_') === 0; }
         var name = /^input\[name="(.+)"\]$/.exec(part);
         return name !== null && el.name === name[1];
     });
@@ -580,7 +587,11 @@ function markers() {
 function shown() {
     var values = {};
     Object.keys(fields).forEach(function(name) {
-        if (name !== 'choose_stats') { values[name] = Number(fields[name].value); }
+        if (name.indexOf('point_cap_') === 0) {
+            values[name] = fields[name].value;
+        } else if (name !== 'choose_stats') {
+            values[name] = Number(fields[name].value);
+        }
     });
     return values;
 }
