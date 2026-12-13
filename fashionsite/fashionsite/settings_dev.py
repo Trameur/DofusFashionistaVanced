@@ -162,7 +162,7 @@ AUTHENTICATION_BACKENDS = (
 
 MIDDLEWARE = [
     'django.middleware.gzip.GZipMiddleware',
-    'htmlmin.middleware.HtmlMinifyMiddleware',
+    'chardata.html_minify.HtmlMinifyMiddleware',
     # Report-only CSP, blocks nothing
     'chardata.csp.ContentSecurityPolicyReportOnlyMiddleware',
     'chardata.middleware.GameVersionMiddleware',
@@ -175,7 +175,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'social_django.middleware.SocialAuthExceptionMiddleware',
-    'htmlmin.middleware.MarkRequestMiddleware',
+    'chardata.html_minify.MarkRequestMiddleware',
 ]
 
 # Uncomment to minify even in DEBUG mode.

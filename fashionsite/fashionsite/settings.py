@@ -180,7 +180,7 @@ MIDDLEWARE = [
     # Emits the SECURE_* headers configured above (hsts, nosniff, referrer-policy).
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.gzip.GZipMiddleware',
-    'htmlmin.middleware.HtmlMinifyMiddleware',
+    'chardata.html_minify.HtmlMinifyMiddleware',
     # Report-only CSP: blocks nothing, makes the browser report what a policy would refuse
     'chardata.csp.ContentSecurityPolicyReportOnlyMiddleware',
     'chardata.middleware.GameVersionMiddleware',
@@ -196,7 +196,7 @@ MIDDLEWARE = [
     'chardata.middleware.PrivateForSignedInMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'chardata.SocialAuthExceptionMiddleware.SocialAuthExceptionMiddleware',
-    'htmlmin.middleware.MarkRequestMiddleware',
+    'chardata.html_minify.MarkRequestMiddleware',
 ]
 
 # Uncomment to minify even in DEBUG mode.
