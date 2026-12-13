@@ -107,7 +107,7 @@ class CharBaseStats(models.Model):
 
 class UserAlias(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
-    alias = models.CharField(max_length=50, null=True, blank=True)
+    alias = models.CharField(max_length=50, null=True, blank=True, db_index=True)
     notify_comments = models.BooleanField(default=True)
     # Last language the user picked, for notification emails
     language = models.CharField(max_length=10, null=True, blank=True)
