@@ -9883,6 +9883,11 @@ msgstr "Deine Wahl wird auf diesem Gerät gespeichert."
 
 #: chardata/templates/chardata/long_search_wait.html
 #, python-format
+msgid "Searches before yours: %%(ahead)s."
+msgstr "Suchen vor deiner: %%(ahead)s."
+
+#: chardata/templates/chardata/long_search_wait.html
+#, python-format
 msgid "Searches before yours: %%(ahead)s. They run one at a time."
 msgstr "Suchen vor deiner: %%(ahead)s. Sie laufen nacheinander."
 

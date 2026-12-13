@@ -8856,6 +8856,11 @@ msgstr ""
 
 #: chardata/templates/chardata/long_search_wait.html
 #, python-format
+msgid "Searches before yours: %%(ahead)s."
+msgstr ""
+
+#: chardata/templates/chardata/long_search_wait.html
+#, python-format
 msgid "Searches before yours: %%(ahead)s. They run one at a time."
 msgstr ""
 
