@@ -15,7 +15,7 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db import connection
 from django.db.models import F
-from django.test import Client, TestCase
+from django.test import Client, TestCase, TransactionTestCase
 from django.utils import timezone
 
 from chardata import fashion_action, long_search
@@ -669,23 +669,6 @@ class TheWorkerHandsTheQueueOnTests(_LongMixin, TestCase):
         self.assertEqual(3, worked.call_count)
         self.assertEqual([worked.call_args[0][0]], [call[0][0] for call in released.call_args_list])
 
-    def test_a_term_signal_fails_the_running_search_and_frees_the_lease(self):
-        from chardata.management.commands.long_search_worker import _stop
-        job = self.queue(self.build())
-        self.stop_beating()
-        with mock.patch('chardata.long_search.run', side_effect=lambda job: _stop(15, None)), \
-                mock.patch('chardata.long_search._Beat.start'), \
-                mock.patch('chardata.long_search._Beat.join'), \
-                mock.patch('chardata.long_search.stop_solver') as stopped:
-            with self.assertRaises(SystemExit):
-                call_command('long_search_worker', stdout=io.StringIO())
-        job.refresh_from_db()
-        self.assertEqual(LongSearch.FAILED, job.state)
-        stopped.assert_called_once_with()
-        self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
-        self.assertTrue(long_search.worker_alive())
-        self.assertTrue(long_search.hold_lease('next-worker'))
-
     def test_a_queued_search_survives_a_worker_exit_and_the_next_worker_runs_it(self):
         running = self.queue(self.build())
         _user, client = self.other('waiting')
@@ -726,6 +709,27 @@ class TheWorkerHandsTheQueueOnTests(_LongMixin, TestCase):
         self.assertTrue(long_search.worker_alive())
         self.assertTrue(long_search.hold_lease('third-worker'))
         self.assertFalse(LongSearch.objects.filter(pk=stale.pk).exists())
+
+
+class ATermSignalHandsTheQueueOnTests(_LongMixin, TransactionTestCase):
+    """The worker closes its connection around each search: on MySQL that ends the transaction a TestCase runs in."""
+
+    def test_a_term_signal_fails_the_running_search_and_frees_the_lease(self):
+        from chardata.management.commands.long_search_worker import _stop
+        job = self.queue(self.build())
+        self.stop_beating()
+        with mock.patch('chardata.long_search.run', side_effect=lambda job: _stop(15, None)), \
+                mock.patch('chardata.long_search._Beat.start'), \
+                mock.patch('chardata.long_search._Beat.join'), \
+                mock.patch('chardata.long_search.stop_solver') as stopped:
+            with self.assertRaises(SystemExit):
+                call_command('long_search_worker', once=True, stdout=io.StringIO())
+        job.refresh_from_db()
+        self.assertEqual(LongSearch.FAILED, job.state)
+        stopped.assert_called_once_with()
+        self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
+        self.assertTrue(long_search.worker_alive())
+        self.assertTrue(long_search.hold_lease('next-worker'))
 
 
 WAIT_DRIVER = """
