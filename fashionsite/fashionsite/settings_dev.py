@@ -369,7 +369,7 @@ EMAIL_PORT = GEN_CONFIGS['EMAIL_PORT']
 if os.environ.get('FASHIONISTA_EMAIL_CONSOLE') == '1':
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-ADMINS = [('DofusFashionista Errors', EMAIL_HOST_USER)]
+ADMINS = ['"DofusFashionista Errors" <%s>' % EMAIL_HOST_USER]
 SERVER_EMAIL = EMAIL_HOST_USER
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 

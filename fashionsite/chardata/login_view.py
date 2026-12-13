@@ -20,7 +20,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.core.mail import send_mail, BadHeaderError
+from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.urls import reverse
 from django.http import Http404, HttpResponseRedirect
@@ -210,7 +210,7 @@ def register(request):
                   _get_from_email(),
                   [email])
     # A refused connection or a timeout raises a bare OSError, not SMTPException
-    except (BadHeaderError, OSError, ValueError):
+    except (OSError, ValueError):
         logger.exception('Registration email could not be sent to %s', email)
         user.delete()
         return set_response(request,
@@ -390,7 +390,7 @@ def _recover_password_page(request, email, from_register):
                   _get_from_email(),
                   [stored_address])
     # A refused connection or a timeout raises a bare OSError, not SMTPException
-    except (BadHeaderError, OSError, ValueError):
+    except (OSError, ValueError):
         logger.exception('Password recovery email could not be sent')
         return set_response(request,
                             'chardata/recover_password.html',

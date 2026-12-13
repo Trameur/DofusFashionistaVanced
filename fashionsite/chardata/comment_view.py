@@ -139,14 +139,16 @@ def _notify_build_owner(request, build, comment):
             text_body = render_to_string('chardata/emails/new_comment.txt', ctx)
             html_body = render_to_string('chardata/emails/new_comment.html', ctx)
 
-        send_mail(
-            subject=subject,
-            message=text_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[owner.email],
-            html_message=html_body,
-            fail_silently=True,
-        )
+        try:
+            send_mail(
+                subject=subject,
+                message=text_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[owner.email],
+                html_message=html_body,
+            )
+        except OSError:
+            pass
     except Exception:
         logger.exception('Failed to send new-comment notification',
                          extra={'build_id': build.id, 'comment_id': comment.id})

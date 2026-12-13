@@ -23,7 +23,7 @@ from django.contrib.auth import authenticate, logout, update_session_auth_hash
 from django.contrib.auth.models import User
 from django.core import signing
 from django.core.exceptions import ValidationError
-from django.core.mail import BadHeaderError, get_connection, send_mail
+from django.core.mail import get_connection, send_mail
 from django.core.validators import validate_email
 from django.db import DatabaseError, transaction
 from django.http import HttpResponseRedirect, JsonResponse
@@ -111,7 +111,7 @@ def _send_email_change_link(request, new_address):
                         username=request.user.username, link=link),
                   _get_from_email(),
                   [new_address])
-    except (BadHeaderError, OSError, ValueError):
+    except (OSError, ValueError):
         logger.exception('Email change link could not be sent')
         return _('The confirmation email could not be sent. Try again later.')
     for key, _ceiling in keys:
@@ -127,7 +127,7 @@ def _tell_the_former_address(former_address):
                     'just been changed. If this was not you, reply to this email.'),
                   _get_from_email(),
                   [former_address])
-    except (BadHeaderError, OSError, ValueError):
+    except (OSError, ValueError):
         logger.exception('Email change notice could not be sent')
 
 
@@ -245,7 +245,7 @@ def _send_deletion_link(request, user):
                     'account.').format(account=_deletion_name(user), link=link),
                   _get_from_email(),
                   [user.email])
-    except (BadHeaderError, OSError, ValueError) as error:
+    except (OSError, ValueError) as error:
         # The text of the error can hold the address
         logger.error('Account deletion link could not be sent: %s', type(error).__name__)
         return 'mail_failed'

@@ -22,7 +22,7 @@ from django.http import HttpResponseRedirect
 from django.conf import settings
 from django.urls import reverse
 from chardata.models import ContactForm
-from django.core.mail import send_mail, BadHeaderError
+from django.core.mail import send_mail
 from smtplib import SMTPException
 from chardata.util import (recaptcha_ok, set_response,
                            version_free_canonical, version_reverse)
@@ -89,7 +89,7 @@ def send_email(request):
             'DofusFashionistaVanced@gmail.com',
             ['DofusFashionistaVanced@gmail.com']
         )
-    except (BadHeaderError, SMTPException, OSError) as e:
+    except (ValueError, SMTPException, OSError) as e:
         logger.error('Contact form email send failed: %s', e)
         return HttpResponseRedirect(version_reverse(request, 'nomessage'))
 
