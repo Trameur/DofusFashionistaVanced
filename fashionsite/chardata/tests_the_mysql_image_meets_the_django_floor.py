@@ -6,7 +6,7 @@ from django.db.backends.mysql.base import DatabaseWrapper
 from django.test import SimpleTestCase
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-IMAGE = re.compile(r'^\s*image:\s*mysql:(\d+)\.(\d+)(?:\.\d+)?\s*$', re.MULTILINE)
+IMAGE = re.compile(r'^\s*image:\s*mysql:(\d+)\.(\d+)(?:\.\d+)*\s*$', re.MULTILINE)
 
 
 def _compose_mysql_version():
