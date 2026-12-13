@@ -20,6 +20,7 @@ import hashlib
 import json
 import logging
 import math
+import time
 from copy import deepcopy
 
 from . import dracorune_terms, dracorunes, transcendence
@@ -33,6 +34,7 @@ from .passives import passives_in_lines
 from .temporix import (is_on as temporix_is_on, shiny_items_by_id,
                        temporix_only_item_ids)
 from .dofus_constants import TYPE_NAME_TO_SLOT_NUMBER, SLOT_NAME_TO_TYPE, get_stat_maximum, percent_resist_cap, get_soft_caps_for, tier_widths_after_scroll, scrolls_push_cost_curve, NON_STAT_WEIGHT_KEYS
+from . import lpproblem
 from .lpproblem import LpProblem2
 from .modelresult import (ModelResultMinimal, exo_points_shown, level_prospecting,
                           wisdom_per_ap_mp_dodge_point)
@@ -2876,7 +2878,12 @@ class Model:
             self.write_objective_function(self.input['objective_values'], self.input['char_level'],
                                           getattr(self, 'item_terms', None))
         try:
-            self.problem.run(self._start_with_passives(warm_start), seed, gap)
+            start, spent = warm_start, 0.0
+            if start is None:
+                start, spent = self._runeless_start(seed, gap)
+            limit = lpproblem.SOLVER.timeLimit
+            left = max(1, limit - spent) if spent and limit else None
+            self.problem.run(self._start_with_passives(start), seed, gap, time_limit=left)
         except pulp.PulpSolverError:
             if retries > 0:            
                 self.run(retries-1, True, warm_start, seed, gap)
@@ -2884,6 +2891,37 @@ class Model:
                 raise
         else:
             self._spend_fewest_runes()
+
+    _RUNELESS_START_SHARE = 1 / 3.0
+
+    def _rune_columns(self):
+        names = list(getattr(self, 'dracorune_columns', None) or {}) + list(
+            getattr(self, 'transcendence_columns', None) or {})
+        return [self.problem.pulp_vars[name] for name in names if name in self.problem.pulp_vars]
+
+    def _runeless_start(self, seed, gap):
+        """(values, seconds) of a solve with only the forced runes, its set being a start for the rune solve; values is None when it found none."""
+        columns = self._rune_columns()
+        if not columns:
+            return None, 0.0
+        limit = lpproblem.SOLVER.timeLimit
+        share = max(1, limit * self._RUNELESS_START_SHARE) if limit else None
+        bounds = [(column, column.upBound) for column in columns]
+        started = time.monotonic()
+        values = None
+        try:
+            for column, _bound in bounds:
+                column.upBound = column.lowBound or 0
+            self.problem.run(None, seed, gap, time_limit=share)
+            if self.problem.get_status() == 'Optimal':
+                values = {name: number for name, number in self.problem.get_result().items()
+                          if number}
+        except pulp.PulpSolverError:
+            logger.exception('The runeless solve failed, the rune solve starts without a set')
+        finally:
+            for column, bound in bounds:
+                column.upBound = bound
+        return values, time.monotonic() - started
 
     _FEWEST_RUNES_SECONDS = 10
     _HELD_PREFIXES = ('x_', 'p_', 'stat_point_', 'exo_')
