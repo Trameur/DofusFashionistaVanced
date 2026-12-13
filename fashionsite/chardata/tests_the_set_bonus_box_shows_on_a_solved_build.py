@@ -62,8 +62,8 @@ class ThePopupScriptTests(SimpleTestCase):
                     found = re.search(r'msgid "%s"\r?\nmsgstr "(.*)"' % re.escape(text), catalogue)
                     self.assertIsNotNone(found)
                     self.assertEqual(language == 'en', found.group(1) == '')
-                    self.assertNotIn('—', found.group(1))
-                    self.assertNotIn('–', found.group(1))
+                    self.assertNotIn('\u2014', found.group(1))
+                    self.assertNotIn('\u2013', found.group(1))
 
 
 def a_char(owner, solved, version='dofus3'):
