@@ -44,7 +44,8 @@ from chardata.char_blobs import read_char_blob
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
 from chardata.encoded_char_id import encode_char_id
-from chardata.fashion_action import (continuation_input, fashion, get_options, search_gap)
+from chardata.fashion_action import (continuation_input, fashion, get_options, search_gap,
+                                     searched_seconds)
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import (set_excluded,
                                   set_item_included,
@@ -63,6 +64,7 @@ from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from chardata.url_language import SITE_URL
 from chardata.user_settings_view import swap_account
 import chardata.smart_build
+from chardata.search_effort import EFFORT_LEVELS
 from chardata.solution import (gap_percent, get_solution, get_solver_facts,
                                set_minimal_solution)
 from fashionistapulp import weapon_forge
@@ -231,6 +233,14 @@ def _tolerance_shown(minimal_solution_blob):
     """The percent of the best a quick search stopped within; None when it searched to a proof or ran out of time."""
     tolerance = getattr(_stopped_solve(minimal_solution_blob), 'tolerance', None)
     return gap_percent(tolerance) if tolerance else None
+
+
+def _max_search_url(request, char, stopped):
+    """The url starting the build's search at the highest effort level, '' when its set already withstood one that long."""
+    level = EFFORT_LEVELS[-1]
+    if searched_seconds(stopped) >= SOLVER_TIME_LIMIT_SECONDS * level.scale:
+        return ''
+    return version_reverse(request, 'long_search_start', char.id)
 
 
 def _gap_percent(gap):
@@ -898,6 +908,9 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 continue_search_url = version_reverse(request, 'continue_search', char.id)
         except Exception:
             logger.exception('Failed to check whether the search can go on (char %s)', char.id)
+    max_search_url = ''
+    if stopped is not None and not is_guest and not is_generation_snapshot:
+        max_search_url = _max_search_url(request, char, stopped)
     solver_priorities = _solver_priorities(char)
     solver_pool_total = None if solver_pool is None else sum(solver_pool.values())
     solver_space_exponent = _search_space_exponent(solver_pool)
@@ -1065,6 +1078,10 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'search_gap_is_small': (stopped_gap or 0) <= _NEARLY_OPTIMAL_GAP,
               'continue_search_url': continue_search_url,
               'continue_search_seconds': SOLVER_TIME_LIMIT_SECONDS,
+              'max_search_url': max_search_url,
+              'max_search_level': EFFORT_LEVELS[-1].key,
+              'search_longer': solver_proven is False and bool(continue_search_url
+                                                               or max_search_url),
               'stat_filter_options_json': json.dumps(_get_stat_filter_options())}
               
     if char.link_shared:

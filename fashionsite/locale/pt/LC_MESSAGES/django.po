@@ -8324,6 +8324,14 @@ msgstr "Conjunto quase ótimo: pode existir um melhor, mas no máximo %(gap)s%% 
 msgid "A better set may exist, at most %(gap)s%% better on your criteria."
 msgstr "Pode existir um conjunto melhor, mas no máximo %(gap)s%% melhor segundo os seus critérios."
 
+#: .\chardata\templates\chardata\solution.html:338
+msgid "The search stopped before proving this is the best set."
+msgstr "A busca parou antes de provar que este é o melhor conjunto."
+
+#: .\chardata\templates\chardata\solution.html:358
+msgid "Search in Max mode"
+msgstr "Buscar no modo Máx"
+
 #: .\chardata\templates\chardata\solution.html:403
 msgid "Continue the search"
 msgstr "Continuar a busca"
