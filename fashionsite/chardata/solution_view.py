@@ -61,6 +61,7 @@ from chardata.transcendence_result import theoretical_build
 from chardata.turn_reach import reach_label
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from chardata.url_language import SITE_URL
+from chardata.user_settings_view import swap_account
 import chardata.smart_build
 from chardata.solution import (gap_percent, get_solution, get_solver_facts,
                                set_minimal_solution)
@@ -997,6 +998,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'is_guest_json': json.dumps(is_guest),
               'dracorune_slots_json': json.dumps(rune_slots(char.game_version)),
               'set_bonus_box_json': json.dumps(bool(char.minimal_solution)),
+              'swap_account_json': json.dumps(swap_account(request)),
               'encoded_char_id': encoded_char_id,
               'link_shared': char.link_shared,
               # Why the gallery hides this build, if it does

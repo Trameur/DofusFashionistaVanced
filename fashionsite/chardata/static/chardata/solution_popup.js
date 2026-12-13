@@ -51,6 +51,7 @@ function keepPopupDracoruneVariants(checked) {
         window.localStorage.setItem(POPUP_DRACORUNES_KEY, checked ? '1' : '0');
     } catch (e) {
     }
+    savePopupSwapFlag('swap_dracorunes', checked);
 }
 
 function popupDracoruneSlot(slot) {
@@ -82,6 +83,26 @@ function keepPopupSetBonuses(checked) {
         window.localStorage.setItem(POPUP_SET_BONUSES_KEY, checked ? '1' : '0');
     } catch (e) {
     }
+    savePopupSwapFlag('swap_set_bonuses', checked);
+}
+
+// A logged-in player's two boxes, from the account; they win over this browser's
+var popupSwapAccount = null;
+
+function usePopupSwapAccount(account) {
+    if (!account || typeof account !== 'object') {
+        return;
+    }
+    popupSwapAccount = account;
+    popupDracoruneVariants = account.swap_dracorunes === true;
+    popupSetBonuses = account.swap_set_bonuses === true;
+}
+
+function savePopupSwapFlag(key, checked) {
+    if (!popupSwapAccount || !popupSwapAccount.url) {
+        return;
+    }
+    $.ajax({url: popupSwapAccount.url, type: 'POST', data: {key: key, on: checked ? 'true' : 'false'}});
 }
 
 function popupSetBonusBoxShown(slot, orderByStat) {

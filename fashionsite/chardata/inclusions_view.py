@@ -35,6 +35,7 @@ from chardata.stat_icons import get_stat_icon_path
 from static_s3.templatetags.static_s3 import static
 from fashionistapulp.translation import get_supported_language
 from chardata.themes import get_ajax_loader_URL
+from chardata.user_settings_view import swap_account
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
@@ -285,6 +286,7 @@ def lock_section(request, char):
             'has_emblem_slots': 'emblem1' in slots,
             'data': {'slots': slots,
                      'dracorune_slots': rune_slots(char.game_version),
+                     'swap_account': swap_account(request),
                      'state': state,
                      'images': _slot_images(slots),
                      'loader': get_ajax_loader_URL(request),

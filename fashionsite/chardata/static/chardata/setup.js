@@ -3139,6 +3139,9 @@ $(document).ready(function() {
     }
     window.popupDracoruneSlots = data.dracorune_slots || [];
     window.popupDracoruneLocks = true;
+    if (typeof usePopupSwapAccount === 'function') {
+        usePopupSwapAccount(data.swap_account || null);
+    }
 
     function byId(id) {
         return $(document.getElementById(id));
