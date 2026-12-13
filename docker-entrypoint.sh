@@ -84,26 +84,36 @@ python manage.py clearsocial || echo skipped
 echo "Resetting the long search queue..."
 python manage.py long_search_worker --boot || echo "long search reset skipped"
 
-# High and Max searches run here, outside the requests, one at a time. The
-# worker stops after a few searches to hand back its memory and this loop
+# Every search runs here, outside the requests: one worker per lane, each
+# running one search at a time. SEARCH_LANES says what each lane runs (default
+# "any,standard": one lane for every search, one kept for Standard ones). A
+# worker stops after a few searches to hand back its memory and its loop
 # starts a fresh one; queued searches wait for it. After the exec below
-# gunicorn is PID 1, so docker stop signals gunicorn only and the worker is
-# killed with the container: the --boot reset above cleans up after it. A TERM
-# sent to this loop by hand reaches the worker, which fails its search and
-# hands over the lease.
-echo "Starting the long search worker..."
-(
-    worker=""
-    trap 'if [ -n "$worker" ]; then kill -TERM "$worker" 2>/dev/null; wait "$worker"; fi; exit 0' TERM
-    while true; do
-        python manage.py long_search_worker &
-        worker=$!
-        wait "$worker" || true
+# gunicorn is PID 1, so docker stop signals gunicorn only and the workers are
+# killed with the container: the --boot reset above queues their searches
+# again. A TERM sent to a loop by hand reaches its worker, which fails its
+# search and hands over the lease.
+SEARCH_LANE_COUNT=$(python manage.py long_search_worker --lane-count 2>/dev/null | tail -n 1)
+case "$SEARCH_LANE_COUNT" in
+    ""|*[!0-9]*) SEARCH_LANE_COUNT=1 ;;
+esac
+echo "Starting ${SEARCH_LANE_COUNT} search workers..."
+lane=0
+while [ "$lane" -lt "$SEARCH_LANE_COUNT" ]; do
+    (
         worker=""
-        echo "long search worker stopped, restarting"
-        sleep 5
-    done
-) &
+        trap 'if [ -n "$worker" ]; then kill -TERM "$worker" 2>/dev/null; wait "$worker"; fi; exit 0' TERM
+        while true; do
+            python manage.py long_search_worker --lane "$lane" &
+            worker=$!
+            wait "$worker" || true
+            worker=""
+            echo "search worker of lane $lane stopped, restarting"
+            sleep 5
+        done
+    ) &
+    lane=$((lane + 1))
+done
 
 echo "Starting Gunicorn server..."
 # On small instances, 2 workers is usually more stable than 3.

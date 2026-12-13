@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""High and Max searches: queued in the database, run one at a time by the long_search_worker command."""
+"""Every solver search: queued in the database, run by the long_search_worker command, one process per lane."""
 import json
 import logging
 import os
@@ -11,7 +11,7 @@ from datetime import timedelta
 from django.contrib.auth.models import AnonymousUser
 from django.db import (IntegrityError, OperationalError, close_old_connections, connection,
                        transaction)
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -26,11 +26,17 @@ DEAD_SECONDS = 90
 #: A queued search no page asked about for this long is dropped
 UNSEEN_SECONDS = 600
 KEPT_DAYS = 2
-#: Searches one visitor and one address may start per day; one queued or running at a time
+#: High and Max searches one visitor and one address may start per day; one queued or running at a time
 DAILY_PER_VISITOR = 40
 DAILY_PER_ADDRESS = 150
-#: With this many searches waiting or running, a new one solves in the request like Standard
+#: With this many High and Max searches waiting or running, a new one runs as Standard
 QUEUE_CAP = 10
+#: With this many Standard searches waiting or running, a new one is refused as busy
+STANDARD_QUEUE_CAP = 30
+#: Searches of one visitor waiting or running at once
+ACTIVE_PER_VISITOR = 3
+#: Runs a search gets when its worker dies under it, then it fails
+MAX_TRIES = 2
 #: Seconds a search may run past its budget before the worker fails it and exits
 CAP_MARGIN_SECONDS = 60
 EXIT_OVERRUN = 3
@@ -38,7 +44,40 @@ EXIT_OVERRUN = 3
 ACTIVE = (LongSearch.QUEUED, LongSearch.RUNNING)
 DONE = (LongSearch.FOUND, LongSearch.NO_SET)
 ENDED = (LongSearch.FAILED, LongSearch.CHANGED)
+#: The lease of lane 0, which also serializes the enqueues
 LEASE_ID = 1
+
+SOLVE = 'solve'
+CONTINUE = 'continue'
+CLOSEST = 'closest'
+
+#: A lane that runs every search, and one kept for Standard searches
+ANY = 'any'
+STANDARD = 'standard'
+DEFAULT_LANES = 'any,standard'
+MAX_LANES = 8
+
+#: Why a search was not queued; CLOSED solves in the request, the others answer 429
+CLOSED = 'closed'
+
+
+def lane_kinds():
+    """The worker lanes from SEARCH_LANES, a comma list of 'any' and 'standard'; lane 0 is always 'any'."""
+    raw = os.environ.get('SEARCH_LANES', '') or DEFAULT_LANES
+    kinds = [part.strip().lower() for part in raw.split(',')]
+    kinds = [kind for kind in kinds if kind in (ANY, STANDARD)]
+    if ANY in kinds:
+        kinds.remove(ANY)
+    return [ANY] + kinds[:MAX_LANES - 1]
+
+
+def lanes_for(scale):
+    """The lanes that run a search of this scale."""
+    return [lane for lane, kind in enumerate(lane_kinds()) if kind == ANY or scale <= 1]
+
+
+def _lease_id(lane):
+    return lane + 1
 
 
 def _sealed(value):
@@ -46,10 +85,17 @@ def _sealed(value):
     return salted_hmac('chardata.long_search', value, algorithm='sha256').hexdigest()
 
 
-def worker_alive(now=None):
+def _alive_lanes(now=None):
     now = now or timezone.now()
-    return LongSearchLease.objects.filter(
-        pk=LEASE_ID, beat__gte=now - timedelta(seconds=DEAD_SECONDS)).exists()
+    ids = LongSearchLease.objects.filter(
+        beat__gte=now - timedelta(seconds=DEAD_SECONDS)).values_list('pk', flat=True)
+    return {lease_id - 1 for lease_id in ids}
+
+
+def worker_alive(now=None, scale=None):
+    """Whether a lane that runs a search of scale beats; any lane when scale is None."""
+    lanes = range(len(lane_kinds())) if scale is None else lanes_for(scale)
+    return bool(_alive_lanes(now) & set(lanes))
 
 
 def visitor_of(request):
@@ -71,38 +117,86 @@ def answered_at_once(request, char, scale):
     return settles(MEMORY.get(model_input), scale)
 
 
-def enqueue(request, char, level, scale):
-    """The build's queued or running search, a new one, or None when the visitor may not start one now."""
+def queue_open(request, now=None):
+    """Whether a search of this visitor can go to the queue: a visitor key and a live lane."""
+    return visitor_of(request) is not None and worker_alive(now, 1)
+
+
+def _long_allowed(visitor, address, now):
+    """Whether the visitor may start a High or Max search now."""
+    longs = LongSearch.objects.filter(scale__gt=1)
+    if longs.filter(visitor=visitor, state__in=ACTIVE).exists():
+        return False
+    if longs.filter(state__in=ACTIVE).count() >= QUEUE_CAP:
+        return False
+    day = now - timedelta(days=1)
+    if longs.filter(visitor=visitor, created__gte=day).count() >= DAILY_PER_VISITOR:
+        return False
+    return not (address and longs.filter(address=address, created__gte=day).count()
+                >= DAILY_PER_ADDRESS)
+
+
+def _over_client_ceilings(request):
+    from chardata.rate_limit import hits
+    from chardata.solver_slots import CLIENT_WINDOW, _client_ceilings
+    return any(hits(key, CLIENT_WINDOW) >= ceiling for key, ceiling in _client_ceilings(request))
+
+
+def _note_client(request):
+    from chardata.rate_limit import note_hit
+    from chardata.solver_slots import CLIENT_WINDOW, _client_ceilings
+    for key, _ceiling in _client_ceilings(request):
+        note_hit(key, CLIENT_WINDOW)
+
+
+def queue(request, char, level, scale, kind=SOLVE, args=None):
+    """(job, None) with the build's active search or a new one; (None, why) when none is queued.
+
+    A High or Max search the visitor may not start now runs as Standard."""
     from chardata.fashionista_build_view import _caller
+    from chardata.middleware import looks_like_a_robot
+    from chardata.search_effort import DEFAULT_EFFORT
+    from chardata.solver_slots import BUSY, TOO_MANY
     visitor = visitor_of(request)
-    if scale <= 1 or visitor is None:
-        return None
     now = timezone.now()
     expire(now)
-    if not worker_alive(now):
-        return None
+    if visitor is None or not worker_alive(now, 1):
+        return None, CLOSED
+    address = _caller(request)
+    address = '' if address == 'unknown' else _sealed(address)
+    args = dict(args or {}, extend=not looks_like_a_robot(request))
     with transaction.atomic():
         LongSearchLease.objects.select_for_update().filter(pk=LEASE_ID).first()
         Char.objects.select_for_update().filter(pk=char.pk).first()
         same = LongSearch.objects.filter(char=char, state__in=ACTIVE).order_by('id').first()
         if same is not None:
             LongSearch.objects.filter(pk=same.pk).update(seen=now)
-            return same
-        if LongSearch.objects.filter(visitor=visitor, state__in=ACTIVE).exists():
-            return None
-        if LongSearch.objects.filter(state__in=ACTIVE).count() >= QUEUE_CAP:
-            return None
-        day = now - timedelta(days=1)
-        if (LongSearch.objects.filter(visitor=visitor, created__gte=day).count()
-                >= DAILY_PER_VISITOR):
-            return None
-        address = _caller(request)
-        address = '' if address == 'unknown' else _sealed(address)
-        if address and (LongSearch.objects.filter(address=address, created__gte=day).count()
-                        >= DAILY_PER_ADDRESS):
-            return None
-        return LongSearch.objects.create(char=char, level=level, scale=scale, visitor=visitor,
-                                         address=address, created=now, seen=now)
+            return same, None
+        if scale > 1 and not (worker_alive(now, scale) and _long_allowed(visitor, address, now)):
+            level, scale = DEFAULT_EFFORT, 1
+        if (LongSearch.objects.filter(visitor=visitor, state__in=ACTIVE).count()
+                >= ACTIVE_PER_VISITOR):
+            return None, TOO_MANY
+        if scale <= 1:
+            if _over_client_ceilings(request):
+                return None, TOO_MANY
+            if (LongSearch.objects.filter(state__in=ACTIVE, scale__lte=1).count()
+                    >= STANDARD_QUEUE_CAP):
+                return None, BUSY
+        job = LongSearch.objects.create(char=char, level=level, scale=scale, visitor=visitor,
+                                        address=address, created=now, seen=now, kind=kind,
+                                        args=json.dumps(args, sort_keys=True))
+    if scale <= 1:
+        _note_client(request)
+    return job, None
+
+
+def job_args(job):
+    try:
+        args = json.loads(job.args) if job.args else {}
+    except ValueError:
+        args = {}
+    return args if isinstance(args, dict) else {}
 
 
 def latest(char):
@@ -120,39 +214,68 @@ def touch(job, now=None):
 SWEEP_LOCK_ERRORS = (1213, 1205)
 
 
-def _fail(searches, now):
+def _swept(update):
+    """Runs one sweep update, skipped when another sweep holds the rows."""
     try:
         with transaction.atomic():
-            searches.update(state=LongSearch.FAILED, finished=now)
+            update()
     except OperationalError as error:
         if not error.args or error.args[0] not in SWEEP_LOCK_ERRORS:
             raise
         logger.info('long search sweep skipped: %s', error.args[0])
 
 
+def _fail(searches, now):
+    _swept(lambda: searches.update(state=LongSearch.FAILED, finished=now))
+
+
+def _retry_or_fail(running, now):
+    """Puts running searches whose worker died back in the queue at their place, failing those past MAX_TRIES runs."""
+    def update():
+        running.filter(tries__lt=MAX_TRIES).update(
+            state=LongSearch.QUEUED, lane=None, started=None, beat=None, seen=now, extended=False)
+        running.update(state=LongSearch.FAILED, finished=now)
+    _swept(update)
+
+
 def expire(now=None):
-    """Marks searches whose worker stopped beating, and queued ones nobody waits for or no worker will run, as failed."""
+    """Retries searches whose worker stopped beating, and fails queued ones nobody waits for or no worker will run."""
     now = now or timezone.now()
-    _fail(LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
+    _retry_or_fail(LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
         seconds=DEAD_SECONDS)), now)
-    queued = LongSearch.objects.filter(state=LongSearch.QUEUED)
-    if worker_alive(now):
-        queued = queued.filter(seen__lt=now - timedelta(seconds=UNSEEN_SECONDS))
-    _fail(queued, now)
+    alive = _alive_lanes(now)
+    gone = Q(seen__lt=now - timedelta(seconds=UNSEEN_SECONDS))
+    if not alive & set(lanes_for(1)):
+        gone = Q()
+    elif not alive & set(lanes_for(2)):
+        gone |= Q(scale__gt=1)
+    _fail(LongSearch.objects.filter(gone, state=LongSearch.QUEUED), now)
 
 
 def ahead_of(job):
-    """Searches that run before this one: the running one and those queued earlier."""
+    """Searches that start before this one: those queued earlier for the same lanes, and the running ones when none of its lanes is free."""
     if job.state != LongSearch.QUEUED:
         return 0
-    return LongSearch.objects.filter(
-        Q(state=LongSearch.RUNNING)
-        | Q(state=LongSearch.QUEUED, created__lt=job.created)
-        | Q(state=LongSearch.QUEUED, created=job.created, id__lt=job.id)).count()
+    kinds = lane_kinds()
+    mine = lanes_for(job.scale)
+    earlier = LongSearch.objects.filter(
+        Q(created__lt=job.created) | Q(created=job.created, id__lt=job.id),
+        state=LongSearch.QUEUED)
+    if job.scale <= 1 and STANDARD in [kinds[lane] for lane in mine]:
+        earlier = earlier.filter(scale__lte=1)
+    ahead = earlier.count()
+    running = LongSearch.objects.filter(Q(lane__in=mine) | Q(lane__isnull=True),
+                                        state=LongSearch.RUNNING)
+    busy = set(running.values_list('lane', flat=True))
+    alive = _alive_lanes()
+    if not [lane for lane in mine if lane in alive and lane not in busy]:
+        ahead += running.count()
+    return ahead
 
 
 def state_of(job, budget):
     """What the waiting page polls: nothing but the search's progress."""
+    from chardata.search_extension import EXTENSION_SECONDS
     now = timezone.now()
     expire(now)
     job.refresh_from_db()
@@ -161,16 +284,18 @@ def state_of(job, budget):
         state = 'done'
     else:
         state = job.state
+    if job.extended:
+        budget += EXTENSION_SECONDS
     facts = {'state': state, 'ahead': ahead_of(job), 'budget': budget, 'elapsed': 0}
     if job.state == LongSearch.RUNNING and job.started is not None:
         facts['elapsed'] = max(0, int((now - job.started).total_seconds()))
     return facts
 
 
-def hold_lease(holder):
-    """Takes or keeps the worker lease; False while another worker holds it and beats."""
+def hold_lease(holder, lane=0):
+    """Takes or keeps the lane's lease; False while another worker holds it and beats."""
     now = timezone.now()
-    taken = (LongSearchLease.objects.filter(pk=LEASE_ID)
+    taken = (LongSearchLease.objects.filter(pk=_lease_id(lane))
              .filter(Q(holder=holder) | Q(holder='')
                      | Q(beat__lt=now - timedelta(seconds=DEAD_SECONDS)))
              .update(holder=holder, beat=now))
@@ -178,24 +303,28 @@ def hold_lease(holder):
         return True
     try:
         with transaction.atomic():
-            LongSearchLease.objects.create(pk=LEASE_ID, holder=holder, beat=now)
+            LongSearchLease.objects.create(pk=_lease_id(lane), holder=holder, beat=now)
         return True
     except IntegrityError:
         return False
 
 
-def claim_next():
-    """The oldest queued search, now running; None when the queue is empty. Only the lease holder calls it."""
+def claim_next(lane=0):
+    """The oldest queued search the lane runs, now running there; None when there is none. Only the lane's lease holder calls it."""
     now = timezone.now()
     expire(now)
-    LongSearch.objects.filter(state=LongSearch.RUNNING).update(state=LongSearch.FAILED,
-                                                               finished=now)
-    for job in LongSearch.objects.filter(state=LongSearch.QUEUED).order_by('created', 'id')[:5]:
+    left = Q(lane=lane) | Q(lane__isnull=True) if lane == 0 else Q(lane=lane)
+    _retry_or_fail(LongSearch.objects.filter(left, state=LongSearch.RUNNING), now)
+    waiting = LongSearch.objects.filter(state=LongSearch.QUEUED)
+    if lane_kinds()[lane] == STANDARD:
+        waiting = waiting.filter(scale__lte=1)
+    for job in waiting.order_by('created', 'id')[:10]:
         if LongSearch.objects.filter(char_id=job.char_id, state__in=ACTIVE,
                                      id__lt=job.id).exists():
             continue
         if LongSearch.objects.filter(pk=job.pk, state=LongSearch.QUEUED).update(
-                state=LongSearch.RUNNING, started=now, beat=now):
+                state=LongSearch.RUNNING, lane=lane, started=now, beat=now,
+                tries=F('tries') + 1):
             LongSearch.objects.filter(char_id=job.char_id, state=LongSearch.QUEUED,
                                       id__gt=job.id).delete()
             job.refresh_from_db()
@@ -209,8 +338,8 @@ def prune(now=None):
         state__in=ACTIVE).delete()
 
 
-def release(holder, job_id=None):
-    """Hands the queue to the next worker, failing the search this one leaves unfinished.
+def release(holder, job_id=None, lane=0):
+    """Hands the lane to the next worker, failing the search this one leaves unfinished.
 
     The lease stays fresh with no holder: the queue keeps its searches while the next worker starts,
     and expires them as usual if none comes."""
@@ -218,14 +347,13 @@ def release(holder, job_id=None):
     if job_id is not None:
         LongSearch.objects.filter(pk=job_id, state=LongSearch.RUNNING).update(
             state=LongSearch.FAILED, finished=now)
-    LongSearchLease.objects.filter(pk=LEASE_ID, holder=holder).update(holder='', beat=now)
+    LongSearchLease.objects.filter(pk=_lease_id(lane), holder=holder).update(holder='', beat=now)
 
 
 def boot():
-    """At container start no worker runs yet: frees the lease, fails what was running and drops old rows."""
+    """At container start no worker runs yet: frees the leases, queues again what was running and drops old rows."""
     now = timezone.now()
-    LongSearch.objects.filter(state=LongSearch.RUNNING).update(state=LongSearch.FAILED,
-                                                               finished=now)
+    _retry_or_fail(LongSearch.objects.filter(state=LongSearch.RUNNING), now)
     LongSearchLease.objects.update(holder='', beat=now)
     prune(now)
 
@@ -269,10 +397,31 @@ def _unchanged(job, char, key, current):
     return key is not None and _input_key(current) == key
 
 
+def _solve(job, request, char, args, store, fresh):
+    """The job's solve, by kind, answered like the request that ran it before: a redirect."""
+    from chardata import fashion_action
+    from chardata.closest_set import current_input
+    if job.kind == CONTINUE:
+        fashion_action.continue_stored_search(
+            request, char, fashion_action.deadline_in(fashion_action.GUARD_BUDGET_SECONDS))
+        return fashion_action._to_the_set(request, char)
+    if job.kind == CLOSEST:
+        model_input = current_input(request, char)
+        if model_input is None:
+            return None
+        return fashion_action.closest_search(
+            request, char, model_input, args,
+            fashion_action.deadline_in(fashion_action.GUARD_BUDGET_SECONDS), store=store)
+    with fashion_action.longer_search(job.scale):
+        return fashion_action._fashion(request, char.id, char, bool(args.get('spells')),
+                                       args.get('seed'), store=store, fresh=fresh)
+
+
 def run(job):
     """Solves the job's build with its scale, then stores the outcome on the job, unless the build changed meanwhile."""
     from chardata.closest_set import SESSION_KEY
-    from chardata.fashion_action import _fashion, _store_set, longer_search
+    from chardata.fashion_action import _store_set
+    from chardata.search_extension import extend
     from chardata.util import version_reverse
     from fashionistapulp.structure import set_current_game_version
     char = Char.objects.filter(pk=job.char_id).select_related('owner').first()
@@ -281,7 +430,10 @@ def run(job):
         return
     request = _stand_in(char)
     set_current_game_version(char.game_version)
+    args = job_args(job)
     dropped = []
+    stored = []
+    fresh = []
 
     def store(_stale, stats, result):
         with transaction.atomic():
@@ -290,11 +442,11 @@ def run(job):
                 dropped.append(char.pk)
                 return
             _store_set(current, stats, result)
+            stored.append(result)
 
     try:
         key = _input_key(char)
-        with longer_search(job.scale):
-            response = _fashion(request, char.id, char, False, None, store=store)
+        response = _solve(job, request, char, args, store, fresh)
     except Exception:
         logger.exception('the long search of char %s failed', char.id)
         _finish(job, LongSearch.FAILED)
@@ -304,7 +456,15 @@ def run(job):
         logger.info('the build of char %s changed during its long search, which is dropped',
                     char.id)
         _finish(job, LongSearch.CHANGED)
-    elif target == version_reverse(request, 'solution_2', char.id):
+    elif target in (version_reverse(request, 'solution_2', char.id),
+                    version_reverse(request, 'spells', char.id)):
+        if (job.kind == SOLVE and job.scale <= 1 and args.get('extend')
+                and stored and any(stored[-1] is result for result in fresh)):
+            try:
+                extend(job, request, char)
+            except Exception:
+                logger.exception('the extra search of char %s failed; the stored set stays',
+                                 char.id)
         _finish(job, LongSearch.FOUND)
     elif target == version_reverse(request, 'infeasible', char.id):
         current = Char.objects.filter(pk=char.pk).first()
@@ -339,7 +499,9 @@ def hand_failure_to(request, char, job):
 
 def cap_seconds(job):
     from chardata.fashion_action import GUARD_BUDGET_SECONDS
-    return job.scale * GUARD_BUDGET_SECONDS + CAP_MARGIN_SECONDS
+    from chardata.search_extension import EXTENSION_SECONDS
+    extra = EXTENSION_SECONDS if job.scale <= 1 and job.kind == SOLVE else 0
+    return job.scale * GUARD_BUDGET_SECONDS + CAP_MARGIN_SECONDS + extra
 
 
 def _solver_children():
@@ -378,6 +540,7 @@ class _Beat(threading.Thread):
         super().__init__(daemon=True)
         self.holder = holder
         self.job_id = job.pk
+        self.lane = job.lane or 0
         self.clock = clock
         self.ends = clock() + cap_seconds(job)
         self.done = threading.Event()
@@ -398,7 +561,8 @@ class _Beat(threading.Thread):
         try:
             now = timezone.now()
             LongSearch.objects.filter(pk=self.job_id, state=LongSearch.RUNNING).update(beat=now)
-            LongSearchLease.objects.filter(pk=LEASE_ID, holder=self.holder).update(beat=now)
+            LongSearchLease.objects.filter(pk=_lease_id(self.lane),
+                                           holder=self.holder).update(beat=now)
         except Exception:
             logger.warning('the long search beat failed', exc_info=True)
             connection.close()
@@ -407,19 +571,19 @@ class _Beat(threading.Thread):
     def overrun(self):
         logger.error('the long search %s overran its cap, the worker stops', self.job_id)
         try:
-            release(self.holder, self.job_id)
+            release(self.holder, self.job_id, self.lane)
         except Exception:
             logger.warning('the overrun long search could not be failed', exc_info=True)
         stop_solver()
         os._exit(EXIT_OVERRUN)
 
 
-def work_once(holder):
-    """Runs the next queued search if this worker holds the lease; True when one ran."""
+def work_once(holder, lane=0):
+    """Runs the lane's next queued search if this worker holds the lane's lease; True when one ran."""
     close_old_connections()
-    if not hold_lease(holder):
+    if lane >= len(lane_kinds()) or not hold_lease(holder, lane):
         return False
-    job = claim_next()
+    job = claim_next(lane)
     if job is None:
         prune()
         return False
@@ -434,6 +598,6 @@ def work_once(holder):
         beat.join()
         if not ended:
             stop_solver()
-            release(holder, job.pk)
+            release(holder, job.pk, lane)
         close_old_connections()
     return True

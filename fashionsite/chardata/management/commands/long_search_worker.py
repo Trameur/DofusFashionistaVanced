@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Runs the queued High and Max searches one at a time; docker-entrypoint.sh starts it beside gunicorn."""
+"""Runs the queued searches of one lane, one at a time; docker-entrypoint.sh starts one per lane beside gunicorn."""
 import logging
 import os
 import signal
@@ -9,7 +9,7 @@ import uuid
 
 from django.core.management.base import BaseCommand
 
-from chardata.long_search import boot, release, work_once
+from chardata.long_search import boot, lane_kinds, release, work_once
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ def _stop(signum, frame):
 
 
 class Command(BaseCommand):
-    help = 'Run the queued long searches, one at a time, until stopped or after --jobs searches.'
+    help = 'Run the queued searches of one lane, one at a time, until stopped or after --jobs searches.'
 
     def add_arguments(self, parser):
         parser.add_argument('--idle', type=float, default=2.0,
@@ -28,22 +28,33 @@ class Command(BaseCommand):
                             help='Run at most one search, then stop.')
         parser.add_argument('--jobs', type=int, default=25,
                             help='Stop after this many searches, so a fresh process takes over.')
+        parser.add_argument('--lane', type=int, default=0,
+                            help='The lane to run, from 0; SEARCH_LANES says what each runs.')
+        parser.add_argument('--lane-count', action='store_true',
+                            help='Print how many lanes SEARCH_LANES asks for, then stop.')
         parser.add_argument('--boot', action='store_true',
                             help='At container start: free the lease, fail what was running, '
                                  'drop old rows, then stop.')
 
     def handle(self, *args, **options):
+        if options['lane_count']:
+            self.stdout.write(str(len(lane_kinds())))
+            return
         if options['boot']:
             boot()
             return
+        lane = options['lane']
+        if not 0 <= lane < len(lane_kinds()):
+            self.stderr.write('no lane %s in SEARCH_LANES' % lane)
+            return
         holder = '%s:%s:%s' % (socket.gethostname()[:30], os.getpid(), uuid.uuid4().hex[:8])
         signal.signal(signal.SIGTERM, _stop)
-        self.stdout.write('long search worker %s started' % holder)
+        self.stdout.write('long search worker %s started on lane %s' % (holder, lane))
         ran_jobs = 0
         try:
             while ran_jobs < options['jobs']:
                 try:
-                    ran = work_once(holder)
+                    ran = work_once(holder, lane)
                 except Exception:
                     logger.exception('the long search worker could not run the queue')
                     ran = False
@@ -54,6 +65,6 @@ class Command(BaseCommand):
                     time.sleep(options['idle'])
         finally:
             try:
-                release(holder)
+                release(holder, lane=lane)
             except Exception:
                 logger.warning('the long search lease could not be released', exc_info=True)
