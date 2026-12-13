@@ -2889,7 +2889,7 @@ class Model:
             self._spend_fewest_runes()
 
     _FEWEST_RUNES_SECONDS = 10
-    _HELD_PREFIXES = ('x_', 'p_', 'stat_point_', 'exo_')
+    _HELD_PREFIXES = ('x_', 'p_', 'statpoint', 'exo_')
 
     def _spend_fewest_runes(self):
         """Solves again for the fewest runes at the score, items, points and exos just found; the status, gap and bound stay the first solve's.
