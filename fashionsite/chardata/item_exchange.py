@@ -548,7 +548,7 @@ def get_items_to_exchange(request, char_id):
     cache_key = get_picker_cache_key(
         char, item_type, search_term, order_by_stats,
         jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
-        set_bonuses)
+        set_bonuses, slot)
     items_to_exchange = cache.get(cache_key)
     
     if items_to_exchange == None:

@@ -157,3 +157,15 @@ class WhenTheListCountsThemTests(SimpleTestCase):
         self.assertNotEqual(plain, counted)
         self.assertNotEqual(get_picker_cache_key(7, 1, '', 'true', '[]', True, False),
                             get_picker_cache_key(7, 1, '', 'true', '[]', True, True))
+
+
+class TheCountedListIsCachedPerSlotTests(SimpleTestCase):
+    """The two ring slots replace different pieces, so their counted lists differ."""
+
+    def test_each_ring_slot_has_its_own_counted_list(self):
+        self.assertNotEqual(get_picker_cache_key(7, 1, '', 'true', '[]', False, True, 'ring1'),
+                            get_picker_cache_key(7, 1, '', 'true', '[]', False, True, 'ring2'))
+
+    def test_the_plain_list_stays_shared_by_the_ring_slots(self):
+        self.assertEqual(get_picker_cache_key(7, 1, '', 'true', '[]', False, False, 'ring1'),
+                         get_picker_cache_key(7, 1, '', 'true', '[]', False, False, 'ring2'))
