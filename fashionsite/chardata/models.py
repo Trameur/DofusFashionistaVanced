@@ -465,13 +465,13 @@ class LongSearch(models.Model):
     failure = models.TextField(blank=True, default='')
     #: The worker lane running it, None while queued
     lane = models.IntegerField(null=True, blank=True)
-    tries = models.IntegerField(default=0)
+    tries = models.IntegerField(default=0, db_default=0)
     #: 'solve', 'continue' or 'closest'
-    kind = models.CharField(max_length=10, default='solve')
+    kind = models.CharField(max_length=10, default='solve', db_default='solve')
     #: JSON of what the kind needs: seed, spells, the closest solve's cause, extend
-    args = models.TextField(blank=True, default='')
+    args = models.TextField(blank=True, default='', db_default='')
     #: Searched on past its first stop, the parked in-request rule now run by the worker
-    extended = models.BooleanField(default=False)
+    extended = models.BooleanField(default=False, db_default=False)
 
     def __str__(self):
         return '%s %s %s' % (self.char_id, self.level, self.state)

@@ -16,21 +16,21 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='longsearch',
             name='tries',
-            field=models.IntegerField(default=0),
+            field=models.IntegerField(db_default=0, default=0),
         ),
         migrations.AddField(
             model_name='longsearch',
             name='kind',
-            field=models.CharField(default='solve', max_length=10),
+            field=models.CharField(db_default='solve', default='solve', max_length=10),
         ),
         migrations.AddField(
             model_name='longsearch',
             name='args',
-            field=models.TextField(blank=True, default=''),
+            field=models.TextField(blank=True, db_default='', default=''),
         ),
         migrations.AddField(
             model_name='longsearch',
             name='extended',
-            field=models.BooleanField(default=False),
+            field=models.BooleanField(db_default=False, default=False),
         ),
     ]

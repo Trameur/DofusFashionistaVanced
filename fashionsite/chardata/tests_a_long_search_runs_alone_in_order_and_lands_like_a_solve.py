@@ -13,6 +13,7 @@ from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
+from django.db import connection
 from django.test import Client, TestCase
 from django.utils import timezone
 
@@ -574,6 +575,24 @@ class ARunningSearchHasAHardCapTests(_LongMixin, TestCase):
         self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
         self.assertTrue(long_search.worker_alive())
         self.assertTrue(long_search.hold_lease('next-worker'))
+
+
+class TheLanesMigrationKeepsTheOlderCodeWorkingTests(_LongMixin, TestCase):
+
+    def test_a_row_written_without_the_lane_columns_takes_their_defaults(self):
+        char = self.build()
+        now = timezone.now()
+        table = connection.ops.quote_name(LongSearch._meta.db_table)
+        columns = ('char_id', 'level', 'scale', 'visitor', 'address', 'state', 'created',
+                   'seen', 'started', 'beat', 'finished', 'failure')
+        with connection.cursor() as cursor:
+            cursor.execute('INSERT INTO %s (%s) VALUES (%s)' % (
+                table, ', '.join(connection.ops.quote_name(c) for c in columns),
+                ', '.join(['%s'] * len(columns))),
+                [char.pk, 'max', 4, 'v', '', LongSearch.QUEUED, now, now, None, None, None, ''])
+        job = LongSearch.objects.get(char=char)
+        self.assertEqual((None, 0, 'solve', '', False),
+                         (job.lane, job.tries, job.kind, job.args, job.extended))
 
 
 class OneBuildHasOneSearchTests(_LongMixin, TestCase):
