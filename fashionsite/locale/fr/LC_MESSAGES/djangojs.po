@@ -312,6 +312,14 @@ msgstr "Réinitialiser"
 msgid "Add filter"
 msgstr "Ajouter un filtre"
 
+#: chardata/static/chardata/solution_popup.js:344
+msgid "Take set bonuses into account"
+msgstr "Tenir compte des bonus de panoplie"
+
+#: chardata/static/chardata/solution_popup.js:345
+msgid "Counts the set bonuses the swap gains or loses, before stat caps"
+msgstr "Compte les bonus de panoplie gagnés ou perdus par l'échange, avant les plafonds de caractéristiques"
+
 #: chardata/static/chardata/solution_popup.js:298
 msgid "Show Dracorune variants"
 msgstr "Afficher les variantes Dracorune"

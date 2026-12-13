@@ -1192,6 +1192,7 @@
         var isGuest = {{is_guest_json | safe}};
         var popupUserAuthenticated = {% if user.is_authenticated %}true{% else %}false{% endif %};
         var popupDracoruneSlots = {{ dracorune_slots_json|default:"[]"|safe }};
+        var popupSetBonusBox = {{ set_bonus_box_json|default:"false"|safe }};
         var options = {{options_json | safe}};
         var baseOptions = {% if base_options_json %}{{base_options_json | safe}}{% else %}options{% endif %};
         var EXO_PER_ITEM = {% if exo_per_item %}true{% else %}false{% endif %};

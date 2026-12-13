@@ -996,6 +996,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'is_guest': is_guest,
               'is_guest_json': json.dumps(is_guest),
               'dracorune_slots_json': json.dumps(rune_slots(char.game_version)),
+              'set_bonus_box_json': json.dumps(bool(char.minimal_solution)),
               'encoded_char_id': encoded_char_id,
               'link_shared': char.link_shared,
               # Why the gallery hides this build, if it does

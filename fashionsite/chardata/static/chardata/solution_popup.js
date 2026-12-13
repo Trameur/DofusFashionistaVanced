@@ -67,6 +67,32 @@ function popupDracoruneVariantsOn(slot, orderByStat) {
         && !(slot == 'weapon' && orderByStat === false);
 }
 
+var POPUP_SET_BONUSES_KEY = 'fm_swap_set_bonuses';
+var popupSetBonuses = (function() {
+    try {
+        return window.localStorage.getItem(POPUP_SET_BONUSES_KEY) === '1';
+    } catch (e) {
+        return false;
+    }
+})();
+
+function keepPopupSetBonuses(checked) {
+    popupSetBonuses = checked;
+    try {
+        window.localStorage.setItem(POPUP_SET_BONUSES_KEY, checked ? '1' : '0');
+    } catch (e) {
+    }
+}
+
+function popupSetBonusBoxShown(slot, orderByStat) {
+    return typeof popupSetBonusBox !== 'undefined' && popupSetBonusBox === true
+        && !(slot == 'weapon' && orderByStat === false);
+}
+
+function popupSetBonusesOn(slot, orderByStat) {
+    return popupSetBonuses && popupSetBonusBoxShown(slot, orderByStat);
+}
+
 function popupRowKey(item) {
     return item.row_key ? item.row_key : item.id;
 }
@@ -313,6 +339,19 @@ function populateSwitchDivInitial(key, page, itemNames, char_id, thisItemName, c
         }
         $(".search-div").append(dracoruneLabel);
     }
+    if (itemNames && popupSetBonusBoxShown(key.toString(), orderByStat)) {
+        var setBonusLabel = $("<label style='display:block;margin-top:6px;text-align:left;cursor:pointer;'>\
+            <input type='checkbox' id='popup-set-bonuses'> " + gettext("Take set bonuses into account") + "</label>");
+        setBonusLabel.attr('title', gettext("Counts the set bonuses the swap gains or loses, before stat caps"));
+        setBonusLabel.find('input').prop('checked', popupSetBonuses)
+            .on('change', function() {
+                keepPopupSetBonuses($(this).is(':checked'));
+                populateSwitchDiv(key, 1, itemNames, char_id,
+                                  $('#input-search-term').val() || null,
+                                  callBack, showComparison, orderByStat);
+            });
+        $(".search-div").append(setBonusLabel);
+    }
     if (popupStatFilters.length === 0) {
         popupStatFilters.push({key: '', min: ''});
     }
@@ -420,7 +459,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
     var statFiltersPayload = JSON.stringify(getStatFiltersPayload());
     if (itemNames) {
         $.post(apiBase + "/itemexchange/" + char_id + "/",
-               {slot: key.toString(), equip: itemNames[key], page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter, dracorune_variants: popupDracoruneVariantsOn(key.toString(), orderByStat)},
+               {slot: key.toString(), equip: itemNames[key], page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter, dracorune_variants: popupDracoruneVariantsOn(key.toString(), orderByStat), set_bonuses: popupSetBonusesOn(key.toString(), orderByStat)},
                function(data) {
                    var response = data;
                    populateItems(response.items, response.violations, char_id, searchTerm, key.toString(), response.differences, callBack, showComparison, response.weapon_info);

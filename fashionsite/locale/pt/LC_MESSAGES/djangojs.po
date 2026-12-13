@@ -313,6 +313,14 @@ msgstr "Limpar"
 msgid "Add filter"
 msgstr "Adicionar filtro"
 
+#: chardata/static/chardata/solution_popup.js:344
+msgid "Take set bonuses into account"
+msgstr "Levar em conta os bônus de conjunto"
+
+#: chardata/static/chardata/solution_popup.js:345
+msgid "Counts the set bonuses the swap gains or loses, before stat caps"
+msgstr "Conta os bônus de conjunto que a troca ganha ou perde, antes dos limites de características"
+
 #: chardata/static/chardata/solution_popup.js:298
 msgid "Show Dracorune variants"
 msgstr "Mostrar as variantes com Dracorruna"
