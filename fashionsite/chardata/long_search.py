@@ -378,7 +378,7 @@ def _stand_in(char):
 
 
 def _finish(job, state, failure=''):
-    LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING).update(
+    LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING, tries=job.tries).update(
         state=state, finished=timezone.now(), failure=failure)
 
 
@@ -389,10 +389,11 @@ def _input_key(char):
 
 
 def _unchanged(job, char, key, current):
-    """Whether the build is still the one the job started on: there, same owner, same solve input, job still running."""
+    """Whether the build is still the one the job started on: there, same owner, same solve input, job still in this run."""
     if current is None or current.deleted or current.owner_id != char.owner_id:
         return False
-    if not LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING).exists():
+    if not LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING,
+                                     tries=job.tries).exists():
         return False
     return key is not None and _input_key(current) == key
 
@@ -424,6 +425,10 @@ def run(job):
     from chardata.search_extension import extend
     from chardata.util import version_reverse
     from fashionistapulp.structure import set_current_game_version
+    claimed = LongSearch.objects.filter(pk=job.pk).values_list('tries', flat=True).first()
+    if claimed is None:
+        return
+    job.tries = claimed
     char = Char.objects.filter(pk=job.char_id).select_related('owner').first()
     if char is None or char.deleted:
         _finish(job, LongSearch.CHANGED)

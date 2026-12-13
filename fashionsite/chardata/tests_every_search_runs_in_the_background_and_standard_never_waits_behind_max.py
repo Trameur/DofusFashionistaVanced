@@ -22,7 +22,7 @@ from chardata.search_effort import EFFORT_STORAGE_KEY
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (
     _Clock, _ElasticModel, _Memory)
 from chardata.tests_a_long_search_runs_alone_in_order_and_lands_like_a_solve import (
-    _LimitModel, _LongMixin)
+    _HookModel, _LimitModel, _LongMixin)
 from chardata.tests_a_search_stopped_on_time_without_a_set_says_so import (
     _SeededModel, _found_runs)
 
@@ -269,6 +269,24 @@ class ACrashedSearchIsRetriedOrFailedNeverLostTests(_QueueMixin, TestCase):
         long_search.expire()
         job.refresh_from_db()
         self.assertEqual(LongSearch.FAILED, job.state)
+
+    def test_a_run_whose_search_went_to_another_worker_writes_nothing(self):
+        char = self.build()
+        before = bytes(char.minimal_solution or b'')
+        job = self.standard(char)
+        long_search.claim_next(0)
+
+        def handed_on():
+            self.die(job)
+            long_search.expire()
+            long_search.claim_next(STANDARD_LANE)
+
+        clock = _Clock()
+        self.solve(job, _HookModel(clock, 3, 'Optimal', [self.hat.id], handed_on),
+                   _ElasticModel(clock, [], [self.hat.id]))
+        char.refresh_from_db()
+        self.assertEqual((LongSearch.RUNNING, STANDARD_LANE, 2), (job.state, job.lane, job.tries))
+        self.assertEqual(before, bytes(char.minimal_solution or b''))
 
     def test_a_search_that_raises_is_failed_at_once(self):
         job = self.standard(self.build())
