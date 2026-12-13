@@ -59,6 +59,9 @@ MAXIMUM_MODES = (MAXIMUM_ABSOLUTE, MAXIMUM_TRUNCATE)
 TRUNCATED_PREFIX = 'statmax'
 MAXIMUM_CONSTRAINT = 'stat_maximum_%s'
 
+#: Right hand side of a point cap the player left empty, above any value points can give
+NO_POINT_CAP = 100000
+
 DRACORUNE_PREFIX = 'draco'
 DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
@@ -1824,7 +1827,8 @@ class Model:
                                                 getattr(model_input, 'char_name', None))
         self.modify_stats_points_constraints(model_input.char_class,
                                              model_input.stat_points_to_distribute,
-                                             model_input.base_stats_by_attr)
+                                             model_input.base_stats_by_attr,
+                                             getattr(model_input, 'point_caps', None))
         self.modify_empty_slot_constraints(model_input.empty_slot_types)
         self.modify_spell_modifier_terms(modifier_values,
                                          getattr(model_input, 'modifier_overlaps', None))
@@ -1942,8 +1946,14 @@ class Model:
                            (5, 'stat_point', 'statpoint_5_%d' % stat.id)])
         restriction = self.problem.restriction_lt_eq(0, matrix)
         self.restrictions.fourth_stats_points_constraint = restriction 
+        # Characteristic value the points give, the scrolls apart
+        for stat in self.main_stats_list:
+            self.restrictions.point_cap_constraints[stat.key] = self.problem.restriction_lt_eq(
+                NO_POINT_CAP, [(1, 'stat_point', 'statpoint_%d_%d' % (i, stat.id)) for i in range(0, 6)])
 
-    def modify_stats_points_constraints(self, char_class, stat_points, base_stats_by_attr=None):
+    def modify_stats_points_constraints(self, char_class, stat_points, base_stats_by_attr=None,
+                                        point_caps=None):
+        """point_caps is {stat key: most characteristic value the points may give}."""
         game_version = getattr(self.structure, 'game_version', 'dofus3')
         caps = get_soft_caps_for(game_version, char_class)
         base_stats_by_attr = base_stats_by_attr or {}
@@ -1964,6 +1974,10 @@ class Model:
 
         restriction = self.restrictions.fourth_stats_points_constraint
         restriction.changeRHS(stat_points)
+        point_caps = point_caps or {}
+        for key, restriction in self.restrictions.point_cap_constraints.items():
+            cap = point_caps.get(key)
+            restriction.changeRHS(NO_POINT_CAP if cap is None else max(0, cap))
     
     def modify_forbidden_items_constraints(self, forbidden_equips, options,
                                            char_class=None, gender=None,
@@ -3009,7 +3023,7 @@ class ModelInput(object):
                  stat_points_to_distribute, empty_slot_types=None, stat_overrides=None,
                  modifier_values=None, modifier_overlaps=None, gender=None,
                  char_name=None, item_terms=None, crit_hinges=None, gap=0,
-                 maximum_stats=None, range_hinges=None):
+                 maximum_stats=None, range_hinges=None, point_caps=None):
         self.char_level = char_level
         self.base_stats_by_attr = base_stats_by_attr
         self.minimum_stats = minimum_stats
@@ -3036,6 +3050,12 @@ class ModelInput(object):
         self.maximum_stats = dict(maximum_stats or {})
         # ((total range, value), ...), see Model.modify_range_hinges
         self.range_hinges = tuple(tuple(hinge) for hinge in range_hinges or ())
+        # {stat key: most characteristic value the distributed points may give}
+        self.point_caps = {key: int(cap) for key, cap in (point_caps or {}).items()
+                           if cap is not None}
+
+    def _point_cap_items(self):
+        return tuple(sorted((getattr(self, 'point_caps', None) or {}).items()))
 
     def _maximum_items(self):
         return sorted((name, tuple(entry))
@@ -3135,6 +3155,9 @@ class ModelInput(object):
         maximums = self._maximum_items()
         if maximums:
             parts.append(['maximums', maximums])
+        point_caps = self._point_cap_items()
+        if point_caps:
+            parts.append(['point caps', point_caps])
         parts.extend(rune_parts)
         return _stable_digest(parts)
 
@@ -3182,6 +3205,9 @@ class ModelInput(object):
         maximums = self._maximum_items()
         if maximums:
             key += (('maximums', tuple(maximums)),)
+        point_caps = self._point_cap_items()
+        if point_caps:
+            key += (('point caps', point_caps),)
         for part in rune_parts:
             if part[0] == 'dracorunes':
                 key += (('dracorunes', part[1], tuple(part[2]))
