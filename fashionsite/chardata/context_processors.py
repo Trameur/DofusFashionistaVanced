@@ -3,7 +3,6 @@ import logging
 import re
 
 from django.core.cache import cache
-from django.db.models import Sum
 
 from fashionistapulp.game_versions import (
     GAME_VERSIONS, is_beta, main_game, prefixed_reader_versions, switcher_games, switcher_order, version_keys)
@@ -12,35 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 def site_stats(request):
-    # v3: counts also as ints, the template needs them for plural forms
-    stats = cache.get('site_stats_v3')
+    # Shared by every process through SiteSetting, see chardata/site_stats.py
+    from chardata import site_stats as shared
+    stats = cache.get(shared.CACHE_KEY)
     if stats is None:
-        from django.contrib.auth.models import User
-        from chardata.models import Char, SolutionCounter
-        per_version = []
-        for slug, label in ACTIVE_GAME_VERSIONS:
-            characters = Char.objects.filter(game_version=slug).count()
-            shared = Char.objects.filter(link_shared=True, deleted=False,
-                                         game_version=slug).count()
-            runs = (SolutionCounter.objects.filter(game_version=slug)
-                    .aggregate(t=Sum('get_count'))['t']) or 0
-            if characters or shared or runs:
-                per_version.append({
-                    'label': label,
-                    'characters': f"{characters:,}",
-                    'characters_n': characters,
-                    'solver_runs': f"{runs:,}",
-                    'solver_runs_n': runs,
-                    'shared_builds': f"{shared:,}",
-                    'shared_builds_n': shared,
-                })
-        users = User.objects.count()
-        stats = {
-            'stat_users': f"{users:,}",
-            'stat_users_n': users,
-            'stat_per_version': per_version,
-        }
-        cache.set('site_stats_v3', stats, 600)
+        stats = shared.for_template(shared.raw_stats(), ACTIVE_GAME_VERSIONS)
+        cache.set(shared.CACHE_KEY, stats, shared.CACHE_SECONDS)
     return stats
 
 

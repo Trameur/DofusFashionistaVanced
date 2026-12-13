@@ -78,7 +78,7 @@ class TheBannerCarriesTheIntegerBesideTheFormattedNumberTests(TestCase):
     def _stats(self):
         from django.core.cache import cache
         from chardata.context_processors import site_stats
-        cache.delete('site_stats_v3')
+        cache.delete('site_stats_v4')
         return site_stats(None)
 
     def test_the_counters_publish_the_integer_the_plural_needs(self):
@@ -108,13 +108,13 @@ class ThePageItselfSaysTheSingularTests(TestCase):
         from django.core.cache import cache
         User.objects.all().delete()
         User.objects.create_user('seul', 'seul@x.test', 'pw')
-        cache.delete('site_stats_v3')
+        cache.delete('site_stats_v4')
         attendu = {'en': '1</span> user', 'fr': '1</span> joueur',
                    'es': '1</span> jugador', 'pt': '1</span> jogador',
                    'de': '1</span> Spieler'}
         for langue in LANGUES:
             with self.subTest(langue=langue):
-                cache.delete('site_stats_v3')
+                cache.delete('site_stats_v4')
                 reponse = self.client.get(
                     '/support/', headers={'accept-language': langue},
                     follow=True)

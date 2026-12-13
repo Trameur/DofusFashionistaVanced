@@ -10,6 +10,7 @@ import uuid
 from django.core.management.base import BaseCommand
 
 from chardata.long_search import boot, lane_kinds, release, work_once
+from chardata.site_stats import refresh_from_worker
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,7 @@ class Command(BaseCommand):
                 if options['once']:
                     return
                 if not ran:
+                    refresh_from_worker()
                     time.sleep(options['idle'])
         finally:
             try:
