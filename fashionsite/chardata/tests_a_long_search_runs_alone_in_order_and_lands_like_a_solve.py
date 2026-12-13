@@ -14,6 +14,7 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db import connection
+from django.db.models import F
 from django.test import Client, TestCase
 from django.utils import timezone
 
@@ -562,8 +563,8 @@ class ARunningSearchHasAHardCapTests(_LongMixin, TestCase):
         exited.assert_not_called()
 
     def test_past_its_cap_the_search_fails_its_solver_stops_and_the_worker_ends(self):
-        job = self.queue(self.build(), 'high')
-        long_search.claim_next()
+        self.queue(self.build(), 'high')
+        job = long_search.claim_next()
         beat = self.beat(job, long_search.cap_seconds(job) + 1)
         with mock.patch('chardata.long_search.os._exit') as exited, \
                 mock.patch('chardata.long_search.stop_solver') as stopped:
@@ -575,6 +576,17 @@ class ARunningSearchHasAHardCapTests(_LongMixin, TestCase):
         self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
         self.assertTrue(long_search.worker_alive())
         self.assertTrue(long_search.hold_lease('next-worker'))
+
+    def test_an_overrun_of_a_search_already_run_again_leaves_the_new_run(self):
+        self.queue(self.build(), 'high')
+        job = long_search.claim_next()
+        beat = self.beat(job, long_search.cap_seconds(job) + 1)
+        LongSearch.objects.filter(pk=job.pk).update(tries=F('tries') + 1)
+        with mock.patch('chardata.long_search.os._exit'), \
+                mock.patch('chardata.long_search.stop_solver'):
+            self.assertFalse(beat.tick())
+        job.refresh_from_db()
+        self.assertEqual((LongSearch.RUNNING, 2), (job.state, job.tries))
 
 
 class TheLanesMigrationKeepsTheOlderCodeWorkingTests(_LongMixin, TestCase):

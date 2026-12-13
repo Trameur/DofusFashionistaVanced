@@ -338,15 +338,17 @@ def prune(now=None):
         state__in=ACTIVE).delete()
 
 
-def release(holder, job_id=None, lane=0):
+def release(holder, job_id=None, lane=0, tries=None):
     """Hands the lane to the next worker, failing the search this one leaves unfinished.
 
     The lease stays fresh with no holder: the queue keeps its searches while the next worker starts,
     and expires them as usual if none comes."""
     now = timezone.now()
     if job_id is not None:
-        LongSearch.objects.filter(pk=job_id, state=LongSearch.RUNNING).update(
-            state=LongSearch.FAILED, finished=now)
+        running = LongSearch.objects.filter(pk=job_id, state=LongSearch.RUNNING)
+        if tries is not None:
+            running = running.filter(tries=tries)
+        running.update(state=LongSearch.FAILED, finished=now)
     LongSearchLease.objects.filter(pk=_lease_id(lane), holder=holder).update(holder='', beat=now)
 
 
@@ -545,6 +547,7 @@ class _Beat(threading.Thread):
         super().__init__(daemon=True)
         self.holder = holder
         self.job_id = job.pk
+        self.tries = job.tries
         self.lane = job.lane or 0
         self.clock = clock
         self.ends = clock() + cap_seconds(job)
@@ -576,7 +579,7 @@ class _Beat(threading.Thread):
     def overrun(self):
         logger.error('the long search %s overran its cap, the worker stops', self.job_id)
         try:
-            release(self.holder, self.job_id, self.lane)
+            release(self.holder, self.job_id, self.lane, self.tries)
         except Exception:
             logger.warning('the overrun long search could not be failed', exc_info=True)
         stop_solver()
@@ -603,6 +606,6 @@ def work_once(holder, lane=0):
         beat.join()
         if not ended:
             stop_solver()
-            release(holder, job.pk, lane)
+            release(holder, job.pk, lane, job.tries)
         close_old_connections()
     return True
