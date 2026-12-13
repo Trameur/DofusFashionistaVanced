@@ -134,9 +134,11 @@ def read_best_bound(log_text, objective):
     return None
 
 
-def _solver_for_run(warm_start, seed=None, gap=0):
-    """A copy of SOLVER writing CBC's log to a file of its own, reading a start, seeding and stopping within a relative gap if asked."""
+def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None):
+    """A copy of SOLVER writing CBC's log to a file of its own, reading a start, seeding, stopping within a relative gap and cut to time_limit seconds if asked."""
     solver = copy.copy(SOLVER)
+    if time_limit is not None:
+        solver.timeLimit = min(time_limit, SOLVER.timeLimit or time_limit)
     solver.msg = False
     if seed is not None:
         solver.options = list(SOLVER.options) + ['randomSeed %d' % seed,
@@ -183,12 +185,12 @@ class LpProblem2:
         self.start_accepted = None
         self.gap = 0
 
-    def run(self, warm_start=None, seed=None, gap=0):
-        """Solve; warm_start is {variable name: value} of a set to start from, zero elsewhere, seed a positive int for another search path, and gap the relative distance from the best bound CBC may stop at."""
+    def run(self, warm_start=None, seed=None, gap=0, time_limit=None):
+        """Solve; warm_start is {variable name: value} of a set to start from, zero elsewhere, seed a positive int for another search path, gap the relative distance from the best bound CBC may stop at, and time_limit seconds below the usual limit."""
         problem_name = '/tmp/problem_%s' % str(uuid.uuid4())
         self.pulp_lp.name = problem_name
         self.gap = gap or 0
-        solver = _solver_for_run(warm_start is not None, seed, self.gap)
+        solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit)
         objective = self.pulp_lp.objective
         self.objective_value = self.best_bound = self.start_objective = None
         self.start_accepted = None

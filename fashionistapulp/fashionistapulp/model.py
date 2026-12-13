@@ -2885,7 +2885,74 @@ class Model:
                 self.run(retries-1, True, warm_start, seed, gap)
             else:
                 raise
-                
+        else:
+            self._spend_fewest_runes()
+
+    _FEWEST_RUNES_SECONDS = 10
+    _HELD_PREFIXES = ('x_', 'p_', 'stat_point_', 'exo_')
+
+    def _spend_fewest_runes(self):
+        """Solves again for the fewest runes at the score, items, points and exos just found; the status, gap and bound stay the first solve's.
+
+        A rune column costs nothing in the objective, so sets that differ only by
+        runes tie and CBC returns any of them. The score row gives up at most
+        max(1e-6, 1e-9 * |score|), CBC's float noise: stats and runes are integers
+        and the setup panel rounds weights to whole numbers, so sets whose scores
+        really differ are at least 1 apart. The new set is taken only when it holds
+        every row, keeps that score and uses fewer runes.
+        """
+        problem = self.problem
+        names = list(getattr(self, 'dracorune_columns', None) or {}) + list(
+            getattr(self, 'transcendence_columns', None) or {})
+        columns = [problem.pulp_vars[name] for name in names if name in problem.pulp_vars]
+        if not columns or problem.get_status() != 'Optimal':
+            return
+        used = sum(int(round(column.varValue or 0)) for column in columns)
+        owed = sum(int(column.lowBound or 0) for column in columns)
+        lp = problem.pulp_lp
+        objective = lp.objective
+        if not isinstance(objective, pulp.LpAffineExpression):
+            return
+        best = objective.value()
+        if used - owed < 2 or best is None or not self._solution_holds(()):
+            return
+        margin = max(self._WASTED_RUNE_TOLERANCE, 1e-9 * abs(best))
+        variables = lp.variables()
+        values = {variable: variable.varValue for variable in variables}
+        held = {variable: (variable.lowBound, variable.upBound) for variable in variables
+                if variable.name.startswith(self._HELD_PREFIXES) and variable.varValue is not None}
+        state = (problem.objective_value, problem.best_bound, problem.start_objective,
+                 problem.start_accepted, problem.gap, lp.status, lp.sol_status)
+        row = 'fewest_runes_score'
+        fewer = False
+        try:
+            for variable in held:
+                variable.lowBound = variable.upBound = round(variable.varValue)
+            lp.addConstraint(objective >= best - margin, row)
+            lp.setObjective(-pulp.lpSum(columns))
+            problem.run({variable.name: value for variable, value in values.items()
+                         if value is not None}, time_limit=self._FEWEST_RUNES_SECONDS)
+            fewer = (problem.get_status() == 'Optimal'
+                     and sum(int(round(column.varValue or 0)) for column in columns) < used)
+        except pulp.PulpSolverError:
+            logger.exception('The fewest runes pass failed, the first set is kept')
+        finally:
+            dropped = lp.constraints.pop(row, None)
+            if dropped is not None:
+                lp.modifiedConstraints = [one for one in lp.modifiedConstraints
+                                          if one is not dropped]
+            for variable, bounds in held.items():
+                variable.lowBound, variable.upBound = bounds
+            lp.setObjective(objective)
+            (problem.objective_value, problem.best_bound, problem.start_objective,
+             problem.start_accepted, problem.gap, lp.status, lp.sol_status) = state
+        score = objective.value() if fewer else None
+        if score is not None and score >= best - margin and self._solution_holds(()):
+            problem.objective_value = max(best, score)
+            return
+        for variable, value in values.items():
+            variable.varValue = value
+
     def _start_with_passives(self, warm_start):
         """The start with each passive column set from its sources, as a start stored before those columns existed lacks them."""
         if warm_start is None:
