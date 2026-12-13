@@ -17,6 +17,7 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import json
+from collections import Counter
 import jsonpickle
 import math
 import pickle
@@ -168,8 +169,13 @@ def _apply_stat_filters(items, stat_filters):
     return filtered
 
 
-def _order_items(item_type, char, search_term, stat_filters=None, runes=None):
-    """The items by score; with runes, each item's best Dracorune copy too when it scores higher."""
+def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
+                 set_context=None):
+    """The items by score; with runes, each item's best Dracorune copy too when it scores higher.
+
+    With set_context (see _set_context), the score also counts the set
+    bonuses the build gains or loses by wearing the item.
+    """
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
     search_term = strip_accents((search_term or '').lower())
@@ -178,13 +184,20 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None):
     items = [i for i in items if _hide_removed_item(i)]
     items = _apply_stat_filters(items, stat_filters or [])
     weights = read_char_blob(char.stats_weight, {}, 'stats_weight', char)
+
+    def score_of(item):
+        score = _rate(structure, item, weights)
+        if set_context is not None:
+            score += _set_bonus_gain(structure, item, weights, set_context)
+        return score
+
     if runes is None:
-        sorted_items = sorted(items, key=lambda item: _rate(structure, item, weights), reverse=True)
+        sorted_items = sorted(items, key=score_of, reverse=True)
         return sorted_items
     signature = tuple(dracorune_signature(structure.game_version) or ())
     rows = []
     for item in items:
-        score = _rate(structure, item, weights)
+        score = score_of(item)
         rows.append((score, item))
         best = _best_variant(structure, item, weights, runes, signature)
         if best is not None and _copy_passes(structure, item, best[2], stat_filters):
@@ -265,6 +278,67 @@ def _swap_runes(char, slot, order_by_stats):
     if not dracorunes.eligible(SLOT_NAME_TO_TYPE.get(slot), runes):
         return None
     return runes
+
+
+def _swap_set_bonuses(request):
+    """Whether the player asked the list to count the set bonuses."""
+    return request.POST.get('set_bonuses', request.GET.get('set_bonuses')) == 'true'
+
+
+def _counts_set_bonuses(request, char, slot, order_by_stats):
+    """Whether the list counts the set bonuses: asked for, on a solved build, not by hits."""
+    if slot == 'weapon' and order_by_stats == 'false':
+        return False
+    return _swap_set_bonuses(request) and bool(char.minimal_solution)
+
+
+def _set_context(char, slot):
+    """(pieces worn per set, set of the piece in the slot) of the solved build, None without a solution.
+
+    Counted as add_all_sets counts: worn pieces only.
+    """
+    result = get_solution(char)
+    if result is None:
+        return None
+    counts = Counter()
+    removed = None
+    for result_item in result.item_list:
+        if not getattr(result_item, 'item_added', False):
+            continue
+        item_set = getattr(result_item, 'set', None)
+        if item_set:
+            counts[item_set] += 1
+        if result_item.slot == slot:
+            removed = item_set
+    return counts, removed
+
+
+def _set_bonus_score(structure, set_id, count, weights):
+    """The weighted bonus of count pieces of the set; one piece gives none."""
+    if not set_id or count < 2:
+        return 0
+    item_set = structure.get_set_by_id(set_id)
+    if item_set is None:
+        return 0
+    bonus = item_set.bonus_per_num_items.get(count, {})
+    return sum(value * weights[key] for key, value in bonus.items() if key in weights)
+
+
+def _set_bonus_gain(structure, item, weights, set_context):
+    """The weighted set bonuses gained (or lost, below zero) by wearing item in place of the slot's piece."""
+    counts, removed = set_context
+    if item.name in structure.or_items:
+        item = structure.get_or_item_by_name(item.name)[0]
+    added = getattr(item, 'set', None) or None
+    removed = removed or None
+    if added == removed:
+        return 0
+    gain = 0
+    for set_id, change in ((removed, -1), (added, 1)):
+        if set_id is not None:
+            gain += (_set_bonus_score(structure, set_id, counts[set_id] + change, weights)
+                     - _set_bonus_score(structure, set_id, counts[set_id], weights))
+    return gain
 
 SOURCE_FILTERS = ('craftable', 'droppable')
 
@@ -469,10 +543,12 @@ def get_items_to_exchange(request, char_id):
     item_type = structure.get_type_id_by_name(SLOT_NAME_TO_TYPE.get(slot))
     runes = (_swap_runes(char, slot, order_by_stats)
              if _swap_dracorunes(request) else None)
+    set_bonuses = _counts_set_bonuses(request, char, slot, order_by_stats)
     
     cache_key = get_picker_cache_key(
         char, item_type, search_term, order_by_stats,
-        jsonpickle.encode(stat_filters, unpicklable=False), runes is not None)
+        jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
+        set_bonuses)
     items_to_exchange = cache.get(cache_key)
     
     if items_to_exchange == None:
@@ -481,7 +557,8 @@ def get_items_to_exchange(request, char_id):
                                                                                              search_term, stat_filters)
         else:
             items_to_exchange = _order_items(structure.get_type_name_by_id(item_type), char,
-                                                                                         search_term, stat_filters, runes)
+                                             search_term, stat_filters, runes,
+                                             _set_context(char, slot) if set_bonuses else None)
     cache.set(cache_key, items_to_exchange, 300)
 
     owned_ids = _owned_item_ids(request, char)
