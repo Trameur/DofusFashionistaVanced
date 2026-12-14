@@ -2,6 +2,7 @@
 """CBC is given -threads only where the solver is PuLP's bundled CBC on Linux, with the time limit still counted on the wall clock."""
 import contextlib
 import platform
+import shutil
 import unittest
 from unittest import mock
 
@@ -28,6 +29,7 @@ class TheThreadsOptionTests(SimpleTestCase):
     def command_options(self, threads, supported):
         with mock.patch.object(lpproblem, '_THREADS_SUPPORTED', supported):
             solver = lpproblem._solver_for_run(False, threads=threads)
+        self.addCleanup(shutil.rmtree, solver.tmpDir, True)
         return solver, solver.getOptions()
 
     def test_three_threads_become_the_option_and_the_time_stays_on_the_wall_clock(self):
@@ -49,6 +51,7 @@ class TheThreadsOptionTests(SimpleTestCase):
     def test_the_default_run_asks_one_thread(self):
         with mock.patch.object(lpproblem, '_THREADS_SUPPORTED', True):
             solver = lpproblem._solver_for_run(False)
+        self.addCleanup(shutil.rmtree, solver.tmpDir, True)
         self.assertNotIn('threads', solver.optionsDict)
 
     @unittest.skipUnless(platform.system() == 'Windows', 'the Windows build only')

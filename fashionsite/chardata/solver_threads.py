@@ -105,38 +105,47 @@ def headroom_mb():
     return None if room is None else room / (1024.0 * 1024.0)
 
 
-def _take_cores(wanted, pool):
-    """The descriptors of up to wanted free cores now held."""
+def _take_cores(wanted, pool, held):
+    """Appends to held the descriptors of up to wanted free cores now held."""
     directory = _slot_directory()
     os.makedirs(directory, exist_ok=True)
-    held = []
-    try:
-        for number in range(pool):
-            if len(held) >= wanted:
-                break
-            descriptor = os.open(os.path.join(directory, 'solver-core-%d.lock' % number),
-                                 os.O_RDWR | os.O_CREAT, 0o600)
-            if _try_lock(descriptor):
-                held.append(descriptor)
-            else:
-                os.close(descriptor)
-    except OSError:
-        logger.warning('the solver cores could not be opened in %s', directory, exc_info=True)
-    return held
+    for number in range(pool):
+        if len(held) >= wanted:
+            break
+        descriptor = os.open(os.path.join(directory, 'solver-core-%d.lock' % number),
+                             os.O_RDWR | os.O_CREAT, 0o600)
+        if _try_lock(descriptor):
+            held.append(descriptor)
+        else:
+            os.close(descriptor)
+
+
+def _release_cores(held):
+    for descriptor in held:
+        try:
+            _release_slot(descriptor)
+        except Exception:
+            logger.warning('a solver core could not be released', exc_info=True)
 
 
 @contextlib.contextmanager
 def take(wanted):
-    """Holds up to wanted free cores for the block and gives the thread count, at least one; never waits."""
-    pool = core_count()
-    wanted = max(1, min(wanted, pool))
-    if wanted > 1:
-        room = headroom_mb()
-        if room is not None and room < headroom_floor_mb():
-            wanted = 1
-    held = _take_cores(wanted, pool)
+    """Holds up to wanted free cores for the block and gives the thread count, at least one; never waits, and holds none when the pool fails."""
+    held = []
+    try:
+        pool = core_count()
+        wanted = max(1, min(wanted, pool))
+        if wanted > 1:
+            room = headroom_mb()
+            if room is not None and room < headroom_floor_mb():
+                wanted = 1
+        _take_cores(wanted, pool, held)
+    except Exception:
+        logger.warning('the solver cores could not be taken, the solve runs on one thread',
+                       exc_info=True)
+        _release_cores(held)
+        held = []
     try:
         yield max(1, len(held))
     finally:
-        for descriptor in held:
-            _release_slot(descriptor)
+        _release_cores(held)

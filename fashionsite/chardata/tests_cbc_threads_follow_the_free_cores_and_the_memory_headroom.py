@@ -8,7 +8,10 @@ from unittest import mock
 from django.test import SimpleTestCase, override_settings
 
 from chardata import solver_threads
+from chardata.dracorune_fixtures import BetaModelTestCase, SmallModel, build_input, piece
+from chardata.solver_guard import pulp_solver_required
 from chardata.solver_threads import take
+from fashionistapulp import lpproblem
 
 MEGABYTE = 1024 * 1024
 
@@ -165,3 +168,66 @@ class TheCoreCountTests(_Host):
             self.assertEqual(2, solver_threads.usable_cpus())
             self.write('cpu.max', '800000 100000\n')
             self.assertEqual(4, solver_threads.usable_cpus())
+
+
+class AFailingCorePoolNeverFailsASolveTests(_Host):
+
+    def test_a_slot_directory_that_cannot_be_made_gives_one_thread(self):
+        blocker = os.path.join(self.directory, 'blocker')
+        with open(blocker, 'w') as handle:
+            handle.write('a file where the directory should be')
+        with override_settings(SOLVER_SLOT_DIR=os.path.join(blocker, 'cores')):
+            with take(3) as threads:
+                self.assertEqual(1, threads)
+
+    def test_a_pool_that_raises_gives_one_thread(self):
+        for failing in ('core_count', 'headroom_mb', '_take_cores'):
+            with self.subTest(failing=failing), \
+                    mock.patch.object(solver_threads, failing, side_effect=RuntimeError('boom')):
+                with take(3) as threads:
+                    self.assertEqual(1, threads)
+
+    def test_a_pool_that_fails_after_taking_a_core_holds_none(self):
+        real = solver_threads._try_lock
+        calls = []
+
+        def failing_second(descriptor):
+            calls.append(descriptor)
+            if len(calls) > 1:
+                raise RuntimeError('boom')
+            return real(descriptor)
+        with mock.patch.object(solver_threads, 'headroom_mb', return_value=4000.0), \
+                mock.patch.object(solver_threads, '_try_lock', side_effect=failing_second):
+            with take(3) as threads:
+                self.assertEqual(1, threads)
+        calls.clear()
+        with mock.patch.object(solver_threads, 'headroom_mb', return_value=4000.0):
+            with take(3) as threads:
+                self.assertEqual(3, threads)
+
+
+@pulp_solver_required
+class ASolveRunsWhenTheCorePoolFailsTests(BetaModelTestCase):
+
+    def test_a_solve_whose_slot_directory_is_unwritable_runs_on_one_thread_and_is_proven(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        blocker = os.path.join(directory, 'blocker')
+        with open(blocker, 'w') as handle:
+            handle.write('a file where the directory should be')
+        model = SmallModel([piece('Hat', {'str': 50}, 0)])
+        model.setup(build_input({'str': 1}))
+        lp = model.problem.pulp_lp
+        real = lp.solve
+        asked = []
+
+        def solving(solver, *args, **kwargs):
+            asked.append(solver.optionsDict.get('threads'))
+            return real(solver, *args, **kwargs)
+        lp.solve = solving
+        with override_settings(SOLVER_SLOT_DIR=os.path.join(blocker, 'cores'), SOLVER_CORES=3), \
+                mock.patch.object(lpproblem, '_THREADS_SUPPORTED', True), \
+                lpproblem.threads_for(3, take):
+            model.run()
+        self.assertEqual([None], asked)
+        self.assertTrue(model.solution_is_proven())

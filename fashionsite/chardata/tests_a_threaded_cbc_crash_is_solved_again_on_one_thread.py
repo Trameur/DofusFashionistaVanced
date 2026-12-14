@@ -1,11 +1,16 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A solve CBC crashed on with several threads runs again on one for the time left, with the same objective and start, before the Vitality retry is tried."""
 import contextlib
+import os
+import shutil
+import tempfile
 from types import SimpleNamespace
 from unittest import mock
 
 import pulp
+from django.test import override_settings
 
+from chardata import solver_threads
 from chardata.dracorune_fixtures import (BetaModelTestCase, SmallModel, build_input, piece,
                                          stat_value)
 from chardata.solver_guard import pulp_solver_required
@@ -36,13 +41,19 @@ class AThreadedCrashTests(BetaModelTestCase):
         self.wanted = []
         self.solving_costs = 0.0
         self.single_crashes = 0
+        self.during_solve = None
         self.lp = self.model.problem.pulp_lp
         real = self.lp.solve
 
         def solving(solver, *args, **kwargs):
             threads = solver.optionsDict.get('threads')
             self.calls.append({'threads': threads, 'limit': solver.timeLimit,
-                               'sense': self.lp.sense, 'warm': solver.optionsDict['warmStart']})
+                               'sense': self.lp.sense, 'warm': solver.optionsDict['warmStart'],
+                               'directory': solver.tmpDir})
+            with open(os.path.join(solver.tmpDir, 'left-by-the-solve-pulp.mps'), 'w') as handle:
+                handle.write('rows')
+            if self.during_solve is not None:
+                self.during_solve(threads)
             if threads:
                 self.clock[0] += self.solving_costs
                 raise pulp.PulpSolverError('injected crash')
@@ -89,7 +100,7 @@ class AThreadedCrashTests(BetaModelTestCase):
         with lpproblem.threads_for(3, self.taken):
             self.model.run()
             self.model.run()
-        self.assertEqual([3, 1], self.wanted)
+        self.assertEqual([3, 1, 1], self.wanted)
         self.assertEqual([3, None, None], [call['threads'] for call in self.calls])
 
     def test_the_next_search_asks_for_its_threads_again(self):
@@ -97,7 +108,7 @@ class AThreadedCrashTests(BetaModelTestCase):
             self.model.run()
         with lpproblem.threads_for(3, self.taken):
             self.model.run()
-        self.assertEqual([3, 3], self.wanted)
+        self.assertEqual([3, 1, 3, 1], self.wanted)
 
     def test_with_under_five_seconds_left_the_crash_falls_to_the_vitality_retry_on_one_thread(self):
         self.solving_costs = 86.0
@@ -150,3 +161,44 @@ class AThreadedCrashTests(BetaModelTestCase):
         with self.assertRaises(pulp.PulpSolverError):
             self.model.run()
         self.assertEqual([None], [call['threads'] for call in self.calls])
+
+    def test_a_crashed_solve_leaves_no_temp_directory_behind(self):
+        with lpproblem.threads_for(3, self.taken):
+            self.model.run()
+        self.assertEqual(2, len(self.calls))
+        for call in self.calls:
+            self.assertFalse(os.path.exists(call['directory']))
+
+    def test_a_crash_that_is_raised_leaves_no_temp_directory_behind(self):
+        self.single_crashes = 1
+        with lpproblem.threads_for(3, self.taken):
+            with self.assertRaises(pulp.PulpSolverError):
+                self.model.run()
+        self.assertEqual(2, len(self.calls))
+        for call in self.calls:
+            self.assertFalse(os.path.exists(call['directory']))
+
+    def test_the_solves_of_one_run_each_get_a_temp_directory_of_their_own(self):
+        with lpproblem.threads_for(3, self.taken):
+            self.model.run()
+        self.assertEqual(2, len({call['directory'] for call in self.calls}))
+
+    def test_during_the_rerun_only_one_core_is_held(self):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        free = []
+
+        def free_cores(_threads):
+            held = []
+            try:
+                solver_threads._take_cores(3, 3, held)
+                free.append(len(held))
+            finally:
+                solver_threads._release_cores(held)
+        self.during_solve = free_cores
+        with override_settings(SOLVER_SLOT_DIR=directory, SOLVER_CORES=3), \
+                mock.patch.object(solver_threads, 'headroom_mb', return_value=4000.0), \
+                lpproblem.threads_for(3, solver_threads.take):
+            self.model.run()
+        self.assertEqual([0, 2], free)
+        self.assertTrue(self.model.solution_is_proven())

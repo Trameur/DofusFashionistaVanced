@@ -26,6 +26,8 @@ import logging
 import pulp
 import os
 import re
+import shutil
+import tempfile
 import time
 import uuid
 import platform
@@ -158,6 +160,12 @@ def threads_for(wanted, taker):
         _threads_wanted, _threads_taker, _threads_failed = previous
 
 
+def _threads_crashed():
+    """The rest of the search under threads_for runs on one thread."""
+    global _threads_failed
+    _threads_failed = True
+
+
 @contextlib.contextmanager
 def _threads_taken():
     """The CBC threads of the next solve: one outside threads_for, on a CBC that cannot take the option, or once a threaded solve crashed."""
@@ -174,6 +182,7 @@ def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
     if time_limit is not None:
         solver.timeLimit = min(time_limit, SOLVER.timeLimit or time_limit)
     solver.msg = False
+    solver.tmpDir = tempfile.mkdtemp()
     if seed is not None:
         solver.options = list(SOLVER.options) + ['randomSeed %d' % seed,
                                                  'randomCbcSeed %d' % seed]
@@ -238,7 +247,7 @@ class LpProblem2:
             # CBC 2.10 prices a mipstart in the wrong sign under "max"
             self.pulp_lp.sense = LpMinimize
             self.pulp_lp.objective = -objective
-        solver = None
+        solver = crashed = None
         try:
             with _threads_taken() as threads:
                 solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit,
@@ -249,13 +258,20 @@ class LpProblem2:
                 except pulp.PulpSolverError:
                     if threads <= 1:
                         raise
-                    solver = self._solved_again_on_one_thread(solver, warm_start is not None,
+                    crashed = solver
+                    _threads_crashed()
+            if crashed is not None:
+                with _threads_taken():
+                    solver = self._solved_again_on_one_thread(crashed, warm_start is not None,
                                                               seed, started)
         finally:
             if warm_start is not None:
                 self.pulp_lp.sense = LpMaximize
                 self.pulp_lp.objective = objective
             log_text = _read_and_remove(solver.optionsDict['logPath']) if solver is not None else ''
+            for used in (solver, crashed):
+                if used is not None:
+                    shutil.rmtree(used.tmpDir, ignore_errors=True)
         if warm_start is not None:
             self.start_accepted = bool(_START_TAKEN.search(log_text))
         if self.pulp_lp.status == LpStatusOptimal:
@@ -273,8 +289,6 @@ class LpProblem2:
 
     def _solved_again_on_one_thread(self, crashed, warm_start, seed, started):
         """The solver of the solve rerun on one thread for the time the crashed one left; raises the crash when under MIN_RERUN_SECONDS are left or the rerun crashes too."""
-        global _threads_failed
-        _threads_failed = True
         _read_and_remove(crashed.optionsDict['logPath'])
         logger.warning('CBC crashed on %s threads, the solve runs again on one',
                        crashed.optionsDict['threads'])
@@ -288,6 +302,7 @@ class LpProblem2:
             self.pulp_lp.solve(solver)
         except pulp.PulpSolverError:
             _read_and_remove(solver.optionsDict['logPath'])
+            shutil.rmtree(solver.tmpDir, ignore_errors=True)
             raise
         return solver
 

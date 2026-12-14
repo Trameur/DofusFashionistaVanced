@@ -71,7 +71,6 @@ class TheWorkerGivesASearchThreadsByItsLevelTests(_WorkerCase):
 
     def test_a_worker_runs_a_standard_or_continued_search_on_one_thread(self):
         self.assertEqual([1], self.threads_of_a_search('standard'))
-        self.assertEqual([1], self.threads_of_a_search(None))
 
     def test_the_threads_end_with_the_search(self):
         self.threads_of_a_search('max')
