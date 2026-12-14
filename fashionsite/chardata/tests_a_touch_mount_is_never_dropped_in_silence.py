@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import tempfile
 from unittest import mock
 
@@ -110,7 +111,7 @@ class ATouchMountIsNeverDroppedInSilenceTests(SimpleTestCase):
         self.assertEqual([[80, 80, 'Agility'], [100, 100, 'Vitality']],
                          written[0]['stats'])
         self.assertEqual(1, session.calls.count('75'))
-        about_75 = [line for line in lines if '75' in line]
+        about_75 = [line for line in lines if re.search(r'\b75\b', line)]
         self.assertEqual(1, len(about_75), lines)
         self.assertIn('not published by Ankama', about_75[0])
         is_notice = _is_notice()
