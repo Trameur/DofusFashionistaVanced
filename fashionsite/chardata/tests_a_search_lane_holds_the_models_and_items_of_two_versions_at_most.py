@@ -23,7 +23,7 @@ class _IsolatedCaches(SimpleTestCase):
         patcher = mock.patch.object(model_pool, '_model_queues', defaultdict(Queue))
         patcher.start()
         self.addCleanup(patcher.stop)
-        patcher = mock.patch.dict(structure._structure_singletons)
+        patcher = mock.patch.dict(structure._structure_singletons, clear=True)
         patcher.start()
         self.addCleanup(patcher.stop)
         self.addCleanup(set_current_game_version, 'dofus3')
