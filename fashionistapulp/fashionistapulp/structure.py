@@ -185,6 +185,12 @@ def invalidate_structure(game_version=None):
     else:
         _structure_singletons.clear()
 
+
+def drop_structures_except(versions):
+    with lock:
+        for version in [key for key in _structure_singletons if key not in versions]:
+            del _structure_singletons[version]
+
 class Structure:
 
     def __init__(self, game_version='dofus3'):

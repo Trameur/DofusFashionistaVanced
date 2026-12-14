@@ -718,7 +718,7 @@ class ATermSignalHandsTheQueueOnTests(_LongMixin, TransactionTestCase):
         from chardata.management.commands.long_search_worker import _stop
         job = self.queue(self.build())
         self.stop_beating()
-        with mock.patch('chardata.long_search.run', side_effect=lambda job: _stop(15, None)), \
+        with mock.patch('chardata.long_search.run', side_effect=lambda job, _free_versions=False: _stop(15, None)), \
                 mock.patch('chardata.long_search._Beat.start'), \
                 mock.patch('chardata.long_search._Beat.join'), \
                 mock.patch('chardata.long_search.stop_solver') as stopped:

@@ -55,7 +55,7 @@ class Command(BaseCommand):
         try:
             while ran_jobs < options['jobs']:
                 try:
-                    ran = work_once(holder, lane)
+                    ran = work_once(holder, lane, free_versions=True)
                 except Exception:
                     logger.exception('the long search worker could not run the queue')
                     ran = False

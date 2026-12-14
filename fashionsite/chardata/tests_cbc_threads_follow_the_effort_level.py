@@ -51,7 +51,7 @@ class _WorkerCase(SimpleTestCase):
         """The threads the next solve of a search of this level is given when a worker runs it."""
         seen = []
 
-        def run(_job):
+        def run(_job, _free_versions=False):
             with lpproblem._threads_taken() as threads:
                 seen.append(threads)
         job = SimpleNamespace(pk=1, level=level, tries=1)

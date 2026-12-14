@@ -420,7 +420,17 @@ def _solve(job, request, char, args, store, fresh):
                                        args.get('seed'), store=store, fresh=fresh)
 
 
-def run(job):
+def free_other_versions(version):
+    """Drops the pooled models and item structures of every version but this one and the default."""
+    from fashionistapulp.game_versions import DEFAULT_VERSION
+    from fashionistapulp.model_pool import drop_models_except
+    from fashionistapulp.structure import drop_structures_except
+    kept = {DEFAULT_VERSION, version}
+    drop_models_except(kept)
+    drop_structures_except(kept)
+
+
+def run(job, free_versions=False):
     """Solves the job's build with its scale, then stores the outcome on the job, unless the build changed meanwhile."""
     from chardata.closest_set import SESSION_KEY
     from chardata.fashion_action import _store_set
@@ -437,6 +447,8 @@ def run(job):
         return
     request = _stand_in(char)
     set_current_game_version(char.game_version)
+    if free_versions:
+        free_other_versions(char.game_version)
     args = job_args(job)
     dropped = []
     stored = []
@@ -586,7 +598,7 @@ class _Beat(threading.Thread):
         os._exit(EXIT_OVERRUN)
 
 
-def work_once(holder, lane=0):
+def work_once(holder, lane=0, free_versions=False):
     """Runs the lane's next queued search if this worker holds the lane's lease; True when one ran."""
     close_old_connections()
     if lane >= len(lane_kinds()) or not hold_lease(holder, lane):
@@ -603,7 +615,7 @@ def work_once(holder, lane=0):
     ended = False
     try:
         with lpproblem.threads_for(threads_of(job.level), solver_threads.take):
-            run(job)
+            run(job, free_versions)
         ended = True
     finally:
         beat.done.set()

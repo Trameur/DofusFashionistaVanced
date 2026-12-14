@@ -39,3 +39,8 @@ def borrow_model():
 
 def return_model(borrowed_model):
     _model_queues[borrowed_model.structure.game_version].put(borrowed_model)
+
+
+def drop_models_except(versions):
+    for version in [key for key in _model_queues if key not in versions]:
+        del _model_queues[version]
