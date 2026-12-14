@@ -188,8 +188,10 @@ def invalidate_structure(game_version=None):
 
 def drop_structures_except(versions):
     with lock:
-        for version in [key for key in _structure_singletons if key not in versions]:
+        dropped = [key for key in _structure_singletons if key not in versions]
+        for version in dropped:
             del _structure_singletons[version]
+    return dropped
 
 class Structure:
 

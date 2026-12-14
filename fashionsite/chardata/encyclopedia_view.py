@@ -818,7 +818,7 @@ def _collect_unique_items(structure):
     return items
 
 
-# Keyed on id(structure): structures live as long as the process
+# Keyed on id(structure): a process that drops a structure calls forget_structure_caches
 _light_core_cache = {}
 _light_index_cache = {}
 
@@ -1624,6 +1624,12 @@ def _version_item_keys(game_version):
 
 
 _item_groups_cache = {}
+
+
+def forget_structure_caches():
+    _light_core_cache.clear()
+    _light_index_cache.clear()
+    _item_groups_cache.clear()
 
 
 def _item_groups(structure):

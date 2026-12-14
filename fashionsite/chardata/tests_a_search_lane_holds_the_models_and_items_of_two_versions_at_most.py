@@ -76,6 +76,23 @@ class TheLaneDropsTheOtherVersionsTests(_IsolatedCaches):
         self.assertEqual(len(first.get_items_list()), len(again.get_items_list()))
 
 
+    def test_a_drop_forgets_the_encyclopedia_caches_keyed_on_a_structure_id(self):
+        from chardata import encyclopedia_view as ev
+        structure._structure_singletons.update(dofus3=object(), touch=object())
+        with mock.patch.dict(ev._light_core_cache, {1: 'stale'}), \
+                mock.patch.dict(ev._light_index_cache, {(1, 'fr'): 'stale'}), \
+                mock.patch.dict(ev._item_groups_cache, {1: 'stale'}):
+            long_search.free_other_versions('beta')
+            self.assertEqual(({}, {}, {}), (ev._light_core_cache, ev._light_index_cache,
+                                            ev._item_groups_cache))
+
+    def test_nothing_dropped_keeps_the_encyclopedia_caches(self):
+        from chardata import encyclopedia_view as ev
+        structure._structure_singletons.update(dofus3=object())
+        with mock.patch.dict(ev._light_core_cache, {1: 'kept'}):
+            long_search.free_other_versions('dofus3')
+            self.assertEqual({1: 'kept'}, ev._light_core_cache)
+
 class OnlyTheLaneFreesTests(_IsolatedCaches):
 
     def run_job(self, free_versions):

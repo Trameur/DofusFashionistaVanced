@@ -1,9 +1,12 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Every solver search: queued in the database, run by the long_search_worker command, one process per lane."""
+import ctypes
+import gc
 import json
 import logging
 import os
 import signal
+import sys
 import threading
 import time
 from datetime import timedelta
@@ -427,7 +430,21 @@ def free_other_versions(version):
     from fashionistapulp.structure import drop_structures_except
     kept = {DEFAULT_VERSION, version}
     drop_models_except(kept)
-    drop_structures_except(kept)
+    if not drop_structures_except(kept):
+        return
+    encyclopedia = sys.modules.get('chardata.encyclopedia_view')
+    if encyclopedia is not None:
+        # Those caches are keyed on id(structure), which a new structure can reuse
+        encyclopedia.forget_structure_caches()
+    gc.collect()
+    _give_back_freed_memory()
+
+
+def _give_back_freed_memory():
+    try:
+        ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
 
 
 def run(job, free_versions=False):
