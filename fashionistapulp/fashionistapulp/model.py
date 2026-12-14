@@ -2871,7 +2871,8 @@ class Model:
 
     def run(self, retries=0, change_of=False, warm_start=None, seed=None, gap=0):
         if change_of:
-            self.input['objective_values']['vit'] += 1
+            weights = self.input['objective_values']
+            self.input['objective_values'] = dict(weights, vit=weights.get('vit', 0) + 1)
             if (getattr(self, '_dracorune_variables', None)
                     or getattr(self, '_transcendence_variables', None)):
                 self._rebuild_rune_terms(*self._dracorune_setup)
@@ -2885,12 +2886,34 @@ class Model:
             left = max(1, limit - spent) if spent and limit else None
             self.problem.run(self._start_with_passives(start), seed, gap, time_limit=left)
         except pulp.PulpSolverError:
-            if retries > 0:            
-                self.run(retries-1, True, warm_start, seed, gap)
+            if retries > 0:
+                asked = self.input['objective_values']
+                try:
+                    self.run(retries-1, True, warm_start, seed, gap)
+                finally:
+                    self._back_to_the_asked_weights(asked, self._start_with_passives(warm_start))
             else:
                 raise
         else:
             self._spend_fewest_runes()
+
+    def _back_to_the_asked_weights(self, asked, start):
+        """After a retry solved with vit nudged: the asked objective back, and the set's state read under it, never proven."""
+        self.input['objective_values'] = asked
+        self.write_objective_function(asked, self.input['char_level'],
+                                      getattr(self, 'item_terms', None))
+        problem = self.problem
+        lp = problem.pulp_lp
+        problem.best_bound = None
+        if lp.sol_status == pulp.LpSolutionOptimal:
+            lp.sol_status = pulp.LpSolutionIntegerFeasible
+        objective = lp.objective
+        problem.objective_value = (pulp.value(objective)
+                                   if problem.get_status() == 'Optimal' else None)
+        if problem.start_objective is not None and start is not None:
+            problem.start_objective = objective.constant + sum(
+                coefficient * start.get(variable.name, 0)
+                for variable, coefficient in objective.items())
 
     _RUNELESS_START_SHARE = 1 / 3.0
 

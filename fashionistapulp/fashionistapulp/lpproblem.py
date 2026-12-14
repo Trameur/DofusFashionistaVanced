@@ -18,7 +18,8 @@
 
 from .fashionista_config import get_fashionista_path
 from pulp import (LpVariable, LpInteger, LpProblem, LpMaximize, LpMinimize, LpStatus,
-                  LpStatusOptimal, LpSolution, LpSolutionOptimal, value)
+                  LpStatusOptimal, LpStatusNotSolved, LpSolution, LpSolutionOptimal,
+                  LpSolutionNoSolutionFound, value)
 import copy
 import logging
 import pulp
@@ -194,6 +195,8 @@ class LpProblem2:
         objective = self.pulp_lp.objective
         self.objective_value = self.best_bound = self.start_objective = None
         self.start_accepted = None
+        self.pulp_lp.status = LpStatusNotSolved
+        self.pulp_lp.sol_status = LpSolutionNoSolutionFound
         if warm_start is not None:
             for variable in self.pulp_lp.variables():
                 variable.varValue = warm_start.get(variable.name, 0)
