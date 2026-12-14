@@ -595,11 +595,15 @@ def work_once(holder, lane=0):
     if job is None:
         prune()
         return False
+    from chardata import solver_threads
+    from chardata.search_effort import threads_of
+    from fashionistapulp import lpproblem
     beat = _Beat(holder, job)
     beat.start()
     ended = False
     try:
-        run(job)
+        with lpproblem.threads_for(threads_of(job.level), solver_threads.take):
+            run(job)
         ended = True
     finally:
         beat.done.set()

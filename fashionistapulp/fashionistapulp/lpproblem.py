@@ -20,11 +20,13 @@ from .fashionista_config import get_fashionista_path
 from pulp import (LpVariable, LpInteger, LpProblem, LpMaximize, LpMinimize, LpStatus,
                   LpStatusOptimal, LpStatusNotSolved, LpSolution, LpSolutionOptimal,
                   LpSolutionNoSolutionFound, value)
+import contextlib
 import copy
 import logging
 import pulp
 import os
 import re
+import time
 import uuid
 import platform
 
@@ -104,6 +106,15 @@ if hasattr(SOLVER, 'path'):
 else:
     logger.debug('Using default PuLP solver configuration')
 
+#: CBC runs with -threads only on Linux with PuLP's bundled CBC; the bundled Windows CBC hangs with it
+_THREADS_SUPPORTED = platform.system() == 'Linux' and isinstance(SOLVER, pulp.PULP_CBC_CMD)
+#: Seconds a solve needs left to be run again on one thread after a threaded CBC crash
+MIN_RERUN_SECONDS = 5
+
+_threads_wanted = 1
+_threads_taker = None
+_threads_failed = False
+
 _PARTIAL_SEARCH = re.compile(r'best objective (\S+) \(best possible (\S+)\)')
 _SUMMARY_OBJECTIVE = re.compile(r'^Objective value:\s+(\S+)', re.M)
 _SUMMARY_BOUND = re.compile(r'^(?:Upper|Lower) bound:\s+(\S+)', re.M)
@@ -135,8 +146,30 @@ def read_best_bound(log_text, objective):
     return None
 
 
-def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None):
-    """A copy of SOLVER writing CBC's log to a file of its own, reading a start, seeding, stopping within a relative gap and cut to time_limit seconds if asked."""
+@contextlib.contextmanager
+def threads_for(wanted, taker):
+    """Solves in the block ask taker(wanted) for the CBC threads of each solve, a context manager giving the count; one per process."""
+    global _threads_wanted, _threads_taker, _threads_failed
+    previous = (_threads_wanted, _threads_taker, _threads_failed)
+    _threads_wanted, _threads_taker, _threads_failed = wanted, taker, False
+    try:
+        yield
+    finally:
+        _threads_wanted, _threads_taker, _threads_failed = previous
+
+
+@contextlib.contextmanager
+def _threads_taken():
+    """The CBC threads of the next solve: one outside threads_for, on a CBC that cannot take the option, or once a threaded solve crashed."""
+    if _threads_taker is None or not _THREADS_SUPPORTED:
+        yield 1
+        return
+    with _threads_taker(1 if _threads_failed else _threads_wanted) as threads:
+        yield threads
+
+
+def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
+    """A copy of SOLVER writing CBC's log to a file of its own, reading a start, seeding, stopping within a relative gap, cut to time_limit seconds if asked and running threads threads where CBC takes them."""
     solver = copy.copy(SOLVER)
     if time_limit is not None:
         solver.timeLimit = min(time_limit, SOLVER.timeLimit or time_limit)
@@ -154,6 +187,8 @@ def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None):
                                                    'cbc-%s.log' % uuid.uuid4().hex))
     if gap:
         solver.optionsDict['gapRel'] = gap
+    if threads > 1 and _THREADS_SUPPORTED:
+        solver.optionsDict['threads'] = threads
     return solver
 
 
@@ -191,7 +226,6 @@ class LpProblem2:
         problem_name = '/tmp/problem_%s' % str(uuid.uuid4())
         self.pulp_lp.name = problem_name
         self.gap = gap or 0
-        solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit)
         objective = self.pulp_lp.objective
         self.objective_value = self.best_bound = self.start_objective = None
         self.start_accepted = None
@@ -204,13 +238,24 @@ class LpProblem2:
             # CBC 2.10 prices a mipstart in the wrong sign under "max"
             self.pulp_lp.sense = LpMinimize
             self.pulp_lp.objective = -objective
+        solver = None
         try:
-            self.pulp_lp.solve(solver)
+            with _threads_taken() as threads:
+                solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit,
+                                         threads)
+                started = time.monotonic()
+                try:
+                    self.pulp_lp.solve(solver)
+                except pulp.PulpSolverError:
+                    if threads <= 1:
+                        raise
+                    solver = self._solved_again_on_one_thread(solver, warm_start is not None,
+                                                              seed, started)
         finally:
             if warm_start is not None:
                 self.pulp_lp.sense = LpMaximize
                 self.pulp_lp.objective = objective
-            log_text = _read_and_remove(solver.optionsDict['logPath'])
+            log_text = _read_and_remove(solver.optionsDict['logPath']) if solver is not None else ''
         if warm_start is not None:
             self.start_accepted = bool(_START_TAKEN.search(log_text))
         if self.pulp_lp.status == LpStatusOptimal:
@@ -225,6 +270,26 @@ class LpProblem2:
         except: logger.debug('could not remove file %s', tmpMps)
         try: os.remove(tmpSol)
         except: logger.debug('could not remove file %s', tmpSol)
+
+    def _solved_again_on_one_thread(self, crashed, warm_start, seed, started):
+        """The solver of the solve rerun on one thread for the time the crashed one left; raises the crash when under MIN_RERUN_SECONDS are left or the rerun crashes too."""
+        global _threads_failed
+        _threads_failed = True
+        _read_and_remove(crashed.optionsDict['logPath'])
+        logger.warning('CBC crashed on %s threads, the solve runs again on one',
+                       crashed.optionsDict['threads'])
+        left = None
+        if crashed.timeLimit is not None:
+            left = crashed.timeLimit - (time.monotonic() - started)
+            if left < MIN_RERUN_SECONDS:
+                raise pulp.PulpSolverError('CBC crashed on threads with %.1f s left' % left)
+        solver = _solver_for_run(warm_start, seed, self.gap, left)
+        try:
+            self.pulp_lp.solve(solver)
+        except pulp.PulpSolverError:
+            _read_and_remove(solver.optionsDict['logPath'])
+            raise
+        return solver
 
     def get_result(self):
         return {v.name: v.varValue for v in self.pulp_lp.variables()}

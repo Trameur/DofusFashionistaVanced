@@ -10,12 +10,12 @@ from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
 EFFORT_STORAGE_KEY = 'fm_search_effort'
 DEFAULT_EFFORT = 'standard'
 
-EffortLevel = namedtuple('EffortLevel', 'key label scale')
+EffortLevel = namedtuple('EffortLevel', 'key label scale threads')
 
 EFFORT_LEVELS = (
-    EffortLevel(DEFAULT_EFFORT, _('Standard'), 1),
-    EffortLevel('high', _('High'), 2),
-    EffortLevel('max', _('Max'), 4),
+    EffortLevel(DEFAULT_EFFORT, _('Standard'), 1, 1),
+    EffortLevel('high', _('High'), 2, 2),
+    EffortLevel('max', _('Max'), 4, 3),
 )
 EFFORT_BY_KEY = {level.key: level for level in EFFORT_LEVELS}
 
@@ -24,6 +24,12 @@ def scale_of(key):
     """Times the Standard solver limit one search gets at this level; an unknown key gets Standard's."""
     level = EFFORT_BY_KEY.get(key)
     return level.scale if level is not None else EFFORT_BY_KEY[DEFAULT_EFFORT].scale
+
+
+def threads_of(key):
+    """CBC threads one search asks for at this level; an unknown key gets Standard's."""
+    level = EFFORT_BY_KEY.get(key)
+    return level.threads if level is not None else EFFORT_BY_KEY[DEFAULT_EFFORT].threads
 
 
 def chosen_level(request):
