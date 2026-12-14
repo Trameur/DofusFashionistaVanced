@@ -119,8 +119,11 @@ echo "Starting Gunicorn server..."
 # On small instances, 2 workers is usually more stable than 3.
 GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
 
-# Start Gunicorn
+# --preload builds the read-only boot data once in the master; the workers
+# fork from it and share those pages instead of each building its own.
+export FASHIONISTA_PRELOAD=1
 exec gunicorn fashionsite.wsgi:application \
+    --preload \
     --bind 0.0.0.0:8000 \
     --workers "${GUNICORN_WORKERS}" \
     --timeout 120 \

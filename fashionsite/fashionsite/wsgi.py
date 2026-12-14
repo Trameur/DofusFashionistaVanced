@@ -67,15 +67,5 @@ os.environ['DJANGO_SETTINGS_MODULE'] = 'fashionsite.settings'
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
 
-# Warm the encyclopedia caches in the background
-import threading
-
-def _warm_encyclopedia_caches():
-    try:
-        from chardata.encyclopedia_view import warm_caches
-        warm_caches()
-    except Exception:
-        pass
-
-threading.Thread(target=_warm_encyclopedia_caches, daemon=True,
-                 name='encyclopedia-warmup').start()
+from fashionsite.preload import start
+start(os.environ.get('FASHIONISTA_PRELOAD') == '1')
