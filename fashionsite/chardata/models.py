@@ -472,6 +472,8 @@ class LongSearch(models.Model):
     args = models.TextField(blank=True, default='', db_default='')
     #: Searched on past its first stop, the parked in-request rule now run by the worker
     extended = models.BooleanField(default=False, db_default=False)
+    #: The most CBC threads one of its solves was given, None before 2026-12-14
+    threads = models.IntegerField(null=True, blank=True)
 
     def __str__(self):
         return '%s %s %s' % (self.char_id, self.level, self.state)

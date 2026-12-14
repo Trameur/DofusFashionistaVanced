@@ -615,6 +615,16 @@ class _Beat(threading.Thread):
         os._exit(EXIT_OVERRUN)
 
 
+def _record_threads(job, granted):
+    """Stores on job the most CBC threads one of its solves was given."""
+    if not granted:
+        return
+    try:
+        LongSearch.objects.filter(pk=job.pk).update(threads=max(granted))
+    except Exception:
+        logger.warning('the threads of a long search could not be stored', exc_info=True)
+
+
 def work_once(holder, lane=0, free_versions=False):
     """Runs the lane's next queued search if this worker holds the lane's lease; True when one ran."""
     close_old_connections()
@@ -631,9 +641,10 @@ def work_once(holder, lane=0, free_versions=False):
     beat.start()
     ended = False
     try:
-        with lpproblem.threads_for(threads_of(job.level), solver_threads.take):
+        with lpproblem.threads_for(threads_of(job.level), solver_threads.take) as granted:
             run(job, free_versions)
         ended = True
+        _record_threads(job, granted)
     finally:
         beat.done.set()
         beat.join()

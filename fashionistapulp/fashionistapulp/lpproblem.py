@@ -116,6 +116,7 @@ MIN_RERUN_SECONDS = 5
 _threads_wanted = 1
 _threads_taker = None
 _threads_failed = False
+_threads_granted = None
 
 _PARTIAL_SEARCH = re.compile(r'best objective (\S+) \(best possible (\S+)\)')
 _SUMMARY_OBJECTIVE = re.compile(r'^Objective value:\s+(\S+)', re.M)
@@ -150,14 +151,15 @@ def read_best_bound(log_text, objective):
 
 @contextlib.contextmanager
 def threads_for(wanted, taker):
-    """Solves in the block ask taker(wanted) for the CBC threads of each solve, a context manager giving the count; one per process."""
-    global _threads_wanted, _threads_taker, _threads_failed
-    previous = (_threads_wanted, _threads_taker, _threads_failed)
-    _threads_wanted, _threads_taker, _threads_failed = wanted, taker, False
+    """Solves in the block ask taker(wanted) for the CBC threads of each solve; yields the list of the threads each was given. One per process."""
+    global _threads_wanted, _threads_taker, _threads_failed, _threads_granted
+    previous = (_threads_wanted, _threads_taker, _threads_failed, _threads_granted)
+    granted = []
+    _threads_wanted, _threads_taker, _threads_failed, _threads_granted = wanted, taker, False, granted
     try:
-        yield
+        yield granted
     finally:
-        _threads_wanted, _threads_taker, _threads_failed = previous
+        _threads_wanted, _threads_taker, _threads_failed, _threads_granted = previous
 
 
 def _threads_crashed():
@@ -170,10 +172,17 @@ def _threads_crashed():
 def _threads_taken():
     """The CBC threads of the next solve: one outside threads_for, on a CBC that cannot take the option, or once a threaded solve crashed."""
     if _threads_taker is None or not _THREADS_SUPPORTED:
+        _note_granted(1)
         yield 1
         return
     with _threads_taker(1 if _threads_failed else _threads_wanted) as threads:
+        _note_granted(threads)
         yield threads
+
+
+def _note_granted(threads):
+    if _threads_granted is not None:
+        _threads_granted.append(threads)
 
 
 def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
