@@ -74,6 +74,10 @@ def lock_rune(char, slot, item_id, key):
             or get_inclusions_dict(char).get(slot) != item_id):
         return False
     _store(char, slot, key)
+    if key is not None and stored_locks(char).get(slot) == key:
+        from chardata.piece_additions import lift_bar
+        from fashionistapulp.model import BANNED_DRACORUNE
+        lift_bar(char, item_id, BANNED_DRACORUNE)
     return stored_locks(char).get(slot) == key
 
 

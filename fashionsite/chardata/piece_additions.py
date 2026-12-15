@@ -237,6 +237,8 @@ def lock_transcendence(char, slot, item_id, rune_id):
     exos = {other: key for other, key in stored(char, EXO_LOCKS).items()
             if other != slot and key != stat} if rune_id is not None else stored(char, EXO_LOCKS)
     _store(char, runes, exos, inclusions)
+    if rune_id is not None:
+        lift_bar(char, item_id, BANNED_TRANSCENDENCE)
     return True
 
 
@@ -285,7 +287,39 @@ def bar_addition(char, item_id, kind, barred):
     bans = valid_bans(bans, char.game_version)
     if bans != stored(char, ADDITION_BANS):
         _save(char, ADDITION_BANS, bans)
+    if barred:
+        _drop_locks_on(char, item_id, kind)
     return True
+
+
+def lift_bar(char, item_id, kind):
+    """Frees the piece from a bar on that kind, as a lock of that kind on it was just set."""
+    bans = stored(char, ADDITION_BANS)
+    kinds = [other for other in bans.get(item_id) or () if other != kind]
+    if kinds == list(bans.get(item_id) or ()):
+        return
+    if kinds:
+        bans[item_id] = kinds
+    else:
+        bans.pop(item_id, None)
+    _save(char, ADDITION_BANS, bans)
+
+
+def _drop_locks_on(char, item_id, kind):
+    """Forgets the locks of that kind on every slot locked on the barred piece."""
+    from chardata import dracorune_locks
+    from chardata.lock_forbid import get_inclusions_dict
+    slots = {slot for slot, locked in get_inclusions_dict(char).items() if locked == item_id}
+    if kind == BANNED_TRANSCENDENCE:
+        runes = stored(char, TRANSCENDENCE_LOCKS)
+        kept = {slot: rune for slot, rune in runes.items() if slot not in slots}
+        if kept != runes:
+            _save(char, TRANSCENDENCE_LOCKS, kept)
+    elif kind == BANNED_DRACORUNE:
+        runes = dracorune_locks.stored_locks(char)
+        kept = {slot: key for slot, key in runes.items() if slot not in slots}
+        if kept != runes:
+            dracorune_locks._save(char, kept)
 
 
 def rune_option_label(rune):

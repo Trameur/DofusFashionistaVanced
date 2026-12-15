@@ -66,6 +66,42 @@ class BarringAPieceFromAnAdditionTests(_Additions):
                 self.assertEqual({}, model_options(options, locked, 'beta'))
 
 
+class ABarAndALockOfTheSameKindTests(_Additions):
+
+    def locked(self):
+        char = self.solved()
+        self.lock(char, 'hat', self.hat)
+        return char
+
+    def test_barring_transcendence_drops_the_rune_locked_on_that_piece(self):
+        char = self.locked()
+        self.post(char, slot='hat', item_id=self.hat.id, transcendence=self.rune)
+        self.post(char, item_id=self.hat.id, bar='transcendence', barred='true')
+        self.assertNotIn('transcendence_locks', self.blob(char))
+        self.assertEqual({self.hat.id: ['transcendence']}, self.blob(char)['addition_bans'])
+
+    def test_locking_a_rune_lifts_the_transcendence_bar_of_that_piece(self):
+        char = self.locked()
+        self.post(char, item_id=self.hat.id, bar='transcendence', barred='true')
+        self.post(char, item_id=self.hat.id, bar='dracorune', barred='true')
+        self.post(char, slot='hat', item_id=self.hat.id, transcendence=self.rune)
+        self.assertEqual({'hat': self.rune}, self.blob(char)['transcendence_locks'])
+        self.assertEqual({self.hat.id: ['dracorune']}, self.blob(char)['addition_bans'])
+
+    def test_barring_another_piece_keeps_the_lock(self):
+        char = self.locked()
+        self.post(char, slot='hat', item_id=self.hat.id, transcendence=self.rune)
+        self.post(char, item_id=self.cloak.id, bar='transcendence', barred='true')
+        self.assertEqual({'hat': self.rune}, self.blob(char)['transcendence_locks'])
+
+    def test_barring_dracorunes_drops_the_dracorune_locked_on_that_piece(self):
+        from chardata import dracorune_locks
+        char = Char.objects.get(id=self.locked().id)
+        dracorune_locks._save(char, {'hat': 'some-variant'})
+        self.post(char, item_id=self.hat.id, bar='dracorune', barred='true')
+        self.assertNotIn('dracorune_locks', self.blob(char))
+
+
 class TheCardControlsTests(_Additions):
 
     def controls(self, char, *items):
