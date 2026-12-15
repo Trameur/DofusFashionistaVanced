@@ -13,8 +13,8 @@ from fashionistapulp import dracorunes
 from fashionistapulp.model import ModelInput
 from fashionistapulp.structure import set_current_game_version
 
-PINNED_DIGESTS = {'dofus3': -5977905965642940188, 'beta': 3996759981717353406}
-OPTIONS = {'ap_exo': True, 'range_exo': False, 'mp_exo': True, 'dofus': True,
+PINNED_DIGESTS = {'dofus3': -5041417669767978166, 'beta': 841556539145835122}
+OPTIONS = {'ap_exo': False, 'range_exo': False, 'mp_exo': False, 'dofus': True,
            'dragoturkey': True, 'seemyool': True, 'rhineetle': True,
            'prysmaradite': True, 'shields': True, 'trophies': True}
 BASE = {'Vitality': 0, 'Wisdom': 0, 'Strength': 100, 'Intelligence': 0, 'Chance': 0,
