@@ -132160,6 +132160,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34655,
+            "name": "Histoire de Zabelle - Chapitre 9",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays.",
+            "effects": [
+                {
+                    "int_minimum": 782,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consulter",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consulter 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Échangeable :",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Échangeable : 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34656,
+            "name": "Histoire de Zabelle - Chapitre 10",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Vous avez suivi l'épopée légendaire de Welsh et Shedar à la gelévision, et vous en redemandez ? La lecture attentive de cet extrait vous permettra de vous lancer sur les traces de la reine Zabelle... si vous aimez les quêtes et si vous n'avez pas peur de voir du pays.",
+            "effects": [
+                {
+                    "int_minimum": 783,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consulter",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consulter 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Échangeable :",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Échangeable : 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Histoire de Zabelle - Intégrale",
             "type": {
@@ -132350,6 +132436,36 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49169-128.png"
             },
             "description": "Rassurez-vous, aucun félin n'a été incorporé dans ce bouillon. Ce n'est pas passé loin par contre, alors faites attention aux boules de poils qui traîneraient dans votre assiette.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34712,
+            "name": "Compote de pommes",
+            "type": {
+                "name": "Nourriture évènementielle",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
+            },
+            "description": "Cette compote est extrêmement populaire à la Source, car elle est réalisée avec des fruits locaux : les Bellapommes.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34713,
+            "name": "Soupe à l'oignon",
+            "type": {
+                "name": "Nourriture évènementielle",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
+            },
+            "description": "Si simple, mais si savoureuse, cette soupe est à en pleurer de délice.",
             "pods": 0
         },
         {
@@ -133645,7 +133761,7 @@
         },
         {
             "ankama_id": 35057,
-            "name": "Diplôme d'Avent-Garde'",
+            "name": "Diplôme d'Avent-Garde",
             "type": {
                 "name": "Parchemin de titre",
                 "id": 57

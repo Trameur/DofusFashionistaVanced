@@ -132160,6 +132160,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34655,
+            "name": "Historia de Zabelle - Capítulo 9",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro.",
+            "effects": [
+                {
+                    "int_minimum": 782,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34656,
+            "name": "Historia de Zabelle - Capítulo 10",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "¿Has seguido la legendaria epopeya de Welsh y Shedar en la gelavisión y te has quedado con ganas de más? Una lectura atenta de este fragmento te permitirá seguir los pasos de la reina Zabelle... si te gustan las misiones y no te asusta recorrer mundo, claro.",
+            "effects": [
+                {
+                    "int_minimum": 783,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar.",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0."
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Intercambiable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Intercambiable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Historia de Zabelle - Obra completa",
             "type": {
@@ -132350,6 +132436,36 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49169-128.png"
             },
             "description": "No te preocupes: ningún felino ha acabado dentro de este caldo. Aunque ha faltado poco, así que cuidado con las bolas de pelo que puedas encontrarte en el plato.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34712,
+            "name": "Compota de manzana",
+            "type": {
+                "name": "Comida de evento",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
+            },
+            "description": "Esta compota es muy popular en la Fuente, ya que se elabora con una fruta de la zona: las belinzanas.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34713,
+            "name": "Sopa de cebolla",
+            "type": {
+                "name": "Comida de evento",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
+            },
+            "description": "Tan sencilla como sabrosa, esta sopa está para llorar de gusto.",
             "pods": 0
         },
         {

@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "When VIII starts seeing red, her opponents generally don't last long.",
+            "description": "When VIII starts seeing red, her opponents generally fizzle out.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "When VIII starts seeing red, her opponents generally don't last long.",
+            "description": "When VIII starts seeing red, her opponents generally fizzle out.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "Demon of the Eighth Hour, VIII is a warrior, and a real one at that. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
+            "description": "As the Demon of the Eighth Hour, VIII is a true warrior. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "Demon of the Eighth Hour, VIII is a warrior, and a real one at that. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
+            "description": "As the Demon of the Eighth Hour, VIII is a true warrior. It's even said that she could make any remotely \"manly\" demon pale with fear and envy!",
             "effects": [
                 {
                     "int_minimum": 0,

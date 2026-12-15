@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "",
+            "description": "Quand VIII se met à voir rouge, ses adversaires ne font généralement pas long feu.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "",
+            "description": "D'après les autres démons, le caractère bien trempé de VIII n'aurait rien à envier à celui de Minuit elle-même.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "",
+            "description": "Comme VIII, il faudra toujours être prêt à se battre, si vous voulez conserver votre réputation de guerrier implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "",
+            "description": "Comme VIII, il faudra toujours être prêt à se battre, si vous voulez conserver votre réputation de guerrier implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "",
+            "description": "D'après les autres démons, le caractère bien trempé de VIII n'aurait rien à envier à celui de Minuit elle-même.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "",
+            "description": "Quand VIII se met à voir rouge, ses adversaires ne font généralement pas long feu.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113735,7 +113735,7 @@
         },
         {
             "ankama_id": 34955,
-            "name": "Cornes diaprées de la Démone VIII",
+            "name": "Casque diapré de la Démone VIII",
             "type": {
                 "name": "Chapeau d'apparat",
                 "id": 6
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "",
+            "description": "Démone de la huitième Heure, VIII est une guerrière, une vraie. Il se dit même qu'elle ferait pâlir d'effroi et de jalousie n'importe quel démon un tant soit peu « viril » !",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113778,7 +113778,7 @@
         },
         {
             "ankama_id": 34956,
-            "name": "Cornes de la Démone VIII",
+            "name": "Casque de la Démone VIII",
             "type": {
                 "name": "Chapeau d'apparat",
                 "id": 6
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "",
+            "description": "Démone de la huitième Heure, VIII est une guerrière, une vraie. Il se dit même qu'elle ferait pâlir d'effroi et de jalousie n'importe quel démon un tant soit peu « viril » !",
             "effects": [
                 {
                     "int_minimum": 0,

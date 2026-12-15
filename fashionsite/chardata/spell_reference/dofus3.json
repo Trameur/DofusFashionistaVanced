@@ -675,8 +675,8 @@
     25
    ],
    "description": {
-    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu, verringert die Heilung, die sie erhalten, und versetzt sie in den Zustand „Scharlachroter Schmelztiegel“:\n• Fügt dem Ziel Schaden im besten Element des Zaubernden zu, wenn es AP verbraucht.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
-    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura, reduces the healing they receive and applies the Scarlet Crucible state on them:\n• Inflicts damage in the caster's best element on the target when it uses AP.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
+    "de": "Fügt allen Gegnern in der Bellaura Schaden im besten Element des Zaubernden zu, verringert die Heilung, die sie erhalten, und versetzt sie in den Zustand „Scharlachroter Schmelztiegel“:\n• Fügt dem Ziel Schaden im besten Element des Zaubernden zu, wenn es AP verwendet.\n\nDer Flächenschaden ist nicht degressiv und die Wirkungen wirken sich auch auf getragene Einheiten aus.",
+    "en": "Inflicts damage in the caster's best element on all enemies in the Bellaura, reduces the healing they receive and applies the Scarlet Crucible state on them:\n• Inflicts damage on the target in the caster's best element when the target uses AP.\n\nThe area-of-effect damage does not decrease with distance, and the effects also affect carried entities.",
     "es": "Ocasiona daños con el mejor elemento del lanzador a todos los enemigos dentro de la belaura, reduce las curas que reciben y les aplica el estado Crisol Escarlata:\n• Ocasiona daños con el mejor elemento del lanzador al objetivo cuando este utiliza PA.\n\nLos daños de zona no son regresivos y los efectos afectan también a las entidades portadas.",
     "fr": "Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura, réduit les soins qu'ils reçoivent et leur applique l'état Creuset Écarlate :\n• Occasionne des dommages dans le meilleur élément du lanceur à la cible lorsqu'elle utilise des PA.\n\nLes dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.",
     "pt": "Inflige danos no melhor elemento do lançador a todos os inimigos na Belaura, reduz as curas que eles recebem e aplica neles o estado Crisol Escarlate:\n• Inflige danos no melhor elemento do lançador ao alvo quando este utiliza PA.\n\nOs danos em zona não são decrescentes e os efeitos também afetam as entidades carregadas."
@@ -787,7 +787,7 @@
     3
    ],
    "description": {
-    "de": "Teleportiert alle Verbündeten in der Bellaura in den anvisierten Bereich.\nDie Teleportation erfolgt auf den ersten verfügbaren Felder im Uhrzeigersinn. Dabei bleibt die Entfernung zum Zentrum der Bellaura erhalten.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
+    "de": "Teleportiert alle Verbündeten in der Bellaura in den anvisierten Bereich.\nDie Teleportation erfolgt auf den ersten verfügbaren Felder im Uhrzeigersinn. Dabei bleibt die Entfernung zum Zentrum der Bellaura erhalten.\n\nHat keinen Einfluss auf Verwurzelte oder Unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
     "en": "Teleports all allies in the Bellaura to the targeted area.\nThe teleportation occurs on the first cells available in a clockwise direction and maintains the distance from the centre of the Bellaura.\n\nDoes not affect Rooted or Unmovable entities.\n\nThe size of the area of effect depends on the Bellaura's size.",
     "es": "Teletransporta a los aliados que estén en la belaura a la zona objetivo.\nLa teletransportación se efectúa a las primeras casillas disponibles en el sentido de las agujas del reloj conservando la distancia con el centro de la belaura.\n\nNo afecta a las entidades arraigadas o indesplazables.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
     "fr": "Téléporte tous les alliés dans la Bellaura vers la zone ciblée.\nLa téléportation s'effectue sur les premières cases disponibles dans le sens horaire en conservant la distance avec le centre de la Bellaura.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.\n\nLa taille de la zone dépend de celle de la Bellaura.",
@@ -966,11 +966,11 @@
     3
    ],
    "description": {
-    "de": "Teleportiert die Verbündeten im Wirkungsbereich auf die ersten freien Felder in der Bellaura.\n\nWirkt nicht auf den Träger der Bellaura sowie auf verwurzelte oder unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
-    "en": "Teleports allies in the area of effect to the first available cells in the Bellaura.\n\nDoes not affect the bearer of the Bellaura or Rooted or Unmovable entities.\n\nThe size of the area of effect depends on the Bellaura's size.",
+    "de": "Teleportiert die Verbündeten im Wirkungsbereich auf die ersten verfügbaren Felder in der Bellaura.\n\nHat keine Wirkung auf den Träger der Bellaura sowie auf Verwurzelte oder Unverrückbare Einheiten.\n\nDie Größe des Bereichs hängt von der Größe der Bellaura ab.",
+    "en": "Teleports allies in an area of effect to the first cells available in the Bellaura.\n\nDoes not affect the bearer of the Bellaura nor Rooted or Unmovable entities.\n\nThe size of the area of effect depends on the Bellaura's size.",
     "es": "Teletransporta a los aliados en zona a las primeras casillas disponibles dentro de la belaura.\n\nNo afecta al portador de la belaura ni a las entidades con Arraigado o Indesplazable.\n\nEl tamaño de la zona depende del tamaño de la belaura.",
     "fr": "Téléporte les alliés en zone sur les premières cases disponibles dans la Bellaura.\n\nN'affecte pas le porteur de la Bellaura et les entités Enracinées ou Indéplaçables.\n\nLa taille de la zone dépend de celle de la Bellaura.",
-    "pt": "Teletransporta os aliados em zona para as primeiras células disponíveis na Belaura.\n\nNão afeta o portador da Belaura nem as entidades Enraizadas ou Irremovíveis.\n\nO tamanho da zona depende do da Belaura."
+    "pt": "Teletransporta os aliados em zona para as primeiras células disponíveis na Belaura.\n\nNão afeta o portador da Belaura e as entidades Enraizadas ou Irremovíveis.\n\nO tamanho da zona depende do da Belaura."
    },
    "id": 33232,
    "kind": {
@@ -19859,7 +19859,7 @@
     2
    ],
    "description": {
-    "de": "Teleportiert den anvisierten Verbündeten auf das erste verfügbare Feld zwischen sich und dem Zaubernden.\nIst das Ziel ein Turm, wird es außerdem geheilt.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.",
+    "de": "Teleportiert den anvisierten Verbündeten auf das erste verfügbare Feld zwischen sich und dem Zaubernden.\nIst das Ziel ein Turm, wird es außerdem geheilt.\n\nHat keinen Einfluss auf Verwurzelte oder Unverrückbare Einheiten.",
     "en": "Teleports the allied target to the first cell available between the caster and it.\nAlso heals the target if it is a Turret.\n\nDoes not affect Rooted or Unmovable entities.",
     "es": "Teletransporta al aliado objetivo a la primera casilla disponible entre el lanzador y él.\nCura también al objetivo si es una torreta.\n\nNo afecta a las entidades arraigadas o indesplazables.",
     "fr": "Téléporte l'allié ciblé sur la première case disponible entre le lanceur et lui.\nSoigne également la cible si c'est une Tourelle.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.",
@@ -46003,7 +46003,7 @@
     2
    ],
    "description": {
-    "de": "Heilt eine Sadida-Beschwörung, teleportiert sie auf das erste freie Feld zwischen dem Zaubernden und der Beschwörung und pflanzt einen Baum auf dem anvisierten Feld.\n\nWirkt nicht auf verwurzelte oder unverrückbare Einheiten.",
+    "de": "Heilt eine Sadida-Beschwörung, teleportiert sie auf das erste freie Feld zwischen dem Zaubernden und der Beschwörung und pflanzt einen Baum auf dem anvisierten Feld.\n\nHat keinen Einfluss auf Verwurzelte oder Unverrückbare Einheiten.",
     "en": "Heals a Sadida summons, teleports it to the first available cell between it and the caster, and plants a Tree on the targeted cell.\n\nDoes not affect Rooted or Unmovable entities.",
     "es": "Cura a una invocación sadida, la teletransporta a la primera casilla disponible entre el lanzador y ella, y planta un árbol en la casilla objetivo.\n\nNo afecta a las entidades arraigadas o indesplazables.",
     "fr": "Soigne une invocation Sadida, la téléporte sur la première case disponible entre le lanceur et elle et plante un Arbre sur la case ciblée.\n\nN'affecte pas les entités Enracinées ou Indéplaçables.",

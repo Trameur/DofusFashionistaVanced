@@ -74989,7 +74989,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         },
         {
@@ -75004,7 +75004,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         },
         {
@@ -75019,12 +75019,12 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         },
         {
             "ankama_id": 35097,
-            "name": "Inspiring Chord",
+            "name": "Inspirational Chord",
             "type": {
                 "name": "The Source",
                 "id": 261
@@ -75034,7 +75034,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         },
         {
@@ -75049,7 +75049,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         },
         {
@@ -75064,7 +75064,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/15851-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/15851-128.png"
             },
-            "description": "A few hummed chords to grant you access.",
+            "description": "A few hummed chords to open the way for you.",
             "pods": 0
         }
     ]

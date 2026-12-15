@@ -132160,6 +132160,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34655,
+            "name": "Zabelle's Tale – Chapter 9",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel.",
+            "effects": [
+                {
+                    "int_minimum": 782,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34656,
+            "name": "Zabelle's Tale – Chapter 10",
+            "type": {
+                "name": "Document",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Have you been eagerly watching the legendary saga of Welsh and Shedar on jellivision... yet you're still feeling hungry for more? Read this excerpt carefully to follow Queen Zabelle's trail – as long as you like quests and don't mind a bit of travel.",
+            "effects": [
+                {
+                    "int_minimum": 783,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consult",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consult 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Exchangeable:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Exchangeable: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "Zabelle's Tale – Complete Edition",
             "type": {
@@ -132350,6 +132436,36 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49169-128.png"
             },
             "description": "Rest assured, no felines were used to make this broth. It was a close call, though – so watch out for hairballs...",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34712,
+            "name": "Apple Sauce",
+            "type": {
+                "name": "Event Food",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
+            },
+            "description": "You'll love this compote to the core.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34713,
+            "name": "Onion Soup",
+            "type": {
+                "name": "Event Food",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
+            },
+            "description": "Simple yet delicious, this soup is so good it'll make you cry.",
             "pods": 0
         },
         {

@@ -132160,6 +132160,92 @@
             "pods": 0
         },
         {
+            "ankama_id": 34655,
+            "name": "História de Zabelle - Capítulo 9",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí.",
+            "effects": [
+                {
+                    "int_minimum": 782,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
+            "ankama_id": 34656,
+            "name": "História de Zabelle - Capítulo 10",
+            "type": {
+                "name": "Documento",
+                "id": 76
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/25009-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/25009-128.png"
+            },
+            "description": "Você acompanhou a epopeia lendária de Welsh e Shedar na gelevisão e quer mais? A leitura atenta deste trecho vai permitir que você siga o rastro da rainha Zabelle... isso se você gostar de missões e não tiver medo de viajar por aí.",
+            "effects": [
+                {
+                    "int_minimum": 783,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Consultar",
+                        "id": 192,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": false,
+                    "ignore_int_max": true,
+                    "formatted": "Consultar 0"
+                },
+                {
+                    "int_minimum": 0,
+                    "int_maximum": 0,
+                    "type": {
+                        "name": "Trocável:",
+                        "id": 0,
+                        "is_meta": false,
+                        "is_active": false
+                    },
+                    "ignore_int_min": true,
+                    "ignore_int_max": true,
+                    "formatted": "Trocável: 0"
+                }
+            ],
+            "pods": 0
+        },
+        {
             "ankama_id": 34686,
             "name": "História de Zabelle - Completa",
             "type": {
@@ -132350,6 +132436,36 @@
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49169-128.png"
             },
             "description": "Não se preocupe, nenhum felino foi incorporado a este caldo. Mas quase. Então é melhor prestar atenção às bolas de pelo que podem estar boiando no seu prato.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34712,
+            "name": "Compota de Maçã",
+            "type": {
+                "name": "Comida de evento",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49170-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49170-128.png"
+            },
+            "description": "Esta compota é extremamente popular na Fonte, pois é feita com uma fruta local: a belaçã.",
+            "pods": 0
+        },
+        {
+            "ankama_id": 34713,
+            "name": "Sopa de Cebola",
+            "type": {
+                "name": "Comida de evento",
+                "id": 256
+            },
+            "level": 1,
+            "image_urls": {
+                "icon": "https://api.dofusdu.de/dofus3/v1/img/item/49171-64.png",
+                "sd": "https://api.dofusdu.de/dofus3/v1/img/item/49171-128.png"
+            },
+            "description": "Muito simples, mas muito saborosa, esta sopa é de tomar chorando.",
             "pods": 0
         },
         {

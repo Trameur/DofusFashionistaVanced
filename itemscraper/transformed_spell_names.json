@@ -58613,9 +58613,9 @@
   "Removes all Prismatic Lights": {
     "de": "Entfernt alle Prismatischen Lichter",
     "en": "Removes all Prismatic Lights",
-    "es": "Retira todas las Luces Prismáticas",
+    "es": "Retira Todas las Luces Prismáticas",
     "fr": "Retire toutes les Lumières Prismatiques",
-    "pt": "Retira todas as Luzes Prismáticas"
+    "pt": "Retira Todas as Luzes Prismáticas"
   },
   "Renegade": {
     "de": "Abtrünniger",
@@ -82934,6 +82934,13 @@
     "es": "[!] Dragonique Trahison",
     "fr": "Dragonique Trahison",
     "pt": "[!] Dragonique Trahison"
+  },
+  "[!] Déclenché": {
+    "de": "[!] Déclenché",
+    "en": "[!] Déclenché",
+    "es": "[!] Déclenché",
+    "fr": "Déclenché",
+    "pt": "[!] Déclenché"
   },
   "[!] Déclenché ennemi_Défi de Minawax : Pas de doublon": {
     "de": "[!] Déclenché ennemi_Défi de Minawax : Pas de doublon",
