@@ -10254,6 +10254,12 @@ msgstr "Teile mit Reichweiten-Exo"
 msgid "Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build (%(slots)s pieces at most). Exos already recorded on your own pieces count on top."
 msgstr "Jedes schmiedbare Teil kann ein Exo tragen, AP, BP oder Reichweite, ohne Grenze für den ganzen Build (höchstens %(slots)s Teile). Exos, die schon auf deinen eigenen Teilen eingetragen sind, kommen dazu."
 
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+#: chardata/templates/chardata/wizard_options.html
+msgid "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune."
+msgstr "Jedes Exo kommt auf ein eigenes schmiedbares Teil ohne Zeile dieser Eigenschaft, und dieses Teil bekommt dann keine Transzendenzrune."
+
 #: chardata/solution_result.py
 #, python-format
 msgid "%(item)s, exo"

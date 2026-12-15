@@ -49,6 +49,7 @@
                 <label><input type="radio" name="range_exo" value="yes"{% if more.defaults.range_exo == 'yes' %} checked{% endif %} autocomplete="off"> {% trans "Yes" %}</label>
                 <label><input type="radio" name="range_exo" value="no"{% if more.defaults.range_exo == 'no' %} checked{% endif %} autocomplete="off"> {% trans "No" %}</label>
             </div>
+            {% if more.exo_placed %}<p class="small-explain">{% trans "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune." %}</p>{% endif %}
             {% endif %}
         </div>
     </div>

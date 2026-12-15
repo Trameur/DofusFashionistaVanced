@@ -10308,6 +10308,12 @@ msgstr "Pièces avec un exo Portée"
 msgid "Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build (%(slots)s pieces at most). Exos already recorded on your own pieces count on top."
 msgstr "Chaque pièce forgemageable peut porter un exo, PA, PM ou Portée, sans limite pour tout le build (%(slots)s pièces au plus). Les exos déjà notés sur tes propres pièces s'ajoutent."
 
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+#: chardata/templates/chardata/wizard_options.html
+msgid "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune."
+msgstr "Chaque exo va sur sa propre pièce forgemageable qui n'a pas de ligne de cette caractéristique, et cette pièce ne prend alors pas de rune de transcendance."
+
 #: chardata/solution_result.py
 #, python-format
 msgid "%(item)s, exo"

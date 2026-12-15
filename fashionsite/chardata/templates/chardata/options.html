@@ -124,6 +124,9 @@
     {% endif %}
     </table>
 
+    {% if version_options.exo_placed %}
+    <p align="center" class='big-text'>{% trans "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune." %}</p>
+    {% endif %}
     {% if version_options.exo_per_item %}
     <p align="center" class='big-text'>{% blocktrans with slots=version_options.exo_slots %}Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build ({{ slots }} pieces at most). Exos already recorded on your own pieces count on top.{% endblocktrans %}</p>
     {% endif %}

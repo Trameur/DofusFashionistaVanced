@@ -24,7 +24,7 @@ from django.utils.translation import gettext_lazy as _
 from fashionistapulp.exo_options import EXO_OPTIONS, forgeable_slot_count
 from fashionistapulp.game_versions import get_game_version
 from fashionistapulp.dracorunes import slot_count
-from fashionistapulp.transcendence_terms import transcendence_slot_count
+from fashionistapulp.transcendence_terms import TRANSCENDENCE_VERSIONS, transcendence_slot_count
 from fashionistapulp.model import (dracorune_count, readable_runes, readable_transcendence_runes,
                                     transcendence_count, TRANSCENDENCE_OPTION)
 from fashionistapulp.structure import get_structure
@@ -185,6 +185,7 @@ def _cached_available_options(s):
         'any_mount': any(mounts.values()),
         'temporix': version_has_temporix(ver),
         'exo_per_item': per_item,
+        'exo_placed': not per_item and ver in TRANSCENDENCE_VERSIONS,
         'exo_slots': forgeable_slot_count(s) if per_item else 0,
         'gelano': not per_item,
     }

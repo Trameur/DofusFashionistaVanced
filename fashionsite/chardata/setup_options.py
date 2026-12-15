@@ -255,6 +255,7 @@ def more_options_for(char, game_version, folders):
              'levels': _levels(dofuses, passives),
              'passives': [entry['field'] for entry in passives]}
     return {'per_item': available['exo_per_item'],
+            'exo_placed': available.get('exo_placed', False),
             'exo_slots': available['exo_slots'],
             'gelano': available['gelano'],
             'dracorune_slots': available.get('dracorune_slots', 0),
@@ -424,6 +425,7 @@ def edit_options_context(request, char):
              'passives': [entry['field'] for entry in passives]}
     return {'edit': True,
             'per_item': available['exo_per_item'],
+            'exo_placed': available.get('exo_placed', False),
             'exo_slots': available['exo_slots'],
             'gelano': available['gelano'],
             'dracorune_slots': available.get('dracorune_slots', 0),
