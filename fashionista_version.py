@@ -4,7 +4,7 @@ from __future__ import annotations
 FASHIONISTA_VERSION = "3.8.4.8"
 FASHIONISTA_BETA_VERSION = "3.8.8.17"
 FASHIONISTA_DOFUS2_VERSION = "2.73.3.14"
-FASHIONISTA_RETRO_VERSION = "1.50.1"
+FASHIONISTA_RETRO_VERSION = "1.50.2"
 FASHIONISTA_TOUCH_VERSION = "1.75.2"
 FASHIONISTA_TOUCHBETA_VERSION = "1.75.0"
 FASHIONISTA_RETROBETA_VERSION = "1.50.0"
@@ -121,7 +121,7 @@ PATCH_TIMELINE = {
 # seven lang categories and all 9428 rendered clips standing still. Both were
 # re-scraped on 2026-09-15 and both databases came out identical, every table
 # compared as a set of rows.
-WATCHED_RETRO_BUILD = "1.50.1.5813.478-b49ea18"
+WATCHED_RETRO_BUILD = "1.50.2.5819.480-8bf05ba"
 WATCHED_TOUCH_ASSETS = "3.4.7_x5OucE8IUL1RnYKcauwE5_afL..,*ucE"
 
 WATCHED_TOUCH_BETA_ASSETS = "3.4.4_C_DCP0c*cAXPq_jZFzATAQJ_wgR9YNRn"
@@ -146,13 +146,13 @@ WATCHED_RETROBETA_LANG = {
 # the categories the item pipeline reads are what to watch.
 WATCHED_RETRO_LANG_ROOT = "https://dofusretro.cdn.ankama.com/static-data/612/lang"
 WATCHED_RETRO_LANG = {
-    'items': '1402',
-    'itemstats': '1401',
-    'itemsets': '1396',
-    'crafts': '1400',
-    'effects': '1400',
-    'classes': '1400',
-    'spells': '1396',
+    'items': '1404',
+    'itemstats': '1403',
+    'itemsets': '1398',
+    'crafts': '1402',
+    'effects': '1402',
+    'classes': '1402',
+    'spells': '1398',
 }
 
 # Whether the committed Retro renders need a refresh, over the WHOLE set the
@@ -173,8 +173,8 @@ WATCHED_RETRO_LANG = {
 #
 # NEVER type this by hand. `python itemscraper/check_game_versions.py
 # --emit-snapshot` reads the live manifest and prints the two lines below.
-WATCHED_RETRO_ASSET_DIGEST = "1c86341e76f02df8fb14f2761015d3b9ae2ac7cf"
-WATCHED_RETRO_ASSET_COUNT = 9533
+WATCHED_RETRO_ASSET_DIGEST = "8468271855f166816f8a79f2990a83fb9d5e1e1e"
+WATCHED_RETRO_ASSET_COUNT = 9535
 
 
 def get_version() -> str:

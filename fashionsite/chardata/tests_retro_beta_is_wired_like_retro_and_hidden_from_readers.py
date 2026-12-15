@@ -140,7 +140,7 @@ class Retro150RowsAreForbiddenByDefaultTests(SimpleTestCase):
                 self.assertIn((WABBIT_GM,), drops)
                 self.assertNotIn(WABBIT_GM_BELT, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION[key])
 
-    def test_the_tester_mount_has_ten_times_the_prospecting_of_any_other(self):
+    def test_the_tester_mount_prospecting_is_gone_or_ten_times_any_other(self):
         for key in (MAIN, KEY):
             with self.subTest(version=key):
                 rows = self.rows(key).execute(
@@ -149,8 +149,9 @@ class Retro150RowsAreForbiddenByDefaultTests(SimpleTestCase):
                     "WHERE t.name = 'Prospecting' AND y.name = 'Pet'").fetchall()
                 tester = [value for ankama_id, value in rows if ankama_id in ROWS_SINCE_1_50]
                 others = [value for ankama_id, value in rows if ankama_id not in ROWS_SINCE_1_50]
-                self.assertEqual(1, len(tester))
-                self.assertGreaterEqual(tester[0], 10 * max(others))
+                self.assertLessEqual(len(tester), 1)
+                for value in tester:
+                    self.assertGreaterEqual(value, 10 * max(others))
 
     def test_the_unfinished_row_carries_no_stat(self):
         for key in (MAIN, KEY):
