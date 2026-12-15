@@ -60226,21 +60226,21 @@
                     "int_minimum": 4,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "name": "Transforma características ofensivas de um elemento no elemento",
                         "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características ofensivas de um elemento no elemento 4"
+                    "formatted": "Transforma características ofensivas de um elemento no elemento 4"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60276,21 +60276,21 @@
                     "int_minimum": 2,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "name": "Transforma características ofensivas de um elemento no elemento",
                         "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características ofensivas de um elemento no elemento 2"
+                    "formatted": "Transforma características ofensivas de um elemento no elemento 2"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60326,21 +60326,21 @@
                     "int_minimum": 3,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "name": "Transforma características ofensivas de um elemento no elemento",
                         "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características ofensivas de um elemento no elemento 3"
+                    "formatted": "Transforma características ofensivas de um elemento no elemento 3"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60376,21 +60376,21 @@
                     "int_minimum": 1,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características ofensivas de um elemento no elemento",
+                        "name": "Transforma características ofensivas de um elemento no elemento",
                         "id": 547,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": false,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características ofensivas de um elemento no elemento 1"
+                    "formatted": "Transforma características ofensivas de um elemento no elemento 1"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60426,21 +60426,21 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características defensivas de um elemento em outro elemento à escolha",
+                        "name": "Transforma características defensivas de um elemento em outro elemento à escolha",
                         "id": 549,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características defensivas de um elemento em outro elemento à escolha"
+                    "formatted": "Transforma características defensivas de um elemento em outro elemento à escolha"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -60476,21 +60476,21 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Transforma as características elementais ofensivas em potência",
+                        "name": "Transforma as características elementares ofensivas em potência",
                         "id": 550,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Transforma as características elementais ofensivas em potência"
+                    "formatted": "Transforma as características elementares ofensivas em potência"
                 },
                 {
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
                         "name": "Dragontino: impede o uso de runas de forjamagia, de transcendência e dragontinas",
-                        "id": 548,
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
@@ -80617,7 +80617,7 @@
         },
         {
             "ankama_id": 34632,
-            "name": "Revanche de Esmeralda",
+            "name": "Revanche Esmeralda",
             "type": {
                 "name": "Chave",
                 "id": 50
@@ -80647,7 +80647,7 @@
         },
         {
             "ankama_id": 34634,
-            "name": "Revanche de Ébano",
+            "name": "Revanche Ébano",
             "type": {
                 "name": "Chave",
                 "id": 50
@@ -80662,7 +80662,7 @@
         },
         {
             "ankama_id": 34635,
-            "name": "Revanche de Marfim",
+            "name": "Revanche Marfim",
             "type": {
                 "name": "Chave",
                 "id": 50
@@ -80827,7 +80827,7 @@
         },
         {
             "ankama_id": 34882,
-            "name": "Escama Prismântica",
+            "name": "Escama Prismantiga",
             "type": {
                 "name": "Pele",
                 "id": 77

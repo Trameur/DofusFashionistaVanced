@@ -92638,7 +92638,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 23 max."
+                        "formatted": "4 PM max."
                     },
                     {
                         "int_minimum": 19,
@@ -92651,7 +92651,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 19 max."
+                        "formatted": "4 Portée max."
                     },
                     {
                         "int_minimum": 26,
@@ -92664,7 +92664,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 26 max."
+                        "formatted": "4 Invocation max."
                     },
                     {
                         "int_minimum": -10,
@@ -92835,7 +92835,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 max."
+                        "formatted": "3 Invocation max."
                     },
                     {
                         "int_minimum": 23,
@@ -92848,7 +92848,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 max."
+                        "formatted": "3 PM max."
                     },
                     {
                         "int_minimum": 19,
@@ -92861,7 +92861,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 max."
+                        "formatted": "3 Portée max."
                     },
                     {
                         "int_minimum": -20,
@@ -93045,7 +93045,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 max."
+                        "formatted": "3 Invocation max."
                     },
                     {
                         "int_minimum": 1,
@@ -93227,7 +93227,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 max."
+                        "formatted": "3 Portée max."
                     },
                     {
                         "int_minimum": 23,
@@ -93240,7 +93240,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 max."
+                        "formatted": "3 PM max."
                     }
                 ],
                 "5": [
@@ -93255,7 +93255,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 max."
+                        "formatted": "3 Invocation max."
                     },
                     {
                         "int_minimum": 1,
@@ -93437,7 +93437,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 max."
+                        "formatted": "3 Portée max."
                     },
                     {
                         "int_minimum": 23,
@@ -93450,7 +93450,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 max."
+                        "formatted": "3 PM max."
                     }
                 ],
                 "6": [
@@ -93465,7 +93465,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 26 max."
+                        "formatted": "2 Invocation max."
                     },
                     {
                         "int_minimum": 23,
@@ -93478,7 +93478,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 23 max."
+                        "formatted": "2 PM max."
                     },
                     {
                         "int_minimum": 19,
@@ -93491,7 +93491,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 19 max."
+                        "formatted": "2 Portée max."
                     },
                     {
                         "int_minimum": -50,
@@ -122336,6 +122336,19 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
+                            "name": "Chance",
+                            "id": 22,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "5 Chance"
+                    },
+                    {
+                        "int_minimum": 5,
+                        "int_maximum": 0,
+                        "type": {
                             "name": "Agilité",
                             "id": 36,
                             "is_meta": false,
@@ -122349,55 +122362,29 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 Chance"
+                        "formatted": "5 Vitalité"
                     }
                 ],
                 "3": [
                     {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Dommage",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 Dommage"
-                    },
-                    {
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilité",
-                            "id": 36,
+                            "name": "Force",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Agilité"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Chance",
-                            "id": 22,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 Chance"
+                        "formatted": "10 Force"
                     },
                     {
                         "int_minimum": 10,
@@ -122416,17 +122403,28 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Force"
-                    }
-                ],
-                "4": [
+                        "formatted": "10 Chance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilité",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Agilité"
+                    },
                     {
                         "int_minimum": 1,
                         "int_maximum": 0,
@@ -122441,30 +122439,32 @@
                         "formatted": "1 Dommage"
                     },
                     {
-                        "int_minimum": 15,
+                        "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilité",
-                            "id": 36,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Agilité"
-                    },
+                        "formatted": "10 Vitalité"
+                    }
+                ],
+                "4": [
                     {
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Force",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Chance"
+                        "formatted": "15 Force"
                     },
                     {
                         "int_minimum": 15,
@@ -122483,32 +122483,17 @@
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Force"
-                    }
-                ],
-                "5": [
-                    {
-                        "int_minimum": 2,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Dommage",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "2 Dommages"
+                        "formatted": "15 Chance"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilité",
@@ -122518,20 +122503,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Agilité"
+                        "formatted": "15 Agilité"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 1,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Dommage",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Chance"
+                        "formatted": "1 Dommage"
+                    },
+                    {
+                        "int_minimum": 15,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "15 Vitalité"
+                    }
+                ],
+                "5": [
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Force",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Force"
                     },
                     {
                         "int_minimum": 20,
@@ -122550,17 +122563,28 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Force"
-                    }
-                ],
-                "6": [
+                        "formatted": "20 Chance"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilité",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Agilité"
+                    },
                     {
                         "int_minimum": 2,
                         "int_maximum": 0,
@@ -122575,30 +122599,32 @@
                         "formatted": "2 Dommages"
                     },
                     {
-                        "int_minimum": 25,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilité",
-                            "id": 36,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Agilité"
-                    },
+                        "formatted": "20 Vitalité"
+                    }
+                ],
+                "6": [
                     {
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Force",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Chance"
+                        "formatted": "25 Force"
                     },
                     {
                         "int_minimum": 25,
@@ -122617,32 +122643,17 @@
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Force"
-                    }
-                ],
-                "7": [
-                    {
-                        "int_minimum": 3,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Dommage",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "3 Dommages"
+                        "formatted": "25 Chance"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilité",
@@ -122652,20 +122663,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Agilité"
+                        "formatted": "25 Agilité"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 2,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Dommage",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Chance"
+                        "formatted": "2 Dommages"
+                    },
+                    {
+                        "int_minimum": 25,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "25 Vitalité"
+                    }
+                ],
+                "7": [
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Force",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Force"
                     },
                     {
                         "int_minimum": 30,
@@ -122684,17 +122723,28 @@
                         "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Force"
-                    }
-                ],
-                "8": [
+                        "formatted": "30 Chance"
+                    },
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilité",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Agilité"
+                    },
                     {
                         "int_minimum": 3,
                         "int_maximum": 0,
@@ -122709,30 +122759,32 @@
                         "formatted": "3 Dommages"
                     },
                     {
-                        "int_minimum": 35,
+                        "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilité",
-                            "id": 36,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Agilité"
-                    },
+                        "formatted": "30 Vitalité"
+                    }
+                ],
+                "8": [
                     {
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Force",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Chance"
+                        "formatted": "35 Force"
                     },
                     {
                         "int_minimum": 35,
@@ -122751,32 +122803,17 @@
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Force"
-                    }
-                ],
-                "9": [
-                    {
-                        "int_minimum": 4,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Dommage",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "4 Dommages"
+                        "formatted": "35 Chance"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilité",
@@ -122786,20 +122823,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Agilité"
+                        "formatted": "35 Agilité"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 3,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Chance",
-                            "id": 22,
+                            "name": "Dommage",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Chance"
+                        "formatted": "3 Dommages"
+                    },
+                    {
+                        "int_minimum": 35,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "35 Vitalité"
+                    }
+                ],
+                "9": [
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Force",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Force"
                     },
                     {
                         "int_minimum": 40,
@@ -122818,14 +122883,53 @@
                         "int_minimum": 40,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Force",
-                            "id": 45,
+                            "name": "Chance",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Force"
+                        "formatted": "40 Chance"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilité",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Agilité"
+                    },
+                    {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Dommage",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 Dommages"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Vitalité"
                     }
                 ]
             },
@@ -122876,6 +122980,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Puissance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
                     }
                 ],
                 "3": [
@@ -122893,6 +123010,19 @@
                         "formatted": "1 Invocation"
                     },
                     {
+                        "int_minimum": 100,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Initiative",
+                            "id": 24,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "100 Initiative"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -122906,17 +123036,17 @@
                         "formatted": "20 Puissance"
                     },
                     {
-                        "int_minimum": 100,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Initiative",
-                            "id": 24,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "100 Initiative"
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },
@@ -123048,6 +123178,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Puissance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
                     }
                 ],
                 "3": [
@@ -123063,6 +123206,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Invocation"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Puissance",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Puissance"
                     },
                     {
                         "int_minimum": 6,
@@ -123081,14 +123237,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Puissance",
-                            "id": 32,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Puissance"
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },
@@ -123133,6 +123289,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Puissance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
                     }
                 ],
                 "3": [
@@ -123148,6 +123317,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Invocation"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Puissance",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Puissance"
                     },
                     {
                         "int_minimum": 6,
@@ -123166,14 +123348,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Puissance",
-                            "id": 32,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Puissance"
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },
@@ -123218,6 +123400,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Puissance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
                     }
                 ],
                 "3": [
@@ -123235,6 +123430,19 @@
                         "formatted": "1 Invocation"
                     },
                     {
+                        "int_minimum": 6,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "% Critique",
+                            "id": 29,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "6% Critique"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123248,17 +123456,17 @@
                         "formatted": "20 Puissance"
                     },
                     {
-                        "int_minimum": 6,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "% Critique",
-                            "id": 29,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "6% Critique"
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },
@@ -123308,14 +123516,14 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Résistance Feu",
-                            "id": 14,
+                            "name": "Résistance Air",
+                            "id": 60,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 Résistances Feu"
+                        "formatted": "5 Résistances Air"
                     },
                     {
                         "int_minimum": 5,
@@ -123334,60 +123542,6 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Résistance Air",
-                            "id": 60,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "5 Résistances Air"
-                    }
-                ],
-                "3": [
-                    {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Portée",
-                            "id": 31,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 Portée"
-                    },
-                    {
-                        "int_minimum": 20,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Sagesse",
-                            "id": 10,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "20 Sagesse"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Résistance Terre",
-                            "id": 15,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 Résistances Terre"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
                             "name": "Résistance Feu",
                             "id": 14,
                             "is_meta": false,
@@ -123395,7 +123549,35 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Résistances Feu"
+                        "formatted": "5 Résistances Feu"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
+                    }
+                ],
+                "3": [
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Résistance Air",
+                            "id": 60,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Résistances Air"
                     },
                     {
                         "int_minimum": 10,
@@ -123414,14 +123596,66 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Résistance Air",
-                            "id": 60,
+                            "name": "Résistance Feu",
+                            "id": 14,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Résistances Air"
+                        "formatted": "10 Résistances Feu"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Résistance Terre",
+                            "id": 15,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Résistances Terre"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Sagesse",
+                            "id": 10,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Sagesse"
+                    },
+                    {
+                        "int_minimum": 1,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Portée",
+                            "id": 31,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "1 Portée"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },
@@ -123466,6 +123700,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Puissance"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalité",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalité"
                     }
                 ],
                 "3": [
@@ -123483,6 +123730,19 @@
                         "formatted": "1 Invocation"
                     },
                     {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Dommage",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 Dommages"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123496,17 +123756,17 @@
                         "formatted": "20 Puissance"
                     },
                     {
-                        "int_minimum": 4,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Dommage",
-                            "id": 30,
+                            "name": "Vitalité",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "4 Dommages"
+                        "formatted": "20 Vitalité"
                     }
                 ]
             },

@@ -60239,14 +60239,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60289,14 +60289,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60339,14 +60339,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60389,14 +60389,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60439,14 +60439,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1
@@ -60489,14 +60489,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas",
-                        "id": 548,
+                        "name": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Dracónico: impide el uso de runas de forjamagia, de trascendencia y dracónicas"
+                    "formatted": "Dracónico: impide el uso de las runas de forjamagia, de trascendencia y dracónicas"
                 }
             ],
             "pods": 1

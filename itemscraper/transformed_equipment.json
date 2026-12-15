@@ -191833,11 +191833,11 @@
                 "Experience x% (excluding arenas)"
             ]
         ],
-        "special_spell_en": "{{spell,31720,1::Source Awakening}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight).",
+        "special_spell_en": "{{spell,31720,1::Awakening of the Source}}:\n• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight).",
         "special_spell_fr": "{{spell,31720,1::Éveil de la Source}} :\n• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat).",
         "special_spell_es": "{{spell,31720,1::Despertar de la Fuente}}:\n• Cuando el portador tiene menos de un 50% de vida, gana un 30% de resistencias (2 turnos, 1 vez por combate).",
         "special_spell_pt": "{{spell,31720,1::Despertar da Fonte}}:\n• Quando o lançador fica com menos de 50% da vida, ele ganha 30% de resistências (2 turnos, 1 vez por combate).",
-        "special_spell_de": "{{spell,31720,1::Erwachen der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf).",
+        "special_spell_de": "{{spell,31720,1::Erweckung der Quelle}}:\n• Wenn die Lebenspunkte des Trägers auf unter 50 % fallen, erhöhen sich seine Resistenzen um 30 % (2 Runden lang, 1 Mal pro Kampf).",
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/23040-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3/v1/img/item/23040-64.png",
         "dofustouch": false,
@@ -192287,7 +192287,7 @@
                 "% Fire Resist"
             ],
             [
-                10,
+                15,
                 null,
                 "Vitality"
             ],
@@ -192350,6 +192350,11 @@
                 9,
                 11,
                 "(Fire damage)"
+            ],
+            [
+                10,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/7756-128.png",
@@ -192421,7 +192426,7 @@
                 "% Air Resist"
             ],
             [
-                15,
+                20,
                 null,
                 "Vitality"
             ],
@@ -192484,6 +192489,11 @@
                 6,
                 7,
                 "(Air steal)"
+            ],
+            [
+                15,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/5113-128.png",
@@ -192560,7 +192570,7 @@
                 "% Earth Resist"
             ],
             [
-                20,
+                25,
                 null,
                 "Vitality"
             ],
@@ -192618,6 +192628,11 @@
                 42,
                 48,
                 "(Earth damage)"
+            ],
+            [
+                20,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/19090-128.png",
@@ -192631,7 +192646,7 @@
         "name_en": "Prismancient Psyche",
         "name_fr": "Psyché Prismantique",
         "name_es": "Psiquis prismántica",
-        "name_pt": "Psiquê Prismântica",
+        "name_pt": "Psiquê Prismantiga",
         "name_de": "Prismantischer Standspiegel",
         "w_type": "Shield",
         "level": 31,
@@ -192660,6 +192675,11 @@
                 1,
                 null,
                 "Range"
+            ],
+            [
+                20,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/82622-128.png",
@@ -192673,7 +192693,7 @@
         "name_en": "Prismancient Laurels",
         "name_fr": "Lauriers Prismantiques",
         "name_es": "Laureles prismánticos",
-        "name_pt": "Louros Prismânticos",
+        "name_pt": "Louros Prismantigos",
         "name_de": "Prismantischer Lorbeerkranz",
         "w_type": "Hat",
         "level": 33,
@@ -192725,7 +192745,7 @@
         "name_en": "Prismancient Blade",
         "name_fr": "Glaive Prismantique",
         "name_es": "Jabalina prismántica",
-        "name_pt": "Gládio Prismântico",
+        "name_pt": "Gládio Prismantigo",
         "name_de": "Prismantisches Schwert",
         "w_type": "Sword",
         "level": 35,
@@ -192829,6 +192849,11 @@
                 -4,
                 null,
                 "Air Resist"
+            ],
+            [
+                20,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/1347-128.png",
@@ -193045,6 +193070,11 @@
                 6,
                 null,
                 "Damage"
+            ],
+            [
+                40,
+                null,
+                "Vitality"
             ]
         ],
         "image_url": "https://api.dofusdu.de/dofus3/v1/img/item/10374-128.png",

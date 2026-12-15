@@ -60239,14 +60239,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1
@@ -60289,14 +60289,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1
@@ -60339,14 +60339,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1
@@ -60389,14 +60389,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1
@@ -60439,14 +60439,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1
@@ -60489,14 +60489,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen",
-                        "id": 548,
+                        "name": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen.",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Drachen: Verhindert die Verwendung von Schmiedmagie-, Transzendenz- und Drachenrunen"
+                    "formatted": "Drache: Verhindert die Verwendung von Runen der Schmiedmagie, der Transzendenz und von Drachenrunen."
                 }
             ],
             "pods": 1

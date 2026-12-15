@@ -92638,7 +92638,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 23 máx."
+                        "formatted": "4 PM máx."
                     },
                     {
                         "int_minimum": 19,
@@ -92651,7 +92651,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 19 máx."
+                        "formatted": "4 Alcance máx."
                     },
                     {
                         "int_minimum": 26,
@@ -92664,7 +92664,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "4 26 máx."
+                        "formatted": "4 Invocação máx."
                     },
                     {
                         "int_minimum": -10,
@@ -92835,7 +92835,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 máx."
+                        "formatted": "3 Invocação máx."
                     },
                     {
                         "int_minimum": 23,
@@ -92848,7 +92848,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 máx."
+                        "formatted": "3 PM máx."
                     },
                     {
                         "int_minimum": 19,
@@ -92861,7 +92861,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 máx."
+                        "formatted": "3 Alcance máx."
                     },
                     {
                         "int_minimum": -20,
@@ -93045,7 +93045,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 máx."
+                        "formatted": "3 Invocação máx."
                     },
                     {
                         "int_minimum": 1,
@@ -93227,7 +93227,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 máx."
+                        "formatted": "3 Alcance máx."
                     },
                     {
                         "int_minimum": 23,
@@ -93240,7 +93240,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 máx."
+                        "formatted": "3 PM máx."
                     }
                 ],
                 "5": [
@@ -93255,7 +93255,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 26 máx."
+                        "formatted": "3 Invocação máx."
                     },
                     {
                         "int_minimum": 1,
@@ -93437,7 +93437,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 19 máx."
+                        "formatted": "3 Alcance máx."
                     },
                     {
                         "int_minimum": 23,
@@ -93450,7 +93450,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "3 23 máx."
+                        "formatted": "3 PM máx."
                     }
                 ],
                 "6": [
@@ -93465,7 +93465,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 26 máx."
+                        "formatted": "2 Invocação máx."
                     },
                     {
                         "int_minimum": 23,
@@ -93478,7 +93478,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 23 máx."
+                        "formatted": "2 PM máx."
                     },
                     {
                         "int_minimum": 19,
@@ -93491,7 +93491,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "2 19 máx."
+                        "formatted": "2 Alcance máx."
                     },
                     {
                         "int_minimum": -50,
@@ -122336,6 +122336,19 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
+                            "name": "Sorte",
+                            "id": 22,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "5 Sorte"
+                    },
+                    {
+                        "int_minimum": 5,
+                        "int_maximum": 0,
+                        "type": {
                             "name": "Agilidade",
                             "id": 36,
                             "is_meta": false,
@@ -122349,55 +122362,29 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 Sorte"
+                        "formatted": "5 Vitalidade"
                     }
                 ],
                 "3": [
                     {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de dano",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 de dano"
-                    },
-                    {
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilidade",
-                            "id": 36,
+                            "name": "Força",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Agilidade"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Sorte",
-                            "id": 22,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 Sorte"
+                        "formatted": "10 Força"
                     },
                     {
                         "int_minimum": 10,
@@ -122416,17 +122403,28 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Força"
-                    }
-                ],
-                "4": [
+                        "formatted": "10 Sorte"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilidade",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Agilidade"
+                    },
                     {
                         "int_minimum": 1,
                         "int_maximum": 0,
@@ -122441,30 +122439,32 @@
                         "formatted": "1 de dano"
                     },
                     {
-                        "int_minimum": 15,
+                        "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilidade",
-                            "id": 36,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Agilidade"
-                    },
+                        "formatted": "10 Vitalidade"
+                    }
+                ],
+                "4": [
                     {
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "Força",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Sorte"
+                        "formatted": "15 Força"
                     },
                     {
                         "int_minimum": 15,
@@ -122483,32 +122483,17 @@
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Força"
-                    }
-                ],
-                "5": [
-                    {
-                        "int_minimum": 2,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de dano",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "2 de danos"
+                        "formatted": "15 Sorte"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilidade",
@@ -122518,20 +122503,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Agilidade"
+                        "formatted": "15 Agilidade"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 1,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "de dano",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Sorte"
+                        "formatted": "1 de dano"
+                    },
+                    {
+                        "int_minimum": 15,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "15 Vitalidade"
+                    }
+                ],
+                "5": [
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Força",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Força"
                     },
                     {
                         "int_minimum": 20,
@@ -122550,17 +122563,28 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Força"
-                    }
-                ],
-                "6": [
+                        "formatted": "20 Sorte"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilidade",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Agilidade"
+                    },
                     {
                         "int_minimum": 2,
                         "int_maximum": 0,
@@ -122575,30 +122599,32 @@
                         "formatted": "2 de danos"
                     },
                     {
-                        "int_minimum": 25,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilidade",
-                            "id": 36,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Agilidade"
-                    },
+                        "formatted": "20 Vitalidade"
+                    }
+                ],
+                "6": [
                     {
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "Força",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Sorte"
+                        "formatted": "25 Força"
                     },
                     {
                         "int_minimum": 25,
@@ -122617,32 +122643,17 @@
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Força"
-                    }
-                ],
-                "7": [
-                    {
-                        "int_minimum": 3,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de dano",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "3 de danos"
+                        "formatted": "25 Sorte"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilidade",
@@ -122652,20 +122663,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Agilidade"
+                        "formatted": "25 Agilidade"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 2,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "de dano",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Sorte"
+                        "formatted": "2 de danos"
+                    },
+                    {
+                        "int_minimum": 25,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "25 Vitalidade"
+                    }
+                ],
+                "7": [
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Força",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Força"
                     },
                     {
                         "int_minimum": 30,
@@ -122684,17 +122723,28 @@
                         "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Força"
-                    }
-                ],
-                "8": [
+                        "formatted": "30 Sorte"
+                    },
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilidade",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Agilidade"
+                    },
                     {
                         "int_minimum": 3,
                         "int_maximum": 0,
@@ -122709,30 +122759,32 @@
                         "formatted": "3 de danos"
                     },
                     {
-                        "int_minimum": 35,
+                        "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Agilidade",
-                            "id": 36,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Agilidade"
-                    },
+                        "formatted": "30 Vitalidade"
+                    }
+                ],
+                "8": [
                     {
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "Força",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Sorte"
+                        "formatted": "35 Força"
                     },
                     {
                         "int_minimum": 35,
@@ -122751,32 +122803,17 @@
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Força"
-                    }
-                ],
-                "9": [
-                    {
-                        "int_minimum": 4,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de dano",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "4 de danos"
+                        "formatted": "35 Sorte"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
                             "name": "Agilidade",
@@ -122786,20 +122823,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Agilidade"
+                        "formatted": "35 Agilidade"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 3,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Sorte",
-                            "id": 22,
+                            "name": "de dano",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Sorte"
+                        "formatted": "3 de danos"
+                    },
+                    {
+                        "int_minimum": 35,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "35 Vitalidade"
+                    }
+                ],
+                "9": [
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Força",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Força"
                     },
                     {
                         "int_minimum": 40,
@@ -122818,14 +122883,53 @@
                         "int_minimum": 40,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Força",
-                            "id": 45,
+                            "name": "Sorte",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Força"
+                        "formatted": "40 Sorte"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Agilidade",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Agilidade"
+                    },
+                    {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "de dano",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 de danos"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Vitalidade"
                     }
                 ]
             },
@@ -122876,6 +122980,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Potência"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
                     }
                 ],
                 "3": [
@@ -122893,6 +123010,19 @@
                         "formatted": "1 Invocação"
                     },
                     {
+                        "int_minimum": 100,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Iniciativa",
+                            "id": 24,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "100 Iniciativa"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -122906,17 +123036,17 @@
                         "formatted": "20 Potência"
                     },
                     {
-                        "int_minimum": 100,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Iniciativa",
-                            "id": 24,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "100 Iniciativa"
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },
@@ -123048,6 +123178,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Potência"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
                     }
                 ],
                 "3": [
@@ -123063,6 +123206,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Invocação"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Potência",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Potência"
                     },
                     {
                         "int_minimum": 6,
@@ -123081,14 +123237,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Potência",
-                            "id": 32,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Potência"
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },
@@ -123133,6 +123289,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Potência"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
                     }
                 ],
                 "3": [
@@ -123148,6 +123317,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Invocação"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Potência",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Potência"
                     },
                     {
                         "int_minimum": 6,
@@ -123166,14 +123348,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Potência",
-                            "id": 32,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Potência"
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },
@@ -123218,6 +123400,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Potência"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
                     }
                 ],
                 "3": [
@@ -123235,6 +123430,19 @@
                         "formatted": "1 Invocação"
                     },
                     {
+                        "int_minimum": 6,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "% de crítico",
+                            "id": 29,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "6% de crítico"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123248,17 +123456,17 @@
                         "formatted": "20 Potência"
                     },
                     {
-                        "int_minimum": 6,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "% de crítico",
-                            "id": 29,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "6% de crítico"
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },
@@ -123270,7 +123478,7 @@
         },
         {
             "ankama_id": 1117,
-            "name": "Conjunto Prismântico",
+            "name": "Conjunto Prismantigo",
             "items": 3,
             "level": 35,
             "contains_cosmetics": false,
@@ -123308,14 +123516,14 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "de resistência a fogo",
-                            "id": 14,
+                            "name": "de resistência a ar",
+                            "id": 60,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 de resistências a fogo"
+                        "formatted": "5 de resistências a ar"
                     },
                     {
                         "int_minimum": 5,
@@ -123334,60 +123542,6 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "de resistência a ar",
-                            "id": 60,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "5 de resistências a ar"
-                    }
-                ],
-                "3": [
-                    {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de alcance",
-                            "id": 31,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 de alcance"
-                    },
-                    {
-                        "int_minimum": 20,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Sabedoria",
-                            "id": 10,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "20 Sabedoria"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "de resistência a terra",
-                            "id": 15,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 de resistências a terra"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
                             "name": "de resistência a fogo",
                             "id": 14,
                             "is_meta": false,
@@ -123395,7 +123549,35 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 de resistências a fogo"
+                        "formatted": "5 de resistências a fogo"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
+                    }
+                ],
+                "3": [
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "de resistência a ar",
+                            "id": 60,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 de resistências a ar"
                     },
                     {
                         "int_minimum": 10,
@@ -123414,14 +123596,66 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "de resistência a ar",
-                            "id": 60,
+                            "name": "de resistência a fogo",
+                            "id": 14,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 de resistências a ar"
+                        "formatted": "10 de resistências a fogo"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "de resistência a terra",
+                            "id": 15,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 de resistências a terra"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Sabedoria",
+                            "id": 10,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Sabedoria"
+                    },
+                    {
+                        "int_minimum": 1,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "de alcance",
+                            "id": 31,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "1 de alcance"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },
@@ -123466,6 +123700,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Potência"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalidade",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalidade"
                     }
                 ],
                 "3": [
@@ -123483,6 +123730,19 @@
                         "formatted": "1 Invocação"
                     },
                     {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "de dano",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 de danos"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123496,17 +123756,17 @@
                         "formatted": "20 Potência"
                     },
                     {
-                        "int_minimum": 4,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "de dano",
-                            "id": 30,
+                            "name": "Vitalidade",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "4 de danos"
+                        "formatted": "20 Vitalidade"
                     }
                 ]
             },

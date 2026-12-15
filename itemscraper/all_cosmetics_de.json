@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "Wenn VIII rotsieht, machen es ihre Gegner meist nicht lange.",
+            "description": "Wenn VIII rot sieht, sind die Aussichten für den Feind normalerweise nicht rosig.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "Den anderen Dämonen zufolge steht VIIIs Temperament dem von Mitternacht selbst in nichts nach.",
+            "description": "Den anderen Dämonen zufolge steht die Willensstärke von VIII derjenigen von Mitternacht selbst in nichts nach.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "Wie VIII müsst ihr stets kampfbereit sein, wenn ihr euren Ruf als unerbittliche Krieger wahren wollt.",
+            "description": "Wie VIII müsst ihr stets bereit sein zu kämpfen, wenn ihr euren Ruf als unerbittlicher Krieger wahren wollt.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "Wie VIII müsst ihr stets kampfbereit sein, wenn ihr euren Ruf als unerbittliche Krieger wahren wollt.",
+            "description": "Wie VIII müsst ihr stets bereit sein zu kämpfen, wenn ihr euren Ruf als unerbittlicher Krieger wahren wollt.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "Den anderen Dämonen zufolge steht VIIIs Temperament dem von Mitternacht selbst in nichts nach.",
+            "description": "Den anderen Dämonen zufolge steht die Willensstärke von VIII derjenigen von Mitternacht selbst in nichts nach.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "Wenn VIII rotsieht, machen es ihre Gegner meist nicht lange.",
+            "description": "Wenn VIII rot sieht, sind die Aussichten für den Feind normalerweise nicht rosig.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "Als Dämonin der achten Stunde ist VIII eine Kriegerin durch und durch. Man sagt sogar, sie würde jeden auch nur halbwegs „männlichen“ Dämon vor Angst und Neid erblassen lassen!",
+            "description": "VIII, die Dämonin der achten Stunde, ist eine Kriegerin durch und durch. Es heißt sogar, sie würde jeden Dämon vor Entsetzen und vor Neid erblassen lassen, und sei er auch nur ein klein wenig „mannhaft“.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "Als Dämonin der achten Stunde ist VIII eine Kriegerin durch und durch. Man sagt sogar, sie würde jeden auch nur halbwegs „männlichen“ Dämon vor Angst und Neid erblassen lassen!",
+            "description": "VIII, die Dämonin der achten Stunde, ist eine Kriegerin durch und durch. Es heißt sogar, sie würde jeden Dämon vor Entsetzen und vor Neid erblassen lassen, und sei er auch nur ein klein wenig „mannhaft“.",
             "effects": [
                 {
                     "int_minimum": 0,

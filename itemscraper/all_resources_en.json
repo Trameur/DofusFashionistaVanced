@@ -60213,7 +60213,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26031-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26031-128.png"
             },
-            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Air element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's offensive characteristics from one element to the Air element.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34757,
@@ -60239,14 +60239,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1
@@ -60263,7 +60263,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26032-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26032-128.png"
             },
-            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Fire element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's offensive characteristics from one element to the Fire element.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34756,
@@ -60289,14 +60289,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1
@@ -60313,7 +60313,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26033-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26033-128.png"
             },
-            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Water element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's offensive characteristics from one element to the Water element.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34758,
@@ -60339,14 +60339,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1
@@ -60363,7 +60363,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26034-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26034-128.png"
             },
-            "description": "This rune has the ability to transform the offensive characteristics of an element on an item into the Earth element.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's offensive characteristics from one element to the Earth element.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34759,
@@ -60389,14 +60389,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1
@@ -60413,7 +60413,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26035-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26035-128.png"
             },
-            "description": "This rune has the ability to transform the elemental resistances of an element on an item into another element of your choice.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's elemental resistances from one element to another element of your choice.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34760,
@@ -60439,14 +60439,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1
@@ -60463,7 +60463,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/26036-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/26036-128.png"
             },
-            "description": "This rune has the ability to transform the elemental offensive characteristics on an item into Power.\nHowever, it prevents any future use of smithmagic on the item.",
+            "description": "This rune has the ability to convert an item's elemental offensive characteristics to Power.\nHowever, it prevents any future use of smithmagic on the item.",
             "recipe": [
                 {
                     "item_ankama_id": 34761,
@@ -60489,14 +60489,14 @@
                     "int_minimum": 0,
                     "int_maximum": 0,
                     "type": {
-                        "name": "Draconic: prevents the use of smithmagic, transcendence and draconic runes",
-                        "id": 548,
+                        "name": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes",
+                        "id": 551,
                         "is_meta": false,
                         "is_active": false
                     },
                     "ignore_int_min": true,
                     "ignore_int_max": true,
-                    "formatted": "Draconic: prevents the use of smithmagic, transcendence and draconic runes"
+                    "formatted": "Draconic: prevents the use of smithmagic runes, transcendence runes and draconic runes"
                 }
             ],
             "pods": 1

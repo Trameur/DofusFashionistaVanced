@@ -113513,7 +113513,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17723-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17723-128.png"
             },
-            "description": "Cuando VIII empieza a verlo todo rojo, sus adversarios no suelen durar mucho.",
+            "description": "Cuando la ira se apodera de VIII, sus adversarios no suelen durar mucho.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113556,7 +113556,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82625-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82625-128.png"
             },
-            "description": "Según los demás demonios, el fuerte carácter de VIII no tiene nada que envidiar al de la mismísima Medianoche.",
+            "description": "Según los otros demonios, el temperamento de VIII no tiene nada que envidiarle al de la mismísima Medianoche.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113599,7 +113599,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164983-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164983-128.png"
             },
-            "description": "Como VIII, tendrás que estar siempre listo para luchar si quieres conservar tu reputación de guerrero implacable.",
+            "description": "Como VIII, tendrás que estar siempre en disposición de pelear si quieres conservar tu reputación de guerrero implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113629,7 +113629,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/164981-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/164981-128.png"
             },
-            "description": "Como VIII, tendrás que estar siempre listo para luchar si quieres conservar tu reputación de guerrero implacable.",
+            "description": "Como VIII, tendrás que estar siempre en disposición de pelear si quieres conservar tu reputación de guerrero implacable.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113659,7 +113659,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/82627-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/82627-128.png"
             },
-            "description": "Según los demás demonios, el fuerte carácter de VIII no tiene nada que envidiar al de la mismísima Medianoche.",
+            "description": "Según los otros demonios, el temperamento de VIII no tiene nada que envidiarle al de la mismísima Medianoche.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113702,7 +113702,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/17725-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/17725-128.png"
             },
-            "description": "Cuando VIII empieza a verlo todo rojo, sus adversarios no suelen durar mucho.",
+            "description": "Cuando la ira se apodera de VIII, sus adversarios no suelen durar mucho.",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113745,7 +113745,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16956-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16956-128.png"
             },
-            "description": "Demonio de la octava Hora, VIII es una guerrera de verdad. ¡Incluso se dice que haría palidecer de miedo y de envidia a cualquier demonio mínimamente «viril»!",
+            "description": "VIII, demonia de la octava hora, es una guerrera en mayúsculas. ¡Dicen incluso que es la envidia y el terror de cualquier demonio mínimamente «viril»!",
             "effects": [
                 {
                     "int_minimum": 0,
@@ -113788,7 +113788,7 @@
                 "icon": "https://api.dofusdu.de/dofus3/v1/img/item/16954-64.png",
                 "sd": "https://api.dofusdu.de/dofus3/v1/img/item/16954-128.png"
             },
-            "description": "Demonio de la octava Hora, VIII es una guerrera de verdad. ¡Incluso se dice que haría palidecer de miedo y de envidia a cualquier demonio mínimamente «viril»!",
+            "description": "VIII, demonia de la octava hora, es una guerrera en mayúsculas. ¡Dicen incluso que es la envidia y el terror de cualquier demonio mínimamente «viril»!",
             "effects": [
                 {
                     "int_minimum": 0,

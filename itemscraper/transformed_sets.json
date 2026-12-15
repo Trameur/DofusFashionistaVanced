@@ -61955,12 +61955,17 @@
                     [
                         5,
                         null,
+                        "Chance"
+                    ],
+                    [
+                        5,
+                        null,
                         "Agility"
                     ],
                     [
                         5,
                         null,
-                        "Chance"
+                        "Vitality"
                     ]
                 ]
             },
@@ -61968,19 +61973,9 @@
                 "effect_key": "3",
                 "effects": [
                     [
-                        1,
-                        null,
-                        "Damage"
-                    ],
-                    [
                         10,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        10,
-                        null,
-                        "Chance"
+                        "Strength"
                     ],
                     [
                         10,
@@ -61990,7 +61985,22 @@
                     [
                         10,
                         null,
-                        "Strength"
+                        "Chance"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Agility"
+                    ],
+                    [
+                        1,
+                        null,
+                        "Damage"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -61998,6 +62008,26 @@
                 "effect_key": "4",
                 "effects": [
                     [
+                        15,
+                        null,
+                        "Strength"
+                    ],
+                    [
+                        15,
+                        null,
+                        "Intelligence"
+                    ],
+                    [
+                        15,
+                        null,
+                        "Chance"
+                    ],
+                    [
+                        15,
+                        null,
+                        "Agility"
+                    ],
+                    [
                         1,
                         null,
                         "Damage"
@@ -62005,22 +62035,7 @@
                     [
                         15,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        15,
-                        null,
-                        "Chance"
-                    ],
-                    [
-                        15,
-                        null,
-                        "Intelligence"
-                    ],
-                    [
-                        15,
-                        null,
-                        "Strength"
+                        "Vitality"
                     ]
                 ]
             },
@@ -62028,19 +62043,9 @@
                 "effect_key": "5",
                 "effects": [
                     [
-                        2,
-                        null,
-                        "Damage"
-                    ],
-                    [
                         20,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        20,
-                        null,
-                        "Chance"
+                        "Strength"
                     ],
                     [
                         20,
@@ -62050,7 +62055,22 @@
                     [
                         20,
                         null,
-                        "Strength"
+                        "Chance"
+                    ],
+                    [
+                        20,
+                        null,
+                        "Agility"
+                    ],
+                    [
+                        2,
+                        null,
+                        "Damage"
+                    ],
+                    [
+                        20,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62058,6 +62078,26 @@
                 "effect_key": "6",
                 "effects": [
                     [
+                        25,
+                        null,
+                        "Strength"
+                    ],
+                    [
+                        25,
+                        null,
+                        "Intelligence"
+                    ],
+                    [
+                        25,
+                        null,
+                        "Chance"
+                    ],
+                    [
+                        25,
+                        null,
+                        "Agility"
+                    ],
+                    [
                         2,
                         null,
                         "Damage"
@@ -62065,22 +62105,7 @@
                     [
                         25,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        25,
-                        null,
-                        "Chance"
-                    ],
-                    [
-                        25,
-                        null,
-                        "Intelligence"
-                    ],
-                    [
-                        25,
-                        null,
-                        "Strength"
+                        "Vitality"
                     ]
                 ]
             },
@@ -62088,19 +62113,9 @@
                 "effect_key": "7",
                 "effects": [
                     [
-                        3,
-                        null,
-                        "Damage"
-                    ],
-                    [
                         30,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        30,
-                        null,
-                        "Chance"
+                        "Strength"
                     ],
                     [
                         30,
@@ -62110,7 +62125,22 @@
                     [
                         30,
                         null,
-                        "Strength"
+                        "Chance"
+                    ],
+                    [
+                        30,
+                        null,
+                        "Agility"
+                    ],
+                    [
+                        3,
+                        null,
+                        "Damage"
+                    ],
+                    [
+                        30,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62118,19 +62148,9 @@
                 "effect_key": "8",
                 "effects": [
                     [
-                        3,
-                        null,
-                        "Damage"
-                    ],
-                    [
                         35,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        35,
-                        null,
-                        "Chance"
+                        "Strength"
                     ],
                     [
                         35,
@@ -62140,13 +62160,48 @@
                     [
                         35,
                         null,
-                        "Strength"
+                        "Chance"
+                    ],
+                    [
+                        35,
+                        null,
+                        "Agility"
+                    ],
+                    [
+                        3,
+                        null,
+                        "Damage"
+                    ],
+                    [
+                        35,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
             {
                 "effect_key": "9",
                 "effects": [
+                    [
+                        40,
+                        null,
+                        "Strength"
+                    ],
+                    [
+                        40,
+                        null,
+                        "Intelligence"
+                    ],
+                    [
+                        40,
+                        null,
+                        "Chance"
+                    ],
+                    [
+                        40,
+                        null,
+                        "Agility"
+                    ],
                     [
                         4,
                         null,
@@ -62155,22 +62210,7 @@
                     [
                         40,
                         null,
-                        "Agility"
-                    ],
-                    [
-                        40,
-                        null,
-                        "Chance"
-                    ],
-                    [
-                        40,
-                        null,
-                        "Intelligence"
-                    ],
-                    [
-                        40,
-                        null,
-                        "Strength"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62208,6 +62248,11 @@
                         10,
                         null,
                         "Power"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62220,14 +62265,19 @@
                         "Summon"
                     ],
                     [
+                        100,
+                        null,
+                        "Initiative"
+                    ],
+                    [
                         20,
                         null,
                         "Power"
                     ],
                     [
-                        100,
+                        20,
                         null,
-                        "Initiative"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62352,6 +62402,11 @@
                         10,
                         null,
                         "Power"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62364,6 +62419,11 @@
                         "Summon"
                     ],
                     [
+                        20,
+                        null,
+                        "Power"
+                    ],
+                    [
                         6,
                         null,
                         "Dodge"
@@ -62371,7 +62431,7 @@
                     [
                         20,
                         null,
-                        "Power"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62403,6 +62463,11 @@
                         10,
                         null,
                         "Power"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62415,6 +62480,11 @@
                         "Summon"
                     ],
                     [
+                        20,
+                        null,
+                        "Power"
+                    ],
+                    [
                         6,
                         null,
                         "Lock"
@@ -62422,7 +62492,7 @@
                     [
                         20,
                         null,
-                        "Power"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62454,6 +62524,11 @@
                         10,
                         null,
                         "Power"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62466,14 +62541,19 @@
                         "Summon"
                     ],
                     [
+                        6,
+                        null,
+                        "Critical Hits"
+                    ],
+                    [
                         20,
                         null,
                         "Power"
                     ],
                     [
-                        6,
+                        20,
                         null,
-                        "Critical Hits"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62489,7 +62569,7 @@
         "name_en": "Prismancient Set",
         "name_fr": "Panoplie Prismantique",
         "name_es": "Set prismántico",
-        "name_pt": "Conjunto Prismântico",
+        "name_pt": "Conjunto Prismantigo",
         "name_de": "Prismantisches Ausrüstungsset",
         "items": 3,
         "stats_list": [
@@ -62509,7 +62589,7 @@
                     [
                         5,
                         null,
-                        "Fire Resist"
+                        "Air Resist"
                     ],
                     [
                         5,
@@ -62519,13 +62599,43 @@
                     [
                         5,
                         null,
-                        "Air Resist"
+                        "Fire Resist"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
             {
                 "effect_key": "3",
                 "effects": [
+                    [
+                        10,
+                        null,
+                        "Air Resist"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Water Resist"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Fire Resist"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Earth Resist"
+                    ],
+                    [
+                        20,
+                        null,
+                        "Wisdom"
+                    ],
                     [
                         1,
                         null,
@@ -62534,27 +62644,7 @@
                     [
                         20,
                         null,
-                        "Wisdom"
-                    ],
-                    [
-                        10,
-                        null,
-                        "Earth Resist"
-                    ],
-                    [
-                        10,
-                        null,
-                        "Fire Resist"
-                    ],
-                    [
-                        10,
-                        null,
-                        "Water Resist"
-                    ],
-                    [
-                        10,
-                        null,
-                        "Air Resist"
+                        "Vitality"
                     ]
                 ]
             }
@@ -62586,6 +62676,11 @@
                         10,
                         null,
                         "Power"
+                    ],
+                    [
+                        10,
+                        null,
+                        "Vitality"
                     ]
                 ]
             },
@@ -62598,14 +62693,19 @@
                         "Summon"
                     ],
                     [
+                        4,
+                        null,
+                        "Damage"
+                    ],
+                    [
                         20,
                         null,
                         "Power"
                     ],
                     [
-                        4,
+                        20,
                         null,
-                        "Damage"
+                        "Vitality"
                     ]
                 ]
             }

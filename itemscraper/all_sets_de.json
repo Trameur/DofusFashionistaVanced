@@ -92638,7 +92638,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "423 max."
+                        "formatted": "4BP max."
                     },
                     {
                         "int_minimum": 19,
@@ -92651,7 +92651,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "419 max."
+                        "formatted": "4Reichweite (RW) max."
                     },
                     {
                         "int_minimum": 26,
@@ -92664,7 +92664,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "426 max."
+                        "formatted": "4Beschwörungen max."
                     },
                     {
                         "int_minimum": -10,
@@ -92835,7 +92835,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "326 max."
+                        "formatted": "3Beschwörungen max."
                     },
                     {
                         "int_minimum": 23,
@@ -92848,7 +92848,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "323 max."
+                        "formatted": "3BP max."
                     },
                     {
                         "int_minimum": 19,
@@ -92861,7 +92861,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "319 max."
+                        "formatted": "3Reichweite (RW) max."
                     },
                     {
                         "int_minimum": -20,
@@ -93045,7 +93045,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "326 max."
+                        "formatted": "3Beschwörungen max."
                     },
                     {
                         "int_minimum": 1,
@@ -93227,7 +93227,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "319 max."
+                        "formatted": "3Reichweite (RW) max."
                     },
                     {
                         "int_minimum": 23,
@@ -93240,7 +93240,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "323 max."
+                        "formatted": "3BP max."
                     }
                 ],
                 "5": [
@@ -93255,7 +93255,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "326 max."
+                        "formatted": "3Beschwörungen max."
                     },
                     {
                         "int_minimum": 1,
@@ -93437,7 +93437,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "319 max."
+                        "formatted": "3Reichweite (RW) max."
                     },
                     {
                         "int_minimum": 23,
@@ -93450,7 +93450,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "323 max."
+                        "formatted": "3BP max."
                     }
                 ],
                 "6": [
@@ -93465,7 +93465,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "226 max."
+                        "formatted": "2Beschwörungen max."
                     },
                     {
                         "int_minimum": 23,
@@ -93478,7 +93478,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "223 max."
+                        "formatted": "2BP max."
                     },
                     {
                         "int_minimum": 19,
@@ -93491,7 +93491,7 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": false,
-                        "formatted": "219 max."
+                        "formatted": "2Reichweite (RW) max."
                     },
                     {
                         "int_minimum": -50,
@@ -122336,6 +122336,19 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
+                            "name": "Glück",
+                            "id": 22,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "5 Glück"
+                    },
+                    {
+                        "int_minimum": 5,
+                        "int_maximum": 0,
+                        "type": {
                             "name": "Flinkheit",
                             "id": 36,
                             "is_meta": false,
@@ -122349,55 +122362,29 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 Glück"
+                        "formatted": "5 Vitalität"
                     }
                 ],
                 "3": [
                     {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Schaden",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 Schaden"
-                    },
-                    {
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Flinkheit",
-                            "id": 36,
+                            "name": "Stärke",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Flinkheit"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Glück",
-                            "id": 22,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 Glück"
+                        "formatted": "10 Stärke"
                     },
                     {
                         "int_minimum": 10,
@@ -122416,17 +122403,28 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Stärke"
-                    }
-                ],
-                "4": [
+                        "formatted": "10 Glück"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Flinkheit",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Flinkheit"
+                    },
                     {
                         "int_minimum": 1,
                         "int_maximum": 0,
@@ -122441,30 +122439,32 @@
                         "formatted": "1 Schaden"
                     },
                     {
-                        "int_minimum": 15,
+                        "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Flinkheit",
-                            "id": 36,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Flinkheit"
-                    },
+                        "formatted": "10 Vitalität"
+                    }
+                ],
+                "4": [
                     {
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Stärke",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Glück"
+                        "formatted": "15 Stärke"
                     },
                     {
                         "int_minimum": 15,
@@ -122483,32 +122483,17 @@
                         "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "15 Stärke"
-                    }
-                ],
-                "5": [
-                    {
-                        "int_minimum": 2,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Schaden",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "2 Schaden"
+                        "formatted": "15 Glück"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 15,
                         "int_maximum": 0,
                         "type": {
                             "name": "Flinkheit",
@@ -122518,20 +122503,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Flinkheit"
+                        "formatted": "15 Flinkheit"
                     },
                     {
-                        "int_minimum": 20,
+                        "int_minimum": 1,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Schaden",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Glück"
+                        "formatted": "1 Schaden"
+                    },
+                    {
+                        "int_minimum": 15,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "15 Vitalität"
+                    }
+                ],
+                "5": [
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Stärke",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Stärke"
                     },
                     {
                         "int_minimum": 20,
@@ -122550,17 +122563,28 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Stärke"
-                    }
-                ],
-                "6": [
+                        "formatted": "20 Glück"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Flinkheit",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Flinkheit"
+                    },
                     {
                         "int_minimum": 2,
                         "int_maximum": 0,
@@ -122575,30 +122599,32 @@
                         "formatted": "2 Schaden"
                     },
                     {
-                        "int_minimum": 25,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Flinkheit",
-                            "id": 36,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Flinkheit"
-                    },
+                        "formatted": "20 Vitalität"
+                    }
+                ],
+                "6": [
                     {
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Stärke",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Glück"
+                        "formatted": "25 Stärke"
                     },
                     {
                         "int_minimum": 25,
@@ -122617,32 +122643,17 @@
                         "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "25 Stärke"
-                    }
-                ],
-                "7": [
-                    {
-                        "int_minimum": 3,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Schaden",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "3 Schaden"
+                        "formatted": "25 Glück"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 25,
                         "int_maximum": 0,
                         "type": {
                             "name": "Flinkheit",
@@ -122652,20 +122663,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Flinkheit"
+                        "formatted": "25 Flinkheit"
                     },
                     {
-                        "int_minimum": 30,
+                        "int_minimum": 2,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Schaden",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Glück"
+                        "formatted": "2 Schaden"
+                    },
+                    {
+                        "int_minimum": 25,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "25 Vitalität"
+                    }
+                ],
+                "7": [
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Stärke",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Stärke"
                     },
                     {
                         "int_minimum": 30,
@@ -122684,17 +122723,28 @@
                         "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "30 Stärke"
-                    }
-                ],
-                "8": [
+                        "formatted": "30 Glück"
+                    },
+                    {
+                        "int_minimum": 30,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Flinkheit",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "30 Flinkheit"
+                    },
                     {
                         "int_minimum": 3,
                         "int_maximum": 0,
@@ -122709,30 +122759,32 @@
                         "formatted": "3 Schaden"
                     },
                     {
-                        "int_minimum": 35,
+                        "int_minimum": 30,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Flinkheit",
-                            "id": 36,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Flinkheit"
-                    },
+                        "formatted": "30 Vitalität"
+                    }
+                ],
+                "8": [
                     {
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Stärke",
+                            "id": 45,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Glück"
+                        "formatted": "35 Stärke"
                     },
                     {
                         "int_minimum": 35,
@@ -122751,32 +122803,17 @@
                         "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "35 Stärke"
-                    }
-                ],
-                "9": [
-                    {
-                        "int_minimum": 4,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Schaden",
-                            "id": 30,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "4 Schaden"
+                        "formatted": "35 Glück"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 35,
                         "int_maximum": 0,
                         "type": {
                             "name": "Flinkheit",
@@ -122786,20 +122823,48 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Flinkheit"
+                        "formatted": "35 Flinkheit"
                     },
                     {
-                        "int_minimum": 40,
+                        "int_minimum": 3,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Glück",
-                            "id": 22,
+                            "name": "Schaden",
+                            "id": 30,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Glück"
+                        "formatted": "3 Schaden"
+                    },
+                    {
+                        "int_minimum": 35,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "35 Vitalität"
+                    }
+                ],
+                "9": [
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Stärke",
+                            "id": 45,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Stärke"
                     },
                     {
                         "int_minimum": 40,
@@ -122818,14 +122883,53 @@
                         "int_minimum": 40,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Stärke",
-                            "id": 45,
+                            "name": "Glück",
+                            "id": 22,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "40 Stärke"
+                        "formatted": "40 Glück"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Flinkheit",
+                            "id": 36,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Flinkheit"
+                    },
+                    {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Schaden",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 Schaden"
+                    },
+                    {
+                        "int_minimum": 40,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "40 Vitalität"
                     }
                 ]
             },
@@ -122876,6 +122980,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Schlagkraft"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
                     }
                 ],
                 "3": [
@@ -122893,6 +123010,19 @@
                         "formatted": "1 Beschwörung"
                     },
                     {
+                        "int_minimum": 100,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Initiative",
+                            "id": 24,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "100 Initiative"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -122906,17 +123036,17 @@
                         "formatted": "20 Schlagkraft"
                     },
                     {
-                        "int_minimum": 100,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Initiative",
-                            "id": 24,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "100 Initiative"
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
@@ -123048,6 +123178,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Schlagkraft"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
                     }
                 ],
                 "3": [
@@ -123063,6 +123206,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Beschwörung"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Schlagkraft",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Schlagkraft"
                     },
                     {
                         "int_minimum": 6,
@@ -123081,14 +123237,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Schlagkraft",
-                            "id": 32,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Schlagkraft"
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
@@ -123133,6 +123289,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Schlagkraft"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
                     }
                 ],
                 "3": [
@@ -123148,6 +123317,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "1 Beschwörung"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Schlagkraft",
+                            "id": 32,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Schlagkraft"
                     },
                     {
                         "int_minimum": 6,
@@ -123166,14 +123348,14 @@
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Schlagkraft",
-                            "id": 32,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "20 Schlagkraft"
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
@@ -123218,6 +123400,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Schlagkraft"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
                     }
                 ],
                 "3": [
@@ -123235,6 +123430,19 @@
                         "formatted": "1 Beschwörung"
                     },
                     {
+                        "int_minimum": 6,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "% KT",
+                            "id": 29,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "6% KT"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123248,17 +123456,17 @@
                         "formatted": "20 Schlagkraft"
                     },
                     {
-                        "int_minimum": 6,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "% KT",
-                            "id": 29,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "6% KT"
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
@@ -123308,14 +123516,14 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Resistenz gegen Feuerschaden",
-                            "id": 14,
+                            "name": "Resistenz gegen Luftschaden",
+                            "id": 60,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "5 Resistenz gegen Feuerschaden"
+                        "formatted": "5 Resistenz gegen Luftschaden"
                     },
                     {
                         "int_minimum": 5,
@@ -123334,60 +123542,6 @@
                         "int_minimum": 5,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Resistenz gegen Luftschaden",
-                            "id": 60,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "5 Resistenz gegen Luftschaden"
-                    }
-                ],
-                "3": [
-                    {
-                        "int_minimum": 1,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "RW",
-                            "id": 31,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "1 RW"
-                    },
-                    {
-                        "int_minimum": 20,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Weisheit",
-                            "id": 10,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "20 Weisheit"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
-                            "name": "Resistenz gegen Erdschaden",
-                            "id": 15,
-                            "is_meta": false,
-                            "is_active": false
-                        },
-                        "ignore_int_min": false,
-                        "ignore_int_max": true,
-                        "formatted": "10 Resistenz gegen Erdschaden"
-                    },
-                    {
-                        "int_minimum": 10,
-                        "int_maximum": 0,
-                        "type": {
                             "name": "Resistenz gegen Feuerschaden",
                             "id": 14,
                             "is_meta": false,
@@ -123395,7 +123549,35 @@
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Resistenz gegen Feuerschaden"
+                        "formatted": "5 Resistenz gegen Feuerschaden"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
+                    }
+                ],
+                "3": [
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Resistenz gegen Luftschaden",
+                            "id": 60,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Resistenz gegen Luftschaden"
                     },
                     {
                         "int_minimum": 10,
@@ -123414,14 +123596,66 @@
                         "int_minimum": 10,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Resistenz gegen Luftschaden",
-                            "id": 60,
+                            "name": "Resistenz gegen Feuerschaden",
+                            "id": 14,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "10 Resistenz gegen Luftschaden"
+                        "formatted": "10 Resistenz gegen Feuerschaden"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Resistenz gegen Erdschaden",
+                            "id": 15,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Resistenz gegen Erdschaden"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Weisheit",
+                            "id": 10,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Weisheit"
+                    },
+                    {
+                        "int_minimum": 1,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "RW",
+                            "id": 31,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "1 RW"
+                    },
+                    {
+                        "int_minimum": 20,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
@@ -123466,6 +123700,19 @@
                         "ignore_int_min": false,
                         "ignore_int_max": true,
                         "formatted": "10 Schlagkraft"
+                    },
+                    {
+                        "int_minimum": 10,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Vitalität",
+                            "id": 9,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "10 Vitalität"
                     }
                 ],
                 "3": [
@@ -123483,6 +123730,19 @@
                         "formatted": "1 Beschwörung"
                     },
                     {
+                        "int_minimum": 4,
+                        "int_maximum": 0,
+                        "type": {
+                            "name": "Schaden",
+                            "id": 30,
+                            "is_meta": false,
+                            "is_active": false
+                        },
+                        "ignore_int_min": false,
+                        "ignore_int_max": true,
+                        "formatted": "4 Schaden"
+                    },
+                    {
                         "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
@@ -123496,17 +123756,17 @@
                         "formatted": "20 Schlagkraft"
                     },
                     {
-                        "int_minimum": 4,
+                        "int_minimum": 20,
                         "int_maximum": 0,
                         "type": {
-                            "name": "Schaden",
-                            "id": 30,
+                            "name": "Vitalität",
+                            "id": 9,
                             "is_meta": false,
                             "is_active": false
                         },
                         "ignore_int_min": false,
                         "ignore_int_max": true,
-                        "formatted": "4 Schaden"
+                        "formatted": "20 Vitalität"
                     }
                 ]
             },
