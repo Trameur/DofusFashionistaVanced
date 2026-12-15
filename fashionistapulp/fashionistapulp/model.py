@@ -25,8 +25,8 @@ from copy import deepcopy
 
 from . import dracorune_terms, dracorunes, transcendence
 from .transcendence_terms import (TRANSCENDENCE_VERSIONS, class_key, copy_runes,
-                                  copy_takes_rune, dracorune_kind, hall_rows, rune_fits,
-                                  runes_by_stat)
+                                  copy_takes_rune, dracorune_kind, hall_rows, rune_allowed_on,
+                                  rune_fits, runes_by_stat)
 from .exo_options import EXO_OPTIONS, exo_count, forgeable_type
 from .game_versions import get_game_version, main_game
 from .item_effects import effect_term, load_effect_table
@@ -73,8 +73,22 @@ EXO_PLACEMENT_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
 EXO_PLACEMENT_PREFIX = 'exoon'
+TRANSCENDENCE_LOCKS = 'transcendence_locks'
+EXO_LOCKS = 'exo_locks'
+ADDITION_BANS = 'addition_bans'
+BANNED_DRACORUNE = 'dracorune'
+BANNED_TRANSCENDENCE = 'transcendence'
 REQUIRED_PASSIVES_OPTION = 'required_passives'
 PASSIVE_PREFIX = 'passive'
+
+
+def banned_items(options, kind):
+    """Ids of the pieces the build keeps free of that kind of addition, BANNED_DRACORUNE or BANNED_TRANSCENDENCE."""
+    bans = (options or {}).get(ADDITION_BANS)
+    if not isinstance(bans, dict):
+        return set()
+    return {item_id for item_id, kinds in bans.items()
+            if isinstance(item_id, int) and isinstance(kinds, (list, tuple)) and kind in kinds}
 
 
 def _positive_count(options, key):
@@ -1163,8 +1177,35 @@ class Model:
         self._transcendence_terms = []
         self._transcendence_constraints = []
         self._transcendence_variables = []
+        self._transcendence_forced = {}
         self.transcendence_columns = {}
         self.transcendence_classes = {}
+
+    def _locked_equips(self, model_input):
+        return ((getattr(self, 'input', None) or {}).get('locked_equips')
+                or model_input.locked_equips or {})
+
+    def _forced_transcendences(self, model_input, pool, candidates, by_stat):
+        """{item id: rune} the locked pieces already carry, the entries that no longer fit or that a locked Dracorune blocks being left out."""
+        locks = (model_input.options or {}).get(TRANSCENDENCE_LOCKS)
+        if not locks or not isinstance(locks, dict):
+            return {}
+        locked = self._locked_equips(model_input)
+        runes = {rune['id']: rune for group in by_stat.values() for rune in group}
+        kinds = {}
+        for item_id, key in getattr(self, '_dracorune_forced', None) or {}:
+            kinds.setdefault(item_id, set()).add(dracorune_kind(key))
+        forced = {}
+        for slot, rune_id in sorted(locks.items(), key=repr):
+            item_id = locked.get(slot)
+            rune = runes.get(rune_id) if isinstance(rune_id, int) else None
+            if (rune is None or item_id not in pool or item_id in forced
+                    or not rune_fits(rune, candidates[item_id].get(rune['stat_key']))
+                    or not all(rune_allowed_on(kind, rune['stat_key'])
+                               for kind in kinds.get(item_id, ()))):
+                continue
+            forced[item_id] = rune
+        return forced
 
     def _forced_dracorunes(self, model_input, pool):
         """{(item id, variant key): copies} the locked pieces already carry, the entries that no longer fit being left out."""
@@ -1263,7 +1304,9 @@ class Model:
         if not count or not candidates:
             return
         wearable = [item for item in self.items_list if self._could_be_worn(item)]
-        pool = {item.id: candidates[item.id] for item in wearable if item.id in candidates}
+        banned = banned_items(model_input.options, BANNED_DRACORUNE)
+        pool = {item.id: candidates[item.id] for item in wearable
+                if item.id in candidates and item.id not in banned}
         forced = self._forced_dracorunes(model_input, pool)
         count = max(count, sum(forced.values()))
         self._dracorune_setup = (count, model_input, for_minimums)
@@ -1320,19 +1363,22 @@ class Model:
 
     def _add_transcendence_terms(self, model_input):
         """Up to N worn copies take a transcendence rune: a column per rune of each one-slot type or class of ring copies, their Hall rows, the exo rows and the count row."""
-        count = transcendence_count(model_input.options)
         candidates = getattr(self, 'transcendence_candidates', None)
         by_stat = getattr(self, 'transcendence_runes', None)
-        if not count or not candidates or not by_stat:
+        if not candidates or not by_stat:
             return
         wearable = [item for item in self.items_list if self._could_be_worn(item)]
-        pool = sorted(item.id for item in wearable if item.id in candidates)
-        if not pool:
+        banned = banned_items(model_input.options, BANNED_TRANSCENDENCE)
+        pool = sorted(item.id for item in wearable if item.id in candidates and item.id not in banned)
+        forced = self._forced_transcendences(model_input, set(pool), candidates, by_stat)
+        self._transcendence_forced = forced
+        count = max(transcendence_count(model_input.options), len(forced))
+        if not count or not pool:
             return
         context = self.dracorune_context(model_input, wearable)
         upper, capped = self._transcendence_stats(context)
         upper &= set(by_stat)
-        if not upper:
+        if not upper and not forced:
             return
         pinned, free_weights, bounded_weights = self._transcendence_dominance(context)
         draconized = self._dracorune_columns_by_item()
@@ -1342,12 +1388,16 @@ class Model:
         for item_id in pool:
             kept = copy_runes(by_stat, candidates[item_id], upper, capped, pinned,
                               free_weights, item_id in draconized, bounded_weights)
+            if item_id in forced and forced[item_id] not in kept:
+                kept = list(kept) + [forced[item_id]]
             if kept and self._single_slot_type(item_id):
                 slots.setdefault(self._type_of(item_id), []).append((item_id, kept))
                 continue
             kept_stats = {rune['stat_key'] for rune in kept}
             key = (item_id in draconized, class_key(by_stat, candidates[item_id], kept_stats),
                    tuple(rune['id'] for rune in kept))
+            if item_id in forced:
+                key += (item_id,)
             if kept:
                 classes.setdefault(key, []).append(item_id)
                 kept_runes[key] = kept
@@ -1374,6 +1424,7 @@ class Model:
                 rows[stat.name].expr.addterm(column, rune['bonus'])
                 self._transcendence_terms.append((rows[stat.name], column))
                 class_columns.append((column, rune))
+            self._force_transcendence_columns(members, class_columns)
             if class_columns:
                 self.transcendence_classes[number] = list(members)
                 self._add_transcendence_class_rows(
@@ -1381,10 +1432,21 @@ class Model:
                     [entry for item_id in members for entry in draconized.get(item_id, ())])
                 every.extend(class_columns)
         for offset, type_name in enumerate(sorted(slots)):
-            every.extend(self._add_transcendence_slot(
-                len(classes) + offset, slots[type_name], draconized, rows))
+            slot_columns = self._add_transcendence_slot(
+                len(classes) + offset, slots[type_name], draconized, rows)
+            self._force_transcendence_columns([item_id for item_id, _kept in slots[type_name]],
+                                              slot_columns)
+            every.extend(slot_columns)
         if every:
             self._add_transcendence_global_rows(every, count, wearable)
+
+    def _force_transcendence_columns(self, members, class_columns):
+        """The column of the rune a locked member carries takes it at least once."""
+        for item_id in members:
+            rune = self._transcendence_forced.get(item_id)
+            for column, kept in class_columns:
+                if rune is not None and kept['id'] == rune['id']:
+                    column.lowBound = 1
 
     def _type_of(self, item_id):
         return self.structure.get_type_name_by_id(self.structure.get_item_by_id(item_id).type)
@@ -1595,6 +1657,7 @@ class Model:
         self._exo_placement_terms = []
         self._exo_placement_constraints = []
         self._exo_placement_variables = []
+        self._exo_forced = {}
         self.exo_placement_columns = {}
 
     def _exo_placement_column(self, name):
@@ -1607,8 +1670,35 @@ class Model:
         self.problem.pulp_lp.addConstraint(constraint, name)
         self._exo_placement_constraints.append(name)
 
+    def _forced_exos(self, model_input):
+        """{item id: stat key} of the exos the locked pieces already carry, the entries that no longer fit, that a locked rune or a worn exo of their stat already gives, being left out."""
+        options = model_input.options or {}
+        locks = options.get(EXO_LOCKS)
+        candidates = getattr(self, 'exo_candidates', None) or {}
+        if not locks or not isinstance(locks, dict) or not candidates:
+            return {}
+        locked = self._locked_equips(model_input)
+        runes = getattr(self, '_transcendence_forced', None) or {}
+        given = {rune['stat_key'] for rune in runes.values()}
+        carriers = getattr(self, '_exo_carriers', None) or {}
+        given |= {key for key, ids in carriers.items() if ids & set(locked.values())}
+        if options.get('mp_exo') == 'gelano':
+            given.add('mp')
+        items = {item.id: item for item in self.items_list}
+        forced = {}
+        for slot, key in sorted(locks.items(), key=repr):
+            item_id = locked.get(slot)
+            lines = candidates.get(item_id)
+            if (key not in self._EXO_STAT_KEYS or lines is None or lines.get(key)
+                    or key in given or item_id in runes or item_id in forced
+                    or item_id not in items or not self._could_be_worn(items[item_id])):
+                continue
+            forced[item_id] = key
+            given.add(key)
+        return forced
+
     def _exo_placement_groups(self, keys):
-        """{group: [(item id, stats it may take an exo on)]} of the worn candidates: a one-slot type, or the copies of a rune class, or the other copies of a type, sharing the same stats."""
+        """{group: [(item id, stats it may take an exo on)]} of the worn candidates: a one-slot type, or the copies of a rune class, or the other copies of a type, sharing the same stats; a locked exo's piece in a group of its own."""
         candidates = getattr(self, 'exo_candidates', None) or {}
         rune_group = {item_id: number for number, members in self.transcendence_classes.items()
                       for item_id in members}
@@ -1626,14 +1716,20 @@ class Model:
                 group = ('class', rune_group[item.id], stats)
             else:
                 group = ('free', self._type_of(item.id), stats)
+            if item.id in self._exo_forced:
+                group += ('locked', item.id)
             groups.setdefault(group, []).append((item.id, stats))
         return groups
 
     def _add_exo_placement_terms(self, model_input):
         """Each exo an option asks for takes a worn candidate without a line of its stat, and a piece holds one rune or one exo: a column per stat and group of pieces the exo sees alike, the rune rows of the pieces' class taking those exos too."""
         options = model_input.options or {}
-        keys = [key for key in sorted(self._EXO_STAT_KEYS) if options.get('%s_exo' % key) is True]
-        if not self._exos_placed or not keys or not getattr(self, 'exo_candidates', None):
+        if not self._exos_placed or not getattr(self, 'exo_candidates', None):
+            return
+        self._exo_forced = self._forced_exos(model_input)
+        keys = [key for key in sorted(self._EXO_STAT_KEYS)
+                if options.get('%s_exo' % key) is True or key in self._exo_forced.values()]
+        if not keys:
             return
         runes = {rune['id']: rune for group in (self.transcendence_runes or {}).values()
                  for rune in group}
@@ -1655,6 +1751,8 @@ class Model:
                 name = '%s_%s_%d' % (EXO_PLACEMENT_PREFIX, key, number)
                 column = self._exo_placement_column(name)
                 self.exo_placement_columns[name] = (key, ids)
+                if any(self._exo_forced.get(item_id) == key for item_id in ids):
+                    self._force_exo_column(column, key)
                 if len(ids) < len(entries):
                     self._add_exo_placement_row(
                         column - pulp.lpSum(copies[item_id] for item_id in ids) <= 0,
@@ -1681,6 +1779,18 @@ class Model:
                 self._exo_placement_terms.append((row, column))
             self._add_exo_placement_row(pulp.lpSum(placed[key]) <= 1,
                                         '%s_once_%s' % (EXO_PLACEMENT_PREFIX, key))
+
+    def _force_exo_column(self, column, key):
+        """A locked exo is placed, counted, and no worn piece carries one of its stat beside it."""
+        column.lowBound = 1
+        stat_id = self.structure.get_stat_by_key(key).id
+        self._add_exo_placement_row(column - self.problem.pulp_vars['exo_%s' % stat_id] <= 0,
+                                    '%s_lock_%s' % (EXO_PLACEMENT_PREFIX, key))
+        carriers = [self._presence(item.id) for item in self.items_list
+                    if item.id in (getattr(self, '_exo_carriers', None) or {}).get(key, ())]
+        if carriers:
+            self._add_exo_placement_row(column + pulp.lpSum(carriers) <= 1,
+                                        '%s_lock_carrier_%s' % (EXO_PLACEMENT_PREFIX, key))
 
     def _add_exo_placement_class_rows(self, number, class_groups, rune_columns):
         """T1 to T4 of a rune class with its exos: the runes and exos fit on the class copies, and the runes a Dracorune kind blocks with the exos of one group fit on the copies that kind leaves plus those of the group; exact as a class is ring copies, two at most, so one exo beside a blocked rune."""
