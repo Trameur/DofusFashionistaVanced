@@ -353,6 +353,10 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     margin-top: 4px;
 }
 
+.solution-weapon-forge-label[for] {
+    flex: 1 0 100%;
+}
+
 .solution-weapon-forge-select {
     font-size: 0.85em;
     max-width: 100%;

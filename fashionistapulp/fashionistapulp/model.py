@@ -1689,7 +1689,8 @@ class Model:
         for slot, key in sorted(locks.items(), key=repr):
             item_id = locked.get(slot)
             lines = candidates.get(item_id)
-            if (key not in self._EXO_STAT_KEYS or lines is None or lines.get(key)
+            if (not isinstance(key, str) or key not in self._EXO_STAT_KEYS
+                    or lines is None or lines.get(key)
                     or key in given or item_id in runes or item_id in forced
                     or item_id not in items or not self._could_be_worn(items[item_id])):
                 continue

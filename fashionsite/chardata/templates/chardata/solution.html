@@ -2224,10 +2224,10 @@
                 updateLockEmptyState(lockEmptyButton);
             });
 
-            $(".solution-weapon-forge-select").click(function(e) {
+            $(".solution-weapon-forge-select:not(.solution-additions-select)").click(function(e) {
                 e.stopPropagation();
             }).change(function() {
-                var selects = $(".solution-weapon-forge-select");
+                var selects = $(".solution-weapon-forge-select:not(.solution-additions-select)");
                 var choice = {};
                 choice[$(this).data('kind')] = $(this).val();
                 selects.prop('disabled', true);

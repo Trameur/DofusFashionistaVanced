@@ -68,7 +68,8 @@ class ALockedExoStaysOnItsPieceTests(BetaModelTestCase):
         self.assert_ignored({'hat': 'ap'}, locked={})
 
     def test_an_unreadable_or_unknown_entry_is_ignored(self):
-        for locks in ({'hat': None}, {'hat': 'vit'}, {'hat': 1}, {None: 'ap'}, 'hat', []):
+        for locks in ({'hat': None}, {'hat': 'vit'}, {'hat': 1}, {None: 'ap'}, 'hat', [],
+                      {'hat': ['ap']}):
             with self.subTest(locks=locks):
                 self.assert_ignored(locks)
 

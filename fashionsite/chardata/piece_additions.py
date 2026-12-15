@@ -117,7 +117,7 @@ def valid_exo_locks(locks, inclusions, version, runes=None):
     found = {}
     for slot, key in sorted(locks.items(), key=repr):
         item = _item(version, inclusions, slot)
-        if (item is None or slot in runes or key in taken
+        if (not isinstance(key, str) or item is None or slot in runes or key in taken
                 or key not in fitting_exos(version, item)):
             continue
         found[slot] = key
@@ -147,7 +147,7 @@ def valid_bans(bans, version):
                 or not isinstance(kinds, (list, tuple))
                 or structure.get_item_by_id(item_id) is None):
             continue
-        kept = sorted(kind for kind in set(kinds) if kind in offered)
+        kept = sorted({kind for kind in kinds if isinstance(kind, str) and kind in offered})
         if kept:
             found[item_id] = kept
     return found

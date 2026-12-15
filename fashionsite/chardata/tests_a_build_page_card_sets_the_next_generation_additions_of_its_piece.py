@@ -1,13 +1,18 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Each worn piece's card offers the rune and the exo a locked piece keeps and the additions any piece may be barred from; a bar is stored by item id, reaches the solver and stays out of a version copy."""
 
+import os
+import re
 from types import SimpleNamespace
+
+from django.contrib.auth.models import User
 
 from django.template.loader import render_to_string
 from django.utils.translation import override
 
 from chardata.models import Char
-from chardata.piece_additions import card_controls, fitting_exos, fitting_runes, valid_bans
+from chardata.piece_additions import (card_controls, fitting_exos, fitting_runes,
+                                      model_options, valid_bans)
 from chardata.tests_a_locked_piece_keeps_the_rune_and_exo_picked_for_it import _Additions
 from chardata.version_copy import _without_source_options
 
@@ -50,7 +55,15 @@ class BarringAPieceFromAnAdditionTests(_Additions):
     def test_an_unreadable_bar_is_left_out(self):
         self.assertEqual({}, valid_bans({'1': ['dracorune'], self.cloak.id: 'dracorune',
                                          -3: ['dracorune'], True: ['dracorune']}, 'beta'))
+        self.assertEqual({}, valid_bans({self.cloak.id: [['dracorune'], {'kind': 1}]}, 'beta'))
         self.assertEqual({}, valid_bans({self.cloak.id: ['dracorune']}, 'retro'))
+
+    def test_an_unreadable_lock_is_left_out(self):
+        locked = {'hat': self.hat.id}
+        for options in ({'exo_locks': {'hat': ['ap']}}, {'exo_locks': {'hat': {'ap': 1}}},
+                        {'transcendence_locks': {'hat': [self.rune]}}):
+            with self.subTest(options=options):
+                self.assertEqual({}, model_options(options, locked, 'beta'))
 
 
 class TheCardControlsTests(_Additions):
@@ -99,3 +112,51 @@ class TheCardControlsTests(_Additions):
         empty = SimpleNamespace(slot='hat', id=None, item_added=False)
         card_controls(char, [empty])
         self.assertIsNone(empty.addition_controls)
+
+
+class TheEndpointTests(_Additions):
+
+    def test_another_account_or_a_get_changes_nothing(self):
+        char = self.solved()
+        self.lock(char, 'hat', self.hat)
+        before = Char.objects.get(id=char.id).options
+        self.assertEqual(405, self.client.get('/beta/setpieceadditions/%d/' % char.id,
+                                              {'item_id': self.cloak.id, 'bar': 'dracorune',
+                                               'barred': 'true'}).status_code)
+        stranger = User.objects.create_user('stranger', 's@x.test', 'pw-42-solid')
+        self.client.force_login(stranger)
+        for fields in (dict(item_id=self.cloak.id, bar='dracorune', barred='true'),
+                       dict(slot='hat', item_id=self.hat.id, transcendence=self.rune),
+                       dict(slot='hat', item_id=self.hat.id, exo=self.exo)):
+            with self.subTest(fields=fields):
+                self.assertEqual(403, self.post(char, **fields).status_code)
+        self.assertEqual(before, Char.objects.get(id=char.id).options)
+
+
+class TheCardSelectsTests(_Additions):
+
+    def test_the_weapon_element_handler_leaves_the_addition_selects_alone(self):
+        path = os.path.join(os.path.dirname(__file__), 'templates', 'chardata', 'solution.html')
+        with open(path, encoding='utf-8') as handle:
+            page = handle.read()
+        bound = re.findall(r'\$\("([^"]*)"\)\.click\(function\(e\) \{\s*e\.stopPropagation\(\);\s*'
+                           r'\}\)\.change\(function\(\) \{\s*var selects = \$\("([^"]*)"\)', page)
+        self.assertEqual(1, len(bound))
+        for selector in bound[0]:
+            self.assertIn('.solution-weapon-forge-select', selector)
+            self.assertIn(':not(.solution-additions-select)', selector)
+
+    def test_every_select_of_a_card_has_its_label_on_the_line_above(self):
+        path = os.path.join(os.path.dirname(__file__), 'static', 'chardata', 'solution.css')
+        with open(path, encoding='utf-8') as handle:
+            css = handle.read()
+        rule = re.search(r'\.solution-weapon-forge-label\[for\]\s*\{([^}]*)\}', css)
+        self.assertIsNotNone(rule)
+        self.assertIn('flex: 1 0 100%', rule.group(1))
+        for name in ('solution_item.html', 'solution_additions.html'):
+            path = os.path.join(os.path.dirname(__file__), 'templates', 'chardata', name)
+            with open(path, encoding='utf-8') as handle:
+                labels = re.findall(r'<label class="solution-weapon-forge-label"[^>]*>', handle.read())
+            with self.subTest(name=name):
+                self.assertTrue(labels)
+                self.assertTrue(all(' for="' in label for label in labels))
