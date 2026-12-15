@@ -18,6 +18,104 @@
     15
    ],
    "description": {
+    "de": "Inflicts Earth damage (allies and enemies).",
+    "en": "Inflicts Earth damage (allies and enemies).",
+    "es": "Ocasiona daños de tierra (aliados y enemigos).",
+    "fr": "Occasionne des dommages Terre (alliés et ennemis).",
+    "pt": "Inflige danos de terra (aliados e inimigos)."
+   },
+   "id": 13873,
+   "kind": {
+    "de": "Bellaphone",
+    "en": "Bellaphone",
+    "es": "Belíade",
+    "fr": "Bellaphone",
+    "pt": "Beléfone"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    51,
+    101
+   ],
+   "name": {
+    "de": "Xylem",
+    "en": "Xylem",
+    "es": "Xilema",
+    "fr": "Xylème",
+    "pt": "Xilema"
+   },
+   "per_target": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "per_turn": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "range": [
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "stacks": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
     "de": "Inflicts Water damage (allies and enemies).",
     "en": "Inflicts Water damage (allies and enemies).",
     "es": "Ocasiona daños de agua (aliados y enemigos).",
@@ -116,13 +214,13 @@
     15
    ],
    "description": {
-    "de": "Inflicts Earth damage (allies and enemies).",
-    "en": "Inflicts Earth damage (allies and enemies).",
-    "es": "Ocasiona daños de tierra (aliados y enemigos).",
-    "fr": "Occasionne des dommages Terre (alliés et ennemis).",
-    "pt": "Inflige danos de terra (aliados e inimigos)."
+    "de": "Inflicts Air damage (allies and enemies).",
+    "en": "Inflicts Air damage (allies and enemies).",
+    "es": "Ocasiona daños de aire (aliados y enemigos).",
+    "fr": "Occasionne des dommages Air (alliés et ennemis).",
+    "pt": "Inflige danos de ar (aliados e inimigos)."
    },
-   "id": 13873,
+   "id": 13875,
    "kind": {
     "de": "Bellaphone",
     "en": "Bellaphone",
@@ -139,52 +237,44 @@
     101
    ],
    "name": {
-    "de": "Xylem",
-    "en": "Xylem",
-    "es": "Xilema",
-    "fr": "Xylème",
-    "pt": "Xilema"
+    "de": "Zephyr",
+    "en": "Zephyr",
+    "es": "Céfiro",
+    "fr": "Zéphyr",
+    "pt": "Zéfiro"
    },
-   "per_target": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    2
-   ],
    "per_turn": [
     2,
     2,
     2,
     2,
     2,
-    3
+    2
    ],
    "range": [
     [
-     1,
+     0,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
      4
     ],
     [
-     1,
+     0,
      4
     ],
     [
-     1,
-     5
-    ],
-    [
-     1,
-     6
-    ],
-    [
-     1,
-     7
-    ],
-    [
-     1,
-     8
+     0,
+     4
     ]
    ],
    "stacks": [
@@ -276,96 +366,6 @@
     1,
     1,
     1
-   ]
-  },
-  {
-   "ap": [
-    3,
-    3,
-    3,
-    3,
-    3,
-    3
-   ],
-   "crit": [
-    15,
-    15,
-    15,
-    15,
-    15,
-    15
-   ],
-   "description": {
-    "de": "Inflicts Air damage (allies and enemies).",
-    "en": "Inflicts Air damage (allies and enemies).",
-    "es": "Ocasiona daños de aire (aliados y enemigos).",
-    "fr": "Occasionne des dommages Air (alliés et ennemis).",
-    "pt": "Inflige danos de ar (aliados e inimigos)."
-   },
-   "id": 13875,
-   "kind": {
-    "de": "Bellaphone",
-    "en": "Bellaphone",
-    "es": "Belíade",
-    "fr": "Bellaphone",
-    "pt": "Beléfone"
-   },
-   "levels": [
-    1,
-    1,
-    1,
-    1,
-    51,
-    101
-   ],
-   "name": {
-    "de": "Zephyr",
-    "en": "Zephyr",
-    "es": "Céfiro",
-    "fr": "Zéphyr",
-    "pt": "Zéfiro"
-   },
-   "per_turn": [
-    2,
-    2,
-    2,
-    2,
-    2,
-    2
-   ],
-   "range": [
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     4
-    ]
-   ],
-   "stacks": [
-    -1,
-    -1,
-    -1,
-    -1,
-    -1,
-    -1
    ]
   },
   {
