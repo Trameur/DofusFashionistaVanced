@@ -19,6 +19,7 @@ import jsonpickle
 
 from chardata.translation_util import localized_stat_name, singular_stat_label
 from chardata.dracorune_locks import lock_rune, locked_runes, rune_slots
+from chardata.piece_additions import locked_additions
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
     set_inclusions_dict_and_check_exclusions,
@@ -257,11 +258,14 @@ def lock_section_state(char):
     stored = {slot: stored.get(slot, '') for slot in slots}
     pieces = {}
     runes = locked_runes(char)
+    additions = locked_additions(char)
     for slot in slots:
         item = structure.get_item_by_id(stored[slot]) if stored[slot] != '' else None
         pieces[slot] = _piece(structure, item) if item is not None else None
         if pieces[slot] is not None and slot in runes:
             pieces[slot]['dracorune'], pieces[slot]['dracorune_label'] = runes[slot]
+        if pieces[slot] is not None and slot in additions:
+            pieces[slot]['addition_labels'] = additions[slot]
     names = [pieces[slot]['name'] for slot in slots if pieces[slot] is not None]
     if names:
         summary = _('%(name)s: %(value)s') % {

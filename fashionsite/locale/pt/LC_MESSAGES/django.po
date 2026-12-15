@@ -10176,6 +10176,31 @@ msgstr "Cada peça forjamagificável pode ter um exo, PA, PM ou Alcance, sem lim
 msgid "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune."
 msgstr "Cada exo vai em sua própria peça forjamagificável que não tem linha dessa característica, e essa peça então não recebe runa de transcendência."
 
+#: chardata/templates/chardata/solution_additions.html
+msgid "Next generation"
+msgstr "Próxima geração"
+
+#: chardata/templates/chardata/solution_additions.html
+msgid "Transcendence rune"
+msgstr "Runa de transcendência"
+
+#: chardata/piece_additions.py
+#: chardata/templates/chardata/solution_additions.html
+msgid "Optimizer's choice"
+msgstr "Escolha do otimizador"
+
+#: chardata/templates/chardata/solution_additions.html
+msgid "Lock the piece to keep a rune or an exo on it."
+msgstr "Trave a peça para manter nela uma runa ou um exo."
+
+#: chardata/piece_additions.py
+msgid "No Dracorune"
+msgstr "Sem Dracorruna"
+
+#: chardata/piece_additions.py
+msgid "No transcendence rune"
+msgstr "Sem runa de transcendência"
+
 #: chardata/solution_result.py
 #, python-format
 msgid "%(item)s, exo"

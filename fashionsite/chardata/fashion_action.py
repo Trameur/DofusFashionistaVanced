@@ -35,6 +35,7 @@ from chardata.crit_curve import SCOPE_LEVEL as CRIT_SCOPE_LEVEL, VERSIONS as CRI
 from chardata.data_versions import current_data_version
 
 from chardata.dracorune_locks import KEY as LOCKS_KEY, valid_locks
+from chardata import piece_additions
 from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
                                   get_empty_slots)
 from chardata.inventory_solver import (get_inventory_solver_settings,
@@ -208,7 +209,10 @@ def get_options(request, char_id):
     locks = (valid_locks(options[LOCKS_KEY], get_inclusions_dict(char), char.game_version)
              if LOCKS_KEY in options else {})
     model_options.update(dracorune_model_option(options, char.game_version, locks))
-    model_options.update(transcendence_model_option(options, char.game_version))
+    additions = piece_additions.model_options(options, get_inclusions_dict(char), char.game_version)
+    model_options.update(transcendence_model_option(
+        options, char.game_version, additions.get(piece_additions.TRANSCENDENCE_LOCKS)))
+    model_options.update(additions)
     model_options.update(required_passives_model_option(options))
     return model_options
 
@@ -219,9 +223,9 @@ def required_passives_model_option(options):
     return {REQUIRED_PASSIVES_OPTION: required} if required else {}
 
 
-def transcendence_model_option(options, game_version):
-    """The transcendence runes a build allows, only when it allows some and the version offers them and can read its runes file."""
-    count = transcendence_count(options)
+def transcendence_model_option(options, game_version, locks=None):
+    """The transcendence runes a build allows, only when it allows some and the version offers them and can read its runes file; the runes of locked pieces count in them."""
+    count = max(transcendence_count(options), len(locks or {}))
     if (not count or not transcendence_slot_count(game_version)
             or not readable_transcendence_runes(game_version)):
         return {}

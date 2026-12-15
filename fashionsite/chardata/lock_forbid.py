@@ -18,6 +18,7 @@ import logging
 import pickle
 from chardata.char_blobs import read_char_blob
 from chardata.dracorune_locks import drop_changed_locks, record_lock
+from chardata import piece_additions
 
 from fashionistapulp.structure import (fits_the_class, fits_the_level,
                                        fits_the_wearer, get_structure)
@@ -508,6 +509,7 @@ def set_inclusions_dict_and_check_exclusions(char, inclusions_dict):
     for slot, item_id in get_inclusions_dict(char).items():
         if item_id and before.get(slot) != item_id:
             record_lock(char, slot, item_id)
+            piece_additions.record_lock(char, slot, item_id)
 
 def get_all_inclusions_en_names(char):
     item_dict = get_inclusions_dict(char)
@@ -587,6 +589,7 @@ def set_item_included(char, item_id, slot, included):
     _save_inclusion_dict(char, inclusions)
     if included:
         record_lock(char, slot, _as_item_id(item_id))
+        piece_additions.record_lock(char, slot, _as_item_id(item_id))
     return True
 
 def get_all_exclusions_with_names(char, language):
@@ -656,6 +659,7 @@ def _save_inclusion_dict(char, inclusions):
     inclusions = {slot: int(value)
                   for slot, value in list(inclusions.items()) if value != ''}
     drop_changed_locks(char, inclusions)
+    piece_additions.drop_changed_locks(char, inclusions)
     char.inclusions = pickle.dumps(inclusions)
     char.save()
 

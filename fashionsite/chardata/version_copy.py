@@ -8,6 +8,7 @@ from django.db import transaction
 from django.urls import NoReverseMatch, reverse
 
 from chardata.anon_projects import get_anon_char_id, remember_anon_char
+from chardata import piece_additions
 from chardata.char_blobs import read_char_blob
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
@@ -185,7 +186,8 @@ def _without_source_options(options):
     if not isinstance(options, dict):
         return options
     return {key: value for key, value in options.items()
-            if key not in _INVENTORY_OPTIONS_OF_THE_SOURCE and key != 'dracorune_locks'}
+            if key not in _INVENTORY_OPTIONS_OF_THE_SOURCE and key != 'dracorune_locks'
+            and key not in piece_additions.KEYS}
 
 
 def _default_exclusion_ankama_ids(game_version):

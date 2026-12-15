@@ -43,6 +43,7 @@ from chardata.character_assets import asset_formats, asset_token, preload_links
 from chardata.char_blobs import read_char_blob
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
+from chardata import piece_additions
 from chardata.encoded_char_id import encode_char_id
 from chardata.fashion_action import (continuation_input, fashion, get_options, search_gap,
                                      searched_seconds)
@@ -896,6 +897,13 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                                          gender=char.gender or 0,
                                          char_name=char.char_name or '')
         solution_params = solution_result.get_params()
+        if not is_guest and not is_generation_snapshot:
+            try:
+                piece_additions.card_controls(char, [
+                    item for section in solution_params['item_sections']
+                    for column in section for item in column])
+            except Exception:
+                logger.exception('Failed to build the next generation controls (char %s)', char.id)
         solution_params['theoretical_build'] = _theoretical_build(
             char, generation.minimal_solution if generation is not None else char.minimal_solution,
             solution, refresh_base_stats=snapshot_solution is None)
@@ -1357,6 +1365,29 @@ def set_weapon_forge(request, char_id):
             choice[kind] = entry
     char.weapon_forge = weapon_forge.write_choice(choice)
     char.save(update_fields=['weapon_forge'])
+    remove_cache_for_char(char.id)
+    return HttpResponseText('ok')
+
+
+@require_POST
+def set_piece_additions(request, char_id):
+    """Keeps a transcendence rune or an exo on a locked piece, or bars a piece from a kind of addition, for the next generation."""
+    char = get_char_or_raise(request, char_id)
+    post = request.POST
+    try:
+        item_id = int(post.get('item_id', ''))
+        if 'transcendence' in post:
+            rune_id = int(post['transcendence']) if post['transcendence'] else None
+            done = piece_additions.lock_transcendence(char, post.get('slot'), item_id, rune_id)
+        elif 'exo' in post:
+            done = piece_additions.lock_exo(char, post.get('slot'), item_id, post['exo'] or None)
+        else:
+            done = piece_additions.bar_addition(char, item_id, post.get('bar'),
+                                                post.get('barred') == 'true')
+    except ValueError:
+        done = False
+    if not done:
+        return HttpResponseBadRequest()
     remove_cache_for_char(char.id)
     return HttpResponseText('ok')
 

@@ -1916,6 +1916,34 @@
             } else {
                 button.css({opacity: 0.3}).attr('aria-pressed', 'false');
             }
+            syncAdditions(key);
+        }
+
+        function showAddition(select) {
+            select.siblings('.solution-weapon-forge-current').text(select.find('option:selected').text());
+        }
+
+        // Locking keeps the rune and the exo the solve put on the piece, as the server records them
+        function syncAdditions(key) {
+            var box = $("#additions-" + key);
+            var locked = !!itemIsLocked[key];
+            if (!box.length || box.data('locked') === locked) {
+                return;
+            }
+            var first = box.data('locked') === undefined;
+            box.data('locked', locked);
+            box.find('.solution-additions-note').prop('hidden', locked);
+            box.find('.solution-additions-select').each(function() {
+                var select = $(this);
+                select.prop('disabled', !locked);
+                if (!first) {
+                    var kept = locked && select.find('option').filter(function() {
+                        return this.value !== '' && this.value === String(select.data('solved'));
+                    }).length ? String(select.data('solved')) : '';
+                    select.val(kept).data('kept', kept);
+                    showAddition(select);
+                }
+            });
         }
 
         function updateForbidButtonState(button, key) {
@@ -2207,6 +2235,34 @@
                     location.reload();
                 }).fail(function() {
                     selects.prop('disabled', false);
+                });
+            });
+
+            $(".solution-additions").click(function(e) {
+                e.stopPropagation();
+            });
+            $(".solution-additions-select").change(function() {
+                var select = $(this);
+                var box = select.closest('.solution-additions');
+                var posted = {slot: box.data('slot'), item_id: box.data('item')};
+                posted[select.data('field')] = select.val();
+                box.find('.solution-additions-select').prop('disabled', true);
+                $.post(apiBase + "/setpieceadditions/{{char_id}}/", posted, function() {
+                    location.reload();
+                }).fail(function() {
+                    select.val(String(select.data('kept')));
+                    showAddition(select);
+                    box.find('.solution-additions-select').prop('disabled', !itemIsLocked[box.data('slot')]);
+                });
+            });
+            $(".solution-additions-bar").change(function() {
+                var box = $(this);
+                var card = box.closest('.solution-additions');
+                var barred = box.prop('checked');
+                $.post(apiBase + "/setpieceadditions/{{char_id}}/",
+                       {item_id: card.data('item'), bar: box.data('bar'), barred: barred},
+                       function() {}).fail(function() {
+                    box.prop('checked', !barred);
                 });
             });
 

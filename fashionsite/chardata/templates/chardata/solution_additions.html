@@ -1,0 +1,37 @@
+{% load i18n %}{% if item.addition_controls and not is_guest and not disable_solution_item_actions %}{% with controls=item.addition_controls %}
+        <div class="solution-weapon-forge solution-additions" id="additions-{{ item.slot }}" data-slot="{{ item.slot }}" data-item="{{ item.id }}">
+            <div class="solution-weapon-forge-title">{% trans "Next generation" %}</div>
+            {% if controls.runes %}
+            <div class="solution-weapon-forge-row">
+                <label class="solution-weapon-forge-label" for="addition-rune-{{ item.slot }}">{% trans "Transcendence rune" %}</label>
+                <select id="addition-rune-{{ item.slot }}" class="solution-weapon-forge-select solution-additions-select" data-field="transcendence" data-kept="{{ controls.rune }}" data-solved="{{ controls.solved_rune }}"{% if not controls.locked %} disabled{% endif %}>
+                    <option value="">{% trans "Optimizer's choice" %}</option>
+                    {% for value, text in controls.runes %}
+                    <option value="{{ value }}"{% if value == controls.rune %} selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+                <div class="solution-weapon-forge-current" aria-hidden="true">{{ controls.rune_text }}</div>
+            </div>
+            {% endif %}
+            {% if controls.exos %}
+            <div class="solution-weapon-forge-row">
+                <label class="solution-weapon-forge-label" for="addition-exo-{{ item.slot }}">{% trans "Exo" context "exo mark on an item" %}</label>
+                <select id="addition-exo-{{ item.slot }}" class="solution-weapon-forge-select solution-additions-select" data-field="exo" data-kept="{{ controls.exo }}" data-solved="{{ controls.solved_exo }}"{% if not controls.locked %} disabled{% endif %}>
+                    <option value="">{% trans "Optimizer's choice" %}</option>
+                    {% for value, text in controls.exos %}
+                    <option value="{{ value }}"{% if value == controls.exo %} selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+                <div class="solution-weapon-forge-current" aria-hidden="true">{{ controls.exo_text }}</div>
+            </div>
+            {% endif %}
+            {% if controls.runes or controls.exos %}
+            <div class="solution-weapon-forge-note solution-additions-note"{% if controls.locked %} hidden{% endif %}>{% trans "Lock the piece to keep a rune or an exo on it." %}</div>
+            {% endif %}
+            {% for kind, text, barred in controls.bans %}
+            <div class="solution-weapon-forge-row">
+                <label class="solution-weapon-forge-label solution-additions-bar-label"><input type="checkbox" class="solution-additions-bar" data-bar="{{ kind }}"{% if barred %} checked{% endif %}> {{ text }}</label>
+            </div>
+            {% endfor %}
+        </div>
+{% endwith %}{% endif %}

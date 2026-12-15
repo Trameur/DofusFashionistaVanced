@@ -32,6 +32,7 @@ from django.views.decorators.http import require_POST
 
 from chardata.inventory_solver import get_effective_stat_overrides
 from chardata.dracorune_locks import record_lock
+from chardata import piece_additions
 from chardata.lock_forbid import get_inclusions_dict, the_build_can_wear
 from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.solution import get_solution, set_solution
@@ -724,6 +725,7 @@ def switch_item(request, char_id):
     set_solution(char, result)
     if get_inclusions_dict(char).get(slot) == item.id:
         record_lock(char, slot, item.id)
+        piece_additions.record_lock(char, slot, item.id)
     remove_cache_for_char(char_id)
 
     return HttpResponseText('ok')

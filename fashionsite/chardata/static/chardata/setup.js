@@ -3202,6 +3202,9 @@ $(document).ready(function() {
             if (piece && piece.dracorune_label) {
                 byId(slot + '-name').append($('<br>'), $('<span class="small-explain"></span>').text(piece.dracorune_label));
             }
+            $.each((piece && piece.addition_labels) || [], function(i, label) {
+                byId(slot + '-name').append($('<br>'), $('<span class="small-explain"></span>').text(label));
+            });
             byId('item-level-' + slot).text(piece && piece.level !== null && piece.level !== undefined
                                             ? gettext("Lvl.") + " " + piece.level : '');
             byId('item-picture-' + slot).attr('src', (piece && piece.file) || data.images[slot]);

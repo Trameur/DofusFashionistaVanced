@@ -10260,6 +10260,31 @@ msgstr "Jedes schmiedbare Teil kann ein Exo tragen, AP, BP oder Reichweite, ohne
 msgid "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune."
 msgstr "Jedes Exo kommt auf ein eigenes schmiedbares Teil ohne Zeile dieser Eigenschaft, und dieses Teil bekommt dann keine Transzendenzrune."
 
+#: chardata/templates/chardata/solution_additions.html
+msgid "Next generation"
+msgstr "Nächste Generierung"
+
+#: chardata/templates/chardata/solution_additions.html
+msgid "Transcendence rune"
+msgstr "Transzendenzrune"
+
+#: chardata/piece_additions.py
+#: chardata/templates/chardata/solution_additions.html
+msgid "Optimizer's choice"
+msgstr "Wahl des Optimierers"
+
+#: chardata/templates/chardata/solution_additions.html
+msgid "Lock the piece to keep a rune or an exo on it."
+msgstr "Sperre das Teil, um eine Rune oder ein Exo darauf zu behalten."
+
+#: chardata/piece_additions.py
+msgid "No Dracorune"
+msgstr "Keine Drachenrune"
+
+#: chardata/piece_additions.py
+msgid "No transcendence rune"
+msgstr "Keine Transzendenzrune"
+
 #: chardata/solution_result.py
 #, python-format
 msgid "%(item)s, exo"
