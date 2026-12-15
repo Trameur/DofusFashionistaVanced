@@ -47,6 +47,10 @@ function optionsInit(options) {
     $apExoRadios.filter('[value=' + optionsBooleanToYesNo(options['ap_exo']) + ']')
         .prop('checked', true);
         
+    $('input:radio[name=exo_placement]')
+        .filter('[value=' + (options.exo_placement === 'global' ? 'global' : 'piece') + ']')
+        .prop('checked', true);
+
     var $rangeExoRadios = $('input:radio[name=range_exo]');
     $rangeExoRadios.filter('[value=' + optionsBooleanToYesNo(options['range_exo']) + ']')
         .prop('checked', true);

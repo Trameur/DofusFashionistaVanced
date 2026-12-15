@@ -756,3 +756,7 @@ html.fm-modern .turn-reach-box .turn-distance .exo-count-input {
     width: 5rem;
     box-sizing: border-box;
 }
+
+body:has(input[name="exo_placement"][value="global"]:checked) .exo-placed-note {
+    display: none;
+}

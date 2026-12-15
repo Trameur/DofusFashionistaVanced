@@ -62,6 +62,7 @@ from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
 from chardata.util_views import error
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
+from fashionistapulp.exo_options import EXO_GLOBAL, EXO_PLACEMENT_OPTION, exos_global
 from fashionistapulp import lpproblem, temporix
 from fashionistapulp.model import (MAXIMUM_ABSOLUTE, Model, ModelInput,
                                     REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION,
@@ -210,6 +211,9 @@ def get_options(request, char_id):
              if LOCKS_KEY in options else {})
     model_options.update(dracorune_model_option(options, char.game_version, locks))
     additions = piece_additions.model_options(options, get_inclusions_dict(char), char.game_version)
+    if piece_additions.exos_placed(char.game_version) and exos_global(options):
+        model_options[EXO_PLACEMENT_OPTION] = EXO_GLOBAL
+        additions.pop(piece_additions.EXO_LOCKS, None)
     model_options.update(transcendence_model_option(
         options, char.game_version, additions.get(piece_additions.TRANSCENDENCE_LOCKS)))
     model_options.update(additions)

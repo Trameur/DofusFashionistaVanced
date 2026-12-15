@@ -7,7 +7,7 @@ from django.utils.translation import get_language, gettext as _, pgettext
 
 from chardata.char_blobs import read_char_blob
 from chardata.forgemagie_transcendance import rune_name
-from fashionistapulp.exo_options import exo_per_item
+from fashionistapulp.exo_options import exo_per_item, exos_global
 from fashionistapulp.model import (ADDITION_BANS, BANNED_DRACORUNE, BANNED_TRANSCENDENCE, EXO_LOCKS,
                                     TRANSCENDENCE_LOCKS, readable_runes,
                                     readable_transcendence_runes)
@@ -352,7 +352,7 @@ def locked_additions(char):
     found = {}
     for slot, rune_id in kept.get(TRANSCENDENCE_LOCKS, {}).items():
         found.setdefault(slot, []).append(rune_option_label(runes[rune_id]))
-    for slot, key in kept.get(EXO_LOCKS, {}).items():
+    for slot, key in ({} if exos_global(options) else kept.get(EXO_LOCKS, {})).items():
         found.setdefault(slot, []).append(
             pgettext('exo to forge on an item', 'Exo %(stat)s') % {'stat': exo_option_label(key)})
     return found
@@ -370,13 +370,14 @@ def card_controls(char, items):
     labels = {BANNED_DRACORUNE: _('No Dracorune'),
               BANNED_TRANSCENDENCE: _('No transcendence rune')}
     structure = get_structure(version)
+    global_exos = exos_global(options)
     for result_item in items:
         result_item.addition_controls = None
         item = (structure.get_item_by_id(result_item.id)
                 if result_item.item_added and result_item.id is not None else None)
         if item is None:
             continue
-        exos = fitting_exos(version, item)
+        exos = [] if global_exos else fitting_exos(version, item)
         solved = getattr(result_item, 'transcendence_rune', None) or {}
         locked = inclusions.get(result_item.slot) == item.id
         rune = kept.get(TRANSCENDENCE_LOCKS, {}).get(result_item.slot, '') if locked else ''

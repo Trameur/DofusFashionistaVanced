@@ -10254,6 +10254,23 @@ msgstr "Teile mit Reichweiten-Exo"
 msgid "Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build (%(slots)s pieces at most). Exos already recorded on your own pieces count on top."
 msgstr "Jedes schmiedbare Teil kann ein Exo tragen, AP, BP oder Reichweite, ohne Grenze für den ganzen Build (höchstens %(slots)s Teile). Exos, die schon auf deinen eigenen Teilen eingetragen sind, kommen dazu."
 
+#: chardata/setup_options.py
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Exo placement"
+msgstr "Platzierung der Exos"
+
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "On a precise piece"
+msgstr "Auf einem bestimmten Teil"
+
+#: chardata/setup_options.py
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Global (+1 without a piece)"
+msgstr "Global (+1 ohne Teil)"
+
 #: chardata/templates/chardata/options.html
 #: chardata/templates/chardata/setup_more_options.html
 #: chardata/templates/chardata/wizard_options.html

@@ -10200,6 +10200,23 @@ msgstr "Piezas con un exo Alcance"
 msgid "Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build (%(slots)s pieces at most). Exos already recorded on your own pieces count on top."
 msgstr "Cada pieza forjamagueable puede llevar un exo, PA, PM o Alcance, sin límite para todo el build (%(slots)s piezas como máximo). Los exos ya anotados en tus propias piezas se suman."
 
+#: chardata/setup_options.py
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Exo placement"
+msgstr "Ubicación de los exos"
+
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "On a precise piece"
+msgstr "En una pieza precisa"
+
+#: chardata/setup_options.py
+#: chardata/templates/chardata/options.html
+#: chardata/templates/chardata/setup_more_options.html
+msgid "Global (+1 without a piece)"
+msgstr "Global (+1 sin pieza)"
+
 #: chardata/templates/chardata/options.html
 #: chardata/templates/chardata/setup_more_options.html
 #: chardata/templates/chardata/wizard_options.html

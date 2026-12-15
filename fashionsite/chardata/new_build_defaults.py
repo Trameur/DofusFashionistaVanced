@@ -9,10 +9,10 @@ from chardata.models import Char, CharBaseStats
 from chardata.options import get_available_options
 from chardata.options_view import parse_options_post
 from chardata.required_passives import OFFERED_FIELD, posted_required_passives
-from chardata.setup_options import (CHECKED, DOFUS_GROUP_OPTIONS, EXO_FIELDS, GROUP_FIELD,
-                                    MOUNT_FIELDS, POINTS_FIELD, SCROLL_FIELD, _exo_value,
-                                    apply_option_groups, creation_scroll, defaults_at,
-                                    more_options_for)
+from chardata.setup_options import (CHECKED, DOFUS_GROUP_OPTIONS, EXO_FIELDS, EXO_PLACEMENT_FIELD,
+                                    GROUP_FIELD, MOUNT_FIELDS, POINTS_FIELD, SCROLL_FIELD,
+                                    _exo_value, apply_option_groups, creation_scroll, defaults_at,
+                                    exo_placement_value, more_options_for)
 from chardata.setup_preview import MAX_LEVEL
 from fashionistapulp.dofus_constants import max_scroll_for_version
 from fashionistapulp.model import TRANSCENDENCE_OPTION
@@ -72,6 +72,8 @@ def _posted_values(post, more):
     for name in EXO_FIELDS:
         value = _exo_value(options.get(name, False), available['exo_per_item'])
         values[name] = 'no' if value == 'gelano' and not available['gelano'] else value
+    if available.get('exo_placed'):
+        values[EXO_PLACEMENT_FIELD] = exo_placement_value(options)
     for name in (DRACORUNE_FIELD, TRANSCENDENCE_OPTION):
         values[name] = str(options.get(name, 0))
     for name in MOUNT_FIELDS + DOFUS_GROUP_OPTIONS:

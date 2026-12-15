@@ -25,7 +25,7 @@ from chardata.options import get_options, set_options, DOFUS_OPTIONS,\
 from chardata.required_passives import posted_required_passives
 from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from django.views.decorators.http import require_POST
-from fashionistapulp.exo_options import EXO_OPTIONS
+from fashionistapulp.exo_options import EXO_ON_A_PIECE, EXO_OPTIONS, EXO_PLACEMENT_OPTION, EXO_PLACEMENTS
 from fashionistapulp.model import REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 from chardata.turn_reach import (DISTANCE_OPTION as TURN_DISTANCE, LABELS as TURN_REACHES,
@@ -179,6 +179,10 @@ def parse_options_post(request, char=None):
                 options[option] = _posted_exo_count(request.POST.get(option),
                                                     available['exo_slots'])
 
+    placement = _posted_exo_placement(request.POST, available, char)
+    if placement is not None:
+        options[EXO_PLACEMENT_OPTION] = placement
+
     count = _posted_dracorunes(request.POST, available.get('dracorune_slots'), char)
     if count is not None:
         options['dracorunes'] = count
@@ -243,6 +247,17 @@ def _posted_turn_distance(post, char):
     if distance == MIN_DISTANCE and TURN_DISTANCE not in stored:
         return None
     return distance
+
+
+def _posted_exo_placement(post, available, char):
+    """Where the build's exos go, None when nothing is to be stored: not offered, not posted, or on a piece for a build that never chose."""
+    value = post.get(EXO_PLACEMENT_OPTION)
+    if not available.get('exo_placed') or value not in EXO_PLACEMENTS:
+        return None
+    stored = read_char_blob(char.options, {}, 'options', char) if char is not None and char.options else {}
+    if value == EXO_ON_A_PIECE and EXO_PLACEMENT_OPTION not in stored:
+        return None
+    return value
 
 
 def _posted_dracorunes(post, slots, char):

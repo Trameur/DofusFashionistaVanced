@@ -19,7 +19,8 @@ from chardata.required_passives import (FIELD as PASSIVE_FIELD, OFFERED_FIELD,
 from chardata.setup_preview import MAX_LEVEL
 from chardata.wizard_view import HUNDRED
 from fashionistapulp.dofus_constants import max_scroll_for_version
-from fashionistapulp.exo_options import EXO_OPTIONS, exo_count
+from fashionistapulp.exo_options import (EXO_GLOBAL, EXO_ON_A_PIECE, EXO_OPTIONS, EXO_PLACEMENT_OPTION,
+                                         EXO_PLACEMENTS, exo_count)
 from fashionistapulp.model import REQUIRED_PASSIVES_OPTION, TRANSCENDENCE_OPTION
 from fashionistapulp.structure import get_structure
 
@@ -34,6 +35,7 @@ DOFUS_REMOVE_FIELD = 'dofus_remove'
 SOLVER_DEFAULTS = {'dragoturkey': True, 'seemyool': True, 'rhineetle': True,
                    'prysmaradite': False, 'trophies': True, 'shields': True, 'dofus': True}
 EXO_FIELDS = tuple(option for _key, option in EXO_OPTIONS)
+EXO_PLACEMENT_FIELD = EXO_PLACEMENT_OPTION
 MOUNT_FIELDS = ('dragoturkey', 'seemyool', 'rhineetle')
 DOFUS_GROUP_OPTIONS = ('prysmaradite', 'trophies')
 DRACORUNE_FIELD = 'dracorunes'
@@ -54,7 +56,7 @@ def posted_groups(post, groups=GROUPS):
 
 def _option_keys(group, available):
     if group == 'exos':
-        return EXO_FIELDS
+        return EXO_FIELDS + ((EXO_PLACEMENT_FIELD,) if available.get('exo_placed') else ())
     if group == 'dracorunes':
         return (DRACORUNE_FIELD,) if available.get('dracorune_slots') else ()
     if group == 'transcendence':
@@ -228,6 +230,8 @@ def more_options_for(char, game_version, folders):
         base[entry['key']] = None if item.id in excluded else CHECKED
     if available['trophies']:
         base['trophies'] = CHECKED
+    if available.get('exo_placed'):
+        base[EXO_PLACEMENT_FIELD] = EXO_ON_A_PIECE
     if available.get('dracorune_slots'):
         base[DRACORUNE_FIELD] = '0'
     if available.get('transcendence_slots'):
@@ -235,7 +239,7 @@ def more_options_for(char, game_version, folders):
     base[SCROLL_FIELD] = 'fully'
     distributed = Char._meta.get_field('allow_points_distribution').default
     base[POINTS_FIELD] = POINTS_FIELD if distributed else None
-    groups = [['exos', list(EXO_FIELDS)],
+    groups = [['exos', list(_option_keys('exos', available))],
               ['dracorunes', list(_option_keys('dracorunes', available))],
               ['transcendence', list(_option_keys('transcendence', available))],
               ['mounts', list(_option_keys('mounts', available))],
@@ -297,6 +301,8 @@ def edit_values(char, available=None, state=None):
     state = shown_state(char) if state is None else state
     values = {name: _exo_value(state.get(name, False), available['exo_per_item'])
               for name in EXO_FIELDS}
+    if available.get('exo_placed'):
+        values[EXO_PLACEMENT_FIELD] = exo_placement_value(state)
     if available.get('dracorune_slots'):
         values[DRACORUNE_FIELD] = str(exo_count(state.get(DRACORUNE_FIELD, 0)))
     if available.get('transcendence_slots'):
@@ -317,6 +323,12 @@ def edit_values(char, available=None, state=None):
     folder = state.get('inventory_folder')
     values[FOLDER_FIELD] = None if folder is None else str(folder)
     return values
+
+
+def exo_placement_value(options):
+    """Where the build's exos go, on a piece unless it chose global."""
+    value = (options or {}).get(EXO_PLACEMENT_FIELD)
+    return value if value in EXO_PLACEMENTS else EXO_ON_A_PIECE
 
 
 def _named(name, value):
@@ -353,6 +365,8 @@ def options_summary(char, available=None, state=None):
     if available.get('temporix') and state.get('temporix'):
         parts.append(gettext('TemporiX mode'))
     parts.append(_exo_summary(state, available['exo_per_item']))
+    if available.get('exo_placed') and exo_placement_value(state) == EXO_GLOBAL:
+        parts.append(_named(gettext('Exo placement'), gettext('Global (+1 without a piece)')))
     for field, label in ((DRACORUNE_FIELD, 'Dracorunes allowed'),
                          (TRANSCENDENCE_FIELD, 'Transcendence runes allowed')):
         count = exo_count(state.get(field, 0))
@@ -406,7 +420,7 @@ def edit_options_context(request, char):
     passives = passive_entries(structure)
     folders = inventory_source_context(request, char)['inventory_folders']
     groups = [['temporix', list(_option_keys('temporix', available))],
-              ['exos', list(EXO_FIELDS)],
+              ['exos', list(_option_keys('exos', available))],
               ['dracorunes', list(_option_keys('dracorunes', available))],
               ['transcendence', list(_option_keys('transcendence', available))],
               ['mounts', list(_option_keys('mounts', available))],

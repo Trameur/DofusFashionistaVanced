@@ -125,7 +125,12 @@
     </table>
 
     {% if version_options.exo_placed %}
-    <p align="center" class='big-text'>{% trans "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune." %}</p>
+    <div align="center" class='big-text exo-placement-choice' role="radiogroup" aria-labelledby="exo-placement-label">
+        <span id="exo-placement-label">{% trans "Exo placement" %}</span><br>
+        <label><input type="radio" name="exo_placement" class="change-modifies-state" value="piece">{% trans "On a precise piece" %}</label>
+        <label><input type="radio" name="exo_placement" class="change-modifies-state" value="global">{% trans "Global (+1 without a piece)" %}</label>
+    </div>
+    <p align="center" class='big-text exo-placed-note'>{% trans "Each exo goes on its own forgeable piece that has no line of that stat, and that piece then takes no transcendence rune." %}</p>
     {% endif %}
     {% if version_options.exo_per_item %}
     <p align="center" class='big-text'>{% blocktrans with slots=version_options.exo_slots %}Each forgeable piece can carry one exo, AP, MP or Range, with no limit for the whole build ({{ slots }} pieces at most). Exos already recorded on your own pieces count on top.{% endblocktrans %}</p>
