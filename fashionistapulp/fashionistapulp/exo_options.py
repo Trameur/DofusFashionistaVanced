@@ -20,6 +20,10 @@ from .dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from .game_versions import get_game_version
 
 EXO_OPTIONS = (('ap', 'ap_exo'), ('mp', 'mp_exo'), ('range', 'range_exo'))
+EXO_PLACEMENT_OPTION = 'exo_placement'
+EXO_ON_A_PIECE = 'piece'
+EXO_GLOBAL = 'global'
+EXO_PLACEMENTS = (EXO_ON_A_PIECE, EXO_GLOBAL)
 
 # Without forgeable_items: the types a smithmagic skill works on
 FORGEABLE_TYPES = ('Hat', 'Cloak', 'Amulet', 'Ring', 'Belt', 'Boots', 'Shield')
@@ -34,6 +38,11 @@ def forgeable_type(type_name, weapon_key):
 
 def exo_per_item(game_version):
     return get_game_version(game_version).exo_per_item
+
+
+def exos_global(options):
+    """True when the build keeps each exo as +1 for the whole build, on no particular piece."""
+    return (options or {}).get(EXO_PLACEMENT_OPTION) == EXO_GLOBAL
 
 
 def exo_count(value):

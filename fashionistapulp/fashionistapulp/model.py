@@ -27,7 +27,7 @@ from . import dracorune_terms, dracorunes, transcendence
 from .transcendence_terms import (TRANSCENDENCE_VERSIONS, class_key, copy_runes,
                                   copy_takes_rune, dracorune_kind, hall_rows, rune_allowed_on,
                                   rune_fits, runes_by_stat)
-from .exo_options import EXO_OPTIONS, exo_count, forgeable_type
+from .exo_options import EXO_OPTIONS, EXO_PLACEMENT_OPTION, exo_count, exos_global, forgeable_type
 from .game_versions import get_game_version, main_game
 from .item_effects import effect_term, load_effect_table
 from .passives import passives_in_lines
@@ -222,11 +222,18 @@ class Model:
     def _exo_per_item(self):
         return get_game_version(self.structure.game_version).exo_per_item
 
+    _exo_global = False
+
     @property
-    def _exos_placed(self):
-        """True where an exo point is only gained on a worn piece the solver places it on, like a transcendence rune."""
+    def _exos_placeable(self):
+        """True where the version lets the solver place each exo on a worn piece, like a transcendence rune."""
         return (getattr(self.structure, 'game_version', 'dofus3') in TRANSCENDENCE_VERSIONS
                 and not self._exo_per_item)
+
+    @property
+    def _exos_placed(self):
+        """True where an exo point is only gained on a worn piece the solver places it on, unless the build keeps its exos global."""
+        return self._exos_placeable and not self._exo_global
 
     def _apply_stat_overrides(self, stat_overrides):
         # Extra AP, MP or Range is an exo: the piece keeps its catalogue value, see 'exo'
@@ -296,7 +303,7 @@ class Model:
         """{item id: {stat key: line}} of the pieces a transcendence rune may go on, and the runes by stat; empty outside TRANSCENDENCE_VERSIONS."""
         self.transcendence_candidates = {}
         self.transcendence_runes = {}
-        self.exo_candidates = self._rune_free_pieces() if self._exos_placed else {}
+        self.exo_candidates = self._rune_free_pieces() if self._exos_placeable else {}
         runes = readable_transcendence_runes(getattr(self.structure, 'game_version', 'dofus3'))
         if not runes:
             return
@@ -2066,6 +2073,7 @@ class Model:
 
     def setup(self, model_input):
         self.input = model_input.get_old_input()
+        self._exo_global = exos_global(model_input.options)
         locked_equips = self._gelano_locks_read_by_the_option(model_input.locked_equips,
                                                               model_input.options)
         self.input['locked_equips'] = locked_equips
@@ -3476,9 +3484,13 @@ class ModelInput(object):
             signature = transcendence_signature(version) if count else None
             if signature is not None:
                 parts.append([TRANSCENDENCE_OPTION, count, signature, TRANSCENDENCE_KEY_REVISION])
-        if (version in TRANSCENDENCE_VERSIONS and not get_game_version(version).exo_per_item
-                and any(options.get(option) is True for _key, option in EXO_OPTIONS)):
-            parts.append(['exo placement', EXO_PLACEMENT_KEY_REVISION])
+        if EXO_PLACEMENT_OPTION in options:
+            stripped.add(EXO_PLACEMENT_OPTION)
+        if version in TRANSCENDENCE_VERSIONS and not get_game_version(version).exo_per_item:
+            if exos_global(options):
+                parts.append(['exo global', EXO_PLACEMENT_KEY_REVISION])
+            elif any(options.get(option) is True for _key, option in EXO_OPTIONS):
+                parts.append(['exo placement', EXO_PLACEMENT_KEY_REVISION])
         if stripped:
             options = {key: value for key, value in options.items() if key not in stripped}
         return options, parts
