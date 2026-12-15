@@ -649,7 +649,10 @@ def _closest_solve(char, model_input, cause, deadline):
 def _closest_found(model, shortfalls):
     minimal = model.get_result_minimal()
     shortfall = model.get_shortfall(shortfalls)
+    placed = getattr(minimal, 'placed_exos', None)
     return {'state': 'found', 'minimal': minimal,
+            'placed_exos': (None if placed is None
+                            else [[item_id, key] for _slot, (item_id, key) in sorted(placed.items())]),
             'items': [item_id for item_id in minimal.item_per_slot.values()
                       if item_id is not None],
             'stats': dict(model.get_stats()), 'shortfall': shortfall,

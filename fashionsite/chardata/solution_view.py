@@ -445,13 +445,16 @@ def _share_roll_lines(structure, rolls, lexicon):
     return lines
 
 
-def _share_exo_line(char):
-    """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's."""
+def _share_exo_line(char, solution=None):
+    """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's; where the solve placed each exo on a piece, the exos it placed."""
     from chardata.options import get_options as char_options, initial_exo_options
-    from fashionistapulp.exo_options import exo_count, exo_per_item
+    from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
     options = char_options(char)
     per_item = exo_per_item(char.game_version)
     defaults = initial_exo_options(char.game_version, char.level)
+    placed = getattr(solution, 'placed_exos', None)
+    worn = None if placed is None else {key for _item_id, key in placed.values()}
+    stat_key = {option: key for key, option in EXO_OPTIONS}
     chips = []
     shown = False
     for word, option in _SHARE_EXO_WORDS:
@@ -459,7 +462,10 @@ def _share_exo_line(char):
         # Gelano (#1) carries that MP, it is no exo
         if value == 'gelano':
             continue
-        count = exo_count(value) if per_item else int(value is True)
+        if worn is not None:
+            count = int(stat_key[option] in worn)
+        else:
+            count = exo_count(value) if per_item else int(value is True)
         shown = shown or bool(count) or bool(exo_count(defaults.get(option)))
         chips.append('%s %d' % (_(word), count))
     if not shown:
@@ -530,7 +536,7 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
         logger.exception('Failed to build base stats for share text (char %s)',
                          char.id)
     try:
-        exo_line = _share_exo_line(char)
+        exo_line = _share_exo_line(char, solution)
         if exo_line:
             lines.append(exo_line)
     except Exception:

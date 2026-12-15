@@ -87,7 +87,24 @@ def closest_minimal(entry, model_input):
     minimal.solve_seconds = entry.get('solve_seconds')
     minimal.candidate_pool = entry.get('pool')
     minimal.data_version = entry.get('data_version')
+    placed = entry.get('placed_exos')
+    if isinstance(placed, list):
+        minimal.placed_exos = _placed_on_their_slots(minimal.item_per_slot, placed)
     return minimal
+
+
+def _placed_on_their_slots(item_per_slot, placed):
+    """{slot: (item id, stat key)} of the [item id, stat key] exos, each on its own slot holding its item."""
+    found = {}
+    for pair in placed:
+        if not isinstance(pair, list) or len(pair) != 2:
+            continue
+        item_id, key = pair
+        slot = next((slot for slot, worn in sorted(item_per_slot.items())
+                     if worn == item_id and slot not in found), None)
+        if slot is not None:
+            found[slot] = (item_id, key)
+    return found
 
 
 def _row(name, asked, reached, advanced=False):

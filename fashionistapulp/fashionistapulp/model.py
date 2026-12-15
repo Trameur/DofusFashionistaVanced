@@ -27,7 +27,7 @@ from . import dracorune_terms, dracorunes, transcendence
 from .transcendence_terms import (TRANSCENDENCE_VERSIONS, class_key, copy_runes,
                                   copy_takes_rune, dracorune_kind, hall_rows, rune_fits,
                                   runes_by_stat)
-from .exo_options import exo_count, forgeable_type
+from .exo_options import EXO_OPTIONS, exo_count, forgeable_type
 from .game_versions import get_game_version, main_game
 from .item_effects import effect_term, load_effect_table
 from .passives import passives_in_lines
@@ -69,6 +69,7 @@ DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
 TRANSCENDENCE_KEY_REVISION = 1
+EXO_PLACEMENT_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
 EXO_PLACEMENT_PREFIX = 'exoon'
@@ -3364,6 +3365,9 @@ class ModelInput(object):
             signature = transcendence_signature(version) if count else None
             if signature is not None:
                 parts.append([TRANSCENDENCE_OPTION, count, signature, TRANSCENDENCE_KEY_REVISION])
+        if (version in TRANSCENDENCE_VERSIONS and not get_game_version(version).exo_per_item
+                and any(options.get(option) is True for _key, option in EXO_OPTIONS)):
+            parts.append(['exo placement', EXO_PLACEMENT_KEY_REVISION])
         if stripped:
             options = {key: value for key, value in options.items() if key not in stripped}
         return options, parts

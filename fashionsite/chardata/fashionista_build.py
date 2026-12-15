@@ -4,6 +4,8 @@
 import base64
 import binascii
 import json
+import logging
+import pickle
 import re
 import urllib.parse
 
@@ -23,6 +25,8 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.game_versions import get_game_version, switcher_order, version_keys
 from fashionistapulp.structure import (PET_VARIANT_ID_BASE, fits_the_class,
                                        get_structure, level_to_wear)
+
+logger = logging.getLogger(__name__)
 
 FORMAT = 'fashionista-build'
 FORMAT_VERSION = 1
@@ -886,6 +890,19 @@ def export_build(char):
         set_current_game_version(previous)
 
 
+def _placed_exo_keys(char, minimal):
+    """The stat keys of the exos the solve placed on the pieces the build page wears, None where the options give the points."""
+    if getattr(minimal, 'placed_exos', None) is None:
+        return None
+    from chardata.solution import get_solution_from_minimal
+    try:
+        solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(minimal)))
+    except Exception:
+        logger.exception('could not read the placed exos of char %s', getattr(char, 'id', '?'))
+        return set()
+    return {key for _item_id, key in (solution.placed_exos or {}).values()}
+
+
 def _export(char):
     from chardata.build_name import display_name
     from chardata.char_blobs import read_char_blob
@@ -939,9 +956,12 @@ def _export(char):
     payload['scrolls'] = {field: max(0, scrolled.get(name, 0))
                           for field, name in CHARACTERISTICS}
     options = get_options(char)
+    worn = _placed_exo_keys(char, minimal)
     if exo_per_item(char.game_version):
         payload['exos'] = {key: exo_count(options.get(option))
                            for key, option in EXOS}
+    elif worn is not None:
+        payload['exos'] = {key: key in worn for key, _option in EXOS}
     else:
         # 'gelano' means the Gelano carries the MP, not an exo
         payload['exos'] = {key: options.get(option) is True
