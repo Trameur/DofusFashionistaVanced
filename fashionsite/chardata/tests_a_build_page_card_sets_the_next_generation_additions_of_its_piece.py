@@ -12,7 +12,7 @@ from django.utils.translation import override
 
 from chardata.models import Char
 from chardata.piece_additions import (card_controls, fitting_exos, fitting_runes,
-                                      model_options, valid_bans)
+                                      model_options, offered_runes, valid_bans)
 from chardata.tests_a_locked_piece_keeps_the_rune_and_exo_picked_for_it import _Additions
 from chardata.version_copy import _without_source_options
 
@@ -115,7 +115,8 @@ class TheCardControlsTests(_Additions):
         self.assertTrue(hat['locked'])
         self.assertEqual(self.rune, hat['rune'])
         self.assertEqual(self.rune, hat['solved_rune'])
-        self.assertEqual([rune['id'] for rune in fitting_runes('beta', self.hat)],
+        self.assertEqual([rune['id'] for rune in offered_runes(fitting_runes('beta', self.hat),
+                                                               (self.rune,))],
                          [value for value, _text in hat['runes']])
         self.assertEqual(fitting_exos('beta', self.hat), [value for value, _text in hat['exos']])
         self.assertFalse(cloak['locked'])
@@ -138,6 +139,27 @@ class TheCardControlsTests(_Additions):
         self.assertIn('data-bar="dracorune" checked', page)
         self.assertIn('data-bar="transcendence">', page)
         self.assertNotIn('disabled', page)
+
+    def test_the_card_offers_the_highest_fitting_rune_of_each_stat_and_the_kept_one(self):
+        fitting = fitting_runes('beta', self.hat)
+        by_stat = {}
+        for rune in fitting:
+            by_stat.setdefault(rune['stat_key'], []).append(rune)
+        stat, group = next((stat, group) for stat, group in sorted(by_stat.items())
+                           if len(group) > 1)
+        lowest = min(group, key=lambda rune: rune['bonus'])['id']
+        char = self.solved()
+        self.lock(char, 'hat', self.hat)
+        hat, = self.controls(char, worn('hat', self.hat))
+        offered = [rune for rune in fitting if rune['id'] in dict(hat['runes'])]
+        self.assertEqual(sorted(by_stat), sorted(rune['stat_key'] for rune in offered))
+        for rune in offered:
+            self.assertEqual(max(other['bonus'] for other in by_stat[rune['stat_key']]),
+                             rune['bonus'])
+        self.post(char, slot='hat', item_id=self.hat.id, transcendence=lowest)
+        hat, = self.controls(char, worn('hat', self.hat))
+        self.assertIn(lowest, dict(hat['runes']))
+        self.assertEqual(len(by_stat) + 1, len(hat['runes']))
 
     def test_a_guest_or_a_piece_that_takes_nothing_gets_no_controls(self):
         char = self.solved()

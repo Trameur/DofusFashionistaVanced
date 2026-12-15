@@ -13,7 +13,8 @@ from fashionistapulp.model import (ADDITION_BANS, BANNED_DRACORUNE, BANNED_TRANS
                                     readable_transcendence_runes)
 from fashionistapulp.structure import get_structure
 from fashionistapulp.transcendence_terms import (TRANSCENDENCE_VERSIONS, copy_takes_rune,
-                                                 rune_fits, transcendence_slot_count)
+                                                 rune_fits, runes_by_stat,
+                                                 transcendence_slot_count)
 
 EXO_KEYS = ('ap', 'mp', 'range')
 KINDS = (BANNED_DRACORUNE, BANNED_TRANSCENDENCE)
@@ -73,6 +74,13 @@ def fitting_runes(version, item):
         return []
     lines = _lines(structure, item)
     return [rune for rune in runes if rune_fits(rune, lines.get(rune['stat_key']))]
+
+
+def offered_runes(runes, kept_ids=()):
+    """The highest rune of each stat among runes, plus the runes of kept_ids, in the order of runes."""
+    best = {stat: group[0]['id'] for stat, group in runes_by_stat(runes).items()}
+    wanted = set(best.values()) | {rune_id for rune_id in kept_ids if rune_id}
+    return [rune for rune in runes if rune['id'] in wanted]
 
 
 def fitting_exos(version, item):
@@ -368,14 +376,15 @@ def card_controls(char, items):
                 if result_item.item_added and result_item.id is not None else None)
         if item is None:
             continue
-        runes = fitting_runes(version, item)
         exos = fitting_exos(version, item)
         solved = getattr(result_item, 'transcendence_rune', None) or {}
         locked = inclusions.get(result_item.slot) == item.id
+        rune = kept.get(TRANSCENDENCE_LOCKS, {}).get(result_item.slot, '') if locked else ''
+        runes = offered_runes(fitting_runes(version, item), (rune, solved.get('id')))
         controls = {
             'locked': locked,
-            'runes': [(rune['id'], rune_option_label(rune)) for rune in runes],
-            'rune': kept.get(TRANSCENDENCE_LOCKS, {}).get(result_item.slot, '') if locked else '',
+            'runes': [(offered['id'], rune_option_label(offered)) for offered in runes],
+            'rune': rune,
             'solved_rune': solved.get('id', ''),
             'exos': [(key, exo_option_label(key)) for key in exos],
             'exo': kept.get(EXO_LOCKS, {}).get(result_item.slot, '') if locked else '',
