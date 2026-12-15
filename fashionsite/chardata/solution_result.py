@@ -299,6 +299,8 @@ def stat_sources(model_result):
     options = model_input.get('options') or {}
     if exo_per_item(get_current_game_version()):
         _add_exos_per_piece(model_result, add)
+    elif getattr(model_result, 'exos_are_placed', False):
+        _add_placed_exos(model_result, add)
     else:
         for stat_key, option in (('ap', 'ap_exo'), ('mp', 'mp_exo'),
                                  ('range', 'range_exo')):
@@ -380,6 +382,23 @@ def _add_exos_per_piece(model_result, add):
             add(stat_key, label, 1, 'exo')
         if getattr(result_item, 'assumed_exo', None):
             add(result_item.assumed_exo, label, 1, 'exo')
+
+
+def _add_placed_exos(model_result, add):
+    """One line per stat a worn piece gives its exo point to, owned or placed by the solve, as the sheet counts them."""
+    seen = set()
+    for result_item in getattr(model_result, 'item_list', None) or []:
+        if not result_item.item_added:
+            continue
+        name = (getattr(result_item, 'localized_name', None)
+                or getattr(result_item, 'name', ''))
+        keys = list(getattr(result_item, 'exo_overrides', None) or {})
+        if getattr(result_item, 'assumed_exo', None):
+            keys.append(result_item.assumed_exo)
+        for stat_key in keys:
+            if stat_key not in seen:
+                seen.add(stat_key)
+                add(stat_key, _('%(item)s, exo') % {'item': name}, 1, 'exo')
 
 
 def _wearer_level(model_result):

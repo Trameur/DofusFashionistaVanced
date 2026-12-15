@@ -71,6 +71,7 @@ TRANSCENDENCE_OPTION = 'transcendence'
 TRANSCENDENCE_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
+EXO_PLACEMENT_PREFIX = 'exoon'
 REQUIRED_PASSIVES_OPTION = 'required_passives'
 PASSIVE_PREFIX = 'passive'
 
@@ -206,6 +207,12 @@ class Model:
     def _exo_per_item(self):
         return get_game_version(self.structure.game_version).exo_per_item
 
+    @property
+    def _exos_placed(self):
+        """True where an exo point is only gained on a worn piece the solver places it on, like a transcendence rune."""
+        return (getattr(self.structure, 'game_version', 'dofus3') in TRANSCENDENCE_VERSIONS
+                and not self._exo_per_item)
+
     def _apply_stat_overrides(self, stat_overrides):
         # Extra AP, MP or Range is an exo: the piece keeps its catalogue value, see 'exo'
         self._exo_carriers = {key: set() for key in self._EXO_STAT_KEYS}
@@ -274,6 +281,7 @@ class Model:
         """{item id: {stat key: line}} of the pieces a transcendence rune may go on, and the runes by stat; empty outside TRANSCENDENCE_VERSIONS."""
         self.transcendence_candidates = {}
         self.transcendence_runes = {}
+        self.exo_candidates = self._rune_free_pieces() if self._exos_placed else {}
         runes = readable_transcendence_runes(getattr(self.structure, 'game_version', 'dofus3'))
         if not runes:
             return
@@ -282,6 +290,11 @@ class Model:
         except (KeyError, TypeError, ValueError):
             logger.exception('The transcendence runes file cannot be read, no rune is offered')
             return
+        self.transcendence_candidates = self.exo_candidates or self._rune_free_pieces()
+        self.transcendence_runes = by_stat
+
+    def _rune_free_pieces(self):
+        """{item id: {stat key: line}} of the pieces that may take a rune or an exo: forgeable, no over, no exo of their own, not TemporiX, not the exo Gelano."""
         carriers = set().union(*(getattr(self, '_exo_carriers', None) or {}).values())
         overed = getattr(self, '_overed_items', None) or set()
         exo_gelano = self._exo_gelano_id()
@@ -299,8 +312,7 @@ class Model:
                 if stat is not None:
                     lines[stat.key] = lines.get(stat.key, 0) + value
             found[item.id] = lines
-        self.transcendence_candidates = found
-        self.transcendence_runes = by_stat
+        return found
 
     def _wear_shiny(self, stat_overrides):
         # A piece with recorded rolls was forgemaged, so it can't be shiny
@@ -1235,11 +1247,13 @@ class Model:
 
     def _rebuild_rune_terms(self, count, model_input, for_minimums=False):
         """Forgets both rune kinds, then adds up to count Dracorunes and the transcendence runes model_input allows."""
+        self._forget_exo_placement_terms()
         self._forget_transcendence_terms()
         self._forget_dracorune_terms()
         self._dracorune_setup = (count, model_input, for_minimums)
         self._add_dracorune_terms(count, model_input, for_minimums)
         self._add_transcendence_terms(model_input)
+        self._add_exo_placement_terms(model_input)
         self._place_maximum_big_m_rows()
 
     def _add_dracorune_terms(self, count, model_input, for_minimums=False):
@@ -1526,7 +1540,8 @@ class Model:
         if on_mp and any(item.id == gelano for item in wearable):
             self._add_transcendence_row(self._presence(gelano) + pulp.lpSum(on_mp) <= 1,
                                         '%s_gelano' % TRANSCENDENCE_PREFIX)
-        self._add_transcendence_pieces_row(columns, exos, wearable)
+        if not self._exos_placed:
+            self._add_transcendence_pieces_row(columns, exos, wearable)
 
     def _add_transcendence_pieces_row(self, columns, exos, wearable):
         """Runes and counted exos fit on the free forgeable copies worn, a worn exo carrier holding its own exo."""
@@ -1571,6 +1586,142 @@ class Model:
     def _add_transcendence_row(self, constraint, name):
         self.problem.pulp_lp.addConstraint(constraint, name)
         self._transcendence_constraints.append(name)
+
+    def _forget_exo_placement_terms(self):
+        self._drop_rune_entries(getattr(self, '_exo_placement_terms', ()),
+                                getattr(self, '_exo_placement_constraints', ()),
+                                getattr(self, '_exo_placement_variables', ()))
+        self._exo_placement_terms = []
+        self._exo_placement_constraints = []
+        self._exo_placement_variables = []
+        self.exo_placement_columns = {}
+
+    def _exo_placement_column(self, name):
+        column = pulp.LpVariable(name, 0, 1, pulp.LpInteger)
+        self.problem.pulp_vars[name] = column
+        self._exo_placement_variables.append(name)
+        return column
+
+    def _add_exo_placement_row(self, constraint, name):
+        self.problem.pulp_lp.addConstraint(constraint, name)
+        self._exo_placement_constraints.append(name)
+
+    def _exo_placement_groups(self, keys):
+        """{group: [(item id, stats it may take an exo on)]} of the worn candidates: a one-slot type, or the copies of a rune class, or the other copies of a type, sharing the same stats."""
+        candidates = getattr(self, 'exo_candidates', None) or {}
+        rune_group = {item_id: number for number, members in self.transcendence_classes.items()
+                      for item_id in members}
+        groups = {}
+        for item in self.items_list:
+            lines = candidates.get(item.id)
+            if lines is None or not self._could_be_worn(item):
+                continue
+            stats = tuple(key for key in keys if not lines.get(key))
+            if self._single_slot_type(item.id):
+                group = ('type', self._type_of(item.id), rune_group.get(item.id))
+            elif not stats:
+                continue
+            elif item.id in rune_group:
+                group = ('class', rune_group[item.id], stats)
+            else:
+                group = ('free', self._type_of(item.id), stats)
+            groups.setdefault(group, []).append((item.id, stats))
+        return groups
+
+    def _add_exo_placement_terms(self, model_input):
+        """Each exo an option asks for takes a worn candidate without a line of its stat, and a piece holds one rune or one exo: a column per stat and group of pieces the exo sees alike, the rune rows of the pieces' class taking those exos too."""
+        options = model_input.options or {}
+        keys = [key for key in sorted(self._EXO_STAT_KEYS) if options.get('%s_exo' % key) is True]
+        if not self._exos_placed or not keys or not getattr(self, 'exo_candidates', None):
+            return
+        runes = {rune['id']: rune for group in (self.transcendence_runes or {}).values()
+                 for rune in group}
+        rune_columns = {}
+        for name, (number, rune_id) in sorted(self.transcendence_columns.items()):
+            rune_columns.setdefault(number, []).append(
+                (self.problem.pulp_vars[name], runes[rune_id]['stat_key']))
+        placed = {key: [] for key in keys}
+        by_class = {}
+        for number, (group, entries) in enumerate(sorted(self._exo_placement_groups(keys).items(),
+                                                         key=repr)):
+            copies = {item_id: self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
+                      for item_id, _stats in entries}
+            columns = []
+            for key in keys:
+                ids = [item_id for item_id, stats in entries if key in stats]
+                if not ids:
+                    continue
+                name = '%s_%s_%d' % (EXO_PLACEMENT_PREFIX, key, number)
+                column = self._exo_placement_column(name)
+                self.exo_placement_columns[name] = (key, ids)
+                if len(ids) < len(entries):
+                    self._add_exo_placement_row(
+                        column - pulp.lpSum(copies[item_id] for item_id in ids) <= 0,
+                        '%s_fit_%s_%d' % (EXO_PLACEMENT_PREFIX, key, number))
+                columns.append(column)
+                placed[key].append(column)
+            if not columns:
+                continue
+            held = ([column for column, _stat in rune_columns.get(group[2], ())]
+                    if group[0] == 'type' else [])
+            self._add_exo_placement_row(
+                pulp.lpSum(columns + held) - pulp.lpSum(copies.values()) <= 0,
+                '%s_room_%d' % (EXO_PLACEMENT_PREFIX, number))
+            if group[0] == 'class':
+                by_class.setdefault(group[1], []).append((columns, entries))
+        for number, class_groups in sorted(by_class.items()):
+            self._add_exo_placement_class_rows(number, class_groups, rune_columns.get(number, []))
+        for key in keys:
+            row = self.restrictions.exo_constraints.get(key)
+            if not placed[key] or row is None:
+                continue
+            for column in placed[key]:
+                row.expr.addterm(column, -1)
+                self._exo_placement_terms.append((row, column))
+            self._add_exo_placement_row(pulp.lpSum(placed[key]) <= 1,
+                                        '%s_once_%s' % (EXO_PLACEMENT_PREFIX, key))
+
+    def _add_exo_placement_class_rows(self, number, class_groups, rune_columns):
+        """T1 to T4 of a rune class with its exos: the runes and exos fit on the class copies, and the runes a Dracorune kind blocks with the exos of one group fit on the copies that kind leaves plus those of the group; exact as a class is ring copies, two at most, so one exo beside a blocked rune."""
+        worn = pulp.lpSum(self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
+                          for item_id in self.transcendence_classes[number])
+        exos = [column for columns, _entries in class_groups for column in columns]
+        self._add_exo_placement_row(
+            pulp.lpSum([column for column, _stat in rune_columns] + exos) - worn <= 0,
+            '%s_t1_%d' % (EXO_PLACEMENT_PREFIX, number))
+        draconized = self._dracorune_columns_by_item()
+        for row, blocked, kinds in hall_rows():
+            if blocked is None:
+                continue
+            blocked_runes = [column for column, stat in rune_columns if stat in blocked]
+            taken = [column for item_id in self.transcendence_classes[number]
+                     for column, kind in draconized.get(item_id, ()) if kind in kinds]
+            if not blocked_runes or not taken:
+                continue
+            for index, (columns, entries) in enumerate(class_groups):
+                inside = {item_id for item_id, _stats in entries}
+                others = [column for item_id in self.transcendence_classes[number]
+                          if item_id not in inside
+                          for column, kind in draconized.get(item_id, ()) if kind in kinds]
+                self._add_exo_placement_row(
+                    pulp.lpSum(blocked_runes + others + columns) - worn <= 0,
+                    '%s_%s_%d_%d' % (EXO_PLACEMENT_PREFIX, row.lower(), number, index))
+
+    def placed_exo_picks(self, worn_ids):
+        """[(ids of the worn pieces that may carry it, stat key)] of each exo point the last solution places, a stat a worn exo carrier holds left out."""
+        worn = set(worn_ids)
+        carriers = getattr(self, '_exo_carriers', None) or {}
+        picks = []
+        for key in sorted(self._EXO_STAT_KEYS):
+            exo = self.problem.pulp_vars.get('exo_%s' % self.structure.get_stat_by_key(key).id)
+            if exo is None or round(exo.varValue or 0) < 1 or carriers.get(key, set()) & worn:
+                continue
+            for name, (stat_key, ids) in sorted(getattr(self, 'exo_placement_columns', {}).items()):
+                column = self.problem.pulp_vars.get(name)
+                if stat_key == key and column is not None and round(column.varValue or 0) >= 1:
+                    picks.append((sorted(item_id for item_id in ids if item_id in worn), key))
+                    break
+        return picks
 
     def chosen_transcendences(self):
         """[(class number, rune id)], once per rune the last solution counts."""
@@ -1742,7 +1893,8 @@ class Model:
         if not self._exo_per_item:
             carriers = {key for key, ids in (getattr(self, '_exo_carriers', None) or {}).items()
                         if ids & worn}
-            shown = exo_points_shown(self.input['options'], carriers)
+            shown = (carriers | {key for _ids, key in self.placed_exo_picks(worn_ids)}
+                     if self._exos_placed else exo_points_shown(self.input['options'], carriers))
         picks = []
         for number, rune_id in chosen:
             rune = runes[rune_id]
@@ -2457,7 +2609,7 @@ class Model:
                 restriction.changeRHS(exo_count(option))
                 continue
             # mp_exo 'gelano' swaps in Gelano (#1), which carries the MP itself
-            restriction.changeRHS(1 if option is True else 0)
+            restriction.changeRHS(1 if option is True and not self._exos_placed else 0)
 
     def modify_stat_total_constraints(self, base_stats_by_attr, options):
         for stat in self.stats_list:
@@ -2720,7 +2872,7 @@ class Model:
         if exo is None:
             return []
         counted = []
-        if (options or {}).get('%s_exo' % stat.key) is True:
+        if (options or {}).get('%s_exo' % stat.key) is True and not self._exos_placed:
             counted.append(exo >= 1)
         carriers = (getattr(self, '_exo_carriers', None) or {}).get(stat.key, ())
         for item_id in sorted(carriers):
@@ -3091,8 +3243,9 @@ class Model:
         if dracorunes:
             result.place_dracorunes(dracorunes)
         picks = self.transcendence_picks(transcendences, item_id_list)
-        if picks:
-            result.place_transcendences(picks)
+        exos = self.placed_exo_picks(item_id_list) if self._exos_placed else None
+        if picks or exos is not None:
+            result.place_transcendences(picks, exos)
         return result
 
     def _assumed_exos(self, grouped_vars):

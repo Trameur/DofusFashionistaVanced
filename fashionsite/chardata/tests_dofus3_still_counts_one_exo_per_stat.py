@@ -39,14 +39,14 @@ class OneExoPerStatTests(SimpleTestCase):
         self.assertIsNone(model.restrictions.exo_capacity)
         self.assertEqual({}, model.restrictions.exo_owned_floor)
 
-    def test_an_option_set_to_yes_allows_one_point_and_a_count_none(self):
+    def test_the_option_row_gives_no_point_without_a_piece_to_carry_it(self):
         model = Model()
-        for option, bound in ((True, 1), (False, 0), ('gelano', 0), (3, 0)):
+        for option, bound in ((True, 0), (False, 0), ('gelano', 0), (3, 0)):
             with self.subTest(option=option):
                 model.modify_exo_constraints({'ap_exo': option})
                 self.assertEqual(-bound, model.restrictions.exo_constraints['ap'].constant)
 
-    def test_a_solve_adds_one_point_to_each_stat_under_its_cap(self):
+    def test_a_solve_puts_one_point_of_each_stat_under_its_cap_on_a_worn_piece(self):
         with mock.patch.object(Model, '_create_exo_per_item_constraints', _never), \
                 mock.patch.object(ModelResult, 'place_assumed_exos', _never):
             model = Model()
@@ -60,7 +60,6 @@ class OneExoPerStatTests(SimpleTestCase):
         self.assertIsNone(minimal.exo_assumed)
         self.assertIsNone(result.exo_points)
         worn = [item for item in result.item_list if item.item_added]
-        self.assertFalse([item.name for item in worn if item.assumed_exo])
         under_cap = []
         for key in _EXO_KEYS:
             with self.subTest(stat=key):
@@ -68,7 +67,9 @@ class OneExoPerStatTests(SimpleTestCase):
                 exo = round(values['exo_%d' % stat.id])
                 pieces = sum(item.stats.get(key, 0) for item in worn)
                 sets = sum(item_set.get_bonus().get(key, 0) for item_set in result.sets)
-                self.assertEqual(pieces + sets + 1, gear[key])
+                carriers = [item.slot for item in worn if item.assumed_exo == key]
+                self.assertEqual(exo, len(carriers))
+                self.assertEqual(pieces + sets + exo, gear[key])
                 if pieces + sets < model.stat_maximum[stat.name]:
                     under_cap.append(key)
                     self.assertEqual(1, exo)

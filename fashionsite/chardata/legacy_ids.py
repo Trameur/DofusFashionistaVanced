@@ -119,9 +119,10 @@ def _reslot_mismatched(structure, par_slot):
     return change
 
 
-def _repair_transcendences(minimal_solution, par_slot, renumbered, corrige):
-    """Gives each saved transcendence rune the new id and the new slot of its item."""
-    saved = getattr(minimal_solution, 'transcendences', None)
+def _repair_transcendences(minimal_solution, par_slot, renumbered, corrige,
+                           attribute='transcendences'):
+    """Gives each saved transcendence rune, or placed exo, the new id and the new slot of its item."""
+    saved = getattr(minimal_solution, attribute, None)
     if not saved or not isinstance(saved, dict):
         return
     moved = {}
@@ -139,7 +140,7 @@ def _repair_transcendences(minimal_solution, par_slot, renumbered, corrige):
             (other for other, other_id in sorted(corrige.items(), key=str)
              if other_id == new_id and other not in saved), slot)
         moved[target] = (new_id, rune_id)
-    minimal_solution.transcendences = moved
+    setattr(minimal_solution, attribute, moved)
 
 
 def repair_minimal_solution(char, minimal_solution):
@@ -164,4 +165,5 @@ def repair_minimal_solution(char, minimal_solution):
         return False
     minimal_solution.item_per_slot = corrige
     _repair_transcendences(minimal_solution, par_slot, renumbered, corrige)
+    _repair_transcendences(minimal_solution, par_slot, renumbered, corrige, 'placed_exos')
     return True

@@ -100,6 +100,8 @@ class ModelResultMinimal():
     # {slot: (item id, variant key)} of the draconized pieces; older pickles lack it
     dracorunes = None
     transcendences = None
+    # {slot: (item id, stat key)} of the exos a solve placed; None where the options give the points
+    placed_exos = None
 
     def __init__(self, item_per_slot, input_, stats):
         self.item_per_slot = item_per_slot
@@ -171,6 +173,7 @@ class ModelResultMinimal():
             minimal.dracorunes = model_result.dracorunes
         if getattr(model_result, 'transcendences', None):
             minimal.transcendences = model_result.transcendences
+        minimal.placed_exos = getattr(model_result, 'placed_exos', None)
         return minimal
 
     def place_dracorunes(self, runes):
@@ -186,9 +189,10 @@ class ModelResultMinimal():
             placed[slot] = (item_id, key)
         self.dracorunes = placed or None
 
-    def place_transcendences(self, picks):
-        """picks is [(ids of the worn members that fit, rune id, stat key)]: each rune takes its own slot holding one of those ids, whose Dracorune leaves the stat alone; returns the picks left unplaced."""
+    def place_transcendences(self, picks, exos=None):
+        """picks is [(ids of the worn members that fit, rune id, stat key)]: each rune takes its own slot holding one of those ids, whose Dracorune leaves the stat alone; exos is [(ids, stat key)], each exo taking its own slot too; returns the picks and exos left unplaced."""
         ordered = sorted(picks, key=lambda pick: (pick[1], sorted(pick[0])))
+        exo_picks = sorted(exos or (), key=lambda pick: (pick[1], sorted(pick[0])))
         slots = slots_for(get_current_game_version())
         held = self.dracorunes or {}
         options = []
@@ -198,6 +202,9 @@ class ModelResultMinimal():
                 if self.item_per_slot.get(slot) in ids
                 and rune_allowed_on(dracorune_kind(held[slot][1]) if slot in held else None,
                                     stat_key)])
+        for ids, _stat_key in exo_picks:
+            options.append([slot for slot in slots if self.item_per_slot.get(slot) in ids])
+        entries = ordered + exo_picks
         owner = {}
 
         def augment(index, seen):
@@ -215,13 +222,17 @@ class ModelResultMinimal():
             return False
 
         unplaced = []
-        for index, pick in enumerate(ordered):
+        for index, pick in enumerate(entries):
             if not augment(index, set()):
-                logger.error('No worn piece can take the transcendence rune %s on %s',
-                             pick[1], pick[2])
+                logger.error('No worn piece can take the %s on %s',
+                             'exo' if index >= len(ordered) else 'transcendence rune %s' % pick[1],
+                             pick[-1])
                 unplaced.append(pick)
         self.transcendences = {slot: (self.item_per_slot[slot], ordered[index][1])
-                               for slot, index in owner.items()} or None
+                               for slot, index in owner.items() if index < len(ordered)} or None
+        if exos is not None:
+            self.placed_exos = {slot: (self.item_per_slot[slot], entries[index][1])
+                                for slot, index in owner.items() if index >= len(ordered)}
         return unplaced
     
     @classmethod
@@ -354,6 +365,8 @@ def model_result_from_minimal(minimal, stat_overrides=None, forge_choice=None):
     result.forge_choice = forge_choice
     result.exo_assumed = getattr(minimal, 'exo_assumed', None)
     result.exo_option_tops_owned = getattr(minimal, 'exo_option_tops_owned', False)
+    saved_exos = getattr(minimal, 'placed_exos', None)
+    result.exos_are_placed = isinstance(saved_exos, dict)
 
     for slot, item_id in minimal.item_per_slot.items():
         item = (get_item_in_slot(structure, item_id, slot)
@@ -374,13 +387,36 @@ def model_result_from_minimal(minimal, stat_overrides=None, forge_choice=None):
         open_slots.append(slot)
     for slot in open_slots:
         result.add_item_at_slot(None, slot)
+    if result.exos_are_placed:
+        _place_saved_exos(result, saved_exos)
     result.calculate_stats()
     return result
+
+
+def _place_saved_exos(result, saved):
+    """Puts each saved exo back on its piece when its slot still holds it and the piece still has no line of its stat."""
+    for result_item in result.item_list:
+        entry = saved.get(result_item.slot) if result_item.item_added else None
+        if entry is None:
+            continue
+        try:
+            item_id, stat_key = entry
+        except (TypeError, ValueError):
+            logger.warning('Unreadable exo %r in slot %s, shown without it', entry, result_item.slot)
+            continue
+        if (item_id != result_item.id or stat_key not in ('ap', 'mp', 'range')
+                or result_item.stats.get(stat_key)):
+            logger.warning('Slot %s can no longer carry the %s exo of item %s, shown without it',
+                           result_item.slot, stat_key, item_id)
+            continue
+        result_item.assumed_exo = stat_key
 
 class ModelResult():
 
     exo_assumed = None
     exo_option_tops_owned = True
+    # True when each exo point is the one a worn piece carries, see placed_exos
+    exos_are_placed = False
     forge_choice = None
     # {stat key: exo points worn}, on exo_per_item versions
     exo_points = None
@@ -435,6 +471,15 @@ class ModelResult():
                  for result_item in self.item_list
                  if result_item.item_added and result_item.transcendence_rune}
         return runes or None
+
+    @property
+    def placed_exos(self):
+        """{slot: (item id, stat key)} of the exos placed on the pieces worn, None where the exo options give the points."""
+        if not self.exos_are_placed:
+            return None
+        return {result_item.slot: (result_item.id, result_item.assumed_exo)
+                for result_item in self.item_list
+                if result_item.item_added and result_item.assumed_exo}
 
     def _add_result_item_at_slot(self, slot, result_item):
         result_item.set_slot(slot)
@@ -502,7 +547,10 @@ class ModelResult():
             for result_item in self.item_list:
                 if result_item.item_added:
                     worn_exos.update(getattr(result_item, 'exo_overrides', {}))
-            for key in exo_points_shown(self.input['options'], worn_exos):
+                    if self.exos_are_placed and result_item.assumed_exo:
+                        worn_exos.add(result_item.assumed_exo)
+            for key in (worn_exos if self.exos_are_placed
+                        else exo_points_shown(self.input['options'], worn_exos)):
                 self.stats_gear[key] += 1
         return self.stats_gear
 

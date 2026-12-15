@@ -32,9 +32,11 @@ class AnExoPointReplacesTheRuneOnItsStatTests(BetaModelTestCase):
     def lp_ap(self, model):
         return model.problem.pulp_vars['stat_%d' % stat_id('ap')].varValue
 
-    def test_the_ap_exo_option_leaves_no_ap_rune_and_the_page_counts_ap_once(self):
+    def test_an_ap_exo_with_no_free_piece_leaves_the_ap_rune_and_the_page_counts_ap_once(self):
         model, result = self.solved(True)
-        self.assertIsNone(result.transcendences)
+        ((_number, rune_id),) = model.chosen_transcendences()
+        self.assertEqual({'hat': (self.hat.id, rune_id)}, result.transcendences)
+        self.assertEqual({}, result.placed_exos)
         page = model_result_from_minimal(result)
         self.assertEqual(self.lp_ap(model), page.get_stats_total()['ap'])
 

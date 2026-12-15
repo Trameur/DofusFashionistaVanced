@@ -80,11 +80,14 @@ class TheRetroBuildPageMarksEachAssumedExoTests(TestCase):
         self.assertEqual(2, page.count(_MARK))
         self.assertEqual(2, self._exo_points(page)['ap'])
 
-    def test_dofus3_shows_no_assumed_exo(self):
+    def test_dofus3_marks_each_exo_the_solve_placed_on_its_piece(self):
         char = self._solved('dofus3', {'ap_exo': True, 'mp_exo': True})
+        placed = read_char_blob(char.minimal_solution, None, 'minimal_solution', char).placed_exos
+        self.assertIsNotNone(placed)
         page = self._page(char)
-        self.assertNotIn(_MARK, page)
+        self.assertEqual(sum(1 for _item_id, key in placed.values() if key == 'ap'),
+                         page.count(_MARK))
         self.assertIsNone(self._exo_points(page))
         set_current_game_version('dofus3')
-        self.assertIn('Exotic bonus', [line['label'] for line
-                                       in stat_sources(get_solution(char))['ap']])
+        self.assertNotIn('Exotic bonus', [line['label'] for line
+                                          in stat_sources(get_solution(char)).get('ap', [])])

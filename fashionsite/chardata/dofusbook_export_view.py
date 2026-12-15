@@ -110,7 +110,14 @@ def _points_and_scrolls(char):
     return points, scrolls
 
 
-def _exos(char):
+def _exos(char, solution=None):
+    """The exo bits of the options, or of the exos the solve placed on the pieces worn."""
+    if getattr(solution, 'exos_are_placed', False):
+        drapeaux = 0
+        for item in solution.item_list:
+            if item.item_added and item.assumed_exo in _EXO_BIT_BY_KEY:
+                drapeaux |= _EXO_BIT_BY_KEY[item.assumed_exo]
+        return drapeaux
     from chardata.options import get_options
     options = get_options(char)
     drapeaux = 0
@@ -615,7 +622,7 @@ def dofusbook_export_page(request, char_id):
     if exo_per_item(char.game_version):
         exos, exos_en_trop = _exos_per_piece(char, solution, pieces_avec_exo)
     else:
-        exos, exos_en_trop = _exos(char) | exos_des_jets, []
+        exos, exos_en_trop = _exos(char, solution) | exos_des_jets, []
     transcendences, exos_des_runes = _worn_transcendences(
         retenus, connus, dofusbook_export.index_by_stat_key(), exos)
     exos |= exos_des_runes
