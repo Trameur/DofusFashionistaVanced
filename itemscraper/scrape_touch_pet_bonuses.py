@@ -56,6 +56,8 @@ OVERRIDES = {
     'Dhrellthat': [['Agility', 110]],
     'Grauler': [['Power', 50], ['Wisdom', 90]],
     'Jumbow Meow': [['Wisdom', 220]],
+    'Kwyness': [['AP', 1]],  # 1.75.2: pages 404 in fr and en, still in Items
+    'Madreggon': [['Power', 75]],  # 1.75.2: pages 404 in fr and en, still in Items
     'Mandrog': [['Pushback Resist', 65]],
     'Mastostroke': [['Intelligence', 110]],
     'Mechadrhell': [['Critical Resist', 66]],
