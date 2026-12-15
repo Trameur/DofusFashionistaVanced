@@ -135,6 +135,20 @@ class TheCardInGlobalModeTests(_Additions):
         self.assertNotIn('id="addition-exo-hat"', page)
         self.assertIn('id="addition-rune-hat"', page)
 
+    def test_the_note_names_only_what_the_card_can_keep(self):
+        both, rune, exo = ('keep a rune or an exo on it', 'keep a rune on it', 'keep an exo on it')
+        for runes, exos, said in (([(1, 'Rune')], [('ap', 'AP')], both),
+                                  ([(1, 'Rune')], [], rune),
+                                  ([], [('ap', 'AP')], exo),
+                                  ([], [], None)):
+            with self.subTest(said=said):
+                controls = {'locked': False, 'runes': runes, 'exos': exos, 'bans': []}
+                item = SimpleNamespace(slot='hat', id=self.hat.id, addition_controls=controls)
+                page = render_to_string('chardata/solution_additions.html',
+                                        {'item': item, 'is_guest': False})
+                self.assertEqual([said] if said else [],
+                                 [text for text in (both, rune, exo) if text in page])
+
     def test_the_card_offers_the_exo_select_on_a_piece(self):
         char = self.solved()
         self.lock(char, 'hat', self.hat)

@@ -26,7 +26,7 @@
             </div>
             {% endif %}
             {% if controls.runes or controls.exos %}
-            <div class="solution-weapon-forge-note solution-additions-note"{% if controls.locked %} hidden{% endif %}>{% trans "Lock the piece to keep a rune or an exo on it." %}</div>
+            <div class="solution-weapon-forge-note solution-additions-note"{% if controls.locked %} hidden{% endif %}>{% if not controls.exos %}{% trans "Lock the piece to keep a rune on it." %}{% elif not controls.runes %}{% trans "Lock the piece to keep an exo on it." %}{% else %}{% trans "Lock the piece to keep a rune or an exo on it." %}{% endif %}</div>
             {% endif %}
             {% for kind, text, barred in controls.bans %}
             <div class="solution-weapon-forge-row">

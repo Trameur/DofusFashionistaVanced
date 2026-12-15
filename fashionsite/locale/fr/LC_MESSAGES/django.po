@@ -10345,6 +10345,14 @@ msgid "Optimizer's choice"
 msgstr "Choix de l’optimiseur"
 
 #: chardata/templates/chardata/solution_additions.html
+msgid "Lock the piece to keep a rune on it."
+msgstr "Verrouille la pièce pour y garder une rune."
+
+#: chardata/templates/chardata/solution_additions.html
+msgid "Lock the piece to keep an exo on it."
+msgstr "Verrouille la pièce pour y garder un exo."
+
+#: chardata/templates/chardata/solution_additions.html
 msgid "Lock the piece to keep a rune or an exo on it."
 msgstr "Verrouille la pièce pour y garder une rune ou un exo."
 
