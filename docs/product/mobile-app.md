@@ -53,7 +53,7 @@ headless browser. Desktop is identical to before, mobile fits entirely.
 ```
 mobile/
   capacitor.config.json   appId gg.dofusfashionista.app, server.url = https://dofusfashionista.gg
-  package.json            Capacitor 6 (core/cli/android/ios)
+  package.json            Capacitor 9 (core/cli/android/ios)
   www/index.html          loading screen / offline fallback
   assets/                 icon sources (gold hanger logo on a dark background) + splash
   android/                native Android project (generated)
@@ -61,12 +61,13 @@ mobile/
 ```
 
 APK produced: **debug, signed (debug key), installable** by sideload.
-`gg.dofusfashionista.app`, versionName 1.0, about 4.2 MB, INTERNET permission.
+`gg.dofusfashionista.app`, versionName 1.0, about 5.3 MB, INTERNET permission,
+Android 8.0 (API 26) or newer.
 
 ## Rebuilding the APK (Android)
 
-Prerequisites: JDK 17, Android SDK (platform-tools, `platforms;android-34`,
-`build-tools;34.0.0`), Node.
+Prerequisites: JDK 21 (the one inside Android Studio works), Android SDK
+(platform-tools, `platforms;android-37.0`), Node 24 or newer.
 
 ```bash
 cd mobile
@@ -79,6 +80,9 @@ cd android
 ```
 
 ## Building iOS (needs a Mac)
+
+Needs Xcode 27; the app runs on iOS 16 or newer. The Capacitor 9 version of the
+iOS project has not been compiled yet.
 
 ```bash
 cd mobile
