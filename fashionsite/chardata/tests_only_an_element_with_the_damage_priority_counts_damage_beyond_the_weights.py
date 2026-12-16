@@ -110,7 +110,7 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
                 char = self.build(priority)
                 self.assertEqual(2, len(self.solve(char, *self.proven(2)).inputs))
 
-    def test_damage_takes_its_reference_on_the_weights_then_counts_the_hits(self):
+    def test_damage_counts_the_hits_in_its_balanced_reference_and_in_its_own_solve(self):
         char = self.build('damage')
         read_on = []
 
@@ -120,13 +120,13 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
 
         self.start_all([mock.patch('chardata.fashion_action.weapon_hit_terms', side_effect=hits),
                         mock.patch('chardata.fashion_action.crit_hinges', return_value=None)])
-        model = self.solve(char, *self.proven(3))
+        model = self.solve(char, *self.proven(4))
         weights = get_stats_weights(char)
         balanced = presets.balanced_weights(char, weights)
         self.assertNotEqual(balanced, weights)
-        self.assertEqual([balanced, weights, weights], [one.objective_values for one in model.inputs])
-        self.assertEqual([{}, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
-        self.assertEqual([weights], read_on)
+        self.assertEqual([balanced, balanced, weights, weights], [one.objective_values for one in model.inputs])
+        self.assertEqual([{}, TERMS, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
+        self.assertEqual([balanced, weights], read_on)
 
 
 class ASearchStoppedUnderTheOldRuleTests(_FlowMixin, TestCase):

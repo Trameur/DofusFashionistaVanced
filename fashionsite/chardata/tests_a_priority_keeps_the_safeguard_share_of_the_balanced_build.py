@@ -1063,8 +1063,10 @@ class ARealGuardedSolveKeepsItsFloorTests(_BuildMixin, TestCase):
         for key, floor in facts['floors'].items():
             self.assertGreaterEqual(totals[key], floor, key)
 
+        # The balanced reference of a Damage build counts the hits, which a build without a priority leaves out
         plain = self.build({'str'})
-        self.client.get('/fashion/%d/' % plain.pk)
+        with mock.patch('chardata.fashion_action._adds_damage', return_value=True):
+            self.client.get('/fashion/%d/' % plain.pk)
         plain.refresh_from_db()
         # Two optimal solves may spend a spare characteristic point differently
         self.assertAlmostEqual(presets.effective_hp(get_solution(plain).get_stats_total()),

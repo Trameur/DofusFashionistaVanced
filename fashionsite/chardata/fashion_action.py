@@ -485,7 +485,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
         solved = solve(model_input, deadline if solves > 1 else None)
         solved_status, stats, result = _priced_solve(char, model_input, solved, solve, deadline)
     else:
-        solved_status, stats, result = _guarded_solve(char, model_input, plan, solve, solve_once)
+        solved_status, stats, result = _guarded_solve(char, model_input, plan, solve)
 
     if result is None:
         return _without_a_set(request, char, model_input,
@@ -740,8 +740,8 @@ def _guard_facts(plan):
             'floors': {}, 'short': []}
 
 
-def _guarded_solve(char, model_input, plan, solve, solve_balanced):
-    """The priority solve under floors taken from the balanced solve, which counts the weights alone as without a priority, all within GUARD_BUDGET_SECONDS."""
+def _guarded_solve(char, model_input, plan, solve):
+    """The priority solve under floors taken from the balanced solve, all within GUARD_BUDGET_SECONDS."""
     kind, percent = plan
     started = time.monotonic()
     budget_end = started + _budget_seconds()
@@ -753,9 +753,9 @@ def _guarded_solve(char, model_input, plan, solve, solve_balanced):
     facts = _guard_facts(plan)
     calls = []
 
-    def timed_solve(solve_input, deadline, longest=None, solver=solve):
+    def timed_solve(solve_input, deadline, longest=None):
         call_started = time.monotonic()
-        solved = solver(solve_input, deadline, longest)
+        solved = solve(solve_input, deadline, longest)
         calls.append((solved, getattr(solved[2], 'solve_seconds', None)
                       or time.monotonic() - call_started))
         return solved
@@ -764,7 +764,7 @@ def _guarded_solve(char, model_input, plan, solve, solve_balanced):
         return budget_end - time.monotonic() >= MIN_SOLVE_SECONDS
 
     balanced = timed_solve(balanced_input, budget_end - MIN_SOLVE_SECONDS,
-                           BALANCED_SECONDS * _SCALE, solve_balanced)
+                           BALANCED_SECONDS * _SCALE)
     reading = None
     solved = None
     if balanced[2] is None:
