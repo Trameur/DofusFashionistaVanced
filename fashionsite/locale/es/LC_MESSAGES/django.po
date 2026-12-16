@@ -8346,6 +8346,18 @@ msgid "Proven optimum. The solver checked that no other legal combination scores
 msgstr "Óptimo demostrado. El solver comprobó que ninguna otra combinación válida puntúa más según tus criterios."
 
 #: .\chardata\templates\chardata\solution.html:358
+msgid "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out."
+msgstr "El solver también contó lo que los golpes de tu arma añaden al mejor turno, algo que la puntuación del set no incluye."
+
+#: .\chardata\templates\chardata\solution.html:358
+msgid "The solver counted critical hits by what they add to the best turn, while the build score uses your weights alone."
+msgstr "El solver contó los golpes críticos según lo que añaden al mejor turno, mientras que la puntuación del set solo usa tus pesos."
+
+#: .\chardata\templates\chardata\solution.html:358
+msgid "The solver also counted what more range adds to the best turn, which the build score leaves out."
+msgstr "El solver también contó lo que un mayor alcance añade al mejor turno, algo que la puntuación del set no incluye."
+
+#: .\chardata\templates\chardata\solution.html:358
 #, python-format
 msgid "Best set found in %(limit)s seconds. The solver ran out of time before it could prove that nothing beats it, so this is the best it reached, not a proof."
 msgstr "Mejor conjunto encontrado en %(limit)s segundos. Al solver se le acabó el tiempo antes de poder demostrar que nada lo supera, así que es lo mejor que alcanzó, no una demostración."

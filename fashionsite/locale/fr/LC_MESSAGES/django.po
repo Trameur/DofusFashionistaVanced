@@ -8454,6 +8454,18 @@ msgid "Proven optimum. The solver checked that no other legal combination scores
 msgstr "Optimum démontré. Le solveur a vérifié qu’aucune autre combinaison légale ne marque plus selon tes critères."
 
 #: .\chardata\templates\chardata\solution.html:358
+msgid "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out."
+msgstr "Le solveur a aussi compté ce que les coups de ton arme ajoutent au meilleur tour, ce que le score du stuff ne compte pas."
+
+#: .\chardata\templates\chardata\solution.html:358
+msgid "The solver counted critical hits by what they add to the best turn, while the build score uses your weights alone."
+msgstr "Le solveur a compté les coups critiques selon ce qu’ils ajoutent au meilleur tour, alors que le score du stuff n’utilise que tes poids."
+
+#: .\chardata\templates\chardata\solution.html:358
+msgid "The solver also counted what more range adds to the best turn, which the build score leaves out."
+msgstr "Le solveur a aussi compté ce que plus de portée ajoute au meilleur tour, ce que le score du stuff ne compte pas."
+
+#: .\chardata\templates\chardata\solution.html:358
 #, python-format
 msgid "Best set found in %(limit)s seconds. The solver ran out of time before it could prove that nothing beats it, so this is the best it reached, not a proof."
 msgstr "Meilleur set trouvé en %(limit)s secondes. Le solveur a manqué de temps avant de pouvoir prouver que rien ne fait mieux : c’est donc le meilleur qu’il ait atteint, pas une preuve."

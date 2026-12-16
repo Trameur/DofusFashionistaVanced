@@ -58,6 +58,10 @@ MAXIMUM_ABSOLUTE = 'absolute'
 MAXIMUM_TRUNCATE = 'truncate'
 MAXIMUM_MODES = (MAXIMUM_ABSOLUTE, MAXIMUM_TRUNCATE)
 
+#: A build weighing none of these gets no value for the effects of its pieces
+EFFECT_WEIGHT_KEYS = ('dam', 'hp', 'ap', 'mp', 'ch', 'permedam', 'perrandam',
+                      'str', 'int', 'agi', 'pow', 'heals', 'trocadeur')
+
 TRUNCATED_PREFIX = 'statmax'
 MAXIMUM_CONSTRAINT = 'stat_maximum_%s'
 
@@ -504,9 +508,7 @@ class Model:
         if table is None and version != 'beta':
             return
 
-        combat_stats = ('dam', 'hp', 'ap', 'mp', 'ch', 'permedam', 'perrandam',
-                        'str', 'int', 'agi', 'pow', 'heals', 'trocadeur')
-        if not any(objective_values.get(s, 0) for s in combat_stats):
+        if not any(objective_values.get(s, 0) for s in EFFECT_WEIGHT_KEYS):
             return
 
         if table is None:

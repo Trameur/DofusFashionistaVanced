@@ -494,6 +494,13 @@
         <p class="solver-why-line">{% blocktrans with limit=continue_search_seconds %}The search picks up from this set for up to {{ limit }} more seconds and only replaces it with a better one. To keep this set, there is nothing to do.{% endblocktrans %}</p>
         {% endif %}
         {% endif %}
+        {% if solver_counted == 'hits' %}
+        <p class="solver-why-line solver-counted">{% trans "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out." %}</p>
+        {% elif solver_counted == 'crit' %}
+        <p class="solver-why-line solver-counted">{% trans "The solver counted critical hits by what they add to the best turn, while the build score uses your weights alone." %}</p>
+        {% elif solver_counted == 'range' %}
+        <p class="solver-why-line solver-counted">{% trans "The solver also counted what more range adds to the best turn, which the build score leaves out." %}</p>
+        {% endif %}
         {% if solver_constraints or solver_closest.advanced_missed %}
         <p class="solver-why-line fm-sol-dup">
             {% for line in solver_constraints %}<span class="solver-why-goal{% if not line.met %} solver-why-goal-missed{% endif %}">{{ line.name }} {{ line.reached }}{% if not line.met %} / {{ line.asked }}{% endif %}</span>{% if not forloop.last %} {% endif %}{% endfor %}{% for line in solver_closest.advanced_missed %} <span class="solver-why-goal solver-why-goal-missed">{{ line.name }} {{ line.reached }} / {{ line.asked }}</span>{% endfor %}

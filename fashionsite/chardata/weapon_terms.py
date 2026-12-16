@@ -162,8 +162,8 @@ def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searc
     return {item_id: gain / per_point * paid for item_id, gain in gains.items() if gain > 0}
 
 
-def weapon_hit_terms(char, result, model_input, range_total=None):
-    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total when given; {} when weapon hits do not apply."""
+def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False):
+    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total when given, for its own weapon alone when worn_only; {} when weapon hits do not apply."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS:
         return {}
@@ -199,6 +199,8 @@ def weapon_hit_terms(char, result, model_input, range_total=None):
     structure = get_structure(game_version)
     weapons = {}
     for item in candidate_weapons(structure, char.level, model_input.forbidden_equips or ()):
+        if worn_only and item.id != result.item_per_slot.get('weapon'):
+            continue
         swing = weapon_swing(item, stats)
         # Without a uses-per-turn value the swings would fill the whole turn
         if swing is not None and swing.limit and within_reach([swing], reach, distance):

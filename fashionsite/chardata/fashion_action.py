@@ -41,6 +41,8 @@ from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides)
 from chardata.min_stats import get_min_stats_digested, solver_maximums
+from chardata.own_value import (beats, below, counted_beyond_the_weights, own_values, priced_input,
+                                same_set, weights_value, without_prices)
 from chardata.base_stats_view import solver_point_caps
 from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
@@ -668,7 +670,7 @@ def _closest_found(model, shortfalls):
             'values': model.get_search_state()['values']}
 
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
-    """A second solve with the weapons' hits, the crit prices and the range hinges read on the first set, when the version has them."""
+    """The first solve, or the second one with the weapons' hits, the crit prices and the range hinges read on the first set when the version has them, whichever set is worth more on its own readings."""
     solved = solve_once(model_input, deadline, longest)
     try:
         reach_hinges = range_hinges(char, solved[2], model_input)
@@ -689,21 +691,38 @@ def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest
         return solved
     if deadline is not None and deadline - time.monotonic() < MIN_SOLVE_SECONDS:
         return solved
-    weighed_input = copy.copy(model_input)
-    if terms:
-        weighed_input.item_terms = terms
-    if reading is not None:
-        objective = dict(model_input.objective_values)
-        if reading.ch is not None:
-            objective['ch'] = reading.ch
-            weighed_input.crit_hinges = reading.hinges
-        if reading.cridam is not None:
-            objective['cridam'] = reading.cridam
-        weighed_input.objective_values = objective
-    if reach_hinges:
-        weighed_input.range_hinges = reach_hinges
-    weighed = solve_once(weighed_input, deadline, longest)
-    return weighed if weighed[2] is not None else solved
+    weighed = solve_once(priced_input(model_input, terms, reading, reach_hinges), deadline, longest)
+    return _worth_more(char, solved, weighed, model_input) if weighed[2] is not None else solved
+
+
+def _worth_more(char, solved, weighed, model_input):
+    """solved when its set is worth more on its own readings than the set of weighed, else weighed with what it counted beyond the weights."""
+    first, second = solved[2], weighed[2]
+    try:
+        second.beyond_weights = None
+        if same_set(first, second):
+            return weighed
+        one, other = own_values(char, (first, second), model_input)
+        if beats(one, other):
+            return solved
+        second.beyond_weights = counted_beyond_the_weights(other, one)
+    except Exception:
+        logger.exception('could not value the two sets of char %s', getattr(char, 'id', '?'))
+    return weighed
+
+
+def _beyond_weights_after_search(char, minimal, solve_input, found):
+    """What the stored set counted beyond the weights, None once the set a continued search found scores as high on the weights alone."""
+    beyond = getattr(minimal, 'beyond_weights', None)
+    if not beyond:
+        return None
+    try:
+        weights_input = without_prices(solve_input, get_stats_weights(char, persist=False))
+        score = weights_value(char, found, weights_input)
+    except Exception:
+        logger.exception('could not value the set the search of char %s found', getattr(char, 'id', '?'))
+        return None
+    return beyond if below(score, beyond['weights']) else None
 
 
 def _guard_facts(plan):
@@ -1076,6 +1095,7 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline):
     found.data_version = minimal.data_version
     if getattr(minimal, 'extended', False):
         found.extended = True
+    found.beyond_weights = _beyond_weights_after_search(char, minimal, solve_input, found)
     if not proven:
         found.search = dict(search, objective=after, bound=bound, limit=limit, rounds=rounds,
                             start=_pack_start(state['values']))
@@ -1130,6 +1150,7 @@ def _keep_in_memory(solve_input, stats, result, create):
     """Offers the solution memory a set found for solve_input, without the build's own facts."""
     shared = copy.copy(result)
     shared.__dict__.pop('guard', None)
+    shared.__dict__.pop('beyond_weights', None)
     if getattr(shared, 'search', None):
         shared.search = dict(
             {key: value for key, value in shared.search.items() if key not in ('key', 'plan')},

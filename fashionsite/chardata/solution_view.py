@@ -230,6 +230,17 @@ def _stopped_solve(minimal_solution_blob):
     return minimal if getattr(minimal, 'proven', None) is False else None
 
 
+def _counted_beyond_the_weights(minimal_solution_blob):
+    """'hits', 'crit' or 'range', what made the solver keep a set another one outscores on the weights alone; '' otherwise."""
+    if not minimal_solution_blob:
+        return ''
+    try:
+        minimal = pickle.loads(minimal_solution_blob)
+    except Exception:
+        return ''
+    return (getattr(minimal, 'beyond_weights', None) or {}).get('counted', '')
+
+
 def _tolerance_shown(minimal_solution_blob):
     """The percent of the best a quick search stopped within; None when it searched to a proof or ran out of time."""
     tolerance = getattr(_stopped_solve(minimal_solution_blob), 'tolerance', None)
@@ -1089,6 +1100,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'disable_solution_item_actions': is_generation_snapshot,
               'solver_proven': solver_proven,
               'solver_closest': solver_closest,
+              'solver_counted': _counted_beyond_the_weights(solved_blob),
               'solver_constraints': solver_constraints,
               'solver_maximums': solver_maximums,
               'solver_priorities': solver_priorities,
