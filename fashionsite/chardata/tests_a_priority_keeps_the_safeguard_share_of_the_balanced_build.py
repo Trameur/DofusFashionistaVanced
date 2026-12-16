@@ -1065,7 +1065,7 @@ class ARealGuardedSolveKeepsItsFloorTests(_BuildMixin, TestCase):
 
         # The balanced reference of a Damage build counts the hits, which a build without a priority leaves out
         plain = self.build({'str'})
-        with mock.patch('chardata.fashion_action._adds_damage', return_value=True):
+        with mock.patch('chardata.fashion_action.counts_damage', return_value=True):
             self.client.get('/fashion/%d/' % plain.pk)
         plain.refresh_from_db()
         # Two optimal solves may spend a spare characteristic point differently

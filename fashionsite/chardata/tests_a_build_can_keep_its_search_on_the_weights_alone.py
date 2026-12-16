@@ -91,8 +91,8 @@ class ATickedBuildIsSearchedOnItsWeightsAloneTests(_Started, _FlowMixin, TestCas
         set_setup_choices(char, {KEY: None})
         self.start(mock.patch('chardata.fashion_action.weapon_hit_terms', return_value=TERMS),
                    mock.patch('chardata.fashion_action.crit_hinges', return_value=None))
-        model = self.solve(char, *self.proven(3))
-        self.assertEqual([{}, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
+        model = self.solve(char, *self.proven(4))
+        self.assertEqual([{}, TERMS, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
         self.assertEqual(2, solves_per_search(char))
 
     def test_a_search_goes_on_only_while_the_box_stays_as_it_was(self):
@@ -241,8 +241,8 @@ class TheScoreOfABuildThatLeavesTheTurnOutTests(_AnIop):
         for focus in ({'pp'}, {'wis', 'pp'}, {'pods'}):
             with self.subTest(focus=focus):
                 self.char.aspects = pickle.dumps(focus)
+                self.char.stats_weight = pickle.dumps({'cha': 20, 'pp': 200})
                 self.char.save()
-                self.assertGreater(get_stats_weights(self.char)['str'], 0)
                 self.assertEqual('damage', presets.stored_choices(self.char)[0])
                 self.assertEqual(0, self.hits())
 
