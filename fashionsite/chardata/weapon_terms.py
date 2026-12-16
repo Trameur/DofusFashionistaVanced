@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 VERSIONS = ('dofus3',)
 CHARACTERISTIC_STEP = 20
+#: Least share of what Power adds to the turn that a played characteristic is taken to add
+LEAST_SHARE_OF_POWER = 0.4
 SEARCHED = 3
 
 
@@ -137,15 +139,24 @@ def stat_lines_value(item, weights, structure):
                for stat_id, value in item.stats)
 
 
+def _turn_per_point(reader, worn, played):
+    """The turn a point of the played characteristics adds, kept off 0 by what Power adds when the turn is mostly cast in other elements; 0 when they add nothing."""
+    base = reader.full(worn)
+
+    def added(keys):
+        raised = reader.full(worn, {key: CHARACTERISTIC_STEP for key in keys})
+        return (raised - base) / float(CHARACTERISTIC_STEP * len(played))
+    per_point = added(played)
+    return max(per_point, LEAST_SHARE_OF_POWER * added(('pow',))) if per_point > 0 else 0
+
+
 def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searched=SEARCHED):
     """{item id: term} on one set of stats; the shortlist and the worn weapon get best_turn's gain."""
     played = played_characteristics(weights)
     if not played:
         return {}
-    with_worn = reader.full(worn)
-    raised = reader.full(worn, {key: CHARACTERISTIC_STEP for key in played})
-    per_point = (raised - with_worn) / float(CHARACTERISTIC_STEP * len(played))
-    if per_point <= 0:
+    per_point = _turn_per_point(reader, worn, played)
+    if not per_point:
         return {}
     paid = sum(weights.get(key, 0) for key in played) / float(len(played))
     gains = {item_id: reader.lower_gain(weapon) for item_id, weapon in weapons_by_id.items()}
