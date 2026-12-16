@@ -139,7 +139,7 @@ def stat_lines_value(item, weights, structure):
                for stat_id, value in item.stats)
 
 
-def _turn_per_point(reader, worn, played):
+def turn_per_point(reader, worn, played):
     """The turn a point of the played characteristics adds, kept off 0 by what Power adds when the turn is mostly cast in other elements; 0 when they add nothing."""
     base = reader.full(worn)
 
@@ -150,12 +150,13 @@ def _turn_per_point(reader, worn, played):
     return max(per_point, LEAST_SHARE_OF_POWER * added(('pow',))) if per_point > 0 else 0
 
 
-def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searched=SEARCHED):
-    """{item id: term} on one set of stats; the shortlist and the worn weapon get best_turn's gain."""
+def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searched=SEARCHED,
+                   per_point=None):
+    """{item id: term} on one set of stats, priced at per_point when given; the shortlist and the worn weapon get best_turn's gain."""
     played = played_characteristics(weights)
     if not played:
         return {}
-    per_point = _turn_per_point(reader, worn, played)
+    per_point = per_point or turn_per_point(reader, worn, played)
     if not per_point:
         return {}
     paid = sum(weights.get(key, 0) for key in played) / float(len(played))
@@ -173,8 +174,8 @@ def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searc
     return {item_id: gain / per_point * paid for item_id, gain in gains.items() if gain > 0}
 
 
-def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False):
-    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total when given, for its own weapon alone when worn_only; {} when weapon hits do not apply."""
+def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False, per_point=None):
+    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total and its turn priced at per_point when given, for its own weapon alone when worn_only; {} when weapon hits do not apply."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS:
         return {}
@@ -199,7 +200,7 @@ def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=Fals
     candidates = [item for item in candidate_weapons(get_structure(game_version), char.level,
                                                      model_input.forbidden_equips or ())
                   if not worn_only or item.id == worn_id]
-    return _terms_on_set(char, solution, stats, weights, candidates)
+    return _terms_on_set(char, solution, stats, weights, candidates, per_point)
 
 
 def worn_weapon_hits(char, solution, weights):
@@ -216,7 +217,7 @@ def worn_weapon_hits(char, solution, weights):
                          [item]).get(item.id, 0.0)
 
 
-def _terms_on_set(char, solution, stats, weights, candidates):
+def _terms_on_set(char, solution, stats, weights, candidates, per_point=None):
     """{weapon item id: objective term} of the candidate weapons, read on `stats` with the spells of the set `solution`."""
     from chardata.spell_combo import castable_spells, combat_ap
     from chardata.spell_modifiers import worn_spell_modifiers
@@ -245,4 +246,4 @@ def _terms_on_set(char, solution, stats, weights, candidates):
     line_values = {item_id: stat_lines_value(structure.get_item_by_id(item_id), weights, structure)
                    for item_id in weapons}
     return terms_on_stats(reader, weights, _weapon_castable(solution, reach, distance), weapons,
-                          line_values)
+                          line_values, per_point=per_point)

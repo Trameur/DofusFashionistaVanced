@@ -76,7 +76,7 @@ class _TwoSets(SimpleTestCase):
         def worn(result):
             return result.item_per_slot['weapon']
 
-        def own_hits(char, result, model_input, worn_only=False):
+        def own_hits(char, result, model_input, worn_only=False, per_point=None):
             self.assertTrue(worn_only)
             return {worn(result): (hits or {}).get(worn(result), 0)}
 
@@ -85,9 +85,11 @@ class _TwoSets(SimpleTestCase):
                 mock.patch('chardata.fashion_action.range_hinges', return_value=()), \
                 mock.patch('chardata.own_value.weapon_hit_terms', side_effect=own_hits), \
                 mock.patch('chardata.own_value.crit_hinges',
-                           side_effect=lambda char, result, given: (crit or {}).get(worn(result))), \
+                           side_effect=lambda char, result, given, per_point=None: (crit or {}).get(worn(result))), \
                 mock.patch('chardata.own_value.range_hinges',
-                           side_effect=lambda char, result, given: (reach or {}).get(worn(result), ())), \
+                           side_effect=lambda char, result, given, per_point=None:
+                           (reach or {}).get(worn(result), ())), \
+                mock.patch('chardata.own_value._shared_per_point', return_value=0), \
                 mock.patch('chardata.solution.get_solution_from_minimal',
                            side_effect=lambda char, minimal, refresh_base_stats=True:
                            model_result_from_minimal(minimal)):
@@ -213,13 +215,14 @@ class ARememberedSearchIsValuedWithoutASolveTests(TestCase):
         memory.put(model_input, ('Optimal', result.stats, result))
 
     def search(self, own_hits):
-        def hits(char, result, model_input, range_total=None, worn_only=False):
+        def hits(char, result, model_input, range_total=None, worn_only=False, per_point=None):
             if not worn_only:
                 return self.terms
             return {CHAOTIC_SCYTHE: own_hits} if result.item_per_slot['weapon'] == CHAOTIC_SCYTHE else {}
 
         with mock.patch('chardata.fashion_action.weapon_hit_terms', side_effect=hits), \
                 mock.patch('chardata.own_value.weapon_hit_terms', side_effect=hits), \
+                mock.patch('chardata.own_value._shared_per_point', return_value=0), \
                 mock.patch('chardata.fashion_action.borrow_model', side_effect=AssertionError('a solve ran')), \
                 mock.patch('chardata.fashion_action.Model', side_effect=AssertionError('a solve ran')):
             response = self.client.get('/fashion/%d/' % self.char.pk)

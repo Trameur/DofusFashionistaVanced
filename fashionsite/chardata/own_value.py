@@ -1,16 +1,16 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What a set is worth on its own readings: the weights, and the weapon hits, crit and range priced on that very set."""
+"""What a set is worth on its own readings: the weights, and the weapon hits, crit and range read on that very set, the turns of compared sets at one price."""
 
 import copy
 import pickle
 from collections import namedtuple
 
-from chardata.crit_curve import crit_hinges
+from chardata.crit_curve import _set_view, crit_hinges
 from chardata.range_hinges import range_hinges
 from chardata.spell_modifier_values import credited
-from chardata.weapon_terms import weapon_hit_terms
+from chardata.weapon_terms import VERSIONS, turn_per_point, weapon_hit_terms
 from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, get_stat_maximum
-from fashionistapulp.item_effects import effect_term, load_effect_table
+from fashionistapulp.item_effects import effect_term, load_effect_table, played_characteristics
 from fashionistapulp.model import EFFECT_WEIGHT_KEYS, MAXIMUM_TRUNCATE, _minimum_bound
 from fashionistapulp.passives import passives_in_lines
 from fashionistapulp.structure import get_current_game_version, get_structure
@@ -139,9 +139,18 @@ def weights_value(char, result, model_input):
     return objective_of(_solution_of(char, result), model_input)
 
 
-def _crit_readings(char, results, model_input):
+def _shared_per_point(char, solutions, model_input):
+    """The most turn a point of the played characteristics adds on one of the sets: the lowest price of the turn, so that added damage has to pay for lost weights on either set; 0 when nothing is read."""
+    played = played_characteristics(model_input.objective_values)
+    if not played or getattr(char, 'game_version', None) not in VERSIONS:
+        return 0
+    views = [_set_view(char, solution) for solution in solutions]
+    return max(turn_per_point(view.reader, view.worn, played) if view is not None else 0 for view in views)
+
+
+def _crit_readings(char, results, model_input, per_point):
     """The crit reading of each set, a price one of them lacks left out of all so that they stay comparable."""
-    readings = [crit_hinges(char, result, model_input) for result in results]
+    readings = [crit_hinges(char, result, model_input, per_point=per_point) for result in results]
     if any(reading is None for reading in readings):
         return [None] * len(readings)
     if any(reading.ch is None for reading in readings):
@@ -152,15 +161,19 @@ def _crit_readings(char, results, model_input):
 
 
 def own_values(char, results, model_input):
-    """The OwnValue of each set of results, its hits, crit and range read on that very set."""
+    """The OwnValue of each set of results, its hits, crit and range read on that very set; several sets share one price of the turn."""
     values = []
-    for result, reading in zip(results, _crit_readings(char, results, model_input)):
-        solution = _solution_of(char, result)
+    solutions = [_solution_of(char, result) for result in results]
+    per_point = _shared_per_point(char, solutions, model_input) if len(results) > 1 else None
+    readings = _crit_readings(char, results, model_input, per_point)
+    for result, solution, reading in zip(results, solutions, readings):
         weights = objective_of(solution, model_input)
         added = [objective_of(solution, priced_input(model_input, **prices)) - weights
-                 for prices in ({'terms': weapon_hit_terms(char, result, model_input, worn_only=True)},
+                 for prices in ({'terms': weapon_hit_terms(char, result, model_input, worn_only=True,
+                                                           per_point=per_point)},
                                 {'reading': reading},
-                                {'reach_hinges': range_hinges(char, result, model_input)})]
+                                {'reach_hinges': range_hinges(char, result, model_input,
+                                                              per_point=per_point)})]
         values.append(OwnValue(weights, *added))
     return values
 

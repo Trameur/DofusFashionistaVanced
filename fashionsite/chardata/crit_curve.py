@@ -168,12 +168,12 @@ def _cridam_gain(view, crit, cridam):
     return (view.turn(crit, cridam + CHARACTERISTIC_STEP) - view.turn(crit, cridam)) / float(CHARACTERISTIC_STEP)
 
 
-def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1.0):
+def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1.0, per_point=None):
     """The weight of a crit point on the first slope, the hinges above it and the weight of a critical damage point."""
     played = played_characteristics(weights)
     if not played:
         return None
-    per_point = view.per_point(played)
+    per_point = per_point or view.per_point(played)
     if per_point <= 0:
         return None
     first = first or view
@@ -287,8 +287,8 @@ def envelope_view(char, result, first, terms, model_input):
     return EnvelopeView(views) if len(views) > 1 else (views[0] if views else first)
 
 
-def crit_hinges(char, result, model_input, terms=None):
-    """The crit curve and the critical damage price read on the first set `result` wearing the top weapon of `terms`."""
+def crit_hinges(char, result, model_input, terms=None, per_point=None):
+    """The crit curve and the critical damage price read on the first set `result` wearing the top weapon of `terms`, its turn priced at per_point when given."""
     if result is None or getattr(char, 'game_version', None) not in VERSIONS or char.level < SCOPE_LEVEL:
         return None
     aspects = get_char_aspects(char)
@@ -309,4 +309,5 @@ def crit_hinges(char, result, model_input, terms=None):
         view = first if anchor is solution else (_set_view(char, anchor) or first)
         if weighs_cridam and view is not first:
             price_break = _first_break(_hull_of(first, first.cridam))
-    return read_curve(view, model_input.objective_values, first, price_break, weighs_cridam, scale)
+    return read_curve(view, model_input.objective_values, first, price_break, weighs_cridam, scale,
+                      per_point)

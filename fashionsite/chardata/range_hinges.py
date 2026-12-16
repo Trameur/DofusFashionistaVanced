@@ -76,15 +76,16 @@ def range_thresholds(spells, distance, lowest=1, highest=None):
     return sorted(out)
 
 
-def hinges_on(reader_at, worn, stats, weights, thresholds):
-    """((total range, objective value), ...) where the turn rises, priced like the weapon terms: per point of the played characteristics, read where every threshold is reached."""
+def hinges_on(reader_at, worn, stats, weights, thresholds, per_point=None):
+    """((total range, objective value), ...) where the turn rises, priced like the weapon terms: at per_point when given, else per point of the played characteristics, read where every threshold is reached."""
     played = played_characteristics(weights)
     if not played or not thresholds:
         return ()
-    reached = reader_at(max(stats.get('range', 0) or 0, thresholds[-1]))
-    with_worn = reached.full(worn)
-    raised = reached.full(worn, {key: CHARACTERISTIC_STEP for key in played})
-    per_point = (raised - with_worn) / float(CHARACTERISTIC_STEP * len(played))
+    if not per_point:
+        reached = reader_at(max(stats.get('range', 0) or 0, thresholds[-1]))
+        with_worn = reached.full(worn)
+        raised = reached.full(worn, {key: CHARACTERISTIC_STEP for key in played})
+        per_point = (raised - with_worn) / float(CHARACTERISTIC_STEP * len(played))
     if per_point <= 0:
         return ()
     paid = sum(weights.get(key, 0) for key in played) / float(len(played))
@@ -98,8 +99,8 @@ def hinges_on(reader_at, worn, stats, weights, thresholds):
     return tuple(hinges)
 
 
-def range_hinges(char, result, model_input):
-    """The range hinges of the second solve, read on the first set `result`; () unless the build plays a Ranged turn its range can lengthen."""
+def range_hinges(char, result, model_input, per_point=None):
+    """The range hinges of the second solve, read on the first set `result`, its turn priced at per_point when given; () unless the build plays a Ranged turn its range can lengthen."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS or turn_reach(char) != RANGED:
         return ()
@@ -133,4 +134,4 @@ def range_hinges(char, result, model_input):
         return TurnReader(dict(stats, range=total), spells, ap, game_version, char.level, RANGED,
                           distance)
     return hinges_on(reader_at, _weapon_castable(solution, RANGED, distance), stats, weights,
-                     thresholds)
+                     thresholds, per_point)
