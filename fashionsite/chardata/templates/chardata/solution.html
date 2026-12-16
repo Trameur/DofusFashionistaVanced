@@ -61,7 +61,7 @@
         </div>
         <div class="fm-sol-nums">
             {% if has_build_score %}
-            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{{ build_score|floatformat:"0g" }}</span></div>
+            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{{ build_score|floatformat:"0g" }}</span>{% if build_score_hits %}<span class="fm-sol-num-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
             {% if best_turn %}
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
@@ -494,10 +494,8 @@
         <p class="solver-why-line">{% blocktrans with limit=continue_search_seconds %}The search picks up from this set for up to {{ limit }} more seconds and only replaces it with a better one. To keep this set, there is nothing to do.{% endblocktrans %}</p>
         {% endif %}
         {% endif %}
-        {% if solver_counted == 'hits' %}
-        <p class="solver-why-line solver-counted">{% trans "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out." %}</p>
-        {% elif solver_counted == 'crit' %}
-        <p class="solver-why-line solver-counted">{% trans "The solver counted critical hits by what they add to the best turn, while the build score uses your weights alone." %}</p>
+        {% if solver_counted == 'crit' %}
+        <p class="solver-why-line solver-counted">{% trans "The solver counted critical hits by what they add to the best turn, while the build score counts them with your weights." %}</p>
         {% elif solver_counted == 'range' %}
         <p class="solver-why-line solver-counted">{% trans "The solver also counted what more range adds to the best turn, which the build score leaves out." %}</p>
         {% endif %}
@@ -626,9 +624,9 @@
             {% if has_build_score %}
             <tr class="solution-build-score-row">
                 <td colspan="4">
-                    <div class="solution-build-score" title="{% trans "Weighted by this build's stat values." %}">
+                    <div class="solution-build-score" title="{% trans "Weighted by this build's stat values." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">
                         <span class="solution-build-score-label">{% trans "Build score" %}</span>
-                        <span class="solution-build-score-value">{{ build_score }}</span>
+                        <span class="solution-build-score-value">{{ build_score }}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
                     </div>
                 </td>
             </tr>

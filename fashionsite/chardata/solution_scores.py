@@ -5,12 +5,32 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
+import hashlib
+import logging
 import math
 import pickle
+import threading
+from collections import namedtuple
 
+from django.core.cache import caches
+from django.db import connection
+
+from chardata.data_versions import current_data_version
+from chardata.presets import counts_damage
+from chardata.turn_reach import turn_distance, turn_reach
+from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, worn_weapon_hits
 from fashionistapulp.structure import (get_current_game_version, get_structure,
                                        set_current_game_version)
 
+logger = logging.getLogger(__name__)
+
+WEAPON_HITS_REVISION = 1
+WEAPON_HITS_CACHE_SECONDS = 6 * 60 * 60
+
+#: total counts weapon_hits, None when they are not known
+BuildScore = namedtuple('BuildScore', 'total weapon_hits')
+
+_background_reading = threading.Lock()
 
 # Build-agnostic score for public/shared build cards, on the same scale as the
 # item stat weights.
@@ -117,7 +137,40 @@ def _get_stats_gear_for_version(solution, game_version=None):
         set_current_game_version(previous_game_version)
 
 
-def calculate_project_build_score(char, solution):
+def _weapon_hits_key(char, solution, weights, game_version):
+    worn = sorted((piece.slot, piece.id) for piece in solution.item_list if piece.item_added)
+    options = (getattr(solution, 'input', None) or {}).get('options') or {}
+    parts = (WEAPON_HITS_REVISION, game_version, current_data_version(game_version),
+             char.char_class, char.level, turn_reach(char), turn_distance(char),
+             getattr(char, 'weapon_forge', '') or '', bool(options.get('temporix')),
+             sorted(weights.items()), worn, sorted(solution.get_stats_total().items()))
+    return 'weapon_hits:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
+
+
+def _weapon_hits(char, solution, weights, game_version, cached_only):
+    """What the hits of the worn weapon add to the score, in whole points: 0 without the Damage priority, None when they cannot be read or, with cached_only, were not read yet."""
+    if game_version not in WEAPON_HIT_VERSIONS:
+        return 0
+    previous_game_version = get_current_game_version()
+    set_current_game_version(game_version)
+    try:
+        if not counts_damage(char):
+            return 0
+        key = _weapon_hits_key(char, solution, weights, game_version)
+        hits = caches['best_turn'].get(key)
+        if hits is None and not cached_only:
+            hits = int(round(worn_weapon_hits(char, solution, weights)))
+            caches['best_turn'].set(key, hits, WEAPON_HITS_CACHE_SECONDS)
+        return hits
+    except Exception:
+        logger.exception('could not read the weapon hits of char %s', getattr(char, 'id', '?'))
+        return None
+    finally:
+        set_current_game_version(previous_game_version)
+
+
+def project_build_score(char, solution, cached_only=False):
+    """The BuildScore of a set on the build's weights, None without one; cached_only never reads the weapon hits, up to seconds a set."""
     if solution is None or not char.stats_weight:
         return None
     try:
@@ -128,12 +181,48 @@ def calculate_project_build_score(char, solution):
         return None
     try:
         game_version = getattr(char, 'game_version', None) or 'dofus3'
-        return calculate_score_from_stats(
+        score = calculate_score_from_stats(
             _get_stats_gear_for_version(solution, game_version),
             weights,
             game_version)
     except Exception:
         return None
+    if score is None:
+        return None
+    hits = _weapon_hits(char, solution, weights, game_version, cached_only)
+    return BuildScore(score + (hits or 0), hits)
+
+
+def calculate_project_build_score(char, solution):
+    score = project_build_score(char, solution)
+    return None if score is None else score.total
+
+
+def score_difference(score, other):
+    """How much the BuildScore score is above other; None when either lacks its weapon hits."""
+    if score is None or other is None or None in (score.weapon_hits, other.weapon_hits):
+        return None
+    return score.total - other.total
+
+
+def _read_weapon_hits(char, solutions):
+    try:
+        for solution in solutions:
+            project_build_score(char, solution)
+    finally:
+        _background_reading.release()
+        connection.close()
+
+
+def read_weapon_hits_in_background(char, solutions):
+    """Caches the weapon hits of the sets for the next view, one build at a time per process."""
+    if not solutions or not _background_reading.acquire(blocking=False):
+        return
+    try:
+        threading.Thread(target=_read_weapon_hits, args=(char, solutions), daemon=True).start()
+    except RuntimeError:
+        _background_reading.release()
+        logger.warning('could not start reading the weapon hits of char %s', char.id, exc_info=True)
 
 
 def calculate_public_build_score(solution, game_version=None):

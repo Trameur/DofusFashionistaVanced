@@ -27,11 +27,10 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 MINOTOT_SCEPTRE = 8275
 CHAOTIC_SCYTHE = 26011
 WEIGHTS = {'str': 10, 'ch': 20, 'cridam': 5, 'range': 50, 'vit': 1}
-HITS = "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out."
-CRIT = ('The solver counted critical hits by what they add to the best turn, while the build score uses your '
-        'weights alone.')
+CRIT = ('The solver counted critical hits by what they add to the best turn, while the build score counts them '
+        'with your weights.')
 RANGE = 'The solver also counted what more range adds to the best turn, which the build score leaves out.'
-SENTENCES = {'hits': HITS, 'crit': CRIT, 'range': RANGE}
+SENTENCES = {'crit': CRIT, 'range': RANGE}
 
 
 def _input(**fields):
@@ -307,8 +306,9 @@ class ThePageNamesWhatTheScoreLeavesOutTests(TestCase):
             with self.subTest(counted=counted):
                 fact = counted_beyond_the_weights(OwnValue(90, hits, crit, reach), OwnValue(100, 0, 0, 0))
                 page = self.page(fact)
-                self.assertEqual([SENTENCES[counted]],
+                self.assertEqual([SENTENCES[counted]] if counted in SENTENCES else [],
                                  [sentence for sentence in SENTENCES.values() if sentence in page])
+                self.assertEqual(counted in SENTENCES, 'solver-counted' in page)
 
     def test_a_set_ahead_on_the_weights_or_from_before_shows_none(self):
         self.assertIsNone(counted_beyond_the_weights(OwnValue(100, 5, 0, 0), OwnValue(100, 0, 0, 0)))
@@ -319,10 +319,10 @@ class ThePageNamesWhatTheScoreLeavesOutTests(TestCase):
                 self.assertNotIn('solver-counted', page)
 
     def test_the_sentence_speaks_the_page_language(self):
-        expected = {'fr': 'ce que les coups de ton arme ajoutent au meilleur tour',
-                    'es': 'lo que los golpes de tu arma añaden al mejor turno',
-                    'pt': 'o que os golpes da sua arma acrescentam ao melhor turno',
-                    'de': 'was die Schläge deiner Waffe zur besten Runde beitragen'}
+        expected = {'fr': 'alors que le score du stuff les compte avec tes poids',
+                    'es': 'mientras que la puntuación del set los cuenta con tus pesos',
+                    'pt': 'enquanto a pontuação do conjunto os conta com os seus pesos',
+                    'de': 'während die Build-Wertung sie mit deinen Gewichten zählt'}
         for language, words in expected.items():
             with self.subTest(language=language):
-                self.assertIn(words, self.page({'counted': 'hits', 'weights': 1}, '/' + language))
+                self.assertIn(words, self.page({'counted': 'crit', 'weights': 1}, '/' + language))

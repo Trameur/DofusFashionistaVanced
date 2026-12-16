@@ -6157,6 +6157,15 @@ msgstr "Basis"
 msgid "Weighted by this build's stat values."
 msgstr "Mit den Stat-Werten dieses Builds gewichtet."
 
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "of which %(points)s from weapon hits"
+msgstr "davon %(points)s durch Waffenschläge"
+
+#: chardata/templates/chardata/solution.html
+msgid "Weapon hits count for what they add to the best turn."
+msgstr "Waffenschläge zählen mit dem, was sie zur besten Runde beitragen."
+
 #: .\chardata\templates\chardata\solution.html:426
 #, python-format
 msgid "%% Melee Damage"
@@ -8400,12 +8409,8 @@ msgid "Proven optimum. The solver checked that no other legal combination scores
 msgstr "Bewiesenes Optimum. Der Solver hat geprüft, dass keine andere zulässige Kombination nach deinen Kriterien besser abschneidet."
 
 #: .\chardata\templates\chardata\solution.html:358
-msgid "The solver also counted what your weapon's hits add to the best turn, which the build score leaves out."
-msgstr "Der Solver hat auch gezählt, was die Schläge deiner Waffe zur besten Runde beitragen; die Build-Wertung lässt das aus."
-
-#: .\chardata\templates\chardata\solution.html:358
-msgid "The solver counted critical hits by what they add to the best turn, while the build score uses your weights alone."
-msgstr "Der Solver hat kritische Treffer danach gezählt, was sie zur besten Runde beitragen, während die Build-Wertung nur deine Gewichte nutzt."
+msgid "The solver counted critical hits by what they add to the best turn, while the build score counts them with your weights."
+msgstr "Der Solver hat kritische Treffer danach gezählt, was sie zur besten Runde beitragen, während die Build-Wertung sie mit deinen Gewichten zählt."
 
 #: .\chardata\templates\chardata\solution.html:358
 msgid "The solver also counted what more range adds to the best turn, which the build score leaves out."

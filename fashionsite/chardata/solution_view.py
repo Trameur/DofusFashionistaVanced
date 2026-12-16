@@ -73,7 +73,8 @@ from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SE
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
                                        restore_generation_points)
-from chardata.solution_scores import calculate_project_build_score
+from chardata.solution_scores import (project_build_score, read_weapon_hits_in_background,
+                                      score_difference)
 from chardata.spell_buffs import compute_full_buff_stats
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
@@ -790,20 +791,23 @@ def _build_generation_history(request, char, current_generation=None, current_sc
         generations.append(current_generation)
     if current_score is None:
         try:
-            current_score = calculate_project_build_score(
+            current_score = project_build_score(
                 char, (current_solution or get_solution)(char))
         except Exception:
             current_score = None
     entries = []
+    unread = []
     for generation in generations:
         solution = None
         build_score = None
         score_delta = None
         try:
             solution = get_generation_solution(char, generation)
-            build_score = calculate_project_build_score(char, solution)
-            if build_score is not None and current_score is not None:
-                score_delta = build_score - current_score
+            build_score = project_build_score(char, solution, cached_only=True)
+            if build_score is not None and build_score.weapon_hits is None:
+                unread.append(solution)
+                build_score = None
+            score_delta = score_difference(build_score, current_score)
         except Exception:
             build_score = None
             score_delta = None
@@ -817,7 +821,7 @@ def _build_generation_history(request, char, current_generation=None, current_sc
         entries.append({
             'id': generation.id,
             'created_time': generation.created_time,
-            'score': build_score,
+            'score': build_score.total if build_score is not None else None,
             'has_score': build_score is not None,
             'score_delta': score_delta,
             'score_delta_text': _score_delta_text(score_delta) if score_delta is not None else '',
@@ -833,6 +837,7 @@ def _build_generation_history(request, char, current_generation=None, current_sc
                 current_generation is not None and current_generation.id == generation.id),
             'is_broken': solution is None,
         })
+    read_weapon_hits_in_background(char, unread)
     return entries
 
 
@@ -979,7 +984,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                     logger.exception('Failed to build the og description '
                                      '(char %s)', char.id)
             build_check = _build_check(char, _sol_for_text)
-            build_score = calculate_project_build_score(char, _sol_for_text)
+            build_score = project_build_score(char, _sol_for_text)
     except Exception:
         share_text = ''
         og_description = ''
@@ -1084,7 +1089,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                                        char.game_version)),
               'fashionista_export': not is_guest and not is_generation_snapshot,
               'build_check': build_check,
-              'build_score': build_score,
+              'build_score': build_score.total if build_score is not None else None,
+              'build_score_hits': build_score.weapon_hits if build_score is not None else None,
               'has_build_score': build_score is not None,
               # A snapshot passes None: deltas compare against the current build
               'generation_history': [] if is_guest else _build_generation_history(

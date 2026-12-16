@@ -173,10 +173,6 @@ def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=Fals
     if not played_characteristics(weights):
         return {}
     from chardata.solution import get_solution_from_minimal
-    from chardata.spell_combo import castable_spells, combat_ap
-    from chardata.spell_modifiers import worn_spell_modifiers
-    from chardata.spells_view import _weapon_castable
-    from chardata.temporix_mode import solution_uses_temporix
     from fashionistapulp.structure import get_structure
     try:
         solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(result)),
@@ -188,6 +184,35 @@ def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=Fals
         return {}
     if range_total is not None and range_total > range_of(stats):
         stats['range'] = range_total
+    worn_id = result.item_per_slot.get('weapon') if worn_only else None
+    candidates = [item for item in candidate_weapons(get_structure(game_version), char.level,
+                                                     model_input.forbidden_equips or ())
+                  if not worn_only or item.id == worn_id]
+    return _terms_on_set(char, solution, stats, weights, candidates)
+
+
+def worn_weapon_hits(char, solution, weights):
+    """The objective term of the weapon `solution` wears, locked and forbidden ones included; 0.0 when weapon hits do not apply."""
+    game_version = getattr(char, 'game_version', None)
+    if game_version not in VERSIONS or not played_characteristics(weights):
+        return 0.0
+    from fashionistapulp.structure import get_structure
+    worn = [piece for piece in solution.items.get('Weapon') or () if piece.item_added]
+    item = get_structure(game_version).get_item_by_id(worn[0].id) if worn else None
+    if item is None:
+        return 0.0
+    return _terms_on_set(char, solution, dict(solution.get_stats_total()), weights,
+                         [item]).get(item.id, 0.0)
+
+
+def _terms_on_set(char, solution, stats, weights, candidates):
+    """{weapon item id: objective term} of the candidate weapons, read on `stats` with the spells of the set `solution`."""
+    from chardata.spell_combo import castable_spells, combat_ap
+    from chardata.spell_modifiers import worn_spell_modifiers
+    from chardata.spells_view import _weapon_castable
+    from chardata.temporix_mode import solution_uses_temporix
+    from fashionistapulp.structure import get_structure
+    game_version = char.game_version
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
     reach, distance = turn_reach(char), turn_distance(char)
@@ -198,13 +223,13 @@ def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=Fals
         return {}
     structure = get_structure(game_version)
     weapons = {}
-    for item in candidate_weapons(structure, char.level, model_input.forbidden_equips or ()):
-        if worn_only and item.id != result.item_per_slot.get('weapon'):
-            continue
+    for item in candidates:
         swing = weapon_swing(item, stats)
         # Without a uses-per-turn value the swings would fill the whole turn
         if swing is not None and swing.limit and within_reach([swing], reach, distance):
             weapons[item.id] = swing
+    if not weapons:
+        return {}
     reader = TurnReader(stats, spells, ap, game_version, char.level, reach, distance)
     line_values = {item_id: stat_lines_value(structure.get_item_by_id(item_id), weights, structure)
                    for item_id in weapons}
