@@ -18,8 +18,8 @@ from fashionistapulp.structure import get_current_game_version, get_structure
 TOLERANCE = 1e-6
 HITS, CRIT, RANGE = 'hits', 'crit', 'range'
 
-#: weights is the solver's objective for the weights alone; hits, crit and range are what each adds to it
-OwnValue = namedtuple('OwnValue', 'weights hits crit range')
+#: weights is the solver's objective for the weights alone; hits, crit and range are what each adds to it; turn is the best turn of the set, 0 when compared sets have none to read
+OwnValue = namedtuple('OwnValue', 'weights hits crit range turn', defaults=(0,))
 
 
 def priced_input(model_input, terms=None, reading=None, reach_hinges=()):
@@ -139,13 +139,14 @@ def weights_value(char, result, model_input):
     return objective_of(_solution_of(char, result), model_input)
 
 
-def _shared_per_point(char, solutions, model_input):
-    """The most turn a point of the played characteristics adds on one of the sets: the lowest price of the turn, so that added damage has to pay for lost weights on either set; 0 when nothing is read."""
+def _turns(char, solutions, model_input):
+    """(the best turn of each set, the most turn a point of the played characteristics adds on one of them): the lowest price of the turn, so that added damage has to pay for lost weights on either set; zeros when nothing is read."""
     played = played_characteristics(model_input.objective_values)
     if not played or getattr(char, 'game_version', None) not in VERSIONS:
-        return 0
+        return [0] * len(solutions), 0
     views = [_set_view(char, solution) for solution in solutions]
-    return max(turn_per_point(view.reader, view.worn, played) if view is not None else 0 for view in views)
+    return ([view.reader.full(view.worn) if view is not None else 0 for view in views],
+            max(turn_per_point(view.reader, view.worn, played) if view is not None else 0 for view in views))
 
 
 def _crit_readings(char, results, model_input, per_point):
@@ -164,9 +165,9 @@ def own_values(char, results, model_input):
     """The OwnValue of each set of results, its hits, crit and range read on that very set; several sets share one price of the turn."""
     values = []
     solutions = [_solution_of(char, result) for result in results]
-    per_point = _shared_per_point(char, solutions, model_input) if len(results) > 1 else None
+    turns, per_point = _turns(char, solutions, model_input) if len(results) > 1 else ([0], None)
     readings = _crit_readings(char, results, model_input, per_point)
-    for result, solution, reading in zip(results, solutions, readings):
+    for result, solution, reading, turn in zip(results, solutions, readings, turns):
         weights = objective_of(solution, model_input)
         added = [objective_of(solution, priced_input(model_input, **prices)) - weights
                  for prices in ({'terms': weapon_hit_terms(char, result, model_input, worn_only=True,
@@ -174,7 +175,7 @@ def own_values(char, results, model_input):
                                 {'reading': reading},
                                 {'reach_hinges': range_hinges(char, result, model_input,
                                                               per_point=per_point)})]
-        values.append(OwnValue(weights, *added))
+        values.append(OwnValue(weights, *added, turn))
     return values
 
 
@@ -188,9 +189,15 @@ def below(score, other):
     return score < other - TOLERANCE * max(1.0, abs(other))
 
 
+def _ahead_twice(value, other):
+    return below(other.weights, value.weights) and below(other.turn, value.turn)
+
+
 def beats(value, other):
-    """Whether the OwnValue value is worth more than other."""
-    return below(sum(other), sum(value))
+    """Whether the OwnValue value is worth more than other; a set lower on both the weights and the best turn never is."""
+    if _ahead_twice(value, other) or _ahead_twice(other, value):
+        return value.weights > other.weights
+    return below(sum(other[:-1]), sum(value[:-1]))
 
 
 def counted_beyond_the_weights(kept, other):

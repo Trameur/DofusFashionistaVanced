@@ -63,8 +63,7 @@ class TwoSetsShareAPriceTests(SimpleTestCase):
 
     def test_the_hits_of_two_real_sets_are_their_gains_at_one_price(self):
         one_weapon = [_minimal(GALLOWS_OF_EPHEDRYA, 995), _minimal(GALLOWS_OF_EPHEDRYA, 400)]
-        per_points = [own_value._shared_per_point(self.char, [model_result_from_minimal(one)], _input())
-                      for one in one_weapon]
+        per_points = [own_value._turns(self.char, [model_result_from_minimal(one)], _input())[1] for one in one_weapon]
         self.assertGreater(per_points[0], 2 * per_points[1])
         together = own_values(self.char, one_weapon, _input())
         for minimal, per_point, value in zip(one_weapon, per_points, together):
@@ -72,6 +71,7 @@ class TwoSetsShareAPriceTests(SimpleTestCase):
             self.assertGreater(alone.hits, 0)
             self.assertAlmostEqual(alone.hits * per_point / per_points[0], value.hits)
             self.assertEqual(alone.weights, value.weights)
+        self.assertGreater(together[0].turn, together[1].turn)
 
 
 class AReadingTakesTheTurnPerPointItIsGivenTests(SimpleTestCase):

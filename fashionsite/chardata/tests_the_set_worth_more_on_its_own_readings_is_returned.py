@@ -64,8 +64,8 @@ class _TwoSets(SimpleTestCase):
         return objective_of(model_result_from_minimal(copy.deepcopy(minimal)),
                             priced_input(_input(), **prices))
 
-    def solved(self, hits=None, crit=None, reach=None, first=None, second=None):
-        """What the search returns when each reading gives the value its weapon is mapped to."""
+    def solved(self, hits=None, crit=None, reach=None, first=None, second=None, turns=(0, 0)):
+        """What the search returns when each reading gives the value its weapon is mapped to, on sets of these best turns."""
         sets = [first or self.first, second or self.second]
         calls = []
 
@@ -89,7 +89,7 @@ class _TwoSets(SimpleTestCase):
                 mock.patch('chardata.own_value.range_hinges',
                            side_effect=lambda char, result, given, per_point=None:
                            (reach or {}).get(worn(result), ())), \
-                mock.patch('chardata.own_value._shared_per_point', return_value=0), \
+                mock.patch('chardata.own_value._turns', return_value=(turns, 0)), \
                 mock.patch('chardata.solution.get_solution_from_minimal',
                            side_effect=lambda char, minimal, refresh_base_stats=True:
                            model_result_from_minimal(minimal)):
@@ -112,6 +112,19 @@ class TheSetWorthMoreOnItsOwnReadingsTests(_TwoSets):
     def test_the_hits_of_the_first_set_count_too(self):
         hits = {CHAOTIC_SCYTHE: self.lead + 1, MINOTOT_SCEPTRE: 2}
         self.assertIs(self.first, self.solved(hits=hits))
+
+    def test_hits_never_pay_for_a_set_lower_on_the_weights_and_on_its_whole_turn(self):
+        hits = {CHAOTIC_SCYTHE: self.lead + 1}
+        self.assertIs(self.first, self.solved(hits=hits, turns=(310, 309)))
+        self.assertIs(self.second, self.solved(hits=hits, turns=(310, 310)))
+        self.assertIs(self.second, self.solved(hits=hits, turns=(310, 311)))
+
+    def test_a_higher_turn_alone_does_not_pay_for_lost_weights(self):
+        self.assertIs(self.first, self.solved(hits={CHAOTIC_SCYTHE: self.lead - 1}, turns=(310, 999)))
+
+    def test_a_set_ahead_on_the_weights_and_on_its_whole_turn_is_kept_whatever_the_hits(self):
+        hits = {CHAOTIC_SCYTHE: 2 * self.lead}
+        self.assertIs(self.first, self.solved(first=self.second, second=self.first, hits=hits, turns=(300, 310)))
 
     def test_a_tie_keeps_the_second_set(self):
         self.assertIs(self.second, self.solved(hits={CHAOTIC_SCYTHE: self.lead}))
@@ -222,7 +235,7 @@ class ARememberedSearchIsValuedWithoutASolveTests(TestCase):
 
         with mock.patch('chardata.fashion_action.weapon_hit_terms', side_effect=hits), \
                 mock.patch('chardata.own_value.weapon_hit_terms', side_effect=hits), \
-                mock.patch('chardata.own_value._shared_per_point', return_value=0), \
+                mock.patch('chardata.own_value._turns', return_value=((0, 0), 0)), \
                 mock.patch('chardata.fashion_action.borrow_model', side_effect=AssertionError('a solve ran')), \
                 mock.patch('chardata.fashion_action.Model', side_effect=AssertionError('a solve ran')):
             response = self.client.get('/fashion/%d/' % self.char.pk)
