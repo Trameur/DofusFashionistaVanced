@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Dofus 3 weapons are paid for the turn their hits add, read on the first set of a two-solve run."""
 import copy
+import pickle
 from types import SimpleNamespace
 from unittest import mock
 
@@ -271,9 +272,11 @@ class TheSecondSolveUsesTheTermsTests(SimpleTestCase):
             if len(calls) == 1:
                 return 'Optimal', {}, 'first'
             return 'Optimal', {}, second_result
+        char = SimpleNamespace(id=1, options=pickle.dumps({'priority': 'damage'}),
+                               aspects=pickle.dumps({'str'}))
         model_input = SimpleNamespace(item_terms={})
         with mock.patch('chardata.fashion_action.weapon_hit_terms', return_value=terms):
-            solved = solve_with_weapon_hits(object(), solve_once, model_input, FAR_DEADLINE, 6)
+            solved = solve_with_weapon_hits(char, solve_once, model_input, FAR_DEADLINE, 6)
         return solved, calls, model_input
 
     def test_without_terms_one_solve(self):

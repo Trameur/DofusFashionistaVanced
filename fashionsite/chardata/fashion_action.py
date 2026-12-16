@@ -47,8 +47,9 @@ from chardata.base_stats_view import solver_point_caps
 from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
-from chardata.presets import (balanced_weights, cross_reading, guard_minimums, guard_plan,
-                              guard_reading, guarded_stats, short_of_floors, stat_floors)
+from chardata.presets import (balanced_weights, counts_damage, cross_reading, guard_minimums,
+                              guard_plan, guard_reading, guarded_stats, plays_an_element,
+                              short_of_floors, stat_floors)
 from chardata.smart_build import get_char_aspects
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
@@ -332,8 +333,8 @@ def _priced_input(char, solve_input, reference):
 
 
 def _priced_solve(char, solve_input, unpriced, solve, deadline):
-    """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when both are proven and the pieces pay at the true turn."""
-    if (not _prices_spell_modifiers() or unpriced[2] is None
+    """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when the build plays an element, both are proven and the pieces pay at the true turn."""
+    if (not _prices_spell_modifiers() or not plays_an_element(char) or unpriced[2] is None
             or not getattr(unpriced[2], 'proven', False)):
         return unpriced
     try:
@@ -483,7 +484,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
         solved = solve(model_input, deadline if solves > 1 else None)
         solved_status, stats, result = _priced_solve(char, model_input, solved, solve, deadline)
     else:
-        solved_status, stats, result = _guarded_solve(char, model_input, plan, solve)
+        solved_status, stats, result = _guarded_solve(char, model_input, plan, solve, solve_once)
 
     if result is None:
         return _without_a_set(request, char, model_input,
@@ -519,8 +520,15 @@ def _store_set(char, stats, result):
         raise Http404
 
 
+def _adds_damage(char):
+    """Whether the solves of the build add weapon hits, crit and range to its weights: the Damage priority on an element."""
+    return counts_damage(char) and plays_an_element(char)
+
+
 def solves_per_search(char):
-    """How many solves one search of the build runs at most: the main one, then the weapon hits and crit prices one where the version has them."""
+    """How many solves one search of the build runs at most: the main one, then the weapon hits and crit prices one where the build adds damage and the version has them."""
+    if not _adds_damage(char):
+        return 1
     version = getattr(char, 'game_version', None)
     second = version in WEAPON_HIT_VERSIONS or (
         version in CRIT_VERSIONS and (char.level or 0) >= CRIT_SCOPE_LEVEL)
@@ -670,8 +678,10 @@ def _closest_found(model, shortfalls):
             'values': model.get_search_state()['values']}
 
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
-    """The first solve, or the second one with the weapons' hits, the crit prices and the range hinges read on the first set when the version has them, whichever set is worth more on its own readings."""
+    """The first solve, or the second one with the weapons' hits, the crit prices and the range hinges read on the first set when the build adds damage and the version has them, whichever set is worth more on its own readings."""
     solved = solve_once(model_input, deadline, longest)
+    if not _adds_damage(char):
+        return solved
     try:
         reach_hinges = range_hinges(char, solved[2], model_input)
     except Exception:
@@ -734,8 +744,8 @@ def _guard_facts(plan):
             'floors': {}, 'short': []}
 
 
-def _guarded_solve(char, model_input, plan, solve):
-    """The priority solve under floors taken from the balanced solve, all within GUARD_BUDGET_SECONDS."""
+def _guarded_solve(char, model_input, plan, solve, solve_balanced):
+    """The priority solve under floors taken from the balanced solve, which counts the weights alone as without a priority, all within GUARD_BUDGET_SECONDS."""
     kind, percent = plan
     started = time.monotonic()
     budget_end = started + _budget_seconds()
@@ -747,9 +757,9 @@ def _guarded_solve(char, model_input, plan, solve):
     facts = _guard_facts(plan)
     calls = []
 
-    def timed_solve(solve_input, deadline, longest=None):
+    def timed_solve(solve_input, deadline, longest=None, solver=solve):
         call_started = time.monotonic()
-        solved = solve(solve_input, deadline, longest)
+        solved = solver(solve_input, deadline, longest)
         calls.append((solved, getattr(solved[2], 'solve_seconds', None)
                       or time.monotonic() - call_started))
         return solved
@@ -758,7 +768,7 @@ def _guarded_solve(char, model_input, plan, solve):
         return budget_end - time.monotonic() >= MIN_SOLVE_SECONDS
 
     balanced = timed_solve(balanced_input, budget_end - MIN_SOLVE_SECONDS,
-                           BALANCED_SECONDS * _SCALE)
+                           BALANCED_SECONDS * _SCALE, solve_balanced)
     reading = None
     solved = None
     if balanced[2] is None:
@@ -915,6 +925,14 @@ def settings_changed_since_the_set(request, char):
         return None
 
 
+def _counted_damage(search, char, weights):
+    """Whether the stored search scored its sets on more than the build's weights."""
+    if any(search.get(field) for field in ('item_terms', 'crit_hinges', 'range_hinges')):
+        return True
+    scored = search.get('objective_values')
+    return scored is not None and scored != balanced_weights(char, weights)
+
+
 def continuation_input(request, char, minimal):
     """The input the stored set was solved on, when its search can go on; None otherwise."""
     search = getattr(minimal, 'search', None)
@@ -930,6 +948,8 @@ def continuation_input(request, char, minimal):
     if model_input.cache_key() != search['key'] or guard_plan(char) != search.get('plan'):
         return None
     if tuple(search.get('turn', PLAIN_TURN)) != search_turn(char):
+        return None
+    if not _adds_damage(char) and _counted_damage(search, char, model_input.objective_values):
         return None
     solve_input = copy.copy(model_input)
     for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges',

@@ -87,9 +87,11 @@ class AStandardSearchWithTwoSolvesEndsInsideItsBudgetTests(_RetroFlow, TestCase)
         self.assertLessEqual(seconds, GUARD_BUDGET_SECONDS)
 
     def test_the_weapon_hits_solve_gets_what_the_first_left_of_the_budget(self):
-        model, _seconds = self.search(self.build_at(),
-                                      proven_set(self.hat, EASY_FIRST_SOLVE_SECONDS),
-                                      cut_set(self.hat, 10))
+        with mock.patch('chardata.fashion_action.balanced_weights',
+                        side_effect=lambda char, values: dict(values)):
+            model, _seconds = self.search(self.build_at('damage'),
+                                          proven_set(self.hat, EASY_FIRST_SOLVE_SECONDS),
+                                          cut_set(self.hat, 10))
         self.assertEqual([lpproblem.TIME_LIMIT_SECONDS,
                           GUARD_BUDGET_SECONDS - EASY_FIRST_SOLVE_SECONDS], model.limits)
 

@@ -15,6 +15,7 @@ from chardata.crit_curve import CritReading
 from chardata.fashion_action import (_beyond_weights_after_search, _model_input, _new_search,
                                      continuation_input, solve_with_weapon_hits)
 from chardata.own_value import OwnValue, counted_beyond_the_weights, objective_of, priced_input
+from chardata.presets import apply_setup_choices
 from chardata.solution_memory import DatabaseSolutionMemory
 from chardata.solver_guard import pulp_solver_required
 from chardata.stats_weights import get_stats_weights, set_stats_weights
@@ -53,7 +54,9 @@ class _TwoSets(SimpleTestCase):
     def setUp(self):
         set_current_game_version('dofus3')
         self.addCleanup(set_current_game_version, 'dofus3')
-        self.char = SimpleNamespace(id=1, game_version='dofus3', char_class='Iop', level=200)
+        self.char = SimpleNamespace(id=1, game_version='dofus3', char_class='Iop', level=200,
+                                    options=pickle.dumps({'priority': 'damage'}),
+                                    aspects=pickle.dumps({'str'}))
         self.first, self.second = _minimal(MINOTOT_SCEPTRE, 995), _minimal(CHAOTIC_SCYTHE, 0)
         self.lead = self.weighed(self.first) - self.weighed(self.second)
         self.assertGreater(self.lead, 100)
@@ -195,6 +198,11 @@ class ARememberedSearchIsValuedWithoutASolveTests(TestCase):
         self.request.game_version = 'dofus3'
         self.request.session = {}
         self.char = create_build(self.request, 'Iop', 199, {'str'}, 'dofus3')
+        apply_setup_choices(self.char, {'str'}, priority='damage', set_minimums=False)
+        balanced = mock.patch('chardata.fashion_action.balanced_weights',
+                              side_effect=lambda char, values: dict(values))
+        balanced.start()
+        self.addCleanup(balanced.stop)
         set_stats_weights(self.char, dict(get_stats_weights(self.char), **WEIGHTS))
         self.char.save()
         self.plain = _model_input(self.request, self.char, get_stats_weights(self.char))

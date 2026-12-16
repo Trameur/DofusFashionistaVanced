@@ -368,6 +368,16 @@ def stored_choices(char):
             offered_play_mode(options.get('play_mode'), game_version))
 
 
+def counts_damage(char):
+    """Whether the build has the Damage priority, the only one whose solves add weapon hits, crit and range to the weights."""
+    return stored_choices(char)[0] == 'damage'
+
+
+def plays_an_element(char):
+    """Whether the build has an element; without one, as a mule, its Chance weight only stands for Prospecting."""
+    return bool(get_elements(get_char_aspects(char)))
+
+
 def posted_choices(post, char):
     """(priority, play mode) of a setup form; a field it does not send keeps the build's own."""
     priority, play_mode = stored_choices(char)

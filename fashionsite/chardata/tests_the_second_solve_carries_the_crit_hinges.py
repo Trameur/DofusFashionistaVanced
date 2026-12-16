@@ -32,7 +32,8 @@ def _input(**fields):
 
 
 def _char(game_version='dofus3', level=200):
-    return SimpleNamespace(id=1, game_version=game_version, char_class='Iop', level=level)
+    return SimpleNamespace(id=1, game_version=game_version, char_class='Iop', level=level,
+                           options=pickle.dumps({'priority': 'damage'}), aspects=pickle.dumps({'str'}))
 
 
 def _minimal(weapon_id):
@@ -214,7 +215,7 @@ class TheReadingComesFromTheCurveTests(SimpleTestCase):
                 calls.append(solve_input)
                 return 'Optimal', {}, 'first'
 
-            solve_with_weapon_hits(object(), solve_once, _input(), FAR_DEADLINE, 6)
+            solve_with_weapon_hits(_char(), solve_once, _input(), FAR_DEADLINE, 6)
         self.assertEqual(1, len(calls))
 
 

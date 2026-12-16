@@ -28,7 +28,9 @@ OWN_REACH = 7
 
 def _char(reach=RANGED, distance=DISTANCE, game_version='dofus3', char_class='Cra'):
     return SimpleNamespace(id=1, game_version=game_version, char_class=char_class, level=200,
-                           options=pickle.dumps({OPTION: reach, DISTANCE_OPTION: distance}))
+                           options=pickle.dumps({'priority': 'damage', OPTION: reach,
+                                                 DISTANCE_OPTION: distance}),
+                           aspects=pickle.dumps({'agi'}))
 
 
 def _input(**fields):

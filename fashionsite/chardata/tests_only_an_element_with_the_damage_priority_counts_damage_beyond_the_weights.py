@@ -1,0 +1,261 @@
+# Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
+"""A solve adds weapon hits, crit and range to the weights only for a build with an element and the Damage priority."""
+import copy
+import pickle
+from types import SimpleNamespace
+from unittest import mock
+
+from django.contrib.auth.models import User
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+
+from chardata import presets
+from chardata.char_blobs import read_char_blob
+from chardata.coaching_view import create_build
+from chardata.crit_curve import CritReading
+from chardata.fashion_action import (_bind_search, _model_input, _new_search, continuation_input,
+                                     solve_with_weapon_hits, solves_per_search)
+from chardata.own_value import priced_input, weights_value
+from chardata.solver_guard import pulp_solver_required
+from chardata.stats_weights import get_stats_weights
+from chardata.tests_a_search_stopped_on_time_can_go_on import _FlowMixin, _outcome
+from chardata.weapon_terms import weapon_hit_terms
+from fashionistapulp.dofus_constants import STATS_NAMES
+from fashionistapulp.model import EFFECT_WEIGHT_KEYS, Model, ModelInput
+from fashionistapulp.modelresult import ModelResultMinimal
+from fashionistapulp.structure import set_current_game_version
+
+MULES = {recipe.key: recipe.focus for recipe in presets.RECIPES
+         if recipe.key in ('xp_mule', 'prospecting_mule', 'farm', 'pod_carrier')}
+MULE_LEVELS = (30, 200)
+CHAOTIC_SCYTHE = 26011
+MINOTOT_SCEPTRE = 8275
+TERMS = {CHAOTIC_SCYTHE: 7.5}
+FAR_DEADLINE = 10 ** 9
+READERS = ('weapon_hit_terms', 'crit_hinges', 'range_hinges')
+
+
+def _char(priority=None, aspects=('str',)):
+    options = {} if priority is None else {'priority': priority}
+    return SimpleNamespace(id=1, game_version='dofus3', char_class='Iop', level=200,
+                           options=pickle.dumps(options), aspects=pickle.dumps(set(aspects)))
+
+
+def _unread():
+    """Patches that fail the test when a price is read."""
+    return [mock.patch('chardata.fashion_action.%s' % name, side_effect=AssertionError('%s was read' % name))
+            for name in READERS]
+
+
+class _Started(object):
+
+    def start_all(self, patches):
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+
+class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
+
+    def test_the_damage_priority_alone_counts_damage(self):
+        self.assertTrue(presets.counts_damage(_char('damage')))
+        for priority in (None, 'balanced', 'defense', 'heals', 'unknown'):
+            with self.subTest(priority=priority):
+                self.assertFalse(presets.counts_damage(_char(priority)))
+
+    def test_a_build_plays_the_elements_of_its_boxes(self):
+        self.assertTrue(presets.plays_an_element(_char(aspects=('omni',))))
+        self.assertTrue(presets.plays_an_element(_char(aspects=('agi', 'pp'))))
+        self.assertEqual(4, len(MULES))
+        for key, focus in MULES.items():
+            with self.subTest(mule=key):
+                self.assertFalse(presets.plays_an_element(_char(aspects=focus)))
+
+    def test_the_others_solve_once_without_reading_a_price(self):
+        self.start_all(_unread())
+        calls = []
+
+        def solve_once(model_input, deadline=None, longest=None):
+            calls.append(model_input)
+            return 'Optimal', {}, 'first'
+
+        for char in (_char(), _char('defense'), _char('heals'), _char('damage', ('wis', 'pp'))):
+            with self.subTest(options=pickle.loads(char.options), aspects=pickle.loads(char.aspects)):
+                del calls[:]
+                solved = solve_with_weapon_hits(char, solve_once, 'weights alone', FAR_DEADLINE, 6)
+                self.assertEqual(('Optimal', {}, 'first'), solved)
+                self.assertEqual(['weights alone'], calls)
+                self.assertEqual(1, solves_per_search(char))
+        self.assertEqual(2, solves_per_search(_char('damage')))
+
+
+class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
+
+    def proven(self, count):
+        return [_outcome(self.hat, 1000.0, proven=True)] * count
+
+    def test_no_priority_runs_one_solve_on_the_weights(self):
+        self.start_all(_unread())
+        char = self.build()
+        model = self.solve(char, *self.proven(1))
+        self.assertEqual(1, len(model.inputs))
+        self.assertEqual(get_stats_weights(char), model.inputs[0].objective_values)
+        self.assertIsNone(getattr(self.minimal(char), 'beyond_weights', None))
+        self.assertNotIn('solver-counted', self.page(char))
+
+    def test_defense_and_heals_run_the_balanced_solve_and_the_guarded_one(self):
+        self.start_all(_unread())
+        for priority in ('defense', 'heals'):
+            with self.subTest(priority=priority):
+                char = self.build(priority)
+                self.assertEqual(2, len(self.solve(char, *self.proven(2)).inputs))
+
+    def test_damage_takes_its_reference_on_the_weights_then_counts_the_hits(self):
+        char = self.build('damage')
+        read_on = []
+
+        def hits(char, result, model_input, range_total=None):
+            read_on.append(model_input.objective_values)
+            return TERMS
+
+        self.start_all([mock.patch('chardata.fashion_action.weapon_hit_terms', side_effect=hits),
+                        mock.patch('chardata.fashion_action.crit_hinges', return_value=None)])
+        model = self.solve(char, *self.proven(3))
+        weights = get_stats_weights(char)
+        balanced = presets.balanced_weights(char, weights)
+        self.assertNotEqual(balanced, weights)
+        self.assertEqual([balanced, weights, weights], [one.objective_values for one in model.inputs])
+        self.assertEqual([{}, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
+        self.assertEqual([weights], read_on)
+
+
+class ASearchStoppedUnderTheOldRuleTests(_FlowMixin, TestCase):
+    """A set stored before the rule may carry prices its build no longer asks for."""
+
+    STATE = {'objective': 10.0, 'bound': 12.0, 'values': {'x_1': 1}}
+    CRITICAL_DAMAGE_ONLY = CritReading(None, (), 350.75)
+
+    def continued(self, char, priced):
+        request = RequestFactory().get('/')
+        request.user, request.game_version, request.session = self.owner, 'dofus3', {}
+        plain = _model_input(request, char, get_stats_weights(char))
+        minimal = ModelResultMinimal({'weapon': MINOTOT_SCEPTRE}, {}, {})
+        minimal.proven, minimal.data_version = False, '3.7'
+        minimal.search = _new_search(self.STATE, priced(plain), 90)
+        _bind_search(minimal, plain, presets.guard_plan(char))
+        with mock.patch('chardata.fashion_action.current_data_version', return_value='3.7'):
+            return continuation_input(request, char, minimal)
+
+    def test_a_priced_search_goes_on_for_the_damage_priority_alone(self):
+        for priced in (lambda plain: priced_input(plain, TERMS),
+                       lambda plain: priced_input(plain, reach_hinges=((2, 80.0),)),
+                       lambda plain: priced_input(plain, reading=self.CRITICAL_DAMAGE_ONLY)):
+            for priority in (None, 'defense', 'heals'):
+                with self.subTest(priority=priority):
+                    self.assertIsNone(self.continued(self.build(priority), priced))
+            self.assertIsNotNone(self.continued(self.build('damage'), priced))
+
+    def test_a_search_on_the_weights_goes_on_whatever_the_priority(self):
+        for priority in (None, 'defense', 'heals', 'damage'):
+            with self.subTest(priority=priority):
+                self.assertIsNotNone(self.continued(self.build(priority), lambda plain: plain))
+
+    def test_a_search_on_the_balanced_weights_of_a_safeguard_goes_on(self):
+        char = self.build('defense')
+
+        def on_balanced_weights(plain):
+            solved = copy.copy(plain)
+            solved.objective_values = presets.balanced_weights(char, plain.objective_values)
+            return solved
+
+        self.assertIsNotNone(self.continued(char, on_balanced_weights))
+
+
+class MulesNeverCountDamageTests(_Started, _FlowMixin, TestCase):
+
+    def mules(self):
+        """(label, build) of each mule preset at each level, without a priority then with Damage."""
+        request = RequestFactory().get('/')
+        request.user = self.owner
+        for key, focus in MULES.items():
+            for level in MULE_LEVELS:
+                for priority in ('balanced', 'damage'):
+                    char = create_build(request, 'Iop', level, set(focus), 'dofus3')
+                    presets.apply_setup_choices(char, set(focus), priority=priority, set_minimums=False)
+                    yield '%s %d %s' % (key, level, priority), char
+
+    @override_settings(PRICE_SPELL_MODIFIERS=True)
+    def test_a_search_of_a_mule_solves_its_weights_alone_once(self):
+        self.start_all(_unread() + [
+            mock.patch('chardata.fashion_action._priced_input', side_effect=AssertionError('modifiers were priced'))])
+        request = RequestFactory().get('/')
+        request.user, request.game_version, request.session = self.owner, 'dofus3', {}
+        for label, char in self.mules():
+            with self.subTest(mule=label):
+                plain = _model_input(request, char, get_stats_weights(char))
+                model = self.solve(char, _outcome(self.hat, 1000.0, proven=True))
+                self.assertEqual([plain.cache_key()], [given.cache_key() for given in model.inputs])
+
+    def test_the_effects_of_the_pieces_are_worth_nothing_to_a_mule(self):
+        for label, char in self.mules():
+            with self.subTest(mule=label):
+                weights = get_stats_weights(char)
+                self.assertEqual([], [key for key in EFFECT_WEIGHT_KEYS if weights.get(key)])
+
+    def test_the_chance_of_a_prospecting_mule_alone_would_price_its_weapon(self):
+        char = dict(self.mules())['prospecting_mule 200 damage']
+        weights = get_stats_weights(char)
+        self.assertGreater(weights['cha'], 0)
+        plain = ModelInput(200, {name: 0 for name, _key in STATS_NAMES}, {}, {}, set(), weights, {}, 'Iop', 995)
+        worn = ModelResultMinimal({'weapon': MINOTOT_SCEPTRE},
+                                  {'options': {}, 'base_stats_by_attr': plain.base_stats_by_attr,
+                                   'char_level': 200, 'origin': 'generated'},
+                                  {'str': 0, 'int': 0, 'cha': 995, 'agi': 0, 'vit': 0, 'wis': 0})
+        self.assertTrue(weapon_hit_terms(char, worn, plain))
+
+
+class ASolvedBuildTests(_Started, TestCase):
+    """Requests solved for real at a level where a solve is short."""
+
+    LEVEL = 30
+
+    def setUp(self):
+        set_current_game_version('dofus3')
+        self.addCleanup(set_current_game_version, 'dofus3')
+        self.owner = User.objects.create_user('counter', 'counter@test.local', 'pw-42-solid')
+        self.client.force_login(self.owner)
+        self.request = RequestFactory().get('/')
+        self.request.user, self.request.game_version, self.request.session = self.owner, 'dofus3', {}
+
+    def make(self, priority):
+        char = create_build(self.request, 'Iop', self.LEVEL, {'str'}, 'dofus3')
+        presets.apply_setup_choices(char, {'str'}, priority=priority, set_minimums=False)
+        return char
+
+    def searched(self, char):
+        inputs, setup = [], Model.setup
+        self.start_all([mock.patch('chardata.fashion_action.MEMORY.get', return_value=None),
+                        mock.patch.object(Model, 'setup', autospec=True,
+                                          side_effect=lambda model, given: inputs.append(given)
+                                          or setup(model, given))])
+        self.assertEqual(302, self.client.get('/fashion/%d/' % char.pk).status_code)
+        char.refresh_from_db()
+        return read_char_blob(char.minimal_solution, None, 'minimal_solution', char), inputs
+
+    @pulp_solver_required
+    def test_no_priority_ends_on_the_proven_best_of_its_weights(self):
+        char = self.make('balanced')
+        plain = _model_input(self.request, char, get_stats_weights(char))
+        model = Model()
+        model.setup(plain)
+        model.run(2)
+        self.assertTrue(model.solution_is_proven())
+        found, inputs = self.searched(char)
+        self.assertEqual([plain.cache_key()], [given.cache_key() for given in inputs])
+        self.assertTrue(found.proven)
+        self.assertAlmostEqual(model.problem.objective_value, weights_value(char, found, plain), places=3)
+
+    @pulp_solver_required
+    def test_damage_ends_on_a_solve_that_counts_the_hits(self):
+        char = self.make('damage')
+        _found, inputs = self.searched(char)
+        self.assertTrue(inputs[-1].item_terms)
