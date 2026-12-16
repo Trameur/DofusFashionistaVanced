@@ -109,6 +109,8 @@ PLAY_MODE_BY_KEY = {mode.key: mode for mode in PLAY_MODES}
 DEFAULT_PLAY_MODE = 'general'
 MODE_OPTION_BOXES = frozenset({'pvp', 'duel'})
 
+WEIGHTS_ONLY_OPTION = 'weights_only'
+
 GUARD_DEFAULT_PERCENT = 10
 GUARD_PERCENTS = (0, 5, 10, 15, 20)
 GUARD_KIND = {'damage': 'effective_hp', 'defense': 'turn', 'heals': 'turn'}
@@ -368,14 +370,43 @@ def stored_choices(char):
             offered_play_mode(options.get('play_mode'), game_version))
 
 
-def counts_damage(char):
-    """Whether the build has the Damage priority, the only one whose solves add weapon hits, crit and range to the weights."""
-    return stored_choices(char)[0] == 'damage'
-
-
 def plays_an_element(char):
     """Whether the build has an element; without one, as a mule, its Chance weight only stands for Prospecting."""
     return bool(get_elements(get_char_aspects(char)))
+
+
+def weights_only_offered(game_version):
+    """Whether a search of this version can add anything to the weights, so that the box has something to turn off."""
+    from chardata.crit_curve import VERSIONS as CRIT_VERSIONS
+    from chardata.fashion_action import prices_spell_modifiers
+    from chardata.spell_modifiers import spell_modifier_table
+    from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS
+    return (game_version in WEAPON_HIT_VERSIONS or game_version in CRIT_VERSIONS
+            or (prices_spell_modifiers() and bool(spell_modifier_table(game_version).get('items'))))
+
+
+def weights_only(char):
+    """Whether the player asked that the search follow the weights alone; a build that never chose counts the best turn."""
+    blob = getattr(char, 'options', None)
+    return bool(blob) and read_char_blob(blob, {}, 'options', char).get(WEIGHTS_ONLY_OPTION) is True
+
+
+def posted_weights_only(post, char):
+    """The box of a setup form; a form without it keeps the build's own."""
+    # An unticked box sends nothing; the hidden weights_only_choice says the box was there
+    if post.get('weights_only_choice') is None:
+        return weights_only(char)
+    return post.get(WEIGHTS_ONLY_OPTION) is not None
+
+
+def counts_spell_modifiers(char):
+    """Whether the solves of the build may price the spell modifiers of the items: an element, and the best turn not left out."""
+    return plays_an_element(char) and not weights_only(char)
+
+
+def counts_damage(char):
+    """Whether the solves and the score of the build add weapon hits, crit and range to its weights: the Damage priority on an element, and the best turn not left out."""
+    return stored_choices(char)[0] == 'damage' and counts_spell_modifiers(char)
 
 
 def posted_choices(post, char):
@@ -409,6 +440,10 @@ def _guard_choice(guard_pct):
     return {'guard_pct': None if guard_pct == GUARD_DEFAULT_PERCENT else guard_pct}
 
 
+def _weights_only_choice(chosen):
+    return {} if chosen is None else {WEIGHTS_ONLY_OPTION: True if chosen else None}
+
+
 def _stored_choices(priority, play_mode):
     return {'priority': None if priority == DEFAULT_PRIORITY else priority,
             'play_mode': None if play_mode == DEFAULT_PLAY_MODE else play_mode}
@@ -424,31 +459,33 @@ def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT
 
 
 def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
-                       recompute=False, guard_pct=None, keep=False):
+                       recompute=False, guard_pct=None, keep=False, weights_only=None):
     """The build details page's apply_setup_choices: a recompute rewrites the weights and minimums only, never the options; keep stores the priority and mode without touching them."""
+    beside = dict(_guard_choice(guard_pct), **_weights_only_choice(weights_only))
     if keep and not recompute:
         boxes = with_mode_boxes(aspects, play_mode)
         set_char_aspects(char, boxes, False)
-        set_setup_choices(char, dict(_guard_choice(guard_pct), **_stored_choices(priority, play_mode)))
+        set_setup_choices(char, dict(beside, **_stored_choices(priority, play_mode)))
         return boxes
     if not recompute:
-        return apply_setup_choices(char, aspects, priority, play_mode, False, guard_pct=guard_pct)
+        return apply_setup_choices(char, aspects, priority, play_mode, False, guard_pct=guard_pct,
+                                   weights_only=weights_only)
     boxes, weights, minimums = recomputed_setup(char, aspects, priority, play_mode)
     char.stats_weight = pickle.dumps(weights)
     char.minimum_stats = pickle.dumps(minimums)
     set_char_aspects(char, boxes, False)
-    set_setup_choices(char, dict(_guard_choice(guard_pct), **_stored_choices(priority, play_mode)))
+    set_setup_choices(char, dict(beside, **_stored_choices(priority, play_mode)))
     return boxes
 
 
 def apply_setup_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
-                        reset=True, set_minimums=True, guard_pct=None):
-    """Saves the boxes and the mode's as aspects, weighs them with the priority's too, keeps non-default choices; without a reset only the boxes and the safeguard change."""
-    guard = _guard_choice(guard_pct)
+                        reset=True, set_minimums=True, guard_pct=None, weights_only=None):
+    """Saves the boxes and the mode's as aspects, weighs them with the priority's too, keeps non-default choices; without a reset only the boxes, the safeguard and weights_only change."""
+    beside = dict(_guard_choice(guard_pct), **_weights_only_choice(weights_only))
     if not reset:
         set_char_aspects(char, aspects, False)
-        # The safeguard does not change the weights
-        set_setup_choices(char, guard)
+        # Neither changes the weights
+        set_setup_choices(char, beside)
         return set(aspects)
     boxes = with_mode_boxes(aspects, play_mode)
     solved = solved_aspects(boxes, priority)
@@ -457,7 +494,7 @@ def apply_setup_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFA
         set_char_aspects(char, boxes, False)
     else:
         set_char_aspects(char, boxes, True, set_minimums)
-    set_setup_choices(char, dict(guard, **_stored_choices(priority, play_mode)))
+    set_setup_choices(char, dict(beside, **_stored_choices(priority, play_mode)))
     return boxes
 
 

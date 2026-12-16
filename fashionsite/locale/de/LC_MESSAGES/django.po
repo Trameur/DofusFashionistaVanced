@@ -5260,6 +5260,14 @@ msgstr ""
 "werden weiter oben in der Spalte „Fokussieren auf“ gewählt."
 
 #: chardata/templates/chardata/projdetails.html
+msgid "Do not count the best turn's damage"
+msgstr "Den Schaden der besten Runde nicht mitzählen"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "The search follows your weights alone."
+msgstr "Die Suche folgt nur deinen Gewichten."
+
+#: chardata/templates/chardata/projdetails.html
 msgid "Safeguard"
 msgstr "Sicherheitsmarge"
 

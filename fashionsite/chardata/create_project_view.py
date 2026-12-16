@@ -51,9 +51,10 @@ from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (DEFAULT_PRIORITY, FOCUS_LIMIT, GUARD_DEFAULT_PERCENT,
                               GUARD_PERCENTS, apply_edit_choices, apply_setup_choices,
                               mode_boxes, move_priority_push, option_column_modes,
-                              posted_choices, posted_guard, priorities, setup_boxes,
-                              setup_columns, setup_recipes, shown_play_mode, stored_choices,
-                              stored_guard, within_focus_limit)
+                              posted_choices, posted_guard, posted_weights_only, priorities,
+                              setup_boxes, setup_columns, setup_recipes, shown_play_mode,
+                              stored_choices, stored_guard, weights_only, weights_only_offered,
+                              within_focus_limit)
 from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
@@ -178,6 +179,7 @@ def setup(request, char_id=0):
                          'mode_boxes': json.dumps(mode_boxes(game_version)),
                          'guard_percents': GUARD_PERCENTS,
                          'guard_default': GUARD_DEFAULT_PERCENT,
+                         'weights_only_offered': weights_only_offered(game_version),
                          'recipes': setup_recipes(game_version) if is_new_char else [],
                          'is_new_char_json': json.dumps(is_new_char),
                          'questionmark': json.dumps(get_questionmark_URL(request)),
@@ -267,7 +269,8 @@ def save_project(request, char_id=0):
         priority_before = stored_choices(char)[0]
         boxes_before = get_char_aspects(char)
         apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                           recompute, guard_pct=guard_pct, keep=keep)
+                           recompute, guard_pct=guard_pct, keep=keep,
+                           weights_only=posted_weights_only(request.POST, char))
         if not recompute:
             priority_now = stored_choices(char)[0]
             moved = priority_now != priority_before or set(get_char_aspects(char)) != set(boxes_before)
@@ -356,7 +359,8 @@ def create_project(request):
     priority, play_mode = posted_choices(request.POST, char)
     apply_setup_choices(char, state['char_build_aspects_set'], priority, play_mode,
                         True, state['where_to_go'] in ('wizard', 'optimize'),
-                        guard_pct=posted_guard(request.POST, char))
+                        guard_pct=posted_guard(request.POST, char),
+                        weights_only=posted_weights_only(request.POST, char))
     set_exclusions_list_and_check_inclusions(char, get_default_exclusions(char))
     initial_options = initial_build_options(char.game_version, char.level)
     if version_has_temporix(char.game_version):
@@ -460,6 +464,7 @@ def _get_state_from_char(char, request=None):
              'shown_mode': shown_play_mode(aspect_list, play_mode,
                                            getattr(char, 'game_version', None) or 'dofus3'),
              'guard_pct': stored_guard(char),
+             'weights_only': weights_only(char),
              REACH_OPTION: turn_choice['reach'] if turn_choice else MIXED,
              DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
     if char.pk:

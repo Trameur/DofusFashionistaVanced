@@ -156,7 +156,7 @@ var state = {game: 'dofus3', className: 'Cra', level: '200', boxes: ['str', 'cri
 
     def test_what_is_encoded_comes_back_the_same_once_parsed(self):
         self.assertEqual({'className': 'Cra', 'level': '200', 'boxes': ['crit', 'str'],
-                          'priority': 'damage', 'mode': 'koli_1v1', 'guard': 0, 'temporix': None,
+                          'priority': 'damage', 'mode': 'koli_1v1', 'guard': 0, 'weightsOnly': None, 'temporix': None,
                           'item': None, 'touched': [['min_hp', ''], ['weight_ap', '5']]},
                          run(self, self.STATE + "return setupShareParse(setupShareEncode(state), page);"))
 
@@ -222,7 +222,7 @@ return setupShareParse(setupShareEncode({game: 'dofus3', className: 'Iop', level
 
     def test_a_field_the_fragment_leaves_out_comes_back_as_nothing_to_restore(self):
         self.assertEqual({'className': None, 'level': None, 'boxes': None, 'priority': None,
-                          'mode': None, 'guard': None, 'temporix': None, 'item': None, 'touched': []},
+                          'mode': None, 'guard': None, 'weightsOnly': None, 'temporix': None, 'item': None, 'touched': []},
                          run(self, "return setupShareParse('setup=1&game=dofus3', page);"))
 
     def test_no_name_and_no_personal_field_ever_reaches_the_fragment(self):

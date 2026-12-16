@@ -148,7 +148,7 @@ def _weapon_hits_key(char, solution, weights, game_version):
 
 
 def _weapon_hits(char, solution, weights, game_version, cached_only):
-    """What the hits of the worn weapon add to the score, in whole points: 0 without the Damage priority, None when they cannot be read or, with cached_only, were not read yet."""
+    """What the hits of the worn weapon add to the score, in whole points: 0 when the build does not count damage, None when they cannot be read or, with cached_only, were not read yet."""
     if game_version not in WEAPON_HIT_VERSIONS:
         return 0
     previous_game_version = get_current_game_version()

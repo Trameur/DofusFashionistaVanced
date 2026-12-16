@@ -5290,6 +5290,14 @@ msgstr ""
 "choisissent plus haut, dans la colonne « Se concentrer sur »."
 
 #: chardata/templates/chardata/projdetails.html
+msgid "Do not count the best turn's damage"
+msgstr "Ne pas compter les dégâts du meilleur tour"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "The search follows your weights alone."
+msgstr "La recherche suit seulement tes poids."
+
+#: chardata/templates/chardata/projdetails.html
 msgid "Safeguard"
 msgstr "Garde-fou"
 

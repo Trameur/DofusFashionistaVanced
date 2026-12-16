@@ -5203,6 +5203,14 @@ msgstr ""
 "escolhidos mais acima, na coluna “Priorizar”."
 
 #: chardata/templates/chardata/projdetails.html
+msgid "Do not count the best turn's damage"
+msgstr "Não contar os danos do melhor turno"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "The search follows your weights alone."
+msgstr "A busca segue apenas os seus pesos."
+
+#: chardata/templates/chardata/projdetails.html
 msgid "Safeguard"
 msgstr "Margem de segurança"
 

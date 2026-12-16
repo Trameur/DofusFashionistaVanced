@@ -215,6 +215,16 @@
                         {% endfor %}<div class="small-explain">{% trans "Prospecting, wisdom, AP or MP removal, summons and the rest stay in the focus column above." %}</div>
                     </div>
                 </div>
+                {% if weights_only_offered %}
+                <div class="advanced-options-row" role="group" aria-labelledby="weights-only-name">
+                    <span id="weights-only-name" class="advanced-options-name">{% trans "Best turn" %}</span>
+                    <div class="advanced-options-field">
+                        <input type="hidden" name="weights_only_choice" value="1">
+                        <label><input type="checkbox" id="weights-only" name="weights_only" value="on" class="change-modifies-state" aria-describedby="weights-only-text" autocomplete="off"> {% trans "Do not count the best turn's damage" %}</label>
+                        <div id="weights-only-text" class="small-explain">{% trans "The search follows your weights alone." %}</div>
+                    </div>
+                </div>
+                {% endif %}
                 <div class="advanced-options-row">
                     <label for="guard-percent" class="advanced-options-name">{% trans "Safeguard" %}</label>
                     <div class="advanced-options-field">
@@ -461,6 +471,7 @@ function initChoices(state) {
     $("#play-mode").val(state["play_mode"]);
     showMode(state["shown_mode"]);
     $("#guard-percent").val(String(state["guard_pct"]));
+    $("#weights-only").prop('checked', state["weights_only"] === true);
     showSavedTurnReach(state);
     showChosenOptions();
 }
@@ -468,6 +479,10 @@ function initChoices(state) {
 function showChosenOptions() {
     var checked = $("input[name='priority']:checked");
     var chosen = [$.trim(checked.parent().text())];
+    var $weightsOnly = $("#weights-only:checked");
+    if ($weightsOnly.length) {
+        chosen.push($.trim($weightsOnly.parent().text()));
+    }
     // A disabled select is not posted, so the build keeps its stored percent
     var guarded = checked.val() !== "balanced";
     $("#guard-percent").prop('disabled', !guarded);
@@ -528,6 +543,7 @@ function setupChoices() {
         });
     });
     $("#guard-percent").change(showChosenOptions);
+    $("#weights-only").change(showChosenOptions);
     if ($("input[name='turn_reach']").length) {
         $("input[name='turn_reach']").change(showTurnDistance);
     }

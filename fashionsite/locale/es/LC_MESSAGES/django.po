@@ -5212,6 +5212,14 @@ msgstr ""
 "más arriba, en la columna «Enfoques»."
 
 #: chardata/templates/chardata/projdetails.html
+msgid "Do not count the best turn's damage"
+msgstr "No contar los daños del mejor turno"
+
+#: chardata/templates/chardata/projdetails.html
+msgid "The search follows your weights alone."
+msgstr "La búsqueda sigue solo tus pesos."
+
+#: chardata/templates/chardata/projdetails.html
 msgid "Safeguard"
 msgstr "Margen de seguridad"
 

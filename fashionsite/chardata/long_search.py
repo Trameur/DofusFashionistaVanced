@@ -389,12 +389,13 @@ def _finish(job, state, failure=''):
 
 def _input_key(char):
     from chardata.closest_set import current_input
+    from chardata.fashion_action import search_turn
     model_input = current_input(_stand_in(char), char)
-    return None if model_input is None else model_input.cache_key()
+    return None if model_input is None else (model_input.cache_key(), search_turn(char))
 
 
 def _unchanged(job, char, key, current):
-    """Whether the build is still the one the job started on: there, same owner, same solve input, job still in this run."""
+    """Whether the build is still the one the job started on: there, same owner, same solve input and best turn, job still in this run."""
     if current is None or current.deleted or current.owner_id != char.owner_id:
         return False
     if not LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING,

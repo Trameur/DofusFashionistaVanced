@@ -10,7 +10,7 @@ from django.urls import resolve
 
 from chardata import setup_preview
 from chardata.models import Char
-from chardata.presets import DEFAULT_PRIORITY, GUARD_KIND, GUARD_PERCENTS
+from chardata.presets import DEFAULT_PRIORITY, GUARD_KIND, GUARD_PERCENTS, weights_only_offered
 from chardata.setup_preview import panel_context
 from chardata.tests_every_preset_keeps_its_weights_and_minimums import VERSIONS, _version_path
 from fashionistapulp.structure import set_current_game_version
@@ -182,6 +182,7 @@ class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
 
     FIELD_IDS = ('select-char-class', 'input-char-level', 'play-mode', 'guard-percent')
     TEMPORIX_ONLY = ('temporix-cb',)
+    WEIGHTS_ONLY_BOX = ('weights-only',)
     DETAILS_ONLY = ('button-add-maximum', 'wm-max-rows', 'setup-jumps', 'setup-draft', 'setup-open-all',
                     'setup-close-all', 'setup-draft-restore', 'setup-draft-drop', 'setup-jumps-unsaved',
                     'setup-checks-weights')
@@ -203,6 +204,8 @@ class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
                 _html, page = setup_page(self.client, version)
                 drawn = {attrs['id'] for _tag, attrs, _ancestors in page.elements if 'id' in attrs}
                 expected = (ids if version_has_temporix(version) else ids - set(self.TEMPORIX_ONLY)) - set(self.DETAILS_ONLY)
+                if not weights_only_offered(version):
+                    expected -= set(self.WEIGHTS_ONLY_BOX)
                 self.assertEqual([], sorted(expected - drawn))
                 if not version_has_temporix(version):
                     self.assertNotIn('temporix-cb', drawn)

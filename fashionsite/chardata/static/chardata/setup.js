@@ -575,7 +575,7 @@ function setupRecipeTarget(recipe, page) {
 }
 
 function setupRecipeMatches(target, current) {
-    return JSON.stringify([target.focus.slice().sort(), target.priority, target.mode, String(target.guard)])
+    return !current.weightsOnly && JSON.stringify([target.focus.slice().sort(), target.priority, target.mode, String(target.guard)])
         === JSON.stringify([current.focus.slice().sort(), current.priority, current.mode, String(current.guard)]);
 }
 
@@ -633,6 +633,9 @@ function setupShareEncode(state) {
     }
     if (state.guard !== undefined && state.guard !== null && state.guard !== '') {
         pairs.push(['guard', String(state.guard)]);
+    }
+    if (state.weightsOnly === true || state.weightsOnly === false) {
+        pairs.push(['weights_only', state.weightsOnly ? 'on' : 'off']);
     }
     if (state.temporix === true || state.temporix === false) {
         pairs.push(['temporix', state.temporix ? 'on' : 'off']);
@@ -705,7 +708,7 @@ function setupShareParse(fragment, allowed) {
         return null;
     }
     var state = {className: null, level: null, boxes: null, priority: null, mode: null,
-                 guard: null, temporix: null, item: null, touched: []};
+                 guard: null, weightsOnly: null, temporix: null, item: null, touched: []};
     var names = Object.keys(fields).sort();
     for (var j = 0; j < names.length; j++) {
         var name = names[j];
@@ -742,6 +745,11 @@ function setupShareParse(fragment, allowed) {
                 return null;
             }
             state.guard = Number(given);
+        } else if (name === 'weights_only') {
+            if (given !== 'on' && given !== 'off') {
+                return null;
+            }
+            state.weightsOnly = given === 'on';
         } else if (name === 'temporix') {
             if (given !== 'on' && given !== 'off') {
                 return null;
@@ -901,6 +909,9 @@ function setupFillControls(fill, env) {
     if (fill.guard !== null && fill.guard !== undefined) {
         env.guard(fill.guard);
     }
+    if (fill.weightsOnly === true || fill.weightsOnly === false) {
+        env.weightsOnly(fill.weightsOnly);
+    }
 }
 
 function setupRestore(state, now, page, env) {
@@ -918,7 +929,7 @@ function setupRestore(state, now, page, env) {
         env.setItem(state.item);
     }
     setupFillControls({scope: page.boxes, boxes: state.boxes, priority: state.priority,
-                       mode: state.mode, guard: state.guard}, env);
+                       mode: state.mode, guard: state.guard, weightsOnly: state.weightsOnly}, env);
     env.restorePanel(setupSharedEdits(state.touched || []), now);
     env.finished();
 }
@@ -1260,6 +1271,10 @@ $(document).ready(function() {
     cardStyle.appendChild(modeHead);
     cardStyle.appendChild(modePills);
     cardStyle.appendChild(rowOf('priority-name'));
+    var weightsOnlyRow = rowOf('weights-only');
+    if (weightsOnlyRow) {
+        cardStyle.appendChild(weightsOnlyRow);
+    }
     cardStyle.appendChild(rowOf('guard-percent'));
     var reachRow = rowOf('turn-reach-name');
     if (reachRow) {
@@ -2179,6 +2194,7 @@ $(document).ready(function() {
     }
 
     var page = describePage();
+    var $weightsOnly = $('#weights-only');
 
     function readControls() {
         var focus = [];
@@ -2188,7 +2204,8 @@ $(document).ready(function() {
             }
         });
         return {focus: focus, priority: $form.find('input[name="priority"]:checked').val(),
-                mode: $('#play-mode').val(), guard: $('#guard-percent').val()};
+                mode: $('#play-mode').val(), guard: $('#guard-percent').val(),
+                weightsOnly: $weightsOnly.length ? $weightsOnly.prop('checked') : null};
     }
 
     function tick(aspect, on) {
@@ -2228,6 +2245,12 @@ $(document).ready(function() {
         }
     }
 
+    function setWeightsOnly(on) {
+        if ($weightsOnly.length && $weightsOnly.prop('checked') !== on) {
+            $weightsOnly.prop('checked', on).trigger('change');
+        }
+    }
+
     function setTemporix(on) {
         var $box = $('#temporix-cb');
         if ($box.length && $box.prop('checked') !== on) {
@@ -2252,6 +2275,7 @@ $(document).ready(function() {
         priority: setPriority,
         mode: setMode,
         guard: setGuard,
+        weightsOnly: setWeightsOnly,
         clearPanel: function() {
             if (window.SETUP_PANEL) {
                 window.SETUP_PANEL.clear();
@@ -2296,7 +2320,7 @@ $(document).ready(function() {
 
     function applyRecipe(chip) {
         setupFillControls({scope: page.focus, boxes: chip.target.focus, priority: chip.target.priority,
-                           mode: chip.target.mode, guard: chip.target.guard}, formEnv);
+                           mode: chip.target.mode, guard: chip.target.guard, weightsOnly: false}, formEnv);
         active = chip.recipe;
         refreshChips();
         if (!chip.recipe.mule && !hasElement() && typeof flashRed === 'function') {
@@ -2315,6 +2339,7 @@ $(document).ready(function() {
         var $temporix = $('#temporix-cb');
         return {game: game, className: $('#select-char-class').val(), level: $.trim($('#input-char-level').val()),
                 boxes: boxes, priority: controls.priority, mode: controls.mode, guard: controls.guard,
+                weightsOnly: controls.weightsOnly,
                 temporix: $temporix.length ? $temporix.prop('checked') : null,
                 item: withItem ? lockItem() : null,
                 touched: window.SETUP_PANEL ? window.SETUP_PANEL.touched() : []};

@@ -47,9 +47,10 @@ from chardata.base_stats_view import solver_point_caps
 from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
-from chardata.presets import (balanced_weights, counts_damage, cross_reading, guard_minimums,
-                              guard_plan, guard_reading, guarded_stats, plays_an_element,
-                              short_of_floors, stat_floors)
+from chardata.presets import (WEIGHTS_ONLY_OPTION, balanced_weights, counts_damage,
+                              counts_spell_modifiers, cross_reading, guard_minimums, guard_plan,
+                              guard_reading, guarded_stats, plays_an_element, short_of_floors,
+                              stat_floors, stored_choices, weights_only)
 from chardata.smart_build import get_char_aspects
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
@@ -300,7 +301,7 @@ def _model_input(request, char, weights):
                       point_caps=solver_point_caps(char))
 
 
-def _prices_spell_modifiers():
+def prices_spell_modifiers():
     return bool(getattr(settings, 'PRICE_SPELL_MODIFIERS', False))
 
 
@@ -333,8 +334,8 @@ def _priced_input(char, solve_input, reference):
 
 
 def _priced_solve(char, solve_input, unpriced, solve, deadline):
-    """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when the build plays an element, both are proven and the pieces pay at the true turn."""
-    if (not _prices_spell_modifiers() or not plays_an_element(char) or unpriced[2] is None
+    """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when the build counts them, both are proven and the pieces pay at the true turn."""
+    if (not prices_spell_modifiers() or not counts_spell_modifiers(char) or unpriced[2] is None
             or not getattr(unpriced[2], 'proven', False)):
         return unpriced
     try:
@@ -520,14 +521,9 @@ def _store_set(char, stats, result):
         raise Http404
 
 
-def _adds_damage(char):
-    """Whether the solves of the build add weapon hits, crit and range to its weights: the Damage priority on an element."""
-    return counts_damage(char) and plays_an_element(char)
-
-
 def solves_per_search(char):
     """How many solves one search of the build runs at most: the main one, then the weapon hits and crit prices one where the build adds damage and the version has them."""
-    if not _adds_damage(char):
+    if not counts_damage(char):
         return 1
     version = getattr(char, 'game_version', None)
     second = version in WEAPON_HIT_VERSIONS or (
@@ -680,7 +676,7 @@ def _closest_found(model, shortfalls):
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
     """The first solve, or the second one with the weapons' hits, the crit prices and the range hinges read on the first set when the build adds damage and the version has them, whichever set is worth more on its own readings."""
     solved = solve_once(model_input, deadline, longest)
-    if not _adds_damage(char):
+    if not counts_damage(char):
         return solved
     try:
         reach_hinges = range_hinges(char, solved[2], model_input)
@@ -878,8 +874,12 @@ PLAIN_TURN = (MIXED, MIN_DISTANCE)
 
 
 def search_turn(char):
-    """(reach, distance) of the build's best turn, which the solve key leaves out."""
-    return turn_reach(char), turn_distance(char)
+    """What the solve key leaves out: the (reach, distance) of the build's best turn, then WEIGHTS_ONLY_OPTION when its box is what keeps that turn out of the search."""
+    turn = turn_reach(char), turn_distance(char)
+    if (weights_only(char) and plays_an_element(char)
+            and (stored_choices(char)[0] == 'damage' or prices_spell_modifiers())):
+        return turn + (WEIGHTS_ONLY_OPTION,)
+    return turn
 
 
 def _bind_search(result, model_input, plan, turn=PLAIN_TURN):
@@ -949,7 +949,7 @@ def continuation_input(request, char, minimal):
         return None
     if tuple(search.get('turn', PLAIN_TURN)) != search_turn(char):
         return None
-    if not _adds_damage(char) and _counted_damage(search, char, model_input.objective_values):
+    if not counts_damage(char) and _counted_damage(search, char, model_input.objective_values):
         return None
     solve_input = copy.copy(model_input)
     for field in ('minimum_stats', 'objective_values', 'item_terms', 'crit_hinges',
@@ -1173,7 +1173,7 @@ def _keep_in_memory(solve_input, stats, result, create):
     shared.__dict__.pop('beyond_weights', None)
     if getattr(shared, 'search', None):
         shared.search = dict(
-            {key: value for key, value in shared.search.items() if key not in ('key', 'plan')},
+            {key: value for key, value in shared.search.items() if key not in ('key', 'plan', 'turn')},
             minimum_stats=solve_input.minimum_stats,
             objective_values=solve_input.objective_values)
     MEMORY.keep_better(solve_input, ('Optimal', stats, shared), create)

@@ -79,7 +79,8 @@ class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
             return 'Optimal', {}, 'first'
 
         for char in (_char(), _char('defense'), _char('heals'), _char('damage', ('wis', 'pp'))):
-            with self.subTest(options=pickle.loads(char.options), aspects=pickle.loads(char.aspects)):
+            with self.subTest(options=read_char_blob(char.options, {}, 'options', char),
+                              aspects=read_char_blob(char.aspects, set(), 'aspects', char)):
                 del calls[:]
                 solved = solve_with_weapon_hits(char, solve_once, 'weights alone', FAR_DEADLINE, 6)
                 self.assertEqual(('Optimal', {}, 'first'), solved)
