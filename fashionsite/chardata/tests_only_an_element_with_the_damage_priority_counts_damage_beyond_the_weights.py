@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A solve adds weapon hits, crit and range to the weights only for a build with an element and the Damage priority."""
+"""A solve adds weapon hits, crit and range to the weights only for a build that plays an element, by its boxes or its weights, with the Damage priority."""
 import copy
 import pickle
 from types import SimpleNamespace
@@ -16,7 +16,7 @@ from chardata.fashion_action import (_bind_search, _model_input, _new_search, co
                                      solve_with_weapon_hits, solves_per_search)
 from chardata.own_value import priced_input, weights_value
 from chardata.solver_guard import pulp_solver_required
-from chardata.stats_weights import get_stats_weights
+from chardata.stats_weights import STATS_TO_FILL_DEFAULT, get_stats_weights, set_stats_weights
 from chardata.tests_a_search_stopped_on_time_can_go_on import _FlowMixin, _outcome
 from chardata.weapon_terms import weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
@@ -34,10 +34,14 @@ FAR_DEADLINE = 10 ** 9
 READERS = ('weapon_hit_terms', 'crit_hinges', 'range_hinges')
 
 
-def _char(priority=None, aspects=('str',)):
+MULE_WEIGHTS = {'wis': 500, 'pp': 200, 'pod': 200, 'cha': 20}
+
+
+def _char(priority=None, aspects=('str',), weights=MULE_WEIGHTS):
     options = {} if priority is None else {'priority': priority}
     return SimpleNamespace(id=1, game_version='dofus3', char_class='Iop', level=200,
-                           options=pickle.dumps(options), aspects=pickle.dumps(set(aspects)))
+                           options=pickle.dumps(options), aspects=pickle.dumps(set(aspects)),
+                           stats_weight=pickle.dumps(dict(dict.fromkeys(STATS_TO_FILL_DEFAULT, 0), **weights)))
 
 
 def _unread():
@@ -69,6 +73,13 @@ class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
         for key, focus in MULES.items():
             with self.subTest(mule=key):
                 self.assertFalse(presets.plays_an_element(_char(aspects=focus)))
+
+    def test_a_build_without_a_box_plays_an_element_when_it_weighs_a_damage_stat(self):
+        for key in presets.DAMAGE_STATS:
+            with self.subTest(key=key):
+                self.assertTrue(presets.plays_an_element(_char(aspects=(), weights=dict(MULE_WEIGHTS, **{key: 1}))))
+                self.assertFalse(presets.plays_an_element(_char(aspects=(), weights=dict(MULE_WEIGHTS, **{key: -1}))))
+        self.assertFalse(presets.plays_an_element(_char(aspects=(), weights=dict(MULE_WEIGHTS, vit=10, hp=10))))
 
     def test_the_others_solve_once_without_reading_a_price(self):
         self.start_all(_unread())
@@ -109,6 +120,19 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
             with self.subTest(priority=priority):
                 char = self.build(priority)
                 self.assertEqual(2, len(self.solve(char, *self.proven(2)).inputs))
+
+    def test_hand_set_weights_without_an_element_box_still_count_the_hits(self):
+        char = self.build('damage')
+        weights = dict(get_stats_weights(char))
+        presets.set_char_aspects(char, set(), False)
+        set_stats_weights(char, weights)
+        char.save()
+        self.start_all([mock.patch('chardata.fashion_action.weapon_hit_terms', return_value=TERMS),
+                        mock.patch('chardata.fashion_action.crit_hinges', return_value=None),
+                        mock.patch('chardata.fashion_action.balanced_weights',
+                                   side_effect=lambda char, values: dict(values))])
+        model = self.solve(char, *self.proven(2))
+        self.assertEqual([{}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
 
     def test_damage_counts_the_hits_in_its_balanced_reference_and_in_its_own_solve(self):
         char = self.build('damage')

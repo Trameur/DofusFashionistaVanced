@@ -81,6 +81,8 @@ FOCUS_COLUMNS = (('balanced', 'vit', 'glasscannon', 'dam', 'heal', 'aprape', 'mp
 FOCUS_LIMIT = 2
 
 ELEMENT_DAMAGE = {'str': 'earthdam', 'int': 'firedam', 'cha': 'waterdam', 'agi': 'airdam'}
+DAMAGE_STATS = ('pow', 'dam', 'neutdam') + tuple(ELEMENT_DAMAGE.values()) + (
+    'cridam', 'perspedam', 'perweadam', 'permedam', 'perrandam')
 SECOND_ELEMENT_SHARE = 0.5
 
 Priority = namedtuple('Priority', 'key label aspects')
@@ -371,8 +373,11 @@ def stored_choices(char):
 
 
 def plays_an_element(char):
-    """Whether the build has an element; without one, as a mule, its Chance weight only stands for Prospecting."""
-    return bool(get_elements(get_char_aspects(char)))
+    """Whether the build has an element box or weighs a damage stat; a mule does neither, its Chance only standing for Prospecting."""
+    if get_elements(get_char_aspects(char)):
+        return True
+    weights = get_stats_weights(char, persist=False)
+    return any((weights.get(key) or 0) > 0 for key in DAMAGE_STATS)
 
 
 def weights_only_offered(game_version):
