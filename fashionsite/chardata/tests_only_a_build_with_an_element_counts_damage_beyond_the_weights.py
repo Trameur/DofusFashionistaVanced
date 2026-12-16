@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A solve adds weapon hits, crit and range to the weights only for a build that plays an element, by its boxes or its weights, with the Damage priority."""
+"""A solve adds weapon hits, crit and range to the weights of any build that plays an element, by its boxes or its weights, whatever its priority."""
 import copy
 import pickle
 from types import SimpleNamespace
@@ -14,6 +14,7 @@ from chardata.coaching_view import create_build
 from chardata.crit_curve import CritReading
 from chardata.fashion_action import (_bind_search, _model_input, _new_search, continuation_input,
                                      solve_with_weapon_hits, solves_per_search)
+from chardata.options import set_setup_choices
 from chardata.own_value import priced_input, weights_value
 from chardata.solver_guard import pulp_solver_required
 from chardata.stats_weights import STATS_TO_FILL_DEFAULT, get_stats_weights, set_stats_weights
@@ -32,7 +33,7 @@ MINOTOT_SCEPTRE = 8275
 TERMS = {CHAOTIC_SCYTHE: 7.5}
 FAR_DEADLINE = 10 ** 9
 READERS = ('weapon_hit_terms', 'crit_hinges', 'range_hinges')
-
+PRIORITIES = (None, 'damage', 'defense', 'heals')
 
 MULE_WEIGHTS = {'wis': 500, 'pp': 200, 'pod': 200, 'cha': 20}
 
@@ -58,13 +59,13 @@ class _Started(object):
             self.addCleanup(patch.stop)
 
 
-class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
+class TheElementDecidesWhateverThePriorityTests(_Started, SimpleTestCase):
 
-    def test_the_damage_priority_alone_counts_damage(self):
-        self.assertTrue(presets.counts_damage(_char('damage')))
-        for priority in (None, 'balanced', 'defense', 'heals', 'unknown'):
+    def test_every_priority_counts_damage_on_an_element_and_none_without_one(self):
+        for priority in PRIORITIES + ('balanced', 'unknown'):
             with self.subTest(priority=priority):
-                self.assertFalse(presets.counts_damage(_char(priority)))
+                self.assertTrue(presets.counts_damage(_char(priority)))
+                self.assertFalse(presets.counts_damage(_char(priority, ('wis', 'pp'))))
 
     def test_a_build_plays_the_elements_of_its_boxes(self):
         self.assertTrue(presets.plays_an_element(_char(aspects=('omni',))))
@@ -81,7 +82,7 @@ class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
                 self.assertFalse(presets.plays_an_element(_char(aspects=(), weights=dict(MULE_WEIGHTS, **{key: -1}))))
         self.assertFalse(presets.plays_an_element(_char(aspects=(), weights=dict(MULE_WEIGHTS, vit=10, hp=10))))
 
-    def test_the_others_solve_once_without_reading_a_price(self):
+    def test_a_build_without_an_element_solves_once_without_reading_a_price(self):
         self.start_all(_unread())
         calls = []
 
@@ -89,37 +90,21 @@ class TheDamagePriorityOnAnElementDecidesTests(_Started, SimpleTestCase):
             calls.append(model_input)
             return 'Optimal', {}, 'first'
 
-        for char in (_char(), _char('defense'), _char('heals'), _char('damage', ('wis', 'pp'))):
-            with self.subTest(options=read_char_blob(char.options, {}, 'options', char),
-                              aspects=read_char_blob(char.aspects, set(), 'aspects', char)):
+        for priority in PRIORITIES:
+            with self.subTest(priority=priority):
+                char = _char(priority, ('wis', 'pp'))
                 del calls[:]
                 solved = solve_with_weapon_hits(char, solve_once, 'weights alone', FAR_DEADLINE, 6)
                 self.assertEqual(('Optimal', {}, 'first'), solved)
                 self.assertEqual(['weights alone'], calls)
                 self.assertEqual(1, solves_per_search(char))
-        self.assertEqual(2, solves_per_search(_char('damage')))
+                self.assertEqual(2, solves_per_search(_char(priority)))
 
 
 class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
 
     def proven(self, count):
         return [_outcome(self.hat, 1000.0, proven=True)] * count
-
-    def test_no_priority_runs_one_solve_on_the_weights(self):
-        self.start_all(_unread())
-        char = self.build()
-        model = self.solve(char, *self.proven(1))
-        self.assertEqual(1, len(model.inputs))
-        self.assertEqual(get_stats_weights(char), model.inputs[0].objective_values)
-        self.assertIsNone(getattr(self.minimal(char), 'beyond_weights', None))
-        self.assertNotIn('solver-counted', self.page(char))
-
-    def test_defense_and_heals_run_the_balanced_solve_and_the_guarded_one(self):
-        self.start_all(_unread())
-        for priority in ('defense', 'heals'):
-            with self.subTest(priority=priority):
-                char = self.build(priority)
-                self.assertEqual(2, len(self.solve(char, *self.proven(2)).inputs))
 
     def test_hand_set_weights_without_an_element_box_still_count_the_hits(self):
         char = self.build('damage')
@@ -134,8 +119,7 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
         model = self.solve(char, *self.proven(2))
         self.assertEqual([{}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
 
-    def test_damage_counts_the_hits_in_its_balanced_reference_and_in_its_own_solve(self):
-        char = self.build('damage')
+    def test_a_priority_counts_the_hits_in_its_balanced_reference_and_in_its_own_solve(self):
         read_on = []
 
         def hits(char, result, model_input, range_total=None):
@@ -144,16 +128,21 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
 
         self.start_all([mock.patch('chardata.fashion_action.weapon_hit_terms', side_effect=hits),
                         mock.patch('chardata.fashion_action.crit_hinges', return_value=None)])
-        model = self.solve(char, *self.proven(4))
-        weights = get_stats_weights(char)
-        balanced = presets.balanced_weights(char, weights)
-        self.assertNotEqual(balanced, weights)
-        self.assertEqual([balanced, balanced, weights, weights], [one.objective_values for one in model.inputs])
-        self.assertEqual([{}, TERMS, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
-        self.assertEqual([balanced, weights], read_on)
+        for priority in PRIORITIES:
+            with self.subTest(priority=priority):
+                del read_on[:]
+                char = self.build(priority)
+                weights = get_stats_weights(char)
+                solved_on = [weights] if priority is None else [presets.balanced_weights(char, weights), weights]
+                model = self.solve(char, *self.proven(2 * len(solved_on)))
+                self.assertEqual([one for one in solved_on for _solve in range(2)],
+                                 [one.objective_values for one in model.inputs])
+                self.assertEqual([{}, TERMS] * len(solved_on),
+                                 [getattr(one, 'item_terms', None) or {} for one in model.inputs])
+                self.assertEqual(solved_on, read_on)
 
 
-class ASearchStoppedUnderTheOldRuleTests(_FlowMixin, TestCase):
+class ASearchStoppedWithPricesTests(_FlowMixin, TestCase):
     """A set stored before the rule may carry prices its build no longer asks for."""
 
     STATE = {'objective': 10.0, 'bound': 12.0, 'values': {'x_1': 1}}
@@ -170,26 +159,34 @@ class ASearchStoppedUnderTheOldRuleTests(_FlowMixin, TestCase):
         with mock.patch('chardata.fashion_action.current_data_version', return_value='3.7'):
             return continuation_input(request, char, minimal)
 
-    def test_a_priced_search_goes_on_for_the_damage_priority_alone(self):
+    def without_an_element(self, priority, boxes=('wis', 'pp')):
+        char = self.build(priority)
+        presets.apply_setup_choices(char, set(boxes), priority=priority or 'balanced', set_minimums=False)
+        return char
+
+    def test_a_priced_search_goes_on_for_every_priority_and_only_with_an_element(self):
         for priced in (lambda plain: priced_input(plain, TERMS),
                        lambda plain: priced_input(plain, reach_hinges=((2, 80.0),)),
                        lambda plain: priced_input(plain, reading=self.CRITICAL_DAMAGE_ONLY)):
-            for priority in (None, 'defense', 'heals'):
+            for priority in PRIORITIES:
                 with self.subTest(priority=priority):
-                    self.assertIsNone(self.continued(self.build(priority), priced))
-            self.assertIsNotNone(self.continued(self.build('damage'), priced))
+                    self.assertIsNotNone(self.continued(self.build(priority), priced))
+                    self.assertIsNone(self.continued(self.without_an_element(priority), priced))
 
     def test_a_search_on_the_weights_goes_on_whatever_the_priority(self):
-        for priority in (None, 'defense', 'heals', 'damage'):
+        for priority in PRIORITIES:
             with self.subTest(priority=priority):
                 self.assertIsNotNone(self.continued(self.build(priority), lambda plain: plain))
+                self.assertIsNotNone(self.continued(self.without_an_element(priority), lambda plain: plain))
 
     def test_a_search_on_the_balanced_weights_of_a_safeguard_goes_on(self):
-        char = self.build('defense')
+        char = self.without_an_element('defense', ('vit',))
+        self.assertFalse(presets.counts_damage(char))
 
         def on_balanced_weights(plain):
             solved = copy.copy(plain)
             solved.objective_values = presets.balanced_weights(char, plain.objective_values)
+            self.assertNotEqual(plain.objective_values, solved.objective_values)
             return solved
 
         self.assertIsNotNone(self.continued(char, on_balanced_weights))
@@ -267,8 +264,9 @@ class ASolvedBuildTests(_Started, TestCase):
         return read_char_blob(char.minimal_solution, None, 'minimal_solution', char), inputs
 
     @pulp_solver_required
-    def test_no_priority_ends_on_the_proven_best_of_its_weights(self):
+    def test_a_ticked_box_ends_on_the_proven_best_of_the_weights(self):
         char = self.make('balanced')
+        set_setup_choices(char, {presets.WEIGHTS_ONLY_OPTION: True})
         plain = _model_input(self.request, char, get_stats_weights(char))
         model = Model()
         model.setup(plain)
@@ -280,7 +278,6 @@ class ASolvedBuildTests(_Started, TestCase):
         self.assertAlmostEqual(model.problem.objective_value, weights_value(char, found, plain), places=3)
 
     @pulp_solver_required
-    def test_damage_ends_on_a_solve_that_counts_the_hits(self):
-        char = self.make('damage')
-        _found, inputs = self.searched(char)
-        self.assertTrue(inputs[-1].item_terms)
+    def test_no_priority_ends_on_a_solve_that_counts_the_hits(self):
+        _found, inputs = self.searched(self.make('balanced'))
+        self.assertEqual([False, True], [bool(given.item_terms) for given in inputs])

@@ -404,14 +404,9 @@ def posted_weights_only(post, char):
     return post.get(WEIGHTS_ONLY_OPTION) is not None
 
 
-def counts_spell_modifiers(char):
-    """Whether the solves of the build may price the spell modifiers of the items: an element, and the best turn not left out."""
-    return plays_an_element(char) and not weights_only(char)
-
-
 def counts_damage(char):
-    """Whether the solves and the score of the build add weapon hits, crit and range to its weights: the Damage priority on an element, and the best turn not left out."""
-    return stored_choices(char)[0] == 'damage' and counts_spell_modifiers(char)
+    """Whether the solves and the score of the build add weapon hits, crit, range and spell modifiers to its weights: an element, and the best turn not left out."""
+    return plays_an_element(char) and not weights_only(char)
 
 
 def posted_choices(post, char):

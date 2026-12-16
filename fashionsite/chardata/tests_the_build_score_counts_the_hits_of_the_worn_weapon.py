@@ -14,7 +14,7 @@ from chardata.coaching_view import create_build
 from chardata.lock_forbid import set_excluded, set_item_included
 from chardata.models import SolutionGeneration
 from chardata.options import set_setup_choices
-from chardata.presets import PRIORITIES
+from chardata.presets import PRIORITIES, WEIGHTS_ONLY_OPTION
 from chardata.solution import get_solution, get_solution_from_minimal
 from chardata.solution_history import record_solution_generation
 from chardata.solution_scores import calculate_score_from_stats, project_build_score
@@ -186,18 +186,19 @@ class ThePageTests(_AnIop):
         line, = TILE.findall(page)
         self.assertEqual("dont 3 238 grâce aux coups d'arme", re.sub(r'\s', ' ', line))
 
-    def test_only_the_damage_priority_reads_the_hits_for_the_set_and_its_history(self):
+    def test_every_priority_reads_the_hits_for_the_set_and_its_history_and_a_ticked_box_none(self):
         record_solution_generation(self.char, _minimal(CHAOTIC_SCYTHE))
         alone = self.weights_alone(get_solution(self.char))
-        for key in [priority.key for priority in PRIORITIES] + [None]:
-            with self.subTest(priority=key), mock.patch(HITS, return_value=3238.4) as read, \
+        for key, ticked in [(key, ticked) for key in [priority.key for priority in PRIORITIES] + [None]
+                            for ticked in (None, True)]:
+            with self.subTest(priority=key, ticked=ticked), mock.patch(HITS, return_value=3238.4) as read, \
                     mock.patch.object(solution_scores, '_weapon_hits_key',
                                       side_effect=solution_scores._weapon_hits_key) as keyed:
                 caches['best_turn'].clear()
-                set_setup_choices(self.char, {'priority': key})
+                set_setup_choices(self.char, {'priority': key, WEIGHTS_ONLY_OPTION: ticked})
                 self.page()
                 response, page = self.page()
-                hits = 3238 if key == 'damage' else 0
+                hits = 0 if ticked else 3238
                 self.assertEqual(alone + hits, response.context['build_score'])
                 self.assertEqual((bool(hits), bool(hits)), (bool(TILE.findall(page)), bool(CLASSIC.findall(page))))
                 self.assertEqual((bool(hits), bool(hits)), (read.called, keyed.called))

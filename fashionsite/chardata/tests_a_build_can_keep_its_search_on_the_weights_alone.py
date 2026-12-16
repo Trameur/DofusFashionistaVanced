@@ -67,7 +67,7 @@ class ATickedBuildIsSearchedOnItsWeightsAloneTests(_Started, _FlowMixin, TestCas
         _bind_search(minimal, plain, presets.guard_plan(char), search_turn(char))
         return minimal
 
-    def test_no_solve_of_a_damage_build_carries_more_than_the_weights(self):
+    def test_no_solve_of_a_ticked_build_carries_more_than_the_weights(self):
         self.start(*[mock.patch('chardata.fashion_action.%s' % name, side_effect=AssertionError('%s was read' % name))
                      for name in ('weapon_hit_terms', 'crit_hinges', 'range_hinges', '_priced_input')])
         with override_settings(PRICE_SPELL_MODIFIERS=True):
@@ -87,19 +87,23 @@ class ATickedBuildIsSearchedOnItsWeightsAloneTests(_Started, _FlowMixin, TestCas
         self.assertNotEqual(first.minimum_stats, second.minimum_stats)
 
     def test_unticking_counts_the_hits_again(self):
-        char = self.ticked()
-        set_setup_choices(char, {KEY: None})
         self.start(mock.patch('chardata.fashion_action.weapon_hit_terms', return_value=TERMS),
                    mock.patch('chardata.fashion_action.crit_hinges', return_value=None))
-        model = self.solve(char, *self.proven(4))
-        self.assertEqual([{}, TERMS, {}, TERMS], [getattr(one, 'item_terms', None) or {} for one in model.inputs])
-        self.assertEqual(2, solves_per_search(char))
+        for priority, solves in ((None, 2), ('damage', 4), ('defense', 4), ('heals', 4)):
+            with self.subTest(priority=priority):
+                char = self.ticked(priority)
+                set_setup_choices(char, {KEY: None})
+                model = self.solve(char, *self.proven(solves))
+                self.assertEqual([{}, TERMS] * (solves // 2),
+                                 [getattr(one, 'item_terms', None) or {} for one in model.inputs])
+                self.assertEqual(2, solves_per_search(char))
 
     def test_a_search_goes_on_only_while_the_box_stays_as_it_was(self):
         self.start(mock.patch('chardata.fashion_action.current_data_version', return_value='3.7'))
-        for before, after in ((None, True), (True, None)):
-            with self.subTest(before=before):
-                char = self.build('damage')
+        for priority, before, after in [(priority, *ticks) for priority in (None, 'damage', 'defense', 'heals')
+                                        for ticks in ((None, True), (True, None))]:
+            with self.subTest(priority=priority, before=before):
+                char = self.build(priority)
                 set_setup_choices(char, {KEY: before})
                 minimal = self.stored(char)
                 char.minimal_solution = pickle.dumps(minimal)
@@ -118,14 +122,13 @@ class ATickedBuildIsSearchedOnItsWeightsAloneTests(_Started, _FlowMixin, TestCas
         self.assertEqual(unticked, _input_key(char))
 
     def test_the_box_changes_nothing_for_a_search_that_adds_nothing_anyway(self):
-        for priority in (None, 'defense', 'heals'):
-            with self.subTest(priority=priority):
+        for priority in (None, 'damage', 'defense', 'heals'):
+            with self.subTest(priority=priority), override_settings(PRICE_SPELL_MODIFIERS=True):
                 char = self.build(priority)
+                presets.apply_setup_choices(char, {'wis', 'pp'}, priority=priority or 'balanced', set_minimums=False)
                 char.minimal_solution = pickle.dumps(self.stored(char))
                 set_setup_choices(char, {KEY: True})
                 self.assertFalse(settings_changed_since_the_set(self.request(), char))
-                with override_settings(PRICE_SPELL_MODIFIERS=True):
-                    self.assertTrue(settings_changed_since_the_set(self.request(), char))
 
     def test_a_set_the_solution_memory_shares_does_not_carry_the_box_to_another_build(self):
         ticked, other = self.ticked(), self.build('damage')

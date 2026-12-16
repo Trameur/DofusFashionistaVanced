@@ -48,9 +48,9 @@ from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
 from chardata.presets import (WEIGHTS_ONLY_OPTION, balanced_weights, counts_damage,
-                              counts_spell_modifiers, cross_reading, guard_minimums, guard_plan,
-                              guard_reading, guarded_stats, plays_an_element, short_of_floors,
-                              stat_floors, stored_choices, weights_only)
+                              cross_reading, guard_minimums, guard_plan, guard_reading,
+                              guarded_stats, plays_an_element, short_of_floors, stat_floors,
+                              weights_only)
 from chardata.smart_build import get_char_aspects
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
@@ -335,7 +335,7 @@ def _priced_input(char, solve_input, reference):
 
 def _priced_solve(char, solve_input, unpriced, solve, deadline):
     """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when the build counts them, both are proven and the pieces pay at the true turn."""
-    if (not prices_spell_modifiers() or not counts_spell_modifiers(char) or unpriced[2] is None
+    if (not prices_spell_modifiers() or not counts_damage(char) or unpriced[2] is None
             or not getattr(unpriced[2], 'proven', False)):
         return unpriced
     try:
@@ -876,8 +876,7 @@ PLAIN_TURN = (MIXED, MIN_DISTANCE)
 def search_turn(char):
     """What the solve key leaves out: the (reach, distance) of the build's best turn, then WEIGHTS_ONLY_OPTION when its box is what keeps that turn out of the search."""
     turn = turn_reach(char), turn_distance(char)
-    if (weights_only(char) and plays_an_element(char)
-            and (stored_choices(char)[0] == 'damage' or prices_spell_modifiers())):
+    if weights_only(char) and plays_an_element(char):
         return turn + (WEIGHTS_ONLY_OPTION,)
     return turn
 
