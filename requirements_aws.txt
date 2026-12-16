@@ -14,10 +14,10 @@
 # boto3 and botocore must stay on the same version.
 # PinnedDependenciesAgreeTests checks it.
 
-asgiref==3.13.0
+asgiref==3.14.0
 beautifulsoup4==4.15.0
-boto3==1.44.23
-botocore==1.44.23
+boto3==1.45.1
+botocore==1.45.1
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
@@ -31,7 +31,7 @@ html5lib==1.1
 idna==3.22
 jmespath==1.1.0
 jsonpickle==4.1.4
-mod-wsgi==6.1.1
+mod-wsgi==6.1.2
 oauthlib==4.0.1
 pillow==13.0.0
 PuLP==3.3.2
@@ -42,7 +42,7 @@ python-dateutil==2.9.0.post0
 python3-openid==3.2.0
 requests-oauthlib==2.0.0
 requests==2.34.2
-s3transfer==0.19.3
+s3transfer==0.19.4
 six==1.17.0
 social-auth-app-django==8.3.0
 social-auth-core==7.4.0
@@ -51,5 +51,5 @@ sqlparse==0.6.1
 typing_extensions==4.16.0
 tzdata==2026.6
 Unidecode==1.4.0
-urllib3==2.8.0
+urllib3==2.8.1
 webencodings==0.6.1
