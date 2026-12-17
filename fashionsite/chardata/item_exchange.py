@@ -834,7 +834,8 @@ def _get_weapon_rate(weapon, char, result, stat_overrides=None, dracorune=None):
     calculated_damage = {}
     for elementnew in DAMAGE_TYPES:
         calculated_damage[elementnew] = calculate_damage(hits[element],
-                                                         new_stats, critical_hit=False, is_spell=False)
+                                                         new_stats, critical_hit=False, is_spell=False,
+                                                         game_version=structure.game_version)
     
     total_damage = 0
     for damage in calculated_damage[element]:
@@ -851,7 +852,8 @@ def _get_weapon_rate(weapon, char, result, stat_overrides=None, dracorune=None):
         calculated_crit_damage = {}
         for elementnew in DAMAGE_TYPES:
             calculated_crit_damage[elementnew] = calculate_damage(crit_hits[element],
-                                                             new_stats, critical_hit=True, is_spell=False)
+                                                             new_stats, critical_hit=True, is_spell=False,
+                                                             game_version=structure.game_version)
          
         total_damage = 0
         for damage in calculated_crit_damage[element]:
@@ -919,7 +921,8 @@ def _get_weapon_info(weapon, char, stat_overrides=None, dracorune=None):
     calculated_damage = {}
     for elementnew in DAMAGE_TYPES:
         calculated_damage[elementnew] = calculate_damage(hits[element],
-                                                         new_stats, critical_hit=False, is_spell=False)
+                                                         new_stats, critical_hit=False, is_spell=False,
+                                                         game_version=structure.game_version)
     
     min_noncrit_dam = 0
     for damage in calculated_damage[element]:
@@ -944,7 +947,8 @@ def _get_weapon_info(weapon, char, stat_overrides=None, dracorune=None):
         calculated_crit_damage = {}
         for elementnew in DAMAGE_TYPES:
             calculated_crit_damage[elementnew] = calculate_damage(crit_hits[element],
-                                                         new_stats, critical_hit=True, is_spell=False)
+                                                         new_stats, critical_hit=True, is_spell=False,
+                                                         game_version=structure.game_version)
     
         min_crit_dam = 0
         for damage in calculated_crit_damage[element]:

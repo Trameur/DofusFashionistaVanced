@@ -6132,7 +6132,11 @@ def raised_by_percent(base, percent):
     return int(product / 100.0)
 
 
-def calculate_damage(base_damage, char_stats, critical_hit, is_spell):
+#: Where the client leaves % Weapon Damage out of the heals of a weapon
+FLAT_WEAPON_HEAL_VERSIONS = ('dofus3', 'beta')
+
+
+def calculate_damage(base_damage, char_stats, critical_hit, is_spell, game_version=None):
     damage_instances = []
     for dam in base_damage:
         if dam.element in NON_ELEMENTAL_HIT_TYPES:
@@ -6157,7 +6161,7 @@ def calculate_damage(base_damage, char_stats, critical_hit, is_spell):
         if is_spell:
             minimum_damage = minimum_damage * (100 + char_stats['perspedam'])/100
             maximum_damage = maximum_damage * (100 + char_stats['perspedam'])/100
-        else:
+        elif not (dam.heals and game_version in FLAT_WEAPON_HEAL_VERSIONS):
             minimum_damage = minimum_damage * (100 + char_stats['perweadam'])/100
             maximum_damage = maximum_damage * (100 + char_stats['perweadam'])/100
         damage = CalculatedDamage(min_dam=minimum_damage,
