@@ -1,6 +1,6 @@
 {
   "version": "dofus3",
-  "revision": 3,
+  "revision": 4,
   "verified_on_tag": "3.8.2.5",
   "enabled_stages": [
     "F",
@@ -34,9 +34,17 @@
   "pvp_lines": "none",
   "best_element_considers_target": false,
   "steal_heal_share": "unknown",
-  "heal_stages": "unknown",
+  "heal_stages": [
+    "roll plus the spell's base heal modifiers",
+    "times (100 + element stat + spell power 98)/100 when above 0, floored, without Power 25",
+    "plus heals (49), no elemental fixed damage and no critical damage",
+    "times the caster's dealt heal multiplier (143, the final heals of effect 2971)/100, floored in float32",
+    "never times % spell damage (123) nor final damage (107)",
+    "% of max HP (1109) is floor(target max HP x pct/100) and meets none of the stages above",
+    "capped at the target's missing life"
+  ],
   "base_erosion_percent": "unknown",
-  "shield_rules": "unknown",
+  "shield_rules": "1040 = the dice; 1039 = round half to even(max HP x pct/100); 1020 = round half to even(caster level x pct/100); no characteristic raises a shield; stacking and duration are not in the source",
   "melee_rule": "unknown",
   "monster_keyword_meanings": "unknown",
   "sources": {
@@ -127,6 +135,20 @@
         "kind": "client_code",
         "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): ReceivedDamageUtils efx.xam multiplies the caster's dealt spell (123) or weapon (122) % and the final damage (107) after the resistances, each step floored, not on the raw roll. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-10"
+      }
+    ],
+    "heal_stages": [
+      {
+        "kind": "client_code",
+        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): heal ids at 0x182812250; DamageUtils percent stage 0x182868410 skips Power 25 on a heal, flat stage 0x1828685B0 adds characteristic 49, both only for the ids passing 0x182812170 (1109 does not); ReceivedDamageUtils 0x1828705C0 multiplies by characteristic 143 when 0x182814130 allows it (not for 1109 nor steals) and floors through 0x181CE2150; max HP heal at 0x1828674A0. Client damage preview (DamageUtils.cs, ReceivedDamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-17"
+      }
+    ],
+    "shield_rules": [
+      {
+        "kind": "client_code",
+        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): DamageUtils at 0x182867C10, both percents through the half to even rounding helper. Client damage preview (DamageUtils.cs, ReceivedDamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-17"
       }
     ]
   }
