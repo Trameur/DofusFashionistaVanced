@@ -59,12 +59,12 @@ class _WithAnIop(TestCase):
         self.owner = User.objects.create_user('owner', 'o@x.test', 'pw')
         self.client.force_login(self.owner)
 
-    def _iop(self):
+    def _iop(self, char_class='Iop'):
         from chardata.models import Char
         from fashionistapulp.structure import set_current_game_version
         set_current_game_version('dofus3')
         self.client.post('/import/text/', {'text': 'Twiggy Sword', 'confirm': '1',
-                                           'char_class': 'Iop', 'level': '200'})
+                                           'char_class': char_class, 'level': '200'})
         return Char.objects.order_by('-id').first()
 
 
@@ -80,12 +80,12 @@ class TheResultPageTests(_WithAnIop):
     def test_a_turn_with_a_delayed_hit_shows_its_later_part_next_to_the_total(self):
         response = self._page(self._iop())
         page = response.content.decode('utf-8')
-        self.assertEqual(389, response.context['best_turn'])
+        self.assertEqual(668, response.context['best_turn'])
         self.assertEqual(286, response.context['best_turn_later'])
         for pattern in (TUILE, LIGNE_CLASSIC):
             found = pattern.findall(page)
             self.assertEqual(['+286 on a later turn'], [_texte(text) for text in found])
-        self.assertEqual(['389 +286 on a later turn'], [_texte(text) for text in CARTE.findall(page)])
+        self.assertEqual(['668 +286 on a later turn'], [_texte(text) for text in CARTE.findall(page)])
 
     def test_the_later_part_is_one_translated_sentence_in_every_language(self):
         char = self._iop()
@@ -104,15 +104,15 @@ class TheResultPageTests(_WithAnIop):
     def test_a_turn_without_a_delayed_hit_renders_the_total_alone(self):
         response = self._page(self._iop(), drop_later=True)
         page = response.content.decode('utf-8')
-        self.assertEqual(389, response.context['best_turn'])
+        self.assertEqual(668, response.context['best_turn'])
         self.assertEqual(0, response.context['best_turn_later'])
         self.assertEqual([], TUILE.findall(page))
         self.assertEqual([], LIGNE_CLASSIC.findall(page))
-        self.assertEqual(['389'], [_texte(text) for text in CARTE.findall(page)])
+        self.assertEqual(['668'], [_texte(text) for text in CARTE.findall(page)])
         self.assertNotIn('later turn', page)
 
     def test_a_real_turn_the_search_finds_no_delayed_hit_in_renders_the_total_alone(self):
-        char = self._iop()
+        char = self._iop('Sacrier')
         response = self.client.get('/solution/%d/' % char.id, follow=True)
         page = response.content.decode('utf-8')
         self.assertEqual(0, response.context['best_turn_later'])
@@ -143,22 +143,22 @@ class TheComparePageTests(_WithAnIop):
         response = self._page(first, second)
         cells = self._cells(response.content.decode('utf-8'))
         # icon, name, set 1, set 2, diff
-        self.assertEqual('389 +286 on a later turn', cells[2])
+        self.assertEqual('668 +286 on a later turn', cells[2])
         self.assertEqual(286, response.context['best_turn_later_by_char'][first.id])
 
     def test_the_set_without_one_and_the_diff_read_as_before(self):
         first = self._iop()
-        second = self._iop()
+        second = self._iop('Sacrier')
         response = self._page(first, second)
         cells = self._cells(response.content.decode('utf-8'))
         shown = response.context['best_turn_by_char']
         self.assertEqual(0, response.context['best_turn_later_by_char'][second.id])
         self.assertEqual(str(shown[second.id]), cells[3])
-        self.assertEqual(str(shown[second.id] - 389), cells[4])
-        self.assertEqual(shown[second.id] - 389, response.context['best_turn_diff'])
+        self.assertEqual(str(shown[second.id] - 668), cells[4])
+        self.assertEqual(shown[second.id] - 668, response.context['best_turn_diff'])
 
     def test_the_compare_row_is_one_translated_sentence_in_french(self):
         first = self._iop()
         second = self._iop()
         cells = self._cells(self._page(first, second, 'fr').content.decode('utf-8'))
-        self.assertEqual('389 +286 au tour suivant', cells[2])
+        self.assertEqual('668 +286 au tour suivant', cells[2])

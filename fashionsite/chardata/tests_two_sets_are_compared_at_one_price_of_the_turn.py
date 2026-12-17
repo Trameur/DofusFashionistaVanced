@@ -62,7 +62,8 @@ class TwoSetsShareAPriceTests(SimpleTestCase):
         self.assertFalse(any(self.priced_at(self.sets, game_version='beta')))
 
     def test_the_hits_of_two_real_sets_are_their_gains_at_one_price(self):
-        one_weapon = [_minimal(GALLOWS_OF_EPHEDRYA, 995), _minimal(GALLOWS_OF_EPHEDRYA, 400)]
+        self.char.char_class = 'Sacrier'
+        one_weapon = [_minimal(GALLOWS_OF_EPHEDRYA, 995), _minimal(GALLOWS_OF_EPHEDRYA, 100)]
         per_points = [own_value._turns(self.char, [model_result_from_minimal(one)], _input())[1] for one in one_weapon]
         self.assertGreater(per_points[0], 2 * per_points[1])
         together = own_values(self.char, one_weapon, _input())

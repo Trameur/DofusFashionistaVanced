@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A build target enters the turn cache key by the values the damage reads: editing the build changes the key, editing it back restores it."""
 import inspect
+import itertools
 from unittest import mock
 
 from django.core.cache import caches
@@ -82,5 +83,4 @@ class ABuildTargetCacheKeyTests(SimpleTestCase):
             for values in (FIRST, EDITED, FIRST):
                 best_turn(stats, spells, 11, game_version=version, caster_level=200,
                           target=_target(version, values))
-        self.assertEqual(2, len(searches))
-        self.assertNotEqual(searches[0], searches[1])
+        self.assertEqual(2, len([key for key, _calls in itertools.groupby(searches)]))

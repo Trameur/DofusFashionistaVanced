@@ -6548,6 +6548,10 @@ msgid "Advances"
 msgstr "Avança"
 
 #: chardata/templates/chardata/spells.html
+msgid "SP sacrificed"
+msgstr "PI sacrificados"
+
+#: chardata/templates/chardata/spells.html
 msgid "Hits taken"
 msgstr "Golpes recebidos"
 
@@ -9070,6 +9074,16 @@ msgstr "lançado com %(counter)s, valor deixado pelos feitiços anteriores"
 #, python-format
 msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
 msgstr "devolve %(ap)s PA ao lançador, estando o alvo na Belaura"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "gives the caster %(ap)s AP"
+msgstr "dá %(ap)s PA ao lançador"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "takes %(ap)s AP from the caster on the next turn"
+msgstr "retira %(ap)s PA do lançador no turno seguinte"
 
 #: chardata/spells_view.py
 #, python-format

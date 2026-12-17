@@ -19944,7 +19944,9 @@ class SpellComboTests(SimpleTestCase):
 
     def _cost(self, spells, order):
         by_name = {spell.name: spell for spell in spells}
-        return sum(by_name[name].cost for name, _damage in order)
+        from chardata.spell_combo import ap_back_by_cast
+        return (sum(by_name[name].cost for name, _damage in order)
+                - sum(ap_back_by_cast(spells, order)))
 
     def test_a_held_back_row_still_matches_what_the_game_says(self):
         # Effect 950 sets a state a script reads: the rule is only in the text
@@ -20788,7 +20790,7 @@ class SpellVariantTests(TestCase):
     def test_the_constraint_costs_the_turn_only_the_illegal_cast(self):
         # Unconstrained, the Iop chains Celestial Sword and Zenith
         from fashionistapulp.structure import get_structure
-        from chardata.spell_combo import best_turn, castable_spells
+        from chardata.spell_combo import ap_back_by_cast, best_turn, castable_spells
         from chardata.spell_variants import variant_of
 
         stats = {stat.key: 0 for stat in get_structure('dofus3').get_stats_list()}
@@ -20817,8 +20819,8 @@ class SpellVariantTests(TestCase):
         # The turn stays whole and still spends what it can
         self.assertLess(bound, free)
         self.assertGreaterEqual(len(order_bound), len(order_free))
-        self.assertLessEqual(sum(by_name[name].cost
-                                 for name, _damage in order_bound), 12)
+        self.assertLessEqual(sum(by_name[name].cost for name, _damage in order_bound)
+                             - sum(ap_back_by_cast(spells, order_bound)), 12)
 
 
 class SpellReferenceTests(TestCase):

@@ -6063,6 +6063,10 @@ msgid "Advances"
 msgstr ""
 
 #: chardata/templates/chardata/spells.html
+msgid "SP sacrificed"
+msgstr ""
+
+#: chardata/templates/chardata/spells.html
 msgid "Hits taken"
 msgstr ""
 
@@ -7091,6 +7095,16 @@ msgstr ""
 #: chardata/spells_view.py
 #, python-format
 msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "gives the caster %(ap)s AP"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "takes %(ap)s AP from the caster on the next turn"
 msgstr ""
 
 #: chardata/spells_view.py

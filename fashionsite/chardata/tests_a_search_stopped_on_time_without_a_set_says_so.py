@@ -13,6 +13,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.models import SolutionMemory
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (
     _BuildMixin, _Clock, _ElasticModel, _Memory, _PooledModel)
+from chardata.tests_a_priority_keeps_the_safeguard_share_of_the_balanced_build import _unpriced
 from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp.modelresult import ModelResultMinimal
 
@@ -55,6 +56,12 @@ def _found_runs(count):
 
 
 class _StopMixin(_BuildMixin):
+
+    def setUp(self):
+        super().setUp()
+        unpriced = _unpriced()
+        unpriced.start()
+        self.addCleanup(unpriced.stop)
 
     @contextmanager
     def solving(self, pooled, elastic, memory=None):
