@@ -751,29 +751,43 @@ class ModelResult():
                     violations.append(violation)
         return violations
         
-    def _get_repeat_violations(self, item_type_id):
-        violations = []
+    def _worn_only_once(self, item_name):
         s = get_structure()
-        item_type = s.get_type_name_by_id(item_type_id)
-        if len(self.items.get(item_type, ())) > 1:
-            dict_names = {}
-            for item in self.items[item_type]:
-                if item.item_added:
-                    or_name = s.get_or_item_name(item.name)
-                    dict_names.setdefault(or_name, []).append(item.name)
-            for (name, occurrences) in dict_names.items():
-                if len(occurrences) > 1:
-                    item_name = occurrences[0]
-                    if (s.get_type_name_by_id(s.get_item_by_name(item_name).type)
-                            in ('Dofus', 'Emblem')
-                        or s.get_item_by_name(item_name).set):
-                        violation = Violation()
-                        violation.is_red = True
-                        violation.item_name = name
-                        violation.condition_type = 'repeated'
-                        violation.cant_equip = True
-                        violations.append(violation)
+        item = s.get_item_by_name(item_name)
+        return bool(s.get_type_name_by_id(item.type) in ('Dofus', 'Emblem') or item.set)
+
+    def _same_pieces(self, item_type_id):
+        """[(name, pieces)] of the pieces of a type worn more than once, the branches of an OR item together."""
+        s = get_structure()
+        by_name = {}
+        for item in self.items.get(s.get_type_name_by_id(item_type_id), ()):
+            if item.item_added:
+                by_name.setdefault(s.get_or_item_name(item.name), []).append(item)
+        return [(name, pieces) for name, pieces in by_name.items() if len(pieces) > 1]
+
+    def _get_repeat_violations(self, item_type_id, of=None):
+        violations = []
+        for name, pieces in self._same_pieces(item_type_id):
+            if of is not None and get_structure().get_or_item_name(of.name) != name:
+                continue
+            if self._worn_only_once(pieces[0].name):
+                violation = Violation()
+                violation.is_red = True
+                violation.item_name = pieces[0].localized_name
+                violation.condition_type = 'repeated'
+                violation.cant_equip = True
+                violations.append(violation)
         return violations
+
+    def refused_in(self, slot):
+        """A function telling whether the pieces worn in the other slots make the game refuse an item in this one."""
+        s = get_structure()
+        others = [worn for worn in self.item_list if worn.item_added and worn.slot != slot]
+        taken = {s.get_or_item_name(worn.name) for worn in others
+                 if worn.type == SLOT_NAME_TO_TYPE.get(slot) and self._worn_only_once(worn.name)}
+        prysmaradite = any(worn.weird_conditions['prysmaradite'] for worn in others)
+        return lambda item: (s.get_or_item_name(item.name) in taken
+                             or bool(prysmaradite and item.weird_conditions['prysmaradite']))
 
     def _get_min_violations(self, min_stats):
         violations = []
@@ -803,14 +817,15 @@ class ModelResult():
                             if attribute.strip().startswith('%') and attribute.strip().endswith('Resist'):
                                 val = min(val, 50)
                                 if original_val != val:
-                                    debug_info.append(f"{attribute}: {original_val}→{val}")
+                                    debug_info.append(f"{_(attribute)}: {original_val}→{val}")
                             char_stat += val
                         if char_stat < required_min:
                             violation = Violation()
                             violation.item_name = _('project')
                             stat_name = stat['local_name']
                             if debug_info:
-                                stat_name += f" (capped: {', '.join(debug_info)})"
+                                stat_name = _('%(stat)s (capped: %(values)s)') % {
+                                    'stat': stat_name, 'values': ', '.join(debug_info)}
                             violation.stat_name = stat_name
                             violation.stat_value = required_min
                             violation.condition_type = 'min_eq'
@@ -980,10 +995,7 @@ class ModelResult():
             worn_ids = {worn.id for worn in self.item_list if worn.item_added}
             violations.extend(self.wearer.violations_on(item, worn_ids))
         item_type_id = get_structure().get_type_id_by_name(item.type)
-        repeat = self._get_repeat_violations(item_type_id)
-        for vio in repeat:
-            if vio.item_name == item.name:
-                violations.append(vio)
+        violations.extend(self._get_repeat_violations(item_type_id, of=item))
 #        shield = self._get_item_shield_violation(item)
 #         for vio in shield:
 #             if vio.item_name == item.name:

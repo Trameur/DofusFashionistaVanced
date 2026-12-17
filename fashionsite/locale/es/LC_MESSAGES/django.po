@@ -7335,6 +7335,11 @@ msgstr "proyecto"
 msgid "Sum of all % Resists except neutral"
 msgstr "Sumatoria de todas las Resistencias (%) a excepción de la Neutral"
 
+#: ..\fashionistapulp\fashionistapulp\modelresult.py
+#, python-format
+msgid "%(stat)s (capped: %(values)s)"
+msgstr "%(stat)s (limitado: %(values)s)"
+
 #: .\chardata\translation_util.py:55
 msgid "Sum of all % Resists"
 msgstr "Sumatoria de todas las Resistencias (%)"

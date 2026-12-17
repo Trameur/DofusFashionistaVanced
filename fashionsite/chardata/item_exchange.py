@@ -107,6 +107,12 @@ def _clear_of_the_other_pieces(char, structure, slot, items):
             if not elsewhere.intersection(getattr(item, 'not_worn_with', ()))]
 
 
+def _refused_last(char, slot, items):
+    """The same order, the pieces the game refuses beside the worn ones after all the others."""
+    result = get_solution(char)
+    return items if result is None else sorted(items, key=result.refused_in(slot))
+
+
 def _without_temporix_only(char, structure, items):
     """A classic build is not offered the pieces only TemporiX has: the Shield
     of Infinity led every classic Touch shield list, at 7500 Vitality."""
@@ -603,6 +609,7 @@ def get_items_to_exchange(request, char_id):
     items_to_exchange = _wearable_by_the_build(char, items_to_exchange)
     items_to_exchange = _clear_of_the_other_pieces(char, structure, slot,
                                                    items_to_exchange)
+    items_to_exchange = _refused_last(char, slot, items_to_exchange)
 
     max_page = math.ceil(len(items_to_exchange) / 10.0)
 

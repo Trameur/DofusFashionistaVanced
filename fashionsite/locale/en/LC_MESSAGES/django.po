@@ -6591,6 +6591,11 @@ msgstr ""
 msgid "Sum of all % Resists except neutral"
 msgstr ""
 
+#: ..\fashionistapulp\fashionistapulp\modelresult.py
+#, python-format
+msgid "%(stat)s (capped: %(values)s)"
+msgstr ""
+
 #: .\chardata\translation_util.py:55
 msgid "Sum of all % Resists"
 msgstr ""
