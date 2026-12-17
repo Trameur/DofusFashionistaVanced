@@ -18,8 +18,8 @@
 
 from .fashionista_config import get_fashionista_path
 from pulp import (LpVariable, LpInteger, LpProblem, LpMaximize, LpMinimize, LpStatus,
-                  LpStatusOptimal, LpStatusNotSolved, LpSolution, LpSolutionOptimal,
-                  LpSolutionNoSolutionFound, value)
+                  LpStatusInfeasible, LpStatusOptimal, LpStatusNotSolved, LpSolution,
+                  LpSolutionOptimal, LpSolutionNoSolutionFound, value)
 import contextlib
 import copy
 import logging
@@ -261,6 +261,7 @@ class LpProblem2:
             with _threads_taken() as threads:
                 solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit,
                                          threads)
+                limit = solver.timeLimit
                 started = time.monotonic()
                 try:
                     self.pulp_lp.solve(solver)
@@ -273,6 +274,10 @@ class LpProblem2:
                 with _threads_taken():
                     solver = self._solved_again_on_one_thread(crashed, warm_start is not None,
                                                               seed, started)
+            if (self.pulp_lp.status == LpStatusInfeasible and limit is not None
+                    and time.monotonic() - started >= limit):
+                # CBC 2.10 also writes "Integer infeasible" when its time ends in the preprocessing
+                self.pulp_lp.status = LpStatusNotSolved
         finally:
             if warm_start is not None:
                 self.pulp_lp.sense = LpMaximize
