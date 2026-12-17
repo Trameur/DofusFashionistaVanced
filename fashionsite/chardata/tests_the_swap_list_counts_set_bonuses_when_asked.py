@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Asked for, the swap list ranks each item by its own stats plus the set bonuses the build gains or loses by wearing it."""
+"""Unless the box is unticked, the swap list ranks each item on its own stats plus the set bonuses the build gains or loses by wearing it."""
 
 import pickle
 from collections import Counter
@@ -138,10 +138,10 @@ class WhenTheListCountsThemTests(SimpleTestCase):
         char = SimpleNamespace(minimal_solution=b'solved' if solved else b'')
         return item_exchange._counts_set_bonuses(request, char, slot, order_by_stats)
 
-    def test_only_when_asked(self):
+    def test_unless_the_box_is_unticked(self):
         self.assertTrue(self.counts({'set_bonuses': 'true'}))
         self.assertFalse(self.counts({'set_bonuses': 'false'}))
-        self.assertFalse(self.counts({}))
+        self.assertTrue(self.counts({}))
 
     def test_never_without_a_solution(self):
         self.assertFalse(self.counts({'set_bonuses': 'true'}, solved=False))
@@ -159,13 +159,16 @@ class WhenTheListCountsThemTests(SimpleTestCase):
                             get_picker_cache_key(7, 1, '', 'true', '[]', True, True))
 
 
-class TheCountedListIsCachedPerSlotTests(SimpleTestCase):
-    """The two ring slots replace different pieces, so their counted lists differ."""
+class TheListOrderedOnTheSetIsCachedPerSlotTests(SimpleTestCase):
+    """The two ring slots replace different pieces, so their lists differ."""
 
-    def test_each_ring_slot_has_its_own_counted_list(self):
-        self.assertNotEqual(get_picker_cache_key(7, 1, '', 'true', '[]', False, True, 'ring1'),
-                            get_picker_cache_key(7, 1, '', 'true', '[]', False, True, 'ring2'))
+    def key(self, worn_in, set_bonuses=True):
+        return get_picker_cache_key(7, 1, '', 'true', '[]', False, set_bonuses, worn_in)
 
-    def test_the_plain_list_stays_shared_by_the_ring_slots(self):
-        self.assertEqual(get_picker_cache_key(7, 1, '', 'true', '[]', False, False, 'ring1'),
-                         get_picker_cache_key(7, 1, '', 'true', '[]', False, False, 'ring2'))
+    def test_each_ring_slot_has_its_own_list_with_or_without_the_bonuses(self):
+        for set_bonuses in (True, False):
+            self.assertNotEqual(self.key(('ring1', None), set_bonuses), self.key(('ring2', None), set_bonuses))
+
+    def test_other_rolls_have_their_own_list(self):
+        self.assertNotEqual(self.key(('ring1', None)), self.key(('ring1', {5: {2: 40}})))
+        self.assertNotEqual(self.key(('ring1', {5: {2: 41}})), self.key(('ring1', {5: {2: 40}})))

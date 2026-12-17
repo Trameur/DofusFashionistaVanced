@@ -319,8 +319,8 @@ msgid "Take set bonuses into account"
 msgstr "Tener en cuenta los bonus de panoplia"
 
 #: chardata/static/chardata/solution_popup.js:345
-msgid "Counts the set bonuses the swap gains or loses, before stat caps"
-msgstr "Cuenta los bonus de panoplia que el cambio gana o pierde, antes de los topes de características"
+msgid "Counts the set bonuses the swap gains or loses"
+msgstr "Cuenta los bonus de panoplia que el cambio gana o pierde"
 
 #: chardata/static/chardata/solution_popup.js:298
 msgid "Show Dracorune variants"

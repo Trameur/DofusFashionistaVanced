@@ -20,9 +20,9 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 class TheFlagsAreStoredTests(TestCase):
 
-    def test_both_flags_are_off_by_default(self):
+    def test_only_the_set_bonuses_are_on_by_default(self):
         user = a_password_account()
-        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': False},
+        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': True},
                          user_preferences.swap_flags(user))
 
     def test_a_visitor_has_no_flags(self):
@@ -30,8 +30,8 @@ class TheFlagsAreStoredTests(TestCase):
 
     def test_the_set_bonus_flag_is_stored(self):
         user = a_password_account()
-        user_preferences.set_flag(user, user_preferences.SWAP_SET_BONUSES, True)
-        self.assertTrue(user_preferences.get(user, user_preferences.SWAP_SET_BONUSES))
+        user_preferences.set_flag(user, user_preferences.SWAP_SET_BONUSES, False)
+        self.assertFalse(user_preferences.get(user, user_preferences.SWAP_SET_BONUSES))
         self.assertFalse(user_preferences.get(user, user_preferences.SWAP_DRACORUNES))
 
     def test_a_malformed_set_bonus_flag_is_dropped(self):
@@ -94,8 +94,8 @@ class TheSettingsPageTests(TestCase):
                 if attrs.get('type') == 'checkbox'
                 and attrs.get('name') in ('swap_dracorunes', 'swap_set_bonuses')}
 
-    def test_the_page_shows_both_boxes_unchecked_by_default(self):
-        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': False}, self.boxes())
+    def test_the_page_checks_only_the_set_bonuses_by_default(self):
+        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': True}, self.boxes())
 
     def test_the_page_saves_both_boxes(self):
         self.client.post(SAVE, {'from_page': '1', 'swap_dracorunes': ['0', '1'],

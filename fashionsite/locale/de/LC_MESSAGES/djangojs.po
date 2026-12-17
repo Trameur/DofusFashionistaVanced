@@ -320,8 +320,8 @@ msgid "Take set bonuses into account"
 msgstr "Set-Boni berücksichtigen"
 
 #: chardata/static/chardata/solution_popup.js:345
-msgid "Counts the set bonuses the swap gains or loses, before stat caps"
-msgstr "Zählt die durch den Tausch gewonnenen oder verlorenen Set-Boni, vor den Wertegrenzen"
+msgid "Counts the set bonuses the swap gains or loses"
+msgstr "Zählt die durch den Tausch gewonnenen oder verlorenen Set-Boni"
 
 #: chardata/static/chardata/solution_popup.js:298
 msgid "Show Dracorune variants"

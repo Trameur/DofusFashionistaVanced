@@ -3,6 +3,7 @@
 
 import copy
 import pickle
+import weakref
 from collections import namedtuple
 
 from chardata.crit_curve import _set_view, crit_hinges
@@ -101,6 +102,26 @@ def _given_passives(worn, sets):
             or any(pieces.get(set_id, 0) >= fewest for set_id, fewest in passive.sets)}
 
 
+_effect_rows = weakref.WeakKeyDictionary()
+
+
+def _rows_of(structure, table):
+    """[(item id, entry, the one passive its lines name or None)] of the effect table, read once per structure."""
+    read = _effect_rows.get(structure)
+    if read is None or read[0] is not table:
+        rows = []
+        for key, entry in table['items'].items():
+            if key.startswith('site:'):
+                item = structure.get_item_by_id(int(key[len('site:'):]))
+            else:
+                item = structure.get_item_by_ankama_id(int(key))
+            if item is not None:
+                passives = set(passives_in_lines(item.localized_extras))
+                rows.append((item.id, entry, next(iter(passives)) if len(passives) == 1 else None))
+        read = _effect_rows[structure] = (table, rows)
+    return read[1]
+
+
 def _effects_value(worn, sets, weights, level):
     """What the solver adds for the effects of the worn pieces, a passive several sources give counting once."""
     if not any(weights.get(key, 0) for key in EFFECT_WEIGHT_KEYS):
@@ -113,16 +134,8 @@ def _effects_value(worn, sets, weights, level):
     given = _given_passives(worn, sets)
     counted = worn.union(*(structure.passive_sources[spell_id].items for spell_id in given))
     value = 0
-    for key, entry in table['items'].items():
-        if key.startswith('site:'):
-            item = structure.get_item_by_id(int(key[len('site:'):]))
-        else:
-            item = structure.get_item_by_ankama_id(int(key))
-        if item is None or item.id not in counted:
-            continue
-        passives = set(passives_in_lines(item.localized_extras))
-        shared = next(iter(passives)) if len(passives) == 1 else None
-        if item.id in worn or shared in given:
+    for item_id, entry, shared in _rows_of(structure, table):
+        if item_id in counted and (item_id in worn or shared in given):
             value += effect_term(entry, weights, level)
     return value
 
@@ -144,6 +157,20 @@ def objective_of(solution, model_input):
                  for crit, drop in getattr(model_input, 'crit_hinges', None) or ())
     return value + sum(price for reach, price in getattr(model_input, 'range_hinges', None) or ()
                        if stats['range'] >= reach)
+
+
+def swap_values(solution, slot, model_input, stat_overrides=None, set_bonuses=True):
+    """A function giving objective_of at the set of solution with an item, draconized or not, worn in slot; solution keeps the last one on."""
+    built = {}
+
+    def value(item, dracorune=None):
+        solution.place_item(item, slot, stat_overrides, dracorune)
+        solution.stats_gear = None
+        if set_bonuses:
+            solution.add_all_sets(built)
+        return objective_of(solution, model_input)
+
+    return value
 
 
 def _solution_of(char, result):

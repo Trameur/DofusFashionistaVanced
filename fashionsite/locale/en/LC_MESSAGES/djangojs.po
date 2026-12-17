@@ -661,7 +661,7 @@ msgid "Take set bonuses into account"
 msgstr ""
 
 #: chardata/static/chardata/solution_popup.js:345
-msgid "Counts the set bonuses the swap gains or loses, before stat caps"
+msgid "Counts the set bonuses the swap gains or loses"
 msgstr ""
 
 #: chardata/static/chardata/solution_popup.js:298

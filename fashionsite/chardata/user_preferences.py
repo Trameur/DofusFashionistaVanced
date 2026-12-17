@@ -10,7 +10,7 @@ SWAP_DRACORUNES = 'swap_dracorunes'
 SWAP_SET_BONUSES = 'swap_set_bonuses'
 PUBLISH_NEW_BUILDS = 'publish_new_builds'
 NEW_BUILDS = 'new_builds'
-FLAGS = {SWAP_DRACORUNES: False, SWAP_SET_BONUSES: False, PUBLISH_NEW_BUILDS: True}
+FLAGS = {SWAP_DRACORUNES: False, SWAP_SET_BONUSES: True, PUBLISH_NEW_BUILDS: True}
 DEFAULT_GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'passives', 'scrolls',
                   'points')
 MAX_NAME = 64

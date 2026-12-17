@@ -21,7 +21,7 @@ POPUP = os.path.join(HERE, 'static', 'chardata', 'solution_popup.js')
 LOCALE = os.path.join(os.path.dirname(HERE), 'locale')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 STRINGS = ('Take set bonuses into account',
-           'Counts the set bonuses the swap gains or loses, before stat caps')
+           'Counts the set bonuses the swap gains or loses')
 
 
 def popup():
@@ -41,10 +41,10 @@ class ThePopupScriptTests(SimpleTestCase):
         self.assertIn("typeof popupSetBonusBox !== 'undefined' && popupSetBonusBox === true\n"
                       "        && !(slot == 'weapon' && orderByStat === false)", script)
 
-    def test_the_choice_is_kept_on_the_device_and_off_by_default(self):
+    def test_the_choice_is_kept_on_the_device_and_on_by_default(self):
         script = popup()
         self.assertIn("'fm_swap_set_bonuses'", script)
-        self.assertIn('localStorage.getItem(POPUP_SET_BONUSES_KEY) === \'1\'', script)
+        self.assertIn('localStorage.getItem(POPUP_SET_BONUSES_KEY) !== \'0\'', script)
         self.assertIn('localStorage.setItem(POPUP_SET_BONUSES_KEY', script)
 
     def test_the_list_asks_for_it_beside_the_dracorune_copies(self):
@@ -116,10 +116,10 @@ class TheSwapListAnswerTests(TestCase):
         self.assertEqual(200, response.status_code)
         return json.loads(response.content.decode('utf-8'))
 
-    def test_unchecked_is_the_answer_without_the_box(self):
+    def test_checked_is_the_answer_without_the_box(self):
         without = self.answer()
         cache.clear()
-        self.assertEqual(without, self.answer(set_bonuses='false'))
+        self.assertEqual(without, self.answer(set_bonuses='true'))
 
     def test_checked_answers_with_both_boxes(self):
         self.assertTrue(self.answer(set_bonuses='true', dracorune_variants='true')['items'])

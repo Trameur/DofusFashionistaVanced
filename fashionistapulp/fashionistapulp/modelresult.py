@@ -501,7 +501,8 @@ class ModelResult():
     def _add_set(self, item_set, number_of_items):
         self.sets.append(ModelResultSet(item_set, number_of_items))
         
-    def add_all_sets(self):
+    def add_all_sets(self, built=None):
+        """Reads the sets worn; built keeps the ones already read, by set and number of pieces."""
         self.sets = []
         structure = get_structure()
         items_of_set = Counter()
@@ -510,7 +511,13 @@ class ModelResult():
                 items_of_set[item.set] += 1
         for set_number, number_of_items in items_of_set.items():
             if set_number and number_of_items > 1:
+                known = built.get((set_number, number_of_items)) if built is not None else None
+                if known is not None:
+                    self.sets.append(known)
+                    continue
                 self._add_set(structure.get_set_by_id(set_number), number_of_items)
+                if built is not None:
+                    built[set_number, number_of_items] = self.sets[-1]
         
     def get_stats(self):
         return self.stats        
@@ -645,8 +652,8 @@ class ModelResult():
                         self.stats_total[stat_key] = min(self.stats_total[stat_key], max_cap)
         return self.stats_total
         
-    def switch_item(self, item, slot, stat_overrides=None, dracorune=None):
-        """Wears item in slot; dracorune is (variant key, runes data) to wear it draconized."""
+    def place_item(self, item, slot, stat_overrides=None, dracorune=None):
+        """Wears item in slot and leaves the sets and the stats as they were, see switch_item."""
         result_item = ModelResultItem(self._worn(item, stat_overrides),
                                       stat_overrides, dracorune)
         result_item.set_slot(slot)
@@ -659,6 +666,11 @@ class ModelResult():
         self.items.setdefault(SLOT_NAME_TO_TYPE.get(slot), []).append(result_item)
         self.item_list.remove(to_remove)
         self.item_list.append(result_item)
+        return result_item
+
+    def switch_item(self, item, slot, stat_overrides=None, dracorune=None):
+        """Wears item in slot; dracorune is (variant key, runes data) to wear it draconized."""
+        result_item = self.place_item(item, slot, stat_overrides, dracorune)
         s = get_structure()
         if not self._get_repeat_violations(s.get_type_id_by_name(SLOT_NAME_TO_TYPE.get(slot))):
             self.calculate_stats()

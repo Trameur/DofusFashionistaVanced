@@ -31,13 +31,13 @@ class TheBuildPageTests(TestCase):
         self.owner = a_password_account()
         self.viewer = a_password_account('viewer', 'viewer@test.local')
         user_preferences.set_flag(self.owner, user_preferences.SWAP_DRACORUNES, True)
-        user_preferences.set_flag(self.viewer, user_preferences.SWAP_SET_BONUSES, True)
+        user_preferences.set_flag(self.viewer, user_preferences.SWAP_SET_BONUSES, False)
         self.char = a_char(self.owner, True)
 
     def test_the_owner_gets_the_owners_boxes(self):
         self.client.force_login(self.owner)
         account = account_on_page(self.client.get('/solution/%d/' % self.char.id, follow=True))
-        self.assertEqual({'swap_dracorunes': True, 'swap_set_bonuses': False,
+        self.assertEqual({'swap_dracorunes': True, 'swap_set_bonuses': True,
                           'url': '/settings/swap/'}, account)
 
     def test_another_player_on_a_shared_build_gets_their_own_boxes(self):
@@ -45,7 +45,7 @@ class TheBuildPageTests(TestCase):
         self.client.force_login(self.viewer)
         response = self.client.get(shared_build_path(Char.objects.get(id=self.char.id)))
         self.assertEqual(200, response.status_code)
-        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': True,
+        self.assertEqual({'swap_dracorunes': False, 'swap_set_bonuses': False,
                           'url': '/settings/swap/'}, account_on_page(response))
 
     def test_a_visitor_gets_none(self):
@@ -66,7 +66,7 @@ class TheLockPickerTests(TestCase):
         user_preferences.set_flag(self.owner, user_preferences.SWAP_DRACORUNES, True)
         request = SimpleNamespace(COOKIES={}, session={}, user=self.owner)
         found = lock_section(request, self.char)['data']['swap_account']
-        self.assertEqual({'swap_dracorunes': True, 'swap_set_bonuses': False,
+        self.assertEqual({'swap_dracorunes': True, 'swap_set_bonuses': True,
                           'url': '/settings/swap/'}, found)
 
     def test_a_visitor_gets_none(self):

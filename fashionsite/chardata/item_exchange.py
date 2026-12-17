@@ -35,6 +35,7 @@ from chardata.dracorune_locks import record_lock
 from chardata import piece_additions
 from chardata.lock_forbid import get_inclusions_dict, the_build_can_wear
 from chardata.min_stats import get_min_stats_digested_by_key
+from chardata.own_value import swap_values, weights_input
 from chardata.solution import get_solution, set_solution
 from chardata.image_store import get_image_url
 from chardata.item_sources import attach_acquisition, get_source_ankama_ids
@@ -170,12 +171,18 @@ def _apply_stat_filters(items, stat_filters):
     return filtered
 
 
+#: Past this many items only the best ones on their own stats are ordered on the set
+MOST_ORDERED_ON_THE_SET = 1000
+
+
 def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
-                 set_context=None):
+                 set_context=None, set_value=None):
     """The items by score; with runes, each item's best Dracorune copy too when it scores higher.
 
     With set_context (see _set_context), the score also counts the set
-    bonuses the build gains or loses by wearing the item.
+    bonuses the build gains or loses by wearing the item. With set_value
+    (see _set_value), the best items are ordered by what the whole set is
+    worth with them.
     """
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
@@ -192,9 +199,16 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
             score += _set_bonus_gain(structure, item, weights, set_context)
         return score
 
+    others = []
+    if set_value is not None:
+        if len(items) > MOST_ORDERED_ON_THE_SET:
+            items = sorted(items, key=score_of, reverse=True)
+            items, others = items[:MOST_ORDERED_ON_THE_SET], items[MOST_ORDERED_ON_THE_SET:]
+        items = [piece for item in items
+                 for piece in structure.get_or_item_by_name(item.name) or (item,)]
+        score_of = set_value
     if runes is None:
-        sorted_items = sorted(items, key=score_of, reverse=True)
-        return sorted_items
+        return sorted(items, key=score_of, reverse=True) + others
     signature = tuple(dracorune_signature(structure.game_version) or ())
     rows = []
     for item in items:
@@ -202,9 +216,19 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
         rows.append((score, item))
         best = _best_variant(structure, item, weights, runes, signature)
         if best is not None and _copy_passes(structure, item, best[2], stat_filters):
-            rows.append((score + best[1], DracoruneCopy(item, best[0])))
+            copy_score = score + best[1] if set_value is None else set_value(item, (best[0], runes))
+            if copy_score > score:
+                rows.append((copy_score, DracoruneCopy(item, best[0])))
     rows.sort(key=lambda row: row[0], reverse=True)
-    return [entry for _score, entry in rows]
+    return [entry for _score, entry in rows] + others
+
+
+def _set_value(char, slot, set_bonuses, stat_overrides):
+    """A function giving the build's weights objective with an item worn in slot, None without a solution."""
+    result = get_solution(char)
+    if result is None:
+        return None
+    return swap_values(result, slot, weights_input(char, result), stat_overrides, set_bonuses)
 
 
 class DracoruneCopy:
@@ -282,12 +306,12 @@ def _swap_runes(char, slot, order_by_stats):
 
 
 def _swap_set_bonuses(request):
-    """Whether the player asked the list to count the set bonuses."""
-    return request.POST.get('set_bonuses', request.GET.get('set_bonuses')) == 'true'
+    """Whether the list counts the set bonuses: unless the player unticked the box."""
+    return request.POST.get('set_bonuses', request.GET.get('set_bonuses')) != 'false'
 
 
 def _counts_set_bonuses(request, char, slot, order_by_stats):
-    """Whether the list counts the set bonuses: asked for, on a solved build, not by hits."""
+    """Whether the list counts the set bonuses: not unticked, on a solved build, not by hits."""
     if slot == 'weapon' and order_by_stats == 'false':
         return False
     return _swap_set_bonuses(request) and bool(char.minimal_solution)
@@ -358,10 +382,11 @@ def _apply_source_filter(items, wanted):
     allowed = get_source_ankama_ids()[wanted]
     kept = []
     for item in items:
-        # The pool entry of an OR item has no ankama_id; its branches do.
+        # Only the first branch of an OR item is sure to have an ankama_id.
         source_item = item
-        if item.name in structure.or_items:
-            source_item = structure.get_or_item_by_name(item.name)[0]
+        name = getattr(item, 'or_name', None) or item.name
+        if name in structure.or_items:
+            source_item = structure.get_or_item_by_name(name)[0]
         if getattr(source_item, 'ankama_id', None) in allowed:
             kept.append(item)
     return kept
@@ -545,21 +570,26 @@ def get_items_to_exchange(request, char_id):
     runes = (_swap_runes(char, slot, order_by_stats)
              if _swap_dracorunes(request) else None)
     set_bonuses = _counts_set_bonuses(request, char, slot, order_by_stats)
+    effective_overrides = get_effective_stat_overrides(char) or None
+    by_hits = slot == 'weapon' and order_by_stats == 'false'
+    on_the_set = bool(char.minimal_solution) and not by_hits
     
     cache_key = get_picker_cache_key(
         char, item_type, search_term, order_by_stats,
         jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
-        set_bonuses, slot)
+        set_bonuses, (slot, effective_overrides) if on_the_set else None)
     items_to_exchange = cache.get(cache_key)
     
     if items_to_exchange == None:
-        if slot == 'weapon' and order_by_stats == 'false':
+        if by_hits:
             items_to_exchange = _order_by_hits(structure.get_type_name_by_id(item_type), char,
                                                                                              search_term, stat_filters)
         else:
             items_to_exchange = _order_items(structure.get_type_name_by_id(item_type), char,
                                              search_term, stat_filters, runes,
-                                             _set_context(char, slot) if set_bonuses else None)
+                                             _set_context(char, slot) if set_bonuses else None,
+                                             _set_value(char, slot, set_bonuses, effective_overrides)
+                                             if on_the_set else None)
     cache.set(cache_key, items_to_exchange, 300)
 
     owned_ids = _owned_item_ids(request, char)
@@ -588,7 +618,6 @@ def get_items_to_exchange(request, char_id):
     differences = {}
     itemResults = []
     weapon_info = {}
-    effective_overrides = get_effective_stat_overrides(char) or None
     for item in items_to_return:
         if isinstance(item, DracoruneCopy):
             for row_key, piece, result_item in _dracorune_rows(

@@ -324,8 +324,8 @@ def _char_cache_epoch_key(char_id):
 
 
 def get_picker_cache_key(char, item_type, search_term, order_by_stats,
-                         stat_filters, dracorunes=False, set_bonuses=False, slot=None):
-    """Cache key of a project's ordered item list for one slot, its Dracorune copies listed or not, set bonuses counted or not (then per slot: the two ring slots replace different pieces)."""
+                         stat_filters, dracorunes=False, set_bonuses=False, worn_in=None):
+    """Cache key of a project's ordered item list for one slot, its Dracorune copies listed or not, set bonuses counted or not; worn_in is (slot, stat overrides) when it is ordered on the build's set: the two ring slots replace different pieces."""
     char_id = getattr(char, 'id', char)
     # The epoch lives in local memory (per worker), modified_time is shared
     stamp = getattr(char, 'modified_time', None)
@@ -339,7 +339,9 @@ def get_picker_cache_key(char, item_type, search_term, order_by_stats,
     if dracorunes:
         raw += '|dracorunes'
     if set_bonuses:
-        raw += '|set_bonuses|%s' % slot
+        raw += '|set_bonuses'
+    if worn_in:
+        raw += '|%r' % (worn_in,)
     return 'picker-%s' % hashlib.sha1(raw.encode('utf-8')).hexdigest()
 
 

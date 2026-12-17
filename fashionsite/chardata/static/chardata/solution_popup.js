@@ -71,9 +71,9 @@ function popupDracoruneVariantsOn(slot, orderByStat) {
 var POPUP_SET_BONUSES_KEY = 'fm_swap_set_bonuses';
 var popupSetBonuses = (function() {
     try {
-        return window.localStorage.getItem(POPUP_SET_BONUSES_KEY) === '1';
+        return window.localStorage.getItem(POPUP_SET_BONUSES_KEY) !== '0';
     } catch (e) {
-        return false;
+        return true;
     }
 })();
 
@@ -363,7 +363,7 @@ function populateSwitchDivInitial(key, page, itemNames, char_id, thisItemName, c
     if (itemNames && popupSetBonusBoxShown(key.toString(), orderByStat)) {
         var setBonusLabel = $("<label style='display:block;margin-top:6px;text-align:left;cursor:pointer;'>\
             <input type='checkbox' id='popup-set-bonuses'> " + gettext("Take set bonuses into account") + "</label>");
-        setBonusLabel.attr('title', gettext("Counts the set bonuses the swap gains or loses, before stat caps"));
+        setBonusLabel.attr('title', gettext("Counts the set bonuses the swap gains or loses"));
         setBonusLabel.find('input').prop('checked', popupSetBonuses)
             .on('change', function() {
                 keepPopupSetBonuses($(this).is(':checked'));
