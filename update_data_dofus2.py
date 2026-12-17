@@ -22,6 +22,7 @@ Pipeline steps:
     spells/d2o-tables   download_d2o_tables.py -> raw/<version>/spell_levels.json (Ankama CDN)
     spells/transform    get_spells.py         -> itemscraper/transformed_spells_dofus2.json
     spells/constants    generate_damage_spells.py -> dofus_constants_dofus2.py
+    spells/defense      generate_defense_spells.py -> defense_rows/dofus2.json
     spells/tooltips     store_spell_tooltips.py -> spell_tooltips (what a named spell does)
     spells/modifiers    store_spell_modifiers.py -> spell_modifiers/dofus2.json
     stats/starting      store_starting_stats.py -> starting_stats/dofus2.json
@@ -308,6 +309,10 @@ def main() -> None:
             "--class-json", "itemscraper/transformed_class_spells_dofus2.json",
             "--spells-json", "itemscraper/transformed_spells_dofus2.json",
             "--constants", "fashionistapulp/fashionistapulp/dofus_constants_dofus2.py",
+        ])
+        step("spells/defense", [
+            PY, "-m", "itemscraper.generate_defense_spells",
+            "--game-version", "dofus2", "--tag", version,
         ])
         step("spells/reference", [
             PY, "itemscraper/store_spell_reference.py",

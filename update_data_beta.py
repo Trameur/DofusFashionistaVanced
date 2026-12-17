@@ -38,6 +38,7 @@ Pipeline steps:
     transcendence-icons download_transcendence_icons.py -> static rune icons (missing ones)
     spells/states       store_spell_states.py -> spell_states/beta.json
     spells/constants    generate_damage_spells.py -> dofus_constants_beta.py
+    spells/defense      generate_defense_spells.py -> defense_rows/beta.json
     spells/tooltips     store_spell_tooltips.py -> spell_tooltips (what a named spell does)
     spells/modifiers    store_spell_modifiers.py -> spell_modifiers/beta.json
     spell-images        download_spell_images.py  -> static spell icons
@@ -425,6 +426,10 @@ def main() -> None:
             "--class-json", "itemscraper/transformed_class_spells_beta.json",
             "--spells-json", "itemscraper/transformed_spells_beta.json",
             "--constants", "fashionistapulp/fashionistapulp/dofus_constants_beta.py",
+        ])
+        step("spells/defense", [
+            PY, "-m", "itemscraper.generate_defense_spells",
+            "--game-version", "beta", "--tag", version,
         ])
         # Tooltips for spells named by items; needs the spells and the item db
         step("spells/tooltips", [

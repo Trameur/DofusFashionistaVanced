@@ -1,0 +1,1919 @@
+{
+ "version": "beta",
+ "tag": "3.8.8.17",
+ "spells": 886,
+ "rows": 14139,
+ "classified": {
+  "damage": 3641,
+  "defensive": 1303,
+  "unclassified": 9195
+ },
+ "defensive_kinds": {
+  "heal": 385,
+  "shield_percent_level": 242,
+  "heal_percent_max_hp": 119,
+  "heals_received": 77,
+  "erosion": 65,
+  "received_multiplier": 50,
+  "resist_kind_lost": 44,
+  "dodge_lost": 39,
+  "resist_kind": 34,
+  "heal_percent_inflicted": 33,
+  "vitality_percent": 27,
+  "dodge": 24,
+  "heal_attacker": 24,
+  "heal_transfer": 23,
+  "parry_lost": 21,
+  "damage_reduction": 14,
+  "parry": 13,
+  "shield_percent_hp": 13,
+  "final_heals": 10,
+  "resist_percent_lost": 10,
+  "spell_base_heals": 8,
+  "damage_shared": 8,
+  "interception": 8,
+  "resist_percent": 5,
+  "heals": 3,
+  "vitality_lost": 2,
+  "heal_percent_suffered": 2
+ },
+ "unclassified_reasons": {
+  "runs another spell, whose own rows are read": 3642,
+  "gives or removes a state": 1364,
+  "changes a characteristic that is no defence": 1150,
+  "moves a fighter": 990,
+  "no characteristic and no defence in its text": 592,
+  "places or summons something": 548,
+  "changes another spell": 503,
+  "no text in the client": 405,
+  "a marker that names HP and changes none": 1
+ },
+ "highest_level_rows": {
+  "trigger": 326,
+  "state": 255,
+  "summon": 248,
+  "ally": 228,
+  "later": 98,
+  "enemy": 85,
+  "counted": 75,
+  "steal": 64,
+  "condition": 34,
+  "random": 26,
+  "shown": 24,
+  "counter": 3,
+  "counted by the card": 2
+ },
+ "shown_on_the_caster_and_not_counted": [
+  {
+   "class": "Bellaphone",
+   "spell_id": 33198,
+   "spell": "Zephyr",
+   "reasons": [
+    "ally",
+    "state"
+   ]
+  },
+  {
+   "class": "Eliotrope",
+   "spell_id": 14596,
+   "spell": "Mutual Assistance",
+   "reasons": [
+    "trigger"
+   ]
+  },
+  {
+   "class": "Eliotrope",
+   "spell_id": 14621,
+   "spell": "Coalition",
+   "reasons": [
+    "trigger"
+   ]
+  },
+  {
+   "class": "Enutrof",
+   "spell_id": 13342,
+   "spell": "Goldrush",
+   "reasons": [
+    "later"
+   ]
+  },
+  {
+   "class": "Huppermage",
+   "spell_id": 13724,
+   "spell": "Runic Overcharge",
+   "reasons": [
+    "shown"
+   ]
+  },
+  {
+   "class": "Pandawa",
+   "spell_id": 12777,
+   "spell": "Drunkenness",
+   "reasons": [
+    "shown"
+   ]
+  },
+  {
+   "class": "Sadida",
+   "spell_id": 13572,
+   "spell": "Vegetal Altruism",
+   "reasons": [
+    "ally"
+   ]
+  }
+ ],
+ "steps_not_followed": {
+  "Ecaflip": {
+   "boosts_out_of_reach": [
+    [
+     29810,
+     "Royal Straight with All Suits"
+    ],
+    [
+     29815,
+     "Four Jacks"
+    ],
+    [
+     29816,
+     "Four Queens"
+    ],
+    [
+     29817,
+     "Four Kings"
+    ],
+    [
+     29818,
+     "Four Aces"
+    ],
+    [
+     29978,
+     "Royal Straight"
+    ],
+    [
+     29979,
+     "Four Suits"
+    ],
+    [
+     30054,
+     "Pairs of Kings and Aces"
+    ],
+    [
+     30055,
+     "Pairs of Queens and Aces"
+    ],
+    [
+     30056,
+     "Pairs of Queens and Kings"
+    ],
+    [
+     30057,
+     "Pairs of Jacks and Aces"
+    ],
+    [
+     30058,
+     "Pairs of Jacks and Kings"
+    ],
+    [
+     30059,
+     "Pairs of Jacks and Queens"
+    ],
+    [
+     30088,
+     "Three Aces"
+    ],
+    [
+     30089,
+     "Three Kings"
+    ],
+    [
+     30090,
+     "Three Queens"
+    ],
+    [
+     30091,
+     "Three Jacks"
+    ]
+   ],
+   "casts_dealing_a_whole_hand": [
+    [
+     12858,
+     "All or Nothing"
+    ],
+    [
+     12881,
+     "Trickery"
+    ]
+   ],
+   "steps_past_the_casts_followed": [
+    [
+     12841,
+     "Heads or Tails"
+    ],
+    [
+     12842,
+     "Second Chance"
+    ],
+    [
+     12843,
+     "Lucky Draw"
+    ],
+    [
+     12845,
+     "House of Cards"
+    ],
+    [
+     12846,
+     "Topkaj"
+    ],
+    [
+     12847,
+     "Feline Spirit"
+    ],
+    [
+     12848,
+     "Luck"
+    ],
+    [
+     12849,
+     "Playful Claw"
+    ],
+    [
+     12851,
+     "Claw of Ceangal"
+    ],
+    [
+     12853,
+     "Rekop"
+    ],
+    [
+     12854,
+     "Smell"
+    ],
+    [
+     12855,
+     "Rough Tongue"
+    ],
+    [
+     12857,
+     "Reflex"
+    ],
+    [
+     12859,
+     "Fate of Ecaflip"
+    ],
+    [
+     12861,
+     "Felintion"
+    ],
+    [
+     12863,
+     "Wheel of Fortune"
+    ],
+    [
+     12864,
+     "Jass"
+    ],
+    [
+     12866,
+     "Belote"
+    ],
+    [
+     12870,
+     "Blakjak"
+    ],
+    [
+     12872,
+     "Yowling"
+    ],
+    [
+     12873,
+     "Lapping Up"
+    ],
+    [
+     12875,
+     "Pawpads"
+    ],
+    [
+     12877,
+     "Redistribution"
+    ],
+    [
+     12878,
+     "Bravado"
+    ],
+    [
+     12879,
+     "Misadventure"
+    ],
+    [
+     12880,
+     "Misfortune"
+    ],
+    [
+     12881,
+     "Trickery"
+    ],
+    [
+     12882,
+     "Nerve"
+    ],
+    [
+     12883,
+     "Kraps"
+    ],
+    [
+     14310,
+     "Balling Up"
+    ],
+    [
+     14311,
+     "Peril"
+    ],
+    [
+     29680,
+     "Yahtzee"
+    ],
+    [
+     29785,
+     "Bluff"
+    ]
+   ]
+  }
+ },
+ "spells_run_but_absent_from_the_files": [],
+ "unclassified": [
+  {
+   "effect_id": 1160,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 2344,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 950,
+   "text": "#3 state",
+   "reason": "gives or removes a state",
+   "rows": 1162,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 792,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 747,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 6,
+   "text": "attracts by #1 cell",
+   "reason": "moves a fighter",
+   "rows": 348,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 3792,
+   "text": "",
+   "reason": "no text in the client",
+   "rows": 288,
+   "classes": [
+    "Bellaphone",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 2960,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 238,
+   "classes": [
+    "Eliotrope",
+    "Eniripsa",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Pandawa",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 181,
+   "text": "summons #1",
+   "reason": "places or summons something",
+   "rows": 204,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Sacrier",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 280,
+   "text": "#1: +#3 minimum range",
+   "reason": "changes another spell",
+   "rows": 203,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 951,
+   "text": "removes the #3 state",
+   "reason": "gives or removes a state",
+   "rows": 199,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Osamodas",
+    "Ouginak",
+    "Rogue",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 406,
+   "text": "removes the effects of the #2 spell",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 186,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Feca",
+    "Foggernaut",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 2160,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 179,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Eniripsa",
+    "Foggernaut",
+    "Ouginak",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 293,
+   "text": "#1: +#3 base damage",
+   "reason": "changes another spell",
+   "rows": 162,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1080,
+   "text": "-#1 to -#2 mp",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 151,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 128,
+   "text": "#1 to #2 mp",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 136,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Sacrier",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1042,
+   "text": "advances by #1 cell",
+   "reason": "moves a fighter",
+   "rows": 123,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 2794,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 123,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Eniripsa",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Ouginak",
+    "Rogue",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 138,
+   "text": "#1 to #2 power",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 122,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Sacrier",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 2022,
+   "text": "places a rune",
+   "reason": "places or summons something",
+   "rows": 118,
+   "classes": [
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 3793,
+   "text": "",
+   "reason": "no text in the client",
+   "rows": 117,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Iop",
+    "Ouginak",
+    "Pandawa",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 281,
+   "text": "#1: +#3 maximum range",
+   "reason": "changes another spell",
+   "rows": 112,
+   "classes": [
+    "Cra",
+    "Eliotrope",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 1079,
+   "text": "-#1 to -#2 ap",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 108,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Huppermage",
+    "Masqueraider",
+    "Rogue",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 4,
+   "text": "teleports to the targeted cell",
+   "reason": "moves a fighter",
+   "rows": 89,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Sacrier",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 116,
+   "text": "-#1 to -#2 range",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 84,
+   "classes": [
+    "Cra",
+    "Eliotrope",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Pandawa",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 8,
+   "text": "switches positions",
+   "reason": "moves a fighter",
+   "rows": 81,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Rogue",
+    "Sacrier",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1041,
+   "text": "moves back #1 cell",
+   "reason": "moves a fighter",
+   "rows": 78,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Feca",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Osamodas",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 1106,
+   "text": "symmetric teleportation",
+   "reason": "moves a fighter",
+   "rows": 65,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Osamodas",
+    "Rogue",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 111,
+   "text": "#1 to #2 ap",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 63,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Huppermage",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1075,
+   "text": "effect duration: -#1 to -#2",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 60,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Ouginak",
+    "Pandawa",
+    "Rogue",
+    "Sacrier",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1100,
+   "text": "teleports to previous position",
+   "reason": "moves a fighter",
+   "rows": 55,
+   "classes": [
+    "Bellaphone",
+    "Eniripsa",
+    "Huppermage",
+    "Rogue",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1104,
+   "text": "symmetric teleportation relative to the target",
+   "reason": "moves a fighter",
+   "rows": 55,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Eliotrope",
+    "Foggernaut",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider",
+    "Osamodas",
+    "Ouginak",
+    "Pandawa",
+    "Sacrier",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 120,
+   "text": "reimburses #1 to #2 ap",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 54,
+   "classes": [
+    "Ecaflip",
+    "Eliotrope",
+    "Foggernaut",
+    "Huppermage",
+    "Pandawa",
+    "Rogue"
+   ]
+  },
+  {
+   "effect_id": 1091,
+   "text": "places a glyph-aura",
+   "reason": "places or summons something",
+   "rows": 45,
+   "classes": [
+    "Eniripsa",
+    "Feca",
+    "Forgelance",
+    "Ouginak",
+    "Sacrier",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1105,
+   "text": "symmetric teleportation relative to the caster",
+   "reason": "moves a fighter",
+   "rows": 43,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Forgelance",
+    "Huppermage",
+    "Osamodas",
+    "Pandawa",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 141,
+   "text": "kills the target",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 41,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Enutrof",
+    "Feca",
+    "Osamodas",
+    "Sadida",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 115,
+   "text": "#1 to #2% critical",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 36,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Ecaflip",
+    "Foggernaut",
+    "Osamodas",
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 405,
+   "text": "kills the target and replaces it with the summons: #1",
+   "reason": "places or summons something",
+   "rows": 36,
+   "classes": [
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 117,
+   "text": "#1 to #2 range",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 35,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eliotrope",
+    "Enutrof",
+    "Foggernaut",
+    "Masqueraider",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 186,
+   "text": "-#1 to -#2 power",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 33,
+   "classes": [
+    "Cra",
+    "Eniripsa",
+    "Enutrof",
+    "Iop",
+    "Pandawa",
+    "Sacrier",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 400,
+   "text": "places a trap",
+   "reason": "places or summons something",
+   "rows": 32,
+   "classes": [
+    "Cra",
+    "Rogue",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1026,
+   "text": "trigger glyphs",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 32,
+   "classes": [
+    "Feca"
+   ]
+  },
+  {
+   "effect_id": 51,
+   "text": "throws the target",
+   "reason": "moves a fighter",
+   "rows": 31,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 171,
+   "text": "-#1 to -#2% critical",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 31,
+   "classes": [
+    "Ecaflip",
+    "Feca",
+    "Foggernaut",
+    "Huppermage",
+    "Pandawa",
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 145,
+   "text": "-#1 to -#2 damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 30,
+   "classes": [
+    "Cra",
+    "Eliotrope",
+    "Eniripsa",
+    "Feca",
+    "Foggernaut",
+    "Masqueraider",
+    "Osamodas",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 1011,
+   "text": "summons: #1",
+   "reason": "places or summons something",
+   "rows": 28,
+   "classes": [
+    "Eniripsa",
+    "Osamodas",
+    "Rogue",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 414,
+   "text": "#1 to #2 pushback damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 25,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Iop",
+    "Masqueraider",
+    "Ouginak"
+   ]
+  },
+  {
+   "effect_id": 77,
+   "text": "steals #1 to #2 mp",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Cra",
+    "Eniripsa",
+    "Foggernaut",
+    "Ouginak",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 335,
+   "text": "change appearance",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Cra",
+    "Foggernaut",
+    "Forgelance",
+    "Osamodas",
+    "Sacrier",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 432,
+   "text": "+#2 aura size",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 23,
+   "classes": [
+    "Bellaphone"
+   ]
+  },
+  {
+   "effect_id": 112,
+   "text": "#1 to #2 damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 22,
+   "classes": [
+    "Ecaflip",
+    "Iop",
+    "Masqueraider",
+    "Osamodas",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 202,
+   "text": "reveals invisible entities",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 22,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Foggernaut",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 401,
+   "text": "places a start-of-turn glyph",
+   "reason": "places or summons something",
+   "rows": 22,
+   "classes": [
+    "Eniripsa",
+    "Feca",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1008,
+   "text": "summons #1",
+   "reason": "places or summons something",
+   "rows": 20,
+   "classes": [
+    "Rogue"
+   ]
+  },
+  {
+   "effect_id": 753,
+   "text": "#1 to #2 lock",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 19,
+   "classes": [
+    "Ecaflip",
+    "Feca",
+    "Forgelance",
+    "Masqueraider",
+    "Ouginak",
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 1181,
+   "text": "places a portal (+#3% damage, +#1% damage per cell of distance between 2 portals)",
+   "reason": "places or summons something",
+   "rows": 19,
+   "classes": [
+    "Eliotrope"
+   ]
+  },
+  {
+   "effect_id": 169,
+   "text": "-#1 to #2 mp",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 17,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Iop"
+   ]
+  },
+  {
+   "effect_id": 1171,
+   "text": "#1% final damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 17,
+   "classes": [
+    "Eliotrope",
+    "Eniripsa",
+    "Enutrof",
+    "Osamodas",
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 781,
+   "text": "minimises the target's random effects",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 16,
+   "classes": [
+    "Bellaphone",
+    "Ecaflip",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 1045,
+   "text": "#1: cooldown set to #3",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 16,
+   "classes": [
+    "Eniripsa",
+    "Masqueraider",
+    "Osamodas",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 150,
+   "text": "makes the target invisible",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 14,
+   "classes": [
+    "Bellaphone",
+    "Enutrof",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 1172,
+   "text": "-#1% final damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 14,
+   "classes": [
+    "Enutrof",
+    "Forgelance",
+    "Huppermage",
+    "Masqueraider"
+   ]
+  },
+  {
+   "effect_id": 118,
+   "text": "#1 to #2 strength",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 119,
+   "text": "#1 to #2 agility",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 123,
+   "text": "#1 to #2 chance",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 126,
+   "text": "#1 to #2 intelligence",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 266,
+   "text": "steals #1 to -#2 chance",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Huppermage",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 268,
+   "text": "steals #1 to -#2 agility",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Huppermage",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 269,
+   "text": "steals #1 to -#2 intelligence",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Huppermage",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 271,
+   "text": "steals #1 to -#2 strength",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 12,
+   "classes": [
+    "Huppermage",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 320,
+   "text": "steals #1 to #2 range",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Eliotrope",
+    "Eniripsa"
+   ]
+  },
+  {
+   "effect_id": 1406,
+   "text": "removes the effects of rank #1 of the #2 spell",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Bellaphone",
+    "Cra",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 404,
+   "text": "disables an aura",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 10,
+   "classes": [
+    "Bellaphone"
+   ]
+  },
+  {
+   "effect_id": 2800,
+   "text": "#1 to #2% melee damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 10,
+   "classes": [
+    "Masqueraider",
+    "Osamodas"
+   ]
+  },
+  {
+   "effect_id": 433,
+   "text": "-#2 aura size",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 9,
+   "classes": [
+    "Bellaphone"
+   ]
+  },
+  {
+   "effect_id": 2023,
+   "text": "triggers runes",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 9,
+   "classes": [
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 755,
+   "text": "-#1 to -#2 lock",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 8,
+   "classes": [
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 1009,
+   "text": "triggers a bomb",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 8,
+   "classes": [
+    "Rogue"
+   ]
+  },
+  {
+   "effect_id": 2018,
+   "text": "dissipates glyphs",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 8,
+   "classes": [
+    "Feca"
+   ]
+  },
+  {
+   "effect_id": 152,
+   "text": "-#1 to -#2 chance",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 7,
+   "classes": [
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 154,
+   "text": "-#1 to -#2 agility",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 7,
+   "classes": [
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 155,
+   "text": "-#1 to -#2 intelligence",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 7,
+   "classes": [
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 157,
+   "text": "-#1 to -#2 strength",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 7,
+   "classes": [
+    "Feca",
+    "Huppermage"
+   ]
+  },
+  {
+   "effect_id": 168,
+   "text": "-#1 to #2 ap",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 7,
+   "classes": [
+    "Ecaflip",
+    "Iop",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 84,
+   "text": "steals #1 to #2 ap",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 6,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 290,
+   "text": "#1: +#3 cast per turn",
+   "reason": "changes another spell",
+   "rows": 6,
+   "classes": [
+    "Eliotrope",
+    "Pandawa",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 295,
+   "text": "#1: -#3 minimum range",
+   "reason": "changes another spell",
+   "rows": 6,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 296,
+   "text": "#1: +#3 ap",
+   "reason": "changes another spell",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 402,
+   "text": "places an end-of-turn glyph",
+   "reason": "places or summons something",
+   "rows": 6,
+   "classes": [
+    "Eniripsa",
+    "Feca"
+   ]
+  },
+  {
+   "effect_id": 410,
+   "text": "#1 to #2 ap reduction",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 6,
+   "classes": [
+    "Ecaflip",
+    "Enutrof",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 411,
+   "text": "-#1 to -#2 ap reduction",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 413,
+   "text": "-#1 to -#2 mp reduction",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 419,
+   "text": "-#1 to -#2 critical damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 6,
+   "classes": [
+    "Ecaflip"
+   ]
+  },
+  {
+   "effect_id": 1099,
+   "text": "teleports the target to the cell where they started their turn",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 50,
+   "text": "carries the target",
+   "reason": "moves a fighter",
+   "rows": 5,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 180,
+   "text": "summons a double of the caster",
+   "reason": "places or summons something",
+   "rows": 5,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 418,
+   "text": "#1 to #2 critical damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 5,
+   "classes": [
+    "Ecaflip"
+   ]
+  },
+  {
+   "effect_id": 1017,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 5,
+   "classes": [
+    "Forgelance",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 1183,
+   "text": "deactivates a portal",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 5,
+   "classes": [
+    "Eliotrope"
+   ]
+  },
+  {
+   "effect_id": 2804,
+   "text": "#1 to #2% ranged damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 5,
+   "classes": [
+    "Cra",
+    "Masqueraider"
+   ]
+  },
+  {
+   "effect_id": 285,
+   "text": "#1: -#3 ap",
+   "reason": "changes another spell",
+   "rows": 4,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 403,
+   "text": "applies an aura",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 4,
+   "classes": [
+    "Bellaphone"
+   ]
+  },
+  {
+   "effect_id": 412,
+   "text": "#1 to #2 mp reduction",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 4,
+   "classes": [
+    "Ecaflip",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 1019,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 4,
+   "classes": [
+    "Ouginak"
+   ]
+  },
+  {
+   "effect_id": 1031,
+   "text": "ends turn",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 4,
+   "classes": [
+    "Forgelance",
+    "Rogue"
+   ]
+  },
+  {
+   "effect_id": 1036,
+   "text": "#1: -#3 cooldown",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 4,
+   "classes": [
+    "Ouginak",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 1165,
+   "text": "places a glyph",
+   "reason": "places or summons something",
+   "rows": 4,
+   "classes": [
+    "Feca",
+    "Ouginak"
+   ]
+  },
+  {
+   "effect_id": 2184,
+   "text": "follows the caster",
+   "reason": "moves a fighter",
+   "rows": 4,
+   "classes": [
+    "Bellaphone",
+    "Osamodas"
+   ]
+  },
+  {
+   "effect_id": 2796,
+   "text": "kills the target and replaces it with the summons: #1",
+   "reason": "places or summons something",
+   "rows": 4,
+   "classes": [
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 182,
+   "text": "#1 to #2 summons",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 3,
+   "classes": [
+    "Osamodas"
+   ]
+  },
+  {
+   "effect_id": 783,
+   "text": "repels to the targeted cell",
+   "reason": "moves a fighter",
+   "rows": 3,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 952,
+   "text": "deactivates the #3 state",
+   "reason": "gives or removes a state",
+   "rows": 3,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 1097,
+   "text": "creates illusions",
+   "reason": "places or summons something",
+   "rows": 3,
+   "classes": [
+    "Rogue"
+   ]
+  },
+  {
+   "effect_id": 1182,
+   "text": "teleportal",
+   "reason": "moves a fighter",
+   "rows": 3,
+   "classes": [
+    "Eliotrope"
+   ]
+  },
+  {
+   "effect_id": 4073,
+   "text": "resets the #1 counter",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 3,
+   "classes": [
+    "Bellaphone"
+   ]
+  },
+  {
+   "effect_id": 289,
+   "text": "#1: line of sight off",
+   "reason": "changes another spell",
+   "rows": 2,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 291,
+   "text": "#1: +#3 cast per target",
+   "reason": "changes another spell",
+   "rows": 2,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 2795,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 2,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 2812,
+   "text": "#1 to #2% spell damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 2,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 4074,
+   "text": "places a preview mark",
+   "reason": "places or summons something",
+   "rows": 2,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 1101,
+   "text": "teleports or switches places",
+   "reason": "moves a fighter",
+   "rows": 1,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 2805,
+   "text": "-#1 to -#2% ranged damage",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 1,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 2872,
+   "text": "threshold: #1 hp",
+   "reason": "a marker that names HP and changes none",
+   "rows": 1,
+   "classes": [
+    "Bellaphone"
+   ]
+  }
+ ]
+}
