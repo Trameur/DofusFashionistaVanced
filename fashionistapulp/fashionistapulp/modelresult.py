@@ -121,7 +121,7 @@ class ModelResultMinimal():
             for variation in structure.get_items_by_or_id(locked_id):
                 if variation is not None and variation.id in item_id_list_left:
                     item_id_list_left.remove(variation.id)
-                    locked_slots[locked_slot] = locked_id
+                    locked_slots[locked_slot] = variation.id
                     break
         
         item_per_slot = {}
