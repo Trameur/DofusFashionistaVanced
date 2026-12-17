@@ -55,7 +55,7 @@ class TurnReader(object):
 
     def __init__(self, stats, spells, ap, game_version, level, reach=MIXED,
                  distance=MIN_DISTANCE):
-        from chardata.spell_combo import best_turn
+        from chardata.spell_combo import ap_primer, ap_within_reach, best_turn
         self.best_turn = best_turn
         self.stats = stats
         self.spells = within_reach(spells, reach, distance, range_of(stats))
@@ -64,7 +64,10 @@ class TurnReader(object):
         self.level = level
         self.reach = reach
         self.distance = distance
+        self.ap_within_reach = ap_within_reach(self.spells, ap)
+        self.primed = ap_primer(self.spells, ap, game_version)
         self._spells_only = {}
+        self._beside = {}
         self._swings = {}
 
     def _cast(self, castables, ap, stats=None, deltas=None):
@@ -93,9 +96,11 @@ class TurnReader(object):
         return self._spells_only[ap]
 
     def _buffed(self, order):
+        from chardata.spell_combo import ap_steps_by_cast
         counts = {}
-        for name, _damage in order:
-            counts[name] = counts.get(name, 0) + 1
+        for (name, _damage), (_gained, bare) in zip(order, ap_steps_by_cast(self.spells, order)):
+            if not bare:
+                counts[name] = counts.get(name, 0) + 1
         stats = dict(self.stats)
         for spell in self.spells:
             if spell.buffs and counts.get(spell.name):
@@ -103,28 +108,42 @@ class TurnReader(object):
                     stats[stat] = stats.get(stat, 0) + value
         return stats
 
-    def one_swing(self, weapon, ap):
-        """One swing after the buffs of the spell-only turn within ap."""
-        key = (id(weapon), ap)
+    def spells_beside(self, spent):
+        """(best spell turn once the weapon spends that AP, the stats after its buffs), None when no AP pays it."""
+        if spent not in self._beside:
+            found = [self.spells_only(self.ap - spent)] if spent <= self.ap else []
+            if self.primed and spent <= self.primed[2]:
+                _primer, others, ap = self.primed
+                total, order = self._cast(others, ap - spent) if ap > spent else (0.0, [])
+                found.append((total, self._buffed(order)))
+            self._beside[spent] = max(found, key=lambda turn: turn[0]) if found else None
+        return self._beside[spent]
+
+    def one_swing(self, weapon, spent):
+        """One swing after the buffs of the spell turn beside it."""
+        key = (id(weapon), spent)
         if key not in self._swings:
             self._swings[key] = self._cast([weapon], weapon.cost,
-                                           stats=self.spells_only(ap)[1])[0]
+                                           stats=self.spells_beside(spent)[1])[0]
         return self._swings[key]
 
     def swing_counts(self, weapon):
         cost = weapon.cost
-        if not cost or cost > self.ap:
+        if not cost or cost > self.ap_within_reach:
             return 0
-        most = self.ap // cost
+        most = self.ap_within_reach // cost
         return min(most, weapon.limit) if weapon.limit else most
 
     def lower_gain(self, weapon):
-        """The spell-only turn on the AP left, then the swings after its buffs."""
+        """The spell turn on the AP left, what a first cast gives beyond its cost included, then the swings after its buffs."""
         without = self.spells_only(self.ap)[0]
         best = without
         for swings in range(1, self.swing_counts(weapon) + 1):
-            left = self.ap - swings * weapon.cost
-            best = max(best, self.spells_only(left)[0] + swings * self.one_swing(weapon, left))
+            spent = swings * weapon.cost
+            beside = self.spells_beside(spent)
+            if beside is None:
+                break
+            best = max(best, beside[0] + swings * self.one_swing(weapon, spent))
         return best - without
 
     def gain(self, weapon):

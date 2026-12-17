@@ -17,6 +17,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from chardata.own_value import objective_of, weights_input
 from chardata.presets import counts_damage
+from chardata.spell_combo import ap_back_for_version
 from chardata.turn_reach import turn_distance, turn_reach
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, worn_weapon_hits
 from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS
@@ -143,6 +144,8 @@ def _weapon_hits_key(char, solution, weights, game_version):
              char.char_class, char.level, turn_reach(char), turn_distance(char),
              getattr(char, 'weapon_forge', '') or '', bool(options.get('temporix')),
              sorted(weights.items()), worn, sorted(solution.get_stats_total().items()))
+    if char.char_class in ap_back_for_version(game_version):
+        parts += (('ap_back', 1),)
     return 'weapon_hits:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
 
 

@@ -23,6 +23,7 @@ import hashlib
 import itertools
 import math
 import re
+from functools import lru_cache
 from operator import itemgetter
 
 from django.conf import settings
@@ -697,8 +698,39 @@ def cast_cost(castable, cast):
 
 
 def ap_back(castable):
-    """AP a cast gives its caster at once, the turn's one target standing in the Bellaura."""
+    """AP a cast gives its caster at once, whatever was cast before it; ap_back_by_cast reads the rest."""
     return getattr(castable, 'ap_gain', 0) or 0
+
+
+def without_buffs(castable):
+    """The cast on a target whose state its buffs do not ask for."""
+    kept = copy.copy(castable)
+    kept.buffs = []
+    kept.every_buff = []
+    kept.bare = True
+    return kept
+
+
+def ap_steps_by_cast(spells, order):
+    """[(AP given back, whether the cast leaves its counted buffs)] along the order."""
+    by_name = {spell.name: spell for spell in spells
+               if ap_back(spell) or getattr(spell, 'ap_steps', None)}
+    place = 0
+    out = []
+    for name, _damage in order or []:
+        castable = by_name.get(name)
+        steps = getattr(castable, 'ap_steps', None)
+        if not steps:
+            out.append((ap_back(castable), False))
+            continue
+        gained, place, bare = steps[place]
+        out.append((gained, bare))
+    return out
+
+
+def ap_back_by_cast(spells, order):
+    """[AP each cast of the order gives its caster at once]."""
+    return [gained for gained, _bare in ap_steps_by_cast(spells, order)]
 
 
 def cast_limit(per_turn, per_target, cooldown):
@@ -1164,6 +1196,147 @@ def counter_moves_for_version(game_version):
     return _COUNTER_MOVES_CACHE[game_version]
 
 
+_AP_BACK_CACHE = {}
+
+
+def ap_back_for_version(game_version):
+    """{class: AP_BACK entry} with its steps as (AP, place after, bare) tuples, {} where the rows were never read."""
+    if main_game(game_version) in ('retro', 'touch'):
+        return {}
+    if game_version not in _AP_BACK_CACHE:
+        if game_version == 'beta':
+            from fashionistapulp import dofus_constants_beta as constants
+        elif main_game(game_version) == 'dofus2':
+            from fashionistapulp import dofus_constants_dofus2 as constants
+        else:
+            from fashionistapulp import dofus_constants as constants
+        _AP_BACK_CACHE[game_version] = {
+            char_class: {'spells': entry['spells'],
+                         'steps': [tuple((step[0], step[1], len(step) > 2) for step in steps)
+                                   for steps in entry['steps']]}
+            for char_class, entry in getattr(constants, 'AP_BACK', {}).items()}
+    return _AP_BACK_CACHE[game_version]
+
+
+def lands_nothing(castable, bare=False):
+    """Whether the turn reads nothing but the AP of a cast."""
+    return not (castable.alternatives or castable.delayed_plain or castable.waiting_plain
+                or (castable.buffs and not bare and castable.buff_deltas(castable.limit or MAX_CASTS))
+                or getattr(castable, 'taken', None) or getattr(castable, 'counter_moves', None)
+                or getattr(castable, 'push_cells', 0) or getattr(castable, 'push_cells_with', 0))
+
+
+def _reached_places(castables):
+    """The places the casts can lead to from the start of the turn."""
+    reached = {0}
+    ahead = [0]
+    while ahead:
+        place = ahead.pop()
+        for castable in castables:
+            after = castable.ap_steps[place][1]
+            if after not in reached:
+                reached.add(after)
+                ahead.append(after)
+    return reached
+
+
+def _merged_places(castables):
+    """Gives the places no run of these casts tells apart one number, the start one 0."""
+    reached = sorted(_reached_places(castables))
+    tables = list(dict.fromkeys(castable.ap_steps for castable in castables))
+    groups = dict.fromkeys(reached, 0)
+    while True:
+        seen = {}
+        found = {place: seen.setdefault(
+            (groups[place],) + tuple((steps[place][0], steps[place][2], groups[steps[place][1]])
+                                     for steps in tables),
+            len(seen)) for place in reached}
+        settled = len(seen) == len(set(groups.values()))
+        groups = found
+        if settled:
+            break
+    first = {}
+    for place in reached:
+        first.setdefault(groups[place], place)
+    merged = {steps: tuple((steps[first[group]][0], groups[steps[first[group]][1]],
+                            steps[first[group]][2]) for group in sorted(first)) for steps in tables}
+    for castable in castables:
+        castable.ap_steps = merged[castable.ap_steps]
+
+
+@lru_cache(maxsize=256)
+def _places_no_better(tables):
+    """{place: the places from which no run of these casts gives more AP or lands more buffs than from it}."""
+    count = len(tables[0])
+    under = {place: {other for other in range(count)
+                     if all(steps[other][0] <= steps[place][0] and steps[other][2] >= steps[place][2]
+                            for steps in tables)} for place in range(count)}
+    while True:
+        kept = {place: {other for other in others
+                        if all(steps[other][1] in under[steps[place][1]] for steps in tables)}
+                for place, others in under.items()}
+        if kept == under:
+            return kept
+        under = kept
+
+
+def _leads_nowhere(castables):
+    """Marks on each cast of AP alone the places it gives no more than its cost in and leaves no better; the castables with one worth making."""
+    tables = tuple(sorted({castable.ap_steps for castable in castables
+                           if getattr(castable, 'ap_steps', None)}))
+    under = _places_no_better(tables)
+    out = []
+    for castable in castables:
+        steps = getattr(castable, 'ap_steps', None)
+        if steps and lands_nothing(castable, True):
+            castable.idle_places = frozenset(
+                place for place, (gained, after, bare) in enumerate(steps)
+                if gained <= castable.cost and after in under[place]
+                and (bare or not castable.buffs))
+            if len(castable.idle_places) == len(steps):
+                continue
+        out.append(castable)
+    return out
+
+
+def settle_ap_back(castables):
+    """The castables less the casts of AP alone that can never pay, each AP gain no cast before it changes as its ap_gain; all of them while a buff hangs on the states they move."""
+    while True:
+        stepping = [castable for castable in castables if getattr(castable, 'ap_steps', None)]
+        if not stepping:
+            return castables
+        before = {}
+        for castable in stepping:
+            others = ([other for other in stepping if other is not castable]
+                      if castable.limit == 1 else stepping)
+            before[id(castable)] = [castable.ap_steps[place] for place in _reached_places(others)]
+        hanging = any(bare and castable.buffs for castable in stepping
+                      for _gained, _after, bare in before[id(castable)])
+        paid = float('inf') if hanging else 0
+        for castable in stepping:
+            gains = [gained for gained, _after, _bare in before[id(castable)]]
+            if any(gained > 0 and (gained > castable.cost or not lands_nothing(castable, bare))
+                   for gained, _after, bare in before[id(castable)]):
+                paid += (max(gains) - min(gains)) * (castable.limit or MAX_CASTS)
+        idle = {id(castable) for castable in stepping if lands_nothing(castable)
+                and castable.cost - max(gained for gained, _after, _bare in before[id(castable)])
+                >= paid}
+        if not idle:
+            break
+        castables = [castable for castable in castables if id(castable) not in idle]
+    if paid:
+        for castable in stepping:
+            castable.ap_at_stake = paid
+        _merged_places(stepping)
+        return _leads_nowhere(castables)
+    for castable in stepping:
+        gained = min(gained for gained, _after, _bare in before[id(castable)])
+        del castable.ap_steps
+        if gained > 0:
+            castable.ap_gain = gained
+    return castables
+
+
 def castable_spells(char_class, char_level, game_version, crit=False,
                     levels=None, modifiers=None):
     """Class spells only; `levels` is {spell name: rank index}, `modifiers`
@@ -1193,6 +1366,13 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                      casting=entry['casting'], spell_id=entry['spell_id'], counter=entry['counter'])
                for entry in counter_moves_for_version(game_version).get(char_class, [])
                if entry['spell_id'] not in known]
+    known |= {spell.spell_id for spell in spells}
+    # So is a spell that only gives its caster AP, or moves a state another one gives AP on
+    giving = ap_back_for_version(game_version).get(char_class) or {'spells': [], 'steps': []}
+    giving_by_id = {entry['spell_id']: entry for entry in giving['spells']}
+    spells += [Spell(entry['name'], entry['levels'], Effects([], None, []),
+                     casting=entry['casting'], spell_id=entry['spell_id'])
+               for entry in giving['spells'] if entry['spell_id'] not in known]
 
     def processed(spell, level_index, counter_value=None, group=None):
         castable = Castable(spell, level_index, crit, counter_value, group)
@@ -1212,14 +1392,14 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             continue
         level_index = _chosen_level(levels, spell, char_level)
         castable = processed(spell, level_index)
-        if not castable.cost or (not castable.hits and not castable.buffs
-                                 and not castable.taken and not castable.counter_moves):
+        lands = bool(castable.hits or castable.buffs or castable.taken or castable.counter_moves)
+        if not castable.cost or not lands and spell.spell_id not in giving_by_id:
             continue
-        castable.pushes = spell.spell_id in pushing
-        info = push_info(game_version, spell.spell_id, level_index) or {}
+        castable.pushes = lands and spell.spell_id in pushing
+        info = lands and push_info(game_version, spell.spell_id, level_index) or {}
         castable.push_cells = info.get('cells') or 0 if info.get('damaging') else 0
         castable.push_needs_state = (info.get('needs') or {}).get('state')
-        gate = target_state_push(game_version, spell.spell_id, level_index)
+        gate = lands and target_state_push(game_version, spell.spell_id, level_index)
         if gate:
             castable.push_target_state = gate['state']
             castable.push_cells_with = gate['with']
@@ -1257,8 +1437,13 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             view.scored_group = '%s - State %d' % (ON_A_STATE_GROUP, state)
             castable.face_target_state = state
             castable.state_view = view
+        if spell.spell_id in giving_by_id:
+            entry = giving_by_id[spell.spell_id]
+            castable.ap_steps = giving['steps'][entry['steps'][level_index]]
+            if entry.get('lost_next_turn'):
+                castable.ap_lost_next_turn = entry['lost_next_turn'][level_index]
         out.append(castable)
-    return out
+    return settle_ap_back(out)
 
 
 # The face a spell growing per enemy in a target state lands on the turn's one target in it
@@ -1323,6 +1508,7 @@ def push_cells_by_cast(spells, order, target_states=None):
 
 def _add_cast_buffs(buffed, casts, by_name, standing):
     """Adds the buffs the casts [(name, castable as cast)] leave standing to buffed."""
+    casts = [(name, cast) for name, cast in casts if not getattr(cast, 'bare', False)]
     counts = {}
     for name, _cast in casts:
         counts[name] = counts.get(name, 0) + 1
@@ -1618,6 +1804,60 @@ def idle_counter_step(castable, counters):
                 and not getattr(castable, 'push_cells_with', 0))
 
 
+def _only_gives_ap(castable):
+    return bool(ap_back(castable) or getattr(castable, 'ap_steps', None)) and lands_nothing(castable)
+
+
+def ap_within_reach(spells, ap):
+    """The turn's AP with all its casts may give beyond their cost."""
+    for spell in spells:
+        gained = max([ap_back(spell)] + [step[0] for step in getattr(spell, 'ap_steps', None) or ()])
+        if spell.cost and gained > least_cost(spell):
+            ap += (gained - least_cost(spell)) * (spell.limit or MAX_CASTS)
+    return ap
+
+
+def _within_ap(spells, ap):
+    """The casts the turn's AP can pay, with what the others give beyond their cost."""
+    ap = ap_within_reach(spells, ap)
+    return [spell for spell in spells if spell.cost and least_cost(spell) <= ap]
+
+
+def ap_primer(spells, ap, game_version):
+    """(the cast of AP alone giving more than it costs, the casts left beside it, their AP once it is cast), None when there is none."""
+    gates = frozenset(target_state_gate(spell) for spell in spells) - {None}
+    for spell in spells:
+        if (spell.limit and spell.cost <= ap and ap_back(spell) > spell.cost
+                and _only_gives_ap(spell) and not getattr(spell, 'cost_growth', 0)
+                and not getattr(spell, 'ap_steps', None)
+                and not (spell.gives_target_states | spell.takes_target_states) & gates):
+            variant = variant_of(game_version, spell.spell_id) if game_version else None
+            beside = [other for other in spells if other is not spell and (
+                variant is None
+                or variant_of(game_version, getattr(other, 'spell_id', None)) != variant)]
+            return spell, beside, ap + spell.limit * (ap_back(spell) - spell.cost)
+    return None
+
+
+def _primed_turn(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
+                 target, target_states):
+    """The turn when a cast of AP alone gives more than it costs, None when none does: cast first, it only widens what follows."""
+    found = ap_primer(spells, ap, game_version)
+    if found is None:
+        return None
+    spell, beside, widened = found
+
+    def search(castables, left):
+        return _search_best_turn(stats, castables, left, crit, standing, game_version, pushback,
+                                 caster_level, target, target_states)
+
+    total, order = search([other for other in spells if other is not spell], ap)
+    primed, then = search(beside, widened)
+    if primed > total * CEILING_MARGIN:
+        return primed, [(spell.name, 0.0)] * spell.limit + then
+    return total, order
+
+
 def target_state_gate(castable):
     """The target state a cast's push or damage face hangs on, else None."""
     state = getattr(castable, 'push_target_state', None)
@@ -1633,7 +1873,7 @@ def counter_views_by_cast(spells, order, target_states=None):
     watched = frozenset(getattr(spell, 'face_target_state', None) for spell in spells) - {None}
     marked = frozenset(target_states or ()) & watched
     out = []
-    for name, _damage in order or []:
+    for (name, _damage), (_gained, bare) in zip(order or [], ap_steps_by_cast(spells, order)):
         castable = by_name.get(name)
         if watched:
             on = getattr(castable, 'face_target_state', None) in marked
@@ -1641,6 +1881,8 @@ def counter_views_by_cast(spells, order, target_states=None):
                       | (getattr(castable, 'gives_target_states', frozenset()) & watched))
             if on:
                 castable = castable.state_view
+        if bare:
+            castable = without_buffs(castable)
         counter = (getattr(castable, 'counter', None) or {}).get('id')
         if counter not in counters:
             out.append((castable, {}))
@@ -1658,12 +1900,30 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     stats = dict(stats)
     # Ticked buffs are already in stats: a recast adds only the difference
     standing = standing or {}
-    spells = [spell for spell in spells if spell.cost and least_cost(spell) <= ap]
+    spells = _within_ap(spells, ap)
     counters = turn_counters(spells)
     spells = [spell for spell in spells if not idle_counter_step(spell, counters)]
     if not spells:
         return 0.0, []
+    primed = _primed_turn(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
+                          target, target_states)
+    if primed is not None:
+        return primed
+    # The casts of AP alone last: an equal turn without them comes first
+    spells = ([spell for spell in spells if not _only_gives_ap(spell)]
+              + [spell for spell in spells if _only_gives_ap(spell)])
+    stepping = any(getattr(spell, 'ap_steps', None) for spell in spells)
+    twins = {}
+    if stepping:
+        for index, spell in enumerate(tuple(spells)):
+            if spell.buffs and any(bare for _gained, _after, bare in getattr(spell, 'ap_steps', ())):
+                twins[index] = len(spells)
+                twins[len(spells)] = index
+                spells.append(without_buffs(spell))
     partners = _variant_partners(spells, game_version)
+    for index, twin in twins.items():
+        if index in partners:
+            partners[index] = partners[index] - {twin}
     counting = bool(counters)
     counter_ids = tuple(sorted(counters))
     reads = tuple(counter_ids.index(spell.counter['id'])
@@ -1882,14 +2142,41 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                      len(getattr(spell, 'recasts', None) or ()),
                      MAX_CASTS if getattr(spell, 'cost_growth', 0) else 0)
                  for index, spell in enumerate(spells))
-    names = tuple(spell.name for spell in spells)
+    names = tuple((spell.name, 'bare') if getattr(spell, 'bare', False) else spell.name
+                  for spell in spells)
     costs = tuple(least_cost(spell) for spell in spells)
     gains = tuple(ap_back(spell) for spell in spells)
+    ap_steps = ()
+    if stepping:
+        places = max(len(getattr(spell, 'ap_steps', None) or ()) for spell in spells)
+        ap_steps = tuple(
+            getattr(spell, 'ap_steps', None) or tuple((gain, place, False) for place in range(places))
+            for spell, gain in zip(spells, gains))
+        # None where a cast with two faces shows the other one
+        ap_steps = tuple(
+            tuple(step if step[2] == getattr(spells[index], 'bare', False) else None for step in steps)
+            if index in twins else steps for index, steps in enumerate(ap_steps))
+        gains = tuple(max((step[0] for step in steps if step), default=0) for steps in ap_steps)
+        readers = frozenset(
+            index for index, steps in enumerate(ap_steps)
+            if (not _only_gives_ap(spells[index]) or gains[index] > costs[index])
+            and (index in twins or len({step[0] for step in steps if step}) > 1))
+        # Past the last cast whose AP reads the place, every place is one
+        ap_steps = tuple(
+            tuple(None if step is None or helps and (
+                      spells[index].cost - step[0] >= getattr(spells[index], 'ap_at_stake', float('inf'))
+                      or place in getattr(spells[index], 'idle_places', ())) else step
+                  for place, step in enumerate(steps))
+            + (None if index in readers or helps and gains[index] <= costs[index]
+               else (gains[index], places, False),)
+            for index, (steps, helps) in enumerate(zip(ap_steps, map(_only_gives_ap, spells))))
     net_costs = tuple(cost - gain for cost, gain in zip(costs, gains))
     growths = tuple(getattr(spell, 'cost_growth', 0) for spell in spells)
     growth_caps = tuple(getattr(spell, 'cost_growth_cap', None) or MAX_CASTS for spell in spells)
     limits = tuple(spell.limit for spell in spells)
     blockers = tuple(partners.get(index, ()) for index in range(len(spells)))
+    # An AP cast lands nothing: it is no part of the casts a turn is held to
+    uncounted = tuple(_only_gives_ap(spell) for spell in spells)
     scoreless = tuple(not any(view.alternatives for view, _face in faces_of(index))
                       and not (pushback and (getattr(spell, 'push_cells', 0)
                                              or getattr(spell, 'push_cells_with', 0)))
@@ -1974,8 +2261,28 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                               counts[index], on, faced)
         return gained
 
-    def search(ap_left, counts, depth, pending, marked, level, faced, held):
-        key = (ap_left, counts if folding else fold(counts), pending, marked, level, faced, held)
+    if stepping:
+        reader_cost = min((costs[index] for index in readers), default=0)
+        closing = readers.union(*(blockers[index] for index in readers))
+        widening = any(cost < 0 for cost in net_costs)
+
+    def place_after(index, counts, left, place):
+        """The place, the last one when no cast left to make reads it."""
+        if place == places or not readers or left < reader_cost and not widening:
+            return places
+        if index not in closing:
+            return place
+        for reader in readers:
+            limit = limits[reader]
+            if limit and counts[reader] + counts[twins.get(reader, reader)] * (reader in twins) >= limit:
+                continue
+            if not any(counts[other] for other in blockers[reader]):
+                return place
+        return places
+
+    def search(ap_left, counts, depth, pending, marked, level, faced, place, held):
+        key = (ap_left, counts if folding else fold(counts), pending, marked, level, faced, place,
+               held)
         found = best.get(key)
         if found is not None:
             return found
@@ -1986,6 +2293,13 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 limit = limits[index]
                 if limit and counts[index] >= limit:
                     continue
+                back, after_place = gains[index], place
+                if stepping:
+                    step = ap_steps[index][place]
+                    if step is None or (index in twins and limit
+                                        and counts[index] + counts[twins[index]] >= limit):
+                        continue
+                    back, after_place, _bare = step
                 if not allowed(index, held):
                     continue
                 blocked = blockers[index]
@@ -2012,22 +2326,35 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     after = counts
                 else:
                     after = counts[:index] + (count + 1,) + counts[index + 1:]
-                total, order = search(ap_left - spent + gains[index], after, depth + 1,
+                left = max(ap_left - spent + back, 0)
+                if stepping:
+                    after_place = place_after(index, after, left, after_place)
+                total, order = search(left, after, depth + (not uncounted[index]),
                                       pending_after(index, pending), marked_after(index, marked),
                                       level_after(index, level) if counting else level,
                                       faced_after(index, faced, face) if counting else faced,
-                                      held_after(index, held))
+                                      after_place, held_after(index, held))
                 total += gained
                 if total > outcome[0]:
                     outcome = (total, ((index, gained),) + order)
         best[key] = outcome
         return outcome
 
+    free = frozenset(index for index, cost in enumerate(net_costs) if not cost)
+
     def ceilings():
-        if not all(cost > 0 for cost in net_costs):
+        if (not _whole(ap) or any(cost < 0 for cost in net_costs)
+                or any(not limits[index] or not _whole(limits[index]) for index in free)):
             return None
-        most_casts = _most_casts(net_costs, limits, ap)
-        if (most_casts is None or most_casts > MAX_CASTS
+        room = int(ap)
+        counted_once = [index for index in range(len(spells))
+                        if not uncounted[index] and not getattr(spells[index], 'bare', False)]
+        bought = [index for index in counted_once if not free.intersection((index, twins.get(index)))]
+        most_casts = _most_casts([min(net_costs[index], net_costs[twins.get(index, index)])
+                                  for index in bought], [limits[index] for index in bought], room)
+        if (most_casts is None
+                or most_casts + sum(int(limits[index]) for index in counted_once
+                                    if index not in bought) > MAX_CASTS
                 or len(set(names)) < len(names)):
             return None
         try:
@@ -2037,9 +2364,10 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 return None
         except TypeError:
             return None
-        room = int(ap)
 
         def casts_of(index):
+            if index in free:
+                return int(limits[index])
             most = room // int(net_costs[index])
             if limits[index]:
                 most = min(most, int(limits[index]))
@@ -2058,6 +2386,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         scoring = [index for index in range(len(spells)) if not scoreless[index]]
         counted = sorted(set(tracked) | set(ending))
         seeds = []
+        worth = {}
         calls = 0
         for combo in itertools.product(*tracked_ranges):
             counts = [0] * len(spells)
@@ -2073,16 +2402,18 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     continue
                 spent = sum(cast[index] * int(net_costs[index]) for index in counted)
                 fitting = [index for index in scoring if spent + int(net_costs[index]) <= room]
+                if spent <= room:
+                    worth.setdefault(combo, [0.0] * len(spells))
                 if not fitting:
                     continue
-                seeds.append((counts, pending, fitting))
+                seeds.append((counts, pending, fitting, combo))
                 calls += len(fitting)
                 if calls > CEILING_SCORES:
                     return None
-        most = [0.0] * len(spells)
         rows = {}
         try:
-            for counts, pending, fitting in seeds:
+            for counts, pending, fitting, combo in seeds:
+                landed = worth[combo]
                 signature = signature_of(counts, pending)
                 row = rows.setdefault(row_signature_of(counts, pending), [None] * len(spells))
                 for index in fitting:
@@ -2098,31 +2429,80 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     gained = row[index] = max(gains)
                     if not 0.0 <= gained < float('inf'):
                         raise ValueError(gained)
-                    most[index] = max(most[index], gained)
+                    landed[index] = max(landed[index], gained)
         except Exception:
             scores.clear()
             return None
-        bound = [0.0] * (room + 1)
-        for index in scoring:
-            cost = int(net_costs[index])
-            for _copy in range(casts_of(index)):
-                for left in range(room, cost - 1, -1):
-                    bound[left] = max(bound[left], bound[left - cost] + most[index])
-        return dict(enumerate(bound)), rows
+        # What the other casts land once these stand, whenever each was cast on the way there
+        filled = {}
+        for combo, landed in worth.items():
+            for place, count in enumerate(combo):
+                before = worth.get(combo[:place] + (count - 1,) + combo[place + 1:]) if count else None
+                if before is not None:
+                    landed[:] = map(max, landed, before)
+            standing_now = {index for index, count in zip(tracked, combo) if count}
+            bound = [0.0] * (room + 1)
+            for index in scoring:
+                if index in tracked and limits[index] or standing_now.intersection(blockers[index]):
+                    continue
+                cost = int(net_costs[index])
+                if not cost:
+                    bound = [left + casts_of(index) * landed[index] for left in bound]
+                    continue
+                for _copy in range(casts_of(index)):
+                    for left in range(room, cost - 1, -1):
+                        total = bound[left - cost] + landed[index]
+                        if total > bound[left]:
+                            bound[left] = total
+            filled[combo] = bound
+        return rows, worth, filled, tracked
 
     ceilings_and_rows = ceilings()
 
-    def bounded(ap_left, counts, pending, marked, level, faced, held):
-        key = (ap_left, counts, pending, marked, level, faced, held)
+    too_low = {}
+    reachable = {}
+
+    def ceiling(ap_left, combo):
+        """No turn lands more with this AP once the casts of combo stand: the best of the sets they can grow into."""
+        found = reachable.get((ap_left, combo))
+        if found is None:
+            found = 0.0
+            for grown_to, bound in filled.items():
+                left = ap_left
+                total = 0.0
+                for index, count, now in zip(tracked, grown_to, combo):
+                    if count != now:
+                        left -= (count - now) * net_costs[index]
+                        total += (count - now) * worth[grown_to][index]
+                        if count < now or left < 0:
+                            break
+                else:
+                    found = max(found, total + bound[int(left)])
+            reachable[(ap_left, combo)] = found
+        return found
+
+    def bounded(ap_left, counts, pending, marked, level, faced, place, held, needed=0.0):
+        """The best turn from here, None when it stays under needed."""
+        key = (ap_left, counts, pending, marked, level, faced, place, held)
         found = best.get(key)
         if found is not None:
             return found
+        if needed > 0.0 and key in too_low and too_low[key] <= needed:
+            return None
+        combo = tuple(counts[index] for index in tracked)
         row = None
         options = []
         for index in candidates_at(ap_left):
             limit = limits[index]
             if limit and counts[index] >= limit:
                 continue
+            back, after_place = gains[index], place
+            if stepping:
+                step = ap_steps[index][place]
+                if step is None or (index in twins and limit
+                                    and counts[index] + counts[twins[index]] >= limit):
+                    continue
+                back, after_place, _bare = step
             if not allowed(index, held):
                 continue
             blocked = blockers[index]
@@ -2153,26 +2533,40 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 if index in grown or gates[index] is not None:
                     gained = gain_of(index, counts, pending, signature_of(counts, pending),
                                      on_of(index, marked))
-            left = ap_left - spent + gains[index]
-            options.append(((gained + ceiling[left]) * CEILING_MARGIN, index, gained, left, face))
+            left = max(ap_left - spent + back, 0)
+            stood = combo
+            if index in tracked and counts[index] < caps[index]:
+                stood = tuple(count + (other == index) for other, count in zip(tracked, combo))
+            options.append(((gained + ceiling(left, stood)) * CEILING_MARGIN, index, gained, left,
+                            face, after_place))
         options.sort(key=itemgetter(0), reverse=True)
         top = 0.0
         chosen = None
-        for hope, index, gained, left, face in options:
-            if hope < top:
+        for hope, index, gained, left, face, after_place in options:
+            floor = max(top, needed)
+            if hope < floor:
                 break
             count = counts[index]
             after = (counts[:index] + ((count + 1) if count < caps[index] else count,)
                      + counts[index + 1:])
-            total, order = bounded(left, after, pending_after(index, pending),
-                                   marked_after(index, marked),
-                                   level_after(index, level) if counting else level,
-                                   faced_after(index, faced, face) if counting else faced,
-                                   held_after(index, held))
+            if stepping:
+                after_place = place_after(index, after, left, after_place)
+            turn = bounded(left, after, pending_after(index, pending),
+                           marked_after(index, marked),
+                           level_after(index, level) if counting else level,
+                           faced_after(index, faced, face) if counting else faced,
+                           after_place, held_after(index, held),
+                           floor / CEILING_MARGIN - gained)
+            if turn is None:
+                continue
+            total, order = turn
             total += gained
             if total > top or (total == top and chosen is not None and index < chosen[0]):
                 top = total
                 chosen = (index, gained, order)
+        if top < needed:
+            too_low[key] = min(needed, too_low.get(key, needed))
+            return None
         outcome = ((top, ((chosen[0], chosen[1]),) + chosen[2]) if chosen is not None
                    else (0.0, ()))
         best[key] = outcome
@@ -2180,18 +2574,18 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
     total = None
     if ceilings_and_rows is not None:
-        ceiling, rows = ceilings_and_rows
+        rows, worth, filled, tracked = ceilings_and_rows
         try:
             total, order = from_the_best_start(bounded, ap, (0,) * len(spells),
                                                (0,) * len(ending), marked_at_start,
-                                               level_at_start, faced_at_start)
+                                               level_at_start, faced_at_start, 0)
         except _Unbounded:
             best.clear()
             total = None
     if total is None:
         total, order = from_the_best_start(search, ap, (0,) * len(spells), 0,
                                            (0,) * len(ending), marked_at_start,
-                                           level_at_start, faced_at_start)
+                                           level_at_start, faced_at_start, 0)
     return total, [(spells[index].name, gained) for index, gained in order]
 
 
@@ -2317,9 +2711,9 @@ class _TurnKey(object):
 
 def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
               target=None, target_states=None, reach=MIXED):
-    kept = [spell for spell in spells if spell.cost and least_cost(spell) <= ap]
+    kept = _within_ap(spells, ap)
     key = _TurnKey()
-    key.parts.append(('best_turn', 1))
+    key.parts.append(('best_turn', 2))
     for value in (game_version, get_current_game_version(),
                   getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''),
                   ap, crit, pushback, caster_level, standing, dict(stats)):

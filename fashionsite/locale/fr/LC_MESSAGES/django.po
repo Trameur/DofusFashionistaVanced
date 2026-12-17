@@ -6675,6 +6675,10 @@ msgid "Advances"
 msgstr "Avance"
 
 #: chardata/templates/chardata/spells.html
+msgid "SP sacrificed"
+msgstr "PI sacrifiés"
+
+#: chardata/templates/chardata/spells.html
 msgid "Hits taken"
 msgstr "Coups subis"
 
@@ -9208,6 +9212,16 @@ msgstr "lancé à %(counter)s, valeur laissée par les sorts précédents"
 #, python-format
 msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
 msgstr "rend %(ap)s PA au lanceur, la cible étant dans la Bellaura"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "gives the caster %(ap)s AP"
+msgstr "donne %(ap)s PA au lanceur"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "takes %(ap)s AP from the caster on the next turn"
+msgstr "retire %(ap)s PA au lanceur au tour suivant"
 
 #: chardata/spells_view.py
 #, python-format

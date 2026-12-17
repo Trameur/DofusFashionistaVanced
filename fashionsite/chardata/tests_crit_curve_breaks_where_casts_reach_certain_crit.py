@@ -209,7 +209,7 @@ class TheHingesPriceTheSlopesTests(_DofusThree):
                 self.assertEqual(sorted(set(crits)), crits)
 
     def test_casts_that_cap_at_different_crits_give_several_slopes(self):
-        self.assertGreater(len(_read('Iop').hinges), 2)
+        self.assertGreater(len(_read('Feca').hinges), 2)
 
     def test_no_slope_means_no_reading(self):
         spells = castable_spells('Sram', 200, 'dofus3')

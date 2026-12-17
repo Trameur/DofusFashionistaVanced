@@ -15,6 +15,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.coaching_view import create_build
 from chardata.models import Char, SolutionGeneration, SolutionMemory
 from chardata.stats_weights import get_stats_weights, set_stats_weights
+from chardata.tests_a_priority_keeps_the_safeguard_share_of_the_balanced_build import _unpriced
 from chardata.util import shared_build_path
 from fashionistapulp import lpproblem
 from fashionistapulp.dofus_constants import STATS_NAMES
@@ -235,6 +236,9 @@ class _FlowMixin(object):
             'Hat', 200) if not item.removed]
         self.hat, self.other_hat = hats[0].id, hats[1].id
         self.memory = _Memory()
+        unpriced = _unpriced()
+        unpriced.start()
+        self.addCleanup(unpriced.stop)
 
     def tearDown(self):
         set_current_game_version('dofus3')

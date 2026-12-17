@@ -1508,15 +1508,7 @@
     function formatStackOptionLabel(spell, stackIndex, isCrit) {
         var scaling = getBuffScaling(spell);
         if (scaling && scaling.type == 'summon_final') {
-            var offset = scaling.stack_offset || 0;
-            if (stackIndex <= offset) {
-                return "{% trans 'Summons' %}: 0";
-            }
-            var count = stackIndex - offset;
-            if (count == 1) {
-                return count + " {% trans 'Summon' %}";
-            }
-            return count + " {% trans 'Summons' %}";
+            return "{% trans 'SP sacrificed' %}: " + Math.max(stackIndex - (scaling.stack_offset || 0), 0);
         }
         if (scaling && scaling.type == 'mp_buff') {
             var mpOffset = scaling.stack_offset || 0;

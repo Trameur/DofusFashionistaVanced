@@ -652,7 +652,10 @@ BASE_CLASSES = [
     "Bellaphone",
 ]
 CHARACTER_CLASSES = sorted(BASE_CLASSES)
-BESTIAL_PACT_ANKAMA_ID = 31141
+FINAL_BUFF_TOKENS = ("buff_final", "buff_finalheals")
+# With these the "C" of the child stays the first caster
+KEEPS_THE_CASTER_EFFECT_IDS = frozenset((1160, 2960))
+MOST_SUMMON_POINTS = 10
 MP_DAMAGE_EFFECT_ID = 293
 HEAL_BOOST_EFFECT_ID = 2935
 MP_DAMAGE_TRIGGER_TOKEN = "MP"
@@ -1579,6 +1582,36 @@ def build_counter_moves_map(class_data: Mapping[str, Any], all_spells: Sequence[
         for class_name in classes:
             out.setdefault(class_name, []).append(dict(entry))
     return out
+
+
+def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                      game_version: str, spells_by_class: Mapping[str, Sequence[SpellEntry]],
+                      dofus2_rows: Sequence[Mapping[str, Any]] = ()
+                      ) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]]:
+    """({class: AP its casts give back}, {class: spells with AP not counted}, {class: spells leaving a state unsure}), the spells outside DAMAGE_SPELLS with their own casting.
+
+    Run it last: the Dofus 2 rows lend their zones to all_spells.
+    """
+    try:
+        from . import ap_given_back
+    except ImportError:
+        import ap_given_back
+    tables, not_counted, unsure = ap_given_back.read(class_data, all_spells, game_version,
+                                                     spells_by_class, dofus2_rows)
+    spell_lookup = _build_spell_lookup(all_spells)
+    for class_name, table in tables.items():
+        ranks = {entry.ankama_id: len(entry.level_requirements)
+                 for entry in spells_by_class.get(class_name) or []}
+        for entry in table["spells"]:
+            spell = spell_lookup[entry["spell_id"]]
+            levels = [int(level) for level in spell.get("level_requirements") or []]
+            if len(entry["steps"]) != ranks.get(entry["spell_id"], len(levels)):
+                raise SystemExit("spell %s: its AP is read at %d ranks, its damage at another number"
+                                 % (entry["spell_id"], len(entry["steps"])))
+            if entry["spell_id"] not in ranks:
+                entry["levels"] = levels
+                entry["casting"] = _casting(spell, len(levels))
+    return tables, not_counted, unsure
 
 
 # "*V50": the caster has less than 50% of its HP, "*v50" 50% or more
@@ -4397,7 +4430,7 @@ def _attach_special_buff_scaling(
     *,
     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None,
 ) -> None:
-    scaling = _bestial_pact_scaling(spell)
+    scaling = _sacrifice_scaling(spell, spell_lookup)
     if not scaling:
         scaling = _mp_buff_scaling(spell, spell_lookup)
     if not scaling:
@@ -4412,34 +4445,44 @@ def _attach_special_buff_scaling(
         entry.stacks = desired_stacks
 
 
-def _bestial_pact_scaling(spell: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
-    if spell.get("ankama_id") != BESTIAL_PACT_ANKAMA_ID:
-        return None
-    levels = spell.get("levels") or []
-    if not levels:
-        return None
+def _final_raises(level, spell_lookup, by_a_summon=False, seen=frozenset()):
+    """{buff_final or buff_finalheals: {whether a summon of the caster is asked: percents}} one cast lands on it at once."""
+    found: Dict[str, Dict[bool, Set[int]]] = {}
+    for effect in level.get("effects") or []:
+        if (_client_only(effect) or not _lands_on_cast(effect.get("triggers")) or effect.get("delay")
+                or effect.get("random")):
+            continue
+        dice = effect.get("dice") or {}
+        token = _stat_buff_token(effect)
+        if token in FINAL_BUFF_TOKENS and _lands_on_the_caster(effect):
+            found.setdefault(token, {}).setdefault(by_a_summon, set()).add(dice.get("min") or 0)
+        run, summon = (dice.get("min"), dice.get("max")), _on_the_casters_summons_only(effect)
+        if (effect.get("effect_id") not in CASTS_A_SPELL_EFFECT_IDS or run in seen
+                or summon and effect.get("effect_id") not in KEEPS_THE_CASTER_EFFECT_IDS):
+            continue
+        for child in (spell_lookup.get(run[0]) or {}).get("levels") or []:
+            if child.get("grade") == run[1]:
+                for token, raises in _final_raises(child, spell_lookup, by_a_summon or summon, seen | {run}).items():
+                    for asked, percents in raises.items():
+                        found.setdefault(token, {}).setdefault(asked, set()).update(percents)
+    return found
 
-    final_vals = _collect_characteristic_values(levels, 107)
-    final_heal_vals = _collect_characteristic_values(levels, 49)
-    if len(final_vals) < 2 or len(final_heal_vals) < 2:
-        return None
 
-    base_final = max(final_vals)
-    per_final = min(final_vals)
-    base_heal = max(final_heal_vals)
-    per_heal = min(final_heal_vals)
-    if not (base_final > per_final >= 0 and base_heal > per_heal >= 0):
+def _sacrifice_scaling(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                       ) -> Optional[Dict[str, Any]]:
+    """The final percents a cast raises for each summon point it sacrifices, nothing without a summon, None when the summon's cost changes nothing."""
+    raises = _final_raises((spell.get("levels") or [{}])[-1], spell_lookup or {})
+    if not any(len(by_summon.get(True) or ()) > 1 for by_summon in raises.values()):
         return None
-
-    return {
-        "type": "summon_final",
-        "stack_offset": 1,
-        "selection_count": 11,
-        "stats": {
-            "final": {"base": base_final, "per_stack": per_final, "max_effective": 10},
-            "finalheals": {"base": base_heal, "per_stack": per_heal, "max_effective": 10},
-        },
-    }
+    stats = {}
+    for token in filter(raises.__contains__, FINAL_BUFF_TOKENS):
+        tiers = sorted(raises[token].get(True) or ())
+        if not tiers or False in raises[token] or tiers != [tiers[0] * cost for cost in range(1, len(tiers) + 1)]:
+            raise SystemExit("spell %s: its %s of %s are no steps of one summon point"
+                             % (spell.get("ankama_id"), token, raises[token]))
+        stats[token[len("buff_"):]] = {"base": 0, "per_stack": tiers[0], "max_effective": MOST_SUMMON_POINTS}
+    return {"type": "summon_final", "stack_offset": 1, "selection_count": MOST_SUMMON_POINTS + 1,
+            "stats": stats}
 
 
 def _mp_buff_scaling(
@@ -4577,7 +4620,10 @@ def pick_name(source: Mapping[str, Any]) -> str:
 def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  taken_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
                  hp_share_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
-                 moves_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
+                 moves_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
+                 ap_back: Optional[Mapping[str, Any]] = None,
+                 ap_not_counted: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
+                 ap_unsure: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -4594,6 +4640,12 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_hp_share_hits(hp_share_by_class))
     if moves_by_class:
         lines.extend(render_counter_moves(moves_by_class))
+    if ap_back:
+        lines.extend(render_ap_back("AP_BACK", ap_back))
+    if ap_not_counted:
+        lines.extend(render_ap_back("AP_BACK_NOT_COUNTED", ap_not_counted))
+    if ap_unsure:
+        lines.extend(render_ap_back("AP_BACK_STATES_UNSURE", ap_unsure))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -4631,6 +4683,16 @@ def render_counter_moves(moves_by_class: Mapping[str, List[Dict[str, Any]]]) -> 
             text = pprint.pformat(entry, width=88, sort_dicts=False)
             lines.append(textwrap.indent(text, " " * 8) + ",")
         lines.append("    ],")
+    lines.append("}")
+    return lines
+
+
+def render_ap_back(name: str, by_class: Mapping[str, Any]) -> List[str]:
+    lines: List[str] = [name + " = {"]
+    for key in [cls for cls in CHARACTER_CLASSES if by_class.get(cls)]:
+        text = pprint.pformat(by_class[key], width=100, sort_dicts=False, compact=True)
+        lines.append(f"    {key!r}:")
+        lines.append(textwrap.indent(text, " " * 8) + ",")
     lines.append("}")
     return lines
 
@@ -4802,7 +4864,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     spells_by_class = build_spell_map(class_data, all_spells)
     block = render_block(spells_by_class, build_damage_taken_map(class_data, all_spells),
                          build_hp_share_map(class_data, all_spells),
-                         build_counter_moves_map(class_data, all_spells, spells_by_class))
+                         build_counter_moves_map(class_data, all_spells, spells_by_class),
+                         *build_ap_back_map(class_data, all_spells, args.game_version,
+                                            spells_by_class, dofus2_rows))
     update_constants_file(args.constants, block)
     return 0
 

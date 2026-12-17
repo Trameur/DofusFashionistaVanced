@@ -106,6 +106,13 @@ class _Memory(object):
         raise AssertionError('the solver ran')
 
 
+def _unpriced():
+    """No weapon hit and no crit price, so each input is solved once."""
+    return mock.patch.multiple('chardata.fashion_action',
+                               weapon_hit_terms=mock.Mock(return_value={}),
+                               crit_hinges=mock.Mock(return_value=None))
+
+
 class _EmptyMemory(object):
 
     def __init__(self):
@@ -188,7 +195,7 @@ class _BuildMixin(object):
 
     def solve(self, char, rule):
         memory = _Memory(rule)
-        with mock.patch('chardata.fashion_action.MEMORY', memory):
+        with mock.patch('chardata.fashion_action.MEMORY', memory), _unpriced():
             response = self.client.get('%s/fashion/%d/' % (self.prefix, char.pk))
         self.assertEqual(302, response.status_code)
         char.refresh_from_db()
@@ -687,7 +694,7 @@ class TheSolvesOfOneRequestShareOneBudgetTests(_BuildMixin, TestCase):
             clock.now += build_seconds
             return model
         overrides = {self.hat.id: {'Vitality': 1}} if build_seconds else {}
-        with mock.patch('chardata.fashion_action.MEMORY', memory), \
+        with mock.patch('chardata.fashion_action.MEMORY', memory), _unpriced(), \
                 mock.patch('chardata.fashion_action.time', clock), \
                 mock.patch('chardata.fashion_action.borrow_model', return_value=model), \
                 mock.patch('chardata.fashion_action.return_model'), \

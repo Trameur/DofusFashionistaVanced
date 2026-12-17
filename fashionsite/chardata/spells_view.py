@@ -476,7 +476,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
                 boosts=None, per_spell=False):
     """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target."""
-    from chardata.spell_combo import (best_turn, buffs_in_force, cast_cost,
+    from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
                                       damage_taken_by_cast, delayed_by_cast,
@@ -535,6 +535,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     limit_notes = _limit_notes(spells, order, times_cast, ap)
     under_by_cast = damage_taken_by_cast(spells, order)
     as_cast = counter_views_by_cast(spells, order, marked)
+    given_back = ap_back_by_cast(spells, order)
     casts = []
     running = 0
     shown = 0
@@ -574,7 +575,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                       'note': _with_ap_back_note(_with_counter_note(
                           _cast_note(cast, name, later, shown - before, game_version,
                                      earlier.get(name, 0)),
-                          castable, counted_at, game_version), cast),
+                          castable, counted_at, game_version), cast, given_back[index]),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
@@ -666,7 +667,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'can_push': any(getattr(spell, 'push_cells', 0)
                             for spell in spells),
             'total': shown_total,
-            'ap_used': sum(cast['ap'] for cast in casts),
+            'ap_used': sum(cast['ap'] for cast in casts) - sum(given_back),
             'ap_available': ap,
             'conditional': extras,
             **on_target}
@@ -773,15 +774,17 @@ def _build_uncounted(target):
 
 def _limit_notes(spells, order, times_cast, ap):
     """{cast index: (mark, sentence)} where a spell's limit cut the turn."""
-    from chardata.spell_combo import ap_back, cast_cost
+    from chardata.spell_combo import ap_back_by_cast, cast_cost
     par_nom = {}
     for castable in spells:
         nom = (castable.spell.name if getattr(castable, 'is_spell', False)
                else castable.weapon.localized_name)
         par_nom[nom] = castable
     dernier = {}
-    for index, (nom, _damage) in enumerate(order):
+    rendus = {}
+    for index, ((nom, _damage), rendu) in enumerate(zip(order, ap_back_by_cast(spells, order))):
         dernier[nom] = index
+        rendus[nom] = rendus.get(nom, 0) + rendu
     notes = {}
     for nom, index in dernier.items():
         castable = par_nom.get(nom)
@@ -793,7 +796,7 @@ def _limit_notes(spells, order, times_cast, ap):
         if not limite or not cout or combien < limite:
             continue
         if (sum(cast_cost(castable, cast) for cast in range(combien + 1))
-                - ap_back(castable) * combien > ap):
+                - rendus[nom] > ap):
             # Out of AP anyway
             continue
         notes[index] = ('%d/%d' % (combien, limite), str(_LIMIT_NOTE))
@@ -871,13 +874,17 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
     return '%s; %s' % (note, added) if note else added
 
 
-def _with_ap_back_note(note, castable):
-    """The note, plus the AP the cast gave back when it gives some."""
+def _with_ap_back_note(note, castable, gain=None):
+    """The note, plus the AP the cast gave when it gave some, and what it takes on the next turn."""
     from chardata.spell_combo import ap_back
-    gain = ap_back(castable)
+    gain = ap_back(castable) if gain is None else gain
     if not gain:
         return note
-    added = str(_CAST_NOTES['ap back']) % {'ap': gain}
+    by_card = (castable.spell.casting or {}).get('ap_gain')
+    added = str(_CAST_NOTES['ap back' if by_card else 'ap given']) % {'ap': gain}
+    lost = getattr(castable, 'ap_lost_next_turn', 0)
+    if lost:
+        added = '%s; %s' % (added, str(_CAST_NOTES['ap lost']) % {'ap': lost})
     return '%s; %s' % (note, added) if note else added
 
 
@@ -1685,6 +1692,8 @@ _CAST_NOTES = {
     'group': _lazy('counted on %(group)s'),
     'counter': _lazy('cast at %(counter)s, as the casts before it left it'),
     'ap back': _lazy('gives the caster %(ap)s AP back, the target standing in the Bellaura'),
+    'ap given': _lazy('gives the caster %(ap)s AP'),
+    'ap lost': _lazy('takes %(ap)s AP from the caster on the next turn'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),

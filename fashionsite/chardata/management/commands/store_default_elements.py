@@ -197,6 +197,7 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
             + ([['recasts', spell.recasts]] if getattr(spell, 'recasts', None) else [])
             + ([['cost_growth', spell.cost_growth]] if getattr(spell, 'cost_growth', 0) else [])
             + ([['ap_gain', spell.ap_gain]] if getattr(spell, 'ap_gain', 0) else [])
+            + ([['ap_steps', spell.ap_steps]] if getattr(spell, 'ap_steps', None) else [])
             + ([['cost_growth_cap', spell.cost_growth_cap]]
                if getattr(spell, 'cost_growth_cap', None) else [])
             + ([['caster_states', [sorted(states) for states in _caster_states(spell)]]]

@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 
 from chardata import fashion_action
 from chardata.tests_a_priority_keeps_the_safeguard_share_of_the_balanced_build import (
-    _BuildMixin, _Clock, _EmptyMemory, _TimedModel)
+    _BuildMixin, _Clock, _EmptyMemory, _TimedModel, _unpriced)
 from fashionistapulp import lpproblem
 
 PRICED = {1: {12: 500}}
@@ -30,7 +30,7 @@ class _Pricing(_BuildMixin, TestCase):
                    weapon=None, reach=None, distance=None):
             clock.now += pricing_seconds
             return dict(PRICED), {}
-        with mock.patch('chardata.fashion_action.MEMORY', _EmptyMemory()), \
+        with mock.patch('chardata.fashion_action.MEMORY', _EmptyMemory()), _unpriced(), \
                 mock.patch('chardata.fashion_action.time', clock), \
                 mock.patch('chardata.fashion_action.borrow_model', return_value=model), \
                 mock.patch('chardata.fashion_action.return_model'), \
