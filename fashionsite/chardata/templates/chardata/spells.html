@@ -1942,7 +1942,7 @@
                     rows.append(line);
                 });
                 panel.find('.best-combo-ap-note')
-                     .text(panel.data(combo.ap_given_back == 1 ? 'ap-note-back-one' : combo.ap_given_back ? 'ap-note-back' : 'ap-note')
+                     .text(panel.data(!combo.ap_given_back ? 'ap-note' : pluralidx(combo.ap_given_back) ? 'ap-note-back' : 'ap-note-back-one')
                                 .replace('__used__', combo.ap_used)
                                 .replace('__available__', combo.ap_available)
                                 .replace('__back__', combo.ap_given_back));
