@@ -367,11 +367,26 @@
         <div class="solution-history-panel-header">
             <strong>{% trans "Recent solutions" %}</strong>
         </div>
-        <div class="solution-history-list">
+        <div class="solution-history-list" data-error="{% trans "Could not save" %}">
             {% for generation in generation_history %}
             <div class="solution-history-entry{% if generation.is_current_snapshot %} solution-history-entry-current{% endif %}">
                 <div class="solution-history-entry-main">
-                    <div class="solution-history-entry-date"><time datetime="{{ generation.created_time|date:'c' }}" data-fm-local-time>{{ generation.created_time|date:"SHORT_DATETIME_FORMAT" }}</time></div>
+                    <div class="solution-history-entry-title">
+                        <button type="button" class="solution-history-icon solution-history-keep" data-url="{{ generation.keep_url }}"
+                                aria-pressed="{% if generation.kept %}true{% else %}false{% endif %}" aria-describedby="generation-label-{{ generation.id|unlocalize }}"
+                                aria-label="{% trans "Keep this solution" %}" title="{% trans "Keep this solution" %}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6l2.7 5.6 6.1.6-4.6 4.1 1.3 6L12 16.9 6.5 18.9l1.3-6L3.2 8.8l6.1-.6z"/></svg></button>
+                        <div class="solution-history-entry-label" id="generation-label-{{ generation.id|unlocalize }}">
+                            <span class="solution-history-entry-name" dir="auto">{{ generation.name }}</span>
+                            <div class="solution-history-entry-date"><time datetime="{{ generation.created_time|date:'c' }}" data-fm-local-time>{{ generation.created_time|date:"SHORT_DATETIME_FORMAT" }}</time></div>
+                        </div>
+                        <button type="button" class="solution-history-icon solution-history-rename" aria-describedby="generation-label-{{ generation.id|unlocalize }}"
+                                aria-label="{% trans "Rename this solution" %}" title="{% trans "Rename this solution" %}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14.5 6l3.5 3.5"/></svg></button>
+                        <form method="post" class="solution-history-name-form" action="{{ generation.name_url }}" hidden>
+                            {% csrf_token %}
+                            <input type="text" name="name" maxlength="60" autocomplete="off" dir="auto" aria-label="{% trans "Solution name" %}">
+                        </form>
+                        <p class="solution-history-message" role="alert"></p>
+                    </div>
                     {% if generation.has_score %}
                     <div class="solution-history-entry-score">
                         <span>{% trans "Build score" %}</span>
@@ -1066,6 +1081,7 @@
     </script>
     <script src="{% static 'chardata/solution_popup.js' %}"></script>
     <script src="{% static 'chardata/local_time.js' %}"></script>
+    {% if generation_history %}<script src="{% static 'chardata/generation_history.js' %}"></script>{% endif %}
     {% if character_look %}
     <script src="{% static 'chardata/character_preview.js' %}"></script>
     <script>

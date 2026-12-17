@@ -176,6 +176,8 @@ class SolutionGeneration(models.Model):
     minimal_solution = models.BinaryField()
     created_time = models.DateTimeField(auto_now_add=True)
     data_version = models.CharField(max_length=20, blank=True, default='')
+    kept = models.BooleanField(default=False, db_default=False)
+    name = models.CharField(max_length=60, blank=True, default='', db_default='')
 
     class Meta:
         ordering = ['-created_time', '-id']

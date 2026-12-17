@@ -438,6 +438,110 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     font-size: 0.9em;
 }
 
+.solution-history-entry-title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 32px;
+}
+
+.solution-history-entry-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    line-height: 1.15;
+}
+
+.solution-history-entry-name {
+    display: block;
+    font-weight: bold;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.solution-history-entry-name:empty {
+    display: none;
+}
+
+.solution-history-entry-name:not(:empty) + .solution-history-entry-date {
+    font-weight: normal;
+    font-size: 0.8em;
+}
+
+.solution-history-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.solution-history-icon:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.solution-history-keep[aria-pressed="true"] svg {
+    fill: #e0a82e;
+}
+
+.solution-history-renaming .solution-history-entry-label,
+.solution-history-renaming .solution-history-rename {
+    visibility: hidden;
+}
+
+.solution-history-name-form {
+    position: absolute;
+    inset: 0 0 0 30px;
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.solution-history-name-form[hidden] {
+    display: none;
+}
+
+.solution-history-name-form input[type="text"] {
+    width: 100%;
+    height: 28px;
+    min-width: 0;
+    margin: 0;
+    padding: 0 6px;
+    box-sizing: border-box;
+}
+
+.solution-history-message {
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: left;
+}
+
+.solution-history-message:not(:empty) {
+    padding: 6px 10px;
+    border: 1px solid #9d2b20;
+    border-radius: 6px;
+    background: #fff;
+    color: #7c1f16;
+}
+
 .solution-history-entry-score {
     display: flex;
     gap: 6px;
@@ -478,6 +582,23 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     line-height: 1.6;
 }
 
+@media (min-width: 901px) {
+    html:not(.fm-modern, .fm-enhanced) .solution-history-entry-main,
+    html.fm-enhanced .solution-history-entry-main {
+        display: contents;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .solution-history-entry-title,
+    html.fm-enhanced .solution-history-entry-title {
+        grid-column: 1 / -1;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .solution-history-preview,
+    html.fm-enhanced .solution-history-preview {
+        grid-column: 2;
+    }
+}
+
 @media (max-width: 900px) {
     .solution-history-notice,
     .solution-history-entry {
@@ -488,6 +609,24 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     .solution-history-actions,
     .solution-history-preview {
         margin-top: 8px;
+    }
+
+    .solution-history-entry-title {
+        min-height: 44px;
+    }
+
+    .solution-history-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .solution-history-name-form {
+        left: 46px;
+    }
+
+    .solution-history-name-form input[type="text"] {
+        height: 40px;
+        font-size: 16px;
     }
 }
 

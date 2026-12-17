@@ -217,6 +217,17 @@ html.fm-modern .solution-history-list{ display:grid; gap:10px; }
 html.fm-modern .solution-history-entry{
   background:transparent; border:1px solid var(--fm-border); border-radius:10px; padding:10px 12px; margin:0;
 }
+html.fm-modern .solution-history-entry-title{ min-height:36px; }
+html.fm-modern .solution-history-icon{ width:32px; height:32px; color:var(--fm-muted); }
+html.fm-modern .solution-history-icon:hover{ background:var(--fm-accent-soft); color:var(--fm-head); }
+html.fm-modern .solution-history-icon:focus-visible{ outline:none; box-shadow:var(--fm-ring); }
+html.fm-modern .solution-history-keep[aria-pressed="true"]{ color:var(--fm-goldtext); }
+html.fm-modern .solution-history-entry-name{ color:var(--fm-head); }
+html.fm-modern .solution-history-name-form{ left:34px; }
+html.fm-modern .solution-history-name-form input[type="text"]{ height:34px; }
+html.fm-modern .solution-history-message:not(:empty){
+  border-color:var(--fm-bad); background:var(--fm-surface); color:var(--fm-error-text); box-shadow:var(--fm-shadow-sm);
+}
 html.fm-modern .solution-history-entry-score strong{ font-family:var(--fm-font-num); color:var(--fm-goldtext); }
 html.fm-modern .solution-history-actions .button-generic,
 html.fm-modern .solution-history-notice .button-generic{
@@ -264,7 +275,7 @@ html.fm-modern .solution-history-preview, html.fm-modern .solution-history-actio
   html.fm-modern .maincontent:has(> .solution-table) > .solution-history-panel{ order:34; }
   html.fm-modern .maincontent:has(> .solution-table) > .comments-section{ order:35; }
   html.fm-modern .solution-history-list{ grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
-  html.fm-modern .solution-history-entry{ grid-template-columns:max-content minmax(0,1fr); }
+  html.fm-modern .solution-history-entry{ grid-template-columns:minmax(210px,240px) minmax(0,1fr); }
   html.fm-modern .solution-history-actions{ grid-column:1 / -1; }
 }
 
@@ -306,6 +317,10 @@ html.fm-modern :is(.fm-sol-crit-actions,.fm-sol-turn) .button-generic.fm-btn-sm{
   html.fm-modern .fm-sol-doll .solution-item-expand-header .solution-item-icons{ margin-left:-11.5px !important; }
   html.fm-modern .solution-item-expand-header .solution-item-icons > .solution-item-button{ box-sizing:border-box !important; width:100% !important; height:44px !important; padding:15.5px calc(50% - 6.5px) !important; }
   html.fm-modern .solution-item-expand-header .item-external-link{ padding:14.5px; margin:-14.5px; }
+  html.fm-modern .solution-history-entry-title{ min-height:44px; }
+  html.fm-modern .solution-history-icon{ width:44px; height:44px; }
+  html.fm-modern .solution-history-name-form{ left:46px; }
+  html.fm-modern .solution-history-name-form input[type="text"]{ height:44px; font-size:16px; }
   html.fm-modern .solution-history-actions .button-generic,
   html.fm-modern .solution-history-notice .button-generic,
   html.fm-modern .fm-sol-actions :is(.button-generic,.submit-button,.rerun-button){ min-height:44px; }

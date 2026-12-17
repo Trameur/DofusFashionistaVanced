@@ -68,7 +68,8 @@ def fill_every_relation(user, other):
     for build in (shared, live, gone):
         CharBaseStats.objects.create(char=build, stat='vitality')
         BuildTag.objects.create(char=build, name='tag', display_name='Tag')
-        SolutionGeneration.objects.create(char=build, minimal_solution=b'x')
+        SolutionGeneration.objects.create(char=build, minimal_solution=b'x',
+                                          kept=True, name='Mine')
         ItemInSharedBuild.objects.create(ankama_id=1, char=build)
         LongSearch.objects.create(char=build, level='high', scale=2, visitor='user:%d' % user.pk,
                                   created=timezone.now(), seen=timezone.now())

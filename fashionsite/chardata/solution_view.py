@@ -72,7 +72,7 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SECONDS
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
-                                       restore_generation_points)
+                                       recent_generations, restore_generation_points)
 from chardata.solution_scores import (project_build_score, read_weapon_hits_in_background,
                                       score_difference)
 from chardata.spell_buffs import compute_full_buff_stats
@@ -783,9 +783,7 @@ def _score_delta_text(delta):
 
 def _build_generation_history(request, char, current_generation=None, current_score=None,
                               current_solution=None):
-    generations = list(SolutionGeneration.objects
-                       .filter(char=char, game_version=char.game_version)
-                       .order_by('-created_time', '-id')[:10])
+    generations = recent_generations(char)
     if current_generation is not None and not any(
             generation.id == current_generation.id for generation in generations):
         generations.append(current_generation)
@@ -830,6 +828,10 @@ def _build_generation_history(request, char, current_generation=None, current_sc
             'preview_items': get_generation_preview_items(generation),
             'view_url': version_reverse(request, 'solution_generation', char.id, generation.id),
             'restore_url': version_reverse(request, 'restore_generation', char.id, generation.id),
+            'kept': generation.kept,
+            'name': generation.name,
+            'keep_url': version_reverse(request, 'keep_generation', char.id, generation.id),
+            'name_url': version_reverse(request, 'name_generation', char.id, generation.id),
             'compare_id': compare_id,
             'compare_with_current_url': version_reverse(
                 request, 'compare_sets', '%s/%s' % (char.id, compare_id)),

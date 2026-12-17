@@ -49,6 +49,7 @@ FORM_PATHS = (
     '/setcharhidden/%d/', '/setweaponforge/%d/', '/setpieceadditions/%d/', '/getsharinglink/%d/',
     '/hidesharinglink/%d/',
     '/duplicatemyproject/%d/', '/workshop/addsolution/%d/',
+    '/keepgeneration/%d/99999999/', '/namegeneration/%d/99999999/',
 )
 WORKSHOP_PATHS = (
     '/workshop/add/', '/workshop/stock/', '/workshop/stock/reset/',

@@ -11178,6 +11178,23 @@ msgid_plural "%(count)s pieces of %(set)s"
 msgstr[0] "%(count)s pièce de %(set)s"
 msgstr[1] "%(count)s pièces de %(set)s"
 
+#: chardata/templates/chardata/solution.html
+msgid "Keep this solution"
+msgstr "Garder cette solution"
+
+#: chardata/templates/chardata/solution.html
+msgid "Rename this solution"
+msgstr "Renommer cette solution"
+
+#: chardata/templates/chardata/solution.html
+msgid "Solution name"
+msgstr "Nom de la solution"
+
+#: chardata/generation_view.py
+#, python-format
+msgid "You already keep %(count)s solutions. Remove the star from one of them first."
+msgstr "Tu gardes déjà %(count)s solutions. Retire d’abord l’étoile de l’une d’elles."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 

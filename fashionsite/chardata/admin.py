@@ -98,6 +98,6 @@ class BuildTagAdmin(admin.ModelAdmin):
 
 @admin.register(SolutionGeneration)
 class SolutionGenerationAdmin(admin.ModelAdmin):
-    list_display = ('id', 'char', 'game_version', 'created_time')
-    list_filter = ('game_version', 'created_time')
+    list_display = ('id', 'char', 'game_version', 'created_time', 'kept')
+    list_filter = ('game_version', 'created_time', 'kept')
     raw_id_fields = ('char',)

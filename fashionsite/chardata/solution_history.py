@@ -7,8 +7,10 @@
 
 import pickle
 
+from django.db import transaction
+
 from chardata.image_store import get_image_url
-from chardata.models import SolutionGeneration
+from chardata.models import Char, SolutionGeneration
 from chardata.solution import get_solution_from_blob
 from fashionistapulp.dofus_constants import slots_for, STATS_NAMES
 from fashionistapulp.modelresult import get_item_in_slot
@@ -18,6 +20,7 @@ from static_s3.templatetags.static_s3 import static
 
 
 MAX_GENERATIONS_PER_CHAR = 10
+MAX_KEPT_GENERATIONS = 3
 
 
 def _to_blob(minimal_solution):
@@ -26,14 +29,50 @@ def _to_blob(minimal_solution):
     return pickle.dumps(minimal_solution)
 
 
+def _generations(char):
+    return SolutionGeneration.objects.filter(char=char, game_version=char.game_version)
+
+
+def recent_generations(char):
+    return list(_generations(char).order_by('-created_time', '-id')
+                [:MAX_GENERATIONS_PER_CHAR + MAX_KEPT_GENERATIONS])
+
+
+def _prune_generations(char):
+    old_ids = list(_generations(char).filter(kept=False)
+                   .order_by('-created_time', '-id')
+                   .values_list('id', flat=True)[MAX_GENERATIONS_PER_CHAR:])
+    if old_ids:
+        # A star may land between the two queries
+        SolutionGeneration.objects.filter(id__in=old_ids, kept=False).delete()
+
+
+def set_generation_kept(char, generation, kept):
+    """False when the build already keeps as many as it may."""
+    with transaction.atomic():
+        # The build's row is the lock: two stars sent together are counted one after the other
+        Char.objects.select_for_update().filter(pk=char.pk).first()
+        others = _generations(char).filter(kept=True).exclude(pk=generation.pk)
+        if kept and others.count() >= MAX_KEPT_GENERATIONS:
+            return False
+        _generations(char).filter(pk=generation.pk).update(kept=kept)
+    return True
+
+
+def rename_generation(char, generation, name):
+    max_length = SolutionGeneration._meta.get_field('name').max_length
+    name = ''.join(c for c in ' '.join(name.split()) if c.isprintable())[:max_length].strip()
+    _generations(char).filter(pk=generation.pk).update(name=name)
+    return name
+
+
 def record_solution_generation(char, minimal_solution):
     if minimal_solution is None:
         return None
     blob = _to_blob(minimal_solution)
-    latest = (SolutionGeneration.objects
-              .filter(char=char, game_version=char.game_version)
-              .order_by('-created_time', '-id').first())
+    latest = _generations(char).order_by('-created_time', '-id').first()
     if latest is not None and bytes(latest.minimal_solution) == blob:
+        _prune_generations(char)
         return latest
     generation = SolutionGeneration.objects.create(
         char=char,
@@ -41,13 +80,7 @@ def record_solution_generation(char, minimal_solution):
         minimal_solution=blob,
         data_version=char.solved_version,
     )
-    old_ids = list(
-        SolutionGeneration.objects
-        .filter(char=char, game_version=char.game_version)
-        .order_by('-created_time', '-id')
-        .values_list('id', flat=True)[MAX_GENERATIONS_PER_CHAR:])
-    if old_ids:
-        SolutionGeneration.objects.filter(id__in=old_ids).delete()
+    _prune_generations(char)
     return generation
 
 

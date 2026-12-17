@@ -30,7 +30,7 @@ import os
 from chardata import game_urls
 from chardata import home_view, login_view, views, projects_view, base_stats_view, create_project_view, \
     stats_weights_view, min_stats_view, options_view, inclusions_view, exclusions_view, wizard_view, \
-    fashion_action, solution_view, spells_view, contact_view, manage_account_view, util, manage_items_view, \
+    fashion_action, generation_view, solution_view, spells_view, contact_view, manage_account_view, util, manage_items_view, \
   compare_sets_view, item_exchange, util_views, shared_builds_view, encyclopedia_view, comment_view, \
     coaching_view, workshop_view, profile_view, tag_view, api_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, csp_report_view, forgemagie_view, \
     inventory_view, guides_view, admin_tools_view, character_assets, fashionista_build_view, \
@@ -865,6 +865,10 @@ urlpatterns = [
             solution_view.solution_generation, name='solution_generation'),
     re_path(r'^restoregeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
             solution_view.restore_generation, name='restore_generation'),
+    re_path(r'^keepgeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
+            generation_view.keep_generation, name='keep_generation'),
+    re_path(r'^namegeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
+            generation_view.name_generation, name='name_generation'),
     re_path(r'^solution/(?P<char_id>\d+)/', solution_view.solution, name='solution_2'),
     re_path(r'^getsharinglink/(?P<char_id>\d+)/', solution_view.get_sharing_link, name='get_sharing_link'),
     re_path(r'^hidesharinglink/(?P<char_id>\d+)/', solution_view.hide_sharing_link),
