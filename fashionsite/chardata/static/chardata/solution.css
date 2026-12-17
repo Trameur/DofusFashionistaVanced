@@ -583,6 +583,12 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
 }
 
 @media (min-width: 901px) {
+    html:not(.fm-modern, .fm-enhanced) .solution-history-entry,
+    html.fm-enhanced .solution-history-entry {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 2px;
+    }
+
     html:not(.fm-modern, .fm-enhanced) .solution-history-entry-main,
     html.fm-enhanced .solution-history-entry-main {
         display: contents;
@@ -590,12 +596,23 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
 
     html:not(.fm-modern, .fm-enhanced) .solution-history-entry-title,
     html.fm-enhanced .solution-history-entry-title {
-        grid-column: 1 / -1;
+        grid-area: 1 / 1;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .solution-history-entry-score,
+    html.fm-enhanced .solution-history-entry-score {
+        grid-area: 2 / 1;
     }
 
     html:not(.fm-modern, .fm-enhanced) .solution-history-preview,
     html.fm-enhanced .solution-history-preview {
-        grid-column: 2;
+        grid-area: 1 / 2;
+        justify-self: end;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .solution-history-actions,
+    html.fm-enhanced .solution-history-actions {
+        grid-area: 2 / 2;
     }
 }
 
@@ -609,6 +626,10 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     .solution-history-actions,
     .solution-history-preview {
         margin-top: 8px;
+    }
+
+    .solution-history-preview {
+        flex-wrap: wrap;
     }
 
     .solution-history-entry-title {
