@@ -69,18 +69,18 @@
   "Huppermage": {
    "20": {"element": "cha", "inputs": "85239477a552", "turns": {"agi": 169.9, "cha": 185.8, "int": 150.5, "str": 173.2}},
    "50": {"element": "int", "inputs": "50dca3f0025e", "turns": {"agi": 251.6, "cha": 260.5, "int": 273.2, "str": 253.7}},
-   "100": {"element": "cha", "inputs": "3bd7f6fcb90e", "turns": {"agi": 594.8, "cha": 652.8, "int": 640.8, "str": 629.8}},
-   "150": {"element": "cha", "inputs": "c20a0c96e610", "turns": {"agi": 1008.7, "cha": 1102.6, "int": 1005.3, "str": 1049.3}},
-   "180": {"element": "cha", "inputs": "4cf18cde6fbb", "turns": {"agi": 1347.9, "cha": 1462.0, "int": 1391.6, "str": 1342.3}},
-   "200": {"element": "cha", "inputs": "4de3acb58f59", "turns": {"agi": 1760.3, "cha": 1907.0, "int": 1809.8, "str": 1749.7}}
+   "100": {"element": "cha", "inputs": "61a675bcfff5", "turns": {"agi": 579.1, "cha": 633.8, "int": 591.3, "str": 580.5}},
+   "150": {"element": "cha", "inputs": "d9d1a089a61c", "turns": {"agi": 978.4, "cha": 1079.7, "int": 969.6, "str": 1005.0}},
+   "180": {"element": "cha", "inputs": "b4ac4a30ab4b", "turns": {"agi": 1328.8, "cha": 1445.1, "int": 1367.4, "str": 1312.2}},
+   "200": {"element": "cha", "inputs": "55fcf64cb5b1", "turns": {"agi": 1709.4, "cha": 1869.5, "int": 1755.8, "str": 1724.1}}
   },
   "Iop": {
    "20": {"element": "str", "inputs": "feb7ab7eb2fc", "turns": {"agi": 172.4, "cha": 173.2, "int": 172.7, "str": 189.4}},
    "50": {"element": "cha", "inputs": "71ced90a44c6", "turns": {"agi": 231.6, "cha": 308.0, "int": 248.3, "str": 259.3}},
-   "100": {"element": "str", "inputs": "0d0c7b7ab848", "turns": {"agi": 548.4, "cha": 569.6, "int": 521.5, "str": 577.6}},
-   "150": {"element": "cha", "inputs": "8832b99817b6", "turns": {"agi": 1005.6, "cha": 1293.3, "int": 999.7, "str": 1103.3}},
-   "180": {"element": "cha", "inputs": "3fe39574f095", "turns": {"agi": 1744.0, "cha": 1800.5, "int": 1277.7, "str": 1490.5}},
-   "200": {"element": "cha", "inputs": "1ff7a4568d59", "turns": {"agi": 2199.6, "cha": 2278.3, "int": 1678.3, "str": 1981.2}}
+   "100": {"element": "str", "inputs": "6e96020c605d", "turns": {"agi": 756.6, "cha": 764.9, "int": 717.1, "str": 775.5}},
+   "150": {"element": "cha", "inputs": "377da21a17b8", "turns": {"agi": 1311.9, "cha": 1599.4, "int": 1296.0, "str": 1429.1}},
+   "180": {"element": "cha", "inputs": "802d0e8195a1", "turns": {"agi": 2177.7, "cha": 2248.0, "int": 1654.4, "str": 1914.8}},
+   "200": {"element": "cha", "inputs": "24b795e56fec", "turns": {"agi": 2692.6, "cha": 2789.4, "int": 2110.3, "str": 2482.0}}
   },
   "Masqueraider": {
    "20": {"element": "agi", "inputs": "5679c096dece", "turns": {"agi": 166.1, "cha": 148.7, "int": 140.6, "str": 148.7}},
