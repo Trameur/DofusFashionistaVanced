@@ -39,6 +39,8 @@
          data-damage-label="{% trans "damage" %}"
          data-ap-label="{% blocktrans with ap="__ap__" %}{{ ap }} AP{% endblocktrans %}"
          data-ap-note="{% blocktrans with used="__used__" available="__available__" %}{{ used }} of {{ available }} AP used.{% endblocktrans %}"
+         data-ap-note-back="{% blocktrans count counter=2 with used="__used__" available="__available__" back="__back__" %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}"
+         data-ap-note-back-one="{% blocktrans count counter=1 with used="__used__" available="__available__" back="__back__" %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}"
          data-conditional-title="{% trans "Not in the total, it depends on the fight:" %}"
          data-later-title="{% trans "Lands later, not in the total above:" %}"
          data-target-version="{{ target_version }}"{% if target_version %}
@@ -244,7 +246,7 @@
         </div>
         {% endif %}
         <p class="best-combo-note">
-            <span class="best-combo-ap-note">{% blocktrans with used=best_combo.ap_used available=best_combo.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}</span>
+            <span class="best-combo-ap-note">{% if best_combo.ap_given_back %}{% blocktrans count counter=best_combo.ap_given_back with used=best_combo.ap_used available=best_combo.ap_available back=best_combo.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_combo.ap_used available=best_combo.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>
             <span class="best-combo-buff-note">{{ best_combo.buff_note }}</span>
             <span class="best-combo-rank-note">{{ best_combo.rank_note }}</span>
             <span class="best-combo-without-buffs-note">{{ best_combo.without_buffs_note }}</span>
@@ -1940,9 +1942,10 @@
                     rows.append(line);
                 });
                 panel.find('.best-combo-ap-note')
-                     .text(panel.data('ap-note')
+                     .text(panel.data(combo.ap_given_back == 1 ? 'ap-note-back-one' : combo.ap_given_back ? 'ap-note-back' : 'ap-note')
                                 .replace('__used__', combo.ap_used)
-                                .replace('__available__', combo.ap_available));
+                                .replace('__available__', combo.ap_available)
+                                .replace('__back__', combo.ap_given_back));
                 // Both sentences come translated from the server and change with the state.
                 panel.find('.best-combo-buff-note').text(combo.buff_note || '');
                 panel.find('.best-combo-rank-note').text(combo.rank_note || '');

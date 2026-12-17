@@ -6067,6 +6067,13 @@ msgstr "+%(damage)s en el turno siguiente"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
+msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
+msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
+msgstr[0] "daño medio sobre un objetivo, %(used)s PA de %(available)s, de los cuales %(back)s devuelto por los hechizos"
+msgstr[1] "daño medio sobre un objetivo, %(used)s PA de %(available)s, de los cuales %(back)s devueltos por los hechizos"
+
+#: chardata/templates/chardata/solution.html
+#, python-format
 msgid "average damage on one target, %(used)s AP out of %(available)s"
 msgstr "daño medio sobre un objetivo, %(used)s PA de %(available)s"
 
@@ -6464,6 +6471,13 @@ msgstr "%(ap)s PA, luego +%(step)s por lanzamiento"
 #, python-format
 msgid "%(ap)s AP"
 msgstr "%(ap)s PA"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
+msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
+msgstr[0] "%(used)s PA usados de %(available)s, de los cuales %(back)s devuelto por los hechizos."
+msgstr[1] "%(used)s PA usados de %(available)s, de los cuales %(back)s devueltos por los hechizos."
 
 #: .\chardata\templates\chardata\spells.html:46
 #, python-format

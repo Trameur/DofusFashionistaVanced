@@ -667,7 +667,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'can_push': any(getattr(spell, 'push_cells', 0)
                             for spell in spells),
             'total': shown_total,
-            'ap_used': sum(cast['ap'] for cast in casts) - sum(given_back),
+            'ap_used': sum(cast['ap'] for cast in casts),
+            'ap_given_back': sum(given_back),
             'ap_available': ap,
             'conditional': extras,
             **on_target}

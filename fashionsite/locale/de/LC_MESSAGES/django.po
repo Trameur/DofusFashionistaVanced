@@ -6117,6 +6117,13 @@ msgstr "+%(damage)s in der nächsten Runde"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
+msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
+msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
+msgstr[0] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP von %(available)s, davon %(back)s von Zaubern zurückgegeben"
+msgstr[1] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP von %(available)s, davon %(back)s von Zaubern zurückgegeben"
+
+#: chardata/templates/chardata/solution.html
+#, python-format
 msgid "average damage on one target, %(used)s AP out of %(available)s"
 msgstr "durchschnittlicher Schaden auf ein Ziel, %(used)s AP von %(available)s"
 
@@ -6510,6 +6517,13 @@ msgstr "%(ap)s AP, dann +%(step)s pro Einsatz"
 #, python-format
 msgid "%(ap)s AP"
 msgstr "%(ap)s AP"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
+msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
+msgstr[0] "%(used)s von %(available)s AP verbraucht, davon %(back)s von Zaubern zurückgegeben."
+msgstr[1] "%(used)s von %(available)s AP verbraucht, davon %(back)s von Zaubern zurückgegeben."
 
 #: .\chardata\templates\chardata\spells.html:46
 #, python-format
