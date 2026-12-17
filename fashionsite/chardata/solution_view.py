@@ -1027,6 +1027,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     best_turn_note = ''
     best_turn_casts = []
     best_turn_ap_used = None
+    best_turn_ap_given_back = 0
     best_turn_ap_available = None
     best_turn_reach = ''
     try:
@@ -1043,6 +1044,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 best_turn_later = _combo.get('later_total') or 0
                 best_turn_casts = _combo['casts']
                 best_turn_ap_used = _combo['ap_used']
+                best_turn_ap_given_back = _combo['ap_given_back']
                 best_turn_ap_available = _combo['ap_available']
                 best_turn_reach = reach_label(_combo.get('reach'))
                 # Same notes as the spell and compare pages
@@ -1061,6 +1063,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         best_turn_note = ''
         best_turn_casts = []
         best_turn_ap_used = None
+        best_turn_ap_given_back = 0
         best_turn_ap_available = None
         best_turn_reach = ''
 
@@ -1070,6 +1073,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'best_turn_note': best_turn_note,
               'best_turn_casts': best_turn_casts,
               'best_turn_ap_used': best_turn_ap_used,
+              'best_turn_ap_given_back': best_turn_ap_given_back,
               'best_turn_ap_available': best_turn_ap_available,
               'best_turn_reach': best_turn_reach,
               'resist_cap': percent_resist_cap(getattr(request, 'game_version', 'dofus3')),

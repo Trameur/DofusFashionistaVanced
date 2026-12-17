@@ -21214,7 +21214,7 @@ class SpellComboPageTests(TestCase):
 
         combo = _best_combo(char, get_solution(char), 'dofus3')
         self.assertTrue(combo['casts'])
-        self.assertLessEqual(combo['ap_used'], combo['ap_available'])
+        self.assertLessEqual(combo['ap_used'] - combo['ap_given_back'], combo['ap_available'])
         self.assertEqual(combo['casts'][-1]['running'], combo['total'])
         # The character's AP, capped at 12
         total_ap =dict(get_solution(char).get_stats_total())['ap']
@@ -21301,7 +21301,7 @@ class SpellComboPageTests(TestCase):
         after = buffed.json()['best_combo']
         self.assertTrue(before['casts'] and after['casts'])
         self.assertGreater(after['total'], before['total'])
-        self.assertLessEqual(after['ap_used'], after['ap_available'])
+        self.assertLessEqual(after['ap_used'] - after['ap_given_back'], after['ap_available'])
 
     def test_a_broken_buff_state_is_not_an_error(self):
         from django.test import Client

@@ -2,9 +2,12 @@
 """A damage turn spends the AP its casts surely give their caster in it, read from the client's rows, and nothing more."""
 import copy
 import random
+import re
 from types import SimpleNamespace
 from unittest import mock
 
+from django.template import Context, Template
+from django.template.loader import get_template
 from django.test import SimpleTestCase
 from django.utils import translation
 
@@ -573,3 +576,38 @@ class ThePanelSaysTheApACastGivesTests(SimpleTestCase):
     def test_a_cast_held_by_its_limit_says_so_when_the_ap_given_would_pay_one_more(self):
         castable = _by_id(castable_spells('Iop', TOP, 'dofus3'))[PRECIPITATION]
         self.assertIn(0, _limit_notes([castable], [(castable.name, 0)], {castable.name: 1}, 2))
+
+
+class TheSpellsPageFooterAddsUpItsCastsTests(SimpleTestCase):
+
+    def _footer(self, combo):
+        source = get_template('chardata/spells.html').template.source
+        span = re.search(r'<span class="best-combo-ap-note">.*?</span>', source, re.S).group(0)
+        return re.sub(r'<[^>]+>', '', Template('{% load i18n %}' + span).render(Context({'best_combo': combo})))
+
+    def _script_text(self, combo):
+        source = get_template('chardata/spells.html').template.source
+        panel = {name: Template('{% load i18n %}' + re.search(r'data-' + name + r'="(\{% blocktrans.*?\{% endblocktrans %\})"', source).group(1)).render(
+            Context({})) for name in ('ap-note', 'ap-note-back', 'ap-note-back-one')}
+        back = combo['ap_given_back']
+        text = panel['ap-note-back-one' if back == 1 else 'ap-note-back' if back else 'ap-note']
+        return (text.replace('__used__', str(combo['ap_used'])).replace('__available__', str(combo['ap_available']))
+                .replace('__back__', str(combo['ap_given_back'])))
+
+    def test_a_turn_with_ap_given_back_adds_up_the_casts_and_says_what_the_spells_gave(self):
+        combo = {'ap_used': 17, 'ap_available': 12, 'ap_given_back': 5}
+        with translation.override('fr'):
+            self.assertEqual('17 PA utilisés sur 12, dont 5 rendus par les sorts.', self._footer(combo))
+            self.assertEqual('17 PA utilisés sur 12, dont 5 rendus par les sorts.', self._script_text(combo))
+
+    def test_one_ap_given_back_is_said_in_the_singular(self):
+        combo = {'ap_used': 13, 'ap_available': 12, 'ap_given_back': 1}
+        with translation.override('fr'):
+            self.assertEqual('13 PA utilisés sur 12, dont 1 rendu par les sorts.', self._footer(combo))
+            self.assertEqual('13 PA utilisés sur 12, dont 1 rendu par les sorts.', self._script_text(combo))
+
+    def test_a_turn_without_ap_given_back_keeps_its_sentence(self):
+        combo = {'ap_used': 12, 'ap_available': 12, 'ap_given_back': 0}
+        with translation.override('fr'):
+            self.assertEqual('12 PA utilisés sur 12.', self._footer(combo))
+            self.assertEqual('12 PA utilisés sur 12.', self._script_text(combo))
