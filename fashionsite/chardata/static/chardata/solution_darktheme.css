@@ -82,6 +82,12 @@
 .solver-why-goal {
     color: #DDD;
 }
+.solution-history-entry-score-delta-positive {
+    color: #7fd08a;
+}
+.solution-history-entry-score-delta-negative {
+    color: #ff8f86;
+}
 .solution-history-message:not(:empty) {
     border-color: #ff8f86;
     background: #2a2a2a;
