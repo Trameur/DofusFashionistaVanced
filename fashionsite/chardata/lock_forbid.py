@@ -603,6 +603,10 @@ def get_all_exclusions_with_names(char, language):
 def get_all_exclusions_ids(char):
     return _get_all_exclusions(char)
 
+def get_every_excluded_row(char):
+    """The ids the solver may not wear: the excluded items with every other row of the same piece."""
+    return _every_row_of(_structure_of(char), _get_all_exclusions(char))
+
 def get_all_exclusions_en_names(char):
     return [_item_id_to_local_or_name(int(item_id), 'en')
             for item_id in _get_all_exclusions(char)]

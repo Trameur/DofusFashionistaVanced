@@ -33,7 +33,7 @@ from django.views.decorators.http import require_POST
 from chardata.inventory_solver import get_effective_stat_overrides
 from chardata.dracorune_locks import record_lock
 from chardata import piece_additions
-from chardata.lock_forbid import get_inclusions_dict, the_build_can_wear
+from chardata.lock_forbid import get_every_excluded_row, get_inclusions_dict, the_build_can_wear
 from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.own_value import swap_values, weights_input
 from chardata.solution import get_solution, set_solution
@@ -107,10 +107,12 @@ def _clear_of_the_other_pieces(char, structure, slot, items):
             if not elsewhere.intersection(getattr(item, 'not_worn_with', ()))]
 
 
-def _refused_last(char, slot, items):
-    """The same order, the pieces the game refuses beside the worn ones after all the others."""
+def _unusable_last(char, slot, items):
+    """The same order, then the items the build excludes, then the pieces the game refuses beside the worn ones."""
+    excluded = get_every_excluded_row(char)
     result = get_solution(char)
-    return items if result is None else sorted(items, key=result.refused_in(slot))
+    refused = result.refused_in(slot) if result is not None else lambda item: False
+    return sorted(items, key=lambda item: (refused(item), item.id in excluded))
 
 
 def _without_temporix_only(char, structure, items):
@@ -609,7 +611,7 @@ def get_items_to_exchange(request, char_id):
     items_to_exchange = _wearable_by_the_build(char, items_to_exchange)
     items_to_exchange = _clear_of_the_other_pieces(char, structure, slot,
                                                    items_to_exchange)
-    items_to_exchange = _refused_last(char, slot, items_to_exchange)
+    items_to_exchange = _unusable_last(char, slot, items_to_exchange)
 
     max_page = math.ceil(len(items_to_exchange) / 10.0)
 

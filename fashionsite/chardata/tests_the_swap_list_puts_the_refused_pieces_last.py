@@ -1,9 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The swap list puts the pieces the game refuses beside the worn ones after every wearable one, and its messages name things in the language of the page."""
+"""The swap list puts the items the build excludes and the pieces the game refuses beside the worn ones after every other one, and its messages name things in the language of the page."""
 import json
 from unittest import mock
 
 from chardata import item_exchange
+from chardata.lock_forbid import get_default_exclusions, set_exclusions_list_and_check_inclusions
 from chardata.min_stats import set_min_stats
 from chardata.solution import get_solution
 from chardata.tests_the_swap_list_is_in_the_order_of_the_build_score import _ASwapList
@@ -35,6 +36,7 @@ class _AFullSwapList(_ASwapList):
 
     def assert_refused_last(self, char, slot, refused_ids, **posted):
         """The refused rows are exactly those ids, all at the end, each group in the order of the score."""
+        set_exclusions_list_and_check_inclusions(char, [])
         rows = self.whole(char, slot, **posted)
         refused = [row[2] for row in rows]
         self.assertEqual(sorted(refused), refused)
@@ -117,6 +119,41 @@ class TheRefusedPiecesComeLastTests(_AFullSwapList):
                 self.assertEqual([], self.catalogue(version, 'Weapon', 200,
                                                     lambda item: item.weird_conditions['prysmaradite']))
         self.assertEqual(['weapon'], [slot for slot, kind in SLOT_NAME_TO_TYPE.items() if kind == 'Weapon'])
+
+
+class TheItemsTheBuildExcludesTests(_AFullSwapList):
+
+    def test_they_come_after_every_item_it_allows_and_stay_in_the_list(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.build(version, 200, vit=1, str=1)
+                self.wear(char)
+                default = set(get_default_exclusions(char))
+                set_exclusions_list_and_check_inclusions(char, [])
+                before = [row[0] for row in self.whole(char, 'ring1')]
+                excluded = set(before[:3]) | default & set(before)
+                set_exclusions_list_and_check_inclusions(char, sorted(excluded))
+                for item_id in sorted(excluded):
+                    excluded.update(get_structure(version).get_rows_of_the_same_item(item_id))
+                after = [row[0] for row in self.whole(char, 'ring1')]
+                self.assertEqual([one for one in before if one not in excluded]
+                                 + [one for one in before if one in excluded], after)
+
+    def test_a_piece_worn_on_the_other_hand_is_after_them(self):
+        char = self.build('dofus3', 60, vit=1, str=1)
+        worn, excluded = self.catalogue('dofus3', 'Ring', 60, lambda item: item.set)[:2]
+        self.wear(char, worn.id)
+        set_exclusions_list_and_check_inclusions(char, [excluded.id])
+        free = next(one.slot for one in get_solution(char).item_list
+                    if SLOT_NAME_TO_TYPE[one.slot] == 'Ring' and not one.item_added)
+        self.assertEqual([excluded.id, worn.id], [row[0] for row in self.whole(char, free)][-2:])
+
+    def test_an_excluded_weapon_is_last_in_the_order_of_the_hits_too(self):
+        char = self.build('dofus3', 40, str=1)
+        self.wear(char)
+        first = self.whole(char, 'weapon', order_by_stat='false')[0][0]
+        set_exclusions_list_and_check_inclusions(char, [first])
+        self.assertEqual(first, self.whole(char, 'weapon', order_by_stat='false')[-1][0])
 
 
 class TheMessagesSpeakTheLanguageOfThePageTests(_AFullSwapList):
