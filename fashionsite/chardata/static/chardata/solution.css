@@ -828,3 +828,20 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     font-size: 18px;
     font-weight: bold;
 }
+
+#popUpDiv .item-exchange-icon {
+    max-width: none !important;
+}
+
+html.fm-modern #popUpDiv .select-button-div button:disabled,
+html.fm-enhanced #popUpDiv .select-button-div button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    #popUpDiv .item-atrib-text, #popUpDiv .item-comp-text {
+        display: block;
+        padding-right: 0;
+    }
+}
