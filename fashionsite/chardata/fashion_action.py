@@ -735,6 +735,22 @@ def _beyond_weights_after_search(char, minimal, solve_input, found):
     return beyond if below(score, beyond['weights']) else None
 
 
+def _stored_set_stays(char, minimal, solve_input, found):
+    """Whether the stored set is worth more than the one its continued search found, each on its own readings: the prices of that search were read on neither."""
+    if not any(minimal.search.get(field) for field in ('objective_values', 'item_terms', 'crit_hinges',
+                                                       'range_hinges')):
+        return False
+    try:
+        weights = get_stats_weights(char, persist=False)
+        if not _counted_damage(minimal.search, char, weights):
+            return False
+        stored, other = own_values(char, (minimal, found), without_prices(solve_input, weights))
+        return beats(stored, other)
+    except Exception:
+        logger.exception('could not value the two sets of char %s', getattr(char, 'id', '?'))
+        return False
+
+
 def _guard_facts(plan):
     kind, percent = plan
     return {'kind': kind, 'percent': percent, 'balanced': None, 'kept': None,
@@ -1111,6 +1127,12 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline):
         else:
             minimal.search = dict(search, objective=before, bound=bound, limit=limit,
                                   rounds=rounds)
+        _save_search(request, char, blob, minimal)
+        return
+
+    if _stored_set_stays(char, minimal, solve_input, found):
+        minimal.solve_seconds = seconds
+        minimal.search = None if proven else dict(search, bound=bound, limit=limit, rounds=rounds)
         _save_search(request, char, blob, minimal)
         return
 
