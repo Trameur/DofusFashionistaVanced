@@ -6,12 +6,16 @@ import pickle
 from collections import namedtuple
 
 from chardata.crit_curve import _set_view, crit_hinges
+from chardata.min_stats import solver_maximums
 from chardata.range_hinges import range_hinges
 from chardata.spell_modifier_values import credited
+from chardata.stats_weights import get_stats_weights
+from chardata.util import character_own_stats
 from chardata.weapon_terms import VERSIONS, turn_per_point, weapon_hit_terms
-from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, get_stat_maximum
+from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, STATS_NAMES, get_stat_maximum
 from fashionistapulp.item_effects import effect_term, load_effect_table, played_characteristics
-from fashionistapulp.model import EFFECT_WEIGHT_KEYS, MAXIMUM_TRUNCATE, _minimum_bound
+from fashionistapulp.model import (EFFECT_WEIGHT_KEYS, MAXIMUM_TRUNCATE, ModelInput, _minimum_bound,
+                                   effect_terms_without_a_table)
 from fashionistapulp.passives import passives_in_lines
 from fashionistapulp.structure import get_current_game_version, get_structure
 
@@ -46,6 +50,15 @@ def without_prices(solve_input, weights):
     plain.objective_values = weights
     plain.item_terms, plain.crit_hinges, plain.range_hinges = {}, (), ()
     return plain
+
+
+def weights_input(char, solution):
+    """The weights, maximums and level of char now, with the points, scrolls and options kept on the set of solution: what objective_of reads, without a request or a write."""
+    kept = solution.input
+    base = {name: kept['base_stats_by_attr'].get(name, 0) for name, _key in STATS_NAMES}
+    base.update(character_own_stats(char.level, char.char_class, get_current_game_version()))
+    return ModelInput(char.level, base, {}, {}, set(), get_stats_weights(char, persist=False),
+                      kept.get('options') or {}, char.char_class, 0, maximum_stats=solver_maximums(char))
 
 
 def solver_stats(solution, model_input):
@@ -94,14 +107,18 @@ def _effects_value(worn, sets, weights, level):
         return 0
     structure = get_structure()
     table = load_effect_table(get_current_game_version())
+    if table is None:
+        return sum(term for item_id, term in effect_terms_without_a_table(structure, weights, level).items()
+                   if item_id in worn)
     given = _given_passives(worn, sets)
+    counted = worn.union(*(structure.passive_sources[spell_id].items for spell_id in given))
     value = 0
     for key, entry in table['items'].items():
         if key.startswith('site:'):
             item = structure.get_item_by_id(int(key[len('site:'):]))
         else:
             item = structure.get_item_by_ankama_id(int(key))
-        if item is None:
+        if item is None or item.id not in counted:
             continue
         passives = set(passives_in_lines(item.localized_extras))
         shared = next(iter(passives)) if len(passives) == 1 else None

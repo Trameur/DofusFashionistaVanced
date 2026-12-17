@@ -624,7 +624,7 @@
             {% if has_build_score %}
             <tr class="solution-build-score-row">
                 <td colspan="4">
-                    <div class="solution-build-score" title="{% trans "Weighted by this build's stat values." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">
+                    <div class="solution-build-score" title="{% trans "Total stats, points included, weighted by this build's values up to the caps and maximums, plus the special effects the solver counts." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">
                         <span class="solution-build-score-label">{% trans "Build score" %}</span>
                         <span class="solution-build-score-value">{{ build_score }}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
                     </div>

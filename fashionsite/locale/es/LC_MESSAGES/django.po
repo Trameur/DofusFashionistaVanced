@@ -6113,8 +6113,8 @@ msgid "Base"
 msgstr "Base"
 
 #: .\chardata\templates\chardata\solution.html:399
-msgid "Weighted by this build's stat values."
-msgstr "Ponderada con los valores de estadísticas de este build."
+msgid "Total stats, points included, weighted by this build's values up to the caps and maximums, plus the special effects the solver counts."
+msgstr "Estadísticas totales, puntos incluidos, ponderadas con los valores de este build hasta los topes y los máximos, más los efectos especiales que cuenta el solver."
 
 #: chardata/templates/chardata/solution.html
 #, python-format

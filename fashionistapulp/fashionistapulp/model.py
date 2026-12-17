@@ -22,6 +22,7 @@ import logging
 import math
 import time
 from copy import deepcopy
+from types import SimpleNamespace
 
 from . import dracorune_terms, dracorunes, transcendence
 from .transcendence_terms import (TRANSCENDENCE_VERSIONS, class_key, copy_runes,
@@ -3414,6 +3415,19 @@ class Model:
     def get_search_state(self):
         """See LpProblem2.get_search_state. Call before return_model."""
         return self.problem.get_search_state()
+
+
+def effect_terms_without_a_table(structure, weights, level):
+    """{item id: objective term} of the item effects the solver counts on a version with no effect table."""
+    terms = {}
+
+    def add(_category, item_id, term):
+        terms[item_id] = terms.get(item_id, 0) + term
+
+    model = Model.__new__(Model)
+    model.structure, model.problem = structure, SimpleNamespace(add_to_of=add)
+    model.add_weird_item_weights_to_objective_funcion(weights, level)
+    return terms
 
 
 class ModelInput(object):

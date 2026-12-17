@@ -17,9 +17,11 @@ from django.db import connection
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
+from chardata.own_value import objective_of, weights_input
 from chardata.presets import counts_damage
 from chardata.turn_reach import turn_distance, turn_reach
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, worn_weapon_hits
+from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS
 from fashionistapulp.structure import (get_current_game_version, get_structure,
                                        set_current_game_version)
 
@@ -198,8 +200,23 @@ def store_weapon_hits(char, minimal):
         logger.exception('could not keep the weapon hits of char %s', getattr(char, 'id', '?'))
 
 
+def _weights_objective(char, solution, game_version):
+    """What the solver's objective gives the set for the build's weights, in whole points, None when they are all zero."""
+    previous_game_version = get_current_game_version()
+    set_current_game_version(game_version)
+    try:
+        model_input = weights_input(char, solution)
+        if not any(weight for key, weight in model_input.objective_values.items()
+                   if key not in NON_STAT_WEIGHT_KEYS):
+            return None
+        objective = objective_of(solution, model_input)
+        return int(round(objective)) if math.isfinite(objective) else None
+    finally:
+        set_current_game_version(previous_game_version)
+
+
 def project_build_score(char, solution, cached_only=False, stored_only=False):
-    """The BuildScore of a set on the build's weights, None without one; cached_only and stored_only never read the weapon hits, up to seconds a set."""
+    """The BuildScore of a set: the solver's weights objective plus the weapon hits, None without one; cached_only and stored_only never read the weapon hits, up to seconds a set."""
     if solution is None or not char.stats_weight:
         return None
     try:
@@ -210,11 +227,9 @@ def project_build_score(char, solution, cached_only=False, stored_only=False):
         return None
     try:
         game_version = getattr(char, 'game_version', None) or 'dofus3'
-        score = calculate_score_from_stats(
-            _get_stats_gear_for_version(solution, game_version),
-            weights,
-            game_version)
+        score = _weights_objective(char, solution, game_version)
     except Exception:
+        logger.exception('could not score a set of char %s', getattr(char, 'id', '?'))
         return None
     if score is None:
         return None

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The build score is the weighted stats plus what the hits of the worn weapon add to the best turn, for every set of a build whose priority is Damage."""
+"""The build score is the weights objective of the set plus what the hits of the worn weapon add to the best turn, for every set of a build whose priority is Damage."""
 import pickle
 import re
 from types import SimpleNamespace
@@ -14,10 +14,11 @@ from chardata.coaching_view import create_build
 from chardata.lock_forbid import set_excluded, set_item_included
 from chardata.models import SolutionGeneration
 from chardata.options import set_setup_choices
+from chardata.own_value import objective_of, weights_input
 from chardata.presets import PRIORITIES, WEIGHTS_ONLY_OPTION
 from chardata.solution import get_solution, get_solution_from_minimal
-from chardata.solution_history import record_solution_generation
-from chardata.solution_scores import calculate_score_from_stats, project_build_score
+from chardata.solution_history import get_generation_solution, record_solution_generation
+from chardata.solution_scores import project_build_score
 from chardata.stats_weights import get_stats_weights, set_stats_weights
 from chardata.weapon_terms import weapon_hit_terms
 from fashionistapulp.dofus_constants import STATS_NAMES
@@ -72,7 +73,7 @@ class _AnIop(TestCase):
         self.char.save()
 
     def weights_alone(self, solution):
-        return calculate_score_from_stats(solution.get_stats_gear(), get_stats_weights(self.char), 'dofus3')
+        return int(round(objective_of(solution, weights_input(self.char, solution))))
 
     def page(self, language='', path='solution/%d/'):
         response = self.client.get('%s/%s' % (language, path % self.char.pk), HTTP_ACCEPT_LANGUAGE='en')
@@ -109,18 +110,18 @@ class TheScoreOfASetTests(_AnIop):
                 caches['best_turn'].clear()
                 self.assertEqual(free, project_build_score(self.char, self.solved()))
 
-    def test_a_set_without_a_weapon_or_a_played_element_or_on_another_version_keeps_the_old_score(self):
+    def test_a_set_without_a_weapon_or_a_played_element_or_on_another_version_has_no_hits(self):
         self.wear(None)
         self.assertEqual(0, project_build_score(self.char, get_solution(self.char)).weapon_hits)
         self.wear(GALLOWS_OF_EPHEDRYA)
         solution = get_solution(self.char)
         with mock.patch(HITS, side_effect=AssertionError('read')):
-            other = SimpleNamespace(stats_weight=self.char.stats_weight, game_version='beta')
+            other = SimpleNamespace(stats_weight=self.char.stats_weight, game_version='beta', level=200,
+                                    char_class='Iop', minimum_stats=b'', options=b'', aspects=b'')
             self.assertEqual(0, project_build_score(other, solution).weapon_hits)
         self.char.stats_weight = pickle.dumps({'vit': 1, 'ap': 10})
         score = project_build_score(self.char, solution)
-        self.assertEqual((0, calculate_score_from_stats(solution.get_stats_gear(), {'vit': 1, 'ap': 10}, 'dofus3')),
-                         (score.weapon_hits, score.total))
+        self.assertEqual((0, self.weights_alone(solution)), (score.weapon_hits, score.total))
 
 
 class TheHitsAreReadOnceTests(_AnIop):
@@ -203,7 +204,7 @@ class ThePageTests(_AnIop):
                 self.assertEqual((bool(hits), bool(hits)), (bool(TILE.findall(page)), bool(CLASSIC.findall(page))))
                 self.assertEqual((bool(hits), bool(hits)), (read.called, keyed.called))
                 entry, = response.context['generation_history']
-                other = get_solution_from_minimal(self.char, _minimal(CHAOTIC_SCYTHE))
+                other = get_solution_from_minimal(self.char, _minimal(CHAOTIC_SCYTHE), refresh_base_stats=False)
                 self.assertEqual(self.weights_alone(other) + hits, entry['score'])
                 self.assertEqual(self.weights_alone(other) - alone, entry['score_delta'])
 
@@ -214,7 +215,7 @@ class ThePageTests(_AnIop):
         self.assertEqual([], TILE.findall(page) + CLASSIC.findall(page))
         self.assertNotIn('Weapon hits count', page)
 
-    def test_hits_that_cannot_be_read_leave_the_old_score(self):
+    def test_hits_that_cannot_be_read_leave_the_weights_alone(self):
         record_solution_generation(self.char, _minimal(GALLOWS_OF_EPHEDRYA))
         with mock.patch(HITS, side_effect=ValueError('unreadable')), \
                 self.assertLogs('chardata.solution_scores', 'ERROR'):
@@ -253,8 +254,8 @@ class TheHistoryTests(_AnIop):
 
     def test_the_differences_compare_totals_with_totals(self):
         response, history = self.history({GALLOWS_OF_EPHEDRYA: 100.0, CHAOTIC_SCYTHE: 4000.0})
-        weights = {row.id: self.weights_alone(get_solution_from_minimal(self.char, _minimal(weapon)))
-                   for row, weapon in ((self.same, GALLOWS_OF_EPHEDRYA), (self.other, CHAOTIC_SCYTHE))}
+        weights = {row.id: self.weights_alone(get_generation_solution(self.char, row))
+                   for row in (self.same, self.other)}
         self.assertEqual(weights[self.same.id] + 100, response.context['build_score'])
         self.assertEqual(0, history[self.same.id]['score_delta'])
         self.assertEqual(weights[self.other.id] + 4000, history[self.other.id]['score'])

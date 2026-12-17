@@ -6499,11 +6499,17 @@ class BuildScoreTests(SimpleTestCase):
         from types import SimpleNamespace
 
         from chardata.solution_scores import calculate_project_build_score
+        from chardata.util import character_own_stats
         from fashionistapulp.structure import (get_current_game_version,
                                                set_current_game_version)
 
         class VersionAwareSolution:
             seen_game_version = None
+            input = {'options': {}, 'base_stats_by_attr': {}}
+            item_list = sets = ()
+
+            def get_stats(self):
+                return None
 
             def get_stats_gear(self):
                 self.seen_game_version = get_current_game_version()
@@ -6513,12 +6519,12 @@ class BuildScoreTests(SimpleTestCase):
         self.addCleanup(set_current_game_version, 'dofus3')
         solution = VersionAwareSolution()
         char = SimpleNamespace(
-            stats_weight=_pickle.dumps({'ap': 1}),
-            game_version='retro')
+            stats_weight=_pickle.dumps({'ap': 1}), minimum_stats=b'', options=b'', aspects=b'',
+            char_class='Iop', level=200, game_version='retro')
 
         score = calculate_project_build_score(char, solution)
 
-        self.assertEqual(score, 1)
+        self.assertEqual(score, 1 + character_own_stats(200, 'Iop', 'retro')['AP'])
         self.assertEqual(solution.seen_game_version, 'retro')
         self.assertEqual(get_current_game_version(), 'dofus3')
 
