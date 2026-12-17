@@ -56,6 +56,7 @@ def get_solution_from_minimal(char, minimal_solution, refresh_base_stats=True):
             minimal_solution, stat_overrides,
             weapon_forge.read_choice(getattr(char, 'weapon_forge', '')))
         result.wearer = Wearer.of(char)
+        result.weapon_hits = getattr(minimal_solution, 'weapon_hits', None)
         return result
     return None
 

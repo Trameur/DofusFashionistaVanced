@@ -56,6 +56,7 @@ from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
 from chardata.solution_history import record_solution_generation
 from chardata.solution_memory import DatabaseSolutionMemory, _beats
+from chardata.solution_scores import store_weapon_hits
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
                                             turn_changers)
 from chardata.stats_weights import get_stats_weights
@@ -494,6 +495,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                               started + _budget_seconds(), spells, store=store)
 
     _bind_search(result, model_input, plan, search_turn(char))
+    store_weapon_hits(char, result)
     (store or _store_set)(char, stats, result)
     return _to_the_set(request, char, spells)
 
@@ -569,7 +571,9 @@ def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline
         cause = 'proof'
     elif (closest['state'] == 'found' and cause == 'time' and closest['meets_all']
           and closest.get('tie_break')):
-        (store or _store_set)(char, closest['stats'], _answer_of(char, model_input, closest))
+        answer = _answer_of(char, model_input, closest)
+        store_weapon_hits(char, answer)
+        (store or _store_set)(char, closest['stats'], answer)
         return _to_the_set(request, char, spells)
     remember_failure(request, char, key, dict(closest, cause=cause, seconds=seconds,
                                               attempt=attempt or 0))
@@ -1001,7 +1005,9 @@ def keep_closest_set(request, char_id):
     entry = read_failure(request, char, model_input) if model_input is not None else None
     if entry is None or entry.get('state') != 'found':
         return HttpResponseRedirect(version_reverse(request, 'infeasible', char.id) + '?gone=1')
-    _store_set(char, entry['stats'], closest_minimal(entry, model_input))
+    closest = closest_minimal(entry, model_input)
+    store_weapon_hits(char, closest)
+    _store_set(char, entry['stats'], closest)
     forget_failure(request, char)
     remove_cache_for_char(char.id)
     return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
@@ -1121,6 +1127,7 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline):
     if isinstance(getattr(minimal, 'guard', None), dict):
         found.guard = _guard_after_search(char, minimal.guard, found)
     _keep_in_memory(solve_input, stats, found, proven or time_limit is None)
+    store_weapon_hits(char, found)
     _save_search(request, char, blob, found, stats)
 
 
@@ -1170,6 +1177,7 @@ def _keep_in_memory(solve_input, stats, result, create):
     shared = copy.copy(result)
     shared.__dict__.pop('guard', None)
     shared.__dict__.pop('beyond_weights', None)
+    shared.__dict__.pop('weapon_hits', None)
     if getattr(shared, 'search', None):
         shared.search = dict(
             {key: value for key, value in shared.search.items() if key not in ('key', 'plan', 'turn')},

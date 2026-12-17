@@ -984,7 +984,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                     logger.exception('Failed to build the og description '
                                      '(char %s)', char.id)
             build_check = _build_check(char, _sol_for_text)
-            build_score = project_build_score(char, _sol_for_text)
+            build_score = project_build_score(char, _sol_for_text, stored_only=is_guest)
     except Exception:
         share_text = ''
         og_description = ''

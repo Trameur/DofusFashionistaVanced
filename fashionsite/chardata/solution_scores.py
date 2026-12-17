@@ -15,6 +15,7 @@ from collections import namedtuple
 from django.core.cache import caches
 from django.db import connection
 
+from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from chardata.presets import counts_damage
 from chardata.turn_reach import turn_distance, turn_reach
@@ -140,15 +141,15 @@ def _get_stats_gear_for_version(solution, game_version=None):
 def _weapon_hits_key(char, solution, weights, game_version):
     worn = sorted((piece.slot, piece.id) for piece in solution.item_list if piece.item_added)
     options = (getattr(solution, 'input', None) or {}).get('options') or {}
-    parts = (WEAPON_HITS_REVISION, game_version, current_data_version(game_version),
+    parts = (WEAPON_HITS_REVISION, game_version,
              char.char_class, char.level, turn_reach(char), turn_distance(char),
              getattr(char, 'weapon_forge', '') or '', bool(options.get('temporix')),
              sorted(weights.items()), worn, sorted(solution.get_stats_total().items()))
     return 'weapon_hits:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
 
 
-def _weapon_hits(char, solution, weights, game_version, cached_only):
-    """What the hits of the worn weapon add to the score, in whole points: 0 when the build does not count damage, None when they cannot be read or, with cached_only, were not read yet."""
+def _weapon_hits(char, solution, weights, game_version, cached_only=False, stored_only=False):
+    """What the hits of the worn weapon add to the score, in whole points: 0 when the build does not count damage, None when they cannot be read or, with cached_only, were not read yet; stored_only takes the ones the search kept with the set, on any data version, or None."""
     if game_version not in WEAPON_HIT_VERSIONS:
         return 0
     previous_game_version = get_current_game_version()
@@ -157,6 +158,13 @@ def _weapon_hits(char, solution, weights, game_version, cached_only):
         if not counts_damage(char):
             return 0
         key = _weapon_hits_key(char, solution, weights, game_version)
+        data_version = current_data_version(game_version)
+        stored_key, stored_version, stored_hits = getattr(solution, 'weapon_hits', None) or (None,) * 3
+        if stored_key == key and (stored_only or stored_version == data_version):
+            return stored_hits
+        if stored_only:
+            return None
+        key = '%s:%s' % (key, data_version)
         hits = caches['best_turn'].get(key)
         if hits is None and not cached_only:
             hits = int(round(worn_weapon_hits(char, solution, weights)))
@@ -169,8 +177,29 @@ def _weapon_hits(char, solution, weights, game_version, cached_only):
         set_current_game_version(previous_game_version)
 
 
-def project_build_score(char, solution, cached_only=False):
-    """The BuildScore of a set on the build's weights, None without one; cached_only never reads the weapon hits, up to seconds a set."""
+def store_weapon_hits(char, minimal):
+    """Keeps on the set a search found what its weapon hits add to the score, for the views that never read them."""
+    from chardata.solution import get_solution_from_minimal
+    game_version = char.game_version
+    if game_version not in WEAPON_HIT_VERSIONS:
+        return
+    try:
+        weights = read_char_blob(char.stats_weight, None, 'stats_weight', char)
+        if not isinstance(weights, dict) or not counts_damage(char):
+            return
+        solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(minimal)),
+                                             refresh_base_stats=False)
+        hits = _weapon_hits(char, solution, weights, game_version)
+        if hits is not None:
+            # A plain tuple: the stored set must load in a release that lacks this module's names
+            minimal.weapon_hits = (_weapon_hits_key(char, solution, weights, game_version),
+                                   current_data_version(game_version), hits)
+    except Exception:
+        logger.exception('could not keep the weapon hits of char %s', getattr(char, 'id', '?'))
+
+
+def project_build_score(char, solution, cached_only=False, stored_only=False):
+    """The BuildScore of a set on the build's weights, None without one; cached_only and stored_only never read the weapon hits, up to seconds a set."""
     if solution is None or not char.stats_weight:
         return None
     try:
@@ -189,7 +218,7 @@ def project_build_score(char, solution, cached_only=False):
         return None
     if score is None:
         return None
-    hits = _weapon_hits(char, solution, weights, game_version, cached_only)
+    hits = _weapon_hits(char, solution, weights, game_version, cached_only, stored_only)
     return BuildScore(score + (hits or 0), hits)
 
 
