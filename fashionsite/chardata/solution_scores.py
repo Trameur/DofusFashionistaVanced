@@ -9,11 +9,9 @@ import hashlib
 import logging
 import math
 import pickle
-import threading
 from collections import namedtuple
 
 from django.core.cache import caches
-from django.db import connection
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
@@ -32,8 +30,6 @@ WEAPON_HITS_CACHE_SECONDS = 6 * 60 * 60
 
 #: total counts weapon_hits, None when they are not known
 BuildScore = namedtuple('BuildScore', 'total weapon_hits')
-
-_background_reading = threading.Lock()
 
 # Build-agnostic score for public/shared build cards, on the same scale as the
 # item stat weights.
@@ -247,26 +243,6 @@ def score_difference(score, other):
     if score is None or other is None or None in (score.weapon_hits, other.weapon_hits):
         return None
     return score.total - other.total
-
-
-def _read_weapon_hits(char, solutions):
-    try:
-        for solution in solutions:
-            project_build_score(char, solution)
-    finally:
-        _background_reading.release()
-        connection.close()
-
-
-def read_weapon_hits_in_background(char, solutions):
-    """Caches the weapon hits of the sets for the next view, one build at a time per process."""
-    if not solutions or not _background_reading.acquire(blocking=False):
-        return
-    try:
-        threading.Thread(target=_read_weapon_hits, args=(char, solutions), daemon=True).start()
-    except RuntimeError:
-        _background_reading.release()
-        logger.warning('could not start reading the weapon hits of char %s', char.id, exc_info=True)
 
 
 def calculate_public_build_score(solution, game_version=None):

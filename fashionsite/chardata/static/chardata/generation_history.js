@@ -94,6 +94,24 @@
         });
     }
 
+    function fillScores() {
+        var waiting = list.querySelector('[data-score-url]');
+        if (!waiting) {
+            return;
+        }
+        fetch(waiting.dataset.scoreUrl, {credentials: 'same-origin'})
+            .then(function (response) {
+                return response.ok ? response.json() : {html: ''};
+            })
+            .catch(function () {
+                return {html: ''};
+            })
+            .then(function (answer) {
+                waiting.outerHTML = answer.html;
+                fillScores();
+            });
+    }
+
     list.addEventListener('click', function (event) {
         var button = event.target.closest('.solution-history-icon');
         if (!button) {
@@ -126,4 +144,5 @@
             closeRename(event.target.form.parentNode, true);
         }
     });
+    fillScores();
 })();

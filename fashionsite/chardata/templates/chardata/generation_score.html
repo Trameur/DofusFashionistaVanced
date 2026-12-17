@@ -1,0 +1,15 @@
+{% load i18n %}{% if generation.has_score %}
+<div class="solution-history-entry-score">
+    <span>{% trans "Build score" %}</span>
+    <strong class="fm-classic-only">{{ generation.score }}</strong><strong class="fm-modern-only">{{ generation.score|floatformat:"0g" }}</strong>
+    {% if generation.has_score_delta %}
+    <span class="solution-history-entry-score-delta solution-history-entry-score-delta-{{ generation.score_delta_class }} fm-classic-only">
+        {{ generation.score_delta_text }} <span>{% trans "vs current" %}</span>
+    </span><span class="solution-history-entry-score-delta solution-history-entry-score-delta-{{ generation.score_delta_class }} fm-modern-only">{% if generation.score_delta > 0 %}+{% endif %}{{ generation.score_delta|floatformat:"0g" }} <span>{% trans "vs current" %}</span></span>
+    {% endif %}
+</div>
+{% elif generation.score_pending %}
+<div class="solution-history-entry-score" data-score-url="{{ generation.score_url }}" aria-busy="true">
+    <span>{% trans "Build score" %}</span> <span>&hellip;</span>
+</div>
+{% endif %}

@@ -7,7 +7,7 @@ from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.cache import caches
-from django.test import RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase
 
 from chardata import solution_scores
 from chardata.coaching_view import create_build
@@ -29,16 +29,9 @@ CHAOTIC_SCYTHE = 26011
 GALLOWS_OF_EPHEDRYA = 27545
 WEIGHTS = {'str': 10, 'int': 0, 'cha': 0, 'agi': 0, 'ch': 20, 'cridam': 5, 'range': 50, 'vit': 1}
 HITS = 'chardata.solution_scores.worn_weapon_hits'
-THREAD = 'chardata.solution_scores.threading.Thread'
 TILE = re.compile(r'<span[^>]*class="fm-sol-num-later"[^>]*>([^<]*weapon hits|dont [^<]*)</span>')
+PENDING = re.compile(r'data-score-url="([^"]+)"')
 CLASSIC = re.compile(r'<span[^>]*class="solution-turn-later"[^>]*>([^<]*weapon hits|dont [^<]*)</span>')
-
-
-class _AtOnce(object):
-    """A thread whose work is done when start returns."""
-
-    def __init__(self, target, args=(), daemon=None):
-        self.start = lambda: target(*args)
 
 
 def _minimal(weapon_id, strength=995):
@@ -56,9 +49,6 @@ class _AnIop(TestCase):
         self.addCleanup(set_current_game_version, 'dofus3')
         caches['best_turn'].clear()
         self.addCleanup(caches['best_turn'].clear)
-        threads = mock.patch(THREAD, _AtOnce)
-        threads.start()
-        self.addCleanup(threads.stop)
         self.owner = User.objects.create_user('scorer', 'scorer@test.local', 'pw-42-solid')
         self.client.force_login(self.owner)
         request = RequestFactory().get('/')
@@ -79,6 +69,10 @@ class _AnIop(TestCase):
         response = self.client.get('%s/%s' % (language, path % self.char.pk), HTTP_ACCEPT_LANGUAGE='en')
         self.assertEqual(200, response.status_code)
         return response, response.content.decode('utf-8').replace('&#x27;', "'").replace('&#39;', "'")
+
+    def fill(self, page):
+        """What the script of the page is answered for each score it lacks."""
+        return [self.client.get(url).json()['html'] for url in PENDING.findall(page)]
 
 
 class TheScoreOfASetTests(_AnIop):
@@ -197,7 +191,7 @@ class ThePageTests(_AnIop):
                                       side_effect=solution_scores._weapon_hits_key) as keyed:
                 caches['best_turn'].clear()
                 set_setup_choices(self.char, {'priority': key, WEIGHTS_ONLY_OPTION: ticked})
-                self.page()
+                self.fill(self.page()[1])
                 response, page = self.page()
                 hits = 0 if ticked else 3238
                 self.assertEqual(alone + hits, response.context['build_score'])
@@ -220,6 +214,8 @@ class ThePageTests(_AnIop):
         with mock.patch(HITS, side_effect=ValueError('unreadable')), \
                 self.assertLogs('chardata.solution_scores', 'ERROR'):
             response, page = self.page()
+            answers = self.fill(page)
+        self.assertEqual([''], [answer.strip() for answer in answers])
         self.assertEqual(self.weights_alone(get_solution(self.char)), response.context['build_score'])
         self.assertEqual([], TILE.findall(page) + CLASSIC.findall(page))
         self.assertEqual([(False, False)], [(entry['has_score'], entry['has_score_delta'])
@@ -248,7 +244,7 @@ class TheHistoryTests(_AnIop):
                 raise value
             return value
         with mock.patch(HITS, side_effect=worn_hits):
-            self.page(path=path)
+            self.fill(self.page(path=path)[1])
             response = self.page(path=path)[0]
         return response, {entry['id']: entry for entry in response.context['generation_history']}
 
@@ -276,26 +272,42 @@ class TheHistoryTests(_AnIop):
         for field in ('has_score', 'has_score_delta'):
             self.assertEqual((True, False), (history[self.same.id][field], history[self.other.id][field]))
 
-    def test_the_first_view_reads_the_current_set_alone_and_leaves_the_others_to_the_background(self):
-        with mock.patch(HITS, return_value=100.0) as read, mock.patch(THREAD) as thread:
-            self.addCleanup(solution_scores._background_reading.release)
+    def test_a_view_reads_the_current_set_alone_and_the_page_asks_for_the_others(self):
+        with mock.patch(HITS, return_value=100.0) as read:
             for _view in range(2):
-                response = self.page()[0]
+                response, page = self.page()
                 entries = {entry['id']: entry for entry in response.context['generation_history']}
-                self.assertEqual((True, False), (entries[self.same.id]['has_score'],
-                                                 entries[self.other.id]['has_score']))
-        self.assertEqual(1, read.call_count)
-        self.assertEqual(1, thread.call_count)
+                self.assertEqual([(True, False), (False, True)],
+                                 [(entries[row.id]['has_score'], entries[row.id]['score_pending'])
+                                  for row in (self.same, self.other)])
+                self.assertEqual([entries[self.other.id]['score_url']], PENDING.findall(page))
+            self.assertEqual(1, read.call_count)
 
-    def test_a_background_reading_ends_by_letting_the_next_one_start(self):
-        with mock.patch(HITS, side_effect=ValueError('unreadable')), \
-                self.assertLogs('chardata.solution_scores', 'ERROR'):
-            self.page()
-        self.assertFalse(solution_scores._background_reading.locked())
+    def test_the_answer_is_the_line_the_next_view_shows(self):
+        for language in ('', '/fr'):
+            with self.subTest(language=language), mock.patch(HITS, return_value=4000.0):
+                caches['best_turn'].clear()
+                answer, = self.fill(self.page(language)[1])
+                shown, page = self.page(language)
+                entry, = (entry for entry in shown.context['generation_history'] if entry['id'] == self.other.id)
+                self.assertIn('<strong class="fm-classic-only">%d</strong>' % entry['score'], answer)
+                self.assertIn('%+d' % entry['score_delta'], answer)
+                self.assertIn(('vs current', 'vs actuel')[bool(language)], answer)
+                self.assertEqual(''.join(answer.split()) in ''.join(page.split()), True)
+                self.assertEqual([], PENDING.findall(page))
+
+    def test_the_score_of_a_past_set_is_for_the_owner_of_its_build(self):
+        url = '/generationscore/%d/%d/' % (self.char.pk, self.other.id)
+        stranger = Client()
+        stranger.force_login(User.objects.create_user('passerby', 'passerby@test.local', 'pw-42-solid'))
+        with mock.patch(HITS, return_value=100.0) as read:
+            self.assertEqual([403, 403], [client.get(url).status_code for client in (Client(), stranger)])
+            self.assertEqual(404, self.client.get(url.replace('/%d/' % self.other.id, '/99999999/')).status_code)
+        self.assertFalse(read.called)
 
     def test_showing_the_scores_writes_nothing(self):
         before = (type(self.char).objects.values().get(pk=self.char.pk),
                   list(SolutionGeneration.objects.values()))
-        self.page()
+        self.assertEqual(1, len(self.fill(self.page()[1])))
         self.assertEqual(before, (type(self.char).objects.values().get(pk=self.char.pk),
                                   list(SolutionGeneration.objects.values())))

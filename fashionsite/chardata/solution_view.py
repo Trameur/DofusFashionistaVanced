@@ -14,9 +14,10 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-from django.http import Http404, HttpResponseBadRequest, HttpResponseRedirect
+from django.http import Http404, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
 from django.db import transaction
 from django.db.models import Count
 from django.core.cache import cache
@@ -73,7 +74,7 @@ from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SE
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
                                        recent_generations, restore_generation_points)
-from chardata.solution_scores import (project_build_score, read_weapon_hits_in_background,
+from chardata.solution_scores import (project_build_score,
                                       score_difference)
 from chardata.spell_buffs import compute_full_buff_stats
 from django.utils.formats import number_format
@@ -781,6 +782,44 @@ def _score_delta_text(delta):
     return '+%d' % delta if delta > 0 else str(delta)
 
 
+def _generation_score(char, solution, current_score, cached_only=False):
+    """The score of a past set and its difference with the current one, as the page shows them; score_pending when cached_only left the weapon hits unread."""
+    build_score = None
+    score_delta = None
+    pending = False
+    try:
+        build_score = project_build_score(char, solution, cached_only=cached_only)
+        if build_score is not None and build_score.weapon_hits is None:
+            pending = cached_only
+            build_score = None
+        score_delta = score_difference(build_score, current_score)
+    except Exception:
+        build_score = None
+        score_delta = None
+    score_delta_class = 'same'
+    if score_delta is not None:
+        if score_delta > 0:
+            score_delta_class = 'positive'
+        elif score_delta < 0:
+            score_delta_class = 'negative'
+    return {
+        'score': build_score.total if build_score is not None else None,
+        'has_score': build_score is not None,
+        'score_pending': pending,
+        'score_delta': score_delta,
+        'score_delta_text': _score_delta_text(score_delta) if score_delta is not None else '',
+        'score_delta_class': score_delta_class,
+        'has_score_delta': score_delta is not None,
+    }
+
+
+def _current_score(char, current_solution=None):
+    try:
+        return project_build_score(char, (current_solution or get_solution)(char))
+    except Exception:
+        return None
+
+
 def _build_generation_history(request, char, current_generation=None, current_score=None,
                               current_solution=None):
     generations = recent_generations(char)
@@ -788,43 +827,19 @@ def _build_generation_history(request, char, current_generation=None, current_sc
             generation.id == current_generation.id for generation in generations):
         generations.append(current_generation)
     if current_score is None:
-        try:
-            current_score = project_build_score(
-                char, (current_solution or get_solution)(char))
-        except Exception:
-            current_score = None
+        current_score = _current_score(char, current_solution)
     entries = []
-    unread = []
     for generation in generations:
-        solution = None
-        build_score = None
-        score_delta = None
         try:
             solution = get_generation_solution(char, generation)
-            build_score = project_build_score(char, solution, cached_only=True)
-            if build_score is not None and build_score.weapon_hits is None:
-                unread.append(solution)
-                build_score = None
-            score_delta = score_difference(build_score, current_score)
         except Exception:
-            build_score = None
-            score_delta = None
+            solution = None
         compare_id = _generation_compare_id(generation)
-        score_delta_class = 'same'
-        if score_delta is not None:
-            if score_delta > 0:
-                score_delta_class = 'positive'
-            elif score_delta < 0:
-                score_delta_class = 'negative'
         entries.append({
+            **_generation_score(char, solution, current_score, cached_only=True),
             'id': generation.id,
             'created_time': generation.created_time,
-            'score': build_score.total if build_score is not None else None,
-            'has_score': build_score is not None,
-            'score_delta': score_delta,
-            'score_delta_text': _score_delta_text(score_delta) if score_delta is not None else '',
-            'score_delta_class': score_delta_class,
-            'has_score_delta': score_delta is not None,
+            'score_url': version_reverse(request, 'generation_score', char.id, generation.id),
             'preview_items': get_generation_preview_items(generation),
             'view_url': version_reverse(request, 'solution_generation', char.id, generation.id),
             'restore_url': version_reverse(request, 'restore_generation', char.id, generation.id),
@@ -839,8 +854,21 @@ def _build_generation_history(request, char, current_generation=None, current_sc
                 current_generation is not None and current_generation.id == generation.id),
             'is_broken': solution is None,
         })
-    read_weapon_hits_in_background(char, unread)
     return entries
+
+
+def generation_score(request, char_id, generation_id):
+    """The score line of one past set, its weapon hits read: up to seconds, so the page asks for one at a time."""
+    char = get_char_or_raise(request, char_id)
+    generation = get_object_or_404(SolutionGeneration,
+                                   pk=generation_id,
+                                   char=char,
+                                   game_version=char.game_version)
+    score = _generation_score(char, get_generation_solution(char, generation), _current_score(char))
+    response = JsonResponse({'html': render_to_string('chardata/generation_score.html',
+                                                      {'generation': score})})
+    response['Cache-Control'] = 'no-store'
+    return response
 
 
 def solution_generation(request, char_id, generation_id):

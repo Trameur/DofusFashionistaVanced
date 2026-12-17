@@ -867,6 +867,8 @@ urlpatterns = [
             solution_view.restore_generation, name='restore_generation'),
     re_path(r'^keepgeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
             generation_view.keep_generation, name='keep_generation'),
+    re_path(r'^generationscore/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
+            solution_view.generation_score, name='generation_score'),
     re_path(r'^namegeneration/(?P<char_id>\d+)/(?P<generation_id>\d+)/',
             generation_view.name_generation, name='name_generation'),
     re_path(r'^solution/(?P<char_id>\d+)/', solution_view.solution, name='solution_2'),
