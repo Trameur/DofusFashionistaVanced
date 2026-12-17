@@ -1,30 +1,20 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The score of a past solution is grouped by thousands in the modern design and left untouched in the classic one."""
 
-import os
 import re
 
-from django.template import Context, Template
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 from django.utils import translation
-
-HERE = os.path.dirname(__file__)
-SCORE_BLOCK = re.compile(r'<div class="solution-history-entry-score">.*?\n                    </div>', re.S)
-
-
-def _block():
-    with open(os.path.join(HERE, 'templates', 'chardata', 'solution.html'), encoding='utf-8') as handle:
-        return SCORE_BLOCK.search(handle.read()).group(0)
 
 
 class TheLastSolutionsScoreTests(SimpleTestCase):
 
     def _render(self, score, delta):
-        template = Template('{% load i18n %}' + _block())
-        generation = {'score': score, 'has_score_delta': True, 'score_delta': delta, 'score_delta_class': 'positive',
+        generation = {'score': score, 'has_score': True, 'has_score_delta': True, 'score_delta': delta, 'score_delta_class': 'positive',
                       'score_delta_text': '%+d' % delta}
         with translation.override('fr'):
-            return template.render(Context({'generation': generation}))
+            return render_to_string('chardata/generation_score.html', {'generation': generation})
 
     def test_the_modern_score_is_grouped_and_the_classic_one_is_raw(self):
         html = self._render(225980, 12345)
