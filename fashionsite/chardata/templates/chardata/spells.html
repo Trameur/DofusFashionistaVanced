@@ -338,6 +338,7 @@
                 {% for extra in best_defense.conditional %}
                 <li>
                     <span class="best-combo-name">{{ extra.name }}</span>
+                    {% if extra.up_to and extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
@@ -922,6 +923,9 @@
     }
 
     function healAfterFinalHeals(value, finalHeals) {
+        if (HEAL_ROUNDING == 'none') {
+            return value;
+        }
         var factor = Math.max(100 + (finalHeals || 0), 0);
         if (HEAL_ROUNDING == 'integer') {
             return Math.floor(value * factor / 100);

@@ -343,6 +343,14 @@ class TheLoginPipelineIsUnchangedTests(SimpleTestCase):
         self.assertIn(module.TOUCH_WORK_DIR, flat)
         self.assertIn(module.TOUCH_DUMP, flat)
 
+    def test_the_defence_rows_are_stamped_with_the_build_being_imported(self):
+        for argv, key in (([], 'touch'), (['--channel', 'early'], 'touchbeta')):
+            with self.subTest(key=key):
+                _, commands = self._commands(['--version', '9.8.7', *argv], {'touch', 'touchbeta'})
+                self.assertEqual(['--game-version', key, '--tag', '9.8.7'], dict(commands)['spells/defense'][-4:])
+                _, commands = self._commands(argv, {'touch', 'touchbeta'})
+                self.assertNotIn('--tag', dict(commands)['spells/defense'])
+
     def test_the_default_run_keeps_every_step_in_its_order(self):
         _, commands = self._commands([], {'touch'})
         labels = [label for label, _ in commands]
@@ -373,7 +381,7 @@ class TheLoginPipelineIsUnchangedTests(SimpleTestCase):
             self.assertEqual(['--channel', 'early'], by_label[label][-2:], label)
         for label in ('stats/starting', 'items/weapon-conversions', 'spells/tooltips',
                       'spells/modifiers', 'drops/store', 'craftjobs/store', 'item-skins',
-                      'items/corrections', 'spells/reference', 'verify/rebuild'):
+                      'items/corrections', 'spells/reference', 'spells/defense', 'verify/rebuild'):
             self.assertIn('touchbeta', by_label[label], label)
             self.assertNotIn('touch', by_label[label], label)
         self.assertEqual(['load_item_db.py', '--game-version', 'touchbeta'], by_label['items/load-db'][1:])

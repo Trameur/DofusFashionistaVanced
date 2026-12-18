@@ -664,6 +664,9 @@ function getCompareSpellLevel(spell, charLevel) {
 }
 
 function compareHealAfterFinalHeals(value, finalHeals) {
+    if (COMPARE_HEAL_ROUNDING == 'none') {
+        return value;
+    }
     var factor = Math.max(100 + finalHeals, 0);
     if (COMPARE_HEAL_ROUNDING == 'integer') {
         return Math.floor(value * factor / 100);

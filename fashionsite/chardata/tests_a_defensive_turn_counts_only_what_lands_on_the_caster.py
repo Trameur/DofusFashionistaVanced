@@ -24,7 +24,7 @@ FIRST = 9000000
 
 def _entry(number, rows, cost=3, aims=('self',), critical=None, crit=0, per_turn=0, per_target=0,
            cooldown=0, opens=None, gives=(), takes=(), marks=(), gated=None, side='self', strips=(),
-           raises=(), lasts=-1, back=0, back_unless=(), growth=0):
+           raises=(), lasts=-1, back=0, back_unless=(), growth=0, locks=()):
     """An invented spell; gated is {state of side: the rows it lands instead while that state stands}, back the AP it gives back unless one of these states stands."""
     if len(gated or {}) > 1:
         raise ValueError('one gate a spell')
@@ -33,6 +33,7 @@ def _entry(number, rows, cost=3, aims=('self',), critical=None, crit=0, per_turn
     def part(found):
         ops = [[[], [], 'take', ['self', [state]]] for state in takes]
         ops += [[[], [], 'strip', FIRST + other] for other in strips]
+        ops += [[[], [], 'lock', FIRST + other] for other in locks]
         ops += [[[], [], 'give', [who, state, lasts]] for who, states in (('self', gives), ('enemy', marks))
                 for state in states]
         ops += [[[], [], 'raise', dict({'by': spell_id, 'place': place}, **boost)] for place, boost in enumerate(raises)]
@@ -54,7 +55,8 @@ def _entry(number, rows, cost=3, aims=('self',), critical=None, crit=0, per_turn
              'rows': [{aim: face for aim in aims}], 'parts': parts,
              'invented': dict(rows=rows, critical=critical, gives=set(gives), takes=set(takes),
                               marks=set(marks), gated=gated or {}, side=side, strips=strips, raises=raises,
-                              lasts=lasts, back=back, back_unless=set(back_unless))}
+                              lasts=lasts, back=back, back_unless=set(back_unless),
+                              locks={'Invented %d' % other for other in locks})}
     if opens:
         entry['opens'] = [opens]
     return entry
@@ -223,6 +225,32 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
                                        turn['hp'] + turn['shield'], places=6)
         self.assertGreater(min(gave, raised), 100)
 
+    def test_the_search_equals_brute_force_when_casts_lock_other_spells(self):
+        draw = random.Random(11)
+        changed = 0
+        for case in range(300):
+            entries = []
+            for number in range(draw.randint(3, 5)):
+                percent = draw.randint(20, 300)
+                entries.append(_entry(
+                    number, draw.choice(([], [dict(SHIELD, min=percent, max=percent)], [HEAL])),
+                    cost=draw.randint(1, 4), per_turn=draw.choice((0, 1, 2)),
+                    opens=draw.choice((None, None, [[[1], []]], [[[2], []]])),
+                    gives=draw.choice(((), (1,), (2,))), takes=draw.choice(((), (), (1,), (2,))),
+                    gated=draw.choice((None, {1: [dict(SHIELD, min=400, max=400)]})),
+                    raises=draw.choice(((), (), ({'stat': 'int', 'min': 90, 'max': 90},))),
+                    lasts=draw.choice((-1, 1)), locks=draw.sample(range(5), draw.choice((0, 1, 2)))))
+            ap = draw.randint(5, 10)
+            with self.subTest(case=case):
+                turn = self.turn(entries, ap=ap)
+                self.assertAlmostEqual(self._brute_force(entries, ap, STATS), turn['hp'] + turn['shield'], places=6)
+            free = [dict(entry, parts=[[op for op in part if op[2] != 'lock'] for part in entry['parts']])
+                    for entry in entries]
+            with mock.patch.object(defense_turn, 'defense_rows', return_value={CLASS: free}):
+                unlocked = defense_turn.best_defensive_turn(STATS, CLASS, LEVEL, 'dofus3', ap)
+            changed += unlocked['hp'] + unlocked['shield'] > turn['hp'] + turn['shield'] + 1e-6
+        self.assertGreater(changed, 30)
+
     def _brute_force(self, entries, ap, stats):
         by_name = {entry['name']: entry for entry in entries}
         limits = {name: cast_limit(casting['per_turn'][0], casting['per_target'][0], casting['cooldown'][0])
@@ -248,7 +276,7 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
                      else defense_turn.row_worth(row, now, LEVEL, 'dofus3') for place, row in enumerate(rows)]
             return sum(hp for hp, _shield in worth), [shield for _hp, shield in worth]
 
-        def walk(left, casts, known, assumed, marks, healed, total, shields, stacks, boosts):
+        def walk(left, casts, known, assumed, marks, healed, total, shields, stacks, boosts, locked):
             nonlocal best
             if not assumed:
                 best = max(best, total)
@@ -256,7 +284,7 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
                 cost = entry['casting']['ap'][0] + entry['casting']['ap_growth'][0] * casts.count(name)
                 spell = entry['invented']
                 if (cost > left or limits[name] and casts.count(name) >= limits[name]
-                        or not ways_in(entry, known)):
+                        or name in locked or not ways_in(entry, known)):
                     continue
                 used = name in reasons and any(needs & assumed for needs in ways_in(entry, known)) and not any(
                     not needs & assumed for needs in ways_in(entry, known))
@@ -296,17 +324,20 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
                     continue
                 gained = given_back(spell, known) + ap_of(raised) - ap_of(boosts)
                 walk(left - cost + gained, casts + [name], (known - spell['takes']) | spell['gives'], still,
-                     marks | spell['marks'], healed + hp, total + hp + shield - lost, kept, piled, raised)
+                     marks | spell['marks'], healed + hp, total + hp + shield - lost, kept, piled, raised,
+                     locked | spell['locks'])
 
         def turns_before(size):
             for casts in itertools.product(entries, repeat=size):
                 if any(0 < (limits[entry['name']] or 0) < casts.count(entry) for entry in casts):
                     continue
-                left, room = {}, ap
+                left, room, locked = {}, ap, set()
                 for entry in casts:
                     spell = entry['invented']
-                    if not spell['gives'] or not ways_in(entry, set(left)) or entry['casting']['ap'][0] > room:
+                    if not spell['gives'] or not ways_in(entry, set(left)) or entry['casting']['ap'][0] > room or (
+                            entry['name'] in locked):
                         break
+                    locked |= spell['locks']
                     room += given_back(spell, set(left)) - entry['casting']['ap'][0] + sum(
                         boost['min'] for boost in spell['raises'] if boost['stat'] == 'ap')
                     left = {state: lasts for state, lasts in left.items() if state not in spell['takes']}
@@ -326,8 +357,34 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
                     starts.append(set.intersection(*ways))
                     break
         for held in starts:
-            walk(ap, [], held, held, set(), 0.0, 0.0, {}, {}, {})
+            walk(ap, [], held, held, set(), 0.0, 0.0, {}, {}, {}, set())
         return best
+
+
+class ACastThatLocksASpellTest(_Invented):
+
+    def stances(self, *locks):
+        """A stance that opens the big shield, and another one that gives the state doubling the small one."""
+        big, small, double = (dict(SHIELD, min=percent, max=percent) for percent in (400, 100, 200))
+        return [_entry(1, [], cost=1, per_turn=1, gives=(1,), takes=(2,), lasts=1, locks=locks),
+                _entry(2, [], cost=1, per_turn=1, gives=(2,), takes=(1,), lasts=1, locks=locks),
+                _entry(3, [big], cost=3, per_turn=1, opens=[[[1], []]]),
+                _entry(4, [small], cost=3, per_turn=1, gated={2: [double]})]
+
+    def names(self, turn):
+        return [cast['spell'] for cast in turn['casts']]
+
+    def test_no_spell_is_cast_after_the_one_that_locks_it(self):
+        free, locked = self.turn(self.stances()), self.turn(self.stances(1, 2))
+        self.assertLessEqual({'Invented 1', 'Invented 2'}, set(self.names(free)))
+        self.assertFalse({'Invented 1', 'Invented 2'} <= set(self.names(locked)))
+        self.assertGreater(free['shield'], locked['shield'])
+        self.assertEqual([], locked['assumed'])
+
+    def test_a_spell_locked_later_in_the_turn_is_still_cast_before(self):
+        turn = self.turn([_entry(1, [dict(SHIELD, min=300, max=300)], per_turn=1),
+                          _entry(2, [SHIELD], per_turn=1, locks=(1,))], ap=6)
+        self.assertEqual(['Invented 1', 'Invented 2'], self.names(turn))
 
 
 class TheStatesOfTheTurnTest(_Invented):
@@ -474,9 +531,12 @@ class TheStatesOfTheTurnTest(_Invented):
         for version in defense_turn.VERSIONS:
             names = defense_turn._generated(version)['states']
             with self.subTest(version=version):
-                self.assertGreater(len(names), 20)
+                self.assertGreater(len(names), 15)
                 self.assertEqual([], [name for name in names.values() if name.startswith('[!]')])
                 self.assertIsNone(defense_turn.state_name(5176, version))
+
+
+TOUCH = ('touch', 'touchbeta')
 
 
 class TheHealAndShieldRulesTest(_Invented):
@@ -490,11 +550,12 @@ class TheHealAndShieldRulesTest(_Invented):
                 self.assertEqual(defense_turn.heal_of_roll(21, bare, 'fire', version),
                                  defense_turn.heal_of_roll(21, STATS, 'fire', version))
 
-    def test_final_heals_multiply_after_the_flat_heals_and_floor(self):
+    def test_final_heals_multiply_after_the_flat_heals_and_floor_except_on_touch(self):
         stats = dict(STATS, finalheals=15)
         for version in defense_turn.VERSIONS:
             with self.subTest(version=version):
-                self.assertEqual(125, defense_turn.heal_of_roll(21, stats, 'fire', version))
+                self.assertEqual(109 if version in TOUCH else 125,
+                                 defense_turn.heal_of_roll(21, stats, 'fire', version))
 
     def test_a_best_element_heal_reads_the_highest_characteristic(self):
         self.assertEqual(defense_turn.heal_of_roll(30, STATS, 'fire', 'dofus3'),
@@ -509,24 +570,33 @@ class TheHealAndShieldRulesTest(_Invented):
                     self.assertEqual((223, 0), defense_turn.row_worth(row, stats, LEVEL, version))
 
     def test_a_shield_rounds_as_its_version_does(self):
-        self.assertEqual((92, 92, 93), tuple(
-            defense_turn.percent_of_level(185, 50, version) for version in defense_turn.VERSIONS))
+        self.assertEqual({'dofus3': 94, 'beta': 94, 'dofus2': 94, 'touch': 93, 'touchbeta': 93}, {
+            version: defense_turn.percent_of_level(187, 50, version) for version in defense_turn.VERSIONS})
+        self.assertEqual((92, 93), tuple(
+            defense_turn.percent_of_level(185, 50, version) for version in ('dofus3', 'dofus2')))
         self.assertEqual((319, 319, 318), tuple(
-            defense_turn.percent_of_hp(3187, 10, version) for version in defense_turn.VERSIONS))
+            defense_turn.percent_of_hp(3187, 10, version) for version in ('dofus3', 'beta', 'dofus2')))
 
-    def test_the_rule_is_sourced_from_the_client_in_each_versions_record(self):
+    def test_a_steal_on_touch_is_halved_before_the_percent_damage(self):
+        stats = dict(STATS, agi=0, pow=0, dam=0, airdam=0, heals=40, perspedam=100, final=0, negfinal=0)
+        for version, healed in (('touch', 10), ('dofus2', 11)):
+            with self.subTest(version=version):
+                self.assertEqual(healed, defense_turn.heal_of_steal(11, stats, 'air', False, 0.5, version))
+
+    def test_the_rule_is_sourced_from_the_client_or_the_games_text_in_each_versions_record(self):
         for version in defense_turn.VERSIONS:
             record = combat_rules.load_rules(version)
             for field in ('heal_stages', 'shield_rules'):
                 with self.subTest(version=version, field=field):
                     self.assertNotEqual(combat_rules.UNKNOWN, record.field(field))
-                    self.assertEqual({'client_code'}, {
-                        source['kind'] for source in record.field('sources')[field]})
+                    kinds = {source['kind'] for source in record.field('sources')[field]}
+                    self.assertIn('client_code', kinds)
+                    self.assertLessEqual(kinds, {'client_code', 'ankama_text'})
 
     def test_a_version_without_a_sourced_rule_gets_no_turn(self):
         record = combat_rules.read_record(combat_rules.record_path('dofus3'))
         record['heal_stages'] = combat_rules.UNKNOWN
         with mock.patch.dict(combat_rules._LOADED, {'dofus3': combat_rules.RuleSet(record)}):
             self.assertIsNone(self.turn([_entry(1, [SHIELD])]))
-        for version in ('retro', 'touch'):
+        for version in ('retro', 'retrobeta'):
             self.assertIsNone(defense_turn.best_defensive_turn(STATS, 'Iop', LEVEL, version, 12))

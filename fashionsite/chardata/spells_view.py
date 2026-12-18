@@ -716,7 +716,7 @@ def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers):
              sorted((spell_id, sorted((modifier.kind, modifier.amount, modifier.item_id)
                                       for modifier in found))
                     for spell_id, found in modifiers.items()),
-             defense_turn._generated(game_version).get('tag'), rules.key() if rules else None)
+             defense_turn.rows_key(game_version), rules.key() if rules else None)
     key = 'best_defense:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
     turns = caches['best_turn']
     turn = turns.get(key)
@@ -783,7 +783,8 @@ def _best_defense(char, solution, game_version):
         kept = rows.get(row['spell_id'])
         if kept is None:
             rows[row['spell_id']] = {'name': _localized_spell_name(
-                row['spell'], language, game_version, row['spell_id']), 'points': points}
+                row['spell'], language, game_version, row['spell_id']), 'points': points,
+                'up_to': row['reason'] == 'next_hit'}
         elif points > kept['points']:
             kept['points'] = points
     healed = int(round(turn['hp']))

@@ -1,6 +1,6 @@
 {
   "version": "touch",
-  "revision": 2,
+  "revision": 3,
   "verified_on_tag": "1.74.14",
   "enabled_stages": [
     "F",
@@ -31,7 +31,7 @@
   "crit_flat_on_crit_only": true,
   "pvp_lines": "unknown",
   "best_element_considers_target": false,
-  "steal_heal_share": "0.5 as an efficiency factor on the attacker side, before flat and percent resistance: heal = (0.5 x raw - flat) x (100 - percent)/100, not half the damage dealt",
+  "steal_heal_share": 0.5,
   "heal_stages": [
     "floor(roll x (100 + stat of the heal's element, Intelligence by default)/100), no Power",
     "plus heals when the roll is above 0",
@@ -41,7 +41,7 @@
     "capped at the target's missing life against its eroded max HP"
   ],
   "base_erosion_percent": 10,
-  "shield_rules": "unknown",
+  "shield_rules": "1040 = the dice; 2849 = caster level x pct/100, its rounding in no source, so floored: the fraction of a point stays out; 1039 (pct of HP) not counted, no source says of current or of maximum HP; 2020, 2850 and 2851 depend on the damage dealt and are not counted",
   "melee_rule": "distance at the cast: melee when the Manhattan cell distance caster-target is at most 1, distance multipliers otherwise; spells and weapons alike; the melee or distance factor adds to the spell or weapon and indirect factors in one factor per side",
   "monster_keyword_meanings": {
     "neutralResistance": "neutresper",
@@ -132,7 +132,7 @@
     "steal_heal_share": [
       {
         "kind": "client_code",
-        "where": "build/script.js 1.74.14 module 961 _computeAllElementaryDamages l.105-107 (extraMultiplier .5), _computeDamage l.295 (feeds efficiencyPercent of d()), l.222 (converted to heal). Client preview estimate",
+        "where": "build/script.js 1.74.14 module 961 _computeAllElementaryDamages l.105-107 (extraMultiplier .5), _computeDamage l.295 (feeds efficiencyPercent of d()), l.222 (converted to heal): the 0.5 applies on the attacker side, before flat and percent resistance, heal = (0.5 x raw - flat) x (100 - percent)/100, not half the damage dealt. Client preview estimate",
         "date": "2026-11-24"
       }
     ],
@@ -141,6 +141,23 @@
         "kind": "client_code",
         "where": "build/script.js 1.74.14 module 961 _getComputedHealDamages l.112-139 (truncate l.133), _computeTargetBuffs l.166 (MULTIPLY_RECEIVED_HEAL); module 759 l.342-344 and module 761 toData l.35-58 (cap at effectiveMaxLifePoints - lifePoints + damage). Client preview estimate",
         "date": "2026-11-24"
+      },
+      {
+        "kind": "client_code",
+        "where": "build/script.js 1.75.2 (Last-Modified 2026-12-14 16:11:06 GMT) _getComputedHealDamages and _computeBaseDamage, and early 1.75.0-6: same stages, no final heals factor; 1109 = trunc(effectiveMaxLifePoints x dice/100), no stat and no heals. Client preview estimate",
+        "date": "2026-12-18"
+      }
+    ],
+    "shield_rules": [
+      {
+        "kind": "ankama_text",
+        "where": "Effects table, en (POST dt-proxy-production-login.ankama-games.com/data/map, assets 3.4.7): 1040 '#1 to #2 Shield', 2849 '#1 to #2% of level to shield', 1039 '#1 to #2% of HP to shield', 2020 'Splash Healing (#1% of damage inflicted)', 2850 and 2851 'Shield Splash (#1% of damage inflicted)'",
+        "date": "2026-12-18"
+      },
+      {
+        "kind": "client_code",
+        "where": "build/script.js 1.75.2 (Last-Modified 2026-12-14 16:11:06 GMT): no computation of 1039, 1040 or 2849, the client shows the shieldPoints its server sends",
+        "date": "2026-12-18"
       }
     ],
     "base_erosion_percent": [

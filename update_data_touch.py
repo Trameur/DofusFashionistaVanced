@@ -103,6 +103,8 @@ def main() -> None:
                         help="Skip the item/pet icon download from the Touch CDN")
     parser.add_argument("--skip-translations", action="store_true",
                         help="Skip the EN/ES/PT/DE name downloads (use FR names everywhere)")
+    parser.add_argument("--version", metavar="BUILD",
+                        help="Game build being imported, the one the site serves when left out")
     touch_channels.add_channel_argument(parser)
     args = parser.parse_args()
 
@@ -258,6 +260,9 @@ def main() -> None:
         PY, "itemscraper/store_spell_reference.py",
         "--game-version", key,
     ])
+    step("spells/defense", [
+        PY, "-m", "itemscraper.generate_defense_spells", "--game-version", key,
+    ] + (["--tag", args.version] if args.version else []))
 
     if not args.skip_images:
         step("item-images", with_channel(

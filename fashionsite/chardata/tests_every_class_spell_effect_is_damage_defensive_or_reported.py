@@ -31,7 +31,9 @@ SPARES_THE_CASTER = re.compile(r'\bheals? do(?:es)? not affect the caster', re.I
 _MODERN = {'Cra': {'ally', 'shown'}, 'Feca': set(), 'Rogue': {'ally', 'summon', 'trigger'},
            'Sram': {'trigger'}}
 # Every other class steals life on Dofus 2, whose record sources the share a steal heals
-WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': {'Feca': set()}}
+_TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
+WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': {'Feca': set()},
+                  'touch': _TOUCH, 'touchbeta': _TOUCH}
 # Run by 23801 and not in the spells.json of 2.73.3.14 itself
 ABSENT_FROM_THE_FILES = {'dofus2': [30610]}
 WORDINGS = {'heal': '#1{{~1~2 to }}#2 Fire heals', 'shield': '#1{{~1~2 to }}#2% of level to shield',
@@ -426,6 +428,8 @@ class TheRowsFollowTheVersionServedTest(SimpleTestCase):
 
     def test_the_update_of_each_version_rebuilds_its_rows(self):
         root = os.path.dirname(os.path.dirname(REPORTS))
+        with open(os.path.join(root, 'update_data_touch.py'), encoding='utf-8') as handle:
+            self.assertRegex(handle.read(), r'"itemscraper\.generate_defense_spells", "--game-version", key,')
         for script, version in (('update_data.py', 'dofus3'), ('update_data_beta.py', 'beta'),
                                 ('update_data_dofus2.py', 'dofus2')):
             with open(os.path.join(root, script), encoding='utf-8') as handle:
@@ -470,7 +474,7 @@ class TheDamageModulesStayAsTheyAreTest(SimpleTestCase):
 
     def test_a_defensive_turn_changes_no_damage_turn(self):
         for version in defense_turn.VERSIONS:
-            for char_class in ('Eniripsa', 'Iop', 'Forgelance'):
+            for char_class in ('Eniripsa', 'Iop', 'Sram' if version.startswith('touch') else 'Forgelance'):
                 turns = []
                 for _run in range(2):
                     spells = castable_spells(char_class, LEVEL, version)
@@ -492,7 +496,7 @@ class AClassThatProtectsItselfGetsATurnTest(SimpleTestCase):
                         if char_class != 'default' and any(
                             SPEAKS_OF_A_HEAL_OR_SHIELD.search(spell['description'].get('en') or '')
                             for spell in spells)}
-            self.assertGreaterEqual(len(speaking), 18)
+            self.assertGreaterEqual(len(speaking), 16 if version.startswith('touch') else 18)
             without = {}
             for char_class in sorted(speaking):
                 turn = defense_turn.best_defensive_turn(STATS, char_class, LEVEL, version, 12)

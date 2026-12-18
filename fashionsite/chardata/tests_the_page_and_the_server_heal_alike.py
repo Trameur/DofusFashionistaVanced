@@ -80,16 +80,17 @@ class ThePageAndTheServerHealAlikeTest(SimpleTestCase):
             with self.subTest(version=version):
                 self.assertEqual(server, page)
 
-    def test_a_roll_of_105_with_15_final_heals_heals_120_in_every_version(self):
+    def test_a_roll_of_105_with_15_final_heals_heals_120_where_the_game_has_final_heals(self):
         stats = dict(STATS[0])
         for version in defense_turn.VERSIONS:
+            healed = 105 if version in ('touch', 'touchbeta') else 120
             case = {'rounding': defense_turn.heal_rounding(version), 'element': 'fire', 'roll': 105, 'stats': stats}
             with self.subTest(version=version):
-                self.assertEqual([120], _page_heals(self, [case]))
-                self.assertEqual(120, defense_turn.heal_of_roll(105, stats, 'fire', version))
+                self.assertEqual([healed], _page_heals(self, [case]))
+                self.assertEqual(healed, defense_turn.heal_of_roll(105, stats, 'fire', version))
 
     def test_a_version_without_a_heal_rule_keeps_the_rounding_of_the_table(self):
         case = {'rounding': '', 'element': 'fire', 'roll': 105, 'stats': dict(STATS[0])}
         self.assertEqual([121], _page_heals(self, [case]))
-        for version in ('touch', 'retro'):
+        for version in ('retro', 'retrobeta'):
             self.assertIsNone(defense_turn.heal_rounding(version))

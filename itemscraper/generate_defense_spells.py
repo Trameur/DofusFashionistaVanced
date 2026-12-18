@@ -13,8 +13,10 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 try:
     from . import generate_damage_spells as gds
+    from . import touch_spell_rows
 except ImportError:
     import generate_damage_spells as gds
+    import touch_spell_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,8 +77,30 @@ _DOFUS2_WORDINGS = dict(
     damage_shared=("damage sharing",),
     dodge_lost=_SHARED_WORDINGS["dodge_lost"] + ("-#1 to -#2% dodge",),
 )
+_TOUCH_WORDINGS = dict(
+    {kind: _SHARED_WORDINGS[kind] for kind in (
+        "heal_percent_max_hp", "shield_percent_level", "heals_received", "received_multiplier",
+        "shield", "dodge", "vitality_percent", "vitality_lost", "erosion")},
+    heal=tuple("#1 to #2 hp restored (%s)" % name
+               for name in ("water", "earth", "fire", "best element")),
+    heal_transfer=("gives #1 to #2% of own hp",),
+    heal_splash=("splash healing (#1% of damage inflicted)",),
+    shield_splash=("shield splash (#1% of damage inflicted)",),
+    shield_share_hp=("#1 to #2% of hp to shield",),
+    heals=("#1 to #2 heals",),
+    damage_reduction=("reduces damage by #1 to #2",),
+    interception=("damage interception",),
+    moved_less=("decreases movements suffered by #3",),
+    resist_kind=("#1 to #2% melee resistance",),
+    resist_kind_lost=("-#1 to #2 collision resistance", "-#1 to -#2% spell resistance"),
+    parry=("#1 to #2 mp parry",),
+    parry_lost=("-#1 to #2 mp parry",),
+    dodge_lost=("-#1 to #2 dodge",),
+)
+TOUCH_VERSIONS = ("touch", "touchbeta")
 WORDINGS_BY_VERSION = {"dofus3": _MODERN_WORDINGS, "beta": _MODERN_WORDINGS,
                        "dofus2": _DOFUS2_WORDINGS}
+WORDINGS_BY_VERSION.update((version, _TOUCH_WORDINGS) for version in TOUCH_VERSIONS)
 
 TURN_KINDS = frozenset(("heal", "heal_percent_max_hp", "shield", "shield_percent_level",
                         "shield_percent_hp"))
@@ -84,7 +108,7 @@ STEAL = "steal"
 STEAL_WORDING = re.compile(r"\b(water|earth|air|fire|neutral|best)[ -](?:element )?steal\)?$")
 
 DAMAGE_WORDINGS = re.compile(
-    r"\bsteal$|\((?:\w+ )+steal\)$|^-#1 to -#2% hp$|^pushes back #1 cell(?:\(s\))?$"
+    r"\bsteal$|\((?:[\w-]+ )+steal\)$|\(best element\)$|^-#1 to -?#2% hp$|^pushes back #1 cell(?:\(s\))?$"
     r"|damage(?:: | \(|$)|\bdamage\)$|as neutral damage$|^reflects .* of damage suffered$")
 NAMES_A_DEFENCE = re.compile(
     r"heal|shield|\bhp\b|vitality|resist|parry|dodge|erosion|sustain|received|suffered|intercept"
@@ -98,6 +122,8 @@ _PLURAL = re.compile(r"\{\{?~[^}]*\}\}?")
 LATER_TRIGGERS = frozenset(("TB", "TE"))
 LATER_PLACED = frozenset((401, 402))
 GIVES_STATE, REMOVES_STATE, REMOVES_A_SPELL = 950, 951, gds.REMOVES_SPELL_EFFECTS_EFFECT_ID
+REMOVES_AN_EFFECT = 2945
+WHILE_HURT = re.compile(r"^\*?V(\d+)$")
 GIVES_AP = frozenset((gds.GIVES_AP_EFFECT_ID, 120))
 # Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
 KEEPS_THE_CASTER = frozenset((1160, 2960))
@@ -314,6 +340,8 @@ def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], 
         tried("self")
     if "A" in sides and (whole_map or (target == "enemy" and centre) or (target == "self" and around)):
         tried("enemy")
+    if not sure and target == "enemy" and effect.get("sides_follow_the_caster"):
+        out = {fighter: (failed or "whose", blocked) for fighter, (failed, blocked) in out.items()}
     if out:
         return out
     if "A" in sides:
@@ -333,11 +361,36 @@ def _timing(effect: Mapping[str, Any]) -> Optional[str]:
 
 
 SHOWN_ONLY = "shown"
+NEXT_HIT = "next_hit"
 NOBODY = {"self": frozenset(), "enemy": frozenset()}
 STATE_TEST = re.compile(r"^\*?[eE]\d+$")
 BREED_TEST = re.compile(r",b(\d+)")
 _WORST_FIRST = ("later", "random", "trigger", "condition", "counter", "life", "summon", "ally",
-                "enemy", "state", "whose", STEAL)
+                "enemy", "state", "whose", NEXT_HIT, STEAL)
+
+
+def while_hurt(effect: Mapping[str, Any], kind: Optional[str]) -> Mapping[str, Any]:
+    """A heal's row without the test that HP is under 100%, which holds whenever there is HP to restore."""
+    if kind not in ("heal", "heal_percent_max_hp"):
+        return effect
+    tokens = _tokens(effect.get("target_mask"))
+    kept = [token for token in tokens
+            if not (WHILE_HURT.match(token) and int(WHILE_HURT.match(token).group(1)) >= 100)]
+    return effect if kept == tokens else dict(effect, target_mask=",".join(kept))
+
+
+def gone_at_the_next_hit(level, key, number, target, sure) -> bool:
+    """Whether a row of this level takes the caster's shield off at the first hit it suffers: 2945, or 406 naming the level's own spell, on D alone."""
+    for effect in level.get(key) or []:
+        codes = set(str(effect.get("triggers") or "").split("|"))
+        if ("D" in codes and "I" not in codes and not gds._client_only(effect)
+                and (effect.get("effect_id") == REMOVES_AN_EFFECT
+                     or effect.get("effect_id") == REMOVES_A_SPELL and effect.get("value") == number)):
+            bare = dict(effect, target_mask=",".join(
+                token for token in _tokens(effect.get("target_mask")) if not STATE_TEST.match(token)))
+            if lands(bare, target, NOBODY, sure).get("self", ("", ()))[0] is None:
+                return True
+    return False
 
 
 def row_of(effect, kind, wording, level) -> Dict[str, Any]:
@@ -396,7 +449,7 @@ def child_of(effect, wording, spells, seen, missing=None):
 def _keeps_the_caster(effect, target, fighter):
     """Whether the C of the spell this row runs is still the caster of the first one."""
     return (fighter == "self" or "enemy" not in (target, fighter)
-            or effect.get("effect_id") in KEEPS_THE_CASTER)
+            or effect.get("keeps_the_caster") or effect.get("effect_id") in KEEPS_THE_CASTER)
 
 
 class Walk(object):
@@ -464,7 +517,8 @@ class Walk(object):
         for effect in level.get(key) or []:
             if (self.kinds.get(wording_of(effect)) in TURN_KINDS and _timing(effect) is None
                     and (gds._client_only(effect) or self._of_another_breed(effect))):
-                bare = dict(effect, target_mask=BREED_TEST.sub("", effect["target_mask"]))
+                bare = while_hurt(dict(effect, target_mask=BREED_TEST.sub("", effect["target_mask"])),
+                                  self.kinds.get(wording_of(effect)))
                 if lands(bare, self.aim, self.held, True).get("self", ("", ()))[0] is None:
                     cards[self._amount(effect)] += 1
         return cards
@@ -472,6 +526,7 @@ class Walk(object):
     def _visit(self, level, key, target, carried, barred, sure, seen, cards, source):
         # A level's rows all read the states standing when it starts: Rage 13745 climbs one step a cast
         before = {fighter: set(states) for fighter, states in self.held.items()}
+        brief = gone_at_the_next_hit(level, key, source, target, sure)
         for effect in level.get(key) or []:
             if gds._client_only(effect):
                 continue
@@ -480,11 +535,13 @@ class Walk(object):
             side, kind = classify(effect, self.kinds, self.spells)
             if side != DEFENSIVE:
                 kind = STEAL if side == DAMAGE and STEAL_WORDING.search(wording) else None
-            landed = lands(effect, target, before, sure)
+            landed = lands(while_hurt(effect, kind), target, before, sure)
             for fighter, (failed, blocked) in landed.items():
                 if failed == "whose" and kind and cards[self._amount(effect)] > 0:
                     failed = None
-                reasons = [reason for reason in (carried, timing, failed) if reason]
+                wears_off = NEXT_HIT if brief and fighter == "self" and kind in TURN_KINDS and (
+                    kind.startswith("shield")) else None
+                reasons = [reason for reason in (carried, timing, failed, wears_off) if reason]
                 why = min(reasons, key=_WORST_FIRST.index, default=None)
                 blocked = blocked | barred
                 if kind == STEAL:
@@ -658,7 +715,7 @@ def _none_holds(groups: Sequence[Sequence[int]]) -> List[FrozenSet[int]]:
     return ways
 
 
-ROW, RAISE, AP, STRIP, GIVE, TAKE, RUN = "row", "raise", "ap", "strip", "give", "take", "run"
+ROW, RAISE, AP, STRIP, GIVE, TAKE, RUN, LOCK = "row", "raise", "ap", "strip", "give", "take", "run", "lock"
 
 
 class Scripts(object):
@@ -692,13 +749,18 @@ class Scripts(object):
 
     def _part(self, level, key, target, sure, seen, cards, source):
         ops: List[Tuple[FrozenSet[int], FrozenSet[int], str, Any]] = []
+        brief = gone_at_the_next_hit(level, key, source, target, sure)
         for place, effect in enumerate(level.get(key) or []):
             if gds._client_only(effect) or _timing(effect):
                 continue
+            kind = self.kinds.get(wording_of(effect))
+            effect = while_hurt(effect, kind)
             tokens = _tokens(effect.get("target_mask"))
             tests = [token for token in tokens if STATE_TEST.match(token)]
             bare = dict(effect, target_mask=",".join(token for token in tokens if token not in tests))
             for fighter, (failed, _blocked) in lands(bare, target, NOBODY, sure).items():
+                if brief and fighter == "self" and kind in TURN_KINDS and kind.startswith("shield"):
+                    continue
                 self._ops_of(ops, effect, place, tests, fighter, failed, level, target, sure, seen, cards,
                              source)
         self.parts.append(ops)
@@ -750,6 +812,8 @@ class Scripts(object):
                 add(RAISE, dict(gain, place=place))
             else:
                 add(AP, gain["min"])
+        if effect.get("locks") and fighter == "self":
+            add(LOCK, effect["locks"])
         if effect_id == GIVES_STATE and state:
             add(GIVE, (fighter, state, effect.get("duration") or 0))
         elif effect_id == REMOVES_STATE:
@@ -1195,7 +1259,9 @@ def _tag_of(game_version: str) -> str:
     import fashionista_version
     return {"dofus3": fashionista_version.FASHIONISTA_VERSION,
             "beta": fashionista_version.FASHIONISTA_BETA_VERSION,
-            "dofus2": fashionista_version.FASHIONISTA_DOFUS2_VERSION}[game_version]
+            "dofus2": fashionista_version.FASHIONISTA_DOFUS2_VERSION,
+            "touch": fashionista_version.FASHIONISTA_TOUCH_VERSION,
+            "touchbeta": fashionista_version.FASHIONISTA_TOUCHBETA_VERSION}[game_version]
 
 
 def incurable_states(data: Path, tag: str) -> FrozenSet[int]:
@@ -1237,7 +1303,25 @@ def _mark_client_only(all_spells, raw_levels) -> None:
                             else 0 for place, name in enumerate(("param1", "param2"))}}
 
 
-def read_version(game_version: str, data: Path, tag: Optional[str] = None) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def read_touch(game_version: str, folder: Optional[Path], tag: Optional[str]
+               ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    tables = touch_spell_rows.read_tables(game_version, folder)
+    class_data, all_spells = touch_spell_rows.transformed(tables, plain_wording)
+    gds.AP_COST_GROWS = {}
+    gds.AP_GAIN_FROM_THE_CARD = {}
+    gds.CLIENT_ONLY_EFFECTS = frozenset()
+    used = {effect["effect_id"] for spell in all_spells for level in spell["levels"]
+            for key in ("effects", "critical_effects") for effect in level[key]}
+    touch_spell_rows.check_signs(tables, kinds_by_wording(game_version), plain_wording, used)
+    return build(class_data, all_spells, game_version, tag or _tag_of(game_version),
+                 touch_spell_rows.incurable_states(tables), touch_spell_rows.state_names(tables))
+
+
+def read_version(game_version: str, data: Optional[Path], tag: Optional[str] = None
+                 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    if game_version in TOUCH_VERSIONS:
+        return read_touch(game_version, data, tag)
+    data = data or ROOT / "itemscraper"
     suffix = gds.SUFFIX_BY_VERSION[game_version]
     class_data = gds.load_json(data / ("transformed_class_spells%s.json" % suffix))
     gone = set(gds.CHARACTER_CLASSES) - set(class_data) - ABSENT_CLASSES.get(game_version, frozenset())
@@ -1270,8 +1354,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-version", choices=sorted(WORDINGS_BY_VERSION), default="dofus3")
     parser.add_argument("--tag", help="Raw folder to read, the version the site serves when left out")
-    parser.add_argument("--data", type=Path, default=ROOT / "itemscraper",
-                        help="Folder of the transformed spells and raw/")
+    parser.add_argument("--data", type=Path,
+                        help="Folder of the transformed spells and raw/, itemscraper when left out; for "
+                             "Touch, a folder of saved <table>_<language>.json, its channel when left out")
     parser.add_argument("--out", type=Path, default=ROOT / "fashionsite" / "chardata" / "defense_rows")
     parser.add_argument("--report", type=Path, default=ROOT / "itemscraper" / "defense_report")
     args = parser.parse_args(argv)

@@ -1188,6 +1188,18 @@ with u.exclusive(u.ROOT / 'RUNNING.md'):
                     updater.worker(job)
                 write.assert_not_called()
 
+    def test_the_worker_hands_the_touch_pipeline_the_build_being_imported(self):
+        for key, more in (('touch', []), ('touchbeta', ['--channel', 'early'])):
+            with self.subTest(key=key):
+                seen = []
+                pipeline = SimpleNamespace(__file__='update_data_touch.py', main=lambda: seen.append(list(sys.argv)))
+                job = self.root / 'job.json'
+                updater.write_json(job, {'key': key, 'images': True, 'available': '9.8.7', 'timeout': 60})
+                with mock.patch.object(updater.importlib, 'import_module', return_value=pipeline), \
+                        mock.patch.object(sys, 'argv', list(sys.argv)):
+                    updater.worker(job)
+                self.assertEqual([['update_data_touch.py', '--version', '9.8.7', *more]], seen)
+
     def test_backup_restores_local_edits_and_removes_new_output(self):
         data = audit.DATA
         data.mkdir(parents=True)

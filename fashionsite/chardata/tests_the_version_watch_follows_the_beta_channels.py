@@ -150,7 +150,7 @@ class TouchBetaFollowsTheEarlyBundleTests(SimpleTestCase):
             with mock.patch.object(updater.importlib, 'import_module', return_value=module), \
                     mock.patch.object(updater.sys, 'argv', []):
                 updater.worker(job)
-        self.assertEqual([['legacy.py', '--channel', 'early', '--skip-images']], seen)
+        self.assertEqual([['legacy.py', '--version', '1.75.0', '--channel', 'early', '--skip-images']], seen)
 
 
 class RetroBetaFollowsTheBetaReleaseTests(SimpleTestCase):

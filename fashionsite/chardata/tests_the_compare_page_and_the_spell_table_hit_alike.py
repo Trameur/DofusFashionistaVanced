@@ -80,7 +80,7 @@ class TheComparePageAndTheSpellTableHitAlikeTest(SimpleTestCase):
 
     def test_every_roll_reads_the_same_on_both_pages(self):
         cases = [_case(rounding=rounding, heals=heals, element=element, roll=roll, type=kind, crit=crit, stats=stats)
-                 for rounding in ('integer', 'float32', '') for heals in (False, True)
+                 for rounding in ('integer', 'float32', 'none', '') for heals in (False, True)
                  for element in ('neut', 'earth', 'fire', 'water', 'air', 'best') for roll in (1, 21, 105)
                  for kind in ('spell', 'weapon') for crit in (False, True) for stats in STATS]
         for case, (table, compare) in zip(cases, _both(self, cases)):
@@ -89,6 +89,9 @@ class TheComparePageAndTheSpellTableHitAlikeTest(SimpleTestCase):
 
     def test_final_heals_round_down_on_the_compare_page(self):
         self.assertEqual([[120, 120]], _both(self, [_case(heals=True, roll=105)]))
+
+    def test_final_heals_change_nothing_where_the_version_has_none(self):
+        self.assertEqual([[105, 105]], _both(self, [_case(heals=True, roll=105, rounding='none')]))
 
     def test_weapon_power_leaves_a_weapon_heal_alone(self):
         stats = dict(BASE, powweap=100)

@@ -1,8 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The spells page's defensive panel shows the total best_defensive_turn finds, keeps ally rows out of it, and exists for Dofus 3, Beta and Dofus 2 only."""
+"""The spells page's defensive panel shows the total best_defensive_turn finds, keeps ally rows out of it, and exists for every version but Dofus Retro."""
 import io
+import json
 import os
 import re
+import tempfile
 from types import SimpleNamespace
 from unittest import mock
 
@@ -75,11 +77,50 @@ class ThePanelTotalIsTheSearchTotalTest(SimpleTestCase):
         self.assertEqual(['Invented 2'], [row['name'] for row in panel['lasting']])
 
 
+    def test_a_shield_the_next_hit_takes_off_is_listed_with_its_points_and_adds_nothing(self):
+        panel, _turn = _panel([_entry(1, [dict(SHIELD, apart='next_hit')]), _entry(2, [dict(SHIELD, apart='state')])])
+        self.assertEqual(0, panel['total'])
+        points = int(round(LEVEL * SHIELD['min'] / 100.0))
+        self.assertEqual([('Invented 1', points, True), ('Invented 2', points, False)],
+                         [(row['name'], row['points'], row['up_to']) for row in panel['conditional']])
+
+    def test_new_rows_under_the_same_game_version_are_searched_anew(self):
+        char = SimpleNamespace(char_class=CLASS, level=LEVEL)
+        caches['best_turn'].clear()
+        totals = []
+        real = defense_turn._generated('touch')
+        for percent in (100, 300):
+            row = dict(SHIELD, min=percent, max=percent)
+            with tempfile.TemporaryDirectory() as folder:
+                with open(os.path.join(folder, 'touch.json'), 'w', encoding='utf-8') as handle:
+                    entry = {key: value for key, value in _entry(1, [row], per_turn=1).items() if key != 'invented'}
+                    json.dump({'tag': real['tag'], 'states': {}, 'incurable_states': [], 'cut': {},
+                               'classes': {CLASS: [entry]}}, handle)
+                defense_turn._generated.cache_clear()
+                with mock.patch.object(defense_turn, 'ROWS_DIR', folder):
+                    totals.append(spells_view._best_defense(char, _Solution(dict(STATS, ap=12)), 'touch')['total'])
+        defense_turn._generated.cache_clear()
+        caches['best_turn'].clear()
+        self.assertEqual([LEVEL, 3 * LEVEL], totals)
+
+
 class OnlyTheVersionsWithDefensiveRowsGetAPanelTest(SimpleTestCase):
 
-    def test_touch_and_retro_get_no_panel_and_run_no_search(self):
+    def test_touch_gets_a_panel_of_the_turn_its_own_rows_give(self):
         char = SimpleNamespace(char_class='Iop', level=LEVEL)
-        for version in ('touch', 'touchbeta', 'retro', 'retrobeta'):
+        row = {'kind': 'shield_percent_level', 'effect_id': 2849, 'min': 200, 'max': 200}
+        for version in ('touch', 'touchbeta'):
+            caches['best_turn'].clear()
+            generated = dict(defense_turn._generated(version), classes={'Iop': [_entry(1, [row], per_turn=1)]})
+            with self.subTest(version=version), \
+                    mock.patch.object(defense_turn, '_generated', return_value=generated):
+                panel = spells_view._best_defense(char, _Solution(dict(STATS, ap=12)), version)
+                self.assertEqual((2 * LEVEL, 2 * LEVEL, 0), (panel['total'], panel['shielded'], panel['healed']))
+        caches['best_turn'].clear()
+
+    def test_retro_gets_no_panel_and_runs_no_search(self):
+        char = SimpleNamespace(char_class='Iop', level=LEVEL)
+        for version in ('retro', 'retrobeta'):
             with self.subTest(version=version):
                 with mock.patch.object(defense_turn, 'best_defensive_turn') as search:
                     self.assertIsNone(spells_view._best_defense(char, _Solution(dict(STATS, ap=12)), version))
@@ -106,6 +147,12 @@ class ThePanelRendersWhatItIsGivenTest(SimpleTestCase):
         self.assertIn('up to %d' % panel['on_ally'][0]['points'], shown)
         self.assertNotIn('No heal or shield lands on you this turn.', shown)
         self.assertNotIn('best-defense', self._render(None))
+
+    def test_only_a_shield_gone_at_the_next_hit_shows_its_points_among_the_conditional_ones(self):
+        panel, _turn = _panel([_entry(1, [dict(SHIELD, apart='next_hit')]), _entry(2, [dict(SHIELD, apart='state')])])
+        shown = self._render(panel)
+        self.assertEqual(1, shown.count('up to %d' % round(LEVEL * SHIELD['min'] / 100.0)))
+        self.assertIn('Invented 2', shown)
 
     def test_a_turn_without_casts_says_so_instead_of_a_zero_total_and_keeps_its_lists(self):
         resist = {'kind': 'resist_percent', 'effect_id': 1076, 'min': 15, 'max': 15, 'duration': 2}
