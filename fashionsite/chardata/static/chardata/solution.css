@@ -866,3 +866,29 @@ html.fm-enhanced #popUpDiv .select-button-div button:disabled {
         padding-right: 0;
     }
 }
+
+.score-tip {
+    margin-left: 0;
+    vertical-align: baseline;
+}
+
+.score-tip .score-tip-panel {
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.35;
+    letter-spacing: normal;
+}
+
+.score-tip .score-tip-panel .stat-tip-row {
+    white-space: normal;
+}
+
+.score-tip .score-tip-panel .stat-tip-row > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.score-tip .score-tip-panel .stat-tip-row > :last-child {
+    white-space: nowrap;
+    flex-shrink: 0;
+}

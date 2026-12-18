@@ -74,7 +74,7 @@ from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SE
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
                                        recent_generations, restore_generation_points)
-from chardata.solution_scores import (project_build_score,
+from chardata.solution_scores import (project_build_score, score_breakdown,
                                       score_difference)
 from chardata.spell_buffs import compute_full_buff_stats
 from django.utils.formats import number_format
@@ -804,6 +804,7 @@ def _generation_score(char, solution, current_score, cached_only=False):
             score_delta_class = 'negative'
     return {
         'score': build_score.total if build_score is not None else None,
+        'score_lines': score_breakdown(char, solution, score=build_score) if build_score is not None else None,
         'has_score': build_score is not None,
         'score_pending': pending,
         'score_delta': score_delta,
@@ -1125,6 +1126,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'build_check': build_check,
               'build_score': build_score.total if build_score is not None else None,
               'build_score_hits': build_score.weapon_hits if build_score is not None else None,
+              'build_score_lines': (score_breakdown(char, _sol_for_text, score=build_score)
+                                    if build_score is not None else None),
               'has_build_score': build_score is not None,
               # A snapshot passes None: deltas compare against the current build
               'generation_history': [] if is_guest else _build_generation_history(

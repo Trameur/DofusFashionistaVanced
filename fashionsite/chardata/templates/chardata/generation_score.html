@@ -1,7 +1,7 @@
 {% load i18n %}{% if generation.has_score %}
 <div class="solution-history-entry-score">
     <span>{% trans "Build score" %}</span>
-    <strong class="fm-classic-only">{{ generation.score }}</strong><strong class="fm-modern-only">{{ generation.score|floatformat:"0g" }}</strong>
+    {% if generation.score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{% endif %}<strong class="fm-classic-only">{{ generation.score }}</strong><strong class="fm-modern-only">{{ generation.score|floatformat:"0g" }}</strong>{% if generation.score_lines %}{% include "chardata/score_breakdown_panel.html" with lines=generation.score_lines %}</span>{% endif %}
     {% if generation.has_score_delta %}
     <span class="solution-history-entry-score-delta solution-history-entry-score-delta-{{ generation.score_delta_class }} fm-classic-only">
         {{ generation.score_delta_text }} <span>{% trans "vs current" %}</span>

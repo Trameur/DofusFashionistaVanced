@@ -61,7 +61,7 @@
         </div>
         <div class="fm-sol-nums">
             {% if has_build_score %}
-            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{{ build_score|floatformat:"0g" }}</span>{% if build_score_hits %}<span class="fm-sol-num-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</div>
+            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score|floatformat:"0g" }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score|floatformat:"0g" }}{% endif %}</span>{% if build_score_hits %}<span class="fm-sol-num-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
             {% if best_turn %}
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
@@ -629,9 +629,9 @@
             {% if has_build_score %}
             <tr class="solution-build-score-row">
                 <td colspan="4">
-                    <div class="solution-build-score" title="{% trans "Total stats, points included, weighted by this build's values up to the caps and maximums, plus the special effects the solver counts." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">
-                        <span class="solution-build-score-label">{% trans "Build score" %}</span>
-                        <span class="solution-build-score-value">{{ build_score }}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
+                    <div class="solution-build-score">
+                        <span class="solution-build-score-label" title="{% trans "Total stats, points included, weighted by this build's values up to the caps and maximums, plus the special effects the solver counts." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">{% trans "Build score" %}</span>
+                        <span class="solution-build-score-value">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score }}{% endif %}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
                     </div>
                 </td>
             </tr>

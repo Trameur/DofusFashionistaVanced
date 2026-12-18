@@ -10138,6 +10138,46 @@ msgstr ""
 msgid "You already keep %(count)s solutions. Remove the star from one of them first."
 msgstr ""
 
+#: chardata/solution_scores.py
+msgid "Characteristic points and scrolls"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Above the caps of the game"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Above the caps of a set or item"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Above your maximums"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Item effects"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Spell modifiers"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Weapon damage"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Critical hit thresholds"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Range thresholds"
+msgstr ""
+
+#: chardata/solution_scores.py
+msgid "Weapon hits"
+msgstr ""
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "This game has no exos: they are left out."
 

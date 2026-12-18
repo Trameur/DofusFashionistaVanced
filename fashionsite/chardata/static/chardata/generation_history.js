@@ -108,6 +108,9 @@
             })
             .then(function (answer) {
                 waiting.outerHTML = answer.html;
+                if (window.linkSpellTipPanels) {
+                    window.linkSpellTipPanels(list);
+                }
                 fillScores();
             });
     }

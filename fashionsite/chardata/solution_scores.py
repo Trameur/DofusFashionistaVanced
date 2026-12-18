@@ -9,18 +9,20 @@ import hashlib
 import logging
 import math
 import pickle
-from collections import namedtuple
+from collections import Counter, namedtuple
 
 from django.core.cache import caches
+from django.utils.translation import gettext as _
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
-from chardata.own_value import objective_of, weights_input
+from chardata.own_value import _effects_value, _scored, objective_of, solver_stats, weights_input
 from chardata.presets import counts_damage
 from chardata.spell_combo import ap_back_for_version
+from chardata.spell_modifier_values import credited
 from chardata.turn_reach import turn_distance, turn_reach
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, worn_weapon_hits
-from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS
+from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, STATS_NAMES, get_stat_maximum
 from fashionistapulp.structure import (get_current_game_version, get_structure,
                                        set_current_game_version)
 
@@ -234,6 +236,110 @@ def project_build_score(char, solution, cached_only=False, stored_only=False):
         return None
     hits = _weapon_hits(char, solution, weights, game_version, cached_only, stored_only)
     return BuildScore(score + (hits or 0), hits)
+
+
+def _named(wearing):
+    return getattr(wearing, 'localized_name', None) or getattr(wearing, 'name', '')
+
+
+def _objective_lines(solution, model_input):
+    """[(label, kind, value)] adding up to objective_of(solution, model_input), in exact floats."""
+    structure = get_structure()
+    everything = model_input.objective_values
+    stats = solver_stats(solution, model_input)
+    scored = _scored(stats, model_input)
+    weights = {key: weight for key, weight in everything.items()
+               if key not in NON_STAT_WEIGHT_KEYS and key in scored}
+
+    def worth(values):
+        return sum(weight * values.get(key, 0) for key, weight in weights.items())
+
+    pieces = [piece for piece in solution.item_list if piece.item_added]
+    worn = [(_named(piece), 'item', piece.stats or {}) for piece in pieces]
+    worn += [(_named(one), 'set', one.get_bonus()) for one in solution.sets]
+    linear = Counter()
+    for _label, _kind, values in worn:
+        linear.update(values)
+    gear = solution.get_stats_gear()
+    exos = {key: gear.get(key, 0) - linear[key] for key in weights}
+    points = solution.get_stats() or {}
+    main_names = {name for name, _key in STATS_NAMES}
+    by_name = {stat.key: stat.name for stat in structure.get_stats_list()}
+    base = model_input.base_stats_by_attr
+    main = {key: base.get(name, 0) for key, name in by_name.items() if name in main_names}
+    own = {key: base.get(name, 0) for key, name in by_name.items() if name not in main_names}
+    uncapped = {key: gear.get(key, 0) + points.get(key, 0) + base.get(by_name[key], 0)
+                for key in weights}
+    caps = get_stat_maximum(get_current_game_version(), temporix=bool(model_input.options.get('temporix')))
+    game_capped = {key: min(value, caps[by_name[key]]) if by_name[key] in caps else value
+                   for key, value in uncapped.items()}
+
+    lines = sorted(((label, kind, worth(values)) for label, kind, values in worn),
+                   key=lambda line: (line[1] == 'set', -line[2]))
+    placed = any(points.get(key) for _name, key in STATS_NAMES)
+    lines += [(_('Exotic bonus'), 'exo', worth(exos)),
+              (_('Characteristic points'), 'points', worth(points)),
+              (_('Scrolls') if placed else _('Characteristic points and scrolls'), 'scrolls', worth(main)),
+              (_('Base'), 'base', worth(own)),
+              (_('Above the caps of the game'), 'caps', worth(game_capped) - worth(uncapped)),
+              (_('Above the caps of a set or item'), 'set_caps', worth(stats) - worth(game_capped)),
+              (_('Above your maximums'), 'maximums', worth(scored) - worth(stats))]
+    worn_ids = {piece.id for piece in pieces}
+    lines += [
+        (_('Item effects'), 'effects',
+         _effects_value(worn_ids, solution.sets, everything, model_input.char_level)),
+        (_('Spell modifiers'), 'modifiers',
+         credited(getattr(model_input, 'modifier_values', None),
+                  getattr(model_input, 'modifier_overlaps', None), worn_ids, stats['ap'])),
+        (_('Weapon damage'), 'terms',
+         sum(term for item_id, term in (getattr(model_input, 'item_terms', None) or {}).items()
+             if item_id in worn_ids)),
+        (_('Critical hit thresholds'), 'crit',
+         -sum(drop * max(0, scored['ch'] - crit)
+              for crit, drop in getattr(model_input, 'crit_hinges', None) or ())),
+        (_('Range thresholds'), 'range',
+         sum(price for reach, price in getattr(model_input, 'range_hinges', None) or ()
+             if stats['range'] >= reach))]
+    return lines
+
+
+def _rounded(values, target):
+    """Whole numbers near values adding up to target, the remainder going to the largest fractions."""
+    floors = [math.floor(value) for value in values]
+    left = target - sum(floors)
+    order = sorted(range(len(values)), key=lambda index: floors[index] - values[index])
+    for index in order[:max(0, min(left, len(values)))]:
+        floors[index] += 1
+    if values and not 0 <= left <= len(values):
+        largest = max(range(len(values)), key=lambda index: abs(values[index]))
+        floors[largest] += target - sum(floors)
+    return floors
+
+
+def score_breakdown(char, solution, cached_only=False, stored_only=False, score=None):
+    """[{label, value, kind}] in whole points adding up to the total of the BuildScore score, read as project_build_score reads it when not given; None without a score or with the weapon hits unread."""
+    if score is None:
+        score = project_build_score(char, solution, cached_only, stored_only)
+    if score is None or score.weapon_hits is None:
+        return None
+    game_version = getattr(char, 'game_version', None) or 'dofus3'
+    previous_game_version = get_current_game_version()
+    set_current_game_version(game_version)
+    try:
+        lines = _objective_lines(solution, weights_input(char, solution))
+        if not all(math.isfinite(value) for _label, _kind, value in lines):
+            return None
+    except Exception:
+        logger.exception('could not break down the score of char %s', getattr(char, 'id', '?'))
+        return None
+    finally:
+        set_current_game_version(previous_game_version)
+    shown = _rounded([value for _label, _kind, value in lines], score.total - score.weapon_hits)
+    breakdown = [{'label': label, 'value': value, 'kind': kind}
+                 for (label, kind, _exact), value in zip(lines, shown) if value]
+    if score.weapon_hits:
+        breakdown.append({'label': _('Weapon hits'), 'value': score.weapon_hits, 'kind': 'hits'})
+    return breakdown
 
 
 def calculate_project_build_score(char, solution):

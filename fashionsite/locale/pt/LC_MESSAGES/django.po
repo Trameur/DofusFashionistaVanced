@@ -11090,6 +11090,46 @@ msgstr "Nome da solução"
 msgid "You already keep %(count)s solutions. Remove the star from one of them first."
 msgstr "Você já mantém %(count)s soluções. Tire primeiro a estrela de uma delas."
 
+#: chardata/solution_scores.py
+msgid "Characteristic points and scrolls"
+msgstr "Pontos de atributos e pergaminhos"
+
+#: chardata/solution_scores.py
+msgid "Above the caps of the game"
+msgstr "Acima dos limites do jogo"
+
+#: chardata/solution_scores.py
+msgid "Above the caps of a set or item"
+msgstr "Acima dos limites de um conjunto ou item"
+
+#: chardata/solution_scores.py
+msgid "Above your maximums"
+msgstr "Acima dos seus máximos"
+
+#: chardata/solution_scores.py
+msgid "Item effects"
+msgstr "Efeitos dos itens"
+
+#: chardata/solution_scores.py
+msgid "Spell modifiers"
+msgstr "Modificadores de feitiços"
+
+#: chardata/solution_scores.py
+msgid "Weapon damage"
+msgstr "Dano da arma"
+
+#: chardata/solution_scores.py
+msgid "Critical hit thresholds"
+msgstr "Limiares de acertos críticos"
+
+#: chardata/solution_scores.py
+msgid "Range thresholds"
+msgstr "Limiares de alcance"
+
+#: chardata/solution_scores.py
+msgid "Weapon hits"
+msgstr "Golpes de arma"
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este jogo não tem exos: eles ficam de fora."
 
