@@ -341,6 +341,11 @@
     var MSG_AP_GROWTH = '{{ msg_ap_growth|escapejs }}';
     {% blocktrans with ap="__ap__" step="__step__" top="__top__" asvar msg_ap_growth_cap %}{{ ap }} AP, then +{{ step }} per cast up to {{ top }} AP{% endblocktrans %}
     var MSG_AP_GROWTH_CAP = '{{ msg_ap_growth_cap|escapejs }}';
+    {% blocktrans with name="__label__" value="__value__" asvar msg_stack_label %}{{ name }}: {{ value }}{% endblocktrans %}
+    var MSG_STACK_LABEL = '{{ msg_stack_label|escapejs }}';
+    function stackLabel(label, value) {
+        return MSG_STACK_LABEL.replace('__label__', label).replace('__value__', value);
+    }
     var spellDigests = {{digests_json | safe}};
     var charStats = {{char_stats_json | safe}};
     // The hit types that move or drain instead of hurting, straight from the
@@ -1510,7 +1515,7 @@
     function formatStackOptionLabel(spell, stackIndex, isCrit) {
         var scaling = getBuffScaling(spell);
         if (scaling && scaling.type == 'summon_final') {
-            return "{% trans 'SP sacrificed' %}: " + Math.max(stackIndex - (scaling.stack_offset || 0), 0);
+            return stackLabel("{% trans 'SP sacrificed' %}", Math.max(stackIndex - (scaling.stack_offset || 0), 0));
         }
         if (scaling && scaling.type == 'mp_buff') {
             var mpOffset = scaling.stack_offset || 0;
@@ -1518,10 +1523,10 @@
             if (stackIndex > mpOffset) {
                 mpCount = stackIndex - mpOffset;
             }
-            return "{% trans 'MP used' %}: " + mpCount;
+            return stackLabel("{% trans 'MP used' %}", mpCount);
         }
         if (scaling && scaling.type == 'hit_buff') {
-            return "{% trans 'Hits taken' %}: " + Math.max(stackIndex - (scaling.stack_offset || 0), 0);
+            return stackLabel("{% trans 'Hits taken' %}", Math.max(stackIndex - (scaling.stack_offset || 0), 0));
         }
         if (spell.stacks == 1) {
             return isCrit ? "{% trans 'Crit' %}" : "{% trans 'On' %}";
