@@ -429,6 +429,7 @@ var COMPARE_LEVEL_TO_ELEMENT = ['N', 'E', 'F', 'W', 'A'];
 // Straight from the damage formula: a hand-kept copy drifted and the page
 // printed NaN on the weapons that take MP.
 var COMPARE_NON_DAMAGE_ELEMENTS = {};
+var COMPARE_HEAL_ROUNDING = "{{ heal_rounding }}";
 $.each({{ non_elemental_hits_json|safe }}, function(i, element) {
     COMPARE_NON_DAMAGE_ELEMENTS[element] = true;
 });
@@ -662,16 +663,28 @@ function getCompareSpellLevel(spell, charLevel) {
     }
 }
 
+function compareHealAfterFinalHeals(value, finalHeals) {
+    var factor = Math.max(100 + finalHeals, 0);
+    if (COMPARE_HEAL_ROUNDING == 'integer') {
+        return Math.floor(value * factor / 100);
+    }
+    if (COMPARE_HEAL_ROUNDING == 'float32') {
+        return Math.floor(Math.fround(value * Math.fround(factor / 100)));
+    }
+    return value * (100 + finalHeals) / 100;
+}
+
 function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
     var mainStat = {neut: 'str', earth: 'str', fire: 'int', water: 'cha', air: 'agi'}
         [damageHit.element] || getCompareBestElementKey(stats);
     var baseValue = (isMin ? damageHit.min_dam : damageHit.max_dam);
-    var multiplier = 100 + getCompareNumber(stats, mainStat);
-    if (!damageHit.heals) {
-        multiplier += getCompareNumber(stats, 'pow');
-    }
+    var power = getCompareNumber(stats, 'pow');
     if (spell.type == 'weapon' || spell.type == 'weapon_non_mageable') {
-        multiplier += getCompareNumber(stats, 'powweap');
+        power += getCompareNumber(stats, 'powweap');
+    }
+    var multiplier = 100 + Math.max(getCompareNumber(stats, mainStat), 0);
+    if (!damageHit.heals) {
+        multiplier += Math.max(power, 0);
     }
     var multipliedDamage = Math.floor(baseValue * multiplier / 100.0);
 
@@ -692,7 +705,7 @@ function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
         finalDamage *= (100 + getCompareNumber(stats, 'final')) / 100;
         finalDamage *= (100 - getCompareNumber(stats, 'negfinal')) / 100;
     } else {
-        finalDamage *= (100 + getCompareNumber(stats, 'finalheals')) / 100;
+        finalDamage = compareHealAfterFinalHeals(finalDamage, getCompareNumber(stats, 'finalheals'));
     }
     if ((spell.type == 'weapon' || spell.type == 'weapon_non_mageable') && (!damageHit.heals)) {
         finalDamage *= (100 + getCompareNumber(stats, 'perweadam')) / 100;

@@ -30,6 +30,7 @@ from urllib.parse import urlencode, urlparse
 from chardata.build_name import display_name
 from chardata.character_assets import asset_formats, asset_token
 from chardata.character_look import get_character_look, preview_box_for
+from chardata.defense_turn import heal_rounding
 from chardata.encoded_char_id import decode_char_id, encode_char_id
 from chardata.item_sources import acquisition_summary, attach_acquisition
 from chardata.models import BuildVote, Char, SolutionGeneration
@@ -251,6 +252,7 @@ def compare_sets(request, sets_params):
         params['best_turn_note'] = ' '.join(
             part for part in (str(_TARGET_REFUSED_NOTE), best_turn_note) if part)
     params.update(_build_spell_preview_context(request, chars, model_results))
+    params['heal_rounding'] = heal_rounding(game_version) or ''
     
     response = set_response(request, 
                             'chardata/compare_sets.html',
