@@ -65,10 +65,13 @@ def _cles(mot):
 class Noms:
     """Every item name of a version in every language, by word.
 
-    entrees: (item id, type name, [names]); mots_de_type: {word: {type names}}.
+    entrees: (item id, type name, [names]); mots_de_type: {word: {type names}};
+    panoplies: the set names; ordinaires: the words that alone never name an item.
     """
 
-    def __init__(self, entrees, mots_de_type):
+    def __init__(self, entrees, mots_de_type, panoplies=(), ordinaires=()):
+        self.panoplies = [set(mots(nom)) for nom in panoplies]
+        self.ordinaires = set(ordinaires)
         self.noms = []
         self.par_mot = {}
         self.mots_de_type = mots_de_type
@@ -182,6 +185,27 @@ class Noms:
         if len(gagnants) == 1 and gagnants[0] in lus:
             return gagnants[0]
         return None
+
+    def sans_type(self, ligne):
+        """(item id or None, True when the line is the whole rest of a name less its type word)."""
+        liste = mots(ligne)
+        longs = {m for m in liste if len(m) > MOT_COURT and not m.isdigit()}
+        if not longs.difference(self.mots_de_type):
+            return None, False
+        numeros = set.intersection(*(self.par_mot.get(m, set()) for m in liste))
+        if not any(self._est_le_reste(liste, numero) for numero in numeros):
+            return None, False
+        trouves = {self.noms[numero][0] for numero in numeros}
+        if (len(trouves) > 1 or longs <= self.ordinaires
+                or any(longs <= panoplie for panoplie in self.panoplies)):
+            return None, True
+        return trouves.pop(), True
+
+    def _est_le_reste(self, liste, numero):
+        _item_id, type_name, nom = self.noms[numero]
+        reste = [m for m in nom if type_name not in self.mots_de_type.get(m, ())]
+        debut = next((i for i, m in enumerate(reste) if len(m) > MOT_COURT), 0)
+        return len(reste) < len(nom) and any(liste == reste[i:] for i in range(debut + 1))
 
 
 def noms_de(cle, structure, construit):

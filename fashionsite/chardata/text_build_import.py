@@ -1,12 +1,17 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Read a whole build from pasted text: item names, tooltips and rolls."""
 
+import itertools
 import re
+from functools import lru_cache
+
+from django.utils.translation.trans_real import translation
 
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.forgemagie_view import (_closest_pool_entry, _normalized_text,
                                       _search_level, _search_types)
 from chardata.inventory_view import _ocr_normalize, _ocr_stat_lexicon
+from chardata.spell_reference import get_spell_reference
 from chardata.stat_range import get_stat_range
 from chardata.text_build_loose_names import Noms, mots, noms_de
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
@@ -390,8 +395,43 @@ def _noms_laches(structure, game_version):
                 noms.add(item.name)
                 entrees.append((item.id, type_name,
                                 [n for n in noms if n and not n.startswith('[!]')]))
-        return Noms(entrees, mots_de_type)
+        return Noms(entrees, mots_de_type, _noms_des_panoplies(structure),
+                    _mots_ordinaires(game_version))
     return noms_de(game_version, structure, construit)
+
+
+def _noms_des_panoplies(structure):
+    return {nom for panoplie in structure.get_sets_list()
+            for nom in set(panoplie.localized_names.values()) | {panoplie.name}
+            if nom and not nom.startswith('[!]')}
+
+
+def _en_minuscules(textes):
+    """The words written in lowercase, so not the names the texts quote."""
+    return {mot for texte in textes
+            for mot in mots(' '.join(m for m in texte.split() if m.islower()))}
+
+
+@lru_cache(maxsize=1)
+def _mots_du_site():
+    return frozenset(_en_minuscules(
+        texte for langue in LANGUES
+        for paire in translation(langue)._catalog.items()
+        for texte in paire
+        if isinstance(texte, str)))
+
+
+def _mots_ordinaires(game_version):
+    """The words of the spells, classes, stats and of the site's own sentences."""
+    ordinaires = set(_mots_du_site())
+    for texte in itertools.chain(_CLASSE_PAR_NOM, _CARACTERISTIQUE_PAR_NOM):
+        ordinaires.update(mots(texte))
+    for sorts in get_spell_reference(game_version).values():
+        for sort in sorts:
+            for nom in sort['name'].values():
+                ordinaires.update(mots(nom))
+            ordinaires |= _en_minuscules(sort['description'].values())
+    return ordinaires
 
 
 def _panoplies(structure):
@@ -453,17 +493,29 @@ class _Lecteur:
         return [self.par_id[item_id] for item_id in panoplie.items
                 if item_id in self.par_id]
 
-    def lache(self, texte):
+    def _index_des_mots(self):
         if self._noms is None:
             self._noms = _noms_laches(self.structure, self.game_version)
-        return self.par_id.get(self._noms.item(_sans_suffixe(_normalized_text(texte))))
+        return self._noms
+
+    def sans_type(self, texte):
+        """(entry or None, True when the line is a name less its type word)."""
+        item_id, sans_type = self._index_des_mots().sans_type(
+            _sans_suffixe(_normalized_text(texte)))
+        return self.par_id.get(item_id), sans_type
+
+    def lache(self, texte):
+        return self.par_id.get(
+            self._index_des_mots().item(_sans_suffixe(_normalized_text(texte))))
 
     def un_nom(self, texte):
         """(entry, approximate) for a piece naming one item, or (None, False)."""
         entree = self.exacte(texte)
         if entree is not None:
             return entree, False
-        entree = self.lache(texte)
+        entree, sans_type = self.sans_type(texte)
+        if not sans_type:
+            entree = self.lache(texte)
         return entree, entree is not None
 
     def deux_noms(self, texte):
@@ -644,10 +696,11 @@ def read_items(text, game_version, language):
                 ignored.append(ligne)
                 continue
             closest_searches += 1
-            entree = _closest_pool_entry(_sans_suffixe(_normalized_text(ligne)), pool)
-            if entree is None:
-                entree = lecteur.lache(ligne)
-            if entree is None:
+            entree, sans_type = lecteur.sans_type(ligne)
+            if not sans_type:
+                entree = (_closest_pool_entry(_sans_suffixe(_normalized_text(ligne)), pool)
+                          or lecteur.lache(ligne))
+            if entree is None and not sans_type:
                 deux = lecteur.deux_noms(ligne)
                 for morceau, entree_du_morceau, approche_du_morceau in deux:
                     _ajoute(entree_du_morceau, morceau, approche_du_morceau)
