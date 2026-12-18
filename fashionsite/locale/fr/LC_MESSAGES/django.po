@@ -7996,6 +7996,55 @@ msgstr "seulement si la cible subit des dommages de poussée"
 msgid "Not in the total, it depends on the fight:"
 msgstr "Hors du total, ça dépend du combat :"
 
+#: chardata/templates/chardata/spells.html
+msgid "Best defensive turn"
+msgstr "Meilleur tour défensif"
+
+#: chardata/templates/chardata/spells.html
+msgid "No heal or shield lands on you this turn."
+msgstr "Aucun soin ni bouclier ne te touche ce tour-ci."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "up to %(points)s"
+msgstr "jusqu'à %(points)s"
+
+#: chardata/templates/chardata/spells.html
+msgid "The buffs and spell levels picked on this page do not change this panel."
+msgstr "Les buffs et les niveaux de sorts choisis sur cette page ne changent pas ce panneau."
+
+#: chardata/templates/chardata/spells.html
+msgid "Lasting protection, not in the total:"
+msgstr "Protection durable, hors du total :"
+
+#: chardata/templates/chardata/spells.html
+msgid "On an ally, not in the total:"
+msgstr "Sur un allié, hors du total :"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Heals: %(healed)s, shields: %(shielded)s."
+msgstr "Soins : %(healed)s, boucliers : %(shielded)s."
+
+#: chardata/templates/chardata/spells.html
+msgid "Heals count only the HP you have lost."
+msgstr "Les soins ne comptent que les PV que tu as perdus."
+
+#: chardata/templates/chardata/spells.html
+msgid "Counts a state the turn before leaves on you."
+msgstr "Compte un état que le tour d'avant te laisse."
+
+#: chardata/templates/chardata/spells.html
+msgid "Life steal is not counted: how much it heals is not known for this version."
+msgstr "Le vol de vie n'est pas compté : on ne sait pas combien il soigne dans cette version."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(counter)s HP restored or shielded"
+msgid_plural "%(counter)s HP restored or shielded"
+msgstr[0] "%(counter)s PV soigné ou en bouclier"
+msgstr[1] "%(counter)s PV soignés ou en bouclier"
+
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
 msgstr "si toute la poussée se termine contre un obstacle"

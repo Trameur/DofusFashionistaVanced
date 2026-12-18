@@ -7888,6 +7888,55 @@ msgstr "solo si el objetivo sufre daños de empuje"
 msgid "Not in the total, it depends on the fight:"
 msgstr "Fuera del total, depende del combate:"
 
+#: chardata/templates/chardata/spells.html
+msgid "Best defensive turn"
+msgstr "Mejor turno defensivo"
+
+#: chardata/templates/chardata/spells.html
+msgid "No heal or shield lands on you this turn."
+msgstr "Ninguna cura ni escudo te alcanza en este turno."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "up to %(points)s"
+msgstr "hasta %(points)s"
+
+#: chardata/templates/chardata/spells.html
+msgid "The buffs and spell levels picked on this page do not change this panel."
+msgstr "Los buffs y los niveles de hechizo elegidos en esta página no cambian este panel."
+
+#: chardata/templates/chardata/spells.html
+msgid "Lasting protection, not in the total:"
+msgstr "Protección duradera, fuera del total:"
+
+#: chardata/templates/chardata/spells.html
+msgid "On an ally, not in the total:"
+msgstr "En un aliado, fuera del total:"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Heals: %(healed)s, shields: %(shielded)s."
+msgstr "Curas: %(healed)s, escudos: %(shielded)s."
+
+#: chardata/templates/chardata/spells.html
+msgid "Heals count only the HP you have lost."
+msgstr "Las curas solo cuentan los PdV que has perdido."
+
+#: chardata/templates/chardata/spells.html
+msgid "Counts a state the turn before leaves on you."
+msgstr "Cuenta un estado que el turno anterior te deja."
+
+#: chardata/templates/chardata/spells.html
+msgid "Life steal is not counted: how much it heals is not known for this version."
+msgstr "El robo de vida no se cuenta: no se sabe cuánto cura en esta versión."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(counter)s HP restored or shielded"
+msgid_plural "%(counter)s HP restored or shielded"
+msgstr[0] "%(counter)s PdV curado o en escudo"
+msgstr[1] "%(counter)s PdV curados o en escudo"
+
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
 msgstr "si todo el empuje acaba contra un obstáculo"

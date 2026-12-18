@@ -7858,6 +7858,55 @@ msgstr "apenas se o alvo sofrer danos de empurrão"
 msgid "Not in the total, it depends on the fight:"
 msgstr "Fora do total, depende do combate:"
 
+#: chardata/templates/chardata/spells.html
+msgid "Best defensive turn"
+msgstr "Melhor turno defensivo"
+
+#: chardata/templates/chardata/spells.html
+msgid "No heal or shield lands on you this turn."
+msgstr "Nenhuma cura nem escudo chega até você neste turno."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "up to %(points)s"
+msgstr "até %(points)s"
+
+#: chardata/templates/chardata/spells.html
+msgid "The buffs and spell levels picked on this page do not change this panel."
+msgstr "Os buffs e os níveis de feitiço escolhidos nesta página não mudam este painel."
+
+#: chardata/templates/chardata/spells.html
+msgid "Lasting protection, not in the total:"
+msgstr "Proteção duradoura, fora do total:"
+
+#: chardata/templates/chardata/spells.html
+msgid "On an ally, not in the total:"
+msgstr "Em um aliado, fora do total:"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Heals: %(healed)s, shields: %(shielded)s."
+msgstr "Curas: %(healed)s, escudos: %(shielded)s."
+
+#: chardata/templates/chardata/spells.html
+msgid "Heals count only the HP you have lost."
+msgstr "As curas só contam os PV que você perdeu."
+
+#: chardata/templates/chardata/spells.html
+msgid "Counts a state the turn before leaves on you."
+msgstr "Conta um estado que o turno anterior deixa em você."
+
+#: chardata/templates/chardata/spells.html
+msgid "Life steal is not counted: how much it heals is not known for this version."
+msgstr "O roubo de vida não é contado: não se sabe quanto ele cura nesta versão."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(counter)s HP restored or shielded"
+msgid_plural "%(counter)s HP restored or shielded"
+msgstr[0] "%(counter)s PV curado ou em escudo"
+msgstr[1] "%(counter)s PV curados ou em escudo"
+
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
 msgstr "se todo o empurrão terminar contra um obstáculo"

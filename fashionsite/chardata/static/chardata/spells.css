@@ -151,7 +151,8 @@
 }
 
 
-#best-combo {
+#best-combo,
+#best-defense {
     max-width: 560px;
     margin: 0 auto 18px auto;
     border-radius: 8px;

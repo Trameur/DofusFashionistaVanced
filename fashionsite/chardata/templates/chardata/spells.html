@@ -33,6 +33,7 @@
     <p align="center" class="text" style="opacity:.85;font-style:italic;">{% trans "This game version no longer provides spell names in your language, so they are shown in English." %}</p>
     {% endif %}
 
+    <div class="best-turns">
     {% if best_combo %}
     <div id="best-combo" aria-live="polite"
          data-combo-url="{% if encoded_char_id %}{% game_url 'best_combo_linked' encoded_char_id %}{% else %}{% game_url 'best_combo' char_id %}{% endif %}"
@@ -268,6 +269,92 @@
         <ul class="best-combo-target-notes" hidden></ul>{% endif %}
     </div>
     {% endif %}
+    {% if best_defense %}
+    <div id="best-defense">
+        <div class="best-combo-head">
+            <span class="best-combo-title">{% trans "Best defensive turn" %}</span>
+            {% if best_defense.casts %}<span class="best-combo-total">{% blocktrans count counter=best_defense.total %}{{ counter }} HP restored or shielded{% plural %}{{ counter }} HP restored or shielded{% endblocktrans %}</span>{% endif %}
+        </div>
+        {% if not best_defense.casts %}
+        <p class="best-defense-empty">{% trans "No heal or shield lands on you this turn." %}</p>
+        {% else %}
+        <ol class="best-combo-casts">
+            {% for cast in best_defense.casts %}
+            <li>
+                <div class="best-combo-cast-line">
+                    <img class="best-combo-icon" src="{{ cast.image_url }}" alt="{{ cast.name }}">
+                    <span class="best-combo-name">{{ cast.name }}</span>
+                    <span class="best-combo-ap">{% blocktrans with ap=cast.ap %}{{ ap }} AP{% endblocktrans %}</span>
+                    <span class="best-combo-damage">{{ cast.points }}</span>
+                    <span class="best-combo-running">{{ cast.running }}</span>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        {% if best_defense.later %}
+        <div class="best-combo-later">
+            <span class="best-combo-later-title">{% trans "Lands later, not in the total above:" %}</span>
+            <ul class="best-combo-later-rows">
+                {% for extra in best_defense.later %}
+                <li>
+                    <span class="best-combo-name">{{ extra.name }}</span>
+                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if best_defense.lasting %}
+        <div class="best-combo-conditional best-defense-lasting">
+            <span class="best-combo-conditional-title">{% trans "Lasting protection, not in the total:" %}</span>
+            <ul class="best-combo-conditional-rows">
+                {% for extra in best_defense.lasting %}
+                <li>
+                    <span class="best-combo-name">{{ extra.name }}</span>
+                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if best_defense.on_ally %}
+        <div class="best-combo-conditional best-defense-on-ally">
+            <span class="best-combo-conditional-title">{% trans "On an ally, not in the total:" %}</span>
+            <ul class="best-combo-conditional-rows">
+                {% for extra in best_defense.on_ally %}
+                <li>
+                    <span class="best-combo-name">{{ extra.name }}</span>
+                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if best_defense.conditional %}
+        <div class="best-combo-conditional">
+            <span class="best-combo-conditional-title">{% trans "Not in the total, it depends on the fight:" %}</span>
+            <ul class="best-combo-conditional-rows">
+                {% for extra in best_defense.conditional %}
+                <li>
+                    <span class="best-combo-name">{{ extra.name }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <p class="best-combo-note">
+            {% if best_defense.casts %}<span class="best-defense-parts">{% blocktrans with healed=best_defense.healed shielded=best_defense.shielded %}Heals: {{ healed }}, shields: {{ shielded }}.{% endblocktrans %}</span>
+            <span class="best-combo-ap-note">{% if best_defense.ap_given_back %}{% blocktrans count counter=best_defense.ap_given_back with used=best_defense.ap_used available=best_defense.ap_available back=best_defense.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_defense.ap_used available=best_defense.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>{% endif %}
+            <span>{% trans "Spells at the highest level the character reaches." %}</span>
+            <span>{% trans "The buffs and spell levels picked on this page do not change this panel." %}</span>
+            {% if best_defense.healed %}<span>{% trans "Heals count only the HP you have lost." %}</span>{% endif %}
+            {% if best_defense.assumes_states %}<span>{% trans "Counts a state the turn before leaves on you." %}</span>{% endif %}
+            {% if best_defense.steals_apart %}<span>{% trans "Life steal is not counted: how much it heals is not known for this version." %}</span>{% endif %}
+        </p>
+    </div>
+    {% endif %}
+    </div>
 
     <div id="spell-buttons">
         <table width="100%">
@@ -375,6 +462,7 @@
     // Retro states a critical rate as the X of 1/X, everywhere else it is a
     // percentage.
     var CRIT_IS_FRACTION = {{ crit_is_fraction|yesno:"true,false" }};
+    var HEAL_ROUNDING = "{{ heal_rounding }}";
     // Same floor as spell_combo.crit_chance
     var CRIT_FLOOR_PERCENT = {% if current_main_version == 'dofus2' %}0{% else %}1{% endif %};
 
@@ -833,6 +921,17 @@
         return {str: 'earth', int: 'fire', cha: 'water', agi: 'air'}[getBestElementKey(totalStats)];
     }
 
+    function healAfterFinalHeals(value, finalHeals) {
+        var factor = Math.max(100 + (finalHeals || 0), 0);
+        if (HEAL_ROUNDING == 'integer') {
+            return Math.floor(value * factor / 100);
+        }
+        if (HEAL_ROUNDING == 'float32') {
+            return Math.floor(Math.fround(value * Math.fround(factor / 100)));
+        }
+        return value * (100 + (finalHeals || 0)) / 100;
+    }
+
     function calculateFinalDamageValue(damageHit, isCrit, isMin, spell) {
         var totalStats = getTotalStats(spell);
 
@@ -870,7 +969,7 @@
                 finalDamage *= (100 - totalStats['negfinal']) / 100;
             }
         } else if (totalStats.hasOwnProperty('finalheals')) {
-            finalDamage *= (100 + totalStats['finalheals']) / 100;
+            finalDamage = healAfterFinalHeals(finalDamage, totalStats['finalheals']);
         }
         if ((spell.type == 'weapon' || spell.type == 'weapon_non_mageable') && (!damageHit.heals)) {
             finalDamage *= (100 + totalStats['perweadam']) / 100;

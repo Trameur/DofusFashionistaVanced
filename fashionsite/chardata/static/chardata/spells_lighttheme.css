@@ -59,7 +59,8 @@
 .level-number-default-color {
     color: #3D200D;
 }
-#best-combo {
+#best-combo,
+#best-defense {
     background-color: #E4E6BC;
     color: #3D200D;
 }

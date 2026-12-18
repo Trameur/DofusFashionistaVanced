@@ -73,6 +73,13 @@ def incurable_states(game_version):
     return frozenset(_generated(game_version)['incurable_states'])
 
 
+def heal_rounding(game_version):
+    """How heal_stages of the version's combat record rounds the final heals stage: 'integer' or 'float32', None for a version without a sourced rule."""
+    if game_version not in VERSIONS:
+        return None
+    return 'integer' if main_game(game_version) == 'dofus2' else 'float32'
+
+
 def heal_of_roll(roll, stats, element, game_version):
     """HP one roll of an elemental heal gives, by heal_stages of the version's combat record."""
     if element == 'best':
@@ -80,7 +87,7 @@ def heal_of_roll(roll, stats, element, game_version):
     stat = max(int(stats.get(DAMAGE_TYPE_TO_MAIN_STAT[element], 0) or 0), 0)
     value = max(roll * (100 + stat) // 100 + int(stats.get('heals', 0) or 0), 0)
     final = max(100 + int(stats.get('finalheals', 0) or 0), 0)
-    if main_game(game_version) == 'dofus2':
+    if heal_rounding(game_version) == 'integer':
         return value * final // 100
     return int(math.floor(float32(value * float32(final / 100.0))))
 
@@ -1007,7 +1014,7 @@ def _played(tally, names, by_name, ap):
                 points -= tally.guessed(castable.defence[aim].at(held.known, held.marks), held) * COST_OF_A_GUESS
             if best is None or points > best[0]:
                 cast = {'spell': castable.name, 'spell_id': castable.spell_id, 'hp': hp, 'shield': shield,
-                        'ap_back': gained, 'aim': aim if hp + shield or aim == 'enemy' else None}
+                        'ap': costs[place], 'ap_back': gained, 'aim': aim if hp + shield or aim == 'enemy' else None}
                 best = points, ((cast, castable, held),) + later[1]
         return best
 

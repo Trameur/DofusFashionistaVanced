@@ -129,8 +129,10 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                              for piece in hors_niveau),
                          # Retro states a critical rate as the X of 1/X.
                          'crit_is_fraction': main_game(game_version) == 'retro',
+                         'heal_rounding': _heal_rounding(game_version) or '',
                          'char_stats_json': stats_json,
                          'best_combo': _best_combo(char, solution, game_version),
+                         'best_defense': _best_defense(char, solution, game_version),
                          'target_version': target_version(game_version),
                          'custom_rows': custom_target_rows(),
                          'resist_cap': percent_resist_cap(game_version),
@@ -694,6 +696,112 @@ def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_le
                                     'raw_delayed': round(raw_delayed, 2),
                                     'on_target_delayed': round(landed_delayed, 2)}
     return found
+
+
+def _heal_rounding(game_version):
+    """defense_turn.heal_rounding, for the page script to round a heal as the server does."""
+    from chardata.defense_turn import heal_rounding
+    return heal_rounding(game_version)
+
+
+def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers):
+    """best_defensive_turn of these arguments, kept in the best_turn cache: a search can take seconds."""
+    import hashlib
+    from django.core.cache import caches
+    from chardata import defense_turn
+    from chardata.spell_combo import BEST_TURN_CACHE_SECONDS
+    from fashionistapulp.combat import rules as combat_rules
+    rules = combat_rules.load_rules(game_version)
+    parts = (game_version, char_class, char_level, ap, sorted(stats.items()),
+             sorted((spell_id, sorted((modifier.kind, modifier.amount, modifier.item_id)
+                                      for modifier in found))
+                    for spell_id, found in modifiers.items()),
+             defense_turn._generated(game_version).get('tag'), rules.key() if rules else None)
+    key = 'best_defense:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
+    turns = caches['best_turn']
+    turn = turns.get(key)
+    if turn is None:
+        turn = defense_turn.best_defensive_turn(stats, char_class, char_level, game_version, ap,
+                                                modifiers=modifiers)
+        turns.set(key, turn or {}, BEST_TURN_CACHE_SECONDS)
+    return turn or None
+
+
+def _defense_section(row):
+    """Where the panel lists a row the defensive total leaves out: later, lasting, ally or conditional."""
+    from chardata import defense_turn
+    if row['group'] == 'ally':
+        return 'ally'
+    points = row['hp'] + row['shield']
+    if row['group'] == 'later' and points:
+        return 'later'
+    if row['group'] in ('protection', 'vitality') or (
+            row['group'] == 'later' and row['kind'] not in defense_turn.HEALS | defense_turn.SHIELDS
+            and defense_turn.LISTED_KIND.get(row['kind'], 'protection') in ('protection', 'vitality')):
+        return 'lasting'
+    return 'conditional'
+
+
+def _best_defense(char, solution, game_version):
+    """The best turn of heals and shields on the caster, as the panel beside the damage turn shows it, None for a version without one."""
+    from chardata import defense_turn
+    from chardata.spell_combo import combat_ap
+    from chardata.temporix_mode import solution_uses_temporix
+    if game_version not in defense_turn.VERSIONS:
+        return None
+    stats = dict(solution.get_stats_total())
+    ap = combat_ap(stats.get('ap'), game_version,
+                   temporix=solution_uses_temporix(solution, game_version))
+    try:
+        turn = _defensive_turn(stats, char.char_class, char.level, game_version, ap,
+                               worn_spell_modifiers(solution, game_version))
+    except Exception:
+        logging.getLogger(__name__).exception('best defensive turn failed')
+        return None
+    if turn is None:
+        return None
+    language = get_supported_language()
+    casts = []
+    running = 0.0
+    shown = 0
+    for cast in turn['casts']:
+        running += cast['hp'] + cast['shield']
+        before = shown
+        shown = int(round(running))
+        casts.append({'name': _localized_spell_name(cast['spell'], language, game_version,
+                                                    cast['spell_id']),
+                      'image_url': _spell_image_url(
+                          _spell_icon_name(cast['spell'], cast['spell_id'], game_version),
+                          game_version),
+                      'ap': cast['ap'],
+                      'points': shown - before,
+                      'running': shown})
+    sections = {'later': {}, 'lasting': {}, 'ally': {}, 'conditional': {}}
+    for row in turn['apart']:
+        points = int(round(row['hp'] + row['shield']))
+        rows = sections[_defense_section(row)]
+        kept = rows.get(row['spell_id'])
+        if kept is None:
+            rows[row['spell_id']] = {'name': _localized_spell_name(
+                row['spell'], language, game_version, row['spell_id']), 'points': points}
+        elif points > kept['points']:
+            kept['points'] = points
+    healed = int(round(turn['hp']))
+    ap_used = sum(cast['ap'] for cast in casts)
+    return {'casts': casts,
+            'total': shown,
+            'healed': healed,
+            'shielded': shown - healed,
+            'later': list(sections['later'].values()),
+            'lasting': list(sections['lasting'].values()),
+            'on_ally': list(sections['ally'].values()),
+            'conditional': list(sections['conditional'].values()),
+            'assumes_states': bool(turn['assumed']),
+            'steals_apart': not turn['steals']['counted'] and any(
+                row['group'] == 'steal' for row in turn['apart']),
+            'ap_used': ap_used,
+            'ap_given_back': turn['ap_back'],
+            'ap_available': ap}
 
 
 def _target_fields(target, total, raw_total):

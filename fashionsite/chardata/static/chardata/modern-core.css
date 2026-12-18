@@ -629,9 +629,12 @@ html.fm-modern #spells-table .spells-td > div{ min-width:0; }
 html.fm-modern #spells-table .header-cell:has(.circle-container), html.fm-modern #spells-table .header-cell:has(.select-stack){ padding-bottom:32px; }
 html.fm-modern #spells-table .spell-cell, html.fm-modern #spells-table .outer-cell{ background-color:var(--fm-surface-2); }
 html.fm-modern #spells-table .header-cell{ background-color:var(--fm-surface-3); }
-html.fm-modern #best-combo{ margin-left:0; background-color:var(--fm-surface-2); color:var(--fm-text); border:1px solid var(--fm-border); }
+html.fm-modern #best-combo, html.fm-modern #best-defense{ margin-left:0; background-color:var(--fm-surface-2); color:var(--fm-text); border:1px solid var(--fm-border); }
 html.fm-modern .maincontent:has(#spells-table) p.text[align="center"]{ text-align:left; }
-html.fm-modern #best-combo .best-combo-casts li + li{ border-top-color:var(--fm-border); }
+html.fm-modern :is(#best-combo,#best-defense) .best-combo-casts li + li{ border-top-color:var(--fm-border); }
+html.fm-modern .best-turns:has(#best-defense){ display:flex; flex-wrap:wrap; align-items:flex-start; column-gap:18px; }
+html.fm-modern .best-turns:has(#best-defense) > #best-combo{ flex:0 1 560px; min-width:0; margin-right:0; }
+html.fm-modern .best-turns > #best-defense{ flex:1 1 360px; min-width:0; margin-right:0; }
 html.fm-modern #spells-table .earth{ color:var(--fm-el-earth-ink); }
 html.fm-modern #spells-table .fire{ color:var(--fm-el-fire-ink); }
 html.fm-modern #spells-table .water{ color:var(--fm-el-water-ink); }
@@ -649,9 +652,9 @@ html.fm-modern #spells-table .level-circle-fire{ background:var(--fm-el-fire-ink
 html.fm-modern #spells-table .level-circle-water{ background:var(--fm-el-water-ink); }
 html.fm-modern #spells-table .level-circle-air{ background:var(--fm-el-air-ink); }
 @media (max-width:480px){
-  html.fm-modern #best-combo .best-combo-later-rows .best-combo-name, html.fm-modern #best-combo .best-combo-conditional-rows .best-combo-name{ white-space:normal; overflow:visible; flex:0 1 auto; }
-  html.fm-modern #best-combo :is(.best-combo-later-rows,.best-combo-conditional-rows) > li{ flex-wrap:wrap; }
-  html.fm-modern #best-combo .best-combo-cast-line .best-combo-name{ white-space:normal; overflow:visible; }
+  html.fm-modern :is(#best-combo,#best-defense) :is(.best-combo-later-rows,.best-combo-conditional-rows) .best-combo-name{ white-space:normal; overflow:visible; flex:0 1 auto; }
+  html.fm-modern :is(#best-combo,#best-defense) :is(.best-combo-later-rows,.best-combo-conditional-rows) > li{ flex-wrap:wrap; }
+  html.fm-modern :is(#best-combo,#best-defense) .best-combo-cast-line .best-combo-name{ white-space:normal; overflow:visible; }
 }
 html.fm-modern #spell-buttons > table, html.fm-modern #spell-buttons > table tbody{ display:block; width:100% !important; }
 html.fm-modern #spell-buttons > table tr{ display:flex; flex-wrap:wrap; gap:8px 16px; align-items:flex-start; justify-content:space-between; }

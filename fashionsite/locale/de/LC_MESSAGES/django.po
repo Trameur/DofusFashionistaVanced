@@ -7942,6 +7942,55 @@ msgstr "nur wenn das Ziel Schubsschaden erleidet"
 msgid "Not in the total, it depends on the fight:"
 msgstr "Nicht im Gesamtwert, das hängt vom Kampf ab:"
 
+#: chardata/templates/chardata/spells.html
+msgid "Best defensive turn"
+msgstr "Beste Verteidigungsrunde"
+
+#: chardata/templates/chardata/spells.html
+msgid "No heal or shield lands on you this turn."
+msgstr "In dieser Runde trifft dich keine Heilung und kein Schild."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "up to %(points)s"
+msgstr "bis zu %(points)s"
+
+#: chardata/templates/chardata/spells.html
+msgid "The buffs and spell levels picked on this page do not change this panel."
+msgstr "Die auf dieser Seite gewählten Buffs und Zauberstufen ändern dieses Feld nicht."
+
+#: chardata/templates/chardata/spells.html
+msgid "Lasting protection, not in the total:"
+msgstr "Dauerhafter Schutz, nicht im Gesamtwert:"
+
+#: chardata/templates/chardata/spells.html
+msgid "On an ally, not in the total:"
+msgstr "Auf einem Verbündeten, nicht im Gesamtwert:"
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "Heals: %(healed)s, shields: %(shielded)s."
+msgstr "Heilung: %(healed)s, Schilde: %(shielded)s."
+
+#: chardata/templates/chardata/spells.html
+msgid "Heals count only the HP you have lost."
+msgstr "Heilungen zählen nur die LP, die du verloren hast."
+
+#: chardata/templates/chardata/spells.html
+msgid "Counts a state the turn before leaves on you."
+msgstr "Zählt einen Zustand, den die Runde davor auf dir lässt."
+
+#: chardata/templates/chardata/spells.html
+msgid "Life steal is not counted: how much it heals is not known for this version."
+msgstr "Lebensraub wird nicht gezählt: wie viel er heilt, ist für diese Version nicht bekannt."
+
+#: chardata/templates/chardata/spells.html
+#, python-format
+msgid "%(counter)s HP restored or shielded"
+msgid_plural "%(counter)s HP restored or shielded"
+msgstr[0] "%(counter)s LP geheilt oder abgeschirmt"
+msgstr[1] "%(counter)s LP geheilt oder abgeschirmt"
+
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
 msgstr "wenn der ganze Schub gegen ein Hindernis endet"
