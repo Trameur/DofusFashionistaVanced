@@ -9396,6 +9396,9 @@ msgstr "L'échec critique n'est pas compté ; cette version est la seule à l'av
 msgid "monster artwork for Dofus 3 and the Beta"
 msgstr "illustrations des monstres pour Dofus 3 et la Beta"
 
+msgid "No damage"
+msgstr "Aucun dégât"
+
 msgid "No critical hit"
 msgstr "Pas de coup critique"
 
@@ -9499,6 +9502,11 @@ msgstr "donne %(ap)s PA au lanceur"
 #, python-format
 msgid "takes %(ap)s AP from the caster on the next turn"
 msgstr "retire %(ap)s PA au lanceur au tour suivant"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "counted with %(spell)s already cast"
+msgstr "compté avec %(spell)s déjà lancé"
 
 #: chardata/spells_view.py
 #, python-format

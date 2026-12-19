@@ -7225,6 +7225,11 @@ msgstr ""
 
 #: chardata/spells_view.py
 #, python-format
+msgid "counted with %(spell)s already cast"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
 msgid "can only be cast from turn %(turn)s of the fight on"
 msgstr ""
 
@@ -8350,6 +8355,9 @@ msgstr ""
 
 #: chardata/templates/chardata/about.html
 msgid "monster artwork for Dofus 3 and the Beta"
+msgstr ""
+
+msgid "No damage"
 msgstr ""
 
 msgid "No critical hit"

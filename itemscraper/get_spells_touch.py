@@ -373,12 +373,18 @@ def _line_of_a_caster_state(effect, effect_list, assumed=frozenset()):
                and (token or other.get('effectId') == effect.get('effectId')))
 
 
+def _states_worn_for_good(ranks):
+    """The states a row puts on the caster with no end."""
+    return {str(row.get('value')) for level in ranks for key in ('effects', 'criticalEffect')
+            for row in level.get(key) or ()
+            if row.get('effectId') == STATE_ON and row.get('duration') == -1
+            and 'C' in _mask_letters(row)}
+
+
 def _assumed_states(ranks):
     """The states a class wears for good that a row read of its spells needs, the row having no plain line."""
     lists = [level.get(key) or [] for level in ranks for key in ('effects', 'criticalEffect')]
-    worn = {str(row.get('value')) for rows in lists for row in rows
-            if row.get('effectId') == STATE_ON and row.get('duration') == -1
-            and 'C' in _mask_letters(row)}
+    worn = _states_worn_for_good(ranks)
     return frozenset(state for rows in lists for row in rows
                      if row.get('effectId') in ROW_EFFECTS and not row.get('isPreview')
                      and not _line_of_a_caster_state(row, rows)
@@ -1603,6 +1609,46 @@ def build_damage_taken(breeds, spells, spell_levels, bombs=None, text=None, by_c
     return out
 
 
+def _spells_putting_on(assumed, ranks_of):
+    """{assumed state: id of the one class spell that puts it on for good}, ranks_of being {spell id: its ranks}."""
+    out = {}
+    for state in sorted(assumed):
+        found = [sid for sid, ranks in ranks_of.items() if state in _states_worn_for_good(ranks)]
+        if len(found) != 1:
+            raise SystemExit('touch state %s is put on for good by spells %s; that shape has no '
+                             'rule yet' % (state, found))
+        out[state] = found[0]
+    return out
+
+
+def _levels_out_of(state, spell, spell_levels):
+    """The levels table, the spell's ranks without the rows that need their caster in the state."""
+    out = dict(spell_levels)
+    for lid in spell.get('spellLevels') or []:
+        level = spell_levels.get(str(lid))
+        if level:
+            out[str(lid)] = dict(level, **{
+                key: [row for row in level.get(key) or [] if state not in _caster_states(row)]
+                for key in ('effects', 'criticalEffect')})
+    return out
+
+
+def _rows_of_assumed_states(decoded, put_on_by, decode_without):
+    """{state: {'spell_id': the spell putting it on, 'rows': indexes of the rows that read otherwise out of it}}."""
+    def lines(entry):
+        entry = entry or {}
+        plain = entry.get('non_crit_ranges') or []
+        return list(zip(entry.get('elements') or [], plain, entry.get('crit_ranges') or plain))
+
+    out = {}
+    for state, spell_id in sorted(put_on_by.items()):
+        without = lines(decode_without(state))
+        rows = [index for index, line in enumerate(lines(decoded)) if line not in without]
+        if rows:
+            out[int(state)] = {'spell_id': spell_id, 'rows': rows}
+    return out
+
+
 def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
     by_class = {}
     for bid, app_name in CLASS_ID_TO_NAME.items():
@@ -1612,9 +1658,11 @@ def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
         spell_ids = breed.get('breedSpellsId') or []
         damage_spells, decoded_from = [], []
         seen = set()
-        assumed = _assumed_states([spell_levels[str(lid)] for sid in spell_ids
-                                   for lid in (spells.get(str(sid)) or {}).get('spellLevels') or []
-                                   if str(lid) in spell_levels])
+        ranks_of = {sid: [spell_levels[str(lid)]
+                          for lid in (spells.get(str(sid)) or {}).get('spellLevels') or []
+                          if str(lid) in spell_levels] for sid in spell_ids}
+        assumed = _assumed_states([level for ranks in ranks_of.values() for level in ranks])
+        put_on_by = _spells_putting_on(assumed, ranks_of)
         for sid in spell_ids:
             spell = spells.get(str(sid))
             if not spell or sid in seen:
@@ -1625,6 +1673,12 @@ def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
                                for token in decoded.get('elements') or []):
                 _screen_kept_buff(spell)
             if decoded:
+                relied_on = _rows_of_assumed_states(
+                    decoded, put_on_by, lambda state, spell=spell: decode_spell(
+                        spell, _levels_out_of(state, spell, spell_levels), spells, bombs,
+                        assumed - {state}))
+                if relied_on:
+                    decoded['assumed_states'] = relied_on
                 damage_spells.append(decoded)
                 decoded_from.append(spell)
         add_caster_states(damage_spells, decoded_from, spells, spell_levels, barred=barred)
@@ -1729,6 +1783,8 @@ def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {
                 tail.append("stacks_on_recast=True")
             if s.get('caster_states'):
                 tail.append("caster_states=%s" % json.dumps(s['caster_states'], sort_keys=True))
+            if s.get('assumed_states'):
+                tail.append("assumed_states=%r" % (s['assumed_states'],))
             lines.append("        )%s)," % (", " + ", ".join(tail) if tail else ""))
         lines.append("    ],")
     lines.append("    'default': [],")

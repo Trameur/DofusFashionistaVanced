@@ -576,10 +576,12 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           for when in moments.get(name, []))}
                           if late_shown else ''),
                       'running': shown,
-                      'note': _with_first_turn_note(_with_ap_back_note(_with_counter_note(
-                          _cast_note(cast, name, later, shown - before, game_version,
-                                     earlier.get(name, 0)),
-                          castable, counted_at, game_version), cast, given_back[index]),
+                      'note': _with_first_turn_note(_with_assumed_state_note(
+                          _with_ap_back_note(_with_counter_note(
+                              _cast_note(cast, name, later, shown - before, game_version,
+                                         earlier.get(name, 0)),
+                              castable, counted_at, game_version), cast, given_back[index]),
+                          castable, index + 1 == len(order), language, game_version),
                           castable, earlier.get(name, 0)),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
@@ -1083,6 +1085,20 @@ def _with_ap_back_note(note, castable, gain=None):
     if lost:
         added = '%s; %s' % (added, str(_CAST_NOTES['ap lost']) % {'ap': lost})
     return '%s; %s' % (note, added) if note else added
+
+
+def _with_assumed_state_note(note, castable, last, language, game_version):
+    """The note, plus the spell whose state the cast is counted in; a buff on the last cast raises nothing."""
+    if not castable.is_spell:
+        return note
+    elements = castable.spell.effects.elements
+    for relied_on in (getattr(castable.spell, 'assumed_states', None) or {}).values():
+        if last and all(str(elements[row]).startswith('buff_') for row in relied_on['rows']):
+            continue
+        names = _spell_reference_by_id(game_version)[relied_on['spell_id']]
+        added = str(_CAST_NOTES['assumed state']) % {'spell': localized(names, 'name', language)}
+        note = '%s; %s' % (note, added) if note else added
+    return note
 
 
 def _with_first_turn_note(note, castable, made):
@@ -1966,6 +1982,7 @@ _CAST_NOTES = {
     'ap back': _lazy('gives the caster %(ap)s AP back, the target standing in the Bellaura'),
     'ap given': _lazy('gives the caster %(ap)s AP'),
     'ap lost': _lazy('takes %(ap)s AP from the caster on the next turn'),
+    'assumed state': _lazy('counted with %(spell)s already cast'),
     'first turn': _lazy('can only be cast from turn %(turn)s of the fight on'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'both runs': _lazy("its poison and its steal are both counted, but the "

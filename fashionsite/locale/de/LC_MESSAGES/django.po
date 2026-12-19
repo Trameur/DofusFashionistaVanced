@@ -9342,6 +9342,9 @@ msgstr "Kritischer Fehlschlag wird nicht mitgerechnet; nur diese Version kennt i
 msgid "monster artwork for Dofus 3 and the Beta"
 msgstr "Illustrationen der Monster für Dofus 3 und die Beta"
 
+msgid "No damage"
+msgstr "Kein Schaden"
+
 msgid "No critical hit"
 msgstr "Kein kritischer Treffer"
 
@@ -9445,6 +9448,11 @@ msgstr "gibt dem Zaubernden %(ap)s AP"
 #, python-format
 msgid "takes %(ap)s AP from the caster on the next turn"
 msgstr "entzieht dem Zaubernden im nächsten Zug %(ap)s AP"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "counted with %(spell)s already cast"
+msgstr "mit bereits gewirktem %(spell)s gewertet"
 
 #: chardata/spells_view.py
 #, python-format

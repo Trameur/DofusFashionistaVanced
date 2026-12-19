@@ -1050,6 +1050,22 @@
         return rawHit && !rawHit.min_dam && !rawHit.max_dam;
     }
 
+    function landsOnlyOnTheOtherHit(spell, isCrit, rank) {
+        function rowsOf(dams) {
+            return ((dams || [])[rank] || []).filter(function(hit) {
+                return !isPaddingHit(hit);
+            });
+        }
+        var own = rowsOf(isCrit ? spell.crit_dams : spell.non_crit_dams);
+        var other = rowsOf(isCrit ? spell.non_crit_dams : spell.crit_dams);
+        var taken = ((spell.taken || {})[isCrit ? 'critical' : 'normal'] || [])[rank];
+        return !own.length && !taken && !hpShareLines(spell, isCrit, rank).length
+               && other.some(function(hit) {
+                   return hit.element.indexOf('buff') == -1 && !hit.heals
+                          && !NON_DAMAGE_ELEMENTS[hit.element];
+               });
+    }
+
     function whatRowWaitsFor(spell, index, isCrit) {
         var late = (isCrit && spell.delayed_crit) ? spell.delayed_crit
                                                   : (spell.delayed || {});
@@ -1267,6 +1283,10 @@
         }
         appendHpShareRows(spell, table, isCrit, rank);
         appendDamageTakenRows(spell, table, isCrit, rank);
+        if (landsOnlyOnTheOtherHit(spell, isCrit, rank)) {
+            table.append("<tr><td><span class='no-crit-note'>"
+                         + "{% trans 'No damage' %}</span></td></tr>");
+        }
         return table;
     }
 

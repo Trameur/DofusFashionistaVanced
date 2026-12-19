@@ -9288,6 +9288,9 @@ msgstr "El fallo crítico no se cuenta; esta versión es la única que lo tiene.
 msgid "monster artwork for Dofus 3 and the Beta"
 msgstr "ilustraciones de los monstruos para Dofus 3 y la Beta"
 
+msgid "No damage"
+msgstr "Sin daños"
+
 msgid "No critical hit"
 msgstr "Sin golpe crítico"
 
@@ -9391,6 +9394,11 @@ msgstr "da %(ap)s PA al lanzador"
 #, python-format
 msgid "takes %(ap)s AP from the caster on the next turn"
 msgstr "quita %(ap)s PA al lanzador en el turno siguiente"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "counted with %(spell)s already cast"
+msgstr "contado con %(spell)s ya lanzado"
 
 #: chardata/spells_view.py
 #, python-format

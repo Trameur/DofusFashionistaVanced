@@ -357,7 +357,8 @@ class Spell:
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False, caster_states=None,
-                 recast_needs_prey=False, waiting_buffs=None, counter=None):
+                 recast_needs_prey=False, waiting_buffs=None, counter=None,
+                 assumed_states=None):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -384,6 +385,8 @@ class Spell:
         self.counter = counter
         # {'needs'/'forbids'/'gives'/'takes': [[state, ...] per spell level]}, the caster's states
         self.caster_states = caster_states or {}
+        # {state: {'spell_id', 'rows'}}: caster states these rows are counted in, put on by that spell
+        self.assumed_states = assumed_states or {}
 
     def ap_cost(self, level_index=-1):
         """AP a cast costs at that spell level, or None if it is not known."""
