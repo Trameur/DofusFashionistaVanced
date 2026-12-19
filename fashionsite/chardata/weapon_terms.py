@@ -51,10 +51,10 @@ def candidate_weapons(structure, level, forbidden):
 
 
 class TurnReader(object):
-    """best_turn on one set of stats and spells; spell-only turns kept by AP."""
+    """best_turn on one set of stats and spells, on the target when one is given; spell-only turns kept by AP."""
 
     def __init__(self, stats, spells, ap, game_version, level, reach=MIXED,
-                 distance=MIN_DISTANCE):
+                 distance=MIN_DISTANCE, target=None):
         from chardata.spell_combo import ap_primer, ap_within_reach, best_turn
         self.best_turn = best_turn
         self.stats = stats
@@ -64,6 +64,7 @@ class TurnReader(object):
         self.level = level
         self.reach = reach
         self.distance = distance
+        self.target = target
         self.ap_within_reach = ap_within_reach(self.spells, ap)
         self.primed = ap_primer(self.spells, ap, game_version)
         self._spells_only = {}
@@ -75,8 +76,8 @@ class TurnReader(object):
         for key, value in (deltas or {}).items():
             used[key] = used.get(key, 0) + value
         return self.best_turn(used, castables, ap, standing={}, game_version=self.game_version,
-                              pushback=False, caster_level=self.level, reach=self.reach,
-                              distance=self.distance)
+                              pushback=False, caster_level=self.level, target=self.target,
+                              reach=self.reach, distance=self.distance)
 
     def cast(self, weapon=None, deltas=None, ap=None):
         """(best turn, its cast order) on the spells and the weapon, on `ap` when given."""
@@ -193,8 +194,9 @@ def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searc
     return {item_id: gain / per_point * paid for item_id, gain in gains.items() if gain > 0}
 
 
-def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False, per_point=None):
-    """{weapon item id: objective term}, read on the set `result` wears, its range raised to range_total and its turn priced at per_point when given, for its own weapon alone when worn_only; {} when weapon hits do not apply."""
+def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False, per_point=None,
+                     target=None):
+    """{weapon item id: objective term}, read on the set `result` wears, on the target when one is given, its range raised to range_total and its turn priced at per_point when given, for its own weapon alone when worn_only; {} when weapon hits do not apply."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS:
         return {}
@@ -219,7 +221,7 @@ def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=Fals
     candidates = [item for item in candidate_weapons(get_structure(game_version), char.level,
                                                      model_input.forbidden_equips or ())
                   if not worn_only or item.id == worn_id]
-    return _terms_on_set(char, solution, stats, weights, candidates, per_point)
+    return _terms_on_set(char, solution, stats, weights, candidates, per_point, target)
 
 
 def worn_weapon_hits(char, solution, weights):
@@ -236,7 +238,7 @@ def worn_weapon_hits(char, solution, weights):
                          [item]).get(item.id, 0.0)
 
 
-def _terms_on_set(char, solution, stats, weights, candidates, per_point=None):
+def _terms_on_set(char, solution, stats, weights, candidates, per_point=None, target=None):
     """{weapon item id: objective term} of the candidate weapons, read on `stats` with the spells of the set `solution`."""
     from chardata.spell_combo import castable_spells, combat_ap
     from chardata.spell_modifiers import worn_spell_modifiers
@@ -261,7 +263,7 @@ def _terms_on_set(char, solution, stats, weights, candidates, per_point=None):
             weapons[item.id] = swing
     if not weapons:
         return {}
-    reader = TurnReader(stats, spells, ap, game_version, char.level, reach, distance)
+    reader = TurnReader(stats, spells, ap, game_version, char.level, reach, distance, target)
     line_values = {item_id: stat_lines_value(structure.get_item_by_id(item_id), weights, structure)
                    for item_id in weapons}
     return terms_on_stats(reader, weights, _weapon_castable(solution, reach, distance), weapons,

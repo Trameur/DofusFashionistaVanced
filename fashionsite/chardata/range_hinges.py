@@ -99,8 +99,8 @@ def hinges_on(reader_at, worn, stats, weights, thresholds, per_point=None):
     return tuple(hinges)
 
 
-def range_hinges(char, result, model_input, per_point=None):
-    """The range hinges of the second solve, read on the first set `result`, its turn priced at per_point when given; () unless the build plays a Ranged turn its range can lengthen."""
+def range_hinges(char, result, model_input, per_point=None, target=None):
+    """The range hinges of the second solve, read on the first set `result`, its turn priced at per_point and cast on the target when given; () unless the build plays a Ranged turn its range can lengthen."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS or turn_reach(char) != RANGED:
         return ()
@@ -132,6 +132,6 @@ def range_hinges(char, result, model_input, per_point=None):
 
     def reader_at(total):
         return TurnReader(dict(stats, range=total), spells, ap, game_version, char.level, RANGED,
-                          distance)
+                          distance, target)
     return hinges_on(reader_at, _weapon_castable(solution, RANGED, distance), stats, weights,
                      thresholds, per_point)

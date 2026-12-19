@@ -227,8 +227,8 @@ def same_turn(turn, target, rules):
             for cast, times in turn.casts]
 
 
-def monster_turn(game_version, monster_id, grade, target, language='en'):
-    """The Turn of a monster grade on a build target, None when the game files leave out a term."""
+def read_attacker(game_version, monster_id, grade, language='en'):
+    """(spells, held states, stats) of a monster grade, None when the game files leave out a term."""
     conn = _connect(game_version)
     if conn is None:
         return None
@@ -237,7 +237,12 @@ def monster_turn(game_version, monster_id, grade, target, language='en'):
         stats = stats_by_grade(cursor, monster_id, TURN_STATS).get(grade)
         if stats is None or not _table_columns(cursor, 'monster_spell_damage'):
             return None
-        spells, held = read_spells(cursor, game_version, monster_id, grade, stats, language)
+        return read_spells(cursor, game_version, monster_id, grade, stats, language) + (stats,)
     finally:
         conn.close()
-    return strongest_turn(spells, held, stats, target, load_rules(game_version))
+
+
+def monster_turn(game_version, monster_id, grade, target, language='en'):
+    """The Turn of a monster grade on a build target, None when the game files leave out a term."""
+    attacker = read_attacker(game_version, monster_id, grade, language)
+    return attacker and strongest_turn(*attacker, target, load_rules(game_version))

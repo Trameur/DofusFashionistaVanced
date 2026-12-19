@@ -3437,7 +3437,7 @@ class ModelInput(object):
                  stat_points_to_distribute, empty_slot_types=None, stat_overrides=None,
                  modifier_values=None, modifier_overlaps=None, gender=None,
                  char_name=None, item_terms=None, crit_hinges=None, gap=0,
-                 maximum_stats=None, range_hinges=None, point_caps=None):
+                 maximum_stats=None, range_hinges=None, point_caps=None, aim=None):
         self.char_level = char_level
         self.base_stats_by_attr = base_stats_by_attr
         self.minimum_stats = minimum_stats
@@ -3467,6 +3467,8 @@ class ModelInput(object):
         # {stat key: most characteristic value the distributed points may give}
         self.point_caps = {key: int(cap) for key, cap in (point_caps or {}).items()
                            if cap is not None}
+        # What the weights are aimed at, with its key_parts(); the model reads only the weights
+        self.aim = aim
 
     def _point_cap_items(self):
         return tuple(sorted((getattr(self, 'point_caps', None) or {}).items()))
@@ -3579,6 +3581,9 @@ class ModelInput(object):
         point_caps = self._point_cap_items()
         if point_caps:
             parts.append(['point caps', point_caps])
+        aim = getattr(self, 'aim', None)
+        if aim is not None:
+            parts.append(['aim', aim.key_parts()])
         parts.extend(rune_parts)
         return _stable_digest(parts)
 
@@ -3629,6 +3634,9 @@ class ModelInput(object):
         point_caps = self._point_cap_items()
         if point_caps:
             key += (('point caps', point_caps),)
+        aim = getattr(self, 'aim', None)
+        if aim is not None:
+            key += (('aim', aim.key_parts()),)
         for part in rune_parts:
             if part[0] == 'dracorunes':
                 key += (('dracorunes', part[1], tuple(part[2]))

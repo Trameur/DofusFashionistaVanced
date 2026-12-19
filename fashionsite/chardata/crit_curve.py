@@ -215,8 +215,8 @@ def _solution_of(char, result):
         return None
 
 
-def _set_view(char, solution):
-    """The set read by the turn reader, None without AP or spells."""
+def _set_view(char, solution, target=None):
+    """The set read by the turn reader, on the target when one is given, None without AP or spells."""
     from chardata.spell_combo import castable_spells, combat_ap
     from chardata.spell_modifiers import worn_spell_modifiers
     from chardata.spells_view import _weapon_castable
@@ -231,7 +231,7 @@ def _set_view(char, solution):
                              modifiers=worn_spell_modifiers(solution, game_version))
     if not ap or not spells:
         return None
-    return SetView(TurnReader(stats, spells, ap, game_version, char.level, reach, distance),
+    return SetView(TurnReader(stats, spells, ap, game_version, char.level, reach, distance, target),
                    _weapon_castable(solution, reach, distance), stats)
 
 
@@ -271,7 +271,7 @@ def anchor_solution(char, result, solution, terms, model_input):
     return _with_weapon(char, result, top) or solution
 
 
-def envelope_view(char, result, first, terms, model_input):
+def envelope_view(char, result, first, terms, model_input, target=None):
     """The best of the sets wearing each of the first weapons the terms rank, `first` if none can be swapped in."""
     if not terms or not _swappable(model_input):
         return first
@@ -281,14 +281,14 @@ def envelope_view(char, result, first, terms, model_input):
         view = first
         if item_id != worn:
             solution = _with_weapon(char, result, item_id)
-            view = _set_view(char, solution) if solution is not None else None
+            view = _set_view(char, solution, target) if solution is not None else None
         if view is not None:
             views.append(view)
     return EnvelopeView(views) if len(views) > 1 else (views[0] if views else first)
 
 
-def crit_hinges(char, result, model_input, terms=None, per_point=None):
-    """The crit curve and the critical damage price read on the first set `result` wearing the top weapon of `terms`, its turn priced at per_point when given."""
+def crit_hinges(char, result, model_input, terms=None, per_point=None, target=None):
+    """The crit curve and the critical damage price read on the first set `result` wearing the top weapon of `terms`, its turn priced at per_point and cast on the target when given."""
     if result is None or getattr(char, 'game_version', None) not in VERSIONS or char.level < SCOPE_LEVEL:
         return None
     aspects = get_char_aspects(char)
@@ -296,17 +296,17 @@ def crit_hinges(char, result, model_input, terms=None, per_point=None):
     if not weighs_crit:
         return None
     solution = _solution_of(char, result)
-    first = _set_view(char, solution) if solution is not None else None
+    first = _set_view(char, solution, target) if solution is not None else None
     if first is None:
         return None
     entry = class_reading(char.char_class, aspects, char.game_version)
     scale = entry['scale']['value'] if 'scale' in entry else 1.0
     price_break = None
     if entry.get('anchor') == 'weapon_envelope':
-        view = envelope_view(char, result, first, terms, model_input)
+        view = envelope_view(char, result, first, terms, model_input, target)
     else:
         anchor = anchor_solution(char, result, solution, terms, model_input)
-        view = first if anchor is solution else (_set_view(char, anchor) or first)
+        view = first if anchor is solution else (_set_view(char, anchor, target) or first)
         if weighs_cridam and view is not first:
             price_break = _first_break(_hull_of(first, first.cridam))
     return read_curve(view, model_input.objective_values, first, price_break, weighs_cridam, scale,

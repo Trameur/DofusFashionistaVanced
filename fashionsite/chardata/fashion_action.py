@@ -36,6 +36,7 @@ from chardata.data_versions import current_data_version
 
 from chardata.dracorune_locks import KEY as LOCKS_KEY, valid_locks
 from chardata import piece_additions
+from chardata.fight_value import ROUNDS, aimed_input, best_fight, read_aim
 from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
                                   get_empty_slots)
 from chardata.inventory_solver import (get_inventory_solver_settings,
@@ -299,7 +300,8 @@ def _model_input(request, char, weights):
                       char_name=get_structure().name_a_piece_asks_for(
                           char.char_name or ''),
                       maximum_stats=solver_maximums(char),
-                      point_caps=solver_point_caps(char))
+                      point_caps=solver_point_caps(char),
+                      aim=read_aim(char)[0])
 
 
 def prices_spell_modifiers():
@@ -358,6 +360,38 @@ def _priced_solve(char, solve_input, unpriced, solve, deadline):
     return priced if pays else unpriced
 
 
+def _aimed_solve(char, solve_input, solved, solve, deadline, aim):
+    """solved, or the set that fights the monster of aim best among it and the solves aimed at that monster, each weighed on the set before it."""
+    if aim is None or solved[2] is None:
+        return solved
+    tried, finished = [solved], False
+    while deadline - time.monotonic() >= MIN_SOLVE_SECONDS:
+        try:
+            aimed = aimed_input(char, solve_input, tried[-1][2], aim)
+        except Exception:
+            logger.exception('could not aim the search of char %s', getattr(char, 'id', '?'))
+            break
+        found = solve(aimed, deadline)
+        if found[2] is None:
+            break
+        seen = any(same_set(found[2], one[2]) for one in tried)
+        if not seen:
+            tried.append(found)
+        if seen or len(tried) > ROUNDS:
+            finished = bool(getattr(found[2], 'proven', None))
+            break
+    try:
+        return best_fight(char, solve_input.objective_values, tried, aim, finished)
+    except Exception:
+        logger.exception('could not compare the aimed sets of char %s', getattr(char, 'id', '?'))
+        return solved
+
+
+def _finished_solve(char, solve_input, unpriced, solve, deadline, aim=None):
+    priced = _priced_solve(char, solve_input, unpriced, solve, deadline)
+    return _aimed_solve(char, solve_input, priced, solve, deadline, aim)
+
+
 def fashion(request, char_id, spells=False, seed=None):
     from chardata.long_search_view import search_for
     char = get_char_or_raise(request, char_id)
@@ -398,6 +432,11 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
     stat_overrides = model_input.stat_overrides
     plan = guard_plan(char)
     solves = solves_per_search(char)
+    aim = model_input.aim
+    plain_input = model_input
+    if aim is not None:
+        plain_input = copy.copy(model_input)
+        plain_input.aim = None
 
     def run(model):
         if seed is None:
@@ -483,10 +522,10 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
 
     if plan is None:
         deadline = started + _budget_seconds()
-        solved = solve(model_input, deadline if solves > 1 else None)
-        solved_status, stats, result = _priced_solve(char, model_input, solved, solve, deadline)
+        solved = solve(plain_input, deadline if solves > 1 else None)
+        solved_status, stats, result = _finished_solve(char, plain_input, solved, solve, deadline, aim)
     else:
-        solved_status, stats, result = _guarded_solve(char, model_input, plan, solve)
+        solved_status, stats, result = _guarded_solve(char, plain_input, plan, solve, aim)
 
     if result is None:
         return _without_a_set(request, char, model_input,
@@ -680,7 +719,7 @@ def _closest_found(model, shortfalls):
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
     """The first solve, or the second one with the weapons' hits, the crit prices and the range hinges read on the first set when the build adds damage and the version has them, whichever set is worth more on its own readings."""
     solved = solve_once(model_input, deadline, longest)
-    if not counts_damage(char):
+    if not counts_damage(char) or getattr(model_input, 'aim', None) is not None:
         return solved
     try:
         reach_hinges = range_hinges(char, solved[2], model_input)
@@ -760,8 +799,8 @@ def _guard_facts(plan):
             'floors': {}, 'short': []}
 
 
-def _guarded_solve(char, model_input, plan, solve):
-    """The priority solve under floors taken from the balanced solve, all within GUARD_BUDGET_SECONDS."""
+def _guarded_solve(char, model_input, plan, solve, aim=None):
+    """The priority solve under floors taken from the balanced solve, then aimed when the build has an aim, all within GUARD_BUDGET_SECONDS."""
     kind, percent = plan
     started = time.monotonic()
     budget_end = started + _budget_seconds()
@@ -769,7 +808,7 @@ def _guarded_solve(char, model_input, plan, solve):
     balanced_input.objective_values = balanced_weights(char, model_input.objective_values)
     if balanced_input.objective_values == model_input.objective_values:
         solved = solve(model_input, budget_end if solves_per_search(char) > 1 else None)
-        return _priced_solve(char, model_input, solved, solve, budget_end)
+        return _finished_solve(char, model_input, solved, solve, budget_end, aim)
     facts = _guard_facts(plan)
     calls = []
 
@@ -790,8 +829,8 @@ def _guarded_solve(char, model_input, plan, solve):
     if balanced[2] is None:
         facts.update(fallback=True, no_reference=True,
                      balanced_out_of_time=balanced[0] != 'Infeasible')
-        solved = _priced_solve(char, model_input, timed_solve(model_input, budget_end),
-                               timed_solve, budget_end)
+        solved = _finished_solve(char, model_input, timed_solve(model_input, budget_end),
+                                 timed_solve, budget_end, aim)
     else:
         reading = guard_reading(char, balanced[2], kind)
         if reading['value'] and reading['value'] > 0:
@@ -805,15 +844,15 @@ def _guarded_solve(char, model_input, plan, solve):
             guarded_input.minimum_stats = guard_minimums(model_input.minimum_stats, kind, percent,
                                                          reading, get_char_aspects(char),
                                                          facts['floors'])
-            solved = _priced_solve(char, guarded_input, timed_solve(guarded_input, budget_end),
-                                   timed_solve, budget_end)
+            solved = _finished_solve(char, guarded_input, timed_solve(guarded_input, budget_end),
+                                     timed_solve, budget_end, aim)
             if solved[2] is None:
                 logger.warning('the %s safeguard left char %s without a set, solving without it',
                                kind, getattr(char, 'id', '?'))
                 facts['fallback'] = True
                 facts['guarded_out_of_time'] = solved[0] != 'Infeasible'
-                solved = (_priced_solve(char, model_input, timed_solve(model_input, budget_end),
-                                        timed_solve, budget_end) if has_time() else None)
+                solved = (_finished_solve(char, model_input, timed_solve(model_input, budget_end),
+                                          timed_solve, budget_end, aim) if has_time() else None)
         else:
             facts['guarded_out_of_time'] = True
         if solved is None:
@@ -965,6 +1004,9 @@ def continuation_input(request, char, minimal):
         return None
     model_input = _model_input(request, char, weights)
     if model_input.cache_key() != search['key'] or guard_plan(char) != search.get('plan'):
+        return None
+    # Its weights were read on a set the search no longer has
+    if model_input.aim is not None:
         return None
     if tuple(search.get('turn', PLAIN_TURN)) != search_turn(char):
         return None
