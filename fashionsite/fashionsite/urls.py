@@ -126,7 +126,8 @@ self.addEventListener('fetch', function(e) {
     }
 });
 """
-    return HttpResponse(sw, content_type='application/javascript')
+    return HttpResponse(sw, content_type='application/javascript',
+                        headers={'Cache-Control': 'no-cache'})
 
 def offline_view(request):
     # Cached by the service worker at install, in the visitor's language then

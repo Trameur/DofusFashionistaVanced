@@ -68,3 +68,7 @@ class TheServiceWorkerNeverKeepsAnErrorAnswerTests(SimpleTestCase):
 
     def test_an_error_never_replaces_the_stored_style_sheet(self):
         self.assertEqual(200, self.seen['style_kept'])
+
+    def test_no_shared_cache_serves_an_old_worker(self):
+        answer = self.client.get('/sw.js')
+        self.assertEqual('no-cache', answer.headers.get('Cache-Control'))
