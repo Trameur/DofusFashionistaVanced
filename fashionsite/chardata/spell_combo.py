@@ -1433,6 +1433,9 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                            for modifier in castable.modifiers or ())):
                 castable.modifiable_range = True
                 castable.min_reach = low
+        waits = _rank_of(entry, 'initial_cooldown', level_index)
+        if waits:
+            castable.first_turn = waits + 1
         if reads_its_counter(castable):
             castable.counter_views = {}
             for value in _counter_values(castable.counter):

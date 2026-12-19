@@ -32,7 +32,8 @@ OUTPUT_DIR = os.path.join(PROJECT_ROOT, 'fashionsite', 'chardata',
 NEVER_CAST_BY_THE_PLAYER = frozenset(
     spec.ankama_id for spec in DEFAULT_DAMAGE_SPELL_SPECS
     if spec.item_effect is not None and not spec.item_effect.cast_by_the_player)
-CAST_NUMBERS = ('ap', 'range', 'per_turn', 'per_target', 'cooldown', 'crit')
+CAST_NUMBERS = ('ap', 'range', 'per_turn', 'per_target', 'cooldown',
+                'initial_cooldown', 'crit')
 # Bit of a spell level's flags the Dofus 2 tables call rangeCanBeBoosted
 RANGE_CAN_BE_BOOSTED = 64
 
@@ -490,6 +491,7 @@ def read_modern(path, tag=None, dump_name='transformed_spells.json'):
                 'per_turn': _rank_values(levels, 'max_cast_per_turn'),
                 'per_target': _rank_values(levels, 'max_cast_per_target'),
                 'cooldown': _rank_values(levels, 'min_cast_interval'),
+                'initial_cooldown': _rank_values(levels, 'initial_cooldown'),
                 'crit': _rank_values(levels, 'critical_hit_probability'),
                 'stacks': _rank_values(levels, 'max_stack'),
                 **_push_keys(levels, monsters, pushes_by_spell),
@@ -562,6 +564,7 @@ def read_dofus2(tag):
             'per_turn': _rank_values(ranks, 'maxCastPerTurn'),
             'per_target': _rank_values(ranks, 'maxCastPerTarget'),
             'cooldown': _rank_values(ranks, 'minCastInterval'),
+            'initial_cooldown': _rank_values(ranks, 'initialCooldown'),
             'crit': _rank_values(ranks, 'criticalHitProbability'),
             'stacks': _rank_values(ranks, 'maxStack'),
             **_push_keys(_d2o_levels(ranks), monsters, pushes_by_spell),
@@ -730,6 +733,7 @@ def read_touch(game_version='touch'):
                 'per_turn': _rank_values(ranks, 'maxCastPerTurn'),
                 'per_target': _rank_values(ranks, 'maxCastPerTarget'),
                 'cooldown': _rank_values(ranks, 'minCastInterval'),
+                'initial_cooldown': _rank_values(ranks, 'initialCooldown'),
                 'crit': _rank_values(ranks, 'criticalHitProbability'),
                 'stacks': _rank_values(ranks, 'maxStack'),
                 **_push_keys(_d2o_levels(ranks), monsters, pushes_by_spell),

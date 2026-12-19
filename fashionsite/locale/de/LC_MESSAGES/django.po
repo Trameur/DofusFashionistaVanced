@@ -9350,6 +9350,11 @@ msgstr "entzieht dem Zaubernden im nächsten Zug %(ap)s AP"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "can only be cast from turn %(turn)s of the fight on"
+msgstr "erst ab Runde %(turn)s des Kampfes wirkbar"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "mit %(group)s gewertet, wenn das Ziel die Beute ist"
 

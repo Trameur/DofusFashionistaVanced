@@ -584,6 +584,11 @@
     "pt": "Invoca uma Baliza Tática que pode servir de obstáculo e de alvo.\nEla sofre duas vezes menos danos dos aliados e é imune aos danos dos feitiços Cra que requerem um alvo.\n\nSó pode haver uma por equipe. Se a Baliza Tática ainda estiver presente e for invocada de novo, a antiga será destruída para dar lugar à nova."
    },
    "id": 13079,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Crâ-Zauber",
     "en": "Cra",
@@ -1713,6 +1718,10 @@
     "pt": "Desativa a linha de visão de todos os feitiços do lançador e aumenta suas chances de crítico.\n\nOs efeitos não podem ser retirados."
    },
    "id": 13073,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Crâ-Varianten",
     "en": "Cra Variants",
@@ -2287,6 +2296,9 @@
     "pt": "Invoca um Ar-dil que pode servir de obstáculo e de alvo.\nSe a baliza sofrer danos, ela atrai as entidades em uma cruz de 3 células e em uma cruz diagonal de 2 células ao redor de si.\n\nO Ar-dil reduz em 80% os danos imediatos aliados.\n\nSó pode haver um Ar-dil por equipe. Se o Ar-dil ainda estiver presente e for invocado de novo, o antigo será destruído para dar lugar ao novo."
    },
    "id": 23499,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Crâ-Varianten",
     "en": "Cra Variants",
@@ -2467,6 +2479,9 @@
     "pt": "Imobiliza o lançador para:\n• Aumentar seus danos de feitiço.\n• Tornar infinito o alcance de seus feitiços Cra com alcance modificável.\n• Revelar todas as entidades invisíveis em sua linha de visão."
    },
    "id": 13087,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Crâ-Varianten",
     "en": "Cra Variants",
@@ -5387,6 +5402,11 @@
     "pt": "Sacrifica temporariamente uma parte da vida do lançador para:\n• Aumentar o alcance dos feitiços Portal e Portal Flexível do lançador.\n• Aumentar o alcance do aliado visado."
    },
    "id": 14580,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Eliotrop",
     "en": "Eliotrope",
@@ -5571,6 +5591,11 @@
     "pt": "Coloca uma armadilha que coloca e ativa um portal."
    },
    "id": 14585,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Eliotrop",
     "en": "Eliotrope",
@@ -6705,6 +6730,10 @@
     "pt": "Coloca e ativa um portal em uma célula ocupada."
    },
    "id": 14609,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Eliotrop-Varianten",
     "en": "Eliotrope Variants",
@@ -6843,6 +6872,9 @@
     "pt": "Invoca um totem que cura os aliados (exceto invocações) que atravessarem um portal.\nQuando ele é atacado por um aliado, coloca e ativa um portal na célula do atacante.\n\nSó pode haver um Totem Eliotrope por equipe. Se o Totem ainda estiver presente e for invocado de novo, o antigo será destruído para dar lugar ao novo."
    },
    "id": 14612,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Eliotrop-Varianten",
     "en": "Eliotrope Variants",
@@ -11078,6 +11110,10 @@
     "pt": "Em um aliado: cura o alvo, mas o deixa Pacifista.\nEm um inimigo: deixa o alvo Pacifista, mas Invulnerável."
    },
    "id": 13346,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Enutrof-Zauber",
     "en": "Enutrof",
@@ -11124,6 +11160,10 @@
     "pt": "Imobiliza os alvos e aplica o estado Gravidade em todo mundo. Não afeta o lançador.\nImobiliza o lançador no turno seguinte.\n\nOs efeitos não podem ser retirados."
    },
    "id": 13349,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Enutrof-Zauber",
     "en": "Enutrof",
@@ -11482,6 +11522,10 @@
     "pt": "Reduz a duração dos efeitos do alvo e troca-o de lugar com a Mochila Animada ou com a Bolsa Animada do lançador."
    },
    "id": 13356,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Enutrof-Varianten",
     "en": "Enutrof Variants",
@@ -13341,6 +13385,10 @@
     "pt": "Coloca um glifo-aura que aplica os estados Inabalável e Gravidade.\nTambém aplica o estado Estrela do Pastor nos aliados presentes no glifo."
    },
    "id": 12991,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Féca",
     "en": "Feca",
@@ -14605,6 +14653,9 @@
     "pt": "Aumenta a potência dos glifos do lançador, aciona todos os seus glifos elementares na célula visada e aplica o estado Estrela do Pastor nos aliados presentes nos glifos.\n\nOs glifos só podem ser acionados manualmente uma vez por turno.\nOs efeitos não podem ser retirados."
    },
    "id": 12997,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Féca-Varianten",
     "en": "Feca Variants",
@@ -15948,6 +15999,10 @@
     "pt": "Troca de lugar com o primeiro e o último alvo na zona de efeito.\n\nNo lançador: teletransporta as entidades em contato simetricamente em relação a ele.\n\nTambém funciona com torres."
    },
    "id": 13877,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Steamer-Zauber",
     "en": "Foggernaut",
@@ -16394,6 +16449,10 @@
     "pt": "Evolui ao máximo uma torre e aplica a ela o estado Sobretensão:\n• Faz a Torre regredir no turno seguinte.\nTambém cura totalmente a Torre se ela evoluir.\n\nEm um aliado: aumenta a potência."
    },
    "id": 13868,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Steamer-Varianten",
     "en": "Foggernaut Variants",
@@ -16554,6 +16613,9 @@
     "pt": "Faz evoluir as Torres e inflige danos de fogo aos inimigos em zona.\n\nEm uma Torre em Evolução III na zona de efeito:\nDestrói a torre para infligir danos de fogo extras aos inimigos em zona ao redor dela.\n• Fixa seu intervalo de relançamento em 0."
    },
    "id": 13872,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Steamer-Varianten",
     "en": "Foggernaut Variants",
@@ -19347,6 +19409,9 @@
     "pt": "Erode os inimigos e retira alcance deles em zona.\n\nSe o lançador estiver Desarmado: o alcance é infinito e os efeitos só podem ser aplicados ao redor da Lança."
    },
    "id": 23842,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Speerschmied-Varianten",
     "en": "Forgelance Variants",
@@ -19392,6 +19457,9 @@
     "pt": "Invoca a Lança, atrai os alvos para o centro e inflige danos de água aos inimigos em zona.\nNão afeta o lançador."
    },
    "id": 23396,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Speerschmied-Varianten",
     "en": "Forgelance Variants",
@@ -23582,6 +23650,10 @@
     "pt": "Aumenta os PA do aliado visado e aplica o estado Enfraquecido.\nRetira PA desse aliado no turno seguinte.\n\nO estado não é aplicado no lançador."
    },
    "id": 13114,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Iop-Zauber",
     "en": "Iop",
@@ -24010,6 +24082,10 @@
     "pt": "Invoca um Estrategista Iop que reenvia 50% dos danos que sofre em um círculo de 2 células ao redor dele.\nOs danos não afetam o lançador.\n\nO Estrategista Iop reduz em 50% os danos imediatos aliados.\n\nSó pode haver um por equipe. Se o Estrategista Iop ainda estiver vivo quando for lançado de novo, o antigo morrerá para dar lugar ao novo."
    },
    "id": 13148,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Iop-Varianten",
     "en": "Iop Variants",
@@ -27128,6 +27204,9 @@
     "pt": "Inflige danos neutros ao lançador e ao alvo:\n• Os danos ao alvo dependem da vida restante do lançador.\n• Os danos ao lançador dependem de sua vida perdida.\n• Os efeitos se invertem se o lançador estiver com menos de 50% da vida.\n\nNo lançador: troca de lugar com sua Máscara Careteira."
    },
    "id": 13404,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Maskerador-Varianten",
     "en": "Masqueraider Variants",
@@ -28097,6 +28176,11 @@
     "pt": "Aumenta os danos e curas finais realizadas, a vitalidade, os PA e os PM de uma invocação do lançador.\n\nOs efeitos são transmitidos quando o Osamorfo se transforma."
    },
    "id": 12554,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Osamodas-Zauber",
     "en": "Osamodas",
@@ -28286,6 +28370,11 @@
     "pt": "Confere 3 cargas invocadoras na família das cargas atuais.\n\nSe o lançador estiver Descarregado: confere 3 cargas invocadoras na família da última carga ganha."
    },
    "id": 14028,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Osamodas-Zauber",
     "en": "Osamodas",
@@ -33570,6 +33659,10 @@
     "pt": "Aumenta os PM do aliado visado."
    },
    "id": 12798,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Pandawa-Zauber",
     "en": "Pandawa",
@@ -35309,6 +35402,11 @@
     "pt": "Invoca um robô controlável capaz de empurrar, atrair ou explodir as Bombas do lançador.\nO robô morre no fim de seu turno de jogo."
    },
    "id": 13429,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Halsabschneider",
     "en": "Rogue",
@@ -36361,6 +36459,10 @@
     "pt": "Invoca uma Bomba controlável que pode obter um elemento e combo ao visar uma Bomba Elementar.\nEla se destrói para colocar uma Bomba do elemento correspondente no fim de seu turno adicionando até 7 combos da Bomba visada.\nEssa Bomba entra no estado Pacifista até o início do próximo turno do lançador.\n\nEla será destruída depois de 2 turnos se não obtiver nenhum elemento."
    },
    "id": 13487,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Halsabschneider-Varianten",
     "en": "Rogue Variants",
@@ -37616,6 +37718,11 @@
     "pt": "Troca de lugar com o alvo.\n\nO alcance máximo do feitiço é aumentado em 4 se o lançador estiver em Sofrimento 6 ou mais."
    },
    "id": 12736,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sacrieur-Zauber",
     "en": "Sacrier",
@@ -40412,6 +40519,11 @@
     "pt": "Planta uma Árvore da Vida.\nA Árvore da Vida volta a ser Frondosa 2 turnos após a invocação."
    },
    "id": 13534,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sadida-Zauber",
     "en": "Sadida",
@@ -41170,6 +41282,9 @@
     "pt": "Cura uma invocação Sadida e a teletransporta para a primeira célula disponível entre ela e o lançador, e também planta uma Árvore na célula visada."
    },
    "id": 13565,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Sadida-Varianten",
     "en": "Sadida Variants",
@@ -41698,6 +41813,9 @@
     "pt": "Cura o lançador e aplica o estado Harmonia:\n• Ao fim do turno do lançador, Enraíza-o e planta Sarças em círculo de 2 células ao redor dele.\n• Elas morrem no turno seguinte e curam o lançador."
    },
    "id": 13579,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Sadida-Varianten",
     "en": "Sadida Variants",
@@ -43829,6 +43947,9 @@
     "pt": "Faz o alvo trocar de lugar com o dublê do lançador.\n\nDissipa a invisibilidade do lançador."
    },
    "id": 12945,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Sram-Varianten",
     "en": "Sram Variants",
@@ -44414,6 +44535,11 @@
     "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo.\n\nFixa o intervalo de relançamento do feitiço em 0 quando um Telefrag é gerado ou consumido pelo lançador.\n\nPode gerar um {spell,24510,1::Telefrag}."
    },
    "id": 13249,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Xélor-Zauber",
     "en": "Xelor",
@@ -44472,6 +44598,11 @@
     "pt": "Teletransporta o aliado visado para sua posição do início do turno no fim de seu turno.\n\nPode gerar um {spell,24510,1::Telefrag}."
    },
    "id": 13243,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Xélor-Zauber",
     "en": "Xelor",
@@ -45029,6 +45160,11 @@
     "pt": "No Cúmplice ou no Quadrante de Xelor do lançador:\n• Aplica o estado Irremovível.\n• Teletransporta as entidades simetricamente em relação a eles em um círculo de 4 células ao redor deles.\n• Fixa o intervalo de relançamento dos feitiços Cúmplice e Quadrante de Xelor do lançador em 1 turno.\n• No início do turno do Cúmplice ou do Quadrante, teletransporta de novo essas entidades.\n\nO teletransporte não afeta uma Sincro nem o lançador.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
    },
    "id": 13250,
+   "initial_cooldown": [
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Xélor-Zauber",
     "en": "Xelor",
@@ -45367,6 +45503,10 @@
     "pt": "Aumenta os PM e esquiva PA do lançador e aplica o estado Telefrag em todo mundo."
    },
    "id": 13260,
+   "initial_cooldown": [
+    1,
+    1
+   ],
    "kind": {
     "de": "Xélor-Zauber",
     "en": "Xelor",
@@ -46110,6 +46250,9 @@
     "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo, inflige danos de ar aos inimigos em um círculo de 2 células ao redor do lançador e teletransporta-o à sua posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
    },
    "id": 13294,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Xélor-Varianten",
     "en": "Xelor Variants",
@@ -46158,6 +46301,9 @@
     "pt": "Troca de posição com o Cúmplice ou o Quadrante de Xelor do lançador.\nNo fim do turno do lançador, teletransporta o Cúmplice ou o Quadrante à sua posição anterior.\n\nImpede a aplicação do estado {spell,24510,1::Telefrag} na Sincro para o turno atual.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
    },
    "id": 13295,
+   "initial_cooldown": [
+    1
+   ],
    "kind": {
     "de": "Xélor-Varianten",
     "en": "Xelor Variants",
@@ -46200,6 +46346,9 @@
     "pt": "Fixa em 0 o intervalo de relançamento dos seguintes feitiços do lançador:\n• Teletransporte\n• Rebobinando ou Reflexo\n• Quadrante de Xelor\n• Conservação\n• Rolbek ou Instabilidade Temporal\n• Paradoxo Temporal ou Fenda Temporal\n• Contra ou Escudo Temporal\n• Premonição\n• Mumificação\n\nAumenta em 1 a quantidade dos seguintes lançamentos por turno do lançador:\n• Retorno Espontâneo\n• Cúmplice\n• Fuga\n• Embalsamamento\n• Dessincronização"
    },
    "id": 14650,
+   "initial_cooldown": [
+    2
+   ],
    "kind": {
     "de": "Xélor-Varianten",
     "en": "Xelor Variants",

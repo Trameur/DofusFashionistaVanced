@@ -574,10 +574,11 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           for when in moments.get(name, []))}
                           if late_shown else ''),
                       'running': shown,
-                      'note': _with_ap_back_note(_with_counter_note(
+                      'note': _with_first_turn_note(_with_ap_back_note(_with_counter_note(
                           _cast_note(cast, name, later, shown - before, game_version,
                                      earlier.get(name, 0)),
                           castable, counted_at, game_version), cast, given_back[index]),
+                          castable, earlier.get(name, 0)),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
@@ -1033,6 +1034,15 @@ def _with_ap_back_note(note, castable, gain=None):
     lost = getattr(castable, 'ap_lost_next_turn', 0)
     if lost:
         added = '%s; %s' % (added, str(_CAST_NOTES['ap lost']) % {'ap': lost})
+    return '%s; %s' % (note, added) if note else added
+
+
+def _with_first_turn_note(note, castable, made):
+    """The note, plus the turn of the fight the spell waits for, on its first cast alone."""
+    turn = getattr(castable, 'first_turn', None)
+    if not turn or made:
+        return note
+    added = str(_CAST_NOTES['first turn']) % {'turn': turn}
     return '%s; %s' % (note, added) if note else added
 
 
@@ -1891,6 +1901,7 @@ _CAST_NOTES = {
     'ap back': _lazy('gives the caster %(ap)s AP back, the target standing in the Bellaura'),
     'ap given': _lazy('gives the caster %(ap)s AP'),
     'ap lost': _lazy('takes %(ap)s AP from the caster on the next turn'),
+    'first turn': _lazy('can only be cast from turn %(turn)s of the fight on'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),

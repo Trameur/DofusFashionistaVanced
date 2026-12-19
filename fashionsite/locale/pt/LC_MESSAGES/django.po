@@ -9266,6 +9266,11 @@ msgstr "retira %(ap)s PA do lançador no turno seguinte"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "can only be cast from turn %(turn)s of the fight on"
+msgstr "só pode ser lançado a partir do turno %(turn)s do combate"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "contado em %(group)s, se o alvo for a Presa"
 

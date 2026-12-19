@@ -9404,6 +9404,11 @@ msgstr "retire %(ap)s PA au lanceur au tour suivant"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "can only be cast from turn %(turn)s of the fight on"
+msgstr "ne peut être lancé qu'à partir du tour %(turn)s du combat"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "compté sur %(group)s, si la cible est la Proie"
 

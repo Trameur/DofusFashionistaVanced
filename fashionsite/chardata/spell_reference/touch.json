@@ -1919,6 +1919,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 13335,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Bellaphone",
     "en": "Bellaphone",
@@ -3907,6 +3915,14 @@
     "pt": "Invoca uma Baliza Tática e depois troca de posição com ela.\n\nA invocação recebe um bônus de vitalidade temporário por monstro no campo de batalha que não seja uma invocação."
    },
    "id": 12445,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Cra",
     "en": "Cra",
@@ -3981,6 +3997,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7117,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Cra",
     "en": "Cra",
@@ -6031,6 +6055,14 @@
     "pt": "Inflige danos de ar, água, terra e no melhor elemento.\n\nEfeitos adicionais:\n- Os danos aumentam quando o lançador realiza curas, se cura com roubo de vida ou executa empurrões com um feitiço Ecaflip. Esse bônus é aplicado uma vez por turno e por feitiço, até um total de 21.\n- A cada uso de Fanfarronice, os danos aumentados são reiniciados.\n- O feitiço deve ser lançado uma primeira vez em um inimigo para poder receber os bônus de dano.\n- No fim de cada turno, lança \"Mãozinha do Destino\": o lançador dispõe de 50% de chance de aumentar em 1 os danos de Fanfarronice de forma permanente. Pode ser acumulado 5 vezes."
    },
    "id": 7612,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Ecaflip",
     "en": "Ecaflip",
@@ -6121,6 +6153,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7157,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Ecaflip",
     "en": "Ecaflip",
@@ -8141,6 +8181,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7159,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Eniripsa",
     "en": "Eniripsa",
@@ -9971,6 +10019,14 @@
     "pt": "Reduz os danos infligidos pelo alvo e aplica os estados Enfraquecido e Gravidade.\nCura o alvo se ele for aliado, aumenta seus PA se for inimigo."
    },
    "id": 9745,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Enutrof",
     "en": "Enutrof",
@@ -10045,6 +10101,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7161,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Enutrof",
     "en": "Enutrof",
@@ -11893,6 +11957,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7163,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Feca",
     "en": "Feca",
@@ -14011,6 +14083,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7181,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Foggernaut",
     "en": "Foggernaut",
@@ -15674,6 +15754,14 @@
     "pt": "Retira PM do alvo e do lançador. Aplica neles o estado Gravidade. Aplica o estado Irremovível apenas no lançador.\n\nTambém aplica um escudo ao lançador proporcional ao número de inimigos ao redor do alvo em um círculo de 2 células.\nO valor do escudo aumenta se os alvos forem monstros ou invocações."
    },
    "id": 8123,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Iop",
     "en": "Iop",
@@ -16026,6 +16114,14 @@
     "pt": "Aumenta os PA do alvo durante o turno em andamento, mas retira PA no turno seguinte. Em seguida, aplica o estado Estimulado, além do estado Precipitado, no alvo.\n\nO estado Precipitado impede a utilização de armas.\n\nNão afeta os alvos no estado Estimulado."
    },
    "id": 8289,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Iop",
     "en": "Iop",
@@ -16108,6 +16204,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 8291,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Iop",
     "en": "Iop",
@@ -18144,6 +18248,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7183,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Masqueraider",
     "en": "Masqueraider",
@@ -20048,6 +20160,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7167,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Osamodas",
     "en": "Osamodas",
@@ -21778,6 +21898,14 @@
     "pt": "Inflige danos de ar e empurra os alvos nas extremidades da cruz.\nO lançador ganha um bônus de fuga a cada inimigo atingido e perde o estado Bêbado.\n\nO estado Bêbado é necessário."
    },
    "id": 7029,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Pandawa",
     "en": "Pandawa",
@@ -21984,6 +22112,14 @@
     "pt": "Invoca um Pandawasta.\n\nRequer o estado Bêbado."
    },
    "id": 7035,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Pandawa",
     "en": "Pandawa",
@@ -22058,6 +22194,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7169,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Pandawa",
     "en": "Pandawa",
@@ -22964,6 +23108,14 @@
     "pt": "Invoca um robô incontrolável que pode empurrar, atrair ou ativar bombas. O robô explode no final do turno."
    },
    "id": 430,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Rogue",
     "en": "Rogue",
@@ -23900,6 +24052,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7171,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Rogue",
     "en": "Rogue",
@@ -24934,6 +25094,14 @@
     "pt": "Rouba vida no elemento terra dos inimigos.\nAtrai os alvos em direção ao centro da zona."
    },
    "id": 5911,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sacrier",
     "en": "Sacrier",
@@ -25212,6 +25380,14 @@
     "pt": "Troca de lugar com o alvo e aplica nele o estado Pulverização caso seja um aliado. O estado também é aplicado ao lançador se ele for aplicado ao aliado.\nMata a Espada Voadora do lançador se ela for o alvo do feitiço.\n\nO lançador entra no estado Gravidade até o fim de seu turno de jogo. Esse efeito não pode ser retirado."
    },
    "id": 5899,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sacrier",
     "en": "Sacrier",
@@ -25646,6 +25822,14 @@
     "pt": "Reduz a duração dos efeitos no lançador e aumenta seus PM."
    },
    "id": 5941,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sacrier",
     "en": "Sacrier",
@@ -25810,6 +25994,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7173,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Sacrier",
     "en": "Sacrier",
@@ -27180,6 +27372,14 @@
     "pt": "Invoca uma Árvore controlável que pode:\n• Empurrar um alvo\n• Reduzir a duração dos feitiços\n• Curar na zona (3 células em volta dela)\n\nCura as bonecas do lançador no campo de batalha. Desaparece no fim do turno.\nSó pode ser invocado com o sacrifício de uma boneca. Se uma boneca for sacrificada para a invocação, o lançador recupera 1 PA."
    },
    "id": 426,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Sadida",
     "en": "Sadida",
@@ -27688,6 +27888,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7175,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Sadida",
     "en": "Sadida",
@@ -29560,6 +29768,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7177,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Sram",
     "en": "Sram",
@@ -29922,6 +30138,14 @@
     "pt": "Invoca um Quadrante que permite que Xelor projete a si mesmo ou seus feitiços através dele.\n\nSe o Quadrante do lançador ainda estiver vivo quando for invocado de novo, o antigo morrerá para dar lugar ao novo."
    },
    "id": 7363,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Xelor",
     "en": "Xelor",
@@ -30102,6 +30326,14 @@
     "pt": "Teletransporta o lançador simetricamente em relação ao alvo.\nFixa o intervalo de relançamento do feitiço em 0 quando um Telefrag é gerado pelo lançador.\n\nPode gerar um Telefrag."
    },
    "id": 7299,
+   "initial_cooldown": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
    "kind": {
     "de": "Xelor",
     "en": "Xelor",
@@ -31542,6 +31774,14 @@
     "pt": "Aumenta progressivamente a potência dos feitiços do lançador e concede um PA adicional pela duração do combate."
    },
    "id": 7179,
+   "initial_cooldown": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
    "kind": {
     "de": "Xelor",
     "en": "Xelor",
