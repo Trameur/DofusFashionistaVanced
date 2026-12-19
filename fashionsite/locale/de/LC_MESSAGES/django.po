@@ -8268,6 +8268,34 @@ msgstr "Diese Runde nimmt %(percent)s%% seiner LP"
 msgid "This turn takes more than all of its HP"
 msgstr "Diese Runde nimmt mehr als alle seine LP"
 
+#: chardata/fight_turns.py
+#, python-format
+msgid "About %(count)s turn to take all of its HP"
+msgid_plural "About %(count)s turns to take all of its HP"
+msgstr[0] "Etwa %(count)s Runde, um alle seine LP zu nehmen"
+msgstr[1] "Etwa %(count)s Runden, um alle seine LP zu nehmen"
+
+#: chardata/fight_turns.py
+#, python-format
+msgid "About %(count)s turn to take all of your HP"
+msgid_plural "About %(count)s turns to take all of your HP"
+msgstr[0] "Etwa %(count)s Runde, um alle deine LP zu nehmen"
+msgstr[1] "Etwa %(count)s Runden, um alle deine LP zu nehmen"
+
+#: chardata/fight_turns.py
+#, python-format
+msgid "More than %(count)s turns to take all of its HP"
+msgstr "Mehr als %(count)s Runden, um alle seine LP zu nehmen"
+
+#: chardata/fight_turns.py
+#, python-format
+msgid "More than %(count)s turns to take all of your HP"
+msgstr "Mehr als %(count)s Runden, um alle deine LP zu nehmen"
+
+#: chardata/fight_turns.py
+msgid "Turn counts repeat the strongest turn the cooldowns allow, at average rolls. Poisons count from the next turn on; later hits, heals, shields, movement, stolen AP and buffs kept between turns are not counted."
+msgstr "Die Rundenzahlen wiederholen die stärkste Runde, die die Abklingzeiten erlauben, bei durchschnittlichen Würfen. Gifte zählen ab der nächsten Runde; spätere Treffer, Heilungen, Schilde, Bewegung, gestohlene AP und Verstärkungen, die von einer Runde zur nächsten bleiben, zählen nicht."
+
 #: chardata/templates/chardata/spells.html
 #, python-format
 msgid "Level %(level)s, ID %(id)s"

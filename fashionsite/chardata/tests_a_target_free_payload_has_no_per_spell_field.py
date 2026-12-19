@@ -70,7 +70,7 @@ class AnAbsentPerSpellTests(SimpleTestCase):
                 self.assertTrue(on_target['per_spell'])
                 self.assertTrue(set(on_target['per_spell']) <= {spell.name for spell in spells})
                 self.assertEqual(set(raw), set(on_target) - {'per_spell', 'target', 'raw_total',
-                                                              'stages', 'not_counted'})
+                                                              'stages', 'not_counted', 'turns'})
 
     def test_a_target_that_does_not_read_leaves_the_raw_payload_without_the_field(self):
         for version in VERSIONS:

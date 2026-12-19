@@ -180,6 +180,7 @@
         <div class="best-combo-target-summary" hidden>
             <p class="best-combo-resists" role="group" aria-label="{% trans "Resistances of the target" %}"></p>
             <p class="best-combo-hp-share"></p>
+            <p class="best-combo-turns" hidden></p>
             <p class="best-combo-all-immune" hidden></p>
         </div>
         {% endif %}
@@ -263,6 +264,7 @@
                 <span class="best-combo-their-total"></span>
             </div>
             <p class="best-combo-hp-share best-combo-their-share" hidden></p>
+            <p class="best-combo-turns" hidden></p>
             <ol class="best-combo-their-casts"></ol>
             <div class="best-combo-later" hidden>
                 <span class="best-combo-later-title">{% trans "Lands later, not in the total above:" %}</span>
@@ -2270,6 +2272,7 @@
                  .text(info.hp_share > 100 ? panel.data('hp-share-over')
                        : fillText(panel.data('hp-share'), {percent: info.hp_share}));
         }
+        showTurns(summary, combo.turns);
         var empty = summary.find('.best-combo-all-immune');
         if (combo.casts && combo.casts.length) {
             empty.attr('hidden', 'hidden').text('');
@@ -2297,6 +2300,11 @@
         $("<li></li>").text(panel.data('cards-note')).appendTo(notes);
     }
 
+    function showTurns(block, turns) {
+        block.find('.best-combo-turns').attr('hidden', turns ? null : 'hidden')
+             .text(turns ? turns.text : '');
+    }
+
     function showTheirTurn(their) {
         var panel = $("#best-combo");
         var block = panel.find('.best-combo-their-turn');
@@ -2316,6 +2324,7 @@
                  .text(their.hp_share > 100 ? panel.data('their-hp-share-over')
                        : fillText(panel.data('their-hp-share'), {percent: their.hp_share}));
         }
+        showTurns(block, their.turns);
         $.each(their.casts, function(i, cast) {
             var line = $("<div class='best-combo-cast-line'></div>");
             if (cast.image_url) {

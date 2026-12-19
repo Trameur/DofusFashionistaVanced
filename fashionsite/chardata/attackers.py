@@ -7,6 +7,7 @@ from collections import namedtuple
 from chardata.monster_damage import (ATTACK_STATS, CRITICAL_ONLY, NORMAL_ONLY, hit_with,
                                      struck_element)
 from chardata.monster_damage import attack_stats as stats_by_grade
+from chardata.fight_turns import NEXT_TURN, count_turns, ready_again
 from chardata.spell_combo import cast_limit, crit_chance
 from chardata.targets import _connect, _table_columns
 from fashionistapulp.combat.mitigation import expected_hit, needs_every_roll
@@ -27,9 +28,9 @@ _READ = re.compile(r'[01](?:[&|][01])*')
 _ZONE = re.compile(r'(.)(\d*)(?:,(\d+))?')
 
 Row = namedtuple('Row', 'kind element low high misses when chance zone critical')
-Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows')
+Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows interval', defaults=(0,))
 Cast = namedtuple('Cast', 'spell now apart kills drawn cell')
-Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats')
+Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats ready', defaults=((),))
 
 
 def when_it_lands(triggers, delay):
@@ -121,7 +122,7 @@ def read_spells(cursor, game_version, monster_id, grade, stats, language):
                 spell_id, names.get(spell_id) or '#%d' % spell_id, cost or 0,
                 cast_limit(per_turn, per_target, interval), max(cooldown or 0, 0),
                 crit_chance(crit, {'ch': stats['critical_hit_bonus']}, game_version),
-                criterion, bool(relays), rows.get(spell_id, [])))
+                criterion, bool(relays), rows.get(spell_id, []), max(interval or 0, 0)))
     return spells, frozenset(held)
 
 
@@ -209,6 +210,16 @@ def _uncounted(spells):
     return [reason for reason in UNCOUNTED if reason in found]
 
 
+def _played(ready, ap):
+    """[(Cast, times)] worth the most at once, then the most later, within the AP."""
+    options = [(cast.spell.cost, cast.spell.limit,
+                (round(cast.now * 1000000), round(sum(cast.apart.values()) * 1000000)))
+               for cast in ready]
+    played = [(ready[index], times) for index, times in fill_turn(options, ap).items()]
+    played.sort(key=lambda each: (-each[0].now, -sum(each[0].apart.values()), each[0].spell.name))
+    return played
+
+
 def strongest_turn(spells, held, stats, target, rules):
     """The Turn that deals the most at once to the target, then the most later."""
     ap = max(stats['action_points'], 0)
@@ -217,13 +228,34 @@ def strongest_turn(spells, held, stats, target, rules):
     hitting = [cast for cast in (one_cast(spell, stats, target, rules) for spell in within)
                if cast.now or cast.apart]
     ready = [cast for cast in hitting if meets(cast.spell.criterion, held)]
-    options = [(cast.spell.cost, cast.spell.limit,
-                (round(cast.now * 1000000), round(sum(cast.apart.values()) * 1000000)))
-               for cast in ready]
-    played = [(ready[index], times) for index, times in fill_turn(options, ap).items()]
-    played.sort(key=lambda each: (-each[0].now, -sum(each[0].apart.values()), each[0].spell.name))
-    return Turn(ap, played, [cast.spell.name for cast in hitting if cast not in ready],
-                _uncounted(castable), stats)
+    return Turn(ap, _played(ready, ap), [cast.spell.name for cast in hitting if cast not in ready],
+                _uncounted(castable), stats, ready)
+
+
+def shown_total(casts, more=0.0):
+    """The panel's total of these casts, plus more."""
+    running = more
+    for cast, times in casts:
+        for _cast in range(times):
+            running += cast.now
+    return int(round(running))
+
+
+def turns_to_take(hp, turn):
+    """The turns a grade needs to take hp, each the strongest its cooldowns allow, as fight_turns.count_turns."""
+    ready_at = {id(cast): cast.spell.cooldown + 1 for cast in turn.ready}
+
+    def play(number):
+        played = _played([cast for cast in turn.ready if ready_at[id(cast)] <= number], turn.ap)
+        for cast, _times in played:
+            ready_at[id(cast)] = ready_again(number, cast.spell.interval)
+        return shown_total(played), int(round(sum(
+            times * cast.apart.get(when, 0.0) for cast, times in played for when in NEXT_TURN)))
+
+    at_once = sum(times * cast.now for cast, times in turn.casts)
+    later = sum(times * sum(cast.apart.values()) for cast, times in _played(
+        [cast._replace(now=0.0) for cast in turn.ready], turn.ap))
+    return count_turns(hp, play, int(at_once + later) + 2 if turn.casts else 0)
 
 
 def same_turn(turn, target, rules):

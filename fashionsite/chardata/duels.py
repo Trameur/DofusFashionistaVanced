@@ -6,6 +6,7 @@ import logging
 from django.utils.translation import gettext_lazy as _lazy
 
 from chardata import attackers, protections
+from chardata.fight_turns import share_of_hp, turns_field
 from chardata.targets import build_target
 from chardata.wearing import let_through
 from fashionistapulp.combat.rules import load_rules
@@ -58,7 +59,7 @@ def their_turn(char, solution, target, game_version, pushback=False):
         return None
     other, other_solution = target.source
     combo = turn_on(other, other_solution, game_version, pushback=pushback,
-                    note_without_buffs=False, target=build,
+                    note_without_buffs=False, target=build, count_turns=True,
                     same_casts_on=[under for _name, unders in protected for under in unders])
     if not combo:
         return None
@@ -67,6 +68,7 @@ def their_turn(char, solution, target, game_version, pushback=False):
             'raw_total': combo.get('raw_total'),
             'later_total': combo['later_total'],
             'hp_share': combo['target']['hp_share'],
+            'turns': turns_field(combo['turns_to_take'], on_you=True),
             'casts': [{field: cast[field] for field in REVERSE_CAST_FIELDS}
                       for cast in combo['casts']],
             'not_counted': combo['not_counted'],
@@ -101,14 +103,6 @@ def _saved(protected, total, totals):
     return lines
 
 
-def _shown_total(casts, more=0.0):
-    running = more
-    for cast, times in casts:
-        for _cast in range(times):
-            running += cast.now
-    return int(round(running))
-
-
 def _cast_note(cast):
     return '; '.join(str(CAST_NOTES[key]) for key, told in (
         ('kills', cast.kills), ('drawn', cast.drawn), ('cooldown', cast.spell.cooldown)) if told)
@@ -118,9 +112,9 @@ def _total_under(turn, under, rules):
     """The panel's total of a monster's Turn on a protected build, None when the hits that wear the protection cannot be told."""
     again = attackers.same_turn(turn, under, rules)
     if not under.wears:
-        return _shown_total(again)
+        return attackers.shown_total(again)
     hits = attackers.outcomes_of(turn, rules)
-    return None if hits is None else _shown_total(again, let_through(hits, under))
+    return None if hits is None else attackers.shown_total(again, let_through(hits, under))
 
 
 def monster_turn_on(build, monster, game_version, protected=()):
@@ -131,7 +125,7 @@ def monster_turn_on(build, monster, game_version, protected=()):
     _kind, monster_id, grade = monster.ref
     turn = attackers.monster_turn(game_version, monster_id, grade, build, get_supported_language())
     payload = {'kind': 'monster', 'name': monster.label, 'grade': grade, 'total': None,
-               'hp_share': None, 'casts': [], 'later': [], 'conditional': []}
+               'hp_share': None, 'turns': None, 'casts': [], 'later': [], 'conditional': []}
     if turn is None:
         return dict(payload, notes=[str(NO_CHARACTERISTICS_NOTE)])
     running, shown = 0.0, 0
@@ -169,4 +163,5 @@ def monster_turn_on(build, monster, game_version, protected=()):
         logging.getLogger(__name__).exception('same turn on a protected build failed')
         totals = None
     return dict(payload, total=shown, notes=notes, saved=_saved(protected, shown, totals),
-                hp_share=int(round(100.0 * shown / build.hp)) if build.hp else None)
+                hp_share=share_of_hp(shown, build.hp),
+                turns=turns_field(attackers.turns_to_take(build.hp, turn), on_you=True))

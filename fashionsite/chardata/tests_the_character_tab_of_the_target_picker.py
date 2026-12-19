@@ -214,7 +214,7 @@ class ACharacterTargetPayloadTests(TestCase):
                 their = data['their_turn']
                 self.assertEqual('Theirs-%s' % version, their['name'])
                 self.assertEqual({'name', 'total', 'raw_total', 'later_total', 'hp_share',
-                                  'casts', 'not_counted', 'saved'}, set(their))
+                                  'casts', 'not_counted', 'saved', 'turns'}, set(their))
                 for cast in their['casts']:
                     self.assertEqual({'name', 'image_url', 'ap', 'damage', 'late', 'late_title', 'running',
                                       'note', 'limit_mark', 'limit_title'},

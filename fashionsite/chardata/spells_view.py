@@ -18,6 +18,7 @@
 
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashion_action import fashion
+from chardata.fight_turns import NEXT_TURN, TURNS_NOTE, share_of_hp, turns_field, turns_of_casts
 from chardata.image_store import get_image_url, list_static_dir
 from chardata.models import Char
 from chardata.solution import get_solution
@@ -476,8 +477,8 @@ def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
 
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
-                boosts=None, per_spell=False, same_casts_on=()):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets."""
+                boosts=None, per_spell=False, same_casts_on=(), count_turns=False):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -513,10 +514,11 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     lasting = lasting_target_states(game_version, char.char_class)
     chosen = target_states or {}
     marked = frozenset(state for state in offered if chosen.get(state, state in lasting))
+    again = [] if count_turns else None
     total, order = best_turn(stats, spells, ap, standing=standing,
                              game_version=game_version, pushback=pushback,
                              caster_level=char.level, target=target, target_states=marked,
-                             reach=reach, distance=distance)
+                             reach=reach, distance=distance, again=again)
     if not order and target is None:
         return None
     language = get_supported_language()
@@ -651,6 +653,14 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                     char.level, target, marked)
             except Exception:
                 logging.getLogger(__name__).exception('same casts on a protected build failed')
+        if count_turns:
+            try:
+                on_target['turns_to_take'] = _turns_to_take(
+                    stats, spells, ap, (total, order), shown_total, standing, game_version, pushback,
+                    char.level, target, marked, reach, distance, again)
+            except Exception:
+                logging.getLogger(__name__).exception('turns to take the HP failed')
+                on_target['turns_to_take'] = None
     return {'casts': casts,
             'without_buffs_note': (_without_buffs_note(
                 stats, spells, order, ap, standing, game_version, pushback,
@@ -682,6 +692,45 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'ap_available': ap,
             'conditional': extras,
             **on_target}
+
+
+def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version, pushback,
+                   caster_level, target, marked, reach, distance, again):
+    """The turns these spells need to take the target's HP, as fight_turns.turns_of_casts, kept in the best_turn cache; shown is the panel's turn."""
+    from django.core.cache import caches
+    from chardata.spell_combo import (BEST_TURN_CACHE_SECONDS, _turn_key, _variant_partners, best_turn,
+                                      delayed_damage, delayed_moments)
+    try:
+        key = 'turns_to_take:' + _turn_key(stats, spells, ap, False, standing, game_version, pushback,
+                                           caster_level, target, marked, reach)
+    except Exception:
+        key = None
+    kept = caches['best_turn'].get(key) if key else None
+    if kept is not None:
+        return kept[0]
+    by_name = {spell.name: spell for spell in spells}
+
+    def search(castables, left):
+        if again:
+            return again[0]({spell.name for spell in castables}, left)
+        return best_turn(stats, castables, left, standing=standing, game_version=game_version,
+                         pushback=pushback, caster_level=caster_level, target=target,
+                         target_states=marked, reach=reach, distance=distance)
+
+    def landed(castables, order):
+        now = shown_total if order is shown[1] else _burst_total(
+            stats, castables, order, standing, game_version, target)
+        moments = delayed_moments(castables, order)
+        later = sum(damage for name, damage in delayed_damage(
+            stats, castables, order, standing=standing, game_version=game_version, target=target).items()
+            if not _counts_its_late(by_name[name]) and set(moments[name]) <= set(NEXT_TURN))
+        return now, int(round(later))
+
+    turns = turns_of_casts(target.hp, spells, _variant_partners(spells, game_version), ap, shown,
+                           search, landed)
+    if key:
+        caches['best_turn'].set(key, (turns,), BEST_TURN_CACHE_SECONDS)
+    return turns
 
 
 def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_level, target,
@@ -897,8 +946,7 @@ def _target_fields(target, total, raw_total):
                    'resistances': resistances, 'weak': target.weakest_elements(),
                    'critical_resistance': target.crit_flat,
                    'pushback_resistance': target.push_flat,
-                   'hp_share': (int(round(100.0 * total / target.hp))
-                                if target.hp else None)}),
+                   'hp_share': share_of_hp(total, target.hp)}),
         'raw_total': raw_total,
         'stages': {'counted': [{'stage': stage, 'label': str(_TARGET_STAGES[stage])}
                                for stage in rules.applied_order()],
@@ -1582,8 +1630,9 @@ def _best_combo_response(request, char):
     from chardata.spell_combo import read_boosts
     boosts = read_boosts(game_version, posted('boosts'))
     extras = {'boosts': boosts} if boosts else {}
-    with_target = (dict(extras, per_spell=True)
-                   if target is not None and request.POST.get('per_spell') == '1' else extras)
+    with_target = dict(extras, count_turns=True) if target is not None else extras
+    if target is not None and request.POST.get('per_spell') == '1':
+        with_target['per_spell'] = True
     choices = None
     if 'target_states' in request.POST:
         choices = {int(key): value for key, value in posted('target_states').items()
@@ -1608,6 +1657,10 @@ def _best_combo_response(request, char):
                                                 arguments[-1])
         except Exception:
             response['their_turn'] = None
+    if combo and 'turns_to_take' in combo:
+        combo['turns'] = turns_field(combo.pop('turns_to_take'))
+        if combo['turns'] or (response.get('their_turn') or {}).get('turns'):
+            combo['not_counted'].append(str(TURNS_NOTE))
     if refused:
         response['target_refused'] = refused
         response['target_refused_note'] = str(_TARGET_REFUSED_NOTE)

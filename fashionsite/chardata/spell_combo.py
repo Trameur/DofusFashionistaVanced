@@ -1878,22 +1878,35 @@ def ap_primer(spells, ap, game_version):
 
 
 def _primed_turn(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
-                 target, target_states):
+                 target, target_states, again=None):
     """The turn when a cast of AP alone gives more than it costs, None when none does: cast first, it only widens what follows."""
     found = ap_primer(spells, ap, game_version)
     if found is None:
         return None
     spell, beside, widened = found
 
-    def search(castables, left):
-        return _search_best_turn(stats, castables, left, crit, standing, game_version, pushback,
-                                 caster_level, target, target_states)
+    without, behind = [], []
 
-    total, order = search([other for other in spells if other is not spell], ap)
-    primed, then = search(beside, widened)
-    if primed > total * CEILING_MARGIN:
-        return primed, [(spell.name, 0.0)] * spell.limit + then
-    return total, order
+    def search(castables, left, kept):
+        return _search_best_turn(stats, castables, left, crit, standing, game_version, pushback,
+                                 caster_level, target, target_states, again=kept)
+
+    def best_of(plain, after):
+        if after[0] > plain[0] * CEILING_MARGIN:
+            return after[0], [(spell.name, 0.0)] * spell.limit + after[1]
+        return plain
+
+    def search_again(wanted, left):
+        plain = without[0](wanted, left)
+        if spell.name not in wanted or spell.cost > left:
+            return plain
+        return best_of(plain, behind[0](wanted, left + widened - ap))
+
+    turn = best_of(search([other for other in spells if other is not spell], ap, without),
+                   search(beside, widened, behind))
+    if again is not None and without and behind:
+        again.append(search_again)
+    return turn
 
 
 def target_state_gate(castable):
@@ -1934,7 +1947,9 @@ def counter_views_by_cast(spells, order, target_states=None):
 
 
 def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
-                      pushback=False, caster_level=0, target=None, target_states=None, casts=None, struck=None):
+                      pushback=False, caster_level=0, target=None, target_states=None, casts=None, struck=None,
+                      again=None):
+    """best_turn without its cache; again, a list, receives a search(names, ap) of the same turn with those spells alone and at most its AP."""
     stats = dict(stats)
     # Ticked buffs are already in stats: a recast adds only the difference
     standing = standing or {}
@@ -1944,7 +1959,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     if not spells:
         return 0.0, []
     primed = None if casts is not None else _primed_turn(
-        stats, spells, ap, crit, standing, game_version, pushback, caster_level, target, target_states)
+        stats, spells, ap, crit, standing, game_version, pushback, caster_level, target, target_states,
+        again)
     if primed is not None:
         return primed
     # The casts of AP alone last: an equal turn without them comes first
@@ -2304,6 +2320,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return found
 
     affordable = {}
+    held_back = set()
     best = {}
     try:
         folding = all(0 <= standing.get(spell.name, 0) for spell in spells)
@@ -2317,7 +2334,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         found = affordable.get(ap_left)
         if found is None:
             found = affordable[ap_left] = tuple(
-                index for index, cost in enumerate(costs) if cost <= ap_left)
+                index for index, cost in enumerate(costs) if cost <= ap_left and index not in held_back)
         return found
 
     grown = frozenset(index for index, _cap in growing)
@@ -2551,16 +2568,22 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             scores.clear()
             return None
         # What the other casts land once these stand, whenever each was cast on the way there
-        filled = {}
         for combo, landed in worth.items():
             for place, count in enumerate(combo):
                 before = worth.get(combo[:place] + (count - 1,) + combo[place + 1:]) if count else None
                 if before is not None:
                     landed[:] = map(max, landed, before)
+
+        def fill():
+            return {combo: bound_of(combo, landed) for combo, landed in worth.items()
+                    if not any(count and index in held_back for index, count in zip(tracked, combo))}
+
+        def bound_of(combo, landed):
             standing_now = {index for index, count in zip(tracked, combo) if count}
             bound = [0.0] * (room + 1)
             for index in scoring:
-                if index in tracked and limits[index] or standing_now.intersection(blockers[index]):
+                if (index in held_back or index in tracked and limits[index]
+                        or standing_now.intersection(blockers[index])):
                     continue
                 cost = int(net_costs[index])
                 if not cost:
@@ -2571,11 +2594,12 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                         total = bound[left - cost] + landed[index]
                         if total > bound[left]:
                             bound[left] = total
-            filled[combo] = bound
-        return rows, worth, filled, tracked
+            return bound
+        return rows, worth, fill, tracked
 
     ceilings_and_rows = ceilings()
 
+    filled = {}
     too_low = {}
     reachable = {}
 
@@ -2689,21 +2713,37 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         best[key] = outcome
         return outcome
 
-    total = None
     if ceilings_and_rows is not None:
-        rows, worth, filled, tracked = ceilings_and_rows
-        try:
-            total, order = from_the_best_start(bounded, ap, (0,) * len(spells),
+        rows, worth, fill, tracked = ceilings_and_rows
+
+    def turn_with(ap_left):
+        nonlocal filled
+        total = None
+        if ceilings_and_rows is not None:
+            filled = fill()
+            try:
+                total, order = from_the_best_start(bounded, ap_left, (0,) * len(spells),
+                                                   (0,) * len(ending), marked_at_start,
+                                                   level_at_start, faced_at_start, 0)
+            except _Unbounded:
+                best.clear()
+                total = None
+        if total is None:
+            total, order = from_the_best_start(search, ap_left, (0,) * len(spells), 0,
                                                (0,) * len(ending), marked_at_start,
                                                level_at_start, faced_at_start, 0)
-        except _Unbounded:
-            best.clear()
-            total = None
-    if total is None:
-        total, order = from_the_best_start(search, ap, (0,) * len(spells), 0,
-                                           (0,) * len(ending), marked_at_start,
-                                           level_at_start, faced_at_start, 0)
-    return total, [(spells[index].name, gained) for index, gained in order]
+        return total, [(spells[index].name, gained) for index, gained in order]
+
+    def search_again(wanted, ap_left):
+        held_back.clear()
+        held_back.update(index for index, spell in enumerate(spells) if spell.name not in wanted)
+        for kept in (affordable, best, too_low, reachable):
+            kept.clear()
+        return turn_with(min(ap_left, ap))
+
+    if again is not None:
+        again.append(search_again)
+    return turn_with(ap)
 
 
 def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushback=False,
@@ -2863,8 +2903,8 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
 
 def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
               pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED,
-              distance=MIN_DISTANCE):
-    """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need."""
+              distance=MIN_DISTANCE, again=None):
+    """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need. again is _search_best_turn's, left empty by a turn read from the cache."""
     spells = within_reach(spells, reach, distance, range_of(stats))
     key = None
     if type(spells) in (list, tuple) and type(stats) is dict:
@@ -2875,12 +2915,12 @@ def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
             key = None
     if key is None:
         return _search_best_turn(stats, spells, ap, crit, standing, game_version, pushback,
-                                 caster_level, target, target_states)
+                                 caster_level, target, target_states, again=again)
     turns = caches['best_turn']
     found = turns.get(key)
     if found is not None:
         return found
     turn = _search_best_turn(stats, spells, ap, crit, standing, game_version, pushback,
-                             caster_level, target, target_states)
+                             caster_level, target, target_states, again=again)
     turns.set(key, turn, BEST_TURN_CACHE_SECONDS)
     return turn
