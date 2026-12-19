@@ -172,6 +172,8 @@
 
 .best-combo-head {
     display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 6px;
@@ -346,6 +348,16 @@
 
 #best-defense li .best-defense-amount.best-defense-saved {
     flex-shrink: 0;
+}
+
+.best-defense-depends .best-combo-conditional-rows {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+}
+
+.best-defense-depends li:has(.best-combo-damage) {
+    flex: 1 0 100%;
 }
 
 .best-combo-conditional-label {
