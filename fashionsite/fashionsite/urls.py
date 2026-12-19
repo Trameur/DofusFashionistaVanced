@@ -83,6 +83,11 @@ def service_worker_view(request):
     sw = """
 const CACHE = 'fashionista-v2';
 const OFFLINE_URL = '/offline/';
+function keep(req, resp) {
+    if (!resp.ok) return;
+    var copy = resp.clone();
+    caches.open(CACHE).then(function(c){ c.put(req, copy); });
+}
 self.addEventListener('install', function(e) {
     e.waitUntil(caches.open(CACHE).then(function(c) { return c.add(OFFLINE_URL); }));
     self.skipWaiting();
@@ -105,8 +110,7 @@ self.addEventListener('fetch', function(e) {
     // CSS/JS: network-first so style/script updates always apply (cache = offline fallback)
     if (/\\.(css|js)$/.test(url.pathname)) {
         e.respondWith(fetch(req).then(function(resp) {
-            var copy = resp.clone();
-            caches.open(CACHE).then(function(c){ c.put(req, copy); });
+            keep(req, resp);
             return resp;
         }).catch(function(){ return caches.match(req); }));
         return;
@@ -114,9 +118,8 @@ self.addEventListener('fetch', function(e) {
     // images/fonts: cache-first (rarely change)
     if (/\\.(png|jpg|jpeg|gif|svg|ico|woff2?)$/.test(url.pathname)) {
         e.respondWith(caches.match(req).then(function(cached) {
-            return cached || fetch(req).then(function(resp) {
-                var copy = resp.clone();
-                caches.open(CACHE).then(function(c){ c.put(req, copy); });
+            return cached && cached.ok ? cached : fetch(req).then(function(resp) {
+                keep(req, resp);
                 return resp;
             });
         }));
