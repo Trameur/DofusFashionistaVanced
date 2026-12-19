@@ -1,0 +1,26 @@
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+<div id="aim-row" class="advanced-options-row aim-row" role="group" aria-labelledby="aim-name">
+    <span id="aim-name" class="advanced-options-name">{% trans "Monster to fight" %}</span>
+    <div class="advanced-options-field aim-field">
+        <div id="compare-target" class="aim-choice" data-field="aim-target"
+             data-search-url="{% game_url 'monster_targets' %}"
+             data-none="{% trans "No monster" %}"
+             data-no-damage="{{ aim_no_damage_note }}"
+             data-chosen="{% blocktrans with name="__name__" grade="__grade__" %}{{ name }}, grade {{ grade }}{% endblocktrans %}"
+             {% include "chardata/monster_search_texts.html" %}>
+            <input type="text" id="aim-target" name="aim" class="change-modifies-state" value="" autocomplete="off" aria-labelledby="aim-name" hidden>
+            <div class="compare-target-line">
+                <button type="button" class="compare-target-button" aria-expanded="false" aria-controls="compare-target-picker" aria-describedby="aim-text">{% trans "No monster" %}</button>
+                <button type="button" class="compare-target-clear" hidden>{% trans "Remove" %}</button>
+            </div>
+            <div class="compare-target-picker" id="compare-target-picker" role="group" aria-labelledby="aim-name" hidden>
+                {% include "chardata/monster_search.html" %}
+            </div>
+        </div>
+        <div id="aim-text" class="small-explain">{% trans "The search also looks for a set that fights this monster better, and takes about twice as long." %}</div>
+        <div id="aim-note" class="small-explain red-text" role="status"></div>
+    </div>
+</div>
+<script src="{% static "chardata/compare_target.js" %}" defer></script>

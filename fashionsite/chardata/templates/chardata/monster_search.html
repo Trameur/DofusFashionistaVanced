@@ -1,0 +1,9 @@
+{% load i18n %}
+<label class="compare-target-label" for="compare-target-search">{% trans "Search a monster by name" %}</label>
+<input type="search" id="compare-target-search" class="compare-target-input" autocomplete="off" maxlength="60" aria-controls="compare-target-results">
+<p class="compare-target-status compare-target-search-status" role="status"></p>
+<ul class="compare-target-list" id="compare-target-results"></ul>
+<div class="compare-target-grades" hidden>
+    <span class="compare-target-grades-title" id="compare-target-grades-title"></span>
+    <ul class="compare-target-list" aria-labelledby="compare-target-grades-title"></ul>
+</div>

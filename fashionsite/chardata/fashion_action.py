@@ -107,9 +107,9 @@ class SearchNeeded(Exception):
 
 
 @contextmanager
-def memory_only():
-    """Solves in the block answer from the solution memory alone, raising SearchNeeded otherwise."""
-    _LOCAL.memory_only = True
+def memory_only(scale=1):
+    """Solves in the block answer from the solution memory alone, as well as a search of scale asks, raising SearchNeeded otherwise."""
+    _LOCAL.memory_only = scale
     try:
         yield
     finally:
@@ -157,6 +157,16 @@ def searched_seconds(result):
     search = getattr(result, 'search', None) or {}
     return max(getattr(result, 'time_limit', None) or lpproblem.TIME_LIMIT_SECONDS,
                search.get('limit') or 0, getattr(result, 'unbeaten_seconds', None) or 0)
+
+
+def remembered_in_full(request, char, scale):
+    """Whether every solve of an aimed search is remembered as well as scale asks; nothing is stored on the build."""
+    try:
+        with memory_only(scale):
+            _fashion(request, char.id, char, False, None, store=lambda *_found: None)
+    except SearchNeeded:
+        return False
+    return True
 
 
 def settles(remembered, scale=1):
@@ -455,7 +465,8 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
 
         memoized_result = MEMORY.get(model_input)
         # Only 'Infeasible' is a proof; a stored search that ran out of time is solved again
-        stale = memoized_result is not None and not settles(memoized_result, _SCALE)
+        scale = getattr(_LOCAL, 'memory_only', False) or _SCALE
+        stale = memoized_result is not None and not settles(memoized_result, scale)
         if memoized_result is not None and not stale:
             solved_status, stats, result = memoized_result
         else:

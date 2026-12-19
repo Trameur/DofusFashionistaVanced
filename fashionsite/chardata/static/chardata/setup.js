@@ -1282,6 +1282,10 @@ $(document).ready(function() {
         cardStyle.appendChild(reachRow);
         reachBox.parentNode.removeChild(reachBox);
     }
+    var aimRow = byId('aim-row');
+    if (aimRow) {
+        cardStyle.appendChild(aimRow);
+    }
     var effortRow = rowOf('setup-power');
     if (effortRow) {
         cardStyle.appendChild(effortRow);
@@ -4320,7 +4324,7 @@ $(document).ready(function() {
         var type = (el.type || '').toLowerCase();
         return el.disabled || !(el.name || el.id)
             || ['hidden', 'submit', 'button', 'reset', 'file', 'image'].indexOf(type) >= 0
-            || $(el).closest('#locks, #forbids, #wm-max-rows, #setup-preview-keep').length > 0;
+            || $(el).closest('#locks, #forbids, #wm-max-rows, #setup-preview-keep, #compare-target-picker').length > 0;
     }
 
     function fields() {

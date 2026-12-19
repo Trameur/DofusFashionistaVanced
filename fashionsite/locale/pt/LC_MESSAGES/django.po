@@ -8516,6 +8516,76 @@ msgstr "Nada de magia. Só muita matemática."
 msgid "Why this result?"
 msgstr "Por que este resultado?"
 
+#: chardata/templates/chardata/aim_option.html
+msgid "Monster to fight"
+msgstr "Monstro a enfrentar"
+
+#: chardata/templates/chardata/aim_option.html
+msgid "No monster"
+msgstr "Nenhum monstro"
+
+#: chardata/templates/chardata/aim_option.html
+#, python-format
+msgid "%(name)s, grade %(grade)s"
+msgstr "%(name)s, grau %(grade)s"
+
+#: chardata/templates/chardata/aim_option.html
+msgid "The search also looks for a set that fights this monster better, and takes about twice as long."
+msgstr "A busca também tenta encontrar um set mais forte contra este monstro e demora cerca do dobro do tempo."
+
+#: chardata/aim_choice.py
+msgid "This monster is ignored: the build does not count its best turn's damage."
+msgstr "Este monstro é ignorado: a tua build não conta os danos do melhor turno."
+
+#: chardata/aim_choice.py
+msgid "This monster is ignored: the game files do not give all its characteristics."
+msgstr "Este monstro é ignorado: os ficheiros do jogo não dão todas as suas características."
+
+#: chardata/aim_choice.py
+msgid "This monster is ignored: it is not in this version of the game. Choose another one."
+msgstr "Este monstro é ignorado: não existe nesta versão do jogo. Escolhe outro."
+
+#: chardata/aim_choice.py
+msgid "Your best turn on it"
+msgstr "O teu melhor turno nele"
+
+#: chardata/aim_choice.py
+msgid "Share of your HP its strongest turn takes"
+msgstr "Parte dos teus PV que o turno mais forte dele tira"
+
+#: chardata/templates/chardata/aimed_fight.html
+#, python-format
+msgid "Set against %(monster)s"
+msgstr "Set contra %(monster)s"
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "This set fights this monster better than the one the usual search finds."
+msgstr "Este set luta melhor contra este monstro do que o da busca habitual."
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "No better set was found against this monster: this is the one the usual search finds."
+msgstr "Nenhum set melhor foi encontrado contra este monstro: este é o da busca habitual."
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "Time ran out before the searches against this monster ended, so a better set may exist."
+msgstr "O tempo acabou antes do fim das buscas contra este monstro, por isso pode existir um set melhor."
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "Usual search"
+msgstr "Busca habitual"
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "This set"
+msgstr "Este set"
+
+#: chardata/templates/chardata/aimed_fight.html
+msgid "Difference"
+msgstr "Diferença"
+
+#: chardata/templates/chardata/solution.html
+msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
+msgstr "Este set foi escolhido para lutar contra um monstro específico. Só pelos teus critérios, outro set pode ser melhor."
+
 #: .\chardata\templates\chardata\solution.html:358
 msgid "Proven optimum. The solver checked that no other legal combination scores higher on your criteria."
 msgstr "Ótimo demonstrado. O solver verificou que nenhuma outra combinação válida pontua mais segundo os seus critérios."

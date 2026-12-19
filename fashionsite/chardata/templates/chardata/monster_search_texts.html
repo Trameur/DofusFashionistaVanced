@@ -1,0 +1,7 @@
+{% load i18n %}data-monster-level="{% blocktrans with level="__level__" id="__id__" %}Level {{ level }}, ID {{ id }}{% endblocktrans %}"
+data-monster-levels="{% blocktrans with low="__low__" high="__high__" id="__id__" %}Levels {{ low }} to {{ high }}, ID {{ id }}{% endblocktrans %}"
+data-grade-option="{% blocktrans with grade="__grade__" level="__level__" hp="__hp__" %}Grade {{ grade }}, level {{ level }}, {{ hp }} HP{% endblocktrans %}"
+data-grades-title="{% blocktrans with name="__name__" %}Grades of {{ name }}{% endblocktrans %}"
+data-no-monster="{% trans "No monster found." %}"
+data-searching="{% trans "Searching the monsters" %}"
+data-load-error="{% trans "The monsters could not be loaded." %}"

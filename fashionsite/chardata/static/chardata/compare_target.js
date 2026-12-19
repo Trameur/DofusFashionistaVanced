@@ -21,6 +21,8 @@
     var searchController = null;
     var lastQuery = '';
     var buildsLoaded = false;
+    var field = document.getElementById(root.getAttribute('data-field') || '');
+    var shownToken = '';
 
     function text(name) {
         return root.getAttribute('data-' + name) || '';
@@ -34,7 +36,49 @@
         return out;
     }
 
-    function go(token) {
+    function showChoice(token, label) {
+        shownToken = token;
+        toggle.textContent = token ? label : text('none');
+        clear.hidden = !token;
+    }
+
+    function choose(token, label) {
+        closePicker(true);
+        if (field.value !== token) {
+            field.value = token;
+            showChoice(token, label);
+            field.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+    }
+
+    function chosenLabel(name, grade) {
+        return fill(text('chosen'), {name: name, grade: grade});
+    }
+
+    function nameChoice() {
+        var token = field.value;
+        var parts = token.slice(1).split('.');
+        showChoice(token, 'ID ' + parts[0]);
+        fetch(text('search-url') + '?q=' + encodeURIComponent(parts[0]), {credentials: 'same-origin'})
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                ((data && data.monsters) || []).forEach(function (monster) {
+                    if (String(monster.id) === parts[0] && field.value === token) {
+                        showChoice(token, chosenLabel(monster.name, parts[1]));
+                        window.jQuery(field).trigger('change');
+                    }
+                });
+            })
+            .catch(function () {});
+    }
+
+    function go(token, label) {
+        if (field) {
+            choose(token, label);
+            return;
+        }
         var url = new URL(window.location.href);
         if (token && TOKEN.test(token)) {
             url.searchParams.set('target', token);
@@ -90,7 +134,7 @@
                 grade: entry.grade, level: entry.level,
                 hp: entry.hp === null || entry.hp === undefined ? '?' : entry.hp});
             gradeList.appendChild(option(label, '', function () {
-                go(entry.target);
+                go(entry.target, chosenLabel(monster.name, entry.grade));
             }));
         });
         gradeBox.removeAttribute('hidden');
@@ -257,13 +301,15 @@
             next.focus();
         });
     });
-    root.querySelector('.compare-target-use').addEventListener('click', useLink);
-    linkField.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            useLink();
-        }
-    });
+    if (linkField) {
+        root.querySelector('.compare-target-use').addEventListener('click', useLink);
+        linkField.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                useLink();
+            }
+        });
+    }
     search.addEventListener('input', function () {
         if (searchTimer) {
             clearTimeout(searchTimer);
@@ -285,4 +331,30 @@
             closePicker(true);
         }
     });
+    if (field) {
+        window.jQuery(field).on('change', function () {
+            if (field.value === shownToken) {
+                return;
+            }
+            if (field.value) {
+                nameChoice();
+            } else {
+                showChoice('', '');
+            }
+        });
+        document.addEventListener('mousedown', function (event) {
+            if (!root.contains(event.target)) {
+                closePicker(false);
+            }
+        });
+        root.addEventListener('focusout', function (event) {
+            if (event.relatedTarget && !root.contains(event.relatedTarget)) {
+                closePicker(false);
+            }
+        });
+        window.showMonsterChoice = function (token, label) {
+            field.value = token;
+            showChoice(token, label);
+        };
+    }
 })();

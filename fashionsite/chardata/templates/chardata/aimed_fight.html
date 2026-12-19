@@ -1,0 +1,35 @@
+{% load i18n %}
+<section class="solution-history-notice solution-aim" aria-labelledby="solution-aim-title">
+    <div>
+        <h2 id="solution-aim-title" class="solution-aim-title">{% blocktrans with monster=fight.monster %}Set against {{ monster }}{% endblocktrans %}</h2>
+        {% if fight.aimed %}
+        <p>{% trans "This set fights this monster better than the one the usual search finds." %}</p>
+        {% else %}
+        <p>{% trans "No better set was found against this monster: this is the one the usual search finds." %}</p>
+        {% endif %}
+        {% if not fight.finished %}
+        <p>{% trans "Time ran out before the searches against this monster ended, so a better set may exist." %}</p>
+        {% endif %}
+        <table class="solution-aim-table">
+            <thead>
+                <tr>
+                    <td></td>
+                    {% if fight.aimed %}<th scope="col">{% trans "Usual search" %}</th>{% endif %}
+                    <th scope="col" class="solution-aim-set">{% trans "This set" %}</th>
+                    {% if fight.aimed %}<th scope="col">{% trans "Difference" %}</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in fight.lines %}
+                <tr>
+                    <th scope="row">{{ line.name }}</th>
+                    {% if fight.aimed %}<td>{{ line.plain|floatformat:"0g" }}{{ line.unit }}</td>{% endif %}
+                    <td><strong>{{ line.kept|floatformat:"0g" }}{{ line.unit }}</strong></td>
+                    {% if fight.aimed %}<td{% if line.verdict %} class="solution-history-entry-score-delta-{% if line.verdict == 'better' %}positive{% else %}negative{% endif %}"{% endif %}>{% if line.gain > 0 %}+{% endif %}{{ line.gain|floatformat:"0g" }}{{ line.unit }}</td>{% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="small-explain"><a href="{{ spells_url }}?target={{ fight.target }}">{% trans "All spells and their damage" %}</a></p>
+    </div>
+</section>

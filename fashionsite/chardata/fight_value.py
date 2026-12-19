@@ -33,7 +33,7 @@ HARMLESS = 0.05
 #: How much better than the plain set an aimed one has to fight to replace it, in ln
 WORTH_A_CHANGE = math.log(1.01)
 
-Fight = namedtuple('Fight', 'dealt taken hp effective_hp')
+Fight = namedtuple('Fight', 'dealt taken hp effective_hp range', defaults=(0,))
 #: What 1% more HP and 1% less damage taken are worth against 1% more damage dealt
 Trade = namedtuple('Trade', 'hp taken')
 EVEN_TRADE = Trade(0.25, 0.25)
@@ -90,7 +90,7 @@ def read_fight(char, solution, aim):
     combo = _best_combo(char, solution, char.game_version, note_without_buffs=False, target=aim.target)
     totals = solution.get_stats_total()
     return Fight(combo['total'] if combo else 0, _taken(aim, build_target(char, solution, char.game_version)),
-                 totals.get('hp', 0), effective_hp(totals))
+                 totals.get('hp', 0), effective_hp(totals), totals.get('range', 0))
 
 
 def own_trade(char, weights, solution):
@@ -212,7 +212,9 @@ def aimed_input(char, model_input, result, aim):
 
 
 def best_fight(char, weights, tried, aim, finished):
-    """The solve of tried whose set fights the monster best, the first unless one is WORTH_A_CHANGE better, proven only when the rounds finished and every solve was."""
+    """The solve of tried whose set fights the monster best, the first unless one is WORTH_A_CHANGE better.
+
+    An aimed set is neither proven nor unproven on the build's own weights: its proven is None."""
     solutions = [_solution_of(char, result) for _status, _stats, result in tried]
     trade = own_trade(char, weights, solutions[0])
     fights = [read_fight(char, solution, aim) for solution in solutions]
@@ -222,10 +224,12 @@ def best_fight(char, weights, tried, aim, finished):
     kept = max(range(len(tried)), key=scores.__getitem__)
     if scores[kept] < scores[0] + WORTH_A_CHANGE:
         kept = 0
-    proven = finished and all(getattr(result, 'proven', None) for _status, _stats, result in tried)
-    result = tried[kept][2]
+    results = [result for _status, _stats, result in tried]
+    proven = finished and all(getattr(result, 'proven', None) for result in results)
+    result = results[kept]
     result.aim = {'target': aim.target.token(), 'kept': kept, 'solves': len(tried), 'finished': finished, 'proven': proven,
-                  'trade': trade._asdict(), 'fights': [fight._asdict() for fight in fights]}
-    if not proven:
-        result.proven = False
+                  'trade': trade._asdict(), 'fights': [fight._asdict() for fight in fights],
+                  'other_seconds': sum(getattr(one, 'solve_seconds', None) or 0 for one in results if one is not result)}
+    if kept:
+        result.proven = None
     return tried[kept]

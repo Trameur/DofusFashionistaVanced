@@ -21,8 +21,11 @@ from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_http_methods, require_POST
 import json
+import pickle
 
+from chardata.aim_choice import without_aim
 from chardata.anon_projects import forget_anon_char, remember_anon_char
+from chardata.char_blobs import read_char_blob
 from chardata.create_project_view import MAXIMUM_NUMBER_OF_PROJECTS
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
@@ -135,6 +138,13 @@ def duplicate_someones_project(request, encoded_char_id):
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
                                                     'too_many'))
 
+def _drop_the_aim(char):
+    options = read_char_blob(char.options, {}, 'options', char)
+    kept = without_aim(options)
+    if kept != options:
+        char.options = pickle.dumps(kept)
+
+
 def _unchecked_duplicate_project(request, proj_id_to_copy):
     signed_out = (request.user is None or request.user.is_anonymous)
     
@@ -158,6 +168,8 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
     new_char.link_shared = False
     new_char.auto_publish = copy_publishes(request, char_to_copy)
     new_char.view_count = 0
+    if signed_out or char_to_copy.owner_id != request.user.id:
+        _drop_the_aim(new_char)
     new_char.save()
     
     stats = CharBaseStats.objects.filter(char_id__exact=proj_id_to_copy)

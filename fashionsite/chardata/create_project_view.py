@@ -26,6 +26,7 @@ import json
 
 from django.db import transaction
 
+from chardata.aim_choice import NO_DAMAGE_NOTE, aim_offered, aim_state, store_posted_aim
 from chardata.aspect_parser import parse_aspects
 from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_section,
                                       section_state, section_whole, store_base_stats,
@@ -180,6 +181,8 @@ def setup(request, char_id=0):
                          'guard_percents': GUARD_PERCENTS,
                          'guard_default': GUARD_DEFAULT_PERCENT,
                          'weights_only_offered': weights_only_offered(game_version),
+                         'aim_offered': aim_offered(game_version),
+                         'aim_no_damage_note': NO_DAMAGE_NOTE,
                          'recipes': setup_recipes(game_version) if is_new_char else [],
                          'is_new_char_json': json.dumps(is_new_char),
                          'questionmark': json.dumps(get_questionmark_URL(request)),
@@ -278,6 +281,7 @@ def save_project(request, char_id=0):
                 move_priority_push(char, priority_before, boxes_before)
         apply_edit_option_groups(request, char)
         _store_turn_choice(request, char)
+        store_posted_aim(char, request.POST)
         apply_edit_dofus_group(request, char)
         forbid_notes = apply_edit_forbid_group(char, request.POST)
         locked = apply_edit_lock_group(char, request.POST)
@@ -368,6 +372,7 @@ def create_project(request):
     set_options(char, initial_options)
     apply_option_groups(request, char)
     _store_turn_choice(request, char)
+    store_posted_aim(char, request.POST)
     apply_touched_fields(char, request.POST)
 
     char.save()
@@ -467,6 +472,8 @@ def _get_state_from_char(char, request=None):
              'weights_only': weights_only(char),
              REACH_OPTION: turn_choice['reach'] if turn_choice else MIXED,
              DISTANCE_OPTION: turn_choice['distance'] if turn_choice else MIN_DISTANCE}
+    if aim_offered(char.game_version):
+        state['aim'] = aim_state(char)
     if char.pk:
         state['more'] = edit_options_state(char)
         state['weights'] = dict(page_state(char), caps=_caps(char))

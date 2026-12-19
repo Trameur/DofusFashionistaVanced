@@ -15,6 +15,7 @@
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
     {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
     {% if more %}<link rel="stylesheet" type="text/css" href="{% static "chardata/setup.css" %}">{% endif %}
+    {% if aim_offered and can_create %}<link rel="stylesheet" type="text/css" href="{% static "chardata/compare.css" %}">{% endif %}
     {% if locks %}<link rel="stylesheet" type="text/css" href="{% static "chardata/solution.css" %}">
     {% include "chardata/theme_css.html" with single=css_files.solution light=css_files.solutionlighttheme dark=css_files.solutiondarktheme cls="solution-css css-file" %}{% endif %}
     {% if forbids %}<link rel="stylesheet" type="text/css" href="{% static "chardata/exclusions.css" %}">
@@ -232,6 +233,7 @@
                         <div class="small-explain">{% trans "Compared with the balanced build, each stat the priority does not aim for loses at most this share: HP and resistances for Damage, damage stats for Defense and Heals, and for any priority AP, MP, Range and every other stat the build gives a weight to. At 0% none of them drops. The build page shows what was kept." %}</div>
                     </div>
                 </div>
+                {% if aim_offered %}{% include "chardata/aim_option.html" %}{% endif %}
                 {% if effort %}{% include "chardata/setup_effort.html" %}{% endif %}
             </details>
             {% if more %}{% include "chardata/setup_more_options.html" %}{% endif %}
@@ -421,6 +423,35 @@ function showSavedTurnReach(state) {
     }
 }
 
+var savedAim = null;
+
+function showSavedAim(state) {
+    if (state["aim"] && $("#aim-target").length) {
+        savedAim = state["aim"];
+        savedAim["weightsOnly"] = state["weights_only"] === true;
+        $("#aim-target").val(savedAim["target"]);
+        if (typeof showMonsterChoice === 'function') {
+            showMonsterChoice(savedAim["target"], savedAim["label"]);
+        }
+        showAimNote();
+    }
+}
+
+function showAimNote() {
+    if (!savedAim) {
+        return;
+    }
+    var token = $("#aim-target").val();
+    var note = "";
+    if (token && $("#weights-only").prop('checked')) {
+        note = $("#compare-target").data('no-damage');
+    } else if (token === savedAim["target"]
+               && !(savedAim["refusal"] === "weights" && savedAim["weightsOnly"])) {
+        note = savedAim["note"];
+    }
+    $("#aim-note").text(note);
+}
+
 function showSavedOptions(state, afterSave) {
     if (state["more"] && typeof setupMoreRestore === 'function') {
         setupMoreRestore(state["more"], afterSave);
@@ -446,6 +477,7 @@ function showSavedOptions(state, afterSave) {
 }
 
 function showSavedState(state) {
+    showSavedAim(state);
     showSavedTurnReach(state);
     showSavedOptions(state, true);
 }
@@ -472,11 +504,13 @@ function initChoices(state) {
     showMode(state["shown_mode"]);
     $("#guard-percent").val(String(state["guard_pct"]));
     $("#weights-only").prop('checked', state["weights_only"] === true);
+    showSavedAim(state);
     showSavedTurnReach(state);
     showChosenOptions();
 }
 
 function showChosenOptions() {
+    showAimNote();
     var checked = $("input[name='priority']:checked");
     var chosen = [$.trim(checked.parent().text())];
     var $weightsOnly = $("#weights-only:checked");
@@ -489,6 +523,9 @@ function showChosenOptions() {
     if (guarded) {
         chosen.push($.trim($("label[for='guard-percent']").text()) + " "
                     + $.trim($("#guard-percent option:selected").text()));
+    }
+    if ($("#aim-target").val()) {
+        chosen.push($.trim($("#aim-name").text()) + " " + $.trim($("#compare-target .compare-target-button").text()));
     }
     var $power = $("#setup-power-row");
     var $powerOn = $power.find(".setup-power-on");
@@ -544,6 +581,7 @@ function setupChoices() {
     });
     $("#guard-percent").change(showChosenOptions);
     $("#weights-only").change(showChosenOptions);
+    $("#aim-target").change(showChosenOptions);
     if ($("input[name='turn_reach']").length) {
         $("input[name='turn_reach']").change(showTurnDistance);
     }

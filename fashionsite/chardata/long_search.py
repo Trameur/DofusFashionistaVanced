@@ -113,10 +113,12 @@ def visitor_of(request):
 def answered_at_once(request, char, scale):
     """Whether a solve of the build's settings now needs no long search: nothing to solve, or remembered as well as scale asks."""
     from chardata.closest_set import current_input
-    from chardata.fashion_action import MEMORY, settles
+    from chardata.fashion_action import MEMORY, remembered_in_full, settles
     model_input = current_input(request, char)
     if model_input is None:
         return True
+    if model_input.aim is not None:
+        return remembered_in_full(request, char, scale)
     return settles(MEMORY.get(model_input), scale)
 
 

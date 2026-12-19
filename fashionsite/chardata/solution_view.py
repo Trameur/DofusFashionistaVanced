@@ -29,6 +29,7 @@ import pickle
 
 logger = logging.getLogger(__name__)
 
+from chardata.aim_choice import aim_report, aim_state
 from chardata.build_name import display_name
 from chardata.gallery_visibility import sentence_for as _gallery_sentence_for
 from chardata.translation_util import localized_stat_name
@@ -966,8 +967,11 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                    else char.minimal_solution)
     solver_proven, solver_seconds, solver_pool = get_solver_facts(solved_blob)
     solver_guard = guard_facts(solved_blob) or {}
+    solved_minimal = read_char_blob(solved_blob, None, 'minimal_solution', char)
+    solver_aim = getattr(solved_minimal, 'aim', None) or {}
     if solver_seconds is not None:
-        solver_seconds += solver_guard.get('other_seconds') or 0
+        # The safeguard's own count already holds the aimed solves
+        solver_seconds += solver_guard.get('other_seconds') or solver_aim.get('other_seconds') or 0
     stopped = _stopped_solve(solved_blob)
     stopped_search = (getattr(stopped, 'search', None) or {}) if stopped is not None else {}
     stopped_gap = search_gap(stopped_search)
@@ -1021,6 +1025,16 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         og_description = ''
         build_check = None
         build_score = None
+
+    aimed_fight = None
+    ignored_aim = None
+    try:
+        aimed_fight = aim_report(char, solved_minimal, snapshot_solution if snapshot_solution is not None
+                                 else current_solution())
+        if not is_guest and not is_generation_snapshot:
+            ignored_aim = aim_state(char)
+    except Exception:
+        logger.exception('Failed to build the fight of the aimed search (char %s)', char.id)
 
     # Best turn
     best_turn = None
@@ -1142,6 +1156,9 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'current_solution_compare_id': char.id,
               'disable_solution_item_actions': is_generation_snapshot,
               'solver_proven': solver_proven,
+              'solver_aimed': bool(solver_aim.get('kept')),
+              'aimed_fight': aimed_fight,
+              'ignored_aim': ignored_aim,
               'solver_closest': solver_closest,
               'solver_counted': _counted_beyond_the_weights(solved_blob),
               'solver_constraints': solver_constraints,

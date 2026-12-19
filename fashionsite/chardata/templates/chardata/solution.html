@@ -362,6 +362,13 @@
     </div>
     {% endif %}
 
+    {% if aimed_fight %}
+    {% if encoded_char_id %}{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id as aim_spells_url %}{% else %}{% game_url 'spells' char_id as aim_spells_url %}{% endif %}
+    {% include "chardata/aimed_fight.html" with fight=aimed_fight spells_url=aim_spells_url %}
+    {% elif ignored_aim.note %}
+    <div class="solution-history-notice solution-aim-note"><div><strong>{{ ignored_aim.label|default:_("Monster to fight") }}</strong><br>{{ ignored_aim.note }}</div></div>
+    {% endif %}
+
     {% if generation_history %}
     <div class="solution-history-panel fm-card">
         <div class="solution-history-panel-header">
@@ -457,7 +464,7 @@
     </div>
 
     {# Older solutions have solver_proven None; False means the time limit hit #}
-    {% if solver_proven is not None or solver_closest %}
+    {% if solver_proven is not None or solver_closest or solver_aimed %}
     <div class="solver-why fm-sol-why fm-card">
         <div class="solver-why-title">{% trans "Why this result?" %}</div>
         {% if solver_closest %}
@@ -480,6 +487,8 @@
         <p class="solver-why-line solver-closest">{% trans "Closest set to your minimums the solver found before it ran out of time: it does not meet all of them, and a closer one may exist. The ones it misses are marked below." %}</p>
         {% endif %}
         {% endif %}
+        {% elif solver_aimed %}
+        <p class="solver-why-line solver-aimed">{% trans "This set was chosen for how it fights one monster. On your criteria alone, another set may be better." %}</p>
         {% elif solver_proven %}
         <p class="solver-why-line">{% trans "Proven optimum. The solver checked that no other legal combination scores higher on your criteria." %}</p>
         {% else %}

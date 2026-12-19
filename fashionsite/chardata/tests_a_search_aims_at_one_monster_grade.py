@@ -218,15 +218,19 @@ class TheBetterFightIsKeptTests(SimpleTestCase):
         result, results = self.kept([Fight(0, 1, 9000, 9000), Fight(100, 900, 900, 900)])
         self.assertIs(results[1], result)
 
-    def test_nothing_stands_as_proven_once_one_solve_ran_out_of_time(self):
+    def test_an_aimed_set_is_neither_proven_nor_unproven_and_the_plain_one_keeps_its_own_proof(self):
         fights = [Fight(3000, 500, 4000, 5000), Fight(3500, 500, 4000, 5000)]
         for proven in ([True, False], [False, True]):
             with self.subTest(proven=proven):
                 result, _results = self.kept(fights, proven)
-                self.assertIs(False, result.proven)
+                self.assertIsNone(result.proven)
                 self.assertIs(False, result.aim['proven'])
-        self.assertIs(True, self.kept(fights)[0].proven)
-        self.assertIs(False, self.kept(fights, finished=False)[0].proven)
+                plain, _results = self.kept(fights[::-1], proven)
+                self.assertIs(proven[0], plain.proven)
+                self.assertIs(False, plain.aim['proven'])
+        self.assertIsNone(self.kept(fights)[0].proven)
+        self.assertIs(True, self.kept(fights)[0].aim['proven'])
+        self.assertIs(False, self.kept(fights, finished=False)[0].aim['proven'])
 
     def test_the_score_pays_one_percent_of_damage_for_four_of_the_turn_taken(self):
         even = Trade(0.25, 0.25)

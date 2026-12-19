@@ -562,6 +562,42 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     color: #9d2b20;
 }
 
+.solution-aim > div {
+    width: 100%;
+}
+
+.solution-aim-title {
+    margin: 0 0 4px;
+    font-size: 1.1em;
+}
+
+.solution-aim p {
+    margin: 4px 0;
+}
+
+.solution-aim-table {
+    max-width: 560px;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.solution-aim-table th,
+.solution-aim-table td {
+    padding: 3px 12px 3px 0;
+    text-align: right;
+    vertical-align: bottom;
+    font-weight: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+.solution-aim-table tbody th {
+    text-align: left;
+}
+
+.solution-aim-table .solution-aim-set {
+    white-space: nowrap;
+}
+
 .solution-history-preview {
     display: flex;
     gap: 3px;

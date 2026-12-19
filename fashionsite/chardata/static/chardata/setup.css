@@ -1070,3 +1070,36 @@ html.fm-modern .setup-power {
         min-height: 44px;
     }
 }
+
+.aim-choice {
+    position: relative;
+    width: 100%;
+}
+
+.aim-choice .compare-target-picker {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    box-sizing: border-box;
+    width: min(26rem, 100%);
+    background: #fff;
+    color: #222;
+    text-align: left;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+html.fm-dark .aim-choice .compare-target-picker {
+    background: #2b2b2b;
+    color: #eee;
+}
+
+html.fm-modern .aim-field #aim-note {
+    color: var(--fm-bad);
+}
+
+html.fm-modern .aim-choice .compare-target-picker {
+    background: var(--fm-surface);
+    color: var(--fm-text);
+    border-color: var(--fm-border-strong);
+}
