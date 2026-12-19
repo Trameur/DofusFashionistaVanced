@@ -180,7 +180,9 @@ def element_turns(game_version, char_class, gear, level=TOP_LEVEL, without=()):
 
 
 def _caster_states(spell):
-    return tuple(getattr(spell, '%s_states' % key, frozenset()) for key in CASTER_STATE_KEYS)
+    flips = getattr(spell, 'flips_states', frozenset())
+    return tuple(getattr(spell, '%s_states' % key, frozenset()) for key in CASTER_STATE_KEYS
+                 if key != 'flips') + ((flips,) if flips else ())
 
 
 def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):

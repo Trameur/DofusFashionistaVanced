@@ -1586,7 +1586,8 @@ def build_counter_moves_map(class_data: Mapping[str, Any], all_spells: Sequence[
 
 def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                       game_version: str, spells_by_class: Mapping[str, Sequence[SpellEntry]],
-                      dofus2_rows: Sequence[Mapping[str, Any]] = ()
+                      dofus2_rows: Sequence[Mapping[str, Any]] = (), needs_hold: bool = False,
+                      late_runs: bool = False
                       ) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]]:
     """({class: AP its casts give back}, {class: spells with AP not counted}, {class: spells leaving a state unsure}), the spells outside DAMAGE_SPELLS with their own casting.
 
@@ -1597,7 +1598,7 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
     except ImportError:
         import ap_given_back
     tables, not_counted, unsure = ap_given_back.read(class_data, all_spells, game_version,
-                                                     spells_by_class, dofus2_rows)
+                                                     spells_by_class, dofus2_rows, needs_hold, late_runs)
     spell_lookup = _build_spell_lookup(all_spells)
     for class_name, table in tables.items():
         ranks = {entry.ankama_id: len(entry.level_requirements)

@@ -43,7 +43,7 @@
  },
  "highest_level_rows": {
   "ally": 42,
-  "trigger": 31,
+  "trigger": 36,
   "counted": 28,
   "steal": 24,
   "summon": 23,
@@ -51,9 +51,10 @@
   "condition": 19,
   "state": 16,
   "later": 10,
-  "shown": 5,
+  "shown": 4,
   "random": 2,
-  "next_hit": 1
+  "next_hit": 1,
+  "whose": 1
  },
  "shown_on_the_caster_and_not_counted": [
   {

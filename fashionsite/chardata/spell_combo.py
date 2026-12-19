@@ -532,8 +532,8 @@ class Castable(object):
         self.stacks = spell.stacks or 1
         # Drawn by the game: the turn averages the faces
         self.random_draw = _draw_is_random(digest.aggregates)
-        self.needs_states, self.forbids_states, self.gives_states, self.takes_states = (
-            caster_states_at(spell, level_index))
+        (self.needs_states, self.forbids_states, self.gives_states, self.takes_states,
+         self.flips_states) = caster_states_at(spell, level_index)
 
     def buff_deltas(self, count, in_force=False):
         deltas = {}
@@ -553,11 +553,11 @@ class Castable(object):
         return deltas
 
 
-CASTER_STATE_KEYS = ('needs', 'forbids', 'gives', 'takes')
+CASTER_STATE_KEYS = ('needs', 'forbids', 'gives', 'takes', 'flips')
 
 
 def caster_states_at(spell, level_index):
-    """(needs, forbids, gives, takes) caster states of one spell level, as frozensets."""
+    """(needs, forbids, gives, takes, flips) caster states of one spell level, as frozensets."""
     states = getattr(spell, 'caster_states', None) or {}
     out = []
     for key in CASTER_STATE_KEYS:
@@ -565,6 +565,19 @@ def caster_states_at(spell, level_index):
         out.append(frozenset(levels[level_index]) if -len(levels) <= level_index < len(levels)
                    else frozenset())
     return tuple(out)
+
+
+def states_without_weapon(game_version):
+    """The caster states no weapon is swung in."""
+    if not game_version or main_game(game_version) != 'touch':
+        return frozenset()
+    return frozenset(touch_spell_module(game_version).TOUCH_STATES_WITHOUT_WEAPON)
+
+
+def forbidden_states(castable, game_version):
+    """The caster states this cast is never made in."""
+    return (getattr(castable, 'forbids_states', frozenset()) if castable.is_spell
+            else states_without_weapon(game_version))
 
 
 def counter_holds(gates, value):
@@ -1201,20 +1214,22 @@ _AP_BACK_CACHE = {}
 
 def ap_back_for_version(game_version):
     """{class: AP_BACK entry} with its steps as (AP, place after, bare) tuples, {} where the rows were never read."""
-    if main_game(game_version) in ('retro', 'touch'):
+    if main_game(game_version) == 'retro':
         return {}
     if game_version not in _AP_BACK_CACHE:
-        if game_version == 'beta':
-            from fashionistapulp import dofus_constants_beta as constants
+        if main_game(game_version) == 'touch':
+            tables = touch_spell_module(game_version).TOUCH_AP_BACK
+        elif game_version == 'beta':
+            from fashionistapulp.dofus_constants_beta import AP_BACK as tables
         elif main_game(game_version) == 'dofus2':
-            from fashionistapulp import dofus_constants_dofus2 as constants
+            from fashionistapulp.dofus_constants_dofus2 import AP_BACK as tables
         else:
-            from fashionistapulp import dofus_constants as constants
+            from fashionistapulp.dofus_constants import AP_BACK as tables
         _AP_BACK_CACHE[game_version] = {
             char_class: {'spells': entry['spells'],
                          'steps': [tuple((step[0], step[1], len(step) > 2) for step in steps)
                                    for steps in entry['steps']]}
-            for char_class, entry in getattr(constants, 'AP_BACK', {}).items()}
+            for char_class, entry in tables.items()}
     return _AP_BACK_CACHE[game_version]
 
 
@@ -1371,7 +1386,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
     giving = ap_back_for_version(game_version).get(char_class) or {'spells': [], 'steps': []}
     giving_by_id = {entry['spell_id']: entry for entry in giving['spells']}
     spells += [Spell(entry['name'], entry['levels'], Effects([], None, []),
-                     casting=entry['casting'], spell_id=entry['spell_id'])
+                     casting=entry['casting'], spell_id=entry['spell_id'],
+                     caster_states=entry.get('caster_states'))
                for entry in giving['spells'] if entry['spell_id'] not in known]
 
     def processed(spell, level_index, counter_value=None, group=None):
@@ -1830,6 +1846,8 @@ def ap_primer(spells, ap, game_version):
         if (spell.limit and spell.cost <= ap and ap_back(spell) > spell.cost
                 and _only_gives_ap(spell) and not getattr(spell, 'cost_growth', 0)
                 and not getattr(spell, 'ap_steps', None)
+                and not any(spell.gives_states & forbidden_states(other, game_version)
+                            for other in spells)
                 and not (spell.gives_target_states | spell.takes_target_states) & gates):
             variant = variant_of(game_version, spell.spell_id) if game_version else None
             beside = [other for other in spells if other is not spell and (
@@ -2186,9 +2204,10 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     growing = tuple((index, len(spell.recasts)) for index, spell in enumerate(spells)
                     if getattr(spell, 'recasts', None))
     needs = tuple(getattr(spell, 'needs_states', frozenset()) for spell in spells)
-    forbids = tuple(getattr(spell, 'forbids_states', frozenset()) for spell in spells)
+    forbids = tuple(forbidden_states(spell, game_version) for spell in spells)
     moves = tuple((getattr(spell, 'takes_states', frozenset()),
-                   getattr(spell, 'gives_states', frozenset())) for spell in spells)
+                   getattr(spell, 'gives_states', frozenset()),
+                   getattr(spell, 'flips_states', frozenset())) for spell in spells)
     # A turn may begin in any state a cast needs: the turn before left it there
     wanted = sorted(frozenset().union(*needs))
     starts = [frozenset(chosen) for size in range(len(wanted) + 1)
@@ -2213,8 +2232,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return None if state is None else state in marked
 
     def held_after(index, held):
-        takes, gives = moves[index]
-        return (held - takes) | gives if takes or gives else held
+        takes, gives, flips = moves[index]
+        return ((held - takes) | gives) ^ flips if takes or gives or flips else held
 
     def from_the_best_start(walk, *args):
         found = None

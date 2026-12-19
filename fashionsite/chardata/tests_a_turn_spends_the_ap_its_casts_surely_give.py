@@ -20,7 +20,7 @@ from chardata.spell_buffs import _buff_value
 from chardata.spells_view import _limit_notes, _with_ap_back_note
 
 VERSIONS = ('dofus3', 'beta', 'dofus2')
-ALL_VERSIONS = VERSIONS + ('touch', 'touchbeta', 'retro', 'retrobeta')
+TOLD_VERSIONS = VERSIONS + ('touch', 'touchbeta')
 TOP = 200
 PRECIPITATION, TRIBUTE, BESTIAL_PACT = 13114, 13713, 31141
 CHAOTIC_SCYTHE = 26011
@@ -234,16 +234,18 @@ class TheShippedTablesHoldWhatTheRowsSayTests(SimpleTestCase):
                 self.assertEqual((2, 5, 1, 3), (castable.cost, ap_back(castable), castable.limit,
                                                 castable.ap_lost_next_turn))
 
-    def test_each_cast_gives_what_the_defensive_rows_give_from_no_state(self):
-        for version in VERSIONS:
+    def test_each_cast_gives_what_the_defensive_rows_give_in_the_states_it_needs_alone(self):
+        for version in TOLD_VERSIONS:
             for char_class, table in ap_back_for_version(version).items():
                 rows = {entry['spell_id']: entry for entry in defense_rows(version)[char_class]}
+                cast = _by_id(castable_spells(char_class, TOP, version))
                 for entry in table['spells']:
                     given = table['steps'][entry['steps'][-1]][0][0]
                     if not given:
                         continue
                     read = rows[entry['spell_id']]
-                    found = [Aim(read['parts'], aim['cast']).at(frozenset(), frozenset())
+                    needs = getattr(cast.get(entry['spell_id']), 'needs_states', frozenset())
+                    found = [Aim(read['parts'], aim['cast']).at(needs, frozenset())
                              for aim in read['rows'][-1].values()]
                     with self.subTest(version=version, spell=entry['name']):
                         self.assertIn(given, [_ap_of(view) for view in found])
@@ -270,8 +272,16 @@ class TheShippedTablesHoldWhatTheRowsSayTests(SimpleTestCase):
             with self.subTest(tables=tables.__name__):
                 self.assertEqual(runes | more, named)
 
-    def test_touch_and_retro_read_no_ap_table(self):
-        for version in set(ALL_VERSIONS) - set(VERSIONS):
+    def test_touch_gives_the_ap_of_its_own_rows(self):
+        from chardata.spell_buffs import touch_spell_module
+        for version in ('touch', 'touchbeta'):
+            with self.subTest(version=version):
+                self.assertEqual({'Iop', 'Masqueraider', 'Pandawa', 'Xelor'}, set(ap_back_for_version(version)))
+                self.assertIs(touch_spell_module(version).TOUCH_AP_BACK['Iop']['spells'],
+                              ap_back_for_version(version)['Iop']['spells'])
+
+    def test_retro_reads_no_ap_table(self):
+        for version in ('retro', 'retrobeta'):
             with self.subTest(version=version):
                 self.assertEqual({}, ap_back_for_version(version))
 
@@ -383,7 +393,7 @@ class TheTurnSpendsTheApItsCastsGiveTests(SimpleTestCase):
                     self.assertAlmostEqual(total, _replayed(spells, order, version))
 
     def test_no_cast_goes_past_its_limit_or_the_ap_at_hand(self):
-        for version in VERSIONS:
+        for version in TOLD_VERSIONS:
             for char_class in ap_back_for_version(version):
                 spells = castable_spells(char_class, TOP, version)
                 by_name = _by_name(spells)
@@ -500,7 +510,7 @@ class NothingKeepsATurnOfTheRuleBeforeTests(SimpleTestCase):
 
     def test_the_inputs_of_the_default_elements_move_for_the_classes_whose_turn_does(self):
         for version, moved in (('dofus3', {'Iop', 'Osamodas', 'Huppermage'}), ('dofus2', {'Iop', 'Huppermage'}),
-                               ('touch', set()), ('retro', set())):
+                               ('touch', {'Iop'}), ('touchbeta', {'Iop'}), ('retro', set())):
             found = set()
             for char_class in ('Iop', 'Osamodas', 'Huppermage', 'Ecaflip', 'Cra'):
                 if char_class not in spell_combo.get_damage_spells_for_version(version):

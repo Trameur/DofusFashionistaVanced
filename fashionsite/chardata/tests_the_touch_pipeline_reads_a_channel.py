@@ -288,19 +288,36 @@ class TheSpellsFollowTheChannelTests(SimpleTestCase):
         self.spells = itemscraper_module('get_spells_touch')
 
     def test_the_early_channel_writes_its_own_module_and_not_the_login_one(self):
-        written = []
+        written, read = [], []
         with mock.patch.object(self.spells, 'resolve_config', return_value=('proxy', 'assets')), \
                 mock.patch.object(self.spells, 'fetch_table', return_value={}), \
                 mock.patch.object(self.spells, 'build', return_value={}), \
+                mock.patch.object(self.spells, 'build_ap_back',
+                                  side_effect=lambda version, *_tables: read.append(version) or ({}, {}, {})), \
                 mock.patch.object(self.spells, 'build_damage_taken', return_value={}), \
                 mock.patch.object(self.spells, 'build_spell_names', return_value={}), \
                 mock.patch.object(self.spells, 'emit_module',
-                                  side_effect=lambda by_class, names, path, taken: written.append(path)), \
+                                  side_effect=lambda by_class, names, path, *_tables: written.append(path)), \
                 _quiet():
             self.spells.main(['--channel', 'early', '--skip-images'])
             self.spells.main(['--skip-images'])
         self.assertEqual(['dofus_constants_touchbeta_spells.py', 'dofus_constants_touch_spells.py'],
                          [os.path.basename(path) for path in written])
+        self.assertEqual(['touchbeta', 'touch'], read)
+
+    def test_the_written_module_holds_the_ap_tables_and_the_states_without_weapon_it_was_given(self):
+        tables = ({'Iop': {'states': [[]], 'steps': [[[2, 0]]], 'spells': [{'spell_id': 1, 'name': 'A', 'steps': [0]}]}},
+                  {'Iop': [{'spell_id': 2, 'name': 'B', 'why': ['chance']}]}, {})
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'module.py')
+            self.spells.emit_module({}, {}, path, ap_back=tables, barred=frozenset((9, 1)))
+            with open(path, encoding='utf-8') as module:
+                text = module.read()
+        namespace = {}
+        exec(text.replace('from .dofus_constants import', 'from fashionistapulp.dofus_constants import'), namespace)
+        self.assertEqual(tables, tuple(namespace[name] for name in (
+            'TOUCH_AP_BACK', 'TOUCH_AP_BACK_NOT_COUNTED', 'TOUCH_AP_BACK_STATES_UNSURE')))
+        self.assertEqual((1, 9), namespace['TOUCH_STATES_WITHOUT_WEAPON'])
 
     def test_a_spell_icon_identical_to_login_is_not_fetched_again(self):
         by_class = {'Iop': [{'id': 1, 'name': 'Same'}, {'id': 2, 'name': 'Moved'}, {'id': 3, 'name': 'New'}]}

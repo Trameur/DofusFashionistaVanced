@@ -1103,6 +1103,122 @@ TOUCH_DAMAGE_TAKEN = {
     ],
 }
 
+TOUCH_AP_BACK = {
+    'Iop':
+        {'states': [[], ['caster 517']],
+         'steps': [[[5, 1], [0, 1]], [[6, 1], [0, 1]]],
+         'spells': [{'spell_id': 8289,
+                     'name': 'Précipitation',
+                     'steps': [0, 0, 0, 0, 0, 1],
+                     'lost_next_turn': [3, 3, 3, 3, 3, 4],
+                     'levels': [100, 100, 100, 100, 150, 200],
+                     'casting': {'ap': [2, 2, 2, 2, 2, 2], 'cooldown': [8, 7, 6, 5, 4, 3]},
+                     'caster_states': {'gives': [[151], [151], [151], [151], [151], [151]]}}]},
+    'Masqueraider':
+        {'states': [[], ['AP of 6121']],
+         'steps': [[[0, 0], [-1, 0]], [[1, 1], [0, 1]]],
+         'spells': [{'spell_id': 6117,
+                     'name': 'Masque du Psychopathe',
+                     'steps': [0, 0, 0, 0, 0, 0],
+                     'levels': [85, 85, 85, 85, 135, 185],
+                     'casting': {'ap': [1, 1, 1, 1, 1, 1], 'cooldown': [2, 2, 2, 2, 2, 2]}},
+                    {'spell_id': 6121,
+                     'name': 'Masque du Vigoureux',
+                     'steps': [1, 1, 1, 1, 1, 1],
+                     'levels': [1, 1, 1, 1, 51, 101],
+                     'casting': {'ap': [1, 1, 1, 1, 1, 1], 'cooldown': [2, 2, 2, 2, 2, 2]}},
+                    {'spell_id': 6129,
+                     'name': 'Masque du Pleutre',
+                     'steps': [0, 0, 0, 0, 0, 0],
+                     'levels': [37, 37, 37, 37, 87, 137],
+                     'casting': {'ap': [1, 1, 1, 1, 1, 1], 'cooldown': [2, 2, 2, 2, 2, 2]}}]},
+    'Pandawa':
+        {'states': [[], ['caster 1']],
+         'steps': [[[0, 1], [2, 0]], [[0, 1], [0, 1]], [[2, 0], [2, 0]]],
+         'spells': [{'spell_id': 7001,
+                     'name': 'Picole',
+                     'steps': [0, 0, 0, 0, 0, 0],
+                     'levels': [1, 1, 1, 1, 51, 101],
+                     'casting': {'ap': [1, 1, 1, 1, 1, 1],
+                                 'per_turn': [0, 0, 0, 0, 1, 2],
+                                 'cooldown': [2, 2, 1, 1, 0, 0]},
+                     'caster_states': {'flips': [[1], [1], [1], [1], [1], [1]]}},
+                    {'spell_id': 7017, 'name': 'Gnôle', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7019, 'name': 'Prohibition', 'steps': [2, 2, 2, 2, 2, 2]},
+                    {'spell_id': 7023, 'name': 'Shaké', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7029, 'name': 'Absinthe', 'steps': [2, 2, 2, 2, 2, 2]},
+                    {'spell_id': 7037, 'name': 'Vulnérabilité', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7041, 'name': 'Gueule de Bois', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7045, 'name': 'Souffle Alcoolisé', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7049, 'name': 'Liqueur', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7051, 'name': 'Ethylo', 'steps': [1, 1, 1, 1, 1, 1]},
+                    {'spell_id': 7055, 'name': 'Ribote', 'steps': [2, 2, 2, 2, 2, 2]}]},
+    'Xelor':
+        {'states': [[]],
+         'steps': [[[2, 0]]],
+         'spells': [{'spell_id': 7983, 'name': 'Momification', 'steps': [0, 0, 0, 0, 0, 0]}]},
+}
+
+TOUCH_AP_BACK_NOT_COUNTED = {
+    'Bellaphone':
+        [{'spell_id': 13573, 'name': "Don d'Aura", 'why': ['condition']}],
+    'Cra':
+        [{'spell_id': 5543, 'name': 'Flèche de Poursuite', 'why': ['state']},
+         {'spell_id': 5737, 'name': "Flèche d'Abolition", 'why': ['condition']}],
+    'Ecaflip':
+        [{'spell_id': 7443, 'name': 'Odorat', 'why': ['taken back by the cast']},
+         {'spell_id': 7447, 'name': 'Griffe Joueuse', 'why': ['trigger']},
+         {'spell_id': 7449, 'name': 'Roulette', 'why': ['chance']}],
+    'Eniripsa':
+        [{'spell_id': 4947, 'name': 'Mot Chaleureux', 'why': ['condition']},
+         {'spell_id': 4971, 'name': 'Mot Accablant', 'why': ['condition']},
+         {'spell_id': 5487, 'name': 'Mot Résonnant', 'why': ['condition']},
+         {'spell_id': 5803, 'name': 'Mot Stimulant', 'why': ['condition']}],
+    'Foggernaut':
+        [{'spell_id': 3207, 'name': 'Selpâtre', 'why': ['condition']},
+         {'spell_id': 9587, 'name': 'Courant', 'why': ['condition']}],
+    'Masqueraider':
+        [{'spell_id': 6121, 'name': 'Masque du Vigoureux', 'why': ['condition']}],
+    'Osamodas':
+        [{'spell_id': 9655, 'name': 'Forme Bestiale', 'why': ['condition']},
+         {'spell_id': 9685, 'name': 'Fouet', 'why': ['condition']}],
+    'Sadida':
+        [{'spell_id': 426, 'name': 'Arbre de vie', 'why': ['condition']},
+         {'spell_id': 4766, 'name': 'Vent Empoisonné', 'why': ['condition']}],
+    'Sram':
+        [{'spell_id': 8731, 'name': 'Contrat', 'why': ['trigger']}],
+    'Xelor':
+        [{'spell_id': 7299, 'name': 'Téléportation', 'why': ['condition']},
+         {'spell_id': 7353, 'name': 'Fuite', 'why': ['condition']},
+         {'spell_id': 7355, 'name': 'Raulebaque', 'why': ['condition']},
+         {'spell_id': 7357, 'name': 'Rembobinage', 'why': ['condition']},
+         {'spell_id': 7365, 'name': 'Gelure', 'why': ['condition']},
+         {'spell_id': 7373, 'name': 'Pendule', 'why': ['condition', 'trigger']},
+         {'spell_id': 7375, 'name': 'Sablier de Xélor', 'why': ['condition']},
+         {'spell_id': 7989, 'name': 'Poigne de Xélor', 'why': ['condition']}],
+}
+
+TOUCH_AP_BACK_STATES_UNSURE = {
+    'Cra':
+        [{'spell_id': 5537, 'name': 'Chausse-trappe', 'states': {'trigger': [521]}}],
+    'Eniripsa':
+        [{'spell_id': 5803, 'name': 'Mot Stimulant', 'states': {'condition': [517]}}],
+    'Osamodas':
+        [{'spell_id': 9643, 'name': 'Invocation de Koalak', 'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9645,
+          'name': 'Invocation de Dragonnet Rouge',
+          'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9655, 'name': 'Forme Bestiale', 'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9663, 'name': 'Invocation de Bouftou', 'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9665,
+          'name': 'Invocation de Craqueleur',
+          'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9671, 'name': 'Invocation de Tofu', 'states': {'condition': [1066, 1067, 1068]}},
+         {'spell_id': 9673, 'name': 'Invocation de Crapaud', 'states': {'condition': [1066, 1067, 1068]}}],
+}
+
+TOUCH_STATES_WITHOUT_WEAPON = (1, 3, 18, 19, 42, 115, 151, 322, 390)
+
 TOUCH_SPELL_NAMES = {
  "Absinthe": {
   "de": "Absinthe",

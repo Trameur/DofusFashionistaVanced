@@ -1107,15 +1107,21 @@ def _waits_apart(spell, elements, per_cr, delayed, delayed_crit):
 
 # Caster states: 950 puts the state in value on the row's targets, 951 takes it off
 STATE_ON, STATE_OFF = 950, 951
-CASTER_STATE_KEYS = ('needs', 'forbids', 'gives', 'takes')
+CASTER_STATE_KEYS = ('needs', 'forbids', 'gives', 'takes', 'flips')
 # Masks of a state row that lands on the caster: the cast itself, or the ally mask a late rank swaps in
 CASTER_STATE_MASKS = ({'C'}, {'c', 'a'})
 
 
-def _caster_state_rows(rows):
-    """(effect id, state, row) of the rows putting a state on or off the caster."""
+def states_without_weapon(states):
+    """The states whose bearer can swing no weapon."""
+    return frozenset(int(state) for state, record in states.items() if record.get('preventsFight'))
+
+
+def _caster_state_rows(rows, barred=frozenset()):
+    """(effect id, state, row) of the rows putting a state on or off the caster, and of those that can put a barred one on its allies."""
     return [(row.get('effectId'), row.get('value'), row) for row in rows or []
-            if row.get('effectId') in (STATE_ON, STATE_OFF) and _mask_letters(row) & {'C', 'c'}]
+            if row.get('effectId') in (STATE_ON, STATE_OFF)
+            and _mask_letters(row) & ({'C', 'c', 'a'} if row.get('value') in barred else {'C', 'c'})]
 
 
 def _plain_state_row(effect_id, state, row):
@@ -1127,26 +1133,34 @@ def _plain_state_row(effect_id, state, row):
             and (effect_id == STATE_OFF or row.get('duration')))
 
 
-def _moved_states(spell_id, rank, tracked):
-    """(gives, takes) of one rank among the tracked states."""
+def _moved_states(spell_id, rank, tracked, barred=frozenset(), loose=frozenset()):
+    """(gives, takes, flips) of one rank among the tracked states, those of loose given as soon as a row can."""
     moved = []
     for key in ('effects', 'criticalEffect'):
-        gives, takes = set(), set()
-        for effect_id, state, row in _caster_state_rows(rank.get(key)):
+        gives, takes, tests = set(), set(), set()
+        for effect_id, state, row in _caster_state_rows(rank.get(key), barred):
             if state not in tracked:
                 continue
-            if not _plain_state_row(effect_id, state, row):
+            tests |= {token for token in str(row.get('targetMask')).split(',')
+                      if token in ('e%d' % state, 'E%d' % state)}
+            plain = _plain_state_row(effect_id, state, row)
+            if not plain and state in loose:
+                if effect_id == STATE_ON and not row.get('isPreview'):
+                    gives.add(state)
+                continue
+            if not plain:
                 raise SystemExit('touch spell %s moves caster state %s through a row no rule '
                                  'reads yet' % (spell_id, state))
             (gives if effect_id == STATE_ON else takes).add(state)
+        flips = {state for state in gives & takes if {'e%d' % state, 'E%d' % state} <= tests}
         if key == 'effects' or rank.get(key):
-            moved.append((gives, takes))
-    if len(set((frozenset(g), frozenset(t)) for g, t in moved)) > 1:
+            moved.append((gives - flips, takes - flips, flips))
+    if len({tuple(map(frozenset, found)) for found in moved}) > 1:
         raise SystemExit('touch spell %s moves a caster state on one kind of hit only' % spell_id)
     return moved[0]
 
 
-def _check_cast_states(rank, spell_id, tracked, spells, spell_levels, seen=frozenset()):
+def _check_cast_states(rank, spell_id, tracked, spells, spell_levels, seen=frozenset(), barred=frozenset()):
     """Stop if a spell the rank casts moves a tracked caster state, which no rule reads."""
     for key in ('effects', 'criticalEffect'):
         for effect in rank.get(key) or []:
@@ -1157,10 +1171,10 @@ def _check_cast_states(rank, spell_id, tracked, spells, spell_levels, seen=froze
             child_level = child_rank(child, int(effect.get('diceSide') or 0), spell_levels)
             for row_key in ('effects', 'criticalEffect'):
                 if any(state in tracked
-                       for _id, state, _row in _caster_state_rows(child_level.get(row_key))):
+                       for _id, state, _row in _caster_state_rows(child_level.get(row_key), barred)):
                     raise SystemExit('touch spell %s casts %s, which moves a caster state the '
                                      'class spells need or forbid' % (spell_id, child.get('id')))
-            _check_cast_states(child_level, spell_id, tracked, spells, spell_levels, seen | {cast})
+            _check_cast_states(child_level, spell_id, tracked, spells, spell_levels, seen | {cast}, barred)
 
 
 def _ranks_of(raw_spells, spell_levels):
@@ -1168,22 +1182,25 @@ def _ranks_of(raw_spells, spell_levels):
              if spell_levels.get(str(lid))] for raw in raw_spells]
 
 
-def tracked_caster_states(raw_spells, spell_levels):
-    """The caster states these spells both gate on and move."""
-    gated, moved = set(), set()
-    for ranks in _ranks_of(raw_spells, spell_levels):
-        for rank in ranks:
-            gated |= set(rank.get('statesRequired') or []) | set(rank.get('statesForbidden') or [])
-            for key in ('effects', 'criticalEffect'):
-                moved |= {state for _id, state, _row in _caster_state_rows(rank.get(key))}
-    return gated & moved
+def asked_states(raw_spells, spell_levels):
+    return {state for ranks in _ranks_of(raw_spells, spell_levels) for rank in ranks
+            for key in ('statesRequired', 'statesForbidden') for state in rank.get(key) or []}
 
 
-def add_caster_states(entries, raw_spells, spells, spell_levels, tracked=None):
-    """Give each entry, per rank, the caster states it needs, forbids, gives and takes among those its class moves."""
+def tracked_caster_states(raw_spells, spell_levels, barred=frozenset()):
+    """The caster states these spells move and either gate on or leave no weapon in."""
+    moved = {state for ranks in _ranks_of(raw_spells, spell_levels) for rank in ranks
+             for key in ('effects', 'criticalEffect')
+             for _id, state, _row in _caster_state_rows(rank.get(key), barred)}
+    return moved & (asked_states(raw_spells, spell_levels) | barred)
+
+
+def add_caster_states(entries, raw_spells, spells, spell_levels, class_spells=None, barred=frozenset()):
+    """Give each entry, per rank, the caster states it needs, forbids, gives, takes and flips among those its class moves."""
     ranks_of = _ranks_of(raw_spells, spell_levels)
-    if tracked is None:
-        tracked = tracked_caster_states(raw_spells, spell_levels)
+    class_spells = raw_spells if class_spells is None else class_spells
+    tracked = tracked_caster_states(class_spells, spell_levels, barred)
+    loose = barred - asked_states(class_spells, spell_levels)
     for entry, raw, ranks in zip(entries, raw_spells, ranks_of):
         per = {key: [] for key in CASTER_STATE_KEYS}
         for rank in ranks:
@@ -1191,12 +1208,13 @@ def add_caster_states(entries, raw_spells, spells, spell_levels, tracked=None):
             if needs - tracked:
                 raise SystemExit('touch spell %s needs caster state %s, which no damage spell of '
                                  'its class puts on' % (raw.get('id'), sorted(needs - tracked)))
-            gives, takes = _moved_states(raw.get('id'), rank, tracked)
-            _check_cast_states(rank, raw.get('id'), tracked, spells, spell_levels)
+            gives, takes, flips = _moved_states(raw.get('id'), rank, tracked, barred, loose)
+            _check_cast_states(rank, raw.get('id'), tracked, spells, spell_levels, barred=barred)
             per['needs'].append(sorted(needs))
             per['forbids'].append(sorted(set(rank.get('statesForbidden') or []) & tracked))
             per['gives'].append(sorted(gives))
             per['takes'].append(sorted(takes))
+            per['flips'].append(sorted(flips))
         states = {key: lists for key, lists in per.items() if any(lists)}
         if states:
             entry['caster_states'] = states
@@ -1344,7 +1362,8 @@ def damage_taken_entry(spell, spell_levels, spells=None, bombs=None, text=None):
     return entry
 
 
-def build_damage_taken(breeds, spells, spell_levels, bombs=None, text=None, by_class=None):
+def build_damage_taken(breeds, spells, spell_levels, bombs=None, text=None, by_class=None,
+                       barred=frozenset()):
     """{class: [damage_taken_entry]} over each class's spell book."""
     out = {}
     for bid, app_name in CLASS_ID_TO_NAME.items():
@@ -1362,11 +1381,11 @@ def build_damage_taken(breeds, spells, spell_levels, bombs=None, text=None, by_c
                 if entry['spell_id'] not in {raw.get('id') for raw in hitting}]
         if by_class is not None and lone:
             add_caster_states(lone, [spells[str(entry['spell_id'])] for entry in lone], spells,
-                              spell_levels, tracked_caster_states(hitting, spell_levels))
+                              spell_levels, hitting, barred)
     return out
 
 
-def build(breeds, spells, spell_levels, bombs=None):
+def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
     by_class = {}
     for bid, app_name in CLASS_ID_TO_NAME.items():
         breed = breeds.get(str(bid))
@@ -1387,7 +1406,7 @@ def build(breeds, spells, spell_levels, bombs=None):
             if decoded:
                 damage_spells.append(decoded)
                 decoded_from.append(spell)
-        add_caster_states(damage_spells, decoded_from, spells, spell_levels)
+        add_caster_states(damage_spells, decoded_from, spells, spell_levels, barred=barred)
         by_class[app_name] = damage_spells
     return by_class
 
@@ -1419,7 +1438,30 @@ def render_damage_taken(taken_by_class):
     return lines
 
 
-def emit_module(by_class, spell_names, path, taken_by_class=None):
+def build_ap_back(game_version, data_url, fetched, bombs, by_class, taken_by_class=None):
+    """touch_spell_rows.ap_back on the tables already fetched and the ones it needs beside them."""
+    try:
+        from . import touch_spell_rows
+    except ImportError:
+        import touch_spell_rows
+    tables = {(table, lang): fetched.get((table, lang)) or fetch_table(data_url, table, lang)
+              for table, lang in touch_spell_rows.TABLES}
+    return touch_spell_rows.ap_back(game_version, tables, bombs, by_class, taken_by_class)
+
+
+def render_ap_back(tables):
+    try:
+        from .generate_damage_spells import render_ap_back as render
+    except ImportError:
+        from generate_damage_spells import render_ap_back as render
+    lines = []
+    for name, by_class in zip(('TOUCH_AP_BACK', 'TOUCH_AP_BACK_NOT_COUNTED', 'TOUCH_AP_BACK_STATES_UNSURE'),
+                              tables):
+        lines += [""] + render(name, by_class)
+    return lines
+
+
+def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {}, {}), barred=frozenset()):
     lines = [
         "# AUTO-GENERATED by itemscraper/get_spells_touch.py -- do not edit by hand.",
         "# Dofus Touch damage spells per class, decoded from the Touch spell data.",
@@ -1469,6 +1511,8 @@ def emit_module(by_class, spell_names, path, taken_by_class=None):
     lines.append("}")
     lines.append("")
     lines.extend(render_damage_taken(taken_by_class))
+    lines.extend(render_ap_back(ap_back))
+    lines += ["", "TOUCH_STATES_WITHOUT_WEAPON = %r" % (tuple(sorted(barred)),)]
     lines.append("")
     lines.append("TOUCH_SPELL_NAMES = " + json.dumps(spell_names, ensure_ascii=False, indent=1, sort_keys=True))
     Path(path).write_text("\n".join(lines) + "\n", encoding='utf-8')
@@ -1492,23 +1536,32 @@ def main(argv=None):
     spells_by_lang = {lang: fetch_table(data_url, 'Spells', lang) for lang in LANGS}
     spells = spells_by_lang['fr']
     bombs = fetch_table(data_url, BOMB_TABLE)
+    states = fetch_table(data_url, 'SpellStates')
+    barred = states_without_weapon(states)
     taken_text = {lang: (fetch_table(data_url, 'Effects', lang).get(str(DAMAGE_TAKEN_EFFECT))
                          or {}).get('descriptionId') for lang in LANGS}
     print(f"  Breeds={len(breeds)} Spells={len(spells)} SpellLevels={len(spell_levels)} "
           f"{BOMB_TABLE}={len(bombs)}")
 
-    by_class = build(breeds, spells, spell_levels, bombs)
+    by_class = build(breeds, spells, spell_levels, bombs, barred)
     taken_by_class = build_damage_taken(
         breeds, spells, spell_levels, bombs,
-        {lang: text for lang, text in taken_text.items() if text}, by_class)
+        {lang: text for lang, text in taken_text.items() if text}, by_class, barred)
     spell_names = build_spell_names(by_class, spells_by_lang)
-    emit_module(by_class, spell_names, module_out, taken_by_class)
+    fetched = {('Breeds', 'fr'): breeds, ('SpellLevels', 'fr'): spell_levels,
+               ('SpellStates', 'fr'): states}
+    fetched.update((('Spells', lang), table) for lang, table in spells_by_lang.items())
+    ap_back = build_ap_back(key, data_url, fetched, bombs, by_class, taken_by_class)
+    emit_module(by_class, spell_names, module_out, taken_by_class, ap_back, barred)
 
     total = sum(len(v) for v in by_class.values())
     print(f"Wrote {total} damage spells across {len(by_class)} classes to {module_out}")
     print("  damage taken: " + ", ".join(
         "%s %s" % (cls, entry['name']) for cls, entries in sorted(taken_by_class.items())
         for entry in entries))
+    print("  AP given back: " + ", ".join(
+        "%s %s" % (cls, entry['name']) for cls, table in sorted(ap_back[0].items())
+        for entry in table['spells']))
     empty = [c for c, v in by_class.items() if not v]
     if empty:
         print("  classes with no damage spells: " + ", ".join(empty))

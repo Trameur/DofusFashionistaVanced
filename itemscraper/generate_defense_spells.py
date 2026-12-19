@@ -91,6 +91,7 @@ _TOUCH_WORDINGS = dict(
     damage_reduction=("reduces damage by #1 to #2",),
     interception=("damage interception",),
     moved_less=("decreases movements suffered by #3",),
+    blow_dodged=("parry #1% of hits by stepping back #2 cell(s)",),
     resist_kind=("#1 to #2% melee resistance",),
     resist_kind_lost=("-#1 to #2 collision resistance", "-#1 to -#2% spell resistance"),
     parry=("#1 to #2 mp parry",),
@@ -125,6 +126,7 @@ GIVES_STATE, REMOVES_STATE, REMOVES_A_SPELL = 950, 951, gds.REMOVES_SPELL_EFFECT
 REMOVES_AN_EFFECT = 2945
 WHILE_HURT = re.compile(r"^\*?V(\d+)$")
 GIVES_AP = frozenset((gds.GIVES_AP_EFFECT_ID, 120))
+LOSES_AP = 168
 # Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
 KEEPS_THE_CASTER = frozenset((1160, 2960))
 STATS_NO_HEAL_READS = frozenset(("vit", "pshdam"))
@@ -311,6 +313,11 @@ def _test_fails(token: str, fighter: str, held: Mapping[str, Set[int]], blocked:
 SIDE_LETTERS = frozenset("acCAgsmljidhSMLJIDHx")
 
 
+def _shape_of(zone: Mapping[str, Any]) -> str:
+    shape = zone.get("shape")
+    return chr(shape) if shape else (zone.get("raw") or "P")[:1]
+
+
 def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], sure: bool
           ) -> Dict[str, Tuple[Optional[str], Blocked]]:
     """{fighter the row lands on: (why it does not, or None, the states that stop it)} for a cast aimed at target."""
@@ -318,8 +325,7 @@ def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], 
     sides = {token for token in tokens if len(token) == 1 and token in SIDE_LETTERS}
     tests = [token for token in tokens if token not in sides]
     zone = effect.get("zone") or {}
-    shape = zone.get("shape")
-    shape = chr(shape) if shape else (zone.get("raw") or "P")[:1]
+    shape = _shape_of(zone)
     whole_map = shape in WHOLE_MAP_SHAPES
     centre = shape not in SHAPES_WITHOUT_CENTRE and not (
         shape in "CX+T*G" and (zone.get("param2") or 0) > 0)
@@ -349,6 +355,13 @@ def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], 
     if sides and not sides & SUMMON_LETTERS:
         return {"none": ("ally", frozenset())}
     return {"none": ("summon" if sides else "condition", frozenset())}
+
+
+def _may_reach_the_caster(effect: Mapping[str, Any]) -> bool:
+    """Whether a zone put on somebody else can take in a caster its letters name."""
+    zone = effect.get("zone") or {}
+    return bool(set(_tokens(effect.get("target_mask"))) & CASTER_IN_THE_ZONE
+                and _shape_of(zone) != "P" and (zone.get("param1") or 0) > 0)
 
 
 def _timing(effect: Mapping[str, Any]) -> Optional[str]:
@@ -572,6 +585,9 @@ class Walk(object):
             self.held[fighter].discard(state)
 
     def _follow(self, effect, wording, fighter, why, blocked, sure, seen, cards):
+        # The rows hanging on a state nothing makes sure are not listed
+        if why and effect.get("added"):
+            return
         runs, why_not = child_of(effect, wording, self.spells, seen, self.missing)
         for level, child in runs:
             self._visit(level, "effects", fighter, why or why_not, blocked, sure,
@@ -758,7 +774,10 @@ class Scripts(object):
             tokens = _tokens(effect.get("target_mask"))
             tests = [token for token in tokens if STATE_TEST.match(token)]
             bare = dict(effect, target_mask=",".join(token for token in tokens if token not in tests))
-            for fighter, (failed, _blocked) in lands(bare, target, NOBODY, sure).items():
+            landed = lands(bare, target, NOBODY, sure)
+            if effect.get("effect_id") == LOSES_AP and _may_reach_the_caster(bare):
+                landed["self"] = landed.get("self", (None, frozenset()))
+            for fighter, (failed, _blocked) in landed.items():
                 if brief and fighter == "self" and kind in TURN_KINDS and kind.startswith("shield"):
                     continue
                 self._ops_of(ops, effect, place, tests, fighter, failed, level, target, sure, seen, cards,
@@ -812,6 +831,8 @@ class Scripts(object):
                 add(RAISE, dict(gain, place=place))
             else:
                 add(AP, gain["min"])
+        elif effect_id == LOSES_AP and fighter == "self":
+            add(AP, -((effect.get("dice") or {}).get("min") or 0))
         if effect.get("locks") and fighter == "self":
             add(LOCK, effect["locks"])
         if effect_id == GIVES_STATE and state:
@@ -1134,6 +1155,8 @@ def build(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]]
             for level in levels:
                 for key in ("effects", "critical_effects"):
                     for effect in level.get(key) or []:
+                        if effect.get("added"):
+                            continue
                         side, reason = classify(effect, kinds, spells)
                         counts["rows"] += 1
                         classified[side][reason] += 1

@@ -83,7 +83,7 @@ def _legal_from_some_start(order, by_name):
             for cast in casts:
                 if not cast.needs_states <= held or cast.forbids_states & held:
                     break
-                held = (held - cast.takes_states) | cast.gives_states
+                held = ((held - cast.takes_states) | cast.gives_states) ^ cast.flips_states
             else:
                 return True
     return False
