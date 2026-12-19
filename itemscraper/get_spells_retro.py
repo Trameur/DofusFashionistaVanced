@@ -21,9 +21,14 @@ DAMAGE_EFFECTS = {96: 'water', 97: 'earth', 98: 'air', 99: 'fire', 100: 'neutral
 
 # Retro numbers its effects its own way: 138 is % damage there, our Power
 CHARACTERISTIC_EFFECTS = {118: 'buff_str', 119: 'buff_agi', 123: 'buff_cha',
-                          126: 'buff_int', 125: 'buff_vit', 138: 'buff_pow'}
+                          126: 'buff_int', 125: 'buff_vit', 138: 'buff_pow',
+                          # A steal raises its caster by what it takes
+                          271: 'buff_str', 268: 'buff_agi', 266: 'buff_cha', 269: 'buff_int'}
+# Dommages and % critical hits, read when the game rolls nothing on them
+FIXED_BUFF_EFFECTS = {112: 'buff_dam', 115: 'buff_ch'}
 ROW_EFFECTS = dict(DAMAGE_EFFECTS)
 ROW_EFFECTS.update(CHARACTERISTIC_EFFECTS)
+ROW_EFFECTS.update(FIXED_BUFF_EFFECTS)
 
 # spells_view translates this label
 RANDOM_ELEMENT_LABEL = 'Hit in one random element'
@@ -36,6 +41,11 @@ ONE_ELEMENT_AT_RANDOM = {
 
 # Slot 3 of an effect row is its chance in percent; one draw sums to 100
 CHANCE_SLOT = 3
+# Slot 4 is how many turns the row lasts
+DURATION_SLOT = 4
+
+# What a damage row that lasts turns waits for; the site reads this
+OVER_TURNS = 'later_turn'
 
 
 # 400 places a trap, 401 a start-of-turn glyph, 402 an end-of-turn glyph
@@ -192,6 +202,8 @@ NOT_A_SELF_BUFF = {
     32: 'des invocations',
     # Osamodas, Crocs du Mulou
     29: 'des invocations',
+    # Osamodas, Cri de l'Ours
+    23: 'des invocations',
 }
 
 # Words in a buff description that name someone other than the caster
@@ -284,9 +296,40 @@ def decode_level(level_arr):
         hit, crit = normal.get(elem), critical.get(elem)
         if not hit and not crit:
             continue
-        # No crit row when the spell cannot crit
-        result[elem] = (hit or crit, crit or hit)
+        # No crit row when the spell cannot crit; a normal list without the row does not land it
+        result[elem] = (hit or (None if level_arr[-1] else crit), crit or hit)
     return result
+
+
+def _rows(level_arr, effects):
+    """Every effect row of a level, normal and critical, of these effect ids."""
+    if not isinstance(level_arr, list) or len(level_arr) < 2:
+        return []
+    return [e for effect_list in level_arr[-2:] for e in effect_list or []
+            if isinstance(e, list) and len(e) > DURATION_SLOT and e[-1] in effects]
+
+
+def _rolled_buffs(levels):
+    """The FIXED_BUFF_EFFECTS tokens some rank or hit rolls, or draws."""
+    out = set()
+    for level in levels:
+        for e in _rows(level, FIXED_BUFF_EFFECTS):
+            rng = dice_range(e[0])
+            if not rng or rng[0] != rng[1] or e[CHANCE_SLOT]:
+                out.add(FIXED_BUFF_EFFECTS[e[-1]])
+    return out
+
+
+def _over_turns(levels, spell_id):
+    """The elements whose damage rows last turns, so never land with the cast."""
+    lasting, at_once = set(), set()
+    for level in levels:
+        for e in _rows(level, DAMAGE_EFFECTS):
+            (lasting if e[DURATION_SLOT] else at_once).add(DAMAGE_EFFECTS[e[-1]])
+    if lasting & at_once:
+        raise SystemExit('retro spell %s has a damage row that lasts turns on some ranks or hits '
+                         'only; that shape has no rule yet' % spell_id)
+    return lasting
 
 
 # Level array slots; 15 is the crit rate as X of 1/X, 0 if it cannot crit
@@ -332,10 +375,14 @@ def decode_spell(spell, spell_id=None, spells_root=None):
     elements = []
     casting_levels = []
     level_reqs = []
+    levels = [spell[lv] for lv in LEVELS if lv in spell]
+    rolled = _rolled_buffs(levels)
+    over_turns = _over_turns(levels, spell_id)
     for lv in LEVELS:
         if lv not in spell:
             continue
-        decoded = decode_level(spell[lv])
+        decoded = {token: value for token, value in decode_level(spell[lv]).items()
+                   if token not in rolled}
         if drop_buffs:
             decoded = {token: value for token, value in decoded.items()
                        if not token.startswith('buff_')}
@@ -362,7 +409,8 @@ def decode_spell(spell, spell_id=None, spells_root=None):
         if any(values):
             casting[key] = values
     groupes = emit_aggregates(spell_id, elements)
-    conditional, delayed = {}, {}
+    conditional = {}
+    delayed = {index: OVER_TURNS for index, elem in enumerate(elements) if elem in over_turns}
     if placed:
         groupes = _own_groups(elements) if groupes is None else list(groupes)
         for block in placed:
@@ -403,7 +451,8 @@ ELEMENT_TOKEN_TO_CONST = {
 }
 # Buff rows go in as plain strings
 ELEMENT_TOKEN_TO_CONST.update(
-    {token: repr(token) for token in CHARACTERISTIC_EFFECTS.values()})
+    {token: repr(token) for token in (*CHARACTERISTIC_EFFECTS.values(),
+                                      *FIXED_BUFF_EFFECTS.values())})
 
 
 def _level_req(level_reqs, name=''):

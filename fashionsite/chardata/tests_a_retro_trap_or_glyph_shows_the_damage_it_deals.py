@@ -103,7 +103,7 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
         placed = {}
         for char_class, spells in get_damage_spells_for_version('retro').items():
             for spell in spells:
-                if spell.conditional or spell.delayed:
+                if spell.conditional or set(spell.delayed.values()) - {'later_turn'}:
                     placed[(char_class, spell.spell_id)] = (
                         dict(spell.conditional), dict(spell.delayed))
         self.assertEqual({

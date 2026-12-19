@@ -106,6 +106,8 @@ def _run_that_hurts(runs, effects):
     return runs[0]
 
 
+# Must match itemscraper/get_spells_touch.py
+BEST_ELEMENT_LABEL = 'Hit in best element'
 # Must match itemscraper/get_spells_retro.py
 RANDOM_ELEMENT_LABEL = 'Hit in one random element'
 WORST_ELEMENT_LABEL = 'Hit in worst element'
@@ -263,15 +265,26 @@ def scored_group_label(digest, effects, waiting_rows=()):
     return ''
 
 
+def _landed_faces(digest, effects, waiting_rows=()):
+    """The faces of a best-element run, each with the rows landing beside it, else None."""
+    faces = _element_alternatives(digest.aggregates, effects)
+    if not faces:
+        return faces
+    beside = set(rows_that_always_land(digest, effects, waiting_rows))
+    return [set(face) | beside for face in faces]
+
+
 def rows_that_always_land(digest, effects, waiting_rows=()):
-    """Hitting rows outside every group, when the kept group only heals."""
-    if _element_alternatives(digest.aggregates, effects) is not None:
-        return []
+    """Hitting rows outside every group, when the kept group only heals or is one best-element hit."""
     if not digest.aggregates:
         return []
     attente = set(waiting_rows or ())
     hits = [(index, effect) for index, effect in enumerate(effects)
             if not effect.element.startswith('buff') and index not in attente]
+    if _element_alternatives(digest.aggregates, effects) is not None:
+        if digest.aggregates[0][0] != BEST_ELEMENT_LABEL:
+            return []
+        return _hitting_row_indexes_outside_every_group(digest.aggregates, hits)
     retenu = _first_group_that_hurts(digest.aggregates, hits)
     dedans = [effect for index, effect in hits
               if index in retenu and (effect.min_dam or effect.max_dam)]
@@ -408,7 +421,7 @@ class Castable(object):
             groups = runs_landing_together(digest.aggregates, effects,
                                            late_rows, unread)
             if groups is None:
-                groups = _element_alternatives(digest.aggregates, effects)
+                groups = _landed_faces(digest, effects, unread)
             else:
                 together.append(True)
             worst = worst_element_faces(digest.aggregates, effects)
@@ -488,6 +501,11 @@ class Castable(object):
         self.strips_pushback_resist = 0
         self.plain_alternatives = at_level(digest.non_crit_dams)
         self.crit_alternatives = at_level(digest.crit_dams, critical=True)
+        # A hit only a critical cast lands: the plain one is a cast for nothing
+        self.lands_on_a_critical_only = bool(self.crit_alternatives
+                                             and not self.plain_alternatives)
+        if self.lands_on_a_critical_only:
+            self.plain_alternatives = [[]]
         self.alternatives = (self.crit_alternatives if crit
                              else self.plain_alternatives)
         self.hits = self.alternatives[0] if self.alternatives else []
@@ -1420,7 +1438,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             continue
         level_index = _chosen_level(levels, spell, char_level)
         castable = processed(spell, level_index)
-        lands = bool(castable.hits or castable.buffs or castable.taken or castable.counter_moves)
+        lands = bool(castable.hits or castable.lands_on_a_critical_only or castable.buffs
+                     or castable.taken or castable.counter_moves)
         if not castable.cost or not lands and spell.spell_id not in giving_by_id:
             continue
         castable.pushes = lands and spell.spell_id in pushing

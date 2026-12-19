@@ -1047,8 +1047,7 @@
     // Word printed twelve such lines. The row keeps its place in finalDamage,
     // because the aggregates index into it.
     function isPaddingHit(rawHit) {
-        return rawHit && !rawHit.min_dam && !rawHit.max_dam
-               && rawHit.element.indexOf('buff') == -1;
+        return rawHit && !rawHit.min_dam && !rawHit.max_dam;
     }
 
     function whatRowWaitsFor(spell, index, isCrit) {

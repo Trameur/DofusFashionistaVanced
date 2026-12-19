@@ -711,7 +711,8 @@ function isCompareDirectDamageHit(damageHit) {
             && damageHit.element
             && damageHit.element.indexOf('buff') == -1
             && !COMPARE_NON_DAMAGE_ELEMENTS[damageHit.element]
-            && !damageHit.heals);
+            && !damageHit.heals
+            && (damageHit.min_dam || damageHit.max_dam));
 }
 
 function getCompareScoredFaces(spell, key, level) {
