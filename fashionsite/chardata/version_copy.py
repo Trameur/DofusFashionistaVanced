@@ -10,6 +10,7 @@ from django.urls import NoReverseMatch, reverse
 from chardata.anon_projects import get_anon_char_id, remember_anon_char
 from chardata import piece_additions
 from chardata.char_blobs import read_char_blob
+from chardata.fight_value import AIM_OPTION
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from fashionistapulp.game_versions import (DEFAULT_VERSION, get_game_version,
@@ -20,7 +21,7 @@ from fashionistapulp.structure import (get_current_game_version, get_structure,
 
 SESSION_KEY = 'version_copies'
 _REPORTS_KEPT = 5
-_INVENTORY_OPTIONS_OF_THE_SOURCE = ('inventory_folder', 'inventory_mode')
+_OPTIONS_OF_THE_SOURCE = ('inventory_folder', 'inventory_mode', 'dracorune_locks', AIM_OPTION)
 
 
 @contextlib.contextmanager
@@ -186,8 +187,7 @@ def _without_source_options(options):
     if not isinstance(options, dict):
         return options
     return {key: value for key, value in options.items()
-            if key not in _INVENTORY_OPTIONS_OF_THE_SOURCE and key != 'dracorune_locks'
-            and key not in piece_additions.KEYS}
+            if key not in _OPTIONS_OF_THE_SOURCE and key not in piece_additions.KEYS}
 
 
 def _default_exclusion_ankama_ids(game_version):

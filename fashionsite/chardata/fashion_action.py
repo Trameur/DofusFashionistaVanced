@@ -368,10 +368,14 @@ def _aimed_solve(char, solve_input, solved, solve, deadline, aim):
     while deadline - time.monotonic() >= MIN_SOLVE_SECONDS:
         try:
             aimed = aimed_input(char, solve_input, tried[-1][2], aim)
+            if deadline - time.monotonic() < MIN_SOLVE_SECONDS:
+                break
+            found = solve(aimed, deadline)
+        except SearchNeeded:
+            raise
         except Exception:
             logger.exception('could not aim the search of char %s', getattr(char, 'id', '?'))
             break
-        found = solve(aimed, deadline)
         if found[2] is None:
             break
         seen = any(same_set(found[2], one[2]) for one in tried)

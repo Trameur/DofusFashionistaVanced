@@ -30,6 +30,8 @@ RESIST_STEP = 10
 RATIO_BOUNDS = (0.25, 4.0)
 #: A turn taking this share of the build's HP, twenty to kill, is as good as none
 HARMLESS = 0.05
+#: How much better than the plain set an aimed one has to fight to replace it, in ln
+WORTH_A_CHANGE = math.log(1.01)
 
 Fight = namedtuple('Fight', 'dealt taken hp effective_hp')
 #: What 1% more HP and 1% less damage taken are worth against 1% more damage dealt
@@ -44,6 +46,14 @@ class Aim(namedtuple('Aim', 'target attacker rules')):
 
     def key_parts(self):
         return self.target.key_parts() + (self.rules.version, self.rules.revision)
+
+    def __reduce__(self):
+        return _aim_at, (self.target.version, self.target.token())
+
+
+def _aim_at(version, token):
+    target = read_target(version, token)[0]
+    return Aim(target, read_attacker(version, *target.ref[1:]), load_rules(version))
 
 
 def read_aim(char):
@@ -100,13 +110,16 @@ def own_trade(char, weights, solution):
                  sum(weights.get(key, 0) for key in PERCENT_RESIST_KEYS) * (100 - resisted) / whole_turn)
 
 
-def fight_score(fight, trade):
-    """ln of the damage dealt, plus what the trade pays for HP and for a smaller turn taken, or for effective HP when the monster deals none; None without a turn."""
+def harmless_turn(fights):
+    """The damage under which the monster's turn is as good as none on every one of these sets, read on the first; 0 when it hits none of them."""
+    return HARMLESS * fights[0].hp if any(fight.taken for fight in fights) else 0
+
+
+def fight_score(fight, trade, harmless):
+    """ln of the damage dealt, plus what the trade pays for HP and for a smaller turn taken, or for the % resistances when the monster hits none of the compared sets; None without a turn."""
     if fight.dealt <= 0 or fight.hp <= 0:
         return None
-    if not fight.taken:
-        return math.log(fight.dealt) + trade.taken * math.log(fight.effective_hp)
-    taken = max(fight.taken, HARMLESS * fight.hp)
+    taken = max(fight.taken, harmless) or fight.hp / fight.effective_hp
     return math.log(fight.dealt) + trade.hp * math.log(fight.hp) - trade.taken * math.log(taken)
 
 
@@ -199,12 +212,16 @@ def aimed_input(char, model_input, result, aim):
 
 
 def best_fight(char, weights, tried, aim, finished):
-    """The solve of tried whose set fights the monster best, the first on a tie, proven only when the rounds finished and every solve was."""
+    """The solve of tried whose set fights the monster best, the first unless one is WORTH_A_CHANGE better, proven only when the rounds finished and every solve was."""
     solutions = [_solution_of(char, result) for _status, _stats, result in tried]
     trade = own_trade(char, weights, solutions[0])
     fights = [read_fight(char, solution, aim) for solution in solutions]
-    scores = [fight_score(fight, trade) for fight in fights]
-    kept = max(range(len(tried)), key=lambda index: -math.inf if scores[index] is None else scores[index])
+    harmless = harmless_turn(fights)
+    scores = [-math.inf if score is None else score
+              for score in (fight_score(fight, trade, harmless) for fight in fights)]
+    kept = max(range(len(tried)), key=scores.__getitem__)
+    if scores[kept] < scores[0] + WORTH_A_CHANGE:
+        kept = 0
     proven = finished and all(getattr(result, 'proven', None) for _status, _stats, result in tried)
     result = tried[kept][2]
     result.aim = {'target': aim.target.token(), 'kept': kept, 'solves': len(tried), 'finished': finished, 'proven': proven,
