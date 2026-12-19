@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Touch Ambush and Bravado add their elemental rows up, no best-element choice."""
+"""Touch Ambush and Bravado add their named rows up, beside one hit in the best element."""
 import io
 import json
 import os
@@ -7,6 +7,7 @@ import os
 from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
+from chardata.spell_combo import Castable
 
 RACINE = os.path.dirname(os.path.abspath(__file__))
 REFERENCE = os.path.join(RACINE, 'spell_reference', 'touch.json')
@@ -44,14 +45,22 @@ class TouchRowsThatLandTogetherAreNotAChoiceTests(SimpleTestCase):
             spell = _touch_spell(class_name, spell_name)
             digest = spell.get_effects_digest()
             with self.subTest(sort=spell_name):
-                self.assertEqual([], list(digest.aggregates or []),
-                                 'grouped again, so the panel shows one hit '
-                                 'of three')
-                lignes = (digest.non_crit_dams or [[]])[0]
-                elements = [ligne.element for ligne in lignes]
-                self.assertEqual(3, len(elements), elements)
-                self.assertEqual(3, len(set(elements)),
-                                 'the three rows must be three elements')
+                self.assertEqual(['Hit in best element', '', '', ''],
+                                 [label for label, _rows in digest.aggregates])
+                grouped = {row for _label, rows in digest.aggregates for row in rows}
+                for rank, lignes in enumerate(digest.non_crit_dams):
+                    named = [ligne for index, ligne in enumerate(lignes)
+                             if index not in grouped]
+                    self.assertEqual(3, len({ligne.element for ligne in named}),
+                                     'the three rows must be three elements')
+                    faces = Castable(spell, rank, crit=False).plain_alternatives
+                    self.assertEqual(4, len(faces))
+                    for face in faces:
+                        self.assertEqual(4, len(face))
+                        for ligne in named:
+                            self.assertIn((ligne.element, ligne.min_dam, ligne.max_dam),
+                                          [(hit.element, hit.min_dam, hit.max_dam)
+                                           for hit in face])
 
     def test_ankama_says_the_named_rows_land_beside_the_best_one(self):
         for spell_name, (class_name, english, quote) in sorted(
@@ -90,12 +99,3 @@ class TouchRowsThatLandTogetherAreNotAChoiceTests(SimpleTestCase):
         self.assertEqual(45, garde,
                          'the Dofus 3 groups moved, and this lot did not '
                          'touch them')
-        # Touch spells built from effect 1200 stay grouped, just not these two
-        for spells in get_damage_spells_for_version('touch').values():
-            for spell in spells:
-                if spell.name not in ENSEMBLE:
-                    continue
-                self.assertFalse(
-                    [label for label, _indices in (spell.aggregates or [])
-                     if label == 'Hit in best element'],
-                    '%s is grouped again' % spell.name)

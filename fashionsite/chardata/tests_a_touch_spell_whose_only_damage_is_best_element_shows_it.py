@@ -16,10 +16,15 @@ LUS = {
     'Domoko': ('Bellaphone', 35, 38),
     'Drosera': ('Bellaphone', 27, 30),
     'Nogdra': ('Bellaphone', 22, 25),
+    'Carnavalo': ('Masqueraider', 37, 41),
+    'Fouet': ('Osamodas', 11, 13),
 }
 
-#: Left out: each needs a state or a summon the turn does not model
-DEHORS = ('Flasque Explosive', 'Fouet', 'Carnavalo')
+#: Its best-element hit lands beside named rows
+A_COTE = ('Embuscade', 'Fanfaronnade')
+
+#: Left out: the thrown target deals it
+DEHORS = ('Flasque Explosive',)
 
 FACES = ('earth', 'fire', 'water', 'air')
 
@@ -32,7 +37,7 @@ def _touch_spells():
 
 class ATouchSpellWhoseOnlyDamageIsBestElementShowsItTests(SimpleTestCase):
 
-    def test_the_nine_spells_hit_in_four_faces_of_the_same_size(self):
+    def test_the_eleven_spells_hit_in_four_faces_of_the_same_size(self):
         vus = {}
         for class_name, spell in _touch_spells():
             if spell.name not in LUS:
@@ -74,16 +79,16 @@ class ATouchSpellWhoseOnlyDamageIsBestElementShowsItTests(SimpleTestCase):
                                   for row in spell.get_effects_digest()
                                   .non_crit_dams[-1]])
 
-    def test_the_three_that_stay_out_stay_out(self):
+    def test_the_one_that_stays_out_stays_out(self):
         present = {spell.name for _class_name, spell in _touch_spells()}
         for name in DEHORS:
             with self.subTest(sort=name):
                 self.assertNotIn(name, present)
 
-    def test_only_the_nine_best_element_spells_have_the_group(self):
+    def test_only_the_spells_read_on_their_card_have_the_group(self):
         grouped = [spell.name for _class_name, spell in _touch_spells()
                    if any(label == 'Hit in best element'
                           for label, _indices in (spell.aggregates or []))]
-        self.assertEqual(sorted(LUS), sorted(grouped),
+        self.assertEqual(sorted([*LUS, *A_COTE]), sorted(grouped),
                          'only the spells read on Ankama\'s sentence carry '
                          'the group')

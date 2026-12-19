@@ -50,7 +50,7 @@ class TheOfferedStatsTests(SimpleTestCase):
         self.assertNotIn('cridam', offers['dofus3'])
         self.assertIn('final', offers['dofus3'])
         self.assertNotIn('final', offers['touch'])
-        self.assertNotIn('ch', offers['retro'])
+        self.assertNotIn('cridam', offers['retro'])
         self.assertGreater(len({offers[version] for version in VERSIONS}), 2)
 
 
@@ -61,8 +61,8 @@ class AReadBoostTests(SimpleTestCase):
                   'cha': 9999, 'int': -9999, 'agi': 10000, 'ch': -10000}
         self.assertEqual({'pow': 40, 'dam': -15, 'cha': 9999, 'int': -9999},
                          read_boosts('dofus3', posted))
-        self.assertEqual({'pow': 40, 'cha': 9999, 'int': -9999},
-                         read_boosts('retro', posted))
+        self.assertEqual({'dam': -15, 'cha': 9999},
+                         read_boosts('retro', {'dam': -15, 'cridam': 12, 'cha': 9999}))
         self.assertEqual(9999, BOOST_LIMIT)
 
     def test_final_damage_stays_above_minus_100_and_every_other_stat_has_the_plain_bound(self):

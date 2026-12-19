@@ -26,7 +26,7 @@ global.$ = {
     return target;
   }
 };
-global.isCompareDirectDamageHit = function () { return true; };
+global.COMPARE_NON_DAMAGE_ELEMENTS = {};
 global.resolveCompareBestElement = function (element) { return element; };
 global.calculateCompareDamageValue = function (hit, isCrit, isMin) { return isMin ? hit.min_dam : hit.max_dam; };
 vm.runInThisContext(source);
@@ -34,7 +34,10 @@ out.cases = cases.map(function (probe) {
   if (probe.kind == 'face') {
     return indexOfLandedFace(probe.faces, probe.oneLands);
   }
-  var hits = probe.values.map(function (value) { return {min_dam: value, max_dam: value}; });
+  var hits = probe.values.map(function (value) { return {min_dam: value, max_dam: value, element: 'fire'}; });
+  if (probe.bonus) {
+    global.calculateCompareDamageValue = function (hit, isCrit, isMin) { return hit.min_dam + probe.bonus; };
+  }
   var faces = hits.map(function (_hit, index) { return [index]; });
   var summary = summarizeCompareHits(probe.spell, hits, false, {}, faces, null);
   return summary && summary.avg;
@@ -92,9 +95,17 @@ class TheComparePicksTheLandedFaceTests(SimpleTestCase):
     BLOCKS = [10, 20, 30, 40, 50, 5, 60, 70, 15, 16, 17, 18, 1, 2, 3, 4]
 
     def _summary(self, scored):
-        source = _source('compare_sets.html', 'summarizeCompareHits', 'compareStatsForSpell')
-        return _run(self, source, [{'kind': 'sum', 'spell': {'scored': scored},
-                                    'values': self.BLOCKS}])[0]
+        return self._read({'kind': 'sum', 'spell': {'scored': scored}, 'values': self.BLOCKS})
+
+    def _read(self, case):
+        source = '\n'.join(_source('compare_sets.html', start, end) for start, end in (
+            ('isCompareDirectDamageHit', 'getCompareScoredFaces'),
+            ('summarizeCompareHits', 'compareStatsForSpell')))
+        return _run(self, source, [case])[0]
+
+    def test_a_row_the_cast_does_not_land_gets_no_flat_damage(self):
+        self.assertIsNone(self._read({'kind': 'sum', 'spell': {}, 'values': [0, 0], 'bonus': 60}))
+        self.assertEqual(67, self._read({'kind': 'sum', 'spell': {}, 'values': [0, 7], 'bonus': 60}))
 
     def test_a_worst_element_hit_scores_the_best_of_the_least_faces(self):
         self.assertEqual(15, self._summary({'worst': 4}))

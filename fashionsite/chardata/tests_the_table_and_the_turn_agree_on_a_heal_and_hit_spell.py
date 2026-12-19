@@ -19,6 +19,10 @@ _VERSIONS_TOUCHEES = {'dofus3', 'beta', 'dofus2'}
 # Spell/version pairs the rule reaches
 _SORTS_TOUCHES = 37
 
+# Touch spells whose named rows land beside one best-element hit, healing nobody
+_BESIDE_THE_BEST_ELEMENT = {('touch', 'Ecaflip', 'Fanfaronnade'),
+                            ('touch', 'Foggernaut', 'Embuscade')}
+
 # Words of the French spell card
 _SOIGNE = re.compile(r'soigne', re.I)
 _FRAPPE = re.compile(r'(dommages|vole de la vie).{0,40}ennemis', re.I | re.S)
@@ -67,6 +71,8 @@ class ASpellThatHealsAndHitsShowsBothTests(SimpleTestCase):
 
     def test_the_rule_reaches_exactly_the_spells_it_was_measured_on(self):
         touches = {(v, c, s.name) for v, c, s in _tous_les_sorts() if _joue(s)}
+        self.assertEqual(_BESIDE_THE_BEST_ELEMENT, touches & _BESIDE_THE_BEST_ELEMENT)
+        touches -= _BESIDE_THE_BEST_ELEMENT
         self.assertEqual(
             _SORTS_TOUCHES, len(touches),
             'the rule now reaches %d spells, not the %d it was measured on: %s'
@@ -88,7 +94,7 @@ class ASpellThatHealsAndHitsShowsBothTests(SimpleTestCase):
         sans_les_deux = []
         avec_autour = []
         for version, classe, sort in _tous_les_sorts():
-            if not _joue(sort):
+            if not _joue(sort) or (version, classe, sort.name) in _BESIDE_THE_BEST_ELEMENT:
                 continue
             fiche = reference_by_spell_id(version, classe).get(sort.spell_id)
             texte = ((fiche or {}).get('description', {}) or {}).get('fr') or ''
@@ -135,7 +141,7 @@ class ThePageIsToldAndDoesNotRecomputeTests(SimpleTestCase):
             portent += 1
             self.assertTrue(_joue(sort),
                             '%s ships the key with nothing to say' % sort.name)
-        self.assertEqual(_SORTS_TOUCHES, portent)
+        self.assertEqual(_SORTS_TOUCHES + len(_BESIDE_THE_BEST_ELEMENT), portent)
         self.assertGreater(total, 1900)
 
     def test_the_export_separates_the_critical_rows(self):

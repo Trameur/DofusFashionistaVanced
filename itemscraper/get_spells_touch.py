@@ -61,8 +61,12 @@ CHARACTERISTIC_EFFECTS = {
     271: 'buff_str', 268: 'buff_agi', 266: 'buff_cha', 269: 'buff_int',
     270: 'buff_wis', 267: 'buff_vit',
 }
+# Dommages and % critical hits, read when they reach the caster on every hit and roll nothing
+FIXED_BUFF_EFFECTS = {112: 'buff_dam', 115: 'buff_ch'}
+BUFF_EFFECTS = dict(CHARACTERISTIC_EFFECTS)
+BUFF_EFFECTS.update(FIXED_BUFF_EFFECTS)
 ROW_EFFECTS = dict(DAMAGE_EFFECTS)
-ROW_EFFECTS.update(CHARACTERISTIC_EFFECTS)
+ROW_EFFECTS.update(BUFF_EFFECTS)
 
 # Buffs that don't reach the caster, with the description fragment that says so
 NOT_A_SELF_BUFF = {
@@ -88,19 +92,36 @@ BUFFS_THE_CASTER_TOO = {
     2810: 'Puissance du lanceur',
     # Xelor, Vortex: when the caster is targeted
     9737: 'Si le lanceur est cibl',
+    # Foggernaut, Scaphandre
+    3202: 'du lanceur et des alli',
+    # Masqueraider, Furia
+    6115: 'augmente les Dommages du lanceur',
+    # Cra, Fleche Explosive
+    5707: 'la puissance du lanceur et de ses alli',
     # Xelor, Poussiere Temporelle: a Wisdom steal
     8031: 'vole de la Sagesse aux adversaires',
     # Sram, Larcin: an Intelligence steal
     8747: "l'Intelligence",
 }
 
+# Buffs the caster only gets on its next turn, with the description fragment that says so
+CASTER_GETS_IT_NEXT_TURN = {
+    9737: 'sont appliqu\u00e9s au tour suivant',             # Xelor, Vortex
+}
+# What such a buff waits for; the site reads this
+NEXT_TURN_BUFF = 'later_turn'
+
 ELEMENT_TOKEN_TO_CONST = {'earth': 'EARTH', 'fire': 'FIRE', 'water': 'WATER',
                           'air': 'AIR', 'neutral': 'NEUTRAL'}
 # Buff rows are quoted strings, like in the Dofus 2 and 3 tables
 ELEMENT_TOKEN_TO_CONST.update(
-    {token: repr(token) for token in CHARACTERISTIC_EFFECTS.values()})
+    {token: repr(token) for token in BUFF_EFFECTS.values()})
 ELEMENT_TOKEN_TO_CONST.update(
     {STEAL_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(DAMAGE_EFFECTS.values())})
+# A face of a best-element hit that lands beside named rows
+BESIDE_TOKEN = 'beside_%s'
+ELEMENT_TOKEN_TO_CONST.update(
+    {BESIDE_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(DAMAGE_EFFECTS.values())})
 
 # Touch breed id -> Fashionista class name; a breed the channel's Breeds table lacks is skipped
 CLASS_ID_TO_NAME = {
@@ -246,16 +267,29 @@ BEST_ELEMENT_TOKENS = ('earth', 'fire', 'water', 'air')
 BEST_ELEMENT_IS_THE_WHOLE_HIT = {
     5513: 'occasionne des dommages dans le meilleur ',   # Cra, Fleche Cinglante
     5901: 'occasionne des dommages dans le meilleur ',   # Sacrieur, Punition
+    6095: 'occasionne des dommages dans son meilleur ',  # Zobal, Carnavalo
     7987: 'occasionne des dommages dans le meilleur ',   # Xelor, Vol du Temps
     8131: 'dommages en croix dans le meilleur ',         # Iop, Epee Divine
     8133: 'occasionne des dommages dans le meilleur ',   # Iop, Intimidation
+    9685: 'occasionne des dommages dans le meilleur ',   # Osamodas, Fouet
     12433: 'occasionne des dommages dans le meilleur ',  # Sacrieur, Projection
     13569: 'occasionne des dommages dans le meilleur ',  # Bellaphone, Domoko
     13769: 'occasionne des d\u00e9g\u00e2ts dans le meilleur ',  # Bellaphone, Nogdra
     13771: 'occasionne des dommages dans le meilleur ',  # Bellaphone, Drosera
 }
 
-# Left out: 6997 (the thrown target deals it), 9685 (kills a summon), 6095 (state)
+# Left out: 6997 (the thrown target deals it)
+
+
+def _says(spell, quotes):
+    """True when the table lists the spell; stops if its description lost the quote."""
+    quote = quotes.get(spell.get('id'))
+    if quote is None:
+        return False
+    if quote.lower() not in _description_of(spell).lower():
+        raise SystemExit('touch spell %s no longer says %r; re-read it before regenerating'
+                         % (spell.get('id'), quote))
+    return True
 
 
 def _best_element_is_the_whole_hit(spell):
@@ -312,6 +346,51 @@ TARGET_STATE_TOKEN = re.compile(r'^E\d+$')
 # What the line a target in a state takes, in place of the plain one, waits for; the site reads this
 TARGET_STATE_COPY = 'target_in_a_state'
 
+CASTER_STATE_TOKEN = re.compile(r'^\*E(\d+)$')
+
+
+def _caster_states(effect):
+    """The states a row needs its caster in."""
+    return {found.group(1) for found in map(CASTER_STATE_TOKEN.match,
+                                            str(effect.get('targetMask') or '').split(','))
+            if found}
+
+
+def _line_of_a_caster_state(effect, effect_list, assumed=frozenset()):
+    """A row dealt in place of the plain line its effect list writes for a caster out of the state.
+
+    The states in assumed are the other way round: the turn has its caster in them.
+    """
+    if assumed and {'*e%s' % state for state in assumed} & set(
+            str(effect.get('targetMask') or '').split(',')):
+        return True
+    if _target_states(effect):
+        return False
+    token = DAMAGE_EFFECTS.get(effect.get('effectId'))
+    return any('*e%s' % state in str(other.get('targetMask') or '').split(',')
+               for state in _caster_states(effect) - assumed for other in effect_list
+               if DAMAGE_EFFECTS.get(other.get('effectId')) == token
+               and (token or other.get('effectId') == effect.get('effectId')))
+
+
+def _assumed_states(ranks):
+    """The states a class wears for good that a row read of its spells needs, the row having no plain line."""
+    lists = [level.get(key) or [] for level in ranks for key in ('effects', 'criticalEffect')]
+    worn = {str(row.get('value')) for rows in lists for row in rows
+            if row.get('effectId') == STATE_ON and row.get('duration') == -1
+            and 'C' in _mask_letters(row)}
+    return frozenset(state for rows in lists for row in rows
+                     if row.get('effectId') in ROW_EFFECTS and not row.get('isPreview')
+                     and not _line_of_a_caster_state(row, rows)
+                     for state in _caster_states(row) & worn)
+
+
+def _lands_on_the_caster(effect, self_cast):
+    letters = _mask_letters(effect)
+    zone = str(effect.get('rawZone') or 'P').split(',')
+    return 'C' in letters or bool(
+        self_cast and letters & {'c', 'a'} and (len(zone) < 2 or zone[1] == '0'))
+
 
 def _target_states(effect):
     """The states a row needs its target in."""
@@ -355,7 +434,8 @@ def _steals_beside_their_hit(effect_list):
             if e.get('effectId') in STEAL_EFFECTS and _hit_key(e) in hits}
 
 
-def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=None):
+def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=None,
+                   self_cast=False, beside=False, assumed=frozenset()):
     """One effect list -> {row token: (min, max, when)}, strongest line per token."""
     out = {}
     effect_list = effect_list or []
@@ -367,26 +447,39 @@ def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=
                   if e.get('effectId') in DAMAGE_EFFECTS
                   and _mask_letters(e) == ENEMY_ONLY_MASK}
     paired = _steals_beside_their_hit(effect_list)
+    best_tokens = tuple(BESIDE_TOKEN % token if beside else token for token in BEST_ELEMENT_TOKENS)
+    best_spares_summons = any(
+        e.get('effectId') == BEST_ELEMENT_EFFECT and _spares_summons(e) for e in effect_list)
 
     def route(e):
         """(tokens, True when only allies take it) of a row read, else None."""
         eid = e.get('effectId')
-        if eid in CHARACTERISTIC_EFFECTS and _caster_lineage_gated(e):
+        if eid in BUFF_EFFECTS and _caster_lineage_gated(e):
             return None
         if ((eid in DAMAGE_EFFECTS or (eid == BEST_ELEMENT_EFFECT and best_element_rows))
                 and _caster_lineage_gated(e)):
             raise SystemExit('a touch damage row lands only for one Bellaphone lineage (%s); '
                              'that shape has no rule yet' % e.get('targetMask'))
+        if ((eid in ROW_EFFECTS or eid == BEST_ELEMENT_EFFECT)
+                and _line_of_a_caster_state(e, effect_list, assumed)):
+            return None
         if eid == BEST_ELEMENT_EFFECT and best_element_rows:
+            if _caster_states(e) - assumed or (best_spares_summons
+                                     and _mask_letters(e) & SUMMON_MASK_LETTERS):
+                return None
             # One row per element, emit_aggregates groups them as one hit
-            return BEST_ELEMENT_TOKENS, False
+            return best_tokens, False
         if eid not in ROW_EFFECTS:
             return None
         # A buff or steal only a target in a state gives is not the caster's on a plain target
-        if eid in CHARACTERISTIC_EFFECTS and _target_states(e):
+        if eid in BUFF_EFFECTS and _target_states(e):
             return None
         # A delay is the number of turns before the buff lands, so the turn of the cast never has it
-        if eid in CHARACTERISTIC_EFFECTS and e.get('delay'):
+        if eid in BUFF_EFFECTS and e.get('delay'):
+            return None
+        if eid in FIXED_BUFF_EFFECTS and (
+                not _lands_on_the_caster(e, self_cast) or e.get('isPreview') or e.get('random')
+                or e.get('triggers') != 'I' or (e.get('diceSide') or 0) > (e.get('diceNum') or 0)):
             return None
         token = STEAL_TOKEN % ROW_EFFECTS[eid] if id(e) in paired else ROW_EFFECTS[eid]
         if eid in DAMAGE_EFFECTS and _summons_only(e) and _same_hit(e) in spared:
@@ -626,12 +719,58 @@ def _cast_chain_rows(rows, spells, spell_levels, through=False, path=(), seen=fr
         behind = through or _on_own_summons(effect)
         way = path + _late_codes(effect.get('triggers'))
         level = child_rank(child, int(effect.get('diceSide') or 0), spell_levels)
-        for row in level.get('effects') or []:
+        # The critical rows of a cast spell stand for the normal ones it lacks
+        landing = level.get('effects') or level.get('criticalEffect')
+        for row in landing or []:
             if row.get('effectId') in DAMAGE_EFFECTS and not row.get('isPreview'):
                 out.append((row, behind, way + _late_codes(row.get('triggers'))))
-        out.extend(_cast_chain_rows(level.get('effects'), spells, spell_levels, behind, way,
+        out.extend(_cast_chain_rows(landing, spells, spell_levels, behind, way,
                                     seen | {cast}))
     return out
+
+
+def _paid_at_turn_end(rows, spells, spell_levels):
+    """The tokens of the preview lines whose real rows all land when the turn ends."""
+    rows = rows or []
+    shown = {DAMAGE_EFFECTS[row['effectId']] for row in rows
+             if row.get('effectId') in DAMAGE_EFFECTS and row.get('isPreview')}
+    real = {DAMAGE_EFFECTS[row['effectId']] for row in rows
+            if row.get('effectId') in DAMAGE_EFFECTS and not row.get('isPreview')}
+    ways = {}
+    for row, _behind, way in _cast_chain_rows(rows, spells, spell_levels):
+        ways.setdefault(DAMAGE_EFFECTS[row['effectId']], set()).add(way)
+    return {token for token in shown - real if ways.get(token) == {('TE',)}}
+
+
+def _buffs_of_an_enemy_hit(rows, spells, spell_levels):
+    """{token: row} of the buffs a cast on any enemy it hits puts on the caster, the rows writing none of that token."""
+    out = {}
+    rows = rows or []
+    own = {BUFF_EFFECTS[row['effectId']] for row in rows if row.get('effectId') in BUFF_EFFECTS}
+    for effect in rows:
+        child = (spells or {}).get(str(effect.get('diceNum')))
+        if (effect.get('effectId') not in CASTS_A_SPELL or child is None or effect.get('isPreview')
+                or effect.get('triggers') != 'I' or effect.get('delay') or effect.get('random')
+                or not _ungated(effect) or _mask_letters(effect) != ENEMY_ONLY_MASK):
+            continue
+        level = child_rank(child, int(effect.get('diceSide') or 0), spell_levels)
+        for row in level.get('effects') or []:
+            token = BUFF_EFFECTS.get(row.get('effectId'))
+            if (token is None or token in own or row.get('isPreview') or not row.get('duration')
+                    or row.get('triggers') != 'I' or row.get('delay') or row.get('random')
+                    or not _ungated(row) or 'C' not in _mask_letters(row)):
+                continue
+            out[token] = row
+    return out
+
+
+def _never_overlaps(rank, rows):
+    """True when the rank's counted buffs end before its next cast."""
+    ends = [row.get('duration') or 0 for row in rows]
+    wait = rank.get('minCastInterval') or 0
+    return bool(ends and min(ends) >= 0 and wait >= max(ends)
+                and (rank.get('maxCastPerTurn') or 0) <= 1
+                and (rank.get('maxCastPerTarget') or 0) <= 1)
 
 
 def _paid_through_own_summons(spell, rows, spells, spell_levels):
@@ -690,9 +829,11 @@ def emit_aggregates(best_element, elements, spell=None):
     """One group per row when the rows are alternatives, else None."""
     if not best_element or len(elements) < 2:
         return None
+    beside = [index for index, token in enumerate(elements)
+              if token in {BESIDE_TOKEN % name for name in BEST_ELEMENT_TOKENS}]
+    if beside:
+        return [(BEST_ELEMENT_LABEL if index == beside[0] else '', [index]) for index in beside]
     if any(str(token).startswith('buff_') for token in elements):
-        return None
-    if spell is not None and _named_rows_also_land(spell):
         return None
     return [(BEST_ELEMENT_LABEL if index == 0 else '', [index])
             for index in range(len(elements))]
@@ -889,7 +1030,7 @@ def grown_by_its_casts(spell, ranks, entry, spells=None, spell_levels=None):
     return entry
 
 
-def decode_spell(spell, spell_levels, spells=None, bombs=None):
+def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset()):
     """Touch spell -> damage-spell dict (buff-only spells kept), or None if no row."""
     per_nc, per_cr, levels_req, elements, stacks = [], [], [], [], []
     ally_nc, ally_cr = [], []
@@ -900,7 +1041,8 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
     # {(effect id, child id): {rank index: grade}} of the things the spell places
     placements, gated = {}, set()
     # True when the only damage is the best-element row
-    lire_le_meilleur = _best_element_is_the_whole_hit(spell)
+    beside = _named_rows_also_land(spell)
+    lire_le_meilleur = beside or _best_element_is_the_whole_hit(spell)
     for lid in (spell.get('spellLevels') or []):
         lv = spell_levels.get(str(lid))
         if not lv:
@@ -920,12 +1062,26 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
         state_nc.append({})
         state_cr.append({})
         _check_triggers(spell, lv)
-        nc = collect_damage(lv.get('effects'), lire_le_meilleur, ally_nc[-1], state_nc[-1])
+        self_cast = not lv.get('range')
+        nc = collect_damage(lv.get('effects'), lire_le_meilleur, ally_nc[-1], state_nc[-1],
+                            self_cast, beside, assumed)
         cr = collect_damage(lv.get('criticalEffect'), lire_le_meilleur,
-                            ally_cr[-1], state_cr[-1])
+                            ally_cr[-1], state_cr[-1], self_cast, beside, assumed)
+        # A critical hit alone never counts as the caster's buff
+        cr = {token: line for token, line in cr.items()
+              if token in nc or token not in FIXED_BUFF_EFFECTS.values()}
+        for key, line in (('effects', nc), ('criticalEffect', cr)) if cr else (('effects', nc),):
+            for token, row in _buffs_of_an_enemy_hit(lv.get(key), spells, spell_levels).items():
+                low = row.get('diceNum') or 0
+                line.setdefault(token, (low, max(low, row.get('diceSide') or 0), None))
         for key, line in (('effects', nc), ('criticalEffect', cr)):
             for token in _paid_through_own_summons(spell, lv.get(key), spells, spell_levels):
                 line[token] = line[token][:2] + (THROUGH_OWN_SUMMON,)
+            for token in _paid_at_turn_end(lv.get(key), spells, spell_levels):
+                line[token] = line[token][:2] + (DELAYED_TRIGGERS['TE'],)
+            if _says(spell, CASTER_GETS_IT_NEXT_TURN):
+                line.update({token: value[:2] + (NEXT_TURN_BUFF,) for token, value in line.items()
+                             if token.startswith('buff_')})
         if cr and _repeated_hits(nc) != _repeated_hits(cr):
             raise SystemExit('touch spell %s lands a row twice on one kind of hit only; that '
                              'shape has no rule yet' % spell.get('id'))
@@ -940,7 +1096,10 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
             stack = int(lv.get('maxStack') or 0)
         except (TypeError, ValueError):
             stack = 0
-        if stack > 1:
+        buffs = [effect for effect in lv.get('effects') or []
+                 if BUFF_EFFECTS.get(effect.get('effectId')) in nc and not effect.get('isPreview')]
+        buffs.extend(_buffs_of_an_enemy_hit(lv.get('effects'), spells, spell_levels).values())
+        if stack > 1 and not _never_overlaps(lv, buffs):
             stacks.append(stack)
         level_casting = {}
         for key, field in CASTING_FIELDS.items():
@@ -997,6 +1156,11 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
                              'that shape has no rule yet' % spell.get('id'))
     delayed = when_by_row(per_nc)
     delayed_crit = when_by_row(per_cr)
+    waiting_buffs = {index: moment for index, moment in delayed.items()
+                     if str(elements[index]).startswith('buff_')}
+    for index in waiting_buffs:
+        delayed.pop(index)
+        delayed_crit.pop(index, None)
     conditional = _waits_apart(spell, elements, per_cr, delayed, delayed_crit)
     if delayed_crit == delayed:
         delayed_crit = None
@@ -1073,6 +1237,7 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None):
         'conditional': conditional or None,
         'delayed': delayed or None,
         'delayed_crit': delayed_crit,
+        'waiting_buffs': waiting_buffs or None,
     }
     entry = grown_by_its_casts(spell, ranks, entry, spells, spell_levels)
     if _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
@@ -1229,7 +1394,7 @@ def state_buff(state, child, child_level):
     """{stat: value} the spell attached to a caster state lends the turn it is put on, {} when it lends no damage."""
     buffs = {}
     for row in child_level.get('effects') or []:
-        if row.get('effectId') not in CHARACTERISTIC_EFFECTS and row.get('effectId') != FINAL_DAMAGE_EFFECT:
+        if row.get('effectId') not in BUFF_EFFECTS and row.get('effectId') != FINAL_DAMAGE_EFFECT:
             continue
         if row.get('isPreview'):
             continue
@@ -1447,12 +1612,15 @@ def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
         spell_ids = breed.get('breedSpellsId') or []
         damage_spells, decoded_from = [], []
         seen = set()
+        assumed = _assumed_states([spell_levels[str(lid)] for sid in spell_ids
+                                   for lid in (spells.get(str(sid)) or {}).get('spellLevels') or []
+                                   if str(lid) in spell_levels])
         for sid in spell_ids:
             spell = spells.get(str(sid))
             if not spell or sid in seen:
                 continue
             seen.add(sid)
-            decoded = decode_spell(spell, spell_levels, spells, bombs)
+            decoded = decode_spell(spell, spell_levels, spells, bombs, assumed)
             if decoded and any(str(token).startswith('buff_')
                                for token in decoded.get('elements') or []):
                 _screen_kept_buff(spell)
@@ -1555,6 +1723,8 @@ def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {
             if s.get('delayed_crit') is not None:
                 tail.append("delayed_crit=%r"
                             % (dict(sorted(s['delayed_crit'].items())),))
+            if s.get('waiting_buffs'):
+                tail.append("waiting_buffs=%r" % (dict(sorted(s['waiting_buffs'].items())),))
             if s.get('stacks_on_recast'):
                 tail.append("stacks_on_recast=True")
             if s.get('caster_states'):

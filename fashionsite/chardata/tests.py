@@ -20130,6 +20130,8 @@ class SpellComboTests(SimpleTestCase):
                 for spells in TOUCH_DAMAGE_SPELLS.values()
                 for spell in spells if getattr(spell, 'delayed', None)}
         self.assertEqual({'Flèche Empoisonnée': {0: 'turn_begin'},
+                          'Fulgurance': {0: 'turn_end'},
+                          'Guet-Apens': {0: 'turn_end'},
                           'Glyphe Agressif': {0: 'turn_begin'},
                           'Glyphe Enflammé': {0: 'turn_begin'},
                           "Glyphe d'Aveuglement": {0: 'turn_begin'},
@@ -26743,7 +26745,8 @@ class RetroBluffIsOneRollNotTwoHitsTests(SimpleTestCase):
         for char_class, name in (('Cra', 'Fl\u00e8che Pers\u00e9cutrice'),
                                  ('Sadida', 'Feu de Brousse'),
                                  ('Ecaflip', 'Rekop')):
-            found = [c for c in castable_spells(char_class, 200, 'retro')
+            # Rekop lands on a critical hit alone
+            found = [c for c in castable_spells(char_class, 200, 'retro', crit=name == 'Rekop')
                      if c.spell.name == name]
             self.assertTrue(found, '%s has no %r' % (char_class, name))
             castable = found[0]
