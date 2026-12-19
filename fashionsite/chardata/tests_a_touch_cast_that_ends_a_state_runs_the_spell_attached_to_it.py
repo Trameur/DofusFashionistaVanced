@@ -197,20 +197,20 @@ class ThePandawaTurnIsTheBestOfEveryOrderTests(SimpleTestCase):
         """The best of every order, whichever of the two starts it is legal from; AP counted is what both starts left open give."""
         worth = {}
 
-        def alone(spell, before):
+        def alone(spell, before, lit):
             stacks = tuple(sorted((other.name, count) for other, count in before.items() if other.buffs))
-            if (spell.name, stacks) not in worth:
-                buffed = dict(STATS)
+            if (spell.name, stacks, lit) not in worth:
+                buffed = dict(STATS, final=10 * lit)
                 for other, count in before.items():
                     for stat, value in other.buff_deltas(min(count, other.stacks)).items():
                         buffed[stat] = buffed.get(stat, 0) + value
                 one = copy.copy(spell)
                 one.__dict__.pop('ap_steps', None)
-                worth[spell.name, stacks] = _search_best_turn(buffed, [one], one.cost, game_version=version,
+                worth[spell.name, stacks, lit] = _search_best_turn(buffed, [one], one.cost, game_version=version,
                                                               caster_level=level)[0]
-            return worth[spell.name, stacks]
+            return worth[spell.name, stacks, lit]
 
-        def walk(order, spent, drunk, readings):
+        def walk(order, spent, drunk, lit, readings):
             best = 0.0
             left = ap - spent + min(gained for _drunk, gained in readings)
             for spell in spells:
@@ -228,13 +228,15 @@ class ThePandawaTurnIsTheBestOfEveryOrderTests(SimpleTestCase):
 
                 kept = {(after(held)[0], gained + after(held)[1]) for held, gained in readings if held or not needs}
                 before = {other: sum(one is other for one in order) for other in order}
-                best = max(best, alone(spell, before) + walk(order + [spell], spent + spell.cost, after(drunk)[0], kept))
+                then = after(drunk)[0]
+                best = max(best, alone(spell, before, lit) + walk(
+                    order + [spell], spent + spell.cost, then, then and (lit or not drunk), kept))
             return best
 
         starts = [(False, {(False, 0)})]
         if any(DRUNK in getattr(spell, 'needs_states', ()) for spell in spells):
             starts.append((True, {(False, 0), (True, 0)}))
-        return max(walk([], 0, drunk, readings) for drunk, readings in starts)
+        return max(walk([], 0, drunk, False, readings) for drunk, readings in starts)
 
     def test_with_and_without_a_weapon_at_three_levels(self):
         draw = random.Random(20261219)

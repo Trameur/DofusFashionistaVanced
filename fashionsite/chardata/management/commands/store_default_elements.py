@@ -204,6 +204,7 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
                if getattr(spell, 'cost_growth_cap', None) else [])
             + ([['caster_states', [sorted(states) for states in _caster_states(spell)]]]
                if any(_caster_states(spell)) else [])
+            + ([['state_buffs', sorted(spell.state_buffs.items())]] if getattr(spell, 'state_buffs', None) else [])
             + ([['counter', spell.counter]] if getattr(spell, 'counter', None) else [])
             + ([['face_target_state', spell.face_target_state,
                  spell.state_view.plain_alternatives, spell.state_view.crit_alternatives]]

@@ -1219,6 +1219,8 @@ TOUCH_AP_BACK_STATES_UNSURE = {
 
 TOUCH_STATES_WITHOUT_WEAPON = (1, 3, 18, 19, 42, 115, 151, 322, 390)
 
+TOUCH_STATE_BUFFS = {'Pandawa': {1: {'final': 10}}}
+
 TOUCH_SPELL_NAMES = {
  "Absinthe": {
   "de": "Absinthe",
