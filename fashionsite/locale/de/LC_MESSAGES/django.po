@@ -8202,6 +8202,15 @@ msgstr "zufällig gezogen: jeder Treffer zählt nach seiner Chance"
 msgid "not on the first turn"
 msgstr "nicht in der ersten Runde"
 
+#: chardata/duels.py
+#, python-format
+msgid "saves about %(points)s HP"
+msgstr "erspart dir etwa %(points)s LP"
+
+#: chardata/duels.py
+msgid "saves nothing"
+msgstr "erspart dir nichts"
+
 #: chardata/spells_view.py
 msgid "only when something in the fight sets it off"
 msgstr "nur wenn etwas im Kampf es auslöst"

@@ -8148,6 +8148,15 @@ msgstr "sacado al azar: cada golpe cuenta según su probabilidad"
 msgid "not on the first turn"
 msgstr "no en el primer turno"
 
+#: chardata/duels.py
+#, python-format
+msgid "saves about %(points)s HP"
+msgstr "te ahorra unos %(points)s PdV"
+
+#: chardata/duels.py
+msgid "saves nothing"
+msgstr "no te ahorra nada"
+
 #: chardata/spells_view.py
 msgid "only when something in the fight sets it off"
 msgstr "solo si algo lo activa durante el combate"

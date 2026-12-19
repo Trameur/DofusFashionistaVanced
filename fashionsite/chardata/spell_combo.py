@@ -1914,7 +1914,7 @@ def counter_views_by_cast(spells, order, target_states=None):
 
 
 def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
-                      pushback=False, caster_level=0, target=None, target_states=None):
+                      pushback=False, caster_level=0, target=None, target_states=None, casts=None):
     stats = dict(stats)
     # Ticked buffs are already in stats: a recast adds only the difference
     standing = standing or {}
@@ -1923,8 +1923,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     spells = [spell for spell in spells if not idle_counter_step(spell, counters)]
     if not spells:
         return 0.0, []
-    primed = _primed_turn(stats, spells, ap, crit, standing, game_version, pushback, caster_level,
-                          target, target_states)
+    primed = None if casts is not None else _primed_turn(
+        stats, spells, ap, crit, standing, game_version, pushback, caster_level, target, target_states)
     if primed is not None:
         return primed
     # The casts of AP alone last: an equal turn without them comes first
@@ -2299,6 +2299,36 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 return place
         return places
 
+    def gains_of(order):
+        """[damage] of these casts in this order, None when one is not there to cast."""
+        found = []
+        left, counts, pending = ap, (0,) * len(spells), (0,) * len(ending)
+        marked, level, faced, place = marked_at_start, level_at_start, faced_at_start, 0
+        for name in order:
+            index = next((index for index, spell in enumerate(spells) if spell.name == name
+                          and not (stepping and ap_steps[index][place] is None)), None)
+            if index is None:
+                return None
+            spell, face = view_of(index, level) if counting else (None, None)
+            back, after_place = ap_steps[index][place][:2] if stepping else (gains[index], place)
+            found.append(0.0 if scoreless[index] else gain_of(
+                index, counts, pending, signature_of(counts, pending, faced), on_of(index, marked),
+                spell, face, faced))
+            spent = ((spell.cost if counting else costs[index])
+                     + growths[index] * min(counts[index], growth_caps[index]))
+            if not folding or counts[index] < caps[index]:
+                counts = counts[:index] + (counts[index] + 1,) + counts[index + 1:]
+            left = max(left - spent + back, 0)
+            place = place_after(index, counts, left, after_place) if stepping else place
+            pending, marked = pending_after(index, pending), marked_after(index, marked)
+            if counting:
+                faced, level = faced_after(index, faced, face), level_after(index, level)
+        return found
+
+    if casts is not None:
+        gained = gains_of(casts)
+        return None if gained is None else (sum(gained), list(zip(casts, gained)))
+
     def search(ap_left, counts, depth, pending, marked, level, faced, place, held):
         key = (ap_left, counts if folding else fold(counts), pending, marked, level, faced, place,
                held)
@@ -2606,6 +2636,17 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                            (0,) * len(ending), marked_at_start,
                                            level_at_start, faced_at_start, 0)
     return total, [(spells[index].name, gained) for index, gained in order]
+
+
+def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushback=False,
+              caster_level=0, target=None, target_states=None):
+    """The casts of an order best_turn found, [(spell name, damage)] as it counts them on this target, None when it cannot replay them."""
+    if not order:
+        return []
+    turn = _search_best_turn(stats, spells, ap, standing=standing, game_version=game_version,
+                             pushback=pushback, caster_level=caster_level, target=target,
+                             target_states=target_states, casts=[name for name, _damage in order])
+    return turn and turn[1]
 
 
 def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=False,

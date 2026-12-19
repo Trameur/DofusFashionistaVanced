@@ -7369,6 +7369,15 @@ msgstr ""
 msgid "not on the first turn"
 msgstr ""
 
+#: chardata/duels.py
+#, python-format
+msgid "saves about %(points)s HP"
+msgstr ""
+
+#: chardata/duels.py
+msgid "saves nothing"
+msgstr ""
+
 #: chardata/spells_view.py
 msgid "only when something in the fight sets it off"
 msgstr ""

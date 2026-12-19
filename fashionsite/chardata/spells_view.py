@@ -476,8 +476,8 @@ def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
 
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
-                boosts=None, per_spell=False):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target."""
+                boosts=None, per_spell=False, same_casts_on=()):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -643,6 +643,13 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                     marked, reach, distance)
             except Exception:
                 logging.getLogger(__name__).exception('per spell damage failed')
+        if same_casts_on:
+            try:
+                on_target['same_casts_on'] = _same_casts_on(
+                    same_casts_on, stats, spells, order, ap, standing, game_version, pushback,
+                    char.level, target, marked)
+            except Exception:
+                logging.getLogger(__name__).exception('same casts on a protected build failed')
     return {'casts': casts,
             'without_buffs_note': (_without_buffs_note(
                 stats, spells, order, ap, standing, game_version, pushback,
@@ -1103,6 +1110,23 @@ def _burst_total(stats, spells, order, standing, game_version, target=None):
         running += damage
         shown = int(round(running))
     return shown
+
+
+def _same_casts_on(others, stats, spells, order, ap, standing, game_version, pushback, caster_level,
+                   target, target_states):
+    """[the panel's total of these casts on each other target], None when the casts replayed on their own target are not the ones shown."""
+    from chardata.spell_combo import same_turn
+
+    def replayed(on):
+        return same_turn(stats, spells, ap, order, standing=standing, game_version=game_version,
+                         pushback=pushback, caster_level=caster_level, target=on,
+                         target_states=target_states)
+
+    again = replayed(target)
+    if again is None or any(abs(damage - shown) > 1e-6
+                            for (_name, damage), (_same, shown) in zip(again, order)):
+        return None
+    return [_burst_total(stats, spells, replayed(other), standing, game_version, other) for other in others]
 
 
 def _without_buffs_note(stats, spells, order, ap, standing, game_version,

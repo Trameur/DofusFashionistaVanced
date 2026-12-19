@@ -8256,6 +8256,15 @@ msgstr "tiré au hasard : chaque coup compte selon ses chances"
 msgid "not on the first turn"
 msgstr "pas au premier tour"
 
+#: chardata/duels.py
+#, python-format
+msgid "saves about %(points)s HP"
+msgstr "t'évite environ %(points)s PV"
+
+#: chardata/duels.py
+msgid "saves nothing"
+msgstr "ne t'évite rien"
+
 #: chardata/spells_view.py
 msgid "only when something in the fight sets it off"
 msgstr "seulement si quelque chose le déclenche pendant le combat"

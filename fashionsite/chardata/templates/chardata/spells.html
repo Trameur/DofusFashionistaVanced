@@ -291,6 +291,7 @@
             var top = below ? below.getBoundingClientRect().top : 0;
             var height = place.offsetHeight;
             place.outerHTML = html;
+            document.dispatchEvent(new Event('best-defense-filled'));
             var panel = document.getElementById('best-defense');
             if (panel && top > 0 && top < window.innerHeight && below.getBoundingClientRect().top < top) {
                 panel.style.minHeight = parseFloat(getComputedStyle(panel).height) + height - panel.offsetHeight + 'px';
@@ -1914,6 +1915,7 @@
                 }
             })
             .done(function(data) {
+                showSaved(data && data.their_turn && data.their_turn.saved);
                 if (!data || !data.best_combo) {
                     panel.hide();
                     return;
@@ -2357,6 +2359,19 @@
             $("<li></li>").text(note).appendTo(notes);
         });
         block.removeAttr('hidden');
+    }
+
+    var savedOnTheirTurn = [];
+
+    function showSaved(saved) {
+        savedOnTheirTurn = saved || [];
+        var rows = $("#best-defense .best-defense-lasting li");
+        rows.find('.best-defense-saved').remove();
+        $.each(savedOnTheirTurn, function(i, line) {
+            rows.filter(function() {
+                return $(this).find('.best-combo-name').text() === line.name;
+            }).append($("<span class='best-combo-damage best-defense-amount best-defense-saved'></span>").text(line.text));
+        });
     }
 
     function buildLinkToken(text) {
@@ -3053,6 +3068,9 @@
         if (restoreTargetStates()) {
             refreshBestCombo();
         }
+        $(document).on('best-defense-filled', function() {
+            showSaved(savedOnTheirTurn);
+        });
         $("#best-combo").on('change', '.best-combo-state-box', function() {
             rememberTargetStates();
             refreshBestCombo();

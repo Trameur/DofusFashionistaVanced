@@ -329,6 +329,25 @@
     white-space: nowrap;
 }
 
+#best-defense .best-defense-lasting .best-combo-conditional-rows > li:has(.best-defense-saved) {
+    flex-wrap: nowrap;
+}
+
+#best-defense .best-defense-lasting .best-combo-conditional-rows > li:has(.best-defense-saved) .best-combo-name {
+    flex-shrink: 0;
+}
+
+#best-defense li:has(.best-defense-saved) .best-defense-amount {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#best-defense li .best-defense-amount.best-defense-saved {
+    flex-shrink: 0;
+}
+
 .best-combo-conditional-label {
     flex: 1 1 auto;
     min-width: 0;

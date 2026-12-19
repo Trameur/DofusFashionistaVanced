@@ -145,6 +145,7 @@ NAMES_A_DEFENCE = re.compile(
     r"|\bpdv\b|soin|soign|vitalit|r\u00e9sist|faiblesse|r\u00e9dui|r\u00e9duction|retourn|renvoie|esquiv|subis")
 NAMES_NO_DEFENCE = ("threshold: #1 hp", "#1 pa utilis\u00e9s font perdre #2 pdv")
 
+NAMED_RESISTANCE = re.compile(r"(\w+) resistance$")
 _SPRITE = re.compile(r"<sprite[^>]*>")
 _RANGE = re.compile(r"\{\{?~1~2 ([^}]*)\}\}?")
 _PLURAL = re.compile(r"\{\{?~[^}]*\}\}?")
@@ -450,6 +451,9 @@ def row_of(effect, kind, wording, level) -> Dict[str, Any]:
         row.update(min=effect.get("value") or 0, max=effect.get("value") or 0, spell_id=low)
     if kind in ("heal", STEAL):
         row["element"] = next(value for word, value in _ELEMENTS.items() if word in wording)
+    if kind in ("resist_percent", "resist_kind"):
+        named = NAMED_RESISTANCE.search(wording)
+        row["against"] = _ELEMENTS.get(named.group(1), named.group(1)) if named else "all"
     if effect.get("duration"):
         row["duration"] = effect["duration"]
     if level.get("max_stack") and level["max_stack"] > 0 and kind.startswith("shield"):

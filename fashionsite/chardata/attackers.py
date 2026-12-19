@@ -28,8 +28,8 @@ _ZONE = re.compile(r'(.)(\d*)(?:,(\d+))?')
 
 Row = namedtuple('Row', 'kind element low high misses when chance zone critical')
 Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows')
-Cast = namedtuple('Cast', 'spell now apart kills drawn')
-Turn = namedtuple('Turn', 'ap casts needs_state uncounted')
+Cast = namedtuple('Cast', 'spell now apart kills drawn cell')
+Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats')
 
 
 def when_it_lands(triggers, delay):
@@ -136,8 +136,8 @@ def mean_hit(stats, row, critical, target, rules):
         target.flat_of(element, critical, attacker_is_player=False))
 
 
-def one_cast(spell, stats, target, rules):
-    """The Cast of a spell from where its rows hit the target hardest, all on one cell."""
+def one_cast(spell, stats, target, rules, cell=None):
+    """The Cast of a spell from this cell, else from where its rows hit the target hardest, all on one cell."""
     hits = [row for row in spell.rows if row.kind != 'other' and row.misses is None]
     faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
     if spell.crit:
@@ -146,8 +146,8 @@ def one_cast(spell, stats, target, rules):
         faces.append((spell.crit, True, critical or faces[0][2]))
     means = [(weight * mean_hit(stats, row, critical, target, rules), row)
              for weight, critical, rows in faces for row in rows]
-    best = (0.0, 0.0, {})
-    for distance in sorted({distances(row.zone)[0] for _mean, row in means}):
+    best = (0.0, 0.0, {}, cell)
+    for distance in (sorted({distances(row.zone)[0] for _mean, row in means}) if cell is None else (cell,)):
         now, apart = 0.0, {}
         for mean, row in means:
             nearest, farthest = distances(row.zone)
@@ -156,12 +156,12 @@ def one_cast(spell, stats, target, rules):
                     now += mean
                 else:
                     apart[row.when] = apart.get(row.when, 0.0) + mean
-        best = max(best, (now, sum(apart.values()), apart), key=lambda each: each[:2])
+        best = max(best, (now, sum(apart.values()), apart, distance), key=lambda each: each[:2])
     landing = [row for _mean, row in means if row.when is None]
     kills = bool(target.hp) and any(row.low >= target.hp and row.chance == 1 for row in landing)
     return Cast(spell._replace(limit=1) if kills else spell, best[0],
                 {when: mean for when, mean in best[2].items() if mean}, kills,
-                any(row.chance < 1 for row in landing))
+                any(row.chance < 1 for row in landing), best[3])
 
 
 def fill_turn(options, ap):
@@ -218,7 +218,13 @@ def strongest_turn(spells, held, stats, target, rules):
     played = [(ready[index], times) for index, times in fill_turn(options, ap).items()]
     played.sort(key=lambda each: (-each[0].now, -sum(each[0].apart.values()), each[0].spell.name))
     return Turn(ap, played, [cast.spell.name for cast in hitting if cast not in ready],
-                _uncounted(castable))
+                _uncounted(castable), stats)
+
+
+def same_turn(turn, target, rules):
+    """The casts of a Turn on another target: as many of each, from the same cells."""
+    return [(one_cast(cast.spell, turn.stats, target, rules, cast.cell), times)
+            for cast, times in turn.casts]
 
 
 def monster_turn(game_version, monster_id, grade, target, language='en'):

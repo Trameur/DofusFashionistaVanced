@@ -1,10 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The turn each side of a duel deals the other: turn_on for a build, attackers for a monster grade."""
 
+import logging
+
 from django.utils.translation import gettext_lazy as _lazy
 
-from chardata import attackers
+from chardata import attackers, protections
 from chardata.targets import build_target
+from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.translation import get_supported_language
 
 REVERSE_CAST_FIELDS = ('name', 'image_url', 'ap', 'damage', 'late', 'late_title', 'running',
@@ -28,6 +31,8 @@ CAST_NOTES = {
     'drawn': _lazy('drawn at random: each hit counts at its odds'),
     'cooldown': _lazy('not on the first turn'),
 }
+SAVED_NOTE = _lazy('saves about %(points)s HP')
+NOTHING_SAVED_NOTE = _lazy('saves nothing')
 
 
 def turn_on(attacker, attacker_solution, game_version, buff_state=None, levels=None,
@@ -42,14 +47,18 @@ def turn_on(attacker, attacker_solution, game_version, buff_state=None, levels=N
 def their_turn(char, solution, target, game_version, pushback=False):
     """The target's best turn on this build: a build's by turn_on with the roles swapped, a monster
     grade's from its spells; None for any other target."""
-    if target is not None and target.kind == 'monster':
-        return monster_turn_on(build_target(char, solution, game_version), target, game_version)
-    if target is None or target.kind != 'build' or not target.source:
+    if target is None or target.kind not in ('build', 'monster'):
+        return None
+    build = build_target(char, solution, game_version)
+    protected = _protected(char, build, game_version)
+    if target.kind == 'monster':
+        return monster_turn_on(build, target, game_version, protected)
+    if not target.source:
         return None
     other, other_solution = target.source
     combo = turn_on(other, other_solution, game_version, pushback=pushback,
-                    note_without_buffs=False,
-                    target=build_target(char, solution, game_version))
+                    note_without_buffs=False, target=build,
+                    same_casts_on=[under for _name, unders in protected for under in unders])
     if not combo:
         return None
     return {'name': target.label,
@@ -59,7 +68,43 @@ def their_turn(char, solution, target, game_version, pushback=False):
             'hp_share': combo['target']['hp_share'],
             'casts': [{field: cast[field] for field in REVERSE_CAST_FIELDS}
                       for cast in combo['casts']],
-            'not_counted': combo['not_counted']}
+            'not_counted': combo['not_counted'],
+            'saved': _saved(protected, combo['total'], combo.get('same_casts_on'))}
+
+
+def _protected(char, build, game_version):
+    """[(name of a lasting protection, the build under it)]: two builds when its text leaves an element in doubt."""
+    from chardata.spells_view import _localized_spell_name
+    try:
+        return [(_localized_spell_name(found.spell, get_supported_language(), game_version, found.spell_id),
+                 found.on(build))
+                for found in protections.lasting_protections(char.char_class, char.level, game_version)]
+    except Exception:
+        logging.getLogger(__name__).exception('lasting protections failed')
+        return []
+
+
+def _saved(protected, total, totals):
+    """[{'name', 'points', 'text'}]: what each protection alone takes off the turn, left out when its builds do not agree."""
+    lines = []
+    if not total or not totals:
+        return lines
+    totals = iter(totals)
+    for name, unders in protected:
+        points = {total - next(totals) for _under in unders}
+        if len(points) == 1:
+            saved = points.pop()
+            lines.append({'name': name, 'points': saved,
+                          'text': str(SAVED_NOTE) % {'points': saved} if saved else str(NOTHING_SAVED_NOTE)})
+    return lines
+
+
+def _shown_total(casts):
+    running = 0.0
+    for cast, times in casts:
+        for _cast in range(times):
+            running += cast.now
+    return int(round(running))
 
 
 def _cast_note(cast):
@@ -67,7 +112,7 @@ def _cast_note(cast):
         ('kills', cast.kills), ('drawn', cast.drawn), ('cooldown', cast.spell.cooldown)) if told)
 
 
-def monster_turn_on(build, monster, game_version):
+def monster_turn_on(build, monster, game_version, protected=()):
     """The payload of a monster grade's strongest turn on a build target, a sentence and no total
     when the game files leave out what its hits need."""
     from chardata.spells_view import (_CONDITIONAL_LABELS, _DELAYED_LABELS, _LIMIT_NOTE, _NOT_COUNTED_NOTE,
@@ -106,5 +151,11 @@ def monster_turn_on(build, monster, game_version):
     worn = _build_uncounted(build) if turn.casts else []
     if worn:
         notes.append(str(_NOT_COUNTED_NOTE) % {'values': ', '.join(worn)})
-    return dict(payload, total=shown, notes=notes,
+    try:
+        totals = [_shown_total(attackers.same_turn(turn, under, load_rules(game_version)))
+                  for _name, unders in protected for under in unders]
+    except Exception:
+        logging.getLogger(__name__).exception('same turn on a protected build failed')
+        totals = None
+    return dict(payload, total=shown, notes=notes, saved=_saved(protected, shown, totals),
                 hp_share=int(round(100.0 * shown / build.hp)) if build.hp else None)
