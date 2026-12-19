@@ -114,7 +114,7 @@ class TheImportReadsEveryLinkTheSiteHandsOutTests(_ImportPage):
         Char.objects.filter(pk=char.pk).update(link_shared=True)
         code = encode_char_id(char.id)
         paths = ['/%s/%d/' % (page, char.id) for page in (
-            'spells', 'best_combo', 'project', 'setup', 'stats', 'min_stats',
+            'spells', 'best_combo', 'best_defense', 'project', 'setup', 'stats', 'min_stats',
             'options', 'inclusions', 'exclusions', 'wizard', 'fashion',
             'tailoring', 'infeasible', 'loadproject')]
         paths += ['/longsearch/%d/result/' % char.id,
@@ -122,6 +122,7 @@ class TheImportReadsEveryLinkTheSiteHandsOutTests(_ImportPage):
                   '/export/fashionista/%d/' % char.id,
                   '/export/dofusbook/%d/' % char.id,
                   '/best_combo_linked/%s/' % code,
+                  '/best_defense_linked/%s/' % code,
                   '/duplicatesomeonesproject/%s/' % code,
                   '/api/v1/shared-builds/%s/' % code]
         links = [SITE_URL + prefix + path for path in paths

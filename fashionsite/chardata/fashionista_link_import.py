@@ -22,11 +22,11 @@ _SCHEME = re.compile(r'^[a-z][a-z0-9+.-]*://', re.I)
 
 _SHARED_PAGES = ('s', 'spells_linked')
 
-_ENCODED_ID_PAGES = ('best_combo_linked', 'duplicatesomeonesproject')
+_ENCODED_ID_PAGES = ('best_combo_linked', 'best_defense_linked', 'duplicatesomeonesproject')
 
 # Pages whose next segment is the build's own id; the solution page's privacy holds
 _BUILD_ID_PAGES = frozenset((
-    'solution', 'spells', 'best_combo', 'project', 'setup', 'stats',
+    'solution', 'spells', 'best_combo', 'best_defense', 'project', 'setup', 'stats',
     'min_stats', 'options', 'inclusions', 'exclusions', 'wizard', 'fashion',
     'tailoring', 'infeasible', 'loadproject', 'longsearch'))
 

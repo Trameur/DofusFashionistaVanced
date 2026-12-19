@@ -269,93 +269,37 @@
         <ul class="best-combo-target-notes" hidden></ul>{% endif %}
     </div>
     {% endif %}
-    {% if best_defense %}
-    <div id="best-defense">
-        <div class="best-combo-head">
-            <span class="best-combo-title">{% trans "Best defensive turn" %}</span>
-            {% if best_defense.casts %}<span class="best-combo-total">{% blocktrans count counter=best_defense.total %}{{ counter }} HP restored or shielded{% plural %}{{ counter }} HP restored or shielded{% endblocktrans %}</span>{% endif %}
-        </div>
-        {% if not best_defense.casts %}
-        <p class="best-defense-empty">{% trans "No heal or shield lands on you this turn." %}</p>
-        {% else %}
-        <ol class="best-combo-casts">
-            {% for cast in best_defense.casts %}
-            <li>
-                <div class="best-combo-cast-line">
-                    <img class="best-combo-icon" src="{{ cast.image_url }}" alt="{{ cast.name }}">
-                    <span class="best-combo-name">{{ cast.name }}</span>
-                    <span class="best-combo-ap">{% blocktrans with ap=cast.ap %}{{ ap }} AP{% endblocktrans %}</span>
-                    <span class="best-combo-damage">{{ cast.points }}</span>
-                    <span class="best-combo-running">{{ cast.running }}</span>
-                </div>
-            </li>
-            {% endfor %}
-        </ol>
-        {% endif %}
-        {% if best_defense.later %}
-        <div class="best-combo-later">
-            <span class="best-combo-later-title">{% trans "Lands later, not in the total above:" %}</span>
-            <ul class="best-combo-later-rows">
-                {% for extra in best_defense.later %}
-                <li>
-                    <span class="best-combo-name">{{ extra.name }}</span>
-                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        {% if best_defense.lasting %}
-        <div class="best-combo-conditional best-defense-lasting">
-            <span class="best-combo-conditional-title">{% trans "Lasting protection, not in the total:" %}</span>
-            <ul class="best-combo-conditional-rows">
-                {% for extra in best_defense.lasting %}
-                <li>
-                    <span class="best-combo-name">{{ extra.name }}</span>
-                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        {% if best_defense.on_ally %}
-        <div class="best-combo-conditional best-defense-on-ally">
-            <span class="best-combo-conditional-title">{% trans "On an ally, not in the total:" %}</span>
-            <ul class="best-combo-conditional-rows">
-                {% for extra in best_defense.on_ally %}
-                <li>
-                    <span class="best-combo-name">{{ extra.name }}</span>
-                    {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        {% if best_defense.conditional %}
-        <div class="best-combo-conditional">
-            <span class="best-combo-conditional-title">{% trans "Not in the total, it depends on the fight:" %}</span>
-            <ul class="best-combo-conditional-rows">
-                {% for extra in best_defense.conditional %}
-                <li>
-                    <span class="best-combo-name">{{ extra.name }}</span>
-                    {% if extra.up_to and extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        <p class="best-combo-note">
-            {% if best_defense.casts %}<span class="best-defense-parts">{% blocktrans with healed=best_defense.healed shielded=best_defense.shielded %}Heals: {{ healed }}, shields: {{ shielded }}.{% endblocktrans %}</span>
-            <span class="best-combo-ap-note">{% if best_defense.ap_given_back %}{% blocktrans count counter=best_defense.ap_given_back with used=best_defense.ap_used available=best_defense.ap_available back=best_defense.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_defense.ap_used available=best_defense.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>{% endif %}
-            <span>{% trans "Spells at the highest level the character reaches." %}</span>
-            <span>{% trans "The buffs and spell levels picked on this page do not change this panel." %}</span>
-            {% if best_defense.healed %}<span>{% trans "Heals count only the HP you have lost." %}</span>{% endif %}
-            {% if best_defense.assumes_states %}<span>{% trans "Counts a state the turn before leaves on you." %}</span>{% endif %}
-            {% if best_defense.steals_apart %}<span>{% trans "Life steal is not counted: how much it heals is not known for this version." %}</span>{% endif %}
-        </p>
+    {% if encoded_char_id %}{% game_url 'best_defense_linked' encoded_char_id as best_defense_url %}{% else %}{% game_url 'best_defense' char_id as best_defense_url %}{% endif %}
+    {% include "chardata/best_defense.html" %}
     </div>
+    {% if best_defense.waiting %}
+    <noscript><style>#best-defense{display:none}</style></noscript>
+    <script>
+    (function() {
+        var place = document.getElementById('best-defense');
+        function fill(html) {
+            var below = document.getElementById('spell-buttons');
+            var top = below ? below.getBoundingClientRect().top : 0;
+            var height = place.offsetHeight;
+            place.outerHTML = html;
+            var panel = document.getElementById('best-defense');
+            if (panel && top > 0 && top < window.innerHeight && below.getBoundingClientRect().top < top) {
+                panel.style.minHeight = parseFloat(getComputedStyle(panel).height) + height - panel.offsetHeight + 'px';
+            }
+        }
+        fetch(place.getAttribute('data-url'), {
+            credentials: 'same-origin',
+            headers: {'X-Page-Language': '{{ LANGUAGE_CODE|escapejs }}'}
+        }).then(function(response) {
+            return response.ok ? response.json() : {html: ''};
+        }).catch(function() {
+            return {html: ''};
+        }).then(function(answer) {
+            fill(answer.html);
+        });
+    })();
+    </script>
     {% endif %}
-    </div>
 
     <div id="spell-buttons">
         <table width="100%">

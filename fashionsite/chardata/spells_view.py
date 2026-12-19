@@ -32,7 +32,7 @@ from chardata.spell_reference import (get_spell_reference, lasting_target_states
                                       target_state_name)
 from chardata.turn_reach import (MELEE, MIN_DISTANCE, MIXED, RANGED, range_of, turn_distance,
                                  turn_reach, within_reach)
-from chardata.util import set_response, get_char_or_raise
+from chardata.util import get_char_encoded_or_raise, get_char_or_raise, set_response
 from chardata.weapon_forge_text import conversion_lines
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
@@ -132,7 +132,7 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'heal_rounding': _heal_rounding(game_version) or '',
                          'char_stats_json': stats_json,
                          'best_combo': _best_combo(char, solution, game_version),
-                         'best_defense': _best_defense(char, solution, game_version),
+                         'best_defense': _best_defense(char, solution, game_version, search=False),
                          'target_version': target_version(game_version),
                          'custom_rows': custom_target_rows(),
                          'resist_cap': percent_resist_cap(game_version),
@@ -704,8 +704,8 @@ def _heal_rounding(game_version):
     return heal_rounding(game_version)
 
 
-def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers):
-    """best_defensive_turn of these arguments, kept in the best_turn cache: a search can take seconds."""
+def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, search=True):
+    """best_defensive_turn of these arguments, kept in the best_turn cache: a search can take seconds. {} when there is none, None when search is False and the cache has no answer."""
     import hashlib
     from django.core.cache import caches
     from chardata import defense_turn
@@ -720,11 +720,11 @@ def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers):
     key = 'best_defense:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
     turns = caches['best_turn']
     turn = turns.get(key)
-    if turn is None:
+    if turn is None and search:
         turn = defense_turn.best_defensive_turn(stats, char_class, char_level, game_version, ap,
-                                                modifiers=modifiers)
-        turns.set(key, turn or {}, BEST_TURN_CACHE_SECONDS)
-    return turn or None
+                                                modifiers=modifiers) or {}
+        turns.set(key, turn, BEST_TURN_CACHE_SECONDS)
+    return turn
 
 
 def _defense_section(row):
@@ -742,8 +742,11 @@ def _defense_section(row):
     return 'conditional'
 
 
-def _best_defense(char, solution, game_version):
-    """The best turn of heals and shields on the caster, as the panel beside the damage turn shows it, None for a version without one."""
+WAITING_CASTS = 4
+
+
+def _best_defense(char, solution, game_version, search=True):
+    """The best turn of heals and shields on the caster, as the panel beside the damage turn shows it, None for a version without one. With search False and no cached turn, the panel is 'waiting': its lists, and blank casts that keep its place."""
     from chardata import defense_turn
     from chardata.spell_combo import combat_ap
     from chardata.temporix_mode import solution_uses_temporix
@@ -754,11 +757,14 @@ def _best_defense(char, solution, game_version):
                    temporix=solution_uses_temporix(solution, game_version))
     try:
         turn = _defensive_turn(stats, char.char_class, char.level, game_version, ap,
-                               worn_spell_modifiers(solution, game_version))
+                               worn_spell_modifiers(solution, game_version), search)
+        waiting = turn is None
+        if waiting:
+            turn = defense_turn.turn_before_the_search(stats, char.char_class, char.level, game_version)
     except Exception:
         logging.getLogger(__name__).exception('best defensive turn failed')
         return None
-    if turn is None:
+    if not turn:
         return None
     language = get_supported_language()
     casts = []
@@ -789,7 +795,8 @@ def _best_defense(char, solution, game_version):
             kept['points'] = points
     healed = int(round(turn['hp']))
     ap_used = sum(cast['ap'] for cast in casts)
-    return {'casts': casts,
+    return {'casts': [{}] * WAITING_CASTS if waiting else casts,
+            'waiting': waiting,
             'total': shown,
             'healed': healed,
             'shielded': shown - healed,
@@ -1364,6 +1371,38 @@ def best_combo_linked_json(request, encoded_char_id):
     if not char.link_shared:
         raise PermissionDenied
     return _best_combo_response(request, char)
+
+
+@require_GET
+@never_cache
+def best_defense_json(request, char_id):
+    """The defensive panel of the reader's own build, for a spells page that came without it."""
+    return _best_defense_response(request, get_char_or_raise(request, char_id))
+
+
+@require_GET
+@never_cache
+def best_defense_linked_json(request, encoded_char_id):
+    char = get_char_encoded_or_raise(encoded_char_id)
+    if char.game_version != getattr(request, 'game_version', 'dofus3'):
+        raise Http404
+    return _best_defense_response(request, char)
+
+
+def _best_defense_response(request, char):
+    """{'html': the panel}, empty without one; a robot gets a cached turn and starts no search."""
+    from django.http import JsonResponse
+    from django.template.loader import render_to_string
+    from chardata.middleware import looks_like_a_robot
+    solution = get_solution(char)
+    panel = None
+    if solution is not None:
+        panel = _best_defense(char, solution, getattr(request, 'game_version', 'dofus3'),
+                              search=not looks_like_a_robot(request))
+    if panel and panel.get('waiting'):
+        panel = None
+    return JsonResponse({'html': render_to_string('chardata/best_defense.html',
+                                                  {'best_defense': panel}).strip()})
 
 
 _CUSTOM_ELEMENT_NAMES = {'earth': _lazy('Earth'), 'fire': _lazy('Fire'), 'water': _lazy('Water'),

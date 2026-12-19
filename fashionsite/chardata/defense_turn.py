@@ -1100,14 +1100,34 @@ def _not_counted(char_class, char_level, game_version, levels):
     return out
 
 
-def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=False, levels=None,
-                        modifiers=None, standing=None):
-    """The turn of most HP restored plus shield points on the caster, None for a version without rows or a sourced rule."""
+def _rules_and_steal_share(game_version):
+    """(combat rules, share of the damage a steal heals), None for a version without rows or a sourced rule, the share None where it is not known."""
     rules = combat_rules.load_rules(game_version) if defense_rows(game_version) else None
     if rules is None or combat_rules.UNKNOWN in (rules.field('heal_stages'), rules.field('shield_rules')):
         return None
     share = rules.field('steal_heal_share')
-    share = None if share == combat_rules.UNKNOWN else share
+    return rules, None if share == combat_rules.UNKNOWN else share
+
+
+def turn_before_the_search(stats, char_class, char_level, game_version):
+    """best_defensive_turn without its casts: the rows listed apart, a few of which the search may still count."""
+    found = _rules_and_steal_share(game_version)
+    if found is None:
+        return None
+    _rules, share = found
+    stats = dict(dict.fromkeys(READ_STATS, 0), **stats)
+    listed, _left_out = listed_apart(char_class, char_level, game_version, stats, steals=bool(share))
+    return {'hp': 0, 'shield': 0, 'casts': [], 'assumed': (), 'ap_back': 0, 'steals': {'counted': bool(share)},
+            'apart': listed}
+
+
+def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=False, levels=None,
+                        modifiers=None, standing=None):
+    """The turn of most HP restored plus shield points on the caster, None for a version without rows or a sourced rule."""
+    found = _rules_and_steal_share(game_version)
+    if found is None:
+        return None
+    rules, share = found
     stats = dict(dict.fromkeys(READ_STATS, 0), **stats)
     known = _class_casts(char_class, char_level, game_version, crit, levels, modifiers, bool(share))
     starts = turn_starts(known, ap)

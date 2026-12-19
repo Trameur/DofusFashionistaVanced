@@ -161,6 +161,15 @@
     overflow: hidden;
 }
 
+#best-defense.is-waiting :is(li, .best-combo-later, .best-combo-conditional, .best-combo-note) {
+    visibility: hidden;
+}
+
+#best-defense.is-waiting .best-combo-casts li:first-child {
+    visibility: visible;
+    opacity: .75;
+}
+
 .best-combo-head {
     display: flex;
     justify-content: space-between;

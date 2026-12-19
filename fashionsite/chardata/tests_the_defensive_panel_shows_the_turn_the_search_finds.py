@@ -1,22 +1,18 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The spells page's defensive panel shows the total best_defensive_turn finds, keeps ally rows out of it, and exists for every version but Dofus Retro."""
-import io
 import json
 import os
-import re
 import tempfile
 from types import SimpleNamespace
 from unittest import mock
 
 from django.core.cache import caches
-from django.template import Context, Template
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 
 from chardata import defense_turn, spells_view
 from chardata.tests_a_defensive_turn_counts_only_what_lands_on_the_caster import (CLASS, HEAL, LEVEL, SHIELD,
                                                                                   STATS, _begun, _entry)
-
-TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'chardata', 'spells.html')
 
 
 class _Solution(object):
@@ -130,10 +126,7 @@ class OnlyTheVersionsWithDefensiveRowsGetAPanelTest(SimpleTestCase):
 class ThePanelRendersWhatItIsGivenTest(SimpleTestCase):
 
     def _render(self, panel):
-        text = io.open(TEMPLATE, encoding='utf-8').read().replace('\r\n', '\n')
-        found = re.search(r'\n    \{% if best_defense %\}\n.*?\n    \{% endif %\}\n', text, re.S)
-        self.assertIsNotNone(found)
-        return Template('{% load i18n %}' + found.group(0)).render(Context({'best_defense': panel}))
+        return render_to_string('chardata/best_defense.html', {'best_defense': panel})
 
     def test_the_panel_shows_its_total_casts_and_ally_rows_and_nothing_without_a_turn(self):
         panel, _turn = _panel([_entry(1, [SHIELD], per_turn=1),

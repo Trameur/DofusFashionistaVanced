@@ -67,7 +67,7 @@ BUILD_PATHS = (
     '/options/%s/', '/exclusions/%s/', '/inclusions/%s/', '/wizard/%s/',
     '/solution/%s/', '/spells/%s/', '/fashion/%s/', '/tailoring/%s/', '/continuesearch/%s/', '/infeasible/%s/',
     '/keepclosest/%s/', '/searchagain/%s/', '/closestset/%s/',
-    '/best_combo/%s/', '/exchange/%s/', '/itemadd/%s/', '/itemexchange/%s/',
+    '/best_combo/%s/', '/best_defense/%s/', '/exchange/%s/', '/itemadd/%s/', '/itemexchange/%s/',
     '/loadproject/%s/', '/initbasestats/%s/',
     '/wizardgetsliders/%s/', '/workshop/solutioningredients/%s/',
     '/export/fashionista/%s/',

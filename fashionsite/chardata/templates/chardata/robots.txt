@@ -129,6 +129,10 @@ Disallow: /solution/
 Disallow: /*/solution/
 Disallow: /spells/
 Disallow: /*/spells/
+Disallow: /best_defense/
+Disallow: /*/best_defense/
+Disallow: /best_defense_linked/
+Disallow: /*/best_defense_linked/
 Disallow: /monster_targets/
 Disallow: /*/monster_targets/
 Disallow: /build_targets/
