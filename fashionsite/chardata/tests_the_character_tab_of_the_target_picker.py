@@ -222,11 +222,12 @@ class ACharacterTargetPayloadTests(TestCase):
                 self.assertIn('stages', data['best_combo'])
                 self.assertTrue(data['best_combo']['not_counted'])
 
-    def test_a_monster_target_carries_no_their_turn_and_no_build_fields(self):
+    def test_a_monster_target_carries_its_own_turn_and_no_build_fields(self):
         mine = _make_build(self.owner, 'dofus3', 'Mine-monster')
         monster_id, _names, grades = targets._monster_index('dofus3')[0][0]
         data = json.loads(self._post('dofus3', mine, 'm%d.%d' % (monster_id, grades[0][0])).content)
-        self.assertNotIn('their_turn', data)
+        self.assertEqual(('monster', grades[0][0]),
+                         (data['their_turn']['kind'], data['their_turn']['grade']))
         self.assertNotIn('kind', data['best_combo']['target'])
         self.assertEqual(monster_id, data['best_combo']['target']['monster_id'])
 

@@ -1,8 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """What a monster's spells hit for: the game's own dice, and those dice with a grade's characteristics."""
 
-import re
-
+from fashionistapulp.combat.target_masks import reaches_a_player
 from fashionistapulp.dofus_constants import raised_by_percent
 
 BEST_ELEMENT = -1
@@ -13,37 +12,34 @@ POWER = 'percent_damage_bonus'
 EVERY_ELEMENT_FLAT = 'damage_bonus'
 ATTACK_STATS = tuple(sorted(set(MAIN_STATS.values()) | set(FLAT_STATS.values())
                             | {POWER, EVERY_ELEMENT_FLAT}))
-CRITICAL_ONLY = 1
+NORMAL_ONLY, CRITICAL_ONLY = 0, 1
 ABSENT = '-'
-_ONE_MONSTER_ONLY = re.compile(r'F\d+$')
 
 
-def reaches_a_player(mask):
-    """Whether a hit lands on the caster's enemies: an upper case letter names them, except C (the
-    caster) and J (their summons), and F<id> keeps the hit to one monster."""
-    tokens = [token.strip() for token in mask.split(',')]
-    return (not any(_ONE_MONSTER_ONLY.match(token) for token in tokens)
-            and any(len(token) == 1 and token.isupper() and token not in 'CJ' for token in tokens))
+def struck_element(stats, element):
+    """The element a row hits in: the caster's highest characteristic on a best-element row."""
+    if element != BEST_ELEMENT:
+        return element
+    return max((1, 2, 3, 4), key=lambda each: stats[MAIN_STATS[each]])
 
 
 def hit_with(stats, element, kind, roll):
     """One roll raised by (element characteristic + Power) %, plus the damage bonuses."""
     if kind == 'fixed':
         return roll
-    if element == BEST_ELEMENT:
-        element = max((1, 2, 3, 4), key=lambda each: stats[MAIN_STATS[each]])
+    element = struck_element(stats, element)
     return max(raised_by_percent(roll, stats[MAIN_STATS[element]] + stats[POWER])
                + stats[EVERY_ELEMENT_FLAT] + stats[FLAT_STATS[element]], 0)
 
 
-def attack_stats(cursor, monster_id):
+def attack_stats(cursor, monster_id, columns=ATTACK_STATS):
     """{grade: {column: value}}, empty when the version's game files leave out one of the terms."""
     present = {row[1] for row in cursor.execute('PRAGMA table_info(monster_grades)')}
-    if not present.issuperset(ATTACK_STATS):
+    if not present.issuperset(columns):
         return {}
     rows = cursor.execute('SELECT grade, %s FROM monster_grades WHERE monster_ankama_id = ?'
-                          % ', '.join(ATTACK_STATS), (monster_id,)).fetchall()
-    return {row[0]: dict(zip(ATTACK_STATS, row[1:])) for row in rows if None not in row}
+                          % ', '.join(columns), (monster_id,)).fetchall()
+    return {row[0]: dict(zip(columns, row[1:])) for row in rows if None not in row}
 
 
 def _rows_by_spell_grade(cursor, spell_ids):

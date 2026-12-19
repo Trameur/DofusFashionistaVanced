@@ -264,7 +264,16 @@
             </div>
             <p class="best-combo-hp-share best-combo-their-share" hidden></p>
             <ol class="best-combo-their-casts"></ol>
+            <div class="best-combo-later" hidden>
+                <span class="best-combo-later-title">{% trans "Lands later, not in the total above:" %}</span>
+                <ul class="best-combo-later-rows"></ul>
+            </div>
+            <div class="best-combo-conditional" hidden>
+                <span class="best-combo-conditional-title">{% trans "Not in the total, it depends on the fight:" %}</span>
+                <ul class="best-combo-conditional-rows"></ul>
+            </div>
             <p class="best-combo-their-note">{% trans "Their turn uses no buffs and the default spell levels." %}</p>
+            <ul class="best-combo-their-notes" hidden></ul>
         </div>
         <ul class="best-combo-target-notes" hidden></ul>{% endif %}
     </div>
@@ -1961,7 +1970,7 @@
                     });
                     list.append(item);
                 });
-                var later = panel.find('.best-combo-later');
+                var later = panel.children('.best-combo-later');
                 var lateRows = combo.later || [];
                 var lateList = later.find('.best-combo-later-rows').empty();
                 later.attr('hidden', lateRows.length ? null : 'hidden');
@@ -1977,7 +1986,7 @@
                         .text(extra.label).appendTo(line);
                     lateList.append(line);
                 });
-                var conditional = panel.find('.best-combo-conditional');
+                var conditional = panel.children('.best-combo-conditional');
                 var extras = combo.conditional || [];
                 var rows = conditional.find('.best-combo-conditional-rows').empty();
                 conditional.attr('hidden', extras.length ? null : 'hidden');
@@ -2295,7 +2304,8 @@
             return;
         }
         block.find('.best-combo-their-total')
-             .text(fillText(panel.data('their-total'), {name: their.name, total: their.total}));
+             .text(their.total === null ? their.name
+                   : fillText(panel.data('their-total'), {name: their.name, total: their.total}));
         var share = block.find('.best-combo-their-share');
         if (their.hp_share === null || their.hp_share === undefined) {
             share.attr('hidden', 'hidden').text('');
@@ -2306,8 +2316,10 @@
         }
         $.each(their.casts, function(i, cast) {
             var line = $("<div class='best-combo-cast-line'></div>");
-            $("<img class='best-combo-icon'>").attr('src', cast.image_url)
-                .attr('alt', cast.name).appendTo(line);
+            if (cast.image_url) {
+                $("<img class='best-combo-icon'>").attr('src', cast.image_url)
+                    .attr('alt', cast.name).appendTo(line);
+            }
             $("<span class='best-combo-name'></span>").text(cast.name).appendTo(line);
             if (cast.limit_mark) {
                 $("<span class='best-combo-limit-mark'></span>").text(cast.limit_mark)
@@ -2323,8 +2335,26 @@
             $("<span class='best-combo-running'></span>").text(cast.running).appendTo(line);
             var item = $("<li></li>").append(line).appendTo(list);
             if (cast.note) {
-                $("<div class='best-combo-cast-note'></div>").text(cast.note).appendTo(item);
+                $("<div class='best-combo-cast-note'></div>").text(cast.note)
+                    .toggleClass('best-combo-cast-note-plain', !cast.image_url).appendTo(item);
             }
+        });
+        $.each(['later', 'conditional'], function(i, part) {
+            var rows = their.kind === 'monster' ? their[part] : [];
+            var box = block.find('.best-combo-' + part).attr('hidden', rows.length ? null : 'hidden');
+            var places = box.find('.best-combo-' + part + '-rows').empty();
+            $.each(rows, function(j, extra) {
+                var line = $("<li></li>").appendTo(places);
+                $("<span class='best-combo-name'></span>").text(extra.name).appendTo(line);
+                $("<span class='best-combo-damage'></span>").text('+' + extra.damage).appendTo(line);
+                $("<span class='best-combo-conditional-label'></span>").text(extra.label).appendTo(line);
+            });
+        });
+        block.find('.best-combo-their-note').attr('hidden', their.notes ? 'hidden' : null);
+        var notes = block.find('.best-combo-their-notes').empty()
+            .attr('hidden', their.notes ? null : 'hidden');
+        $.each(their.notes || [], function(i, note) {
+            $("<li></li>").text(note).appendTo(notes);
         });
         block.removeAttr('hidden');
     }

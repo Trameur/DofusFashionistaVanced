@@ -1,0 +1,237 @@
+# Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
+"""The strongest turn of a monster grade on a build, from the game's own dice, characteristics and limits."""
+
+import re
+from collections import namedtuple
+
+from chardata.monster_damage import (ATTACK_STATS, CRITICAL_ONLY, NORMAL_ONLY, hit_with,
+                                     struck_element)
+from chardata.monster_damage import attack_stats as stats_by_grade
+from chardata.spell_combo import cast_limit, crit_chance
+from chardata.targets import _connect, _table_columns
+from fashionistapulp.combat.mitigation import expected_hit, needs_every_roll
+from fashionistapulp.combat.rules import load_rules
+from fashionistapulp.combat.target_masks import CONDITION, NEVER, why_it_misses_a_player
+from fashionistapulp.dofus_constants import AIR, EARTH, FIRE, NEUTRAL, WATER
+
+TARGET_ELEMENTS = {0: NEUTRAL, 1: EARTH, 2: FIRE, 3: WATER, 4: AIR}
+TURN_STATS = ATTACK_STATS + ('action_points', 'critical_hit_bonus', 'critical_damage_bonus')
+TURN_BEGIN, TURN_END, LATER_TURN, TRIGGER = 'turn_begin', 'turn_end', 'later_turn', 'trigger'
+OWN_TURN = {'TB': TURN_BEGIN, 'TE': TURN_END}
+SHARES, RELAYS, SIDES, CONDITIONS = 'shares', 'relays', 'sides', 'conditions'
+UNCOUNTED = (SHARES, RELAYS, SIDES, CONDITIONS)
+WHOLE_MAP = 63
+_STATE_TEST = re.compile(r'HS([=!])(\d+)')
+_INNERMOST = re.compile(r'\(([01&|]+)\)')
+_READ = re.compile(r'[01](?:[&|][01])*')
+_ZONE = re.compile(r'(.)(\d*)(?:,(\d+))?')
+
+Row = namedtuple('Row', 'kind element low high misses when chance zone critical')
+Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows')
+Cast = namedtuple('Cast', 'spell now apart kills drawn')
+Turn = namedtuple('Turn', 'ap casts needs_state uncounted')
+
+
+def when_it_lands(triggers, delay):
+    """None for a hit on cast, else what it waits for."""
+    codes = set((triggers or 'I').split('|'))
+    if 'I' in codes or codes <= set(OWN_TURN):
+        if delay:
+            return LATER_TURN
+        return None if 'I' in codes else OWN_TURN[min(codes)]
+    return TRIGGER
+
+
+def distances(zone):
+    """(nearest, farthest) cell from the aimed one a zone holds."""
+    shape, size, inner = _ZONE.match(zone or 'P').groups()
+    size, inner = int(size or 0), int(inner or 0)
+    if shape in 'aA':
+        return 0, WHOLE_MAP
+    if shape == 'P':
+        return 0, 0
+    if shape == 'O':
+        return size, size
+    if shape in 'Q#':
+        return max(inner, 1), size
+    return (inner if shape in 'CX+T*G' else 0), size
+
+
+def _any_way(text):
+    return any('0' not in way for way in text.split('|'))
+
+
+def meets(criterion, states):
+    """Whether a fighter holding these states may cast under this criterion."""
+    if not criterion:
+        return True
+    text = _STATE_TEST.sub(
+        lambda test: '%d' % ((int(test.group(2)) in states) == (test.group(1) == '=')), criterion)
+    while _INNERMOST.search(text):
+        text = _INNERMOST.sub(lambda inner: '%d' % _any_way(inner.group(1)), text)
+    return bool(_READ.fullmatch(text)) and _any_way(text)
+
+
+def read_spells(cursor, game_version, monster_id, grade, stats, language):
+    """[Spell] the grade casts, and the states it holds all fight."""
+    limits = _table_columns(cursor, 'monster_spell_levels')
+    held = ()
+    if _table_columns(cursor, 'monster_starting_states'):
+        row = cursor.execute('SELECT states FROM monster_starting_states '
+                             'WHERE monster_ankama_id = ? AND grade = ?',
+                             (monster_id, grade)).fetchone()
+        held = tuple(int(state) for state in row[0].split(',')) if row else ()
+    cast_at = {}
+    for spell_id, mapping in cursor.execute(
+            'SELECT spell_ankama_id, grade_mapping FROM monster_spells '
+            'WHERE monster_ankama_id = ? ORDER BY position', (monster_id,)):
+        grades = [int(part) for part in (mapping or '').split(',') if part.isdigit()]
+        if 0 < grade <= len(grades) and grades[grade - 1]:
+            cast_at[spell_id] = grades[grade - 1]
+    places = ','.join('?' * len(cast_at))
+    names = {}
+    for spell_id, name in cursor.execute(
+            "SELECT spell_ankama_id, name FROM monster_spell_names WHERE language IN ('en', ?) "
+            "AND spell_ankama_id IN (%s) ORDER BY language = 'en' DESC" % places,
+            [language] + list(cast_at)):
+        names[spell_id] = name
+    rows = {}
+    for (spell_id, spell_grade, kind, element, low, high, mask, triggers, delay, chance, zone,
+         critical) in cursor.execute(
+            'SELECT spell_ankama_id, grade, kind, element, dice_num, dice_side, target_mask, '
+            'triggers, delay, random, zone, critical FROM monster_spell_damage '
+            'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id, position' % places,
+            list(cast_at)):
+        if cast_at[spell_id] == spell_grade:
+            rows.setdefault(spell_id, []).append(Row(
+                kind, element, low, max(low, high),
+                why_it_misses_a_player(mask, monster_id, held),
+                when_it_lands(triggers, delay), chance / 100.0 if chance else 1.0, zone, critical))
+    spells = []
+    for (spell_id, spell_grade, cost, per_turn, per_target, interval, cooldown, crit, criterion,
+         relays) in cursor.execute(
+            'SELECT spell_ankama_id, grade, ap_cost, max_per_turn, max_per_target, cast_interval, '
+            'initial_cooldown, critical_chance, %s FROM monster_spell_levels '
+            'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id' % (
+                ', '.join(column if column in limits else 'NULL'
+                          for column in ('states_criterion', 'relays_damage')), places),
+            list(cast_at)):
+        if cast_at[spell_id] == spell_grade:
+            spells.append(Spell(
+                spell_id, names.get(spell_id) or '#%d' % spell_id, cost or 0,
+                cast_limit(per_turn, per_target, interval), max(cooldown or 0, 0),
+                crit_chance(crit, {'ch': stats['critical_hit_bonus']}, game_version),
+                criterion, bool(relays), rows.get(spell_id, [])))
+    return spells, frozenset(held)
+
+
+def mean_hit(stats, row, critical, target, rules):
+    """One row's mean damage on the target, through the stages its version's record applies."""
+    element = TARGET_ELEMENTS[struck_element(stats, row.element)]
+    bonus = stats['critical_damage_bonus'] if critical and row.kind != 'fixed' else 0
+    rolls = (range(row.low, row.high + 1) if needs_every_roll(rules) else (row.low, row.high))
+    return row.chance * expected_hit(
+        [hit_with(stats, row.element, row.kind, roll) + bonus for roll in rolls],
+        target.percent_of(element, attacker_is_player=False), rules,
+        target.flat_of(element, critical, attacker_is_player=False))
+
+
+def one_cast(spell, stats, target, rules):
+    """The Cast of a spell from where its rows hit the target hardest, all on one cell."""
+    hits = [row for row in spell.rows if row.kind != 'other' and row.misses is None]
+    faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
+    if spell.crit:
+        # Natural Attack can crit and lists no critical hit: its plain one stands in
+        critical = [row for row in hits if row.critical != NORMAL_ONLY]
+        faces.append((spell.crit, True, critical or faces[0][2]))
+    means = [(weight * mean_hit(stats, row, critical, target, rules), row)
+             for weight, critical, rows in faces for row in rows]
+    best = (0.0, 0.0, {})
+    for distance in sorted({distances(row.zone)[0] for _mean, row in means}):
+        now, apart = 0.0, {}
+        for mean, row in means:
+            nearest, farthest = distances(row.zone)
+            if nearest <= distance <= farthest:
+                if row.when is None:
+                    now += mean
+                else:
+                    apart[row.when] = apart.get(row.when, 0.0) + mean
+        best = max(best, (now, sum(apart.values()), apart), key=lambda each: each[:2])
+    landing = [row for _mean, row in means if row.when is None]
+    kills = bool(target.hp) and any(row.low >= target.hp and row.chance == 1 for row in landing)
+    return Cast(spell._replace(limit=1) if kills else spell, best[0],
+                {when: mean for when, mean in best[2].items() if mean}, kills,
+                any(row.chance < 1 for row in landing))
+
+
+def fill_turn(options, ap):
+    """{option index: casts} worth the most within the AP; options are (cost, limit or None, worth),
+    worth any tuple of whole numbers added and compared in order. A free option is cast to its limit."""
+    width = len(options[0][2]) if options else 0
+    best = [((0,) * width, ())] * (ap + 1)
+    for index, (cost, limit, worth) in enumerate(options):
+        if not cost:
+            limit = limit or 1
+            best = [(tuple(a + limit * b for a, b in zip(total, worth)), counts + ((index, limit),))
+                    for total, counts in best]
+            continue
+        filled = []
+        for left in range(ap + 1):
+            most = left // cost if limit is None else min(limit, left // cost)
+            found = best[left]
+            for casts in range(1, most + 1):
+                total, counts = best[left - casts * cost]
+                total = tuple(a + casts * b for a, b in zip(total, worth))
+                if total > found[0]:
+                    found = (total, counts + ((index, casts),))
+            filled.append(found)
+        best = filled
+    return dict(best[ap][1])
+
+
+def _uncounted(spells):
+    found = set()
+    for spell in spells:
+        if spell.relays:
+            found.add(RELAYS)
+        for row in spell.rows:
+            if row.misses == NEVER:
+                found.add(SIDES)
+            elif row.kind == 'other':
+                found.add(SHARES)
+            elif row.misses == CONDITION:
+                found.add(CONDITIONS)
+    return [reason for reason in UNCOUNTED if reason in found]
+
+
+def strongest_turn(spells, held, stats, target, rules):
+    """The Turn that deals the most at once to the target, then the most later."""
+    ap = max(stats['action_points'], 0)
+    within = [spell for spell in spells if spell.cost <= ap]
+    castable = [spell for spell in within if meets(spell.criterion, held)]
+    hitting = [cast for cast in (one_cast(spell, stats, target, rules) for spell in within)
+               if cast.now or cast.apart]
+    ready = [cast for cast in hitting if meets(cast.spell.criterion, held)]
+    options = [(cast.spell.cost, cast.spell.limit,
+                (round(cast.now * 1000000), round(sum(cast.apart.values()) * 1000000)))
+               for cast in ready]
+    played = [(ready[index], times) for index, times in fill_turn(options, ap).items()]
+    played.sort(key=lambda each: (-each[0].now, -sum(each[0].apart.values()), each[0].spell.name))
+    return Turn(ap, played, [cast.spell.name for cast in hitting if cast not in ready],
+                _uncounted(castable))
+
+
+def monster_turn(game_version, monster_id, grade, target, language='en'):
+    """The Turn of a monster grade on a build target, None when the game files leave out a term."""
+    conn = _connect(game_version)
+    if conn is None:
+        return None
+    try:
+        cursor = conn.cursor()
+        stats = stats_by_grade(cursor, monster_id, TURN_STATS).get(grade)
+        if stats is None or not _table_columns(cursor, 'monster_spell_damage'):
+            return None
+        spells, held = read_spells(cursor, game_version, monster_id, grade, stats, language)
+    finally:
+        conn.close()
+    return strongest_turn(spells, held, stats, target, load_rules(game_version))

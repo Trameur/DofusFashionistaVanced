@@ -8206,6 +8206,60 @@ msgstr "Ce tour retire %(percent)s%% de tes PV"
 msgid "This turn takes more than all of your HP"
 msgstr "Ce tour retire plus que la totalité de tes PV"
 
+#: chardata/duels.py
+msgid "The game files do not give this monster's Power or damage bonuses, so its turn on you is not shown."
+msgstr "Les fichiers du jeu ne donnent ni la Puissance ni les bonus de dommages de ce monstre, donc son tour sur toi n'est pas affiché."
+
+#: chardata/duels.py
+msgid "No spell of this grade hits you directly."
+msgstr "Aucun sort de ce grade ne te frappe directement."
+
+#: chardata/duels.py
+msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
+msgstr "Son tour le plus fort avec des jets moyens, tous ses sorts relançables et tous ses coups sur toi. Ses invocations, ses boosts, ses soins et ses états ne sont pas comptés."
+
+#: chardata/duels.py
+#, python-format
+msgid "Left out, this grade does not start the fight in the state they need: %(spells)s."
+msgstr "Laissés de côté, ce grade ne commence pas le combat dans l'état qu'ils demandent : %(spells)s."
+
+#: chardata/duels.py
+#, python-format
+msgid "Not counted for this grade: %(hits)s."
+msgstr "Pas compté pour ce grade : %(hits)s."
+
+#: chardata/duels.py
+msgid "hits read on HP, AP or MP"
+msgstr "les coups calculés sur les PV, les PA ou les PM"
+
+#: chardata/duels.py
+msgid "hits through a glyph, a trap or another spell"
+msgstr "les coups passant par un glyphe, un piège ou un autre sort"
+
+#: chardata/duels.py
+msgid "hits that never land on a player"
+msgstr "les coups qui ne touchent jamais un joueur"
+
+#: chardata/duels.py
+msgid "hits that wait for a state or an HP level"
+msgstr "les coups qui attendent un état ou un seuil de PV"
+
+#: chardata/duels.py
+msgid "its dice alone exceed your HP, so it counts once"
+msgstr "ses dés seuls dépassent tes PV, donc il compte une fois"
+
+#: chardata/duels.py
+msgid "drawn at random: each hit counts at its odds"
+msgstr "tiré au hasard : chaque coup compte selon ses chances"
+
+#: chardata/duels.py
+msgid "not on the first turn"
+msgstr "pas au premier tour"
+
+#: chardata/spells_view.py
+msgid "only when something in the fight sets it off"
+msgstr "seulement si quelque chose le déclenche pendant le combat"
+
 #: chardata/templates/chardata/spells.html
 msgid "Their turn uses no buffs and the default spell levels."
 msgstr "Leur tour n'utilise aucun buff et les niveaux de sorts par défaut."

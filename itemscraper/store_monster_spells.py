@@ -35,8 +35,11 @@ if CURRENT_DIR not in sys.path:
 from version_tags import latest_tag as _latest_tag  # noqa: E402  (sys.path set above)
 from untranslated_tag import clean_description, clean_display_name  # noqa: E402
 from get_spells import (  # noqa: E402
-    BEST_ELEMENT_DESCRIPTION_TOKENS, CLIENT_ONLY_FLAG, ELEMENT_ID_TO_TOKEN,
-    _ELEMENT_EFFECT_IDS, _unwrap_array, effect_id_of)
+    BEST_ELEMENT_DESCRIPTION_TOKENS, BOMB_EFFECT_ID, CLIENT_ONLY_FLAG, ELEMENT_ID_TO_TOKEN,
+    PLACED_BY_EFFECT, _ELEMENT_EFFECT_IDS, _unwrap_array, effect_id_of)
+if os.path.join(ROOT, 'fashionistapulp') not in sys.path:
+    sys.path.append(os.path.join(ROOT, 'fashionistapulp'))
+from fashionistapulp.combat.target_masks import mask_tokens, reaches_a_player  # noqa: E402
 
 RAW_ROOT = os.path.join(CURRENT_DIR, 'raw')
 DB_FILES = {
@@ -359,9 +362,24 @@ def _zone(row):
     return '%s%s' % (chr(zone['shape']), sizes)
 
 
+def draw_chances(rows):
+    """The % odds each row lands: 0 when no draw decides it. One draw picks a row, and the rows
+    sharing its group land with it; group 0 is no group."""
+    weights = [row.get('random') or 0 for row in rows]
+    total = sum(weights)
+    groups = {}
+    for row, weight in zip(rows, weights):
+        if weight:
+            groups[row.get('group')] = groups.get(row.get('group'), 0) + weight
+    return [0 if not weight else round(
+        100.0 * (groups[row['group']] if row.get('group') else weight) / total, 2)
+        for row, weight in zip(rows, weights)]
+
+
 def _hits(rows, kinds, effects, monsters):
     hits = []
-    for row in _unwrap_array(rows):
+    rows = _unwrap_array(rows)
+    for row, chance in zip(rows, draw_chances(rows)):
         effect_id = effect_id_of(row)
         if (not kinds.get(effect_id) or _is_client_only(row)
                 or _targets_nobody(row.get('targetMask'), monsters)):
@@ -372,8 +390,72 @@ def _hits(rows, kinds, effects, monsters):
             element if element in ELEMENT_ID_TO_TOKEN else BEST_ELEMENT,
             row.get('diceNum') or 0, row.get('diceSide') or 0, row.get('targetMask') or '',
             row.get('triggers') or '', row.get('duration') or 0, row.get('delay') or 0,
-            int(round(row.get('random') or 0)), _zone(row)))
+            chance, _zone(row)))
     return hits
+
+
+GIVES_STATE, REMOVES_STATE = 950, 951
+WHOLE_FIGHT = -1
+CASTER_LETTERS = frozenset('Cca')
+
+
+def effects_running_a_spell(effects, entries):
+    """The effects whose text is only the name of the spell they run."""
+    return frozenset(effect_id for effect_id, effect in effects.items()
+                     if (entries.get(str(effect.get('descriptionId'))) or '').strip() == '#1')
+
+
+def _level_at(spell_id, grade, spells, levels):
+    for level_id in _unwrap_array((spells.get(spell_id) or {}).get('spellLevels')):
+        level = levels.get(level_id)
+        if level and level.get('grade') == grade:
+            return level
+    return None
+
+
+def relays_damage(level, kinds, runs, spells, levels, seen=frozenset()):
+    """Whether a spell this grade runs, or the glyph or trap it places, hits a player."""
+    for key in ('effects', 'criticalEffect'):
+        for row in _unwrap_array(level.get(key)):
+            effect_id = effect_id_of(row)
+            if _is_client_only(row) or not (effect_id in runs or (
+                    effect_id in PLACED_BY_EFFECT and effect_id != BOMB_EFFECT_ID)):
+                continue
+            child = _level_at(row.get('diceNum'), row.get('diceSide'), spells, levels)
+            if child is None or child['id'] in seen:
+                continue
+            if any(kinds.get(effect_id_of(hit)) and not _is_client_only(hit)
+                   and reaches_a_player(hit.get('targetMask'))
+                   for hits in ('effects', 'criticalEffect') for hit in _unwrap_array(child.get(hits))):
+                return True
+            if relays_damage(child, kinds, runs, spells, levels, seen | {child['id']}):
+                return True
+    return False
+
+
+def _surely_on_the_caster(row):
+    tokens = mask_tokens(row.get('targetMask'))
+    return (row.get('triggers') == 'I' and not row.get('delay') and not row.get('random')
+            and not _is_client_only(row) and bool(CASTER_LETTERS & set(tokens))
+            and all(len(token) == 1 for token in tokens))
+
+
+def starting_states(level, runs, spells, levels, seen=frozenset(), held=None):
+    """The states a monster's starting spell puts on it for the whole fight."""
+    held = set() if held is None else held
+    for row in _unwrap_array(level.get('effects')):
+        if not _surely_on_the_caster(row):
+            continue
+        effect_id = effect_id_of(row)
+        if effect_id == GIVES_STATE and row.get('duration') == WHOLE_FIGHT:
+            held.add(row['value'])
+        elif effect_id == REMOVES_STATE:
+            held.discard(row['value'])
+        elif effect_id in runs:
+            child = _level_at(row.get('diceNum'), row.get('diceSide'), spells, levels)
+            if child is not None and child['id'] not in seen:
+                starting_states(child, runs, spells, levels, seen | {child['id']}, held)
+    return held
 
 
 def damage_rows(level, kinds, effects, monsters):
@@ -422,7 +504,8 @@ def main():
     print('%s: %d monsters in db' % (args.game_version, len(known)))
 
     for table in ('monster_spells', 'monster_spell_names', 'monster_spell_levels',
-                  'monster_spell_grade_descriptions', 'monster_spell_damage'):
+                  'monster_spell_grade_descriptions', 'monster_spell_damage',
+                  'monster_starting_states'):
         cursor.execute('DROP TABLE IF EXISTS %s' % table)
     cursor.execute("""
         CREATE TABLE monster_spells (
@@ -452,6 +535,8 @@ def main():
             cast_interval INTEGER,
             initial_cooldown INTEGER,
             critical_chance INTEGER,
+            states_criterion TEXT,
+            relays_damage INTEGER NOT NULL,
             PRIMARY KEY (spell_ankama_id, grade)
         )""")
     cursor.execute("""
@@ -469,7 +554,7 @@ def main():
             triggers TEXT NOT NULL,
             duration INTEGER NOT NULL,
             delay INTEGER NOT NULL,
-            random INTEGER NOT NULL,
+            random REAL NOT NULL,
             zone TEXT,
             PRIMARY KEY (spell_ankama_id, grade, position)
         )""")
@@ -481,7 +566,15 @@ def main():
             description TEXT NOT NULL,
             PRIMARY KEY (spell_ankama_id, grade, language)
         )""")
+    cursor.execute("""
+        CREATE TABLE monster_starting_states (
+            monster_ankama_id INTEGER NOT NULL,
+            grade INTEGER NOT NULL,
+            states TEXT NOT NULL,
+            PRIMARY KEY (monster_ankama_id, grade)
+        )""")
 
+    runs = effects_running_a_spell(effects, labels['en'])
     used = set()
     linked = 0
     unknown = set()
@@ -502,6 +595,13 @@ def main():
                  ','.join(str(grade) for grade in grades)))
             used.add(spell_id)
             linked += 1
+        for grade in _unwrap_array(monster.get('grades')):
+            level = levels.get(grade.get('startingSpellId'))
+            states = starting_states(level, runs, spells, levels) if level else ()
+            if states:
+                cursor.execute(
+                    'INSERT OR REPLACE INTO monster_starting_states VALUES (?, ?, ?)',
+                    (monster_id, grade['grade'], ','.join(str(state) for state in sorted(states))))
 
     monster_names = {
         language: {mid: labels[language].get(str(monster.get('nameId')))
@@ -541,11 +641,12 @@ def main():
             if not level:
                 continue
             cursor.execute(
-                'INSERT OR REPLACE INTO monster_spell_levels VALUES (%s)' % ', '.join('?' * 10),
+                'INSERT OR REPLACE INTO monster_spell_levels VALUES (%s)' % ', '.join('?' * 12),
                 (spell_id, level.get('grade'), level.get('apCost'),
                  level.get('minRange'), level.get('range'), level['maxCastPerTurn'],
                  level['maxCastPerTarget'], level['minCastInterval'], level['initialCooldown'],
-                 level['criticalHitProbability']))
+                 level['criticalHitProbability'], level['statesCriterion'] or None,
+                 int(relays_damage(level, kinds, runs, spells, levels))))
             priced += 1
             for position, (critical, hit) in enumerate(
                     damage_rows(level, kinds, effects, monster_names['en'])):

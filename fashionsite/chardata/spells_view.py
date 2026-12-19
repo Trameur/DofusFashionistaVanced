@@ -1555,7 +1555,7 @@ def _best_combo_response(request, char):
         target, refused = None, 'unreadable'
         combo = _best_combo(*arguments, target_states=choices, **extras)
     response = {'best_combo': combo}
-    if target is not None and target.kind == 'build':
+    if target is not None and target.kind in ('build', 'monster'):
         from chardata.duels import their_turn
         try:
             response['their_turn'] = their_turn(char, solution, target, game_version,
@@ -1955,6 +1955,7 @@ _CONDITIONAL_LABELS = {
         _lazy("only on a target that has Telefrag, then on the spell's next "
               "casts for 3 turns"),
     'trap': _lazy("only when an enemy sets off the trap"),
+    'trigger': _lazy('only when something in the fight sets it off'),
     'trap_damage': _lazy("only if the target suffers trap damage"),
     'telefrag_generated':
         _lazy("only each time a Telefrag is generated while the spell's effect lasts"),

@@ -126,7 +126,7 @@ class ADuelTests(SimpleTestCase):
             self._post(version, 'A', 'B', builds)
         self.assertEqual([('Build A', 'Build B'), ('Build B', 'Build A')], calls)
 
-    def test_a_monster_target_has_no_reverse_turn(self):
+    def test_a_monster_target_answers_with_its_own_turn_and_no_source_build(self):
         version = 'dofus3'
         set_current_game_version(version)
         char, solution = self._builds(version)['A']
@@ -137,7 +137,7 @@ class ADuelTests(SimpleTestCase):
         request.game_version = version
         with mock.patch.object(spells_view, 'get_solution', return_value=solution):
             payload = json.loads(spells_view._best_combo_response(request, char).content)
-        self.assertNotIn('their_turn', payload)
+        self.assertEqual('monster', payload['their_turn']['kind'])
         self.assertIn('target', payload['best_combo'])
         target, refused = read_target(version, 'm%d.%d' % (monster_id, grades[0][0]))
         self.assertEqual(('', 'monster'), (refused, target.kind))

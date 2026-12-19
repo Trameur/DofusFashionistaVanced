@@ -8152,6 +8152,60 @@ msgstr "Diese Runde nimmt %(percent)s%% deiner LP"
 msgid "This turn takes more than all of your HP"
 msgstr "Diese Runde nimmt mehr als alle deine LP"
 
+#: chardata/duels.py
+msgid "The game files do not give this monster's Power or damage bonuses, so its turn on you is not shown."
+msgstr "Die Spieldateien nennen weder die Kraft noch die Schadensboni dieses Monsters, daher wird seine Runde gegen dich nicht angezeigt."
+
+#: chardata/duels.py
+msgid "No spell of this grade hits you directly."
+msgstr "Kein Zauber dieses Grades trifft dich direkt."
+
+#: chardata/duels.py
+msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
+msgstr "Seine stärkste Runde bei durchschnittlichen Würfen, alle Zauber einsatzbereit und alle Treffer auf dir. Seine Beschwörungen, Verstärkungen, Heilungen und Zustände zählen nicht."
+
+#: chardata/duels.py
+#, python-format
+msgid "Left out, this grade does not start the fight in the state they need: %(spells)s."
+msgstr "Ausgelassen, dieser Grad beginnt den Kampf nicht in dem Zustand, den sie brauchen: %(spells)s."
+
+#: chardata/duels.py
+#, python-format
+msgid "Not counted for this grade: %(hits)s."
+msgstr "Für diesen Grad nicht gezählt: %(hits)s."
+
+#: chardata/duels.py
+msgid "hits read on HP, AP or MP"
+msgstr "Treffer, die von LP, AP oder BP abhängen"
+
+#: chardata/duels.py
+msgid "hits through a glyph, a trap or another spell"
+msgstr "Treffer über eine Glyphe, eine Falle oder einen anderen Zauber"
+
+#: chardata/duels.py
+msgid "hits that never land on a player"
+msgstr "Treffer, die nie einen Spieler treffen"
+
+#: chardata/duels.py
+msgid "hits that wait for a state or an HP level"
+msgstr "Treffer, die auf einen Zustand oder eine LP-Schwelle warten"
+
+#: chardata/duels.py
+msgid "its dice alone exceed your HP, so it counts once"
+msgstr "seine Würfel allein übersteigen deine LP, daher zählt er einmal"
+
+#: chardata/duels.py
+msgid "drawn at random: each hit counts at its odds"
+msgstr "zufällig gezogen: jeder Treffer zählt nach seiner Chance"
+
+#: chardata/duels.py
+msgid "not on the first turn"
+msgstr "nicht in der ersten Runde"
+
+#: chardata/spells_view.py
+msgid "only when something in the fight sets it off"
+msgstr "nur wenn etwas im Kampf es auslöst"
+
 #: chardata/templates/chardata/spells.html
 msgid "Their turn uses no buffs and the default spell levels."
 msgstr "Deren Runde nutzt keine Buffs und die Standardstufen der Zauber."

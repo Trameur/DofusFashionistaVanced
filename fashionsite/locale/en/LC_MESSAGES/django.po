@@ -7319,6 +7319,60 @@ msgstr ""
 msgid "This turn takes more than all of your HP"
 msgstr ""
 
+#: chardata/duels.py
+msgid "The game files do not give this monster's Power or damage bonuses, so its turn on you is not shown."
+msgstr ""
+
+#: chardata/duels.py
+msgid "No spell of this grade hits you directly."
+msgstr ""
+
+#: chardata/duels.py
+msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
+msgstr ""
+
+#: chardata/duels.py
+#, python-format
+msgid "Left out, this grade does not start the fight in the state they need: %(spells)s."
+msgstr ""
+
+#: chardata/duels.py
+#, python-format
+msgid "Not counted for this grade: %(hits)s."
+msgstr ""
+
+#: chardata/duels.py
+msgid "hits read on HP, AP or MP"
+msgstr ""
+
+#: chardata/duels.py
+msgid "hits through a glyph, a trap or another spell"
+msgstr ""
+
+#: chardata/duels.py
+msgid "hits that never land on a player"
+msgstr ""
+
+#: chardata/duels.py
+msgid "hits that wait for a state or an HP level"
+msgstr ""
+
+#: chardata/duels.py
+msgid "its dice alone exceed your HP, so it counts once"
+msgstr ""
+
+#: chardata/duels.py
+msgid "drawn at random: each hit counts at its odds"
+msgstr ""
+
+#: chardata/duels.py
+msgid "not on the first turn"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "only when something in the fight sets it off"
+msgstr ""
+
 #: chardata/templates/chardata/spells.html
 msgid "Their turn uses no buffs and the default spell levels."
 msgstr ""

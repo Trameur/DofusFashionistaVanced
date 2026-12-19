@@ -230,6 +230,10 @@
     padding-left: 34px;
 }
 
+.best-combo-cast-note-plain {
+    padding-left: 0;
+}
+
 .best-combo-icon {
     width: 26px;
     height: 26px;
@@ -708,7 +712,8 @@
     opacity: .75;
 }
 
-.best-combo-target-notes {
+.best-combo-target-notes,
+.best-combo-their-notes {
     margin: 4px 0 0 0;
     padding: 0 0 0 1.1em;
     font-size: .85em;

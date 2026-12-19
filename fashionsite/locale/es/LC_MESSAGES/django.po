@@ -8098,6 +8098,60 @@ msgstr "Este turno te quita el %(percent)s%% de tus PdV"
 msgid "This turn takes more than all of your HP"
 msgstr "Este turno te quita más que todos tus PdV"
 
+#: chardata/duels.py
+msgid "The game files do not give this monster's Power or damage bonuses, so its turn on you is not shown."
+msgstr "Los archivos del juego no dan la Potencia ni los bonus de daños de este monstruo, así que su turno contra ti no se muestra."
+
+#: chardata/duels.py
+msgid "No spell of this grade hits you directly."
+msgstr "Ningún hechizo de este grado te golpea directamente."
+
+#: chardata/duels.py
+msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
+msgstr "Su turno más fuerte con tiradas medias, todos sus hechizos disponibles y todos sus golpes contra ti. Sus invocaciones, mejoras, curas y estados no se cuentan."
+
+#: chardata/duels.py
+#, python-format
+msgid "Left out, this grade does not start the fight in the state they need: %(spells)s."
+msgstr "Descartados, este grado no empieza el combate en el estado que necesitan: %(spells)s."
+
+#: chardata/duels.py
+#, python-format
+msgid "Not counted for this grade: %(hits)s."
+msgstr "No contado para este grado: %(hits)s."
+
+#: chardata/duels.py
+msgid "hits read on HP, AP or MP"
+msgstr "los golpes calculados sobre los PdV, los PA o los PM"
+
+#: chardata/duels.py
+msgid "hits through a glyph, a trap or another spell"
+msgstr "los golpes a través de un glifo, una trampa u otro hechizo"
+
+#: chardata/duels.py
+msgid "hits that never land on a player"
+msgstr "los golpes que nunca alcanzan a un jugador"
+
+#: chardata/duels.py
+msgid "hits that wait for a state or an HP level"
+msgstr "los golpes que esperan un estado o un umbral de PdV"
+
+#: chardata/duels.py
+msgid "its dice alone exceed your HP, so it counts once"
+msgstr "sus dados solos superan tus PdV, así que cuenta una vez"
+
+#: chardata/duels.py
+msgid "drawn at random: each hit counts at its odds"
+msgstr "sacado al azar: cada golpe cuenta según su probabilidad"
+
+#: chardata/duels.py
+msgid "not on the first turn"
+msgstr "no en el primer turno"
+
+#: chardata/spells_view.py
+msgid "only when something in the fight sets it off"
+msgstr "solo si algo lo activa durante el combate"
+
 #: chardata/templates/chardata/spells.html
 msgid "Their turn uses no buffs and the default spell levels."
 msgstr "Su turno no usa buffs y usa los niveles de hechizo por defecto."
