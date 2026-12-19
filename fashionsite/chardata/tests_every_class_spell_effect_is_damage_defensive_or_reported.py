@@ -16,6 +16,7 @@ from chardata.spell_buffs import get_damage_spells_for_version
 from chardata.spell_combo import best_turn, castable_spells
 from chardata.spell_reference import get_spell_reference
 from fashionistapulp import dofus_constants
+from fashionistapulp.game_versions import main_game
 
 REPORTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                        'itemscraper', 'defense_report')
@@ -337,6 +338,19 @@ class TheTurnFollowsTheEffectsOfTheSpellsTest(SimpleTestCase):
         self.assertEqual([FIRST + 2], [found['spell_id'] for found in
                                        self.whole_turn(shield, giver)['not_counted']['ap_on_condition']])
 
+    def test_no_spell_is_cast_once_a_row_put_it_on_cooldown_for_the_turn(self):
+        low = self.spell(3, _effect('shield', 100, 0, 'C'), criterion='HS=1')
+        high = self.spell(4, _effect('shield', 300, 0, 'C'), criterion='HS=2')
+        for mask, value, more, shield in (('C', 1, {}, 600), ('C', 2, {}, 600), ('a', 1, {}, 600), ('C', 0, {}, 800),
+                                          ('g', 1, {}, 800), ('C,E9', 1, {}, 800), ('C', 1, {'triggers': 'TB'}, 800),
+                                          ('C', 1, {'flags': _generator().gds.CLIENT_ONLY_FLAG}, 800)):
+            stances = [self.spell(
+                number, _effect('', 0, 0, 'C', 951, value=other), _effect('state', 0, 0, 'C', 950, value=number, duration=1),
+                _effect('#1: cooldown set to #3', FIRST + other, 0, mask, 1045, value=value, **more), ap_cost=1, high=0)
+                for number, other in ((1, 2), (2, 1))]
+            with self.subTest(mask=mask, value=value, more=more):
+                self.assertEqual((0, shield), self.turn(*stances, low, high))
+
     def test_a_hole_in_the_files_stops_the_generator(self):
         generator = _generator()
         sound = self.spell(1, _effect('shield', 100, 0, 'C'))
@@ -484,6 +498,37 @@ class TheDamageModulesStayAsTheyAreTest(SimpleTestCase):
                 with self.subTest(version=version, char_class=char_class):
                     self.assertEqual(turns[0], turns[1])
                     self.assertGreater(turns[0][0], 0)
+
+
+class TheLocksOfTheClassSpellsTest(SimpleTestCase):
+
+    def test_a_mask_cast_over_another_locks_the_two_spells_of_the_mask_it_takes_off(self):
+        intrepid, tireless, psychopath = 13386, 13409, 13388
+        for version in defense_turn.VERSIONS:
+            if main_game(version) == 'touch':
+                continue
+            casts = {cast.spell_id: cast for cast in defense_turn._class_casts('Masqueraider', LEVEL, version)}
+            worn, = casts[intrepid].defence['self'].at(frozenset(), frozenset()).gives & (
+                casts[tireless].defence['self'].at(frozenset(), frozenset()).gives)
+            for states, locked in (((), set()), ((worn,), {intrepid, tireless})):
+                with self.subTest(version=version, states=states):
+                    self.assertEqual(locked, casts[psychopath].defence['self'].at(
+                        frozenset(states), frozenset()).locks)
+
+    def test_no_damage_turn_holds_a_spell_and_another_one_that_locks_it(self):
+        for version in defense_turn.VERSIONS:
+            locks = {(char_class, entry['spell_id'], arg)
+                     for char_class, entries in defense_turn.defense_rows(version).items() for entry in entries
+                     for part in entry['parts'] for _mine, _theirs, op, arg in part if op == 'lock'}
+            self.assertTrue(locks, version)
+            for char_class in {char_class for char_class, _by, _spell in locks}:
+                for level in range(10, LEVEL + 1, 10):
+                    casts = {cast.spell_id: cast for cast in castable_spells(char_class, level, version)}
+                    reached = [(by, spell) for found, by, spell in locks if found == char_class
+                               and by in casts and spell in casts]
+                    with self.subTest(version=version, char_class=char_class, level=level):
+                        self.assertEqual([], [(by, spell) for by, spell in reached
+                                              if by != spell or casts[spell].limit != 1])
 
 
 class AClassThatProtectsItselfGetsATurnTest(SimpleTestCase):

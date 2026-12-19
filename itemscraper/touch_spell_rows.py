@@ -24,7 +24,6 @@ INCURABLE_NAME = "insoignable"
 MARKUP = re.compile(r"<[^>]*>")
 
 RUNS_A_SPELL = "#1"
-SETS_A_COOLDOWN = 1045
 GIVES_STATE, REMOVES_STATE = 950, 951
 # A spell run on the fighter a row lands on, the caster of the first one not being kept
 RUNS_ON_THE_FIGHTER = 792
@@ -121,14 +120,13 @@ def effect_row(raw: Mapping[str, Any], metadata: Mapping[int, Mapping[str, Any]]
             "duration": raw.get("duration") or 0, "zone": zone_of(raw.get("rawZone")),
             "flags": gds.CLIENT_ONLY_FLAG if raw.get("isPreview") else 0,
             "sides_follow_the_caster": True, "keeps_the_caster": number in KEEPS_THE_CASTER,
-            "locks": low if number == SETS_A_COOLDOWN and (raw.get("value") or 0) > 0 else None,
             "effect_metadata": metadata[number]}
 
 
 def _runs_for(row: Mapping[str, Any], child: int, grade: int, also: str, metadata) -> Dict[str, Any]:
     tokens = [token for token in row["target_mask"].split(",") if token]
     return dict(row, effect_id=RUNS_ON_THE_FIGHTER, value=0, dice={"min": child, "max": grade}, duration=0,
-                target_mask=",".join(dict.fromkeys(tokens + [also])), keeps_the_caster=False, locks=None, added=True,
+                target_mask=",".join(dict.fromkeys(tokens + [also])), keeps_the_caster=False, added=True,
                 effect_metadata=metadata[RUNS_ON_THE_FIGHTER])
 
 

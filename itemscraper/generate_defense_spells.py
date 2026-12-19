@@ -127,6 +127,7 @@ REMOVES_AN_EFFECT = 2945
 WHILE_HURT = re.compile(r"^\*?V(\d+)$")
 GIVES_AP = frozenset((gds.GIVES_AP_EFFECT_ID, 120))
 LOSES_AP = 168
+SETS_A_COOLDOWN = 1045
 # Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
 KEEPS_THE_CASTER = frozenset((1160, 2960))
 STATS_NO_HEAL_READS = frozenset(("vit", "pshdam"))
@@ -833,8 +834,8 @@ class Scripts(object):
                 add(AP, gain["min"])
         elif effect_id == LOSES_AP and fighter == "self":
             add(AP, -((effect.get("dice") or {}).get("min") or 0))
-        if effect.get("locks") and fighter == "self":
-            add(LOCK, effect["locks"])
+        if effect_id == SETS_A_COOLDOWN and (state or 0) > 0 and fighter == "self":
+            add(LOCK, effect["dice"]["min"])
         if effect_id == GIVES_STATE and state:
             add(GIVE, (fighter, state, effect.get("duration") or 0))
         elif effect_id == REMOVES_STATE:
