@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The spells page's defensive panel shows the total best_defensive_turn finds, keeps ally rows out of it, and exists for every version but Dofus Retro."""
+"""The spells page's defensive panel shows the total best_defensive_turn finds, keeps ally rows out of it, and gives the protections of Dofus Retro their value and no total."""
 import json
 import os
 import tempfile
@@ -114,13 +114,61 @@ class OnlyTheVersionsWithDefensiveRowsGetAPanelTest(SimpleTestCase):
                 self.assertEqual((2 * LEVEL, 2 * LEVEL, 0), (panel['total'], panel['shielded'], panel['healed']))
         caches['best_turn'].clear()
 
-    def test_retro_gets_no_panel_and_runs_no_search(self):
+    def test_a_version_without_rows_gets_no_panel_and_runs_no_search(self):
         char = SimpleNamespace(char_class='Iop', level=LEVEL)
+        with mock.patch.object(defense_turn, 'best_defensive_turn') as search:
+            self.assertIsNone(spells_view._best_defense(char, _Solution(dict(STATS, ap=12)), 'wakfu'))
+        search.assert_not_called()
+
+
+class ARetroProtectionHasAValueAndNoTotalTest(SimpleTestCase):
+
+    def _shown(self, char_class, version='retro', **stats):
+        caches['best_turn'].clear()
+        panel = spells_view._best_defense(SimpleNamespace(char_class=char_class, level=200),
+                                          _Solution(dict(STATS, ap=12, **stats)), version)
+        return panel, render_to_string('chardata/best_defense.html', {'best_defense': panel})
+
+    def test_a_feca_turn_says_no_heal_lands_and_lists_its_armours_at_their_base_value(self):
         for version in ('retro', 'retrobeta'):
+            panel, shown = self._shown('Feca', version)
+            values = {row['name']: row['amounts'] for row in panel['lasting'] if row.get('amounts')}
             with self.subTest(version=version):
-                with mock.patch.object(defense_turn, 'best_defensive_turn') as search:
-                    self.assertIsNone(spells_view._best_defense(char, _Solution(dict(STATS, ap=12)), version))
-                search.assert_not_called()
+                self.assertEqual((0, []), (panel['total'], panel['casts']))
+                self.assertEqual([['-14 per hit'], ['-900 per hit'], ['-16 per hit'], ['45% resistance']],
+                                 [found for found in values.values()][:4])
+                self.assertIn('-900 per hit', shown)
+                self.assertIn('No heal lands on you this turn.', shown)
+                self.assertIn('This version has no shield points', shown)
+                self.assertNotIn('No heal or shield', shown)
+
+    def test_a_protection_cast_on_a_summon_is_listed_on_an_ally_with_its_value(self):
+        panel, shown = self._shown('Osamodas')
+        self.assertIn(['-14 per hit', '-21 per hit'], [row.get('amounts') for row in panel['on_ally']])
+        self.assertIn('+201-250 vitality', shown.split('best-defense-on-ally')[1])
+        self.assertEqual([], panel['lasting'])
+
+    def test_an_eniripsa_total_is_hp_restored_and_never_names_shields(self):
+        panel, shown = self._shown('Eniripsa')
+        self.assertGreater(panel['total'], 0)
+        self.assertIn('%d HP restored<' % panel['total'], shown)
+        self.assertNotIn('shielded', shown)
+        self.assertNotIn('shields: 0', shown)
+        self.assertIn('Critical failure is not counted', shown)
+
+    def test_a_version_with_shields_keeps_its_wording_and_shows_no_value_per_hit(self):
+        for version in defense_turn.VERSIONS:
+            if not defense_turn.has_shields(version):
+                continue
+            for char_class in ('Feca', 'Eniripsa', 'Iop'):
+                panel, shown = self._shown(char_class, version)
+                with self.subTest(version=version, char_class=char_class):
+                    self.assertNotIn('This version has no shield points', shown)
+                    self.assertNotIn('Critical failure', shown)
+                    for listed, name in (('lasting', 'lasting'), ('on_ally', 'on-ally')):
+                        rows = shown.split('best-defense-%s' % name)[-1].split('</ul>')[0] if panel[listed] else ''
+                        self.assertEqual(sum(1 for row in panel[listed] if row['points']),
+                                         rows.count('best-combo-damage'))
 
 
 class ThePanelRendersWhatItIsGivenTest(SimpleTestCase):

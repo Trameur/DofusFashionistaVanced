@@ -1,0 +1,641 @@
+{
+ "version": "retrobeta",
+ "tag": "1.50.0",
+ "spells": 252,
+ "rows": 4558,
+ "classified": {
+  "damage": 1272,
+  "defensive": 712,
+  "unclassified": 2574
+ },
+ "defensive_kinds": {
+  "heal": 244,
+  "hit_reduction": 120,
+  "parry": 48,
+  "resist_percent_lost": 48,
+  "erosion": 48,
+  "vitality_points": 42,
+  "heals": 36,
+  "hit_reflected": 30,
+  "resist_elements": 24,
+  "heal_or_harm": 12,
+  "heal_transfer": 12,
+  "vitality_when_hurt": 12,
+  "blow_dodged": 12,
+  "steal_fixed": 12,
+  "spell_reflected": 6,
+  "parry_lost": 6
+ },
+ "unclassified_reasons": {
+  "no characteristic and no defence in its text": 1170,
+  "changes a characteristic that is no defence": 852,
+  "places or summons something": 282,
+  "moves a fighter": 162,
+  "gives or removes a state": 96,
+  "a poison, on the fighter who spends AP": 12
+ },
+ "highest_level_rows": {
+  "counted": 30,
+  "enemy": 15,
+  "ally": 9,
+  "steal": 7,
+  "condition": 6,
+  "random": 3,
+  "later": 2
+ },
+ "shown_on_the_caster_and_not_counted": [],
+ "steps_not_followed": {},
+ "spells_run_but_absent_from_the_files": [],
+ "unclassified": [
+  {
+   "effect_id": 181,
+   "text": "invoque : #1",
+   "reason": "places or summons something",
+   "rows": 198,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Iop",
+    "Osamodas",
+    "Pandawa",
+    "Sacrier",
+    "Sadida",
+    "Sram",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 666,
+   "text": "pas d'effet supplémentaire",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 186,
+   "classes": [
+    "Ecaflip",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 120,
+   "text": "ajoute +#1 à #2 pa",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 174,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 112,
+   "text": "+#1 à #2 de dommages",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 162,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Iop",
+    "Osamodas",
+    "Pandawa",
+    "Sacrier",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 101,
+   "text": "pa perdus à la cible : #1 à #2",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 138,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Pandawa",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 111,
+   "text": "+#1 à #2 pa",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 102,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Osamodas",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 128,
+   "text": "+#1 à #2 pm",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 102,
+   "classes": [
+    "Ecaflip",
+    "Enutrof",
+    "Osamodas",
+    "Pandawa",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 115,
+   "text": "+#1 à #2 aux coups critiques",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 96,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Enutrof",
+    "Pandawa",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 138,
+   "text": "augmente les dommages de #1 à #2%",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 90,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Iop",
+    "Osamodas",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 950,
+   "text": "etat #3",
+   "reason": "gives or removes a state",
+   "rows": 90,
+   "classes": [
+    "Cra",
+    "Eniripsa",
+    "Enutrof",
+    "Pandawa",
+    "Sacrier",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 5,
+   "text": "fait reculer de #1 case",
+   "reason": "moves a fighter",
+   "rows": 84,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Iop",
+    "Pandawa",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 117,
+   "text": "+#1 à #2 à la portée",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 72,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 132,
+   "text": "enlève les envoûtements",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 72,
+   "classes": [
+    "Ecaflip",
+    "Eniripsa",
+    "Enutrof",
+    "Pandawa",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 118,
+   "text": "+#1 à #2 en force",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 60,
+   "classes": [
+    "Ecaflip",
+    "Enutrof",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 169,
+   "text": "-#1 à -#2 pm",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 60,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Pandawa",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 127,
+   "text": "pm perdus : #1 à #2",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 54,
+   "classes": [
+    "Eniripsa",
+    "Enutrof",
+    "Iop",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 119,
+   "text": "+#1 à #2 en agilité",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 48,
+   "classes": [
+    "Ecaflip"
+   ]
+  },
+  {
+   "effect_id": 123,
+   "text": "+#1 à #2 à la chance",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 48,
+   "classes": [
+    "Ecaflip",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 126,
+   "text": "+#1 à #2 en intelligence",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 48,
+   "classes": [
+    "Ecaflip",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 140,
+   "text": "fait passer le tour suivant",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 48,
+   "classes": [
+    "Ecaflip",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 149,
+   "text": "change l'apparence",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 42,
+   "classes": [
+    "Pandawa",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 400,
+   "text": "pose un piège de rang #2",
+   "reason": "places or summons something",
+   "rows": 42,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 293,
+   "text": "augmente les dégâts de base du sort #1 de #3",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 36,
+   "classes": [
+    "Cra",
+    "Iop"
+   ]
+  },
+  {
+   "effect_id": 4,
+   "text": "téléporte à une distance de #1 cases maximum",
+   "reason": "moves a fighter",
+   "rows": 30,
+   "classes": [
+    "Ecaflip",
+    "Feca",
+    "Iop",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 116,
+   "text": "-#1 à -#2 à la portée",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 30,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 168,
+   "text": "-#1 à -#2 pa",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 30,
+   "classes": [
+    "Ecaflip",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 401,
+   "text": "pose un glyphe de rang #2",
+   "reason": "places or summons something",
+   "rows": 30,
+   "classes": [
+    "Feca"
+   ]
+  },
+  {
+   "effect_id": 77,
+   "text": "vole #1 à #2 pm",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Cra",
+    "Enutrof"
+   ]
+  },
+  {
+   "effect_id": 142,
+   "text": "+#1 à #2 aux dommages physiques",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Feca",
+    "Iop"
+   ]
+  },
+  {
+   "effect_id": 182,
+   "text": "+#1 à #2 créatures invocables",
+   "reason": "changes a characteristic that is no defence",
+   "rows": 24,
+   "classes": [
+    "Osamodas",
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 202,
+   "text": "dévoile tous les objets invisibles",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Ecaflip",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 268,
+   "text": "#1 à -#2 vol d'agilité",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Sacrier",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 271,
+   "text": "#1 à -#2 vol de force",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Feca",
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 320,
+   "text": "vole #1 à #2 po",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 24,
+   "classes": [
+    "Cra",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 8,
+   "text": "echange les places de 2 joueurs",
+   "reason": "moves a fighter",
+   "rows": 18,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 84,
+   "text": "vole #1 à #2 pa",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 18,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 171,
+   "text": "-#1 à #2 aux coups critiques",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 18,
+   "classes": [
+    "Iop",
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 122,
+   "text": "+#1 à #2 aux échecs critiques",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 130,
+   "text": "vole #1 à #2 d'or",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 131,
+   "text": "#1 pa utilisés font perdre #2 pdv",
+   "reason": "a poison, on the fighter who spends AP",
+   "rows": 12,
+   "classes": [
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 145,
+   "text": "-#1 à #2 aux dommages",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Cra"
+   ]
+  },
+  {
+   "effect_id": 150,
+   "text": "rend le personnage invisible",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 155,
+   "text": "-#1 à -#2 en intelligence",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 186,
+   "text": "diminue les dommages de #1 à #2%",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 788,
+   "text": "châtiment de #2 sur #3 tour (+#1 à #2 en force)",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 788,
+   "text": "châtiment de #2 sur #3 tour (+#1 à #2 à la chance)",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 788,
+   "text": "châtiment de #2 sur #3 tour (+#1 à #2 en agilité)",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 788,
+   "text": "châtiment de #2 sur #3 tour (+#1 à #2 en intelligence)",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 6,
+   "text": "fait avancer de #1 case",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 50,
+   "text": "porter un joueur",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 51,
+   "text": "jeter un joueur",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  },
+  {
+   "effect_id": 180,
+   "text": "crée un double du lanceur de sort",
+   "reason": "places or summons something",
+   "rows": 6,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 185,
+   "text": "invoque une créature statique",
+   "reason": "places or summons something",
+   "rows": 6,
+   "classes": [
+    "Sadida"
+   ]
+  },
+  {
+   "effect_id": 765,
+   "text": "echange les places de 2 joueurs",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
+   "effect_id": 783,
+   "text": "pousse jusqu'à la case visée",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
+   "effect_id": 951,
+   "text": "enlève l'état '#3'",
+   "reason": "gives or removes a state",
+   "rows": 6,
+   "classes": [
+    "Pandawa"
+   ]
+  }
+ ]
+}

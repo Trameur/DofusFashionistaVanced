@@ -8000,6 +8000,41 @@ msgstr "Hors du total, ça dépend du combat :"
 msgid "Best defensive turn"
 msgstr "Meilleur tour défensif"
 
+#: chardata/spells_view.py
+#, python-format
+msgid "-%(value)s per hit"
+msgstr "-%(value)s par coup"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(value)s returned per hit"
+msgstr "%(value)s renvoyés par coup"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(value)s%% resistance"
+msgstr "%(value)s %% de résistance"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "+%(value)s vitality"
+msgstr "+%(value)s vitalité"
+
+#: chardata/templates/chardata/best_defense.html
+#, python-format
+msgid "%(counter)s HP restored"
+msgid_plural "%(counter)s HP restored"
+msgstr[0] "%(counter)s PV soigné"
+msgstr[1] "%(counter)s PV soignés"
+
+#: chardata/templates/chardata/best_defense.html
+msgid "No heal lands on you this turn."
+msgstr "Aucun soin ne te touche ce tour-ci."
+
+#: chardata/templates/chardata/best_defense.html
+msgid "This version has no shield points: its protections act on each hit, so they have no total. They are listed at their base value."
+msgstr "Cette version n'a pas de points de bouclier : ses protections agissent sur chaque coup, elles n'ont donc pas de total. Elles sont listées à leur valeur de base."
+
 #: chardata/templates/chardata/spells.html
 msgid "No heal or shield lands on you this turn."
 msgstr "Aucun soin ni bouclier ne te touche ce tour-ci."

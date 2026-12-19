@@ -245,7 +245,7 @@ class RetroBetaFollowsTheBetaReleaseTests(SimpleTestCase):
                     mock.patch.object(updater.importlib, 'import_module', return_value=module), \
                     mock.patch.object(updater.sys, 'argv', []):
                 updater.worker(job)
-        self.assertEqual([(['legacy.py', '--release', 'beta', '--skip-images'], RETRO_ROOT, None)], seen)
+        self.assertEqual([(['legacy.py', '--version', '1.50.0', '--release', 'beta', '--skip-images'], RETRO_ROOT, None)], seen)
 
 
 class TheMainVersionsAreReadAsBeforeTests(SimpleTestCase):
@@ -284,7 +284,7 @@ class TheMainVersionsAreReadAsBeforeTests(SimpleTestCase):
                     mock.patch.object(updater.importlib, 'import_module', return_value=module), \
                     mock.patch.object(updater.sys, 'argv', []):
                 updater.worker(job)
-        self.assertEqual([(['legacy.py', '--skip-images'], 'https://x/612/lang')], seen)
+        self.assertEqual([(['legacy.py', '--version', '1.49.5', '--skip-images'], 'https://x/612/lang')], seen)
 
     def test_every_staged_stamp_exists_in_the_real_version_file(self):
         script = itemscraper_module('check_game_versions')

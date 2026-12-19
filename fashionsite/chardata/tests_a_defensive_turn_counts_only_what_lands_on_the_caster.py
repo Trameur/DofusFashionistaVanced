@@ -10,6 +10,7 @@ from chardata import defense_turn
 from chardata.spell_combo import cast_limit
 from chardata.spell_modifiers import SpellModifier
 from fashionistapulp.combat import rules as combat_rules
+from fashionistapulp.game_versions import main_game
 
 STATS = {'str': 137, 'int': 311, 'cha': 64, 'agi': 22, 'heals': 23, 'finalheals': 0, 'ch': 17,
          'hp': 3187, 'pow': 400, 'dam': 50, 'cridam': 30, 'perspedam': 25, 'final': 40}
@@ -156,7 +157,10 @@ class TheRulesOfACastBoundTheTurnTest(_Invented):
             self.assertEqual(2, len(self.turn(entries)['casts']))
         for version in defense_turn.VERSIONS:
             with self.subTest(version=version):
-                self.assertIn(76, defense_turn.incurable_states(version))
+                if main_game(version) == 'retro':
+                    self.assertEqual(frozenset(), defense_turn.incurable_states(version))
+                else:
+                    self.assertIn(76, defense_turn.incurable_states(version))
 
     def test_the_search_equals_brute_force_on_small_cases(self):
         draw = random.Random(5)
@@ -531,12 +535,9 @@ class TheStatesOfTheTurnTest(_Invented):
         for version in defense_turn.VERSIONS:
             names = defense_turn._generated(version)['states']
             with self.subTest(version=version):
-                self.assertGreater(len(names), 15)
+                self.assertGreater(len(names), 1 if main_game(version) == 'retro' else 15)
                 self.assertEqual([], [name for name in names.values() if name.startswith('[!]')])
                 self.assertIsNone(defense_turn.state_name(5176, version))
-
-
-TOUCH = ('touch', 'touchbeta')
 
 
 class TheHealAndShieldRulesTest(_Invented):
@@ -550,11 +551,11 @@ class TheHealAndShieldRulesTest(_Invented):
                 self.assertEqual(defense_turn.heal_of_roll(21, bare, 'fire', version),
                                  defense_turn.heal_of_roll(21, STATS, 'fire', version))
 
-    def test_final_heals_multiply_after_the_flat_heals_and_floor_except_on_touch(self):
+    def test_final_heals_multiply_after_the_flat_heals_and_floor_where_the_game_has_them(self):
         stats = dict(STATS, finalheals=15)
         for version in defense_turn.VERSIONS:
             with self.subTest(version=version):
-                self.assertEqual(109 if version in TOUCH else 125,
+                self.assertEqual(109 if main_game(version) in ('touch', 'retro') else 125,
                                  defense_turn.heal_of_roll(21, stats, 'fire', version))
 
     def test_a_best_element_heal_reads_the_highest_characteristic(self):
@@ -571,7 +572,8 @@ class TheHealAndShieldRulesTest(_Invented):
 
     def test_a_shield_rounds_as_its_version_does(self):
         self.assertEqual({'dofus3': 94, 'beta': 94, 'dofus2': 94, 'touch': 93, 'touchbeta': 93}, {
-            version: defense_turn.percent_of_level(187, 50, version) for version in defense_turn.VERSIONS})
+            version: defense_turn.percent_of_level(187, 50, version) for version in defense_turn.VERSIONS
+            if defense_turn.has_shields(version)})
         self.assertEqual((92, 93), tuple(
             defense_turn.percent_of_level(185, 50, version) for version in ('dofus3', 'dofus2')))
         self.assertEqual((319, 319, 318), tuple(
@@ -583,6 +585,20 @@ class TheHealAndShieldRulesTest(_Invented):
             with self.subTest(version=version):
                 self.assertEqual(healed, defense_turn.heal_of_steal(11, stats, 'air', False, 0.5, version))
 
+    def test_a_steal_on_retro_heals_half_the_damage_rounded_down_and_at_least_1(self):
+        stats = dict(STATS, agi=0, pow=0, dam=0, airdam=0, perspedam=0, final=0, heals=40, finalheals=50)
+        for roll, healed in ((51, 25), (2, 1), (1, 1), (0, 0)):
+            for version in ('retro', 'retrobeta'):
+                with self.subTest(version=version, roll=roll):
+                    self.assertEqual(healed, defense_turn.heal_of_steal(roll, stats, 'air', False, 0.5, version))
+
+    def test_mot_soignant_5_heals_77_to_94_at_449_intelligence_and_34_heals_on_retro(self):
+        stats = dict(int=449, heals=34, pow=300, perspedam=50)
+        for version in ('retro', 'retrobeta'):
+            with self.subTest(version=version):
+                self.assertEqual([77, 94], [defense_turn.heal_of_roll(roll, stats, 'fire', version)
+                                            for roll in (8, 11)])
+
     def test_the_rule_is_sourced_from_the_client_or_the_games_text_in_each_versions_record(self):
         for version in defense_turn.VERSIONS:
             record = combat_rules.load_rules(version)
@@ -590,13 +606,17 @@ class TheHealAndShieldRulesTest(_Invented):
                 with self.subTest(version=version, field=field):
                     self.assertNotEqual(combat_rules.UNKNOWN, record.field(field))
                     kinds = {source['kind'] for source in record.field('sources')[field]}
+                    if main_game(version) == 'retro':
+                        self.assertIn('ankama_text', kinds)
+                        self.assertEqual(field == 'heal_stages', 'fan_last_resort' in kinds)
+                        continue
                     self.assertIn('client_code', kinds)
                     self.assertLessEqual(kinds, {'client_code', 'ankama_text'})
 
     def test_a_version_without_a_sourced_rule_gets_no_turn(self):
-        record = combat_rules.read_record(combat_rules.record_path('dofus3'))
-        record['heal_stages'] = combat_rules.UNKNOWN
-        with mock.patch.dict(combat_rules._LOADED, {'dofus3': combat_rules.RuleSet(record)}):
-            self.assertIsNone(self.turn([_entry(1, [SHIELD])]))
-        for version in ('retro', 'retrobeta'):
-            self.assertIsNone(defense_turn.best_defensive_turn(STATS, 'Iop', LEVEL, version, 12))
+        for version in ('dofus3', 'retro'):
+            record = combat_rules.read_record(combat_rules.record_path(version))
+            record['heal_stages'] = combat_rules.UNKNOWN
+            with self.subTest(version=version), \
+                    mock.patch.dict(combat_rules._LOADED, {version: combat_rules.RuleSet(record)}):
+                self.assertIsNone(self.turn([_entry(1, [SHIELD])], version=version))

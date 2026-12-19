@@ -977,7 +977,7 @@ def worker(job_path):
 
     module.run_step = step
     args = [module.__file__]
-    if key in APIS or PIPELINES[key] == 'update_data_touch':
+    if key in APIS or PIPELINES[key] in ('update_data_touch', 'update_data_retro'):
         args += ['--version', job['available']]
     if (job.get('source') or {}).get('local_release'):
         args += ['--local-raw', str(stage_local_release(job['source']['local_release'], job['available']))]

@@ -20,7 +20,7 @@ from fashionistapulp.dofus_constants import (ATTRIBUTE_TO_ELEMENT, DAMAGE_TYPE_T
                                              Effects, Spell, get_best_element)
 from fashionistapulp.game_versions import main_game
 
-VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta')
+VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta')
 ROWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'defense_rows')
 
 HEALS = frozenset(('heal', 'heal_percent_max_hp'))
@@ -51,7 +51,9 @@ LISTED_KIND = {'vitality_percent': 'vitality', 'vitality_lost': 'vitality',
                'final_heals_lost': 'boost', 'spell_base_heals': 'boost', 'heal_transfer': 'transfer',
                'heal_attacker': 'conditional', 'heal_percent_suffered': 'conditional',
                'heal_percent_inflicted': 'conditional', 'heal_splash': 'conditional',
-               'shield_splash': 'conditional', 'shield_share_hp': 'conditional'}
+               'shield_splash': 'conditional', 'shield_share_hp': 'conditional',
+               'vitality_points': 'vitality', 'vitality_when_hurt': 'conditional', 'heal_or_harm': 'conditional',
+               'steal_fixed': 'conditional'}
 
 
 @functools.lru_cache(maxsize=None)
@@ -71,8 +73,20 @@ def defense_rows(game_version):
     return _generated(game_version)['classes'] if game_version in VERSIONS else None
 
 
+@functools.lru_cache(maxsize=None)
+def _shields(key, game_version):
+    return any(row['kind'] in SHIELDS for entries in _generated(game_version)['classes'].values()
+               for entry in entries for by_aim in entry['rows'] for faces in by_aim.values()
+               for face in ('normal', 'critical') for row in faces.get(face) or ())
+
+
+def has_shields(game_version):
+    """Whether a class spell of this version gives shield points."""
+    return _shields(rows_key(game_version), game_version)
+
+
 def state_name(state, game_version):
-    """The English name this version's client gives a caster state, None for one it keeps to itself."""
+    """The name this version's client gives a caster state, English but on Retro, None for one it keeps to itself."""
     return _generated(game_version)['states'].get(str(state))
 
 
@@ -87,7 +101,7 @@ def heal_rounding(game_version):
         return None
     if main_game(game_version) == 'dofus2':
         return 'integer'
-    return 'none' if main_game(game_version) == 'touch' else 'float32'
+    return 'none' if main_game(game_version) in ('touch', 'retro') else 'float32'
 
 
 def heal_of_roll(roll, stats, element, game_version):
@@ -129,6 +143,8 @@ def heal_of_steal(roll, stats, element, critical, share, game_version):
         return int(int(healed) * final_multiplier(stats))
     dealt = row_value([BaseDamage(roll, roll, element, steals=True)], stats, critical, True,
                       final_multiplier(stats))
+    if main_game(game_version) == 'retro':
+        return max(int(int(dealt) * share), min(int(dealt), 1))
     return int(int(dealt) * share) * max(100 + int(stats.get('finalheals', 0) or 0), 0) // 100
 
 

@@ -742,6 +742,24 @@ def _defense_section(row):
     return 'conditional'
 
 
+# What a protection does to each hit, kinds only Dofus Retro words
+_PROTECTION_VALUES = {
+    'hit_reduction': _lazy('-%(value)s per hit'),
+    'hit_reflected': _lazy('%(value)s returned per hit'),
+    'resist_elements': _lazy('%(value)s%% resistance'),
+    'vitality_points': _lazy('+%(value)s vitality'),
+}
+
+
+def _protection_value(row):
+    """The amount of a protection that is no number of HP, '' for one without any."""
+    label = _PROTECTION_VALUES.get(row['kind'])
+    if label is None:
+        return ''
+    value = '%d' % row['min'] if row['min'] == row['max'] else '%d-%d' % (row['min'], row['max'])
+    return str(label) % {'value': value}
+
+
 WAITING_CASTS = 4
 
 
@@ -785,7 +803,8 @@ def _best_defense(char, solution, game_version, search=True):
     sections = {'later': {}, 'lasting': {}, 'ally': {}, 'conditional': {}}
     for row in turn['apart']:
         points = int(round(row['hp'] + row['shield']))
-        rows = sections[_defense_section(row)]
+        section = _defense_section(row)
+        rows = sections[section]
         kept = rows.get(row['spell_id'])
         if kept is None:
             rows[row['spell_id']] = {'name': _localized_spell_name(
@@ -793,6 +812,9 @@ def _best_defense(char, solution, game_version, search=True):
                 'up_to': row['reason'] == 'next_hit'}
         elif points > kept['points']:
             kept['points'] = points
+        value = _protection_value(row) if section in ('lasting', 'ally') else ''
+        if value and value not in rows[row['spell_id']].setdefault('amounts', []):
+            rows[row['spell_id']]['amounts'].append(value)
     healed = int(round(turn['hp']))
     ap_used = sum(cast['ap'] for cast in casts)
     return {'casts': [{}] * WAITING_CASTS if waiting else casts,
@@ -800,6 +822,8 @@ def _best_defense(char, solution, game_version, search=True):
             'total': shown,
             'healed': healed,
             'shielded': shown - healed,
+            'has_shields': defense_turn.has_shields(game_version),
+            'crit_failure_note': str(_CRIT_FAILURE_NOTE) if main_game(game_version) == 'retro' else '',
             'later': list(sections['later'].values()),
             'lasting': list(sections['lasting'].values()),
             'on_ally': list(sections['ally'].values()),

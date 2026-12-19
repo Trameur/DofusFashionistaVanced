@@ -10,6 +10,7 @@ import tempfile
 from django.test import SimpleTestCase
 
 from chardata import defense_turn
+from fashionistapulp.game_versions import main_game
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'chardata', 'spells.html')
 
@@ -83,7 +84,7 @@ class ThePageAndTheServerHealAlikeTest(SimpleTestCase):
     def test_a_roll_of_105_with_15_final_heals_heals_120_where_the_game_has_final_heals(self):
         stats = dict(STATS[0])
         for version in defense_turn.VERSIONS:
-            healed = 105 if version in ('touch', 'touchbeta') else 120
+            healed = 105 if main_game(version) in ('touch', 'retro') else 120
             case = {'rounding': defense_turn.heal_rounding(version), 'element': 'fire', 'roll': 105, 'stats': stats}
             with self.subTest(version=version):
                 self.assertEqual([healed], _page_heals(self, [case]))
@@ -92,5 +93,4 @@ class ThePageAndTheServerHealAlikeTest(SimpleTestCase):
     def test_a_version_without_a_heal_rule_keeps_the_rounding_of_the_table(self):
         case = {'rounding': '', 'element': 'fire', 'roll': 105, 'stats': dict(STATS[0])}
         self.assertEqual([121], _page_heals(self, [case]))
-        for version in ('retro', 'retrobeta'):
-            self.assertIsNone(defense_turn.heal_rounding(version))
+        self.assertIsNone(defense_turn.heal_rounding('wakfu'))

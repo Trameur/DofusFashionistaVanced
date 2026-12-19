@@ -7862,6 +7862,41 @@ msgstr "Fora do total, depende do combate:"
 msgid "Best defensive turn"
 msgstr "Melhor turno defensivo"
 
+#: chardata/spells_view.py
+#, python-format
+msgid "-%(value)s per hit"
+msgstr "-%(value)s por golpe"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(value)s returned per hit"
+msgstr "%(value)s devolvidos por golpe"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(value)s%% resistance"
+msgstr "%(value)s%% de resistência"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "+%(value)s vitality"
+msgstr "+%(value)s de vitalidade"
+
+#: chardata/templates/chardata/best_defense.html
+#, python-format
+msgid "%(counter)s HP restored"
+msgid_plural "%(counter)s HP restored"
+msgstr[0] "%(counter)s PV curado"
+msgstr[1] "%(counter)s PV curados"
+
+#: chardata/templates/chardata/best_defense.html
+msgid "No heal lands on you this turn."
+msgstr "Nenhuma cura chega até você neste turno."
+
+#: chardata/templates/chardata/best_defense.html
+msgid "This version has no shield points: its protections act on each hit, so they have no total. They are listed at their base value."
+msgstr "Esta versão não tem pontos de escudo: suas proteções agem em cada golpe, então não têm total. Elas aparecem com seu valor base."
+
 #: chardata/templates/chardata/spells.html
 msgid "No heal or shield lands on you this turn."
 msgstr "Nenhuma cura nem escudo chega até você neste turno."

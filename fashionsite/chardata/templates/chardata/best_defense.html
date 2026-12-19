@@ -2,10 +2,10 @@
 <div id="best-defense"{% if best_defense.waiting %} class="is-waiting" aria-busy="true" data-url="{{ best_defense_url }}"{% endif %}>
     <div class="best-combo-head">
         <span class="best-combo-title">{% trans "Best defensive turn" %}</span>
-        {% if best_defense.casts and not best_defense.waiting %}<span class="best-combo-total">{% blocktrans count counter=best_defense.total %}{{ counter }} HP restored or shielded{% plural %}{{ counter }} HP restored or shielded{% endblocktrans %}</span>{% endif %}
+        {% if best_defense.casts and not best_defense.waiting %}<span class="best-combo-total">{% if best_defense.has_shields %}{% blocktrans count counter=best_defense.total %}{{ counter }} HP restored or shielded{% plural %}{{ counter }} HP restored or shielded{% endblocktrans %}{% else %}{% blocktrans count counter=best_defense.total %}{{ counter }} HP restored{% plural %}{{ counter }} HP restored{% endblocktrans %}{% endif %}</span>{% endif %}
     </div>
     {% if not best_defense.casts %}
-    <p class="best-defense-empty">{% trans "No heal or shield lands on you this turn." %}</p>
+    <p class="best-defense-empty">{% if best_defense.has_shields %}{% trans "No heal or shield lands on you this turn." %}{% else %}{% trans "No heal lands on you this turn." %}{% endif %}</p>
     {% else %}
     <ol class="best-combo-casts">
         {% for cast in best_defense.casts %}
@@ -46,7 +46,7 @@
             {% for extra in best_defense.lasting %}
             <li>
                 <span class="best-combo-name">{{ extra.name }}</span>
-                {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
+                {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% elif extra.amounts %}<span class="best-combo-damage best-defense-amount">{{ extra.amounts|join:", " }}</span>{% endif %}
             </li>
             {% endfor %}
         </ul>
@@ -59,7 +59,7 @@
             {% for extra in best_defense.on_ally %}
             <li>
                 <span class="best-combo-name">{{ extra.name }}</span>
-                {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% endif %}
+                {% if extra.points %}<span class="best-combo-damage">{% blocktrans with points=extra.points %}up to {{ points }}{% endblocktrans %}</span>{% elif extra.amounts %}<span class="best-combo-damage best-defense-amount">{{ extra.amounts|join:", " }}</span>{% endif %}
             </li>
             {% endfor %}
         </ul>
@@ -79,11 +79,13 @@
     </div>
     {% endif %}
     <p class="best-combo-note">
-        {% if best_defense.casts %}<span class="best-defense-parts">{% blocktrans with healed=best_defense.healed shielded=best_defense.shielded %}Heals: {{ healed }}, shields: {{ shielded }}.{% endblocktrans %}</span>
+        {% if best_defense.casts %}{% if best_defense.has_shields %}<span class="best-defense-parts">{% blocktrans with healed=best_defense.healed shielded=best_defense.shielded %}Heals: {{ healed }}, shields: {{ shielded }}.{% endblocktrans %}</span>{% endif %}
         <span class="best-combo-ap-note">{% if best_defense.ap_given_back %}{% blocktrans count counter=best_defense.ap_given_back with used=best_defense.ap_used available=best_defense.ap_available back=best_defense.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_defense.ap_used available=best_defense.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>{% endif %}
         <span>{% trans "Spells at the highest level the character reaches." %}</span>
         <span>{% trans "The buffs and spell levels picked on this page do not change this panel." %}</span>
         {% if best_defense.healed or best_defense.waiting %}<span>{% trans "Heals count only the HP you have lost." %}</span>{% endif %}
+        {% if not best_defense.has_shields %}<span>{% trans "This version has no shield points: its protections act on each hit, so they have no total. They are listed at their base value." %}</span>{% endif %}
+        {% if best_defense.crit_failure_note %}<span>{{ best_defense.crit_failure_note }}</span>{% endif %}
         {% if best_defense.assumes_states %}<span>{% trans "Counts a state the turn before leaves on you." %}</span>{% endif %}
         {% if best_defense.steals_apart %}<span>{% trans "Life steal is not counted: how much it heals is not known for this version." %}</span>{% endif %}
     </p>

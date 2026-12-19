@@ -1,6 +1,6 @@
 {
   "version": "retro",
-  "revision": 1,
+  "revision": 2,
   "verified_on_tag": "1.49.10",
   "enabled_stages": [
     "P"
@@ -15,10 +15,14 @@
   "crit_flat_on_crit_only": "unknown",
   "pvp_lines": "unknown",
   "best_element_considers_target": "unknown",
-  "steal_heal_share": "unknown",
-  "heal_stages": "unknown",
+  "steal_heal_share": 0.5,
+  "heal_stages": [
+    "floor(roll x (100 + Intelligence)/100), a negative Intelligence counted as 0, no Power",
+    "plus heals",
+    "no final heals stage"
+  ],
   "base_erosion_percent": "unknown",
-  "shield_rules": "unknown",
+  "shield_rules": "none: no effect of the game gives shield points, a protection takes an amount or a % off each hit, or returns it, so it has no HP value without the number of hits",
   "melee_rule": "unknown",
   "monster_keyword_meanings": "unknown",
   "sources": {
@@ -32,6 +36,37 @@
         "kind": "ankama_text",
         "where": "itemscraper/retro_raw/effects_fr.json (VERSION 1397) and effects_en.json (VERSION 1258), Retro 1.49.10 lang: effects 210 to 214 '% de résistance' / '% earth, water, air, fire, neutral resistance', characteristics 33 to 37, apart from the fixed resistances 240 to 244",
         "date": "2026-11-24"
+      }
+    ],
+    "heal_stages": [
+      {
+        "kind": "ankama_text",
+        "where": "itemscraper/retro_raw/kb_fr.json (Retro 1.50.2 lang, VERSION 1392), KBA articles 28 and 31: Intelligence raises the HP a heal spell gives back; article 32: the heals bonus raises the HP heal spells give back, the % damage bonus raises damage alone",
+        "date": "2026-12-19"
+      },
+      {
+        "kind": "ankama_text",
+        "where": "itemscraper/retro_raw/effects_fr.json (VERSION 1402): the client's list of heals EHEL is 108 and 81, 108 'PDV rendus' names no element, 178 is the heals bonus",
+        "date": "2026-12-19"
+      },
+      {
+        "kind": "fan_last_resort",
+        "where": "JeuxOnLine wiki 'Les formules de calcul dans Dofus', section 'Les Soins (Sorts)': heals = base x (100 + Intelligence)/100 + heals bonus, rounded down, with Mot Soignant 5 at 449 Intelligence and 34 heals giving 77 to 94; its base of 8 to 11 is still the one of spells_fr.json (VERSION 1398). Copy of 2009-11-25 read (web.archive.org/web/20091125000113/http://forums.jeuxonline.info:80/showthread.php?t=801243), page last edited 2009-11-16, after patch 1.29; live page forums.jeuxonline.info/sujet/801243. A player page, no text of Ankama gives the formula or the rounding",
+        "date": "2026-12-19"
+      }
+    ],
+    "steal_heal_share": [
+      {
+        "kind": "fan_last_resort",
+        "where": "JeuxOnLine wiki 'Les formules de calcul dans Dofus', section 'Le vol de vie': HP given back = damage dealt / 2, rounded down, 1 when the hit dealt 1; 51 gives 25. It puts no heals bonus in it. Copy of 2009-11-25 read (web.archive.org/web/20091125000113/http://forums.jeuxonline.info:80/showthread.php?t=801243), page last edited 2009-11-16, after patch 1.29; live page forums.jeuxonline.info/sujet/801243. A player page, no text of Ankama gives the share",
+        "date": "2026-12-19"
+      }
+    ],
+    "shield_rules": [
+      {
+        "kind": "ankama_text",
+        "where": "itemscraper/retro_raw/effects_fr.json (VERSION 1402), all 424 effects: none gives shield points; 105 and 265 'Dommages reduits de', 183 and 184 magic and physical reduction, 107 'Dommages retournes', 106 spell returned, 2182 '% de resistance elementaire'",
+        "date": "2026-12-19"
       }
     ]
   }

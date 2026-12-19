@@ -108,10 +108,10 @@ class AMissingTurnLeavesThePlaceTests(_Pages):
             self._page(char)
         self.assertEqual(1, search.call_count)
 
-    def test_retro_leaves_no_place(self):
+    def test_a_retro_page_leaves_the_place_too_and_gets_its_panel_after(self):
         page = self._page(_a_build(self.owner, version='retro'), '/retro')
-        self.assertEqual(200, page.status_code)
-        self.assertNotIn('best-defense', page.content.decode('utf-8'))
+        self.assertIn('class="is-waiting"', _panel_of(page.content.decode('utf-8')))
+        self.assertIn('HP restored', self.client.get(self._address(page)).json()['html'])
 
 
 class TheAnswerIsThePanelOfThePageTests(_Pages):

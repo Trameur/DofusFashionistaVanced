@@ -33,8 +33,10 @@ _MODERN = {'Cra': {'ally', 'shown'}, 'Feca': set(), 'Rogue': {'ally', 'summon', 
            'Sram': {'trigger'}}
 # Every other class steals life on Dofus 2, whose record sources the share a steal heals
 _TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
+# The heal of Ecaflip that is in no group turns into a loss one time in two
+_RETRO = {'Ecaflip': {None, 'condition', 'random'}, 'Feca': set(), 'Osamodas': {'ally'}, 'Sadida': {'later', 'enemy'}}
 WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': {'Feca': set()},
-                  'touch': _TOUCH, 'touchbeta': _TOUCH}
+                  'touch': _TOUCH, 'touchbeta': _TOUCH, 'retro': _RETRO, 'retrobeta': _RETRO}
 # Run by 23801 and not in the spells.json of 2.73.3.14 itself
 ABSENT_FROM_THE_FILES = {'dofus2': [30610]}
 WORDINGS = {'heal': '#1{{~1~2 to }}#2 Fire heals', 'shield': '#1{{~1~2 to }}#2% of level to shield',
@@ -76,7 +78,7 @@ class TheGeneratedReportLeavesNothingOutTest(SimpleTestCase):
         for version in defense_turn.VERSIONS:
             report = _report(version)
             with self.subTest(version=version):
-                self.assertGreater(report['rows'], 10000)
+                self.assertGreater(report['rows'], 4500 if main_game(version) == 'retro' else 10000)
                 self.assertEqual(report['rows'], sum(report['classified'].values()))
                 self.assertEqual(report['classified']['unclassified'],
                                  sum(entry['rows'] for entry in report['unclassified']))
@@ -442,8 +444,9 @@ class TheRowsFollowTheVersionServedTest(SimpleTestCase):
 
     def test_the_update_of_each_version_rebuilds_its_rows(self):
         root = os.path.dirname(os.path.dirname(REPORTS))
-        with open(os.path.join(root, 'update_data_touch.py'), encoding='utf-8') as handle:
-            self.assertRegex(handle.read(), r'"itemscraper\.generate_defense_spells", "--game-version", key,')
+        for script in ('update_data_touch.py', 'update_data_retro.py'):
+            with self.subTest(script=script), open(os.path.join(root, script), encoding='utf-8') as handle:
+                self.assertRegex(handle.read(), r'"itemscraper\.generate_defense_spells", "--game-version", key,')
         for script, version in (('update_data.py', 'dofus3'), ('update_data_beta.py', 'beta'),
                                 ('update_data_dofus2.py', 'dofus2')):
             with open(os.path.join(root, script), encoding='utf-8') as handle:
@@ -488,7 +491,7 @@ class TheDamageModulesStayAsTheyAreTest(SimpleTestCase):
 
     def test_a_defensive_turn_changes_no_damage_turn(self):
         for version in defense_turn.VERSIONS:
-            for char_class in ('Eniripsa', 'Iop', 'Sram' if version.startswith('touch') else 'Forgelance'):
+            for char_class in ('Eniripsa', 'Iop', 'Sram' if main_game(version) in ('touch', 'retro') else 'Forgelance'):
                 turns = []
                 for _run in range(2):
                     spells = castable_spells(char_class, LEVEL, version)
@@ -505,7 +508,7 @@ class TheLocksOfTheClassSpellsTest(SimpleTestCase):
     def test_a_mask_cast_over_another_locks_the_two_spells_of_the_mask_it_takes_off(self):
         intrepid, tireless, psychopath = 13386, 13409, 13388
         for version in defense_turn.VERSIONS:
-            if main_game(version) == 'touch':
+            if main_game(version) in ('touch', 'retro'):
                 continue
             casts = {cast.spell_id: cast for cast in defense_turn._class_casts('Masqueraider', LEVEL, version)}
             worn, = casts[intrepid].defence['self'].at(frozenset(), frozenset()).gives & (
@@ -520,7 +523,7 @@ class TheLocksOfTheClassSpellsTest(SimpleTestCase):
             locks = {(char_class, entry['spell_id'], arg)
                      for char_class, entries in defense_turn.defense_rows(version).items() for entry in entries
                      for part in entry['parts'] for _mine, _theirs, op, arg in part if op == 'lock'}
-            self.assertTrue(locks, version)
+            self.assertEqual(main_game(version) != 'retro', bool(locks), version)
             for char_class in {char_class for char_class, _by, _spell in locks}:
                 for level in range(10, LEVEL + 1, 10):
                     casts = {cast.spell_id: cast for cast in castable_spells(char_class, level, version)}
@@ -541,7 +544,7 @@ class AClassThatProtectsItselfGetsATurnTest(SimpleTestCase):
                         if char_class != 'default' and any(
                             SPEAKS_OF_A_HEAL_OR_SHIELD.search(spell['description'].get('en') or '')
                             for spell in spells)}
-            self.assertGreaterEqual(len(speaking), 16 if version.startswith('touch') else 18)
+            self.assertGreaterEqual(len(speaking), {'touch': 16, 'retro': 6}.get(main_game(version), 18))
             without = {}
             for char_class in sorted(speaking):
                 turn = defense_turn.best_defensive_turn(STATS, char_class, LEVEL, version, 12)

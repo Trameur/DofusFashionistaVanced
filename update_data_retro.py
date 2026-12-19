@@ -131,6 +131,8 @@ def main() -> None:
     parser.add_argument("--lang", default="fr", help="Primary lang for names (default fr)")
     parser.add_argument("--main-drops", default=None,
                         help="main's drops index the beta starts from, default itemscraper/transformed_drops_retro.json")
+    parser.add_argument("--version", metavar="BUILD",
+                        help="Game build being imported, the one the site serves when left out")
     retro_release.add_release_argument(parser)
     args = parser.parse_args()
     beta = retro_release.is_beta(args.release)
@@ -177,7 +179,7 @@ def main() -> None:
         PY, "download_retro_langs.py",
         "--lang", args.lang,
         "--categories", "items", "itemstats", "itemsets", "spells", "classes",
-        "jobs", "skills", "monsters", "kb", "effects", "maps",
+        "jobs", "skills", "monsters", "kb", "effects", "states", "maps",
         "--dest", raw_dir,
     ] + release_args, cwd=ITEMSCRAPER)
 
@@ -333,6 +335,9 @@ def main() -> None:
                             / f"dofus_constants_{key}_spells.py"),
         "--lang", args.lang,
     ], cwd=ITEMSCRAPER)
+    step("spells/defense", [
+        PY, "-m", "itemscraper.generate_defense_spells", "--game-version", key,
+    ] + (["--tag", args.version] if args.version else []))
 
     if not args.skip_images:
         step("spell-images", [PY, "download_retro_spell_images.py"]

@@ -144,6 +144,19 @@ class TheMainRetroRunIsUnchangedTests(SimpleTestCase):
             'craftjobs/store', 'descriptions/store', 'resource-icons', 'spells/tooltips', 'items/corrections',
             'verify/rebuild', 'drops/transform')})
 
+    def test_the_defence_rows_are_stamped_with_the_build_being_imported(self):
+        for argv, key in (([], 'retro'), (['--release', 'beta'], 'retrobeta')):
+            with self.subTest(key=key):
+                command = ['-m', 'itemscraper.generate_defense_spells', '--game-version', key]
+                self.assertEqual(command + ['--tag', '9.8.7'],
+                                 self.steps('--version', '9.8.7', *argv)['spells/defense'])
+                self.assertEqual(command, self.steps(*argv)['spells/defense'])
+
+    def test_the_states_the_defence_rows_name_are_downloaded_before_them(self):
+        steps = self.steps()
+        self.assertIn('states', steps['lang/download-fr'])
+        self.assertLess(list(steps).index('lang/download-fr'), list(steps).index('spells/defense'))
+
     def test_the_beta_hands_on_the_main_drops_it_is_given(self):
         steps = self.steps('--release', 'beta', '--main-drops', 'main_drops.json')
         self.assertEqual(['--main-drops', 'main_drops.json'], steps['drops/transform'][-2:])

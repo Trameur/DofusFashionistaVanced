@@ -320,6 +320,11 @@
     padding: 2px 0;
 }
 
+.best-combo-damage.best-defense-amount {
+    width: auto;
+    white-space: nowrap;
+}
+
 .best-combo-conditional-label {
     flex: 1 1 auto;
     min-width: 0;

@@ -13,9 +13,11 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 try:
     from . import generate_damage_spells as gds
-    from . import touch_spell_rows
+    from . import retro_release, retro_spell_rows, touch_spell_rows
 except ImportError:
     import generate_damage_spells as gds
+    import retro_release
+    import retro_spell_rows
     import touch_spell_rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +27,8 @@ DEFENSIVE = "defensive"
 UNCLASSIFIED = "unclassified"
 
 _ELEMENTS = {"water": "water", "earth": "earth", "air": "air", "fire": "fire",
-             "neutral": "neut", "best": "best"}
+             "neutral": "neut", "best": "best", "eau": "water", "terre": "earth", "feu": "fire",
+             "neutre": "neut", "rendus": "fire"}
 
 _SHARED_WORDINGS = {
     "heal_percent_max_hp": ("heal: #1 to #2% of max hp",),
@@ -98,23 +101,49 @@ _TOUCH_WORDINGS = dict(
     parry_lost=("-#1 to #2 mp parry",),
     dodge_lost=("-#1 to #2 dodge",),
 )
+_RETRO_WORDINGS = {
+    "heal": ("pdv rendus : #1 \u00e0 #2",),
+    "heal_transfer": ("donne #1 \u00e0 #2 % de sa vie",),
+    "steal_fixed": ("vole #1 \u00e0 #2 pdv (fixe)",),
+    "heals": ("+#1 \u00e0 #2 de soins",),
+    "heal_or_harm": ("#3% dommages subis x#1, sinon soign\u00e9 de x#2",),
+    "hit_reduction": ("dommages r\u00e9duits de #1 \u00e0 #2", "r\u00e9duction magique de #1 \u00e0 #2",
+                      "r\u00e9duction physique de #1 \u00e0 #2"),
+    "hit_reflected": ("dommages retourn\u00e9s : #1 \u00e0 #2",),
+    "spell_reflected": ("renvoie un sort de niveau #2 maximum",),
+    "blow_dodged": ("esquive #1% des coups en reculant de #2 case",),
+    "resist_elements": ("#1 \u00e0 #2 % de r\u00e9sistance \u00e9l\u00e9mentaire",),
+    "resist_percent_lost": tuple("+#1 \u00e0 #2 %% de faiblesse face %s" % name for name in (
+        "\u00e0 la terre", "\u00e0 l'eau", "\u00e0 l'air", "au feu")),
+    "vitality_points": ("+#1 \u00e0 #2 en vitalit\u00e9",),
+    "vitality_when_hurt": ("ch\u00e2timent de #2 sur #3 tour (pdv rendus : #1 \u00e0 #2)",),
+    "parry": ("+#1 \u00e0 #2% de chance d'esquiver les pertes de pa",
+              "+#1 \u00e0 #2% de chance d'esquiver les pertes de pm"),
+    "parry_lost": ("-#1 \u00e0 #2% de chance d'esquiver les pertes de pa",),
+    "erosion": ("+#1 \u00e0 #2% de d\u00e9g\u00e2ts subis permanents",),
+}
 TOUCH_VERSIONS = ("touch", "touchbeta")
+RETRO_VERSIONS = tuple(retro_release.VERSION_KEYS.values())
 WORDINGS_BY_VERSION = {"dofus3": _MODERN_WORDINGS, "beta": _MODERN_WORDINGS,
                        "dofus2": _DOFUS2_WORDINGS}
 WORDINGS_BY_VERSION.update((version, _TOUCH_WORDINGS) for version in TOUCH_VERSIONS)
+WORDINGS_BY_VERSION.update((version, _RETRO_WORDINGS) for version in RETRO_VERSIONS)
 
 TURN_KINDS = frozenset(("heal", "heal_percent_max_hp", "shield", "shield_percent_level",
                         "shield_percent_hp"))
 STEAL = "steal"
-STEAL_WORDING = re.compile(r"\b(water|earth|air|fire|neutral|best)[ -](?:element )?steal\)?$")
+STEAL_WORDING = re.compile(r"\b(water|earth|air|fire|neutral|best)[ -](?:element )?steal\)?$"
+                           r"|^vole .* pdv \((?:eau|terre|air|feu|neutre)\)$")
 
 DAMAGE_WORDINGS = re.compile(
     r"\bsteal$|\((?:[\w-]+ )+steal\)$|\(best element\)$|^-#1 to -?#2% hp$|^pushes back #1 cell(?:\(s\))?$"
-    r"|damage(?:: | \(|$)|\bdamage\)$|as neutral damage$|^reflects .* of damage suffered$")
+    r"|damage(?:: | \(|$)|\bdamage\)$|as neutral damage$|^reflects .* of damage suffered$"
+    r"|^dommages (?:pour le lanceur )?: |^vole .* pdv \((?:eau|terre|air|feu|neutre)\)$")
 NAMES_A_DEFENCE = re.compile(
     r"heal|shield|\bhp\b|vitality|resist|parry|dodge|erosion|sustain|received|suffered|intercept"
-    r"|shar(?:es|ing)|reduces damage")
-NAMES_NO_DEFENCE = ("threshold: #1 hp",)
+    r"|shar(?:es|ing)|reduces damage"
+    r"|\bpdv\b|soin|soign|vitalit|r\u00e9sist|faiblesse|r\u00e9dui|r\u00e9duction|retourn|renvoie|esquiv|subis")
+NAMES_NO_DEFENCE = ("threshold: #1 hp", "#1 pa utilis\u00e9s font perdre #2 pdv")
 
 _SPRITE = re.compile(r"<sprite[^>]*>")
 _RANGE = re.compile(r"\{\{?~1~2 ([^}]*)\}\}?")
@@ -175,9 +204,12 @@ def _unread_reason(effect: Mapping[str, Any], wording: str, spells: Mapping[int,
         return "runs another spell, whose own rows are read"
     if wording in ("", "-"):
         return "no text in the client"
+    if wording.startswith("#1 pa utilis"):
+        return "a poison, on the fighter who spends AP"
     if wording in NAMES_NO_DEFENCE:
         return "a marker that names HP and changes none"
-    if re.match(r"(?:places|summons|creates|summon |kills the target (?:and|to) replace)", wording):
+    if re.match(r"(?:places|summons|creates|summon |kills the target (?:and|to) replace|pose un|invoque|cr\u00e9e un)",
+                wording):
         return "places or summons something"
     if metadata.get("characteristic") == 71:
         return "gives or removes a state"
@@ -185,7 +217,8 @@ def _unread_reason(effect: Mapping[str, Any], wording: str, spells: Mapping[int,
         return "changes a characteristic that is no defence"
     if metadata.get("category") == 3:
         return "changes another spell"
-    if re.search(r"teleport|cell|switch|position|carries|throws|follows", wording):
+    if re.search(r"teleport|cell|switch|position|carries|throws|follows|t\u00e9l\u00e9porte|\bcase|les places|un joueur$",
+                 wording):
         return "moves a fighter"
     return "no characteristic and no defence in its text"
 
@@ -1285,7 +1318,9 @@ def _tag_of(game_version: str) -> str:
             "beta": fashionista_version.FASHIONISTA_BETA_VERSION,
             "dofus2": fashionista_version.FASHIONISTA_DOFUS2_VERSION,
             "touch": fashionista_version.FASHIONISTA_TOUCH_VERSION,
-            "touchbeta": fashionista_version.FASHIONISTA_TOUCHBETA_VERSION}[game_version]
+            "touchbeta": fashionista_version.FASHIONISTA_TOUCHBETA_VERSION,
+            "retro": fashionista_version.FASHIONISTA_RETRO_VERSION,
+            "retrobeta": fashionista_version.FASHIONISTA_RETROBETA_VERSION}[game_version]
 
 
 def incurable_states(data: Path, tag: str) -> FrozenSet[int]:
@@ -1341,10 +1376,26 @@ def read_touch(game_version: str, folder: Optional[Path], tag: Optional[str]
                  touch_spell_rows.incurable_states(tables), touch_spell_rows.state_names(tables))
 
 
+def read_retro(game_version: str, folder: Optional[Path], tag: Optional[str]
+               ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    tables = retro_spell_rows.read_tables(
+        folder or retro_release.raw_dir(retro_release.release_of(game_version)))
+    class_data, all_spells = retro_spell_rows.transformed(tables)
+    gds.AP_COST_GROWS = {}
+    gds.AP_GAIN_FROM_THE_CARD = {}
+    gds.CLIENT_ONLY_EFFECTS = frozenset()
+    kinds = kinds_by_wording(game_version)
+    retro_spell_rows.check_signs(tables, all_spells, lambda row: kinds.get(wording_of(row)))
+    return build(class_data, all_spells, game_version, tag or _tag_of(game_version),
+                 retro_spell_rows.incurable_states(tables), retro_spell_rows.state_names(tables))
+
+
 def read_version(game_version: str, data: Optional[Path], tag: Optional[str] = None
                  ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     if game_version in TOUCH_VERSIONS:
         return read_touch(game_version, data, tag)
+    if game_version in RETRO_VERSIONS:
+        return read_retro(game_version, data, tag)
     data = data or ROOT / "itemscraper"
     suffix = gds.SUFFIX_BY_VERSION[game_version]
     class_data = gds.load_json(data / ("transformed_class_spells%s.json" % suffix))
@@ -1380,7 +1431,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--tag", help="Raw folder to read, the version the site serves when left out")
     parser.add_argument("--data", type=Path,
                         help="Folder of the transformed spells and raw/, itemscraper when left out; for "
-                             "Touch, a folder of saved <table>_<language>.json, its channel when left out")
+                             "Touch, a folder of saved <table>_<language>.json, its channel when left out; "
+                             "for Retro, a folder of <table>_fr.json, the release's raw folder when left out")
     parser.add_argument("--out", type=Path, default=ROOT / "fashionsite" / "chardata" / "defense_rows")
     parser.add_argument("--report", type=Path, default=ROOT / "itemscraper" / "defense_report")
     args = parser.parse_args(argv)
