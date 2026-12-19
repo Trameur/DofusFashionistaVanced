@@ -29,13 +29,12 @@ SPEAKS_OF_A_HEAL_OR_SHIELD = re.compile(r'\bheal|\bshield', re.I)
 SPARES_THE_CASTER = re.compile(r'\bheals? do(?:es)? not affect the caster', re.I)
 # Class whose spells speak of a heal or shield and land none on the caster in a turn of its own:
 # why each of the rows stays apart
-_MODERN = {'Cra': {'ally', 'shown'}, 'Feca': set(), 'Rogue': {'summon'},
-           'Sram': {'trigger'}}
-# Every other class steals life on Dofus 2, whose record sources the share a steal heals
+# Every other class has a turn: the records of these versions source the share a steal heals
+_MODERN = {'Feca': set()}
 _TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
 # The heal of Ecaflip that is in no group turns into a loss one time in two
 _RETRO = {'Ecaflip': {None, 'condition', 'random'}, 'Feca': set(), 'Osamodas': {'ally'}, 'Sadida': {'later', 'enemy'}}
-WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': {'Feca': set()},
+WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': _MODERN,
                   'touch': _TOUCH, 'touchbeta': _TOUCH, 'retro': _RETRO, 'retrobeta': _RETRO}
 # Run by 23801 and not in the spells.json of 2.73.3.14 itself
 ABSENT_FROM_THE_FILES = {'dofus2': [30610]}
@@ -583,6 +582,26 @@ class AClassThatProtectsItselfGetsATurnTest(SimpleTestCase):
                     and row['kind'] != 'heals_received'}
             with self.subTest(version=version):
                 self.assertEqual(expected, without)
+
+    def test_a_bound_that_forgets_the_boosts_raised_finds_the_turn_of_the_wider_bound(self):
+        prepared = defense_turn.Tally.bound
+
+        def wider(tally, spells, casts):
+            prepared(tally, spells, casts)
+            tally.few = False
+        for char_class in defense_turn.defense_rows('dofus3'):
+            with self.subTest(char_class=char_class):
+                found = defense_turn.best_defensive_turn(STATS, char_class, LEVEL, 'dofus3', 9)
+                with mock.patch.object(defense_turn.Tally, 'bound', wider):
+                    self.assertEqual(defense_turn.best_defensive_turn(STATS, char_class, LEVEL, 'dofus3', 9), found)
+
+    def test_the_turn_of_a_huppermage_is_found_in_a_few_thousand_casts(self):
+        played = defense_turn.Tally.outcomes
+        for version in ('dofus3', 'beta', 'dofus2'):
+            with self.subTest(version=version), mock.patch.object(
+                    defense_turn.Tally, 'outcomes', autospec=True, side_effect=played) as casts:
+                defense_turn.best_defensive_turn(STATS, 'Huppermage', LEVEL, version, 12)
+                self.assertLess(casts.call_count, 8000)
 
     def test_a_spell_whose_text_spares_the_caster_never_heals_it(self):
         for version in ('dofus3', 'beta'):

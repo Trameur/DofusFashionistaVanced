@@ -1,6 +1,6 @@
 {
   "version": "dofus3",
-  "revision": 4,
+  "revision": 5,
   "verified_on_tag": "3.8.2.5",
   "enabled_stages": [
     "F",
@@ -33,7 +33,7 @@
   "crit_flat_on_crit_only": true,
   "pvp_lines": "none",
   "best_element_considers_target": false,
-  "steal_heal_share": "unknown",
+  "steal_heal_share": 0.5,
   "heal_stages": [
     "roll plus the spell's base heal modifiers",
     "times (100 + element stat + spell power 98)/100 when above 0, floored, without Power 25",
@@ -135,6 +135,13 @@
         "kind": "client_code",
         "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): ReceivedDamageUtils efx.xam multiplies the caster's dealt spell (123) or weapon (122) % and the final damage (107) after the resistances, each step floored, not on the raw roll. Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-10"
+      }
+    ],
+    "steal_heal_share": [
+      {
+        "kind": "client_code",
+        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL): eeq.wre 0x182812200 is the life steal test (actions 82, 91-95, 2828, 2890); the received damage function calls efx.xae after every received and dealt multiplier: the damage left after the shield x 0.5 (double at 0x185474C08), floored, then the heal function efx.xac 0x1828705C0, which applies the final heals 143 only when eeq.wtf 0x182814130 allows it (never for a steal) and caps the result at the caster's missing life; no heal on 0 damage or on the caster itself. The 0.5 and the floor were read in the release client installed on the date below (sha1 0e1a1ce3444e18f3fe0e7be4ecb1c1e462191692): steal function 0x182878F20, constant 0x185470C08; its copies with other constants have no caller. Client damage preview (DamageUtils.cs, ReceivedDamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-19"
       }
     ],
     "heal_stages": [

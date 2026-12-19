@@ -2,6 +2,7 @@
 """The defensive turn sums the heals and shields its caster gets at once, lists the rest apart, and equals brute force."""
 import itertools
 import random
+from contextlib import nullcontext
 from unittest import mock
 
 from django.test import SimpleTestCase
@@ -10,6 +11,7 @@ from chardata import defense_turn
 from chardata.spell_combo import cast_limit
 from chardata.spell_modifiers import SpellModifier
 from fashionistapulp.combat import rules as combat_rules
+from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.game_versions import main_game
 
 STATS = {'str': 137, 'int': 311, 'cha': 64, 'agi': 22, 'heals': 23, 'finalheals': 0, 'ch': 17,
@@ -21,6 +23,10 @@ SHIELD = {'kind': 'shield_percent_level', 'effect_id': 1020, 'min': 130, 'max': 
 
 
 FIRST = 9000000
+
+
+def unknown_steal_share():
+    return mock.patch.object(defense_turn, '_rules_and_steal_share', lambda version: (load_rules(version), None))
 
 
 def _entry(number, rows, cost=3, aims=('self',), critical=None, crit=0, per_turn=0, per_target=0,
@@ -113,7 +119,8 @@ class OnlyTheCastersOwnPointsAreSummedTest(_Invented):
                 {'kind': 'vitality_percent', 'effect_id': 1078, 'min': 25, 'max': 25, 'duration': 3},
                 {'kind': 'resist_percent', 'effect_id': 1076, 'min': 15, 'max': 15, 'duration': 2},
                 {'kind': 'heal_transfer', 'effect_id': 90, 'min': 10, 'max': 10}]
-        turn = self.turn([_entry(1, rows)])
+        with unknown_steal_share():
+            turn = self.turn([_entry(1, rows)])
         self.assertEqual((0, 0), (turn['hp'], turn['shield']))
         self.assertEqual(['later', 'chance', 'conditional', 'steal', 'vitality', 'protection',
                           'transfer'], [row['group'] for row in turn['apart']])
@@ -479,13 +486,23 @@ class TheStatesOfTheTurnTest(_Invented):
     def test_a_steal_heals_its_sourced_share_or_stays_apart(self):
         steal = {'kind': 'steal', 'effect_id': 94, 'min': 10, 'max': 10, 'element': 'fire', 'apart': 'steal'}
         dealt = (10 * (100 + 311 + 400) // 100 + 50) * 1.25 * 1.4
-        for version, healed in (('dofus3', 0), ('beta', 0), ('dofus2', int(int(dealt) * 0.5))):
-            turn = self.turn([_entry(1, [steal], per_turn=1, aims=('enemy',))], version=version)
+        for version, healed in (('dofus3', int(int(dealt) * 0.5)), ('beta', int(int(dealt) * 0.5)),
+                                ('dofus2', int(int(dealt) * 0.5)), ('dofus3', 0)):
+            with nullcontext() if healed else unknown_steal_share():
+                turn = self.turn([_entry(1, [steal], per_turn=1, aims=('enemy',))], version=version)
             with self.subTest(version=version):
                 self.assertEqual(healed, turn['hp'])
                 self.assertEqual({'counted': bool(healed), 'share': 0.5 if healed else None,
                                   'why_not': None if healed else 'heal_share_unknown'}, turn['steals'])
                 self.assertEqual([] if healed else ['steal'], [row['group'] for row in turn['apart']])
+
+    def test_a_steal_heals_half_its_damage_floored_at_each_step_and_dofus_3_adds_no_final_heals(self):
+        stats = dict(dict.fromkeys(defense_turn.READ_STATS, 0), **dict(STATS, final=50, finalheals=20))
+        for version, healed in (('dofus3', 129), ('beta', 129), ('dofus2', 130 * 120 // 100)):
+            with self.subTest(version=version):
+                self.assertEqual(173, 139 * 125 // 100)
+                self.assertEqual((259, 260), (173 * 150 // 100, 139 * 125 * 150 // 10000))
+                self.assertEqual(healed, defense_turn.heal_of_steal(11, stats, 'fire', False, 0.5, version))
 
     def test_an_items_base_damage_raises_what_a_steal_heals(self):
         steal = {'kind': 'steal', 'effect_id': 94, 'min': 10, 'max': 10, 'element': 'fire', 'apart': 'steal'}

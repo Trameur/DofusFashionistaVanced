@@ -14,6 +14,7 @@ from chardata.spell_combo import (MAX_CASTS, Castable, _add_bonus_stats, _chosen
                                   apply_spell_modifiers, cast_cost, castable_spells, crit_chance, final_multiplier,
                                   row_value)
 from chardata.spell_modifiers import base_damage_bonus
+from chardata.targets import ELEMENTS, Target
 from fashionistapulp.combat import rules as combat_rules
 from fashionistapulp.combat.mitigation import float32
 from fashionistapulp.dofus_constants import (ATTRIBUTE_TO_ELEMENT, DAMAGE_TYPE_TO_MAIN_STAT, BaseDamage,
@@ -134,6 +135,12 @@ def percent_of_hp(hp, percent, game_version):
     return round(hp * percent / 100.0)
 
 
+@functools.lru_cache(maxsize=None)
+def _bare(game_version):
+    """A target that resists nothing."""
+    return Target(version=game_version, percent=(0,) * len(ELEMENTS))
+
+
 def heal_of_steal(roll, stats, element, critical, share, game_version):
     """HP one roll of a steal gives back on a target without resistance, by steal_heal_share of the version's combat record."""
     if main_game(game_version) == 'touch':
@@ -141,8 +148,11 @@ def heal_of_steal(roll, stats, element, critical, share, game_version):
         hit = row_value([BaseDamage(roll, roll, element, steals=True)], bare, critical, True, 1.0)
         healed = int(int(hit) * share) * (100 + (stats.get('perspedam', 0) or 0)) // 100
         return int(int(healed) * final_multiplier(stats))
+    bare = _bare(game_version) if main_game(game_version) == 'dofus3' else None
     dealt = row_value([BaseDamage(roll, roll, element, steals=True)], stats, critical, True,
-                      final_multiplier(stats))
+                      final_multiplier(stats), bare)
+    if bare:
+        return int(dealt * share)
     if main_game(game_version) == 'retro':
         return max(int(int(dealt) * share), min(int(dealt), 1))
     return int(int(dealt) * share) * max(100 + int(stats.get('finalheals', 0) or 0), 0) // 100
@@ -434,6 +444,7 @@ class Tally(object):
         self._givers = [place for place, found in enumerate(raised) if found]
         every = {**free, **self._each, **{key: times for key, (_state, times) in self._asking.items()}}
         lands = [self._lands(spell, met) for spell in spells]
+        self._free, self.few = free, met is not None
         # What one of each boost is worth to each cast on top of all the others
         self._worth = {}
         for key in (*self._asking, *self._each):
@@ -482,6 +493,29 @@ class Tally(object):
                 self._filled(left, casts, stands, raised, chosen, raising) for size in range(len(opens) + 1)
                 for chosen in itertools.combinations(opens, size))
         return found
+
+    def steps(self, spells, known, marks):
+        """[(place, no fewer points than one cast lands before the boosts counted apart, the ones it raises, no less AP than it gives back, the states and marks after)] of the casts these let through."""
+        out = []
+        for place, spell in enumerate(spells):
+            if not any(needs <= known and not forbids & known for needs, forbids in spell.opens or ()):
+                continue
+            weighed = self._weighed(spell, self._free)
+            slack = ROUNDING if place in self._raised_for else 0.0
+            for aim in spell.defence.values():
+                view = aim.at(known, marks)
+                raised = [self._boost_key(boost) for boost in view.boosts]
+                points = weighed(view.faces) + slack * sum(map(len, filter(None, view.faces))) if aim.rows else 0.0
+                out.append((place, points, tuple(sorted(boost for boost in raised if boost in self._worth)),
+                            view.ap + sum(max(math.ceil(boost[3]), 0) for boost in raised if boost[2] == 'ap'),
+                            ((known - view.takes) | view.gives) & self.read,
+                            ((marks - view.unmarks) | view.marks) & self.marks_read))
+        return out
+
+    def worth(self, boosts, casts):
+        """The points of these (boost, times) pairs to these casts."""
+        return sum(gain * casts[place] * times for boost, times in boosts if boost in self._worth
+                   for place, gain in self._worth[boost])
 
     def still_read(self, casts, held):
         """What stands without the states and boosts none of these casts reads."""
@@ -616,12 +650,15 @@ class Tally(object):
         """The points of one cast's faces with these boosts, the critical one by its odds when it lands more."""
         stats = self._raised(boosts.items(), spell)
         odds = self._odds(spell, stats)
+        known = {}
 
         def weighed(faces):
-            points = sum(self._sum(faces[0], stats, spell, False)[:2])
-            if faces[1] is None:
-                return points
-            return max(points, points + (sum(self._sum(faces[1], stats, spell, True)[:2]) - points) * odds)
+            key = tuple(face if face is None else tuple((id(row), anew) for row, anew in face) for face in faces)
+            if key not in known:
+                points = sum(self._sum(faces[0], stats, spell, False)[:2])
+                known[key] = points if faces[1] is None else max(
+                    points, points + (sum(self._sum(faces[1], stats, spell, True)[:2]) - points) * odds)
+            return known[key]
         return weighed
 
     def _gain_of(self, spell, lands, fewer, more):
@@ -947,6 +984,7 @@ def _search(tally, spells, ap, game_version):
     hope = functools.lru_cache(maxsize=None)(tally.hope)
     endless = [net > 0 and not grown and not any(aim.rows for aim in spell.defence.values())
                for spell, net, grown in zip(spells, nets, grows)]
+    landing = [place for place, spell in enumerate(spells) if any(aim.rows for aim in spell.defence.values())]
     cheapest_first = sorted(range(len(spells)), key=costs.__getitem__)
     lockable = {arg for spell in spells for aim in spell.defence.values()
                 for _mine, _theirs, op, arg in aim.ops if op == 'lock'}
@@ -956,9 +994,50 @@ def _search(tally, spells, ap, game_version):
     @functools.lru_cache(maxsize=None)
     def open_casts(casts, left):
         """The casts left to each spell once those out of reach of this AP, with all the others give back, are gone."""
-        left -= sum(net * times for net, times in zip(nets, casts) if net < 0)
+        payers = [(cost, net * times) for cost, net, times in zip(costs, nets, casts) if net < 0 and times]
+        while any(cost <= left for cost, _back in payers):
+            paid = [payer for payer in payers if payer[0] <= left]
+            payers = [payer for payer in payers if payer[0] > left]
+            left -= sum(back for _cost, back in paid)
         return tuple(0 if cost > left else times if grown or net <= 0 else min(times, left // net)
                      for times, cost, net, grown in zip(casts, costs, nets, grows))
+
+    @functools.lru_cache(maxsize=None)
+    def without(place, casts, loose):
+        """The casts left once this one is cast, its variant gone with it."""
+        after = list(casts)
+        if not (loose and endless[place]):
+            after[place] -= 1
+        for other in partners.get(place, ()):
+            if not (loose and (endless[place] or endless[other])):
+                after[other] = 0
+        return tuple(after)
+
+    @functools.lru_cache(maxsize=None)
+    def steps(known, marks):
+        """The steps of the tally, of the casts that never run out the cheapest of those alike."""
+        out, alike = [], {}
+        for place, *step in tally.steps(spells, known, marks):
+            if not endless[place] or lockable[place]:
+                out.append((place, *step))
+            elif step[1] or (known, marks) != tuple(step[3:]):
+                step = tuple(step)
+                alike[step] = min(place, alike.get(step, place), key=costs.__getitem__)
+        return out + [(place,) + step for step, place in alike.items()]
+
+    @functools.lru_cache(maxsize=None)
+    def ahead(left, casts, known, marks):
+        """No fewer points than these casts land when some never run out: each boost is counted as it is raised, on every cast still open, and forgotten."""
+        top = 0.0
+        if any(casts[place] for place in landing):
+            for place, points, boosts, back, known_after, marks_after in steps(known, marks):
+                room = left - cast_cost(spells[place], limits[place] - casts[place] if grows[place] else 0)
+                if room < 0 or not casts[place]:
+                    continue
+                still = open_casts(without(place, casts, True), room + back)
+                top = max(top, points + tally.worth(((boost, 1) for boost in boosts), still)
+                          + ahead(room + back, still, known_after, marks_after))
+        return top
 
     @functools.lru_cache(maxsize=None)
     def options_of(left, casts, held, loose):
@@ -971,12 +1050,7 @@ def _search(tally, spells, ap, game_version):
             room = left - cast_cost(spell, limits[place] - times if grows[place] else 0)
             if room < 0 or not tally.allows(spell, held):
                 continue
-            after = list(casts)
-            if not (loose and endless[place]):
-                after[place] -= 1
-            for other in partners.get(place, ()):
-                if not (loose and (endless[place] or endless[other])):
-                    after[other] = 0
+            after = without(place, casts, loose)
             found = options.get((place, held))
             if found is None:
                 found = options[(place, held)] = [
@@ -988,13 +1062,15 @@ def _search(tally, spells, ap, game_version):
                     if reached.get((points, stands), -1) >= room + gained:
                         continue
                     reached[points, stands] = room + gained
-                free = after if not stands.locked else [
-                    0 if spell.spell_id in stands.locked else times for spell, times in zip(spells, after)]
-                still = open_casts(tuple(free), room + gained)
+                free = after if not stands.locked else tuple(
+                    0 if spell.spell_id in stands.locked else times for spell, times in zip(spells, after))
+                still = open_casts(free, room + gained)
                 stands = tally.still_read(still, stands._replace(locked=NOTHING))
                 key = room + gained, still, stands
                 if key not in out or out[key][1] < points:
-                    out[key] = points + hope(*key), points, place
+                    bound = (tally.worth(stands.boosts, still) + ahead(room + gained, still, stands.known, stands.marks)
+                             if loose and tally.few else hope(*key))
+                    out[key] = points + bound, points, place
         return sorted((found + key for key, found in out.items()), key=itemgetter(0), reverse=True)
 
     def best(left, casts, held, need, loose):
