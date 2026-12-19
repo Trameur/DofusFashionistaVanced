@@ -98,6 +98,19 @@ class ADuelTests(SimpleTestCase):
                 self.assertEqual(on_a['best_combo']['target']['hp_share'],
                                  on_b['their_turn']['hp_share'])
 
+    def test_the_turn_taken_says_what_each_cast_does_and_how_often_it_can_be_cast(self):
+        told = {'note': 0, 'limit_mark': 0, 'limit_title': 0}
+        for version in VERSIONS:
+            set_current_game_version(version)
+            builds = self._builds(version)
+            dealt = self._post(version, 'A', 'B', builds)['best_combo']['casts']
+            taken = self._post(version, 'B', 'A', builds)['their_turn']['casts']
+            for field in told:
+                with self.subTest(version=version, field=field):
+                    self.assertEqual([cast[field] for cast in dealt], [cast[field] for cast in taken])
+                told[field] += sum(1 for cast in taken if cast[field])
+        self.assertEqual([], [field for field, count in told.items() if not count])
+
     def test_the_headline_and_the_reverse_turn_both_call_turn_on(self):
         version = 'dofus3'
         set_current_game_version(version)

@@ -2309,6 +2309,10 @@
             $("<img class='best-combo-icon'>").attr('src', cast.image_url)
                 .attr('alt', cast.name).appendTo(line);
             $("<span class='best-combo-name'></span>").text(cast.name).appendTo(line);
+            if (cast.limit_mark) {
+                $("<span class='best-combo-limit-mark'></span>").text(cast.limit_mark)
+                    .attr('title', cast.limit_title || '').appendTo(line);
+            }
             $("<span class='best-combo-ap'></span>")
                 .text(panel.data('ap-label').replace('__ap__', cast.ap)).appendTo(line);
             var damage = $("<span class='best-combo-damage'></span>").text(cast.damage).appendTo(line);
@@ -2317,7 +2321,10 @@
                     .text('(+' + cast.late + ')').attr('title', cast.late_title || ''));
             }
             $("<span class='best-combo-running'></span>").text(cast.running).appendTo(line);
-            $("<li></li>").append(line).appendTo(list);
+            var item = $("<li></li>").append(line).appendTo(list);
+            if (cast.note) {
+                $("<div class='best-combo-cast-note'></div>").text(cast.note).appendTo(item);
+            }
         });
         block.removeAttr('hidden');
     }
