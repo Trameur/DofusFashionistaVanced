@@ -42,9 +42,22 @@ COLUMNS = ('monster_ankama_id', 'grade', 'level', 'life_points', 'action_points'
            'earth_flat_resistance', 'air_flat_resistance', 'fire_flat_resistance',
            'water_flat_resistance', 'neutral_flat_resistance',
            'critical_damage_reduction', 'push_damage_reduction',
-           'percent_damage_bonus', 'summoner_shares')
+           'percent_damage_bonus', 'summoner_shares', 'strength', 'intelligence',
+           'chance', 'agility', 'damage_bonus', 'earth_damage_bonus',
+           'fire_damage_bonus', 'water_damage_bonus', 'air_damage_bonus',
+           'neutral_damage_bonus', 'critical_hit_bonus', 'critical_damage_bonus',
+           'push_damage_bonus', 'range_bonus')
+ATTACK_FIELDS = {
+    'strength': 'strength', 'intelligence': 'intelligence', 'chance': 'chance',
+    'agility': 'agility', 'damage_bonus': 'damageBonus',
+    'earth_damage_bonus': 'earthDamageBonus', 'fire_damage_bonus': 'fireDamageBonus',
+    'water_damage_bonus': 'waterDamageBonus', 'air_damage_bonus': 'airDamageBonus',
+    'neutral_damage_bonus': 'neutralDamageBonus', 'critical_hit_bonus': 'criticalHitBonus',
+    'critical_damage_bonus': 'criticalDamageBonus', 'push_damage_bonus': 'pushDamageBonus',
+    'range_bonus': 'rangeBonus',
+}
 TEXT_COLUMNS = ('summoner_shares',)
-NOT_SHARED = ('grade', 'level', 'life_points', 'summoner_life_percent')
+NOT_SHARED = ('grade', 'level', 'life_points', 'summoner_life_percent') + tuple(ATTACK_FIELDS)
 NEVER_NULL = ('ap_dodge', 'mp_dodge', 'earth_resistance', 'air_resistance',
               'fire_resistance', 'water_resistance', 'neutral_resistance', 'wisdom')
 
@@ -60,7 +73,7 @@ SCHEMAS = {
         'fire_resistance': 'fireResistance', 'water_resistance': 'waterResistance',
         'neutral_resistance': 'neutralResistance',
     },
-    '3.7': {
+    '3.7': dict(ATTACK_FIELDS, **{
         'ap_dodge': 'paLostDodge', 'mp_dodge': 'mpLostDodge',
         'earth_resistance': 'reductionEarth', 'air_resistance': 'reductionAir',
         'fire_resistance': 'reductionFire', 'water_resistance': 'reductionWater',
@@ -71,7 +84,7 @@ SCHEMAS = {
         'critical_damage_reduction': 'criticalDamageReduction',
         'push_damage_reduction': 'pushDamageReduction',
         'percent_damage_bonus': 'percentDamageBonus',
-    },
+    }),
 }
 SHARED_STATS = (
     ('strength', 10, 118), ('intelligence', 15, 126), ('chance', 13, 123),

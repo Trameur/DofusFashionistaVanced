@@ -36,6 +36,7 @@ GRADE_FIELDS = (
     'level', 'lifePoints', 'actionPoints', 'movementPoints',
     'paDodge', 'pmDodge', 'earthResistance', 'airResistance',
     'fireResistance', 'waterResistance', 'neutralResistance',
+    'strength', 'intelligence', 'chance', 'agility',
 )
 
 
@@ -70,6 +71,10 @@ def main():
             fire_resistance INTEGER,
             water_resistance INTEGER,
             neutral_resistance INTEGER,
+            strength INTEGER,
+            intelligence INTEGER,
+            chance INTEGER,
+            agility INTEGER,
             PRIMARY KEY (monster_ankama_id, grade)
         )
         """)

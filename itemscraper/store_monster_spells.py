@@ -16,7 +16,7 @@
 
 """Store the spells each monster casts, from the datacenter dump.
 
-    python store_monster_spells.py [--game-version dofus3|beta] [--tag 3.6.8.8]
+    python store_monster_spells.py [--game-version dofus3|beta|dofus2] [--tag 3.6.8.8]
 """
 
 import argparse
@@ -34,12 +34,15 @@ if CURRENT_DIR not in sys.path:
 
 from version_tags import latest_tag as _latest_tag  # noqa: E402  (sys.path set above)
 from untranslated_tag import clean_description, clean_display_name  # noqa: E402
-from get_spells import effect_id_of  # noqa: E402
+from get_spells import (  # noqa: E402
+    BEST_ELEMENT_DESCRIPTION_TOKENS, CLIENT_ONLY_FLAG, ELEMENT_ID_TO_TOKEN,
+    _ELEMENT_EFFECT_IDS, _unwrap_array, effect_id_of)
 
 RAW_ROOT = os.path.join(CURRENT_DIR, 'raw')
 DB_FILES = {
     'dofus3': 'items.db',
     'beta': 'items_beta.db',
+    'dofus2': 'items_dofus2.db',
 }
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
@@ -48,6 +51,8 @@ def _table(path):
     """A datacenter table as {id: record}."""
     with io.open(path, encoding='utf-8') as handle:
         data = json.load(handle)
+    if isinstance(data, list):
+        return {record['id']: record for record in data}
     refs = {ref['rid']: ref['data'] for ref in data['references']['RefIds']}
     keys = data['objectsById']['m_keys']['Array']
     values = data['objectsById']['m_values']['Array']
@@ -60,7 +65,8 @@ def _labels(dump_dir):
     for language in LANGUAGES:
         path = os.path.join(dump_dir, '%s.json' % language)
         with io.open(path, encoding='utf-8') as handle:
-            out[language] = json.load(handle)['entries']
+            data = json.load(handle)
+            out[language] = data['entries'] if 'entries' in data else data['texts']
     return out
 
 
@@ -80,12 +86,13 @@ _HORIZONTAL = re.compile(r'[^\S\n]{2,}')
 # spell; the part after :: is what the client shows. The colour is the link's,
 # and <sprite name="PA"> is an inline icon that always sits next to the word it
 # illustrates ("1 <sprite name=\"PA\"> AP used"), so it says nothing on its own.
-_SPELL_LINK = re.compile(r'\{\{spell,[^:}]*::(.*?)\}\}')
-_DISPLAY_TAG = re.compile(r'</?(?:sprite|color|i|b)\b[^>]*>')
+_SPELL_LINK = re.compile(r'\{\{?spell,[^:}]*::(.*?)\}\}?')
+_DISPLAY_TAG = re.compile(r'</?(?:sprite|color|font|ul|li|i|b)\b[^>]*>')
 _LETTER = re.compile(r'[^\W\d_]', re.UNICODE)
 
 # On these effects "#1" holds a monster id, not an amount; summon_effects finds the others.
 _SUMMON_EFFECTS = frozenset([181, 185])
+_NAMES_A_SUMMON = re.compile(r'\bSummons:? #1(?!\{)')
 _TARGET_MONSTER = re.compile(r'([Ff])(\d+)$')
 _EXCEPT = {'en': 'except', 'fr': 'sauf', 'es': 'excepto', 'pt': 'exceto', 'de': 'außer'}
 _SEPARATORS = {'fr': (' : ', ' ; ')}
@@ -154,7 +161,12 @@ def strip_display_markup(text):
 
 
 def summon_effects(effects, entries):
-    """The summon effects plus those sharing their icon whose text holds only #1."""
+    """The summon effects plus those sharing their icon whose text holds only #1, or
+    in a dump without icons (Dofus 2) those whose English text summons #1."""
+    if not any('textIconReferenceId' in effect for effect in effects.values()):
+        return _SUMMON_EFFECTS | {
+            effect_id for effect_id, effect in effects.items()
+            if _NAMES_A_SUMMON.search(entries.get(str(effect.get('descriptionId'))) or '')}
     icons = {(effects.get(effect_id) or {}).get('textIconReferenceId')
              for effect_id in _SUMMON_EFFECTS} - {None, 0}
     found = set(_SUMMON_EFFECTS)
@@ -210,7 +222,7 @@ def grade_description(level, effects, entries, monsters, language='en',
                       summons=_SUMMON_EFFECTS):
     """One spell grade's effect rows in one line, under the monsters they target, or None."""
     groups = []
-    for row in (level.get('effects') or {}).get('Array') or []:
+    for row in _unwrap_array(level.get('effects')):
         if not isinstance(row, dict) or _targets_nobody(row.get('targetMask'), monsters):
             continue
         effect_id = effect_id_of(row)
@@ -237,7 +249,7 @@ def _prose(spell, entries):
 def _grade_texts(spell, levels, effects, entries, monsters, language, summons):
     """[(grade, text)] in level order; a grade without text reads the grades it casts or draws."""
     graded = []
-    for level_id in (spell.get('spellLevels') or {}).get('Array') or []:
+    for level_id in _unwrap_array(spell.get('spellLevels')):
         level = levels.get(level_id) or {}
         graded.append((level.get('grade'), level, grade_description(
             level, effects, entries, monsters, language, summons)))
@@ -249,7 +261,7 @@ def _grade_texts(spell, levels, effects, entries, monsters, language, summons):
         if text:
             return text
         chances = {}
-        for row in (level.get('effects') or {}).get('Array') or []:
+        for row in _unwrap_array(level.get('effects')):
             if not isinstance(row, dict):
                 continue
             target = row.get('diceSide')
@@ -306,6 +318,80 @@ def parse_grade_mapping(raw):
     return grades
 
 
+_PLAIN_HIT = re.compile(r'#1#2 \(?(?:%s) (damage|steal)\)?' % '|'.join(
+    [token.lower() for token in ELEMENT_ID_TO_TOKEN.values()]
+    + list(BEST_ELEMENT_DESCRIPTION_TOKENS)), re.IGNORECASE)
+_HEALS = re.compile(r'\bheal(?:s|ing)?\b')
+BEST_ELEMENT = -1
+NORMAL_ONLY, CRITICAL_ONLY, BOTH = 0, 1, 2
+
+
+def damage_kind(effect_id, effect, text):
+    """How an effect hits, from its English text: 'damage' and 'steal' are raised by the caster's
+    characteristics, 'fixed' is not, 'other' reads a life, AP or MP. None for anything else."""
+    lowered = _DISPLAY_TAG.sub('', text or '').lower()
+    best = any(token in lowered for token in BEST_ELEMENT_DESCRIPTION_TOKENS)
+    if (effect.get('category') != 2 or _HEALS.search(lowered)
+            or not (best or effect.get('elementId') in ELEMENT_ID_TO_TOKEN)):
+        kind = None
+    elif 'fixed' in lowered:
+        kind = 'fixed'
+    else:
+        plain = _PLAIN_HIT.fullmatch(_OPTIONAL.sub('', lowered).strip())
+        kind = plain.group(1) if plain else 'other'
+    if effect_id in _ELEMENT_EFFECT_IDS and kind not in ('damage', 'steal'):
+        raise ValueError('effect %s reads %r, not an elemental hit' % (effect_id, text))
+    return kind
+
+
+def _is_client_only(row):
+    return bool(row.get('forClientOnly') or (row.get('m_flags') or 0) & CLIENT_ONLY_FLAG)
+
+
+def _zone(row):
+    """The area as Dofus 2 writes it: the shape's letter, then its sizes ("P1", "X1,2")."""
+    if 'rawZone' in row:
+        return row['rawZone']
+    zone = row.get('zoneDescr') or {}
+    if not zone.get('shape'):
+        return None
+    sizes = '%d,%d' % (zone['param1'], zone['param2']) if zone.get('param2') else zone['param1']
+    return '%s%s' % (chr(zone['shape']), sizes)
+
+
+def _hits(rows, kinds, effects, monsters):
+    hits = []
+    for row in _unwrap_array(rows):
+        effect_id = effect_id_of(row)
+        if (not kinds.get(effect_id) or _is_client_only(row)
+                or _targets_nobody(row.get('targetMask'), monsters)):
+            continue
+        element = effects[effect_id].get('elementId')
+        hits.append((
+            effect_id, kinds[effect_id],
+            element if element in ELEMENT_ID_TO_TOKEN else BEST_ELEMENT,
+            row.get('diceNum') or 0, row.get('diceSide') or 0, row.get('targetMask') or '',
+            row.get('triggers') or '', row.get('duration') or 0, row.get('delay') or 0,
+            int(round(row.get('random') or 0)), _zone(row)))
+    return hits
+
+
+def damage_rows(level, kinds, effects, monsters):
+    """[(lands on, hit)] of one spell grade, a hit both lists give kept once as BOTH."""
+    normal = _hits(level.get('effects'), kinds, effects, monsters)
+    if not level.get('criticalHitProbability'):
+        return [(NORMAL_ONLY, hit) for hit in normal]
+    critical = _hits(level.get('criticalEffect'), kinds, effects, monsters)
+    rows = []
+    for hit in normal:
+        if hit in critical:
+            critical.remove(hit)
+            rows.append((BOTH, hit))
+        else:
+            rows.append((NORMAL_ONLY, hit))
+    return rows + [(CRITICAL_ONLY, hit) for hit in critical]
+
+
 def latest_tag():
     return _latest_tag(RAW_ROOT)
 
@@ -336,7 +422,7 @@ def main():
     print('%s: %d monsters in db' % (args.game_version, len(known)))
 
     for table in ('monster_spells', 'monster_spell_names', 'monster_spell_levels',
-                  'monster_spell_grade_descriptions'):
+                  'monster_spell_grade_descriptions', 'monster_spell_damage'):
         cursor.execute('DROP TABLE IF EXISTS %s' % table)
     cursor.execute("""
         CREATE TABLE monster_spells (
@@ -361,7 +447,31 @@ def main():
             ap_cost INTEGER,
             range_min INTEGER,
             range_max INTEGER,
+            max_per_turn INTEGER,
+            max_per_target INTEGER,
+            cast_interval INTEGER,
+            initial_cooldown INTEGER,
+            critical_chance INTEGER,
             PRIMARY KEY (spell_ankama_id, grade)
+        )""")
+    cursor.execute("""
+        CREATE TABLE monster_spell_damage (
+            spell_ankama_id INTEGER NOT NULL,
+            grade INTEGER NOT NULL,
+            position INTEGER NOT NULL,
+            critical INTEGER NOT NULL,
+            effect_id INTEGER NOT NULL,
+            kind TEXT NOT NULL,
+            element INTEGER NOT NULL,
+            dice_num INTEGER NOT NULL,
+            dice_side INTEGER NOT NULL,
+            target_mask TEXT NOT NULL,
+            triggers TEXT NOT NULL,
+            duration INTEGER NOT NULL,
+            delay INTEGER NOT NULL,
+            random INTEGER NOT NULL,
+            zone TEXT,
+            PRIMARY KEY (spell_ankama_id, grade, position)
         )""")
     cursor.execute("""
         CREATE TABLE monster_spell_grade_descriptions (
@@ -378,8 +488,8 @@ def main():
     for monster_id, monster in monsters.items():
         if monster_id not in known:
             continue
-        spell_ids = (monster.get('spells') or {}).get('Array') or []
-        mappings = (monster.get('spellGrades') or {}).get('Array') or []
+        spell_ids = _unwrap_array(monster.get('spells'))
+        mappings = _unwrap_array(monster.get('spellGrades'))
         for position, spell_id in enumerate(spell_ids):
             if spell_id not in spells:  # -1 and friends, undescribed
                 unknown.add(spell_id)
@@ -399,7 +509,10 @@ def main():
         for language in LANGUAGES}
 
     summons = summon_effects(effects, labels['en'])
-    named = priced = graded = 0
+    kinds = {effect_id: damage_kind(effect_id, effect,
+                                    labels['en'].get(str(effect.get('descriptionId'))))
+             for effect_id, effect in effects.items()}
+    named = priced = graded = hits = 0
     for spell_id in sorted(used):
         spell = spells.get(spell_id)
         if not spell:
@@ -423,23 +536,31 @@ def main():
                         'INSERT OR REPLACE INTO monster_spell_grade_descriptions '
                         'VALUES (?, ?, ?, ?)', (spell_id, grade, language, text))
                     graded += 1
-        for level_id in (spell.get('spellLevels') or {}).get('Array') or []:
+        for level_id in _unwrap_array(spell.get('spellLevels')):
             level = levels.get(level_id)
             if not level:
                 continue
             cursor.execute(
-                'INSERT OR REPLACE INTO monster_spell_levels VALUES (?, ?, ?, ?, ?)',
+                'INSERT OR REPLACE INTO monster_spell_levels VALUES (%s)' % ', '.join('?' * 10),
                 (spell_id, level.get('grade'), level.get('apCost'),
-                 level.get('minRange'), level.get('range')))
+                 level.get('minRange'), level.get('range'), level['maxCastPerTurn'],
+                 level['maxCastPerTarget'], level['minCastInterval'], level['initialCooldown'],
+                 level['criticalHitProbability']))
             priced += 1
+            for position, (critical, hit) in enumerate(
+                    damage_rows(level, kinds, effects, monster_names['en'])):
+                cursor.execute(
+                    'INSERT OR REPLACE INTO monster_spell_damage VALUES (%s)' % ', '.join('?' * 15),
+                    (spell_id, level.get('grade'), position, critical) + hit)
+                hits += 1
 
     conn.commit()
     conn.close()
     sys.path.insert(0, CURRENT_DIR)
     from store_item_obtainment import _save_db_to_dump
     _save_db_to_dump(db_path, args.game_version)
-    print('stored %d monster spells, %d names, %d grades, %d grade descriptions'
-          % (linked, named, priced, graded))
+    print('stored %d monster spells, %d names, %d grades, %d grade descriptions, %d damage rows'
+          % (linked, named, priced, graded, hits))
     if unknown:
         print('skipped %d spell ids the dump does not describe: %s'
               % (len(unknown), ', '.join(str(i) for i in sorted(unknown)[:10])))

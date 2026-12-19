@@ -59,7 +59,16 @@ html.fm-dark .monster-grades th, html.fm-dark .monster-grades td { border-bottom
 html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
 .monster-grades td .monster-try-build { white-space: nowrap; }
 .monster-weakest-hint { margin: 6px 0 0; font-size: 0.85em; opacity: 0.75; }
-.monster-spells-list .spell-tip-text + .spell-tip-text { margin-top: 5px; }
+.monster-spells-list .spell-tip-text + .spell-tip-text { margin-top: 5px; }{% if has_spell_damage or spells_follow_grade %}
+.monster-spells-grade { display: block; margin-top: 6px; }
+.monster-spells-grade select { margin-left: 4px; }
+#monster-spells .monster-weakest-hint { margin-bottom: 8px; }
+.monster-spells-list span[data-grades] { display: inline-block; }
+.monster-hits { border-collapse: collapse; table-layout: fixed; width: 100%; max-width: 24em; font-size: 0.95em; font-variant-numeric: tabular-nums; }
+.monster-hits th, .monster-hits td { padding: 2px 0 2px 6px; text-align: right; }
+.monster-hits th[scope="col"] { font-weight: 400; font-size: 0.9em; opacity: 0.75; }
+.monster-hits th[scope="row"] { width: 40%; padding-left: 0; font-weight: 400; text-align: left; }
+.monster-hits td:first-child { width: 40%; }{% endif %}
 .monster-spells-list .spell-tip-grades { display: block; font-size: 0.9em; opacity: 0.7; }
 .encyclopedia-drops-more { margin-top: 6px; }
 .encyclopedia-drops-more > summary { cursor: pointer; padding-left: 20px; font-size: 0.95em; opacity: 0.85; }
@@ -180,7 +189,11 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
 
         {% if spells %}
         <div class="encyclopedia-section" id="monster-spells">
-            <b>{{ mt.spells_label }}</b>
+            <b>{{ mt.spells_label }}</b>{% if spells_follow_grade %}
+            <label class="monster-spells-grade">{{ mt.grade_label }}
+                <select id="monster-spells-grade" autocomplete="off">{% for g in grades %}<option value="{{ forloop.counter0 }}">{{ g.grade }} ({{ mt.level_label }} {{ g.level }})</option>{% endfor %}</select>
+            </label>{% endif %}{% if has_spell_damage %}
+            <p class="monster-weakest-hint">{% if has_own_damage %}{% trans "Base: the spell's own dice. Grade: the same dice with that grade's Strength, Intelligence, Chance, Agility, Power and damage bonuses, before your resistances." %}{% else %}{% trans "Base: the spell's own dice. The game files of this version do not give a monster's Power or damage bonuses, so its real hits are not shown." %}{% endif %}</p>{% endif %}
             <ul class="monster-spells-list">
                 {% for spell in spells %}
                 <li>
@@ -193,8 +206,12 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                             {% for line in spell.descriptions %}<span class="spell-tip-text">{% if line.grades %}<span class="spell-tip-grades">{{ mt.grade_label }} {{ line.grades|join:", " }}</span>{% endif %}{{ line.text }}</span>{% endfor %}
                         </span>
                     </span>{% endif %}
-                    {% if spell.ap_cost %}<span class="monster-spell-ap">{{ spell.ap_cost }} {{ mt.ap_label }}</span>{% endif %}
-                    {% if spell.has_range %}<span class="monster-spell-range">{{ mt.range_label }} {{ spell.range_min }}-{{ spell.range_max }}</span>{% endif %}
+                    {% if spell.ap_cost %}<span class="monster-spell-ap">{% if spell.ap_costs %}<span data-grades="{{ spell.ap_costs }}">{{ spell.ap_cost }}</span>{% else %}{{ spell.ap_cost }}{% endif %} {{ mt.ap_label }}</span>{% endif %}
+                    {% if spell.has_range %}<span class="monster-spell-range">{{ mt.range_label }} {% if spell.ranges %}<span data-grades="{{ spell.ranges }}">{{ spell.range_min }}-{{ spell.range_max }}</span>{% else %}{{ spell.range_min }}-{{ spell.range_max }}{% endif %}</span>{% endif %}{% if spell.hits %}
+                    <table class="monster-hits">
+                        <tr><td></td><th scope="col">{% trans "Base" %}</th>{% if has_own_damage %}<th scope="col">{{ mt.grade_label }} <span class="monster-hit-grade">{{ grades.0.grade }}{% if not spells_follow_grade and grades|length > 1 %}-{% with last=grades|last %}{{ last.grade }}{% endwith %}{% endif %}</span></th>{% endif %}</tr>{% for hit in spell.hits %}
+                        <tr><th scope="row">{{ hit.label }}</th><td{% if hit.bases %} data-grades="{{ hit.bases }}"{% endif %}>{{ hit.first_base }}</td>{% if has_own_damage %}<td{% if hit.owns %} data-grades="{{ hit.owns }}"{% endif %}>{{ hit.first_own }}</td>{% endif %}</tr>{% endfor %}
+                    </table>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
@@ -296,5 +313,27 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
     window.addEventListener('resize', reachable);
     new MutationObserver(reachable).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
 })();
-</script>
+</script>{% if spells_follow_grade %}
+<script>
+(function () {
+    var picker = document.getElementById('monster-spells-grade');
+    var cells = document.querySelectorAll('#monster-spells [data-grades]');
+    var names = document.querySelectorAll('#monster-spells .monster-hit-grade');
+    for (var c = 0; c < cells.length; c++) {
+        if (cells[c].tagName === 'SPAN') {
+            cells[c].style.minWidth = Math.max.apply(null, cells[c].getAttribute('data-grades').split('|').map(function (value) { return value.length; })) + 'ch';
+        }
+    }
+    picker.addEventListener('change', function () {
+        var index = Number(picker.value);
+        for (var i = 0; i < cells.length; i++) {
+            cells[i].textContent = cells[i].getAttribute('data-grades').split('|')[index];
+        }
+        var grade = picker.options[index].text.split(' ')[0];
+        for (var j = 0; j < names.length; j++) {
+            names[j].textContent = grade;
+        }
+    });
+})();
+</script>{% endif %}
 {% endblock %}

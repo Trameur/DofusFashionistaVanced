@@ -7341,6 +7341,24 @@ msgstr "Forjalanza"
 msgid "Bellaphone"
 msgstr "Belíade"
 
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(element)s (steal)"
+msgstr "%(element)s (robo)"
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(element)s (at random)"
+msgstr "%(element)s (al azar)"
+
+#: .\chardata\templates\chardata\encyclopedia_monster.html
+msgid "Base: the spell's own dice. Grade: the same dice with that grade's Strength, Intelligence, Chance, Agility, Power and damage bonuses, before your resistances."
+msgstr "Base: los dados del hechizo. Grado: los mismos dados con la Fuerza, la Inteligencia, la Suerte, la Agilidad, la Potencia y los bonus de daños de ese grado, antes de tus resistencias."
+
+#: .\chardata\templates\chardata\encyclopedia_monster.html
+msgid "Base: the spell's own dice. The game files of this version do not give a monster's Power or damage bonuses, so its real hits are not shown."
+msgstr "Base: los dados del hechizo. Los archivos del juego de esta versión no dan la Potencia ni los bonus de daños de los monstruos, así que sus golpes reales no se muestran."
+
 #: .\chardata\translation_util.py:49
 msgid "Best element"
 msgstr "Mejor elemento"

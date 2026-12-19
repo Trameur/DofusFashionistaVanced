@@ -1186,6 +1186,8 @@ html.fm-modern .encyclopedia-atelier .encyclopedia-list li.drop-item{ gap:var(--
 html.fm-modern .encyclopedia-atelier .encyclopedia-monster-card .drop-rate, html.fm-modern .encyclopedia-atelier .encyclopedia-monster-card .drop-conditions,
 html.fm-modern .encyclopedia-atelier .encyclopedia-monster-card .drop-meta, html.fm-modern .encyclopedia-atelier .monster-spell-ap,
 html.fm-modern .encyclopedia-atelier .monster-spell-range{ color:var(--fm-muted); opacity:1; }
+html.fm-modern .encyclopedia-atelier .monster-spells-grade{ color:var(--fm-text); margin-bottom:var(--fm-space-2); }
+html.fm-modern .encyclopedia-atelier .monster-hits th[scope="col"]{ color:var(--fm-muted); opacity:1; }
 html.fm-modern .encyclopedia-atelier .monster-spells-list .spell-tip:focus-visible{ outline:2px solid var(--fm-accent-text); outline-offset:2px; border-radius:3px; }
 html.fm-modern .encyclopedia-missing.encyclopedia-atelier .encyclopedia-missing-card.brown-box{
   max-width:var(--fm-measure); padding:var(--fm-space-5) !important; box-shadow:inset 5px 0 0 var(--fm-accent), var(--fm-shadow-sm);

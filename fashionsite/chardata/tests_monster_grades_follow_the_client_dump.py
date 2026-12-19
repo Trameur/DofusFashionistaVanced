@@ -55,6 +55,10 @@ GRADE_37 = {
     'reductionEarthFlat': 11, 'reductionAirFlat': 12, 'reductionFireFlat': 13,
     'reductionWaterFlat': 14, 'reductionNeutralFlat': 15, 'criticalDamageReduction': 16,
     'pushDamageReduction': 17, 'percentDamageBonus': 18,
+    'strength': 19, 'intelligence': 20, 'chance': 21, 'agility': 22, 'damageBonus': 23,
+    'earthDamageBonus': 24, 'fireDamageBonus': 25, 'waterDamageBonus': 26, 'airDamageBonus': 27,
+    'neutralDamageBonus': 28, 'criticalHitBonus': 29, 'criticalDamageBonus': 30,
+    'pushDamageBonus': 31, 'rangeBonus': 32,
 }
 ONLY_37 = ('earth_flat_resistance', 'air_flat_resistance', 'fire_flat_resistance',
            'water_flat_resistance', 'neutral_flat_resistance', 'critical_damage_reduction',
@@ -135,6 +139,8 @@ class GradeRowTests(SimpleTestCase):
         new = _columns(storer, BLUE_LARVA, GRADE_37)
         self.assertEqual([None] * len(ONLY_37), [old[column] for column in ONLY_37])
         self.assertEqual([11, 12, 13, 14, 15, 16, 17, 18], [new[column] for column in ONLY_37])
+        self.assertEqual({None}, {old[column] for column in storer.ATTACK_FIELDS})
+        self.assertEqual(list(range(19, 33)), [new[column] for column in storer.ATTACK_FIELDS])
 
     def test_flat_critical_and_push_resistances_come_from_their_own_fields(self):
         storer = _storer()
@@ -257,7 +263,8 @@ class StoredGradesMatchTheDumpTests(SimpleTestCase):
                     version, 'SELECT monster_ankama_id, grade, summoner_shares FROM monster_grades'):
                 shares[monster_id, grade] = {pair.split(':')[0]: int(pair.split(':')[1])
                                              for pair in (stored or '').split(',') if pair}
-            columns = {key: column for column, key in storer.SCHEMAS['3.7'].items()}
+            columns = {key: column for column, key in storer.SCHEMAS['3.7'].items()
+                       if column not in storer.NOT_SHARED}
             columns.update({key: column for column, key in storer.COMMON_FIELDS.items()})
             checked = 0
             for monster_id, monster in storer._table(path).items():
@@ -442,7 +449,7 @@ class GradePageTests(TestCase):
         from chardata.encyclopedia_view import MONSTER_UI
         for version in ('dofus2', 'touch', 'retro'):
             with self.subTest(version=version):
-                page = self._page(version, BLUE_LARVA)
+                page = self._page(version, BLUE_LARVA).split('id="monster-spells"')[0]
                 self.assertTrue(_grade_tables(page))
                 for key in list(CLIENT_TEXT_IDS) + list(FLAT_RESISTANCE_EFFECTS) + ['summoner_share_hint']:
                     self.assertNotIn(MONSTER_UI['en'][key], page)

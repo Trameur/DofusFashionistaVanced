@@ -18,6 +18,7 @@ Pipeline steps:
     items/obtainment    store_item_obtainment.py -> recipes/descriptions in items_dofus2.db
     item-images         get_equipments4.py    -> static item images (shared with dofus3)
     monsters/grades     store_dofus2_monster_grades.py -> monster_grades in items_dofus2.db
+    monsters/spells     store_monster_spells.py -> monster spells, levels and damage rows in items_dofus2.db
     spells/download     download_raw_data.py  -> itemscraper/raw/<version>/
     spells/d2o-tables   download_d2o_tables.py -> raw/<version>/spell_levels.json (Ankama CDN)
     spells/transform    get_spells.py         -> itemscraper/transformed_spells_dofus2.json
@@ -354,6 +355,10 @@ def main() -> None:
         step("monsters/grades", [
             PY, "store_dofus2_monster_grades.py",
             "--raw-dir", f"raw/{version}",
+        ], cwd=ITEMSCRAPER)
+        step("monsters/spells", [
+            PY, "store_monster_spells.py",
+            "--game-version", "dofus2", "--tag", version,
         ], cwd=ITEMSCRAPER)
         # Craft professions -> item_craft_jobs / job_names ("Crafted by ").
         # No jobs.json in dofus2: job ids are stable since 2.44, borrow dofus3's table

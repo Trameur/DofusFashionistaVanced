@@ -7447,6 +7447,24 @@ msgstr "Forgelance"
 msgid "Bellaphone"
 msgstr "Bellaphone"
 
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(element)s (steal)"
+msgstr "%(element)s (vol)"
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(element)s (at random)"
+msgstr "%(element)s (au hasard)"
+
+#: .\chardata\templates\chardata\encyclopedia_monster.html
+msgid "Base: the spell's own dice. Grade: the same dice with that grade's Strength, Intelligence, Chance, Agility, Power and damage bonuses, before your resistances."
+msgstr "Base : les dés du sort. Grade : les mêmes dés avec la Force, l'Intelligence, la Chance, l'Agilité, la Puissance et les bonus de dommages de ce grade, avant tes résistances."
+
+#: .\chardata\templates\chardata\encyclopedia_monster.html
+msgid "Base: the spell's own dice. The game files of this version do not give a monster's Power or damage bonuses, so its real hits are not shown."
+msgstr "Base : les dés du sort. Les fichiers du jeu de cette version ne donnent ni la Puissance ni les bonus de dommages des monstres, donc leurs coups réels ne sont pas affichés."
+
 #: .\chardata\translation_util.py:49
 msgid "Best element"
 msgstr "Meilleur élément"

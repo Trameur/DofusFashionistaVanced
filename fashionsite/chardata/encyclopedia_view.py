@@ -11,6 +11,7 @@ from django.utils.translation import get_language, gettext as _
 from django.utils import translation
 
 from chardata.context_processors import ACTIVE_GAME_VERSIONS
+from chardata.monster_damage import add_damage_lines, per_grade
 from chardata.pagination import pagination_items
 from chardata.retired_sets import retired_set_name
 from chardata.image_store import get_image_url, _static_exists, list_static_dir
@@ -3959,6 +3960,7 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
         wanted[spell_id] = next((grade for grade in grades if grade), 0) if grades else 1
 
     details = {}
+    levels = {}
     by_grade = {}
     if wanted:
         placeholders = ','.join('?' * len(wanted))
@@ -3984,6 +3986,7 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
                 """ % placeholders
             params = list(wanted)
         for row in cursor.execute(query, params):
+            levels[row[0], row[1]] = row[2:5]
             if wanted.get(row[0]) == row[1]:
                 details[row[0]] = row[2:5]
             for index, text in enumerate(row[5:]):
@@ -4005,6 +4008,9 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
             describe = by_grade[(spell_id, 1)].get
         else:
             describe = lambda _grade, text=fallback: text
+        cast_at = [levels.get((spell_id, spell_grades[grade - 1])
+                              if 0 < grade <= len(spell_grades) else None,
+                              (ap_cost, range_min, range_max)) for grade in monster_grades or ()]
         spells.append({
             'id': spell_id,
             'name': name,
@@ -4015,6 +4021,9 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
             'range_min': range_min,
             'range_max': range_max,
             'has_range': range_max is not None,
+            'spell_grades': spell_grades,
+            'ap_costs': per_grade(['%d' % (level[0] or 0) for level in cast_at]),
+            'ranges': per_grade(['%s-%s' % level[1:] for level in cast_at]),
         })
     return spells
 
@@ -4117,6 +4126,17 @@ def encyclopedia_monster(request, monster_id, slug=None):
                 cursor, target_monster_id, language,
                 [grade['grade'] for grade in grades],
                 _db_table_exists(cursor, 'monster_spell_grade_descriptions'))
+        has_own_damage = False
+        if grades and _db_table_exists(cursor, 'monster_spell_damage'):
+            has_own_damage = add_damage_lines(
+                cursor, target_monster_id, spells, [grade['grade'] for grade in grades])
+            for spell in spells:
+                for hit in spell['hits']:
+                    hit['label'] = mt.get('%s_label' % hit['element']) or _('Best element')
+                    if hit['steals']:
+                        hit['label'] = _('%(element)s (steal)') % {'element': hit['label']}
+                    if hit['drawn']:
+                        hit['label'] = _('%(element)s (at random)') % {'element': hit['label']}
 
         if monster_name.startswith('#'):
             return _monster_not_found_response(request, target_monster_id, slug)
@@ -4256,6 +4276,12 @@ def encyclopedia_monster(request, monster_id, slug=None):
             'level_span': _grade_level_span(grades),
             'subareas': subareas,
             'spells': spells,
+            'has_spell_damage': any(spell.get('hits') for spell in spells),
+            'has_own_damage': has_own_damage,
+            'spells_follow_grade': any(
+                spell['ap_costs'] or spell['ranges']
+                or any(hit['bases'] or hit['owns'] for hit in spell.get('hits') or ())
+                for spell in spells),
             'monster_version_links': monster_version_links,
             'my_build_spells_path': _my_newest_build_path(request, game_version),
         })
