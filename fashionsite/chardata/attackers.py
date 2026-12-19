@@ -136,16 +136,21 @@ def mean_hit(stats, row, critical, target, rules):
         target.flat_of(element, critical, attacker_is_player=False))
 
 
-def one_cast(spell, stats, target, rules, cell=None):
-    """The Cast of a spell from this cell, else from where its rows hit the target hardest, all on one cell."""
+def _faces(spell):
+    """[(odds, critical, rows)] of a cast, normal then critical."""
     hits = [row for row in spell.rows if row.kind != 'other' and row.misses is None]
     faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
     if spell.crit:
         # Natural Attack can crit and lists no critical hit: its plain one stands in
         critical = [row for row in hits if row.critical != NORMAL_ONLY]
         faces.append((spell.crit, True, critical or faces[0][2]))
+    return faces
+
+
+def one_cast(spell, stats, target, rules, cell=None):
+    """The Cast of a spell from this cell, else from where its rows hit the target hardest, all on one cell."""
     means = [(weight * mean_hit(stats, row, critical, target, rules), row)
-             for weight, critical, rows in faces for row in rows]
+             for weight, critical, rows in _faces(spell) for row in rows]
     best = (0.0, 0.0, {}, cell)
     for distance in (sorted({distances(row.zone)[0] for _mean, row in means}) if cell is None else (cell,)):
         now, apart = 0.0, {}
@@ -225,6 +230,31 @@ def same_turn(turn, target, rules):
     """The casts of a Turn on another target: as many of each, from the same cells."""
     return [(one_cast(cast.spell, turn.stats, target, rules, cast.cell), times)
             for cast, times in turn.casts]
+
+
+def outcomes_of(turn, rules):
+    """The hits at once of each cast of a Turn, as wearing.let_through reads them, None when a cast draws its hits more than once."""
+    def damage(row, critical):
+        return lambda target: mean_hit(turn.stats, row._replace(chance=1), critical, target, rules)
+
+    casts = []
+    for cast, times in turn.casts:
+        outcomes = []
+        for odds, critical, rows in _faces(cast.spell):
+            other_face = NORMAL_ONLY if critical else CRITICAL_ONLY
+            if sum(row.chance for row in cast.spell.rows
+                   if row.chance < 1 and row.critical != other_face) > 1.01:
+                return None
+            here = [row for row in rows if row.when is None
+                    and distances(row.zone)[0] <= cast.cell <= distances(row.zone)[1]]
+            drawn = [row for row in here if row.chance < 1]
+            for one in drawn + [None]:
+                chance = 1 - sum(row.chance for row in drawn) if one is None else one.chance
+                outcomes.append((odds * chance, [
+                    (TARGET_ELEMENTS[struck_element(turn.stats, row.element)], damage(row, critical))
+                    for row in here if row.chance == 1 or row is one]))
+        casts += [outcomes] * times
+    return casts
 
 
 def read_attacker(game_version, monster_id, grade, language='en'):

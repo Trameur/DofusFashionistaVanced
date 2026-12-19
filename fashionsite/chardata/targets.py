@@ -50,7 +50,7 @@ class Target(object):
 
     __slots__ = ('version', 'kind', 'ref', 'level', 'hp', 'percent', 'flat', 'crit_flat',
                  'push_flat', 'received', 'pvp_percent', 'pvp_flat', 'is_player', 'label',
-                 'unknown', 'door', 'char_class', 'source')
+                 'unknown', 'door', 'char_class', 'source', 'wears')
 
     def __init__(self, **fields):
         for name in self.__slots__:
@@ -75,7 +75,7 @@ class Target(object):
     def key_parts(self):
         return ('target', self.version, self.kind, self.ref, self.level, self.hp,
                 self.percent, self.flat, self.crit_flat, self.push_flat, self.received,
-                self.pvp_percent, self.pvp_flat, self.is_player)
+                self.pvp_percent, self.pvp_flat, self.is_player) + ((self.wears,) if self.wears else ())
 
     def token(self):
         if self.kind == 'monster':

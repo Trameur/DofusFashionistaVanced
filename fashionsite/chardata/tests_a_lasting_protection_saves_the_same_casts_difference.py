@@ -154,7 +154,7 @@ class TheRowsASavingIsReadFromTests(SimpleTestCase):
             with self.subTest(duration=duration):
                 self.assertEqual(1, len(found('dofus3', entry(dict(ALL_PERCENT, duration=duration)))))
 
-    def test_a_shield_that_loses_resistance_at_each_hit_is_left_out(self):
+    def test_a_shield_that_loses_resistance_in_a_way_the_rows_do_not_tell_is_left_out(self):
         loses = {'kind': 'resist_percent_lost', 'effect_id': 219, 'min': 5, 'max': 5, 'duration': 2}
         self.assertEqual([], found('dofus3', entry(ALL_PERCENT, dict(loses, apart='trigger'))))
         self.assertEqual(1, len(found('dofus3', entry(ALL_PERCENT, dict(loses, apart='enemy')))))
@@ -203,7 +203,7 @@ class TheRowsASavingIsReadFromTests(SimpleTestCase):
                     counted |= {(version, one.spell_id) for one in each}
         self.assertIn(('dofus3', 33223), counted)
         self.assertIn(('retro', 7), counted)
-        self.assertNotIn(('dofus3', 13682), counted)
+        self.assertIn(('dofus3', 13682), counted)
 
 
 class WhatTheirTurnSaysTests(SimpleTestCase):

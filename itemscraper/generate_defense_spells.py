@@ -151,6 +151,7 @@ _RANGE = re.compile(r"\{\{?~1~2 ([^}]*)\}\}?")
 _PLURAL = re.compile(r"\{\{?~[^}]*\}\}?")
 
 LATER_TRIGGERS = frozenset(("TB", "TE"))
+HIT_IN = {"DN": "neut", "DE": "earth", "DF": "fire", "DW": "water", "DA": "air"}
 LATER_PLACED = frozenset((401, 402))
 GIVES_STATE, REMOVES_STATE, REMOVES_A_SPELL = 950, 951, gds.REMOVES_SPELL_EFFECTS_EFFECT_ID
 REMOVES_AN_EFFECT = 2945
@@ -458,6 +459,11 @@ def row_of(effect, kind, wording, level) -> Dict[str, Any]:
     if kind in ("resist_percent", "resist_kind"):
         named = NAMED_RESISTANCE.search(wording)
         row["against"] = _ELEMENTS.get(named.group(1), named.group(1)) if named else "all"
+    worn_by = HIT_IN.get(effect.get("triggers")) if kind == "resist_percent_lost" else None
+    if worn_by and (level.get("max_stack") or 0) > 0:
+        named = NAMED_RESISTANCE.search(wording)
+        row.update(against=_ELEMENTS.get(named.group(1)) if named else "all", worn_by=worn_by,
+                   stack=level["max_stack"])
     if effect.get("duration"):
         row["duration"] = effect["duration"]
     if level.get("max_stack") and level["max_stack"] > 0 and kind.startswith("shield"):

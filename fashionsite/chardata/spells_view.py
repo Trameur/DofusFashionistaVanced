@@ -1104,8 +1104,8 @@ def _late_share(castable, name, later, times_cast):
     return later[name] / times_cast[name] if name in later else 0
 
 
-def _burst_total(stats, spells, order, standing, game_version, target=None):
-    """Total as the panel shows it: the turn minus what lands later and is not counted."""
+def _burst_total(stats, spells, order, standing, game_version, target=None, more=0.0):
+    """Total as the panel shows it: the turn minus what lands later and is not counted, plus more."""
     from chardata.spell_combo import delayed_damage
     later = delayed_damage(stats, spells, order, standing=standing,
                            game_version=game_version, target=target)
@@ -1113,7 +1113,7 @@ def _burst_total(stats, spells, order, standing, game_version, target=None):
     times_cast = {}
     for name, _damage in order:
         times_cast[name] = times_cast.get(name, 0) + 1
-    running = 0.0
+    running = more
     shown = 0
     for name, damage in order:
         damage -= _late_share(by_name.get(name), name, later, times_cast)
@@ -1124,19 +1124,31 @@ def _burst_total(stats, spells, order, standing, game_version, target=None):
 
 def _same_casts_on(others, stats, spells, order, ap, standing, game_version, pushback, caster_level,
                    target, target_states):
-    """[the panel's total of these casts on each other target], None when the casts replayed on their own target are not the ones shown."""
+    """[the panel's total of these casts on each other target, None for one worn by hits the total cannot place], None when the casts replayed on their own target are not the ones shown."""
     from chardata.spell_combo import same_turn
+    from chardata.wearing import let_through
 
-    def replayed(on):
+    def replayed(on, struck=None):
         return same_turn(stats, spells, ap, order, standing=standing, game_version=game_version,
                          pushback=pushback, caster_level=caster_level, target=on,
-                         target_states=target_states)
+                         target_states=target_states, struck=struck)
+
+    def total_on(other):
+        if not other.wears:
+            return _burst_total(stats, spells, replayed(other), standing, game_version, other)
+        cast = {name for name, _damage in order}
+        if any(_counts_its_late(spell) and getattr(spell, 'late_by_effect', None)
+               for spell in spells if spell.name in cast):
+            return None
+        struck = []
+        return _burst_total(stats, spells, replayed(other, struck), standing, game_version, other,
+                            let_through(struck, other))
 
     again = replayed(target)
     if again is None or any(abs(damage - shown) > 1e-6
                             for (_name, damage), (_same, shown) in zip(again, order)):
         return None
-    return [_burst_total(stats, spells, replayed(other), standing, game_version, other) for other in others]
+    return [total_on(other) for other in others]
 
 
 def _without_buffs_note(stats, spells, order, ap, standing, game_version,

@@ -1934,7 +1934,7 @@ def counter_views_by_cast(spells, order, target_states=None):
 
 
 def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
-                      pushback=False, caster_level=0, target=None, target_states=None, casts=None):
+                      pushback=False, caster_level=0, target=None, target_states=None, casts=None, struck=None):
     stats = dict(stats)
     # Ticked buffs are already in stats: a recast adds only the difference
     standing = standing or {}
@@ -2063,7 +2063,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             pending = pending[:position] + (stacks,) + pending[position + 1:]
         return pending
 
-    def _damage_of(spell, counts, pending, cast=0, on=None, faced=(), lift=()):
+    def _damage_of(spell, counts, pending, cast=0, on=None, faced=(), lift=(), struck=None):
         if on and getattr(spell, 'state_view', None) is not None:
             spell = spell.state_view
         buffed = dict(stats)
@@ -2154,6 +2154,26 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 return max(0.0, sum(gains) / len(gains))
             return max(0.0, gains[landed_index(spell, gains if picked is None else picked)])
 
+        def outcomes(alternatives, critical, odds):
+            """[(odds, [(element, damage on a target)])] of what the alternatives land at once, as wearing.let_through reads it."""
+            raw = []
+            if not faces(alternatives, critical, target, raw):
+                return [(odds, [])]
+            landed = (alternatives if getattr(spell, 'random_draw', False)
+                      else [alternatives[landed_index(spell, raw)]])
+            return [(odds / len(landed), list(hits_of(alternative, critical))) for alternative in landed]
+
+        def hits_of(alternative, critical):
+            scale = every * first
+            for effect in alternative:
+                if id(effect) in late or _row_worth(effect, buffed, critical, spell.is_spell, 1.0) <= 0:
+                    continue
+                element = (effect.element if isinstance(effect, HpShare) else
+                           calculate_damage([copy.copy(effect)], buffed, critical, spell.is_spell)[0].element)
+                yield element, lambda on, effect=effect, scale=scale: scale * _row_worth(
+                    effect, buffed, critical, spell.is_spell, multiplier, on)
+                scale = every
+
         pushed = (push_value(spell, buffed, game_version, caster_level, bool(on))
                   if pushback else 0.0)
         alternatives = spell.alternatives
@@ -2170,9 +2190,11 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             return scored(alternatives, True) + added
         odds =crit_chance(getattr(spell, 'crit_rate', 0), buffed, game_version)
         plain = scored(plain_alternatives, False)
-        if not odds:
-            return plain + added
-        critical = scored(crit_alternatives, True)
+        critical = scored(crit_alternatives, True) if odds else 0.0
+        if struck is not None:
+            odds_of_critical = odds if critical else 0.0
+            struck.append(outcomes(plain_alternatives, False, 1 - odds_of_critical)
+                          + (outcomes(crit_alternatives, True, odds) if critical else []))
         if not critical:
             return plain + added
         return plain * (1 - odds) + critical * odds + added
@@ -2337,8 +2359,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 return place
         return places
 
-    def gains_of(order, held):
-        """[damage] of these casts in this order from these states, None when one is not there to cast."""
+    def gains_of(order, held, struck=None):
+        """[damage] of these casts in this order from these states, None when one is not there to cast; struck receives the outcomes of each."""
         found = []
         left, counts, pending = ap, (0,) * len(spells), (0,) * len(ending)
         marked, level, faced, place = marked_at_start, level_at_start, faced_at_start, 0
@@ -2352,6 +2374,9 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             found.append(0.0 if scoreless[index] else gain_of(
                 index, counts, pending, signature_of(counts, pending, faced), on_of(index, marked),
                 spell, face, faced, lift_of(held)))
+            if struck is not None and not scoreless[index]:
+                _damage_of(spell or spells[index], counts, pending, counts[index], on_of(index, marked),
+                           faced, lift_of(held), struck)
             spent = ((spell.cost if counting else costs[index])
                      + growths[index] * min(counts[index], growth_caps[index]))
             if not folding or counts[index] < caps[index]:
@@ -2365,8 +2390,10 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return found
 
     if casts is not None:
-        gained = max(filter(None, (gains_of(casts, held) for held in (starts if lent else starts[:1]))),
-                     key=sum, default=None)
+        begun = starts if lent else starts[:1]
+        gained = max(filter(None, (gains_of(casts, held) for held in begun)), key=sum, default=None)
+        if gained and struck is not None:
+            gains_of(casts, next(held for held in begun if gains_of(casts, held) == gained), struck)
         return None if gained is None else (sum(gained), list(zip(casts, gained)))
 
     def search(ap_left, counts, depth, pending, marked, level, faced, place, held):
@@ -2680,13 +2707,13 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
 
 def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushback=False,
-              caster_level=0, target=None, target_states=None):
-    """The casts of an order best_turn found, [(spell name, damage)] as it counts them on this target, None when it cannot replay them."""
+              caster_level=0, target=None, target_states=None, struck=None):
+    """The casts of an order best_turn found, [(spell name, damage)] as it counts them on this target, None when it cannot replay them; struck, a list, receives the outcomes of each."""
     if not order:
         return []
     turn = _search_best_turn(stats, spells, ap, standing=standing, game_version=game_version,
                              pushback=pushback, caster_level=caster_level, target=target,
-                             target_states=target_states, casts=[name for name, _damage in order])
+                             target_states=target_states, casts=[name for name, _damage in order], struck=struck)
     return turn and turn[1]
 
 

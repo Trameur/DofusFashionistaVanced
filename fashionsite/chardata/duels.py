@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _lazy
 
 from chardata import attackers, protections
 from chardata.targets import build_target
+from chardata.wearing import let_through
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.translation import get_supported_language
 
@@ -85,22 +86,23 @@ def _protected(char, build, game_version):
 
 
 def _saved(protected, total, totals):
-    """[{'name', 'points', 'text'}]: what each protection alone takes off the turn, left out when its builds do not agree."""
+    """[{'name', 'points', 'text'}]: what each protection alone takes off the turn, left out when its builds do not agree or one has no total."""
     lines = []
     if not total or not totals:
         return lines
     totals = iter(totals)
     for name, unders in protected:
-        points = {total - next(totals) for _under in unders}
-        if len(points) == 1:
+        found = [next(totals) for _under in unders]
+        points = {total - each for each in found if each is not None}
+        if len(points) == 1 and None not in found:
             saved = points.pop()
             lines.append({'name': name, 'points': saved,
                           'text': str(SAVED_NOTE) % {'points': saved} if saved else str(NOTHING_SAVED_NOTE)})
     return lines
 
 
-def _shown_total(casts):
-    running = 0.0
+def _shown_total(casts, more=0.0):
+    running = more
     for cast, times in casts:
         for _cast in range(times):
             running += cast.now
@@ -110,6 +112,15 @@ def _shown_total(casts):
 def _cast_note(cast):
     return '; '.join(str(CAST_NOTES[key]) for key, told in (
         ('kills', cast.kills), ('drawn', cast.drawn), ('cooldown', cast.spell.cooldown)) if told)
+
+
+def _total_under(turn, under, rules):
+    """The panel's total of a monster's Turn on a protected build, None when the hits that wear the protection cannot be told."""
+    again = attackers.same_turn(turn, under, rules)
+    if not under.wears:
+        return _shown_total(again)
+    hits = attackers.outcomes_of(turn, rules)
+    return None if hits is None else _shown_total(again, let_through(hits, under))
 
 
 def monster_turn_on(build, monster, game_version, protected=()):
@@ -152,7 +163,7 @@ def monster_turn_on(build, monster, game_version, protected=()):
     if worn:
         notes.append(str(_NOT_COUNTED_NOTE) % {'values': ', '.join(worn)})
     try:
-        totals = [_shown_total(attackers.same_turn(turn, under, load_rules(game_version)))
+        totals = [_total_under(turn, under, load_rules(game_version))
                   for _name, unders in protected for under in unders]
     except Exception:
         logging.getLogger(__name__).exception('same turn on a protected build failed')

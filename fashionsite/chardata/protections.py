@@ -6,8 +6,10 @@ from typing import NamedTuple
 from chardata import defense_turn
 from chardata.spell_combo import _chosen_level
 from chardata.targets import ELEMENTS
+from chardata.wearing import Wear
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.dofus_constants import NEUTRAL, Spell
+from fashionistapulp.game_versions import main_game
 
 RAISED = ('resist_percent', 'resist_elements', 'resist_kind')
 LOWERED = ('resist_percent_lost', 'resist_kind_lost')
@@ -17,18 +19,19 @@ ON_SOMEBODY_ELSE = defense_turn.LEFT_OUT | {'ally'}
 
 
 class Protection(NamedTuple):
-    """One spell's % per element, None where its text leaves the element in doubt, and its critical resistance."""
+    """One spell's % per element, None where its text leaves the element in doubt, its critical resistance, and how its % wears."""
     spell: str
     spell_id: int
     percent: tuple
     crit_flat: int
+    wears: Wear = None
 
     def on(self, build):
         """The build under it, twice when an element is in doubt: without it and with it."""
         most = max(points or 0 for points in self.percent)
         return [build.replace(percent=tuple((held or 0) + (doubt if points is None else points)
                                             for held, points in zip(build.percent, self.percent)),
-                              crit_flat=(build.crit_flat or 0) + self.crit_flat)
+                              crit_flat=(build.crit_flat or 0) + self.crit_flat, wears=self.wears)
                 for doubt in ((0, most) if None in self.percent else (0,))]
 
 
@@ -50,9 +53,25 @@ def _raises(row, rules):
     return tuple(points if against in ('all', element) else 0 for element in ELEMENTS), 0
 
 
+def _wear_of(lowered, rules):
+    """The Wear of rows that each lower one element at every hit in it, None when one does anything else or on a game whose client was not read: Dofus 3 lands the line, then wears."""
+    if main_game(rules.version) != 'dofus3' or any(
+            row['kind'] != 'resist_percent_lost' or row.get('apart') != 'trigger' or not row.get('duration')
+            or row.get('worn_by') not in ELEMENTS or row['worn_by'] != row.get('against')
+            or row['min'] != row['max'] for row in lowered):
+        return None
+    by_element = {row['against']: row['min'] for row in lowered}
+    stacks = {row.get('stack') for row in lowered}
+    if len(by_element) < len(lowered) or len(stacks) > 1 or None in stacks:
+        return None
+    return Wear(tuple(by_element.get(element, 0) for element in ELEMENTS), stacks.pop())
+
+
 def _left_by(rows, rules):
-    """(% per element, critical resistance) a cast surely leaves for the next turn, None when it leaves none or more than that."""
-    if any(row['kind'] in LOWERED and row.get('apart') not in ON_SOMEBODY_ELSE for row in rows):
+    """(% per element, critical resistance, its Wear) a cast surely leaves for the next turn, None when it leaves none or more than that."""
+    lowered = [row for row in rows if row['kind'] in LOWERED and row.get('apart') not in ON_SOMEBODY_ELSE]
+    wears = _wear_of(lowered, rules) if lowered else None
+    if lowered and wears is None:
         return None
     found = [_raises(row, rules) for row in rows
              if row['kind'] in RAISED + NO_READING and not row.get('apart') and row.get('duration')]
@@ -60,7 +79,7 @@ def _left_by(rows, rules):
         return None
     percents = [percent for percent, _critical in found]
     return (tuple(None if None in points else sum(points) for points in zip(*percents)),
-            sum(critical for _percent, critical in found))
+            sum(critical for _percent, critical in found), wears)
 
 
 def lasting_protections(char_class, char_level, game_version):
