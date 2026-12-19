@@ -49,17 +49,17 @@
   "a marker that names HP and changes none": 1
  },
  "highest_level_rows": {
-  "trigger": 326,
+  "trigger": 317,
+  "summon": 275,
   "state": 255,
-  "summon": 248,
   "ally": 228,
-  "later": 98,
+  "later": 90,
   "enemy": 85,
   "counted": 75,
   "steal": 64,
-  "condition": 34,
   "random": 26,
   "shown": 24,
+  "condition": 18,
   "counter": 3,
   "counted by the card": 2
  },

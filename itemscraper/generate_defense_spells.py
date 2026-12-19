@@ -160,6 +160,8 @@ LOSES_AP = 168
 SETS_A_COOLDOWN = 1045
 # Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
 KEEPS_THE_CASTER = frozenset((1160, 2960))
+# The target casts the spell: 13274 grade 2 takes off its C the very state 3717 the row running it asks of the target
+CAST_BY_THE_TARGET = frozenset((2792,))
 STATS_NO_HEAL_READS = frozenset(("vit", "pshdam"))
 CASTER_IN_THE_ZONE = frozenset("ac")
 WHOLE_MAP_SHAPES = frozenset("aA")
@@ -412,6 +414,7 @@ SHOWN_ONLY = "shown"
 NEXT_HIT = "next_hit"
 NOBODY = {"self": frozenset(), "enemy": frozenset()}
 STATE_TEST = re.compile(r"^\*?[eE]\d+$")
+SUMMON_TEST = re.compile(r"^F\d+$")
 BREED_TEST = re.compile(r",b(\d+)")
 _WORST_FIRST = ("later", "random", "trigger", "condition", "counter", "life", "summon", "ally",
                 "enemy", "state", "whose", NEXT_HIT, STEAL)
@@ -503,6 +506,12 @@ def _keeps_the_caster(effect, target, fighter):
             or effect.get("keeps_the_caster") or effect.get("effect_id") in KEEPS_THE_CASTER)
 
 
+def _cast_by_a_summon(effect) -> bool:
+    """Whether the spell this row runs is cast by a summon its mask names, the C of that spell from there on."""
+    return effect.get("effect_id") in CAST_BY_THE_TARGET and any(
+        SUMMON_TEST.match(token) for token in _tokens(effect.get("target_mask")))
+
+
 class Walk(object):
     """One cast of a spell level followed through every spell it runs, for one aim and the states held."""
 
@@ -524,7 +533,7 @@ class Walk(object):
         cards = self._cards(level, key)
         self.cards = Counter(cards)
         self._visit(level, key, self.aim, None, frozenset(), True,
-                    frozenset((self.cast,)), cards, self.cast[0])
+                    frozenset((self.cast,)), cards, self.cast[0], False)
         if len(cards) == 1:
             self._land_what_the_card_shows(*cards.popitem())
         landed = {(row["effect_id"], row["min"]) for row in self.rows}
@@ -574,7 +583,7 @@ class Walk(object):
                     cards[self._amount(effect)] += 1
         return cards
 
-    def _visit(self, level, key, target, carried, barred, sure, seen, cards, source):
+    def _visit(self, level, key, target, carried, barred, sure, seen, cards, source, by_a_summon):
         # A level's rows all read the states standing when it starts: Rage 13745 climbs one step a cast
         before = {fighter: set(states) for fighter, states in self.held.items()}
         brief = gone_at_the_next_hit(level, key, source, target, sure)
@@ -587,13 +596,14 @@ class Walk(object):
             if side != DEFENSIVE:
                 kind = STEAL if side == DAMAGE and STEAL_WORDING.search(wording) else None
             landed = lands(while_hurt(effect, kind), target, before, sure)
+            on_the_summon = by_a_summon and "C" in _tokens(effect.get("target_mask"))
             for fighter, (failed, blocked) in landed.items():
                 if failed == "whose" and kind and cards[self._amount(effect)] > 0:
                     failed = None
                 wears_off = NEXT_HIT if brief and fighter == "self" and kind in TURN_KINDS and (
                     kind.startswith("shield")) else None
                 reasons = [reason for reason in (carried, timing, failed, wears_off) if reason]
-                why = min(reasons, key=_WORST_FIRST.index, default=None)
+                why = "summon" if on_the_summon else min(reasons, key=_WORST_FIRST.index, default=None)
                 blocked = blocked | barred
                 if kind == STEAL:
                     if fighter != "self":
@@ -603,7 +613,9 @@ class Walk(object):
                 if why is None and fighter != "none":
                     self._remember(effect, fighter)
                 self._follow(effect, wording, target if fighter == "none" else fighter, why, blocked,
-                             sure and _keeps_the_caster(effect, target, fighter), seen, cards)
+                             sure and _keeps_the_caster(effect, target, fighter), seen, cards,
+                             by_a_summon if effect.get("effect_id") in KEEPS_THE_CASTER
+                             else on_the_summon or _cast_by_a_summon(effect))
 
     def _strip(self, number, fighter):
         """Effect 406: the states and shields that spell put on the fighter go."""
@@ -622,14 +634,14 @@ class Walk(object):
         elif effect.get("effect_id") == REMOVES_STATE:
             self.held[fighter].discard(state)
 
-    def _follow(self, effect, wording, fighter, why, blocked, sure, seen, cards):
+    def _follow(self, effect, wording, fighter, why, blocked, sure, seen, cards, by_a_summon):
         # The rows hanging on a state nothing makes sure are not listed
         if why and effect.get("added"):
             return
         runs, why_not = child_of(effect, wording, self.spells, seen, self.missing)
         for level, child in runs:
             self._visit(level, "effects", fighter, why or why_not, blocked, sure,
-                        seen | {(child, level.get("grade"))}, cards, child)
+                        seen | {(child, level.get("grade"))}, cards, child, by_a_summon)
 
     def _keep(self, effect, kind, wording, level, fighter, why, blocked, source=None):
         row = row_of(effect, kind, wording, level)

@@ -213,6 +213,17 @@ class ARowLandsWhereItsMaskSaysTest(SimpleTestCase):
             with self.subTest(effect_id=effect_id):
                 self.assertEqual([('shield_percent_level', reason)], self.rows(level, [child]))
 
+    def test_what_a_spell_cast_by_a_summon_does_to_its_caster_is_the_summons(self):
+        heal = _effect('share', 100, mask='C')
+        boosted = {'ankama_id': 8, 'levels': [_level([heal])]}
+        for effect_id, why in ((2792, 'summon'), (1160, 'condition')):
+            helper = {'ankama_id': 7, 'levels': [_level([
+                _effect('run', 8, 1, mask='a,F3958', effect_id=effect_id, zone={'shape': 97, 'param1': 0, 'param2': 0}),
+                heal])]}
+            run = _level([_effect('run', 7, 1, mask='a,T', effect_id=2160)], per_turn=1)
+            with self.subTest(effect=effect_id):
+                self.assertEqual([why, 'condition'], [why for _kind, why in self.rows(run, [helper, boosted])])
+
     def test_a_heal_the_card_shows_and_no_row_lands_is_kept_apart(self):
         self.assertEqual([('heal_percent_max_hp', 'shown')],
                          self.rows(_level([_effect('share', 4, 0, 'a', 1109, flags=95)])))
