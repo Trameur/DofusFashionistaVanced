@@ -47,17 +47,17 @@
   "no text in the client": 67
  },
  "highest_level_rows": {
-  "trigger": 279,
-  "summon": 240,
-  "ally": 206,
+  "summon": 346,
+  "trigger": 245,
+  "ally": 197,
   "state": 194,
-  "later": 110,
   "enemy": 98,
+  "later": 97,
   "counted": 69,
   "steal": 41,
   "shown": 18,
   "random": 17,
-  "condition": 17,
+  "condition": 3,
   "counted by the card": 2
  },
  "shown_on_the_caster_and_not_counted": [

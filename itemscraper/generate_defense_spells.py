@@ -160,8 +160,9 @@ LOSES_AP = 168
 SETS_A_COOLDOWN = 1045
 # Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
 KEEPS_THE_CASTER = frozenset((1160, 2960))
-# The target casts the spell: 13274 grade 2 takes off its C the very state 3717 the row running it asks of the target
-CAST_BY_THE_TARGET = frozenset((2792,))
+# The target casts the spell: 13274 grade 2 takes off its C the very state 3717 the 2792 row running it asks of the
+# target, and 13558 asks of its C the missing state 256 the 792 row running it asks of the Tree
+CAST_BY_THE_TARGET = frozenset((792, 2792))
 STATS_NO_HEAL_READS = frozenset(("vit", "pshdam"))
 CASTER_IN_THE_ZONE = frozenset("ac")
 WHOLE_MAP_SHAPES = frozenset("aA")
@@ -506,10 +507,10 @@ def _keeps_the_caster(effect, target, fighter):
             or effect.get("keeps_the_caster") or effect.get("effect_id") in KEEPS_THE_CASTER)
 
 
-def _cast_by_a_summon(effect) -> bool:
-    """Whether the spell this row runs is cast by a summon its mask names, the C of that spell from there on."""
-    return effect.get("effect_id") in CAST_BY_THE_TARGET and any(
-        SUMMON_TEST.match(token) for token in _tokens(effect.get("target_mask")))
+def _names_a_summon(effect) -> bool:
+    """Whether a mask names the summons it lands on, which no character is, and not the caster beside them."""
+    tokens = _tokens(effect.get("target_mask"))
+    return "C" not in tokens and any(SUMMON_TEST.match(token) for token in tokens)
 
 
 class Walk(object):
@@ -596,26 +597,29 @@ class Walk(object):
             if side != DEFENSIVE:
                 kind = STEAL if side == DAMAGE and STEAL_WORDING.search(wording) else None
             landed = lands(while_hurt(effect, kind), target, before, sure)
-            on_the_summon = by_a_summon and "C" in _tokens(effect.get("target_mask"))
+            on_a_summon = _names_a_summon(effect) or by_a_summon and "C" in _tokens(effect.get("target_mask"))
+            # What a steal takes goes to whoever casts it
+            for_a_summon = by_a_summon if kind == STEAL else on_a_summon
             for fighter, (failed, blocked) in landed.items():
                 if failed == "whose" and kind and cards[self._amount(effect)] > 0:
                     failed = None
                 wears_off = NEXT_HIT if brief and fighter == "self" and kind in TURN_KINDS and (
                     kind.startswith("shield")) else None
                 reasons = [reason for reason in (carried, timing, failed, wears_off) if reason]
-                why = "summon" if on_the_summon else min(reasons, key=_WORST_FIRST.index, default=None)
+                why = min(reasons, key=_WORST_FIRST.index, default=None)
                 blocked = blocked | barred
                 if kind == STEAL:
                     if fighter != "self":
-                        self._keep(effect, kind, wording, level, fighter, why or STEAL, blocked)
+                        self._keep(effect, kind, wording, level, fighter,
+                                   "summon" if for_a_summon else why or STEAL, blocked)
                 elif kind:
-                    self._keep(effect, kind, wording, level, fighter, why, blocked, source)
-                if why is None and fighter != "none":
+                    self._keep(effect, kind, wording, level, fighter,
+                               "summon" if for_a_summon else why, blocked, source)
+                if why is None and fighter != "none" and not on_a_summon:
                     self._remember(effect, fighter)
                 self._follow(effect, wording, target if fighter == "none" else fighter, why, blocked,
                              sure and _keeps_the_caster(effect, target, fighter), seen, cards,
-                             by_a_summon if effect.get("effect_id") in KEEPS_THE_CASTER
-                             else on_the_summon or _cast_by_a_summon(effect))
+                             on_a_summon if effect.get("effect_id") in CAST_BY_THE_TARGET else by_a_summon)
 
     def _strip(self, number, fighter):
         """Effect 406: the states and shields that spell put on the fighter go."""

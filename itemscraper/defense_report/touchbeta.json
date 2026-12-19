@@ -42,11 +42,11 @@
   "no text in the client": 36
  },
  "highest_level_rows": {
-  "ally": 42,
-  "trigger": 36,
+  "ally": 37,
+  "trigger": 33,
+  "summon": 30,
   "counted": 28,
   "steal": 24,
-  "summon": 23,
   "enemy": 22,
   "condition": 19,
   "state": 16,

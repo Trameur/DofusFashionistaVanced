@@ -29,7 +29,7 @@ SPEAKS_OF_A_HEAL_OR_SHIELD = re.compile(r'\bheal|\bshield', re.I)
 SPARES_THE_CASTER = re.compile(r'\bheals? do(?:es)? not affect the caster', re.I)
 # Class whose spells speak of a heal or shield and land none on the caster in a turn of its own:
 # why each of the rows stays apart
-_MODERN = {'Cra': {'ally', 'shown'}, 'Feca': set(), 'Rogue': {'ally', 'summon', 'trigger'},
+_MODERN = {'Cra': {'ally', 'shown'}, 'Feca': set(), 'Rogue': {'summon'},
            'Sram': {'trigger'}}
 # Every other class steals life on Dofus 2, whose record sources the share a steal heals
 _TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
@@ -216,13 +216,28 @@ class ARowLandsWhereItsMaskSaysTest(SimpleTestCase):
     def test_what_a_spell_cast_by_a_summon_does_to_its_caster_is_the_summons(self):
         heal = _effect('share', 100, mask='C')
         boosted = {'ankama_id': 8, 'levels': [_level([heal])]}
-        for effect_id, why in ((2792, 'summon'), (1160, 'condition')):
+        for effect_id, why in ((792, 'summon'), (2792, 'summon'), (1160, 'condition')):
             helper = {'ankama_id': 7, 'levels': [_level([
                 _effect('run', 8, 1, mask='a,F3958', effect_id=effect_id, zone={'shape': 97, 'param1': 0, 'param2': 0}),
                 heal])]}
             run = _level([_effect('run', 7, 1, mask='a,T', effect_id=2160)], per_turn=1)
             with self.subTest(effect=effect_id):
                 self.assertEqual([why, 'condition'], [why for _kind, why in self.rows(run, [helper, boosted])])
+
+    def test_a_heal_that_names_a_summon_is_the_summons_unless_it_names_the_caster_too(self):
+        for mask, why in (('a,F3958', 'summon'), ('C,a,F3958', 'condition')):
+            helper = {'ankama_id': 7, 'levels': [_level([_effect('share', 40, mask=mask)])]}
+            run = _level([_effect('run', 7, 1, mask='C,T', effect_id=1160)], per_turn=1)
+            with self.subTest(mask=mask):
+                self.assertEqual([('heal_percent_max_hp', why)], self.rows(run, [helper]))
+
+    def test_what_a_summon_steals_goes_to_the_summon(self):
+        steal = _effect('steal', 9, 11, 'A', 94, category=2)
+        bite = {'ankama_id': 8, 'levels': [_level([steal])]}
+        for effect_id, why in ((792, 'summon'), (1160, 'ally')):
+            run = _level([_effect('run', 8, 1, mask='a,P,F5865', effect_id=effect_id)])
+            with self.subTest(effect=effect_id):
+                self.assertEqual([('steal', why)], self.rows(run, [bite], aim='enemy'))
 
     def test_a_heal_the_card_shows_and_no_row_lands_is_kept_apart(self):
         self.assertEqual([('heal_percent_max_hp', 'shown')],
