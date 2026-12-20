@@ -1827,6 +1827,18 @@ def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping
     return card_hands.read(_class_books(class_data), all_spells, game_version, known_by_class)
 
 
+def build_elemental_states(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                           game_version: str, known_by_class: Mapping[str, Set[Any]],
+                           ap_back: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """{class: the elemental states its casts put on their target}, as elemental_states.read."""
+    try:
+        from . import elemental_states
+    except ImportError:
+        import elemental_states
+    return elemental_states.read(_class_books(class_data), all_spells, game_version, known_by_class,
+                                 ap_back, ELEMENT_ID_TO_TOKEN)
+
+
 # "*V50": the caster has less than 50% of its HP, "*v50" 50% or more
 CASTER_LIFE_GATE = re.compile(r"^\*([vV])(\d+)$")
 
@@ -5189,7 +5201,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  ap_unsure: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
                  gauges: Optional[Mapping[str, Dict[str, Any]]] = None,
                  marks: Optional[Mapping[str, Dict[str, Any]]] = None,
-                 hands: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
+                 hands: Optional[Mapping[str, Dict[str, Any]]] = None,
+                 elemental: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -5218,6 +5231,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_ap_back("REMOVAL_MARKS", marks))
     if hands:
         lines.extend(render_ap_back("CARD_HANDS", hands))
+    if elemental:
+        lines.extend(render_ap_back("ELEMENTAL_STATES", elemental))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -5457,12 +5472,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
              | {entry["spell_id"] for entry in taken.get(class_name) or []}
              for class_name, entries in spells_by_class.items()}
     gauges = build_caster_gauges(class_data, all_spells, args.game_version, known)
-    block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells),
-                         build_counter_moves_map(class_data, all_spells, spells_by_class),
-                         *build_ap_back_map(class_data, all_spells, args.game_version,
-                                            spells_by_class, dofus2_rows), gauges,
+    moves = build_counter_moves_map(class_data, all_spells, spells_by_class)
+    ap_back = build_ap_back_map(class_data, all_spells, args.game_version, spells_by_class, dofus2_rows)
+    block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells), moves,
+                         *ap_back, gauges,
                          build_removal_marks(class_data, all_spells, args.game_version, known),
-                         build_card_hands(class_data, all_spells, args.game_version, known))
+                         build_card_hands(class_data, all_spells, args.game_version, known),
+                         build_elemental_states(class_data, all_spells, args.game_version, known, ap_back[0]))
     update_constants_file(args.constants, block)
     return 0
 

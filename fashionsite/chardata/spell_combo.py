@@ -40,6 +40,10 @@ from fashionistapulp.structure import get_current_game_version
 
 from chardata.card_hand import (EMPTY, HAND, asks_an_empty_hand, best_raise, can_hold_straight, hand_after,
                                 hand_by_cast, hand_raise, read_hand, with_hand_raise)
+from chardata.elemental_states import (ELEMENTS, NO_STEAL, START, ElementCeilings, add_elements, after_cast,
+                                       as_face, can_be_made, changes_element, combinations_of, elements_by_cast,
+                                       face_at, faces_to_land, lift_at, lift_stats, most_lift, raise_at,
+                                       read_elements, reads_element)
 from chardata.pushback import pushback_damage
 from chardata.removal_marks import MARK, marked_next, read_marks, set_off, without_idle_removals
 from chardata.spell_buffs import (_buff_share, _buff_value, _decide_spell_level,
@@ -1319,14 +1323,15 @@ def caster_gauge(game_version, char_class):
 
 
 def turn_tables(game_version, char_class):
-    """(REMOVAL_MARKS, CARD_HANDS) entries of a class, each None without one."""
+    """(REMOVAL_MARKS, CARD_HANDS, ELEMENTAL_STATES) entries of a class, each None without one."""
     if game_version == 'beta':
         from fashionistapulp import dofus_constants_beta as constants
     elif game_version == 'dofus3':
         from fashionistapulp import dofus_constants as constants
     else:
-        return None, None
-    return constants.REMOVAL_MARKS.get(char_class), constants.CARD_HANDS.get(char_class)
+        return None, None, None
+    return tuple(table.get(char_class) for table in (
+        constants.REMOVAL_MARKS, constants.CARD_HANDS, constants.ELEMENTAL_STATES))
 
 
 def starting_values(game_version, char_class):
@@ -1462,7 +1467,8 @@ def lands_nothing(castable, bare=False):
     return not (castable.alternatives or castable.delayed_plain or castable.waiting_plain
                 or (castable.buffs and not bare and castable.buff_deltas(castable.limit or MAX_CASTS))
                 or getattr(castable, 'taken', None) or getattr(castable, 'counter_moves', None)
-                or getattr(castable, 'push_cells', 0) or getattr(castable, 'push_cells_with', 0))
+                or getattr(castable, 'push_cells', 0) or getattr(castable, 'push_cells_with', 0)
+                or changes_element(castable))
 
 
 def _pays_in_ap_alone(castable):
@@ -1626,7 +1632,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         values = starting_values(game_version, char_class)
         shared = {'class': char_class, 'reads': gauge['reads'], 'start': start if start in values else values[0],
                   'final': gauge['final'], 'weapon_bars': gauge.get('weapon_bars') or []}
-    marks, hands = turn_tables(game_version, char_class)
+    marks, hands, elements = turn_tables(game_version, char_class)
     if marks:
         known |= {spell.spell_id for spell in spells}
         spells += _listed_casts(marks, known)
@@ -1713,6 +1719,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             read_marks(castable, marks, level_index)
         if hands:
             read_hand(castable, hands)
+        if elements:
+            read_elements(castable, elements, level_index)
         if spell.spell_id in giving_by_id:
             entry = giving_by_id[spell.spell_id]
             castable.ap_steps = giving['steps'][entry['steps'][level_index]]
@@ -1843,6 +1851,7 @@ def conditional_extras(stats, spells, order, crit=False, standing=None,
                                                           counter_views_by_cast(spells, order))]
     buffed = add_gauge(_add_cast_buffs(dict(stats), as_cast, by_name, standing), stats, spells,
                         gauge_by_cast(spells, order), -1)
+    add_elements(buffed, spells, elements_by_cast(spells, order), -1)
     multiplier = final_multiplier(buffed)
 
     # Stripped pushback resistance adds to every push of the turn
@@ -1922,6 +1931,7 @@ def delayed_by_cast(stats, spells, order, crit=False, standing=None,
     seen = {}
     as_cast = []
     values = gauge_by_cast(spells, order)
+    elements = elements_by_cast(spells, order)
     for (name, _damage), (castable, _at) in zip(order, counter_views_by_cast(spells, order)):
         gained = 0.0
         rows = getattr(castable, 'delayed_crit' if crit else 'delayed_plain',
@@ -1929,6 +1939,7 @@ def delayed_by_cast(stats, spells, order, crit=False, standing=None,
         if rows:
             buffed = add_gauge(_add_cast_buffs(dict(stats), as_cast, by_name, standing), stats,
                                 spells, values, len(as_cast))
+            add_elements(buffed, spells, elements, len(as_cast))
             _add_bonus_stats(buffed, castable)
             multiplier = final_multiplier(buffed)
 
@@ -2177,7 +2188,7 @@ def reads_its_hand(castable):
 
 def counter_views_by_cast(spells, order, target_states=None):
     """[(castable as cast, {counter id: value it was cast at})] along the order, a cast on a
-    target in its face state as that face, one its hand raises with the cards held."""
+    target in its face state as that face, one its hand or the target's elements change as it lands then."""
     by_name = {spell.name: spell for spell in spells}
     counters = turn_counters(spells)
     values = dict(counters)
@@ -2185,6 +2196,7 @@ def counter_views_by_cast(spells, order, target_states=None):
     marked = frozenset(target_states or ()) & watched
     values_of_gauge = gauge_by_cast(spells, order)
     hands = hand_by_cast(spells, order)
+    elements = elements_by_cast(spells, order)
     out = []
     for (name, _damage), (_gained, bare) in zip(order or [], ap_steps_by_cast(spells, order)):
         castable = by_name.get(name)
@@ -2200,6 +2212,8 @@ def counter_views_by_cast(spells, order, target_states=None):
             castable = without_buffs(castable)
         if hands and reads_its_hand(castable):
             castable = with_hand_raise(castable, hand_raise(castable, hands[len(out)]))
+        if elements and reads_element(castable):
+            castable = as_face(castable, face_at(castable, elements[len(out)]))
         counter = (getattr(castable, 'counter', None) or {}).get('id')
         if counter not in counters:
             out.append((castable, {}))
@@ -2244,6 +2258,11 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     by_hand = tuple(reads_its_hand(spell) for spell in spells)
     if dealing:
         spells = [with_hand_raise(spell, 0) if reads else spell for spell, reads in zip(spells, by_hand)]
+    combinations = combinations_of(spells)
+    by_element = tuple(reads_element(spell) for spell in spells)
+    viewed = tuple(map(any, zip(by_hand, by_element)))
+    most_raising = max((spell.elements['raises']['most'] for spell, reads in zip(spells, by_element)
+                        if reads and spell.elements['raises']), default=0)
     marking = {spell.name: spell for spell in spells if getattr(spell, 'mark', None)}
     removing = tuple(bool(marking and getattr(spell, 'removes', None)) for spell in spells)
     partners = _variant_partners(spells, game_version)
@@ -2380,7 +2399,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 gained = value - was.get(stat, 0)
                 buffed[stat] = buffed.get(stat, 0) + gained
         for state in lift:
-            for stat, value in (lent[state] if state in lent
+            for stat, value in (lent[state] if state in lent else lift_stats(state[1]) if combinations
                                 else gauge_lift(gauge, stats, *state[1:])).items():
                 buffed[stat] = buffed.get(stat, 0) + value
         _add_bonus_stats(buffed, spell)
@@ -2389,6 +2408,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             buffed['pow'] = buffed.get('pow', 0) + buffed['powweap']
         multiplier = final_multiplier(buffed)
         every, first = taken_factors(counts, pending)
+        if combinations:
+            every *= lift[-1][1][1]
         late = getattr(spell, 'late_by_effect', None) or {}
         later_stats = without_reach(buffed)
 
@@ -2548,7 +2569,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     limits = tuple(spell.limit for spell in spells)
     blockers = tuple(partners.get(index, ()) for index in range(len(spells)))
     # An AP cast lands nothing: it is no part of the casts a turn is held to
-    uncounted = tuple(_only_gives_ap(spell) for spell in spells)
+    uncounted = tuple(_only_gives_ap(spell) or changes_element(spell) for spell in spells)
     scoreless = tuple(not any(view.alternatives for view, _face in faces_of(index))
                       and not (pushback and (getattr(spell, 'push_cells', 0)
                                              or getattr(spell, 'push_cells_with', 0)))
@@ -2581,12 +2602,16 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                             if reads or asks_an_empty_hand(spell)), default=ap + 1)
     if marking:
         starts = [held | {(MARK, ())} for held in starts]
+    if combinations:
+        starts = [held | {(ELEMENTS, START)} for held in starts]
+    changing = tuple(changes_element(spell) for spell in spells)
     moving = tuple(getattr(spell, 'gauge_steps', None) is not None
                    or getattr(spell, 'gauge_keeps', None) is not None for spell in spells)
     read_at = {}
 
     def allowed(index, held):
-        return needs[index] <= held and not forbids[index] & held
+        return (needs[index] <= held and not forbids[index] & held
+                and (not changing[index] or can_be_made(spells[index], told_by(held, ELEMENTS))))
 
     gates = tuple(target_state_gate(spell) for spell in spells)
     watched = frozenset(state for state in gates if state is not None)
@@ -2611,7 +2636,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return found
 
     def told_by(held, kind):
-        """What the states say of the hand or of the marks on the target."""
+        """What the states say of the hand, of the marks on the target or of its elements."""
         found = read_at.get((kind, held))
         if found is None:
             found = read_at[(kind, held)] = next(state for state in held
@@ -2641,9 +2666,15 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     dealt_at = {}
 
     def dealt(index, held):
-        """(the cast raised by the cards it is made with, its raise)."""
+        """(the cast raised by the cards it is made with, its raise), or as it lands on the elements of the target."""
         found = dealt_at.get((index, held))
-        if found is None:
+        if found is None and by_element[index]:
+            face = face_at(spells[index], told_by(held, ELEMENTS))
+            found = dealt_at.get((index, face))
+            if found is None:
+                found = dealt_at[(index, face)] = (as_face(spells[index], face), face)
+            dealt_at[(index, held)] = found
+        elif found is None:
             amount = hand_raise(spells[index], told_by(held, HAND))
             found = dealt_at.get((index, amount))
             if found is None:
@@ -2655,7 +2686,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     led_to = {}
 
     def held_after(index, held, counts):
-        if not (dealing or marking):
+        if not (dealing or marking or combinations):
             return stood_after(index, held)
         key = (index, held, counts[index] > 0)
         after = led_to.get(key)
@@ -2668,6 +2699,11 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 marked = told_by(held, MARK)
                 after = (after - {(MARK, marked)}) | {
                     (MARK, marked_next(spells[index], marked, set_off_by(index, held, counts)))}
+            if combinations:
+                now = told_by(held, ELEMENTS)
+                place, made, raising, stolen = after_cast(spells[index], now)
+                after = (after - {(ELEMENTS, now)}) | {
+                    (ELEMENTS, (place, made, min(raising, most_raising), stolen))}
             led_to[key] = after
         return after
 
@@ -2688,6 +2724,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
     def lift_of(held):
         lifts = tuple(state for state in lent if ('lends', state) in held)
+        if combinations:
+            return lifts + ((ELEMENTS, lift_at(combinations, told_by(held, ELEMENTS))),)
         return lifts if gauge is None else lifts + (gauge_in(held),)
 
     def from_the_best_start(walk, *args):
@@ -2837,10 +2875,10 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         for name in order:
             index = next((index for index, spell in enumerate(spells) if spell.name == name
                           and not (stepping and ap_steps[index][place] is None)), None)
-            if index is None or (lent or gauge or dealing) and not allowed(index, held):
+            if index is None or (lent or gauge or dealing or combinations) and not allowed(index, held):
                 return None
             spell, face = (view_of(index, level) if counting
-                           else dealt(index, held) if by_hand[index] else (None, None))
+                           else dealt(index, held) if viewed[index] else (None, None))
             back, after_place = ap_steps[index][place][:2] if stepping else (gains[index], place)
             found.append(0.0 if scoreless[index] else gain_of(
                 index, counts, pending, signature_of(counts, pending, faced), on_of(index, marked),
@@ -2899,7 +2937,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     spell, face = view_of(index, level)
                     spent = spell.cost
                 else:
-                    spell, face = dealt(index, held) if by_hand[index] else (None, None)
+                    spell, face = dealt(index, held) if viewed[index] else (None, None)
                     spent = costs[index]
                 spent += growths[index] * min(counts[index], growth_caps[index])
                 if spent > ap_left:
@@ -3079,6 +3117,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 calls += len(fitting)
                 if calls > CEILING_SCORES:
                     return None
+        if combinations:
+            return element_ceilings(seeds, worth, tracked, own_ranges, casts_of, room)
         rows = {}
         try:
             for counts, pending, fitting, combo, spent in seeds:
@@ -3194,6 +3234,56 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                              for index, place in marks_left_by.items()},
                 drawn_by)
 
+    def element_ceilings(seeds, worth, tracked, own_ranges, casts_of, room):
+        """The ElementCeilings of these casts standing, None when one cannot be told."""
+        def at(points):
+            return ((ELEMENTS, (points, 1.0, NO_STEAL)),)
+
+        most_points = most_lift(combinations, spells)
+        nothing = [(0.0, 0.0, 0.0)] * len(spells)
+        landed_by = {combo: list(nothing) for combo in worth}
+        try:
+            for counts, pending, fitting, combo, _spent in seeds:
+                for index in fitting:
+                    on = True if gates[index] is not None else None
+                    found = landed_by[combo][index]
+                    for own in own_ranges.get(index, (counts[index],)):
+                        cast = counts if own == counts[index] else counts[:index] + (own,) + counts[index + 1:]
+                        signature = signature_of(cast, pending)
+                        for view, face in views_by_element(index):
+                            low, high = (gain_of(index, cast, pending, signature, on, view, face, lift=at(points))
+                                         for points in (0, most_points))
+                            raised = 0.0
+                            if face and face[0] == 'raise':
+                                face = ('raise', raise_at(spells[index], most_raising))
+                                raised = gain_of(index, cast, pending, signature, on, as_face(spells[index], face),
+                                                 face, lift=at(most_points)) - high
+                            found = tuple(map(max, found, (low, high, raised)))
+                    if not all(0.0 <= value < float('inf') for value in found):
+                        return None
+                    landed_by[combo][index] = found
+        except Exception:
+            scores.clear()
+            return None
+        for combo, landed in landed_by.items():
+            for place, count in enumerate(combo):
+                before = landed_by.get(combo[:place] + (count - 1,) + combo[place + 1:]) if count else None
+                if before is not None:
+                    landed[:] = [tuple(map(max, *both)) for both in zip(landed, before)]
+        # A chord bounds every lift under the most, but for the few units rounding can add
+        slack = [ROUNDINGS * max((len(alternative) for alternative in spell.alternatives), default=0)
+                 for spell in spells]
+        waits = frozenset(index for index in twins if ap_steps[index][0] is None)
+        found = ElementCeilings(spells, [int(cost) for cost in net_costs], limits, caps,
+                                list(map(casts_of, range(len(spells)))), tracked, blockers, waits, held_back, {
+            combo: [(low and low + more, (high - low) / most_points, raised)
+                    for (low, high, raised), more in zip(landed, slack)] for combo, landed in landed_by.items()}, room)
+        return found if found.fits() else None
+
+    def views_by_element(index):
+        return ([(as_face(spells[index], face), face) for face in faces_to_land(spells[index])]
+                if by_element[index] else [(None, None)])
+
     ceilings_and_rows = ceilings()
 
     filled = {}
@@ -3269,7 +3359,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                     and counts[index] + counts[twins[index]] >= limit):
                     continue
                 back, after_place, _bare = step
-            if (needs[index] or forbids[index]) and not allowed(index, held):
+            if (needs[index] or forbids[index] or changing[index]) and not allowed(index, held):
                 continue
             blocked = blockers[index]
             if blocked and any(counts[other] for other in blocked):
@@ -3279,7 +3369,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 spent = spell.cost
             else:
                 spell = face = None
-                if by_hand[index]:
+                if viewed[index]:
                     spell, face = dealt(index, held)
                 spent = costs[index]
             spent += growths[index] * min(counts[index], growth_caps[index])
@@ -3294,6 +3384,10 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 if signature is None:
                     signature, lift = signature_of(counts, pending), lift_of(held)
                 gained = gain_of(index, counts, pending, signature, on_of(index, marked), lift=lift)
+            elif combinations:
+                if signature is None:
+                    signature, lift = signature_of(counts, pending), lift_of(held)
+                gained = gain_of(index, counts, pending, signature, on_of(index, marked), spell, face, lift=lift)
             else:
                 if row is None:
                     row = rows.get(row_signature_of(counts, pending))
@@ -3315,7 +3409,9 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 stood = tuple(count + (other == index) for other, count in zip(tracked, combo))
             waiting = (told_by(held_after(index, held, counts), MARK)
                        if marking and (index in leaving or told_by(held, MARK)) else ())
-            options.append(((gained + ceiling(left, stood, waiting)) * CEILING_MARGIN, index, gained, left,
+            most = (element_ceiling(int(left), stood, told_by(held_after(index, held, counts), ELEMENTS))
+                    if combinations else ceiling(left, stood, waiting))
+            options.append(((gained + most) * CEILING_MARGIN, index, gained, left,
                             face, after_place, stood))
         options.sort(key=itemgetter(0), reverse=True)
         top = 0.0
@@ -3360,14 +3456,19 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
     drawn_by = {}
     leaving = frozenset(index for index, spell in enumerate(spells) if spell.name in marking)
-    if ceilings_and_rows is not None:
+    if combinations and ceilings_and_rows is not None:
+        tracked, element_ceiling = ceilings_and_rows.tracked, ceilings_and_rows.ceiling
+    elif ceilings_and_rows is not None:
         rows, worth, fill, tracked, marks_at_most, drawn_by = ceilings_and_rows
 
     def turn_with(ap_left):
         nonlocal filled
         total = None
         if ceilings_and_rows is not None:
-            filled = fill()
+            if combinations:
+                ceilings_and_rows.kept.clear()
+            else:
+                filled = fill()
             try:
                 total, order = from_the_best_start(bounded, ap_left, (0,) * len(spells),
                                                    (0,) * len(ending), marked_at_start,
@@ -3411,6 +3512,10 @@ def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=
     spells = within_reach([castable], reach, distance, range_of(stats))
     if not spells:
         return 0.0, 0.0
+    if reads_element(spells[0]):
+        # Priced on the state it lands most on, with no combination made
+        spells = [copy.copy(spells[0])]
+        del spells[0].elements
     gauge = gauge_of(spells)
     if gauge is not None and gauge['start'] in gauge_bars(spells[0], gauge):
         spells = [copy.copy(spells[0])]
@@ -3546,7 +3651,7 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
               target=None, target_states=None, reach=MIXED):
     kept = _within_ap(spells, ap)
     key = _TurnKey()
-    key.parts.append(('best_turn', 3))
+    key.parts.append(('best_turn', 4))
     for value in (game_version, get_current_game_version(),
                   getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''),
                   ap, crit, pushback, caster_level, standing, dict(stats)):

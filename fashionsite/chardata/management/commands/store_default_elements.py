@@ -216,6 +216,8 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
                if getattr(spell, 'mark', None) else [])
             + ([['removes', spell.removes]] if getattr(spell, 'removes', None) else [])
             + ([['hand', spell.hand]] if getattr(spell, 'hand', None) else [])
+            + ([['elements', {key: spell.elements[key] for key in ('moves', 'reads', 'raises', 'made')}]]
+               if getattr(spell, 'elements', None) else [])
             for spell in spells]
     reads = []
     for element in ELEMENT_DAMAGE:

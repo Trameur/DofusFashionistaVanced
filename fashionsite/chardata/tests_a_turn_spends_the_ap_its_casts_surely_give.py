@@ -394,7 +394,7 @@ class TheTurnSpendsTheApItsCastsGiveTests(SimpleTestCase):
         stats = {'str': 1000, 'cha': 200, 'int': 100, 'agi': 100}
         for version in ('dofus3', 'beta'):
             # With Telluric Lances the best turn needs no Supernova
-            spells = [spell for spell in castable_spells('Huppermage', TOP, version)
+            spells = [_without_elements(spell) for spell in castable_spells('Huppermage', TOP, version)
                       if spell.name != 'Telluric Lances']
             names = [name for name, _damage in _turn(spells, 12, version, stats)[1]]
             gains = ap_back_by_cast(spells, [(name, 0) for name in names])
@@ -404,7 +404,8 @@ class TheTurnSpendsTheApItsCastsGiveTests(SimpleTestCase):
 
     def test_the_damage_of_each_cast_follows_from_the_casts_before_it(self):
         for version, char_class in (('dofus3', 'Huppermage'), ('beta', 'Huppermage'), ('dofus3', 'Osamodas')):
-            spells = [spell for spell in castable_spells(char_class, TOP, version) if not _read_apart(spell)]
+            spells = [_without_elements(spell) for spell in castable_spells(char_class, TOP, version)
+                      if not _read_apart(spell)]
             for ap in (6, 8, 9):
                 total, order = _turn(spells, ap, version)
                 with self.subTest(version=version, char_class=char_class, ap=ap):
@@ -433,7 +434,8 @@ class TheTurnSpendsTheApItsCastsGiveTests(SimpleTestCase):
             version = draw.choice(VERSIONS)
             char_class = draw.choice([name for name in ('Iop', 'Osamodas', 'Huppermage', 'Huppermage')
                                       if name in ap_back_for_version(version)])
-            spells = [spell for spell in castable_spells(char_class, TOP, version) if not _read_apart(spell)]
+            spells = [_without_elements(spell) for spell in castable_spells(char_class, TOP, version)
+                      if not _read_apart(spell)]
             givers = [spell for spell in spells if ap_back(spell) or getattr(spell, 'ap_steps', None)]
             others = [spell for spell in spells if spell not in givers]
             few = draw.sample(givers, min(len(givers), 3)) + draw.sample(others, min(len(others), 2))
@@ -457,6 +459,13 @@ def _read_apart(spell):
     return (spell.taken or spell.late_by_effect or getattr(spell, 'recasts', None)
             or getattr(spell, 'hp_share', None) or getattr(spell, 'state_view', None)
             or getattr(spell, 'cost_growth', 0))
+
+
+def _without_elements(spell):
+    """The cast leaving no elemental state, which the replay here does not follow."""
+    bare = copy.copy(spell)
+    vars(bare).pop('elements', None)
+    return bare
 
 
 def _one_cast(castable, count, version):

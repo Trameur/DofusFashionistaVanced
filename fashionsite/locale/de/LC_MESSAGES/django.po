@@ -9495,6 +9495,26 @@ msgstr "Karten auf der Hand: +%(damage)s Grundschaden"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "%(combination)s: +%(power)s Power"
+msgstr "%(combination)s: +%(power)s Schlagkraft"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(combination)s: +%(power)s Power and +%(percent)s%% damage taken by the target"
+msgstr "%(combination)s: +%(power)s Schlagkraft und +%(percent)s%% vom Ziel erlittener Schaden"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "steals %(value)s %(stat)s from the target"
+msgstr "stiehlt dem Ziel %(value)s %(stat)s"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "Elemental Combinations: +%(damage)s base damage"
+msgstr "Elementar-Kombinationen: +%(damage)s Grundschaden"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counts the damage of %(spell)s it triggers (×%(times)s)"
 msgstr "zählt den Schaden von %(spell)s, den er auslöst (×%(times)s)"
 

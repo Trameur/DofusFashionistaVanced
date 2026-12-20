@@ -51,7 +51,8 @@ from fashionistapulp.structure import get_current_game_version
 from fashionistapulp.translation import get_supported_language
 
 from fashionistapulp.dofus_constants import (DAMAGE_TYPES, NEUTRAL,
-                                             NON_ELEMENTAL_HIT_TYPES, percent_resist_cap)
+                                             NON_ELEMENTAL_HIT_TYPES, STAT_KEY_TO_NAME,
+                                             percent_resist_cap)
 
 import copy
 import logging
@@ -519,6 +520,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                       damage_taken_by_cast, delayed_by_cast,
                                       delayed_damage, delayed_moments, gauge_by_cast,
                                       stacks_in_force, target_state_gate)
+    from chardata.elemental_states import elements_by_cast
     from chardata.removal_marks import set_off_by_cast
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
@@ -580,6 +582,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     given_back = ap_back_by_cast(spells, order)
     gauged = gauge_by_cast(spells, order)
     set_off = set_off_by_cast(spells, order)
+    elements = elements_by_cast(spells, order)
     casts = []
     running = 0
     shown = 0
@@ -618,9 +621,10 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                       'running': shown,
                       'note': _with_first_turn_note(_with_assumed_state_note(
                           _with_ap_back_note(_with_counter_note(_with_gauge_note(
-                              _with_set_off_note(_with_hand_note(
+                              _with_set_off_note(_with_elements_note(_with_hand_note(
                                   _cast_note(cast, name, later, shown - before, game_version,
                                              earlier.get(name, 0)), cast),
+                                  cast, elements and elements[index:index + 2], index + 1 == len(order), language),
                                   set_off[index], by_name, language, game_version),
                               castable, gauged and gauged[index:index + 2],
                               index + 1 == len(order), language, game_version),
@@ -1135,6 +1139,28 @@ def _with_hand_note(note, cast):
         return note
     added = str(_CAST_NOTES['hand']) % {'damage': raised}
     return '%s; %s' % (note, added) if note else added
+
+
+def _with_elements_note(note, cast, places, last, language):
+    """The note, plus the new combination the cast makes, the characteristic it steals and what the combinations before it add to its base damage."""
+    from chardata.elemental_states import combined_by
+    if not places:
+        return note
+    added = []
+    before, after = places
+    raised = getattr(cast, 'element_raise', 0)
+    if raised:
+        added.append(str(_CAST_NOTES['combinations']) % {'damage': raised})
+    if after[3] != before[3]:
+        added.append(str(_CAST_NOTES['steal']) % {'value': after[3][1], 'stat': _(STAT_KEY_TO_NAME[after[3][0]])})
+    for one in () if last else dict.fromkeys(combined_by(cast, before)):
+        if one not in before[1]:
+            power, taken = cast.elements['made'][one]
+            names = cast.elements['names'][one]
+            added.append(str(_CAST_NOTES['combination' if taken == 100 else 'hurting combination']) % {
+                'combination': names.get((language or 'en').split('-')[0].lower()) or names['en'],
+                'power': power, 'percent': taken - 100})
+    return '; '.join(([note] if note else []) + added)
 
 
 def _with_set_off_note(note, set_off, by_name, language, game_version):
@@ -2129,6 +2155,10 @@ _CAST_NOTES = {
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'gauge': _lazy('%(state)s: +%(percent)s%% final damage'),
     'hand': _lazy('Cards in the Hand: +%(damage)s base damage'),
+    'combination': _lazy('%(combination)s: +%(power)s Power'),
+    'hurting combination': _lazy('%(combination)s: +%(power)s Power and +%(percent)s%% damage taken by the target'),
+    'steal': _lazy('steals %(value)s %(stat)s from the target'),
+    'combinations': _lazy('Elemental Combinations: +%(damage)s base damage'),
     'set off': _lazy('counts the damage of %(spell)s it triggers (×%(times)s)'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),

@@ -74,7 +74,7 @@ class AMarkTests(_Dofus3):
 
     def test_it_lands_four_hits_at_most(self):
         for version in VERSIONS:
-            marks, _hands = turn_tables(version, 'Enutrof')
+            marks, _hands, _elements = turn_tables(version, 'Enutrof')
             self.assertEqual({4}, {mark['hits'] for mark in marks['marks'].values()})
         self.assertEqual((('Hard Cash', 1),), spell_combo.marked_next(
             _spell('Enutrof', LOAFYLACTIC), (('Hard Cash', 2),), [('Hard Cash', 1)]))
@@ -89,7 +89,7 @@ class AMarkTests(_Dofus3):
     def test_no_other_version_has_one(self):
         for version in ('dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta'):
             for char_class in ('Enutrof', 'Ecaflip'):
-                self.assertEqual((None, None), turn_tables(version, char_class))
+                self.assertEqual((None, None, None), turn_tables(version, char_class))
 
 
 class AHandTests(_Dofus3):

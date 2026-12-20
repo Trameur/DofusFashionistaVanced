@@ -7261,6 +7261,26 @@ msgstr ""
 
 #: chardata/spells_view.py
 #, python-format
+msgid "%(combination)s: +%(power)s Power"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(combination)s: +%(power)s Power and +%(percent)s%% damage taken by the target"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "steals %(value)s %(stat)s from the target"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "Elemental Combinations: +%(damage)s base damage"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counts the damage of %(spell)s it triggers (×%(times)s)"
 msgstr ""
 
