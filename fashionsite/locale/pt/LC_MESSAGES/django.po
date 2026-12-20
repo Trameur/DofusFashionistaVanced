@@ -9511,6 +9511,22 @@ msgid "only when an enemy goes through the glyph"
 msgstr "apenas se um inimigo atravessar o glifo"
 
 #: chardata/spells_view.py
+msgid "only while the caster stands in the glyph-aura"
+msgstr "apenas enquanto o lançador estiver no glifo-aura"
+
+#: chardata/spells_view.py
+msgid "at the start of the target's turn, and only if the spell is cast through a portal"
+msgstr "no início do turno do alvo, e apenas se o feitiço for projetado em um portal"
+
+#: chardata/spells_view.py
+msgid "at the end of the target's turn, and only if the spell is cast through a portal"
+msgstr "no fim do turno do alvo, e apenas se o feitiço for projetado em um portal"
+
+#: chardata/spells_view.py
+msgid "at the end of the caster's turn, and only if the target is in line with the caster"
+msgstr "no fim do turno do lançador, e apenas se o alvo estiver alinhado com ele"
+
+#: chardata/spells_view.py
 msgid "when the glyph-aura triggers, on a later turn"
 msgstr "quando o glifo-aura é acionado, em um turno posterior"
 

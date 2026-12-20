@@ -99,18 +99,19 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
         for version in VERSIONS:
             with self.subTest(version=version):
                 spell = _spell(version, 'Feca', PASTURELAND)
-                self.assertEqual([[(31, 35)], [(31, 35)]],
+                self.assertEqual([[(31, 35)], [(10, 10)], [(31, 35)]],
                                  _rows(spell.effects.non_crit_ranges))
-                self.assertEqual([[(37, 42)], [(37, 42)]],
+                self.assertEqual([[(37, 42)], [(10, 10)], [(37, 42)]],
                                  _rows(spell.effects.crit_ranges))
-                self.assertEqual([('', [0]), ('Glyph damage - State 5260', [1])],
+                self.assertEqual([AIR, 'buff_final', AIR], spell.effects.elements)
+                self.assertEqual([('', [0]), ('', [1]), ('Glyph damage - State 5260', [2])],
                                  spell.aggregates)
-                self.assertEqual({1: 'state'}, spell.conditional)
+                self.assertEqual({2: 'state'}, spell.conditional)
 
     def test_a_placement_gated_on_one_state_names_it_in_the_head(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                heads = {_spell(version, 'Feca', spell_id).aggregates[1][0]
+                heads = {_spell(version, 'Feca', spell_id).aggregates[-1][0]
                          for spell_id in (PASTURELAND, REFUGE, BLACK_ICE)}
                 self.assertEqual({'Glyph damage - State 5260'}, heads)
 
@@ -286,7 +287,7 @@ class ThePageNamesThePlacedThingInEachLanguageTests(SimpleTestCase):
             with self.subTest(language=language):
                 digest = self._digest(_spell('dofus3', 'Feca', PASTURELAND),
                                       language)
-                self.assertEqual([['', [0]], [head, [1]]], digest['aggregates'])
+                self.assertEqual([['', [0]], ['', [1]], [head, [2]]], digest['aggregates'])
         digest = self._digest(_spell('dofus2', 'Feca', PASTURELAND), 'en',
                               version='dofus2')
         self.assertEqual([['', [0]], ['Glyph damage - With Greener Pastures', [1]]],
@@ -355,7 +356,7 @@ class TheBestTurnLeavesAPlacedThingsDamageOutTests(SimpleTestCase):
             with self.subTest(version=version):
                 spell = _spell(version, 'Feca', PASTURELAND)
                 digest = spell.get_effects_digest()
-                self.assertEqual([('', [0]), ('Glyph damage - State 5260', [1])],
+                self.assertEqual([('', [0]), ('', [1]), ('Glyph damage - State 5260', [2])],
                                  spell.aggregates)
                 self.assertEqual([], element_runs(spell.aggregates, digest.non_crit_dams[0]))
         faces = [SimpleNamespace(element=element) for element in (AIR, FIRE)]

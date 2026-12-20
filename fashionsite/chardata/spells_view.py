@@ -2140,6 +2140,16 @@ _CONDITIONAL_LABELS = {
     'bomb': _lazy("only when the bomb explodes"),
     'glyph': _lazy("only when an enemy goes through the glyph"),
     'aura': _lazy("when the glyph-aura triggers, on a later turn"),
+    'in_the_aura': _lazy("only while the caster stands in the glyph-aura"),
+    'portal_turn_begin':
+        _lazy("at the start of the target's turn, and only if the spell is "
+              "cast through a portal"),
+    'portal_turn_end':
+        _lazy("at the end of the target's turn, and only if the spell is "
+              "cast through a portal"),
+    'aligned_at_turn_end':
+        _lazy("at the end of the caster's turn, and only if the target is in "
+              "line with the caster"),
     'state': _lazy("only at the state the spell needs"),
     'target_in_a_state':
         _lazy("only on a target in the state the spell names, in place of its "

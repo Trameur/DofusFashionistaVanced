@@ -272,6 +272,22 @@ class TheShippedTablesHoldWhatTheRowsSayTests(SimpleTestCase):
             with self.subTest(tables=tables.__name__):
                 self.assertEqual(runes | more, named)
 
+    def test_the_rogue_bombs_and_the_casts_setting_them_off_are_named(self):
+        from fashionistapulp import dofus_constants, dofus_constants_beta, dofus_constants_dofus2
+        detonator, fuze, sticky_bomb = 13432, 13470, 13479
+        bombs = {spell_id: {'trigger': [665]} for spell_id in (
+            13444, 13435, 13436, 13491, 13441, 13471, 13474, 13478, 13486, 13484, sticky_bomb)}
+        with_bombs = {**bombs, detonator: {'condition': [3523], 'trigger': [665]},
+                      fuze: {'condition': [3522], 'trigger': [665]}}
+        dofus2 = {detonator: {'condition': [3523]}, fuze: {'condition': [3522]}, sticky_bomb: {'trigger': [665]}}
+        for tables, unsure in ((dofus_constants, with_bombs), (dofus_constants_beta, with_bombs),
+                               (dofus_constants_dofus2, dofus2)):
+            with self.subTest(tables=tables.__name__):
+                self.assertEqual({detonator: ['condition'], fuze: ['condition']},
+                                 {entry['spell_id']: entry['why'] for entry in tables.AP_BACK_NOT_COUNTED['Rogue']})
+                self.assertEqual(unsure, {entry['spell_id']: entry['states']
+                                          for entry in tables.AP_BACK_STATES_UNSURE['Rogue']})
+
     def test_touch_gives_the_ap_of_its_own_rows(self):
         from chardata.spell_buffs import touch_spell_module
         for version in ('touch', 'touchbeta'):

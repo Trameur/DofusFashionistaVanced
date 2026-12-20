@@ -20047,6 +20047,10 @@ class SpellComboTests(SimpleTestCase):
                 'en': 'exit the bellaura', 'fr': 'sortent de sa bellaura',
                 'es': 'salen de su belaura', 'pt': 'saem da belaura',
                 'de': 'verlassen'},
+            'aligned_at_turn_end': {
+                'en': 'in line with each other', 'fr': "s'il est aligné avec elle",
+                'es': 'si está alineado con el objetivo', 'pt': 'se eles estiverem alinhados',
+                'de': 'in einer linie befindet'},
             # Tribal Paintbrush, Inebriation
             'state': {'en': ('on a painted target', 'when carried', 'when it is carried'),
                       'fr': ('sur une cible peinte', "lorsqu'il est porté"),

@@ -208,8 +208,10 @@ class TheCompareDigestListsTheScoredFacesTests(SimpleTestCase):
         for version in THRESHOLDS:
             with self.subTest(version=version):
                 scored = self._scored(_spell(PASTURELAND, version, 'Feca'), version)
-                self.assertEqual({'0': [[0, 1]]}, scored['non_crit'])
-                self.assertEqual({'0': [[0, 1]]}, scored['crit'])
+                # Dofus 3 lists the boost of the aura between the two
+                glyph = 1 if version == 'dofus2' else 2
+                self.assertEqual({'0': [[0, glyph]]}, scored['non_crit'])
+                self.assertEqual({'0': [[0, glyph]]}, scored['crit'])
 
     def test_a_spell_without_groups_or_waiting_rows_sums_every_row(self):
         spell = next(spell for spell in get_damage_spells_for_version('dofus3')['Sram']
@@ -431,5 +433,5 @@ class TheSetCompareSumsOneFaceTests(TestCase):
     def test_a_glyph_waiting_beside_a_direct_hit_adds_to_it(self):
         result = self._compare('dofus3', 'Feca', 'Pastureland')
         rows = result['rows']
-        self.assertEqual(_js_round(_face_value(rows, [0, 1])), result['shown'])
+        self.assertEqual(_js_round(_face_value(rows, [0, 2])), result['shown'])
         self.assertNotEqual(_js_round(_face_value(rows, [0])), result['shown'])

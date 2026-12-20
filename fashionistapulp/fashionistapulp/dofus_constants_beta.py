@@ -1242,7 +1242,7 @@ DAMAGE_SPELLS = {
             [['31-35'], ['31-35']],
             [AIR, AIR],
             steals=[False, True],
-        ), aggregates=[('', [0])], is_linked=(2, 'Piercing Arrow'), casting={'ap': [3], 'per_turn': [2], 'per_target': [1], 'crit': [10]}, spell_id=32432),
+        ), aggregates=[('', [0]), ('', [1])], is_linked=(2, 'Piercing Arrow'), casting={'ap': [3], 'per_turn': [2], 'per_target': [1], 'crit': [10]}, spell_id=32432, conditional={1: 'aligned_at_turn_end'}),
         Spell('Persecuting Arrow', [130, 197], Effects(
             [['30-34', '34-38'], ['30-34', '34-38']],
             [['36-41', '41-46'], ['36-41', '41-46']],
@@ -1526,25 +1526,25 @@ DAMAGE_SPELLS = {
             [EARTH],
         ), is_linked=(1, 'Bravado'), casting={'ap': [2, 2, 2], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=12841),
         Spell('Jass', [15, 82, 149], Effects(
-            [['16-18', '21-23', '26-29']],
-            [['22', '28', '35']],
-            [AIR],
-        ), is_linked=(1, 'Misfortune'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12864),
+            [['16-18', '21-23', '26-29'], ['19-21', '24-26', '29-32']],
+            [['22', '28', '35'], ['25', '31', '38']],
+            [AIR, AIR],
+        ), aggregates=[('Stack 0', [0]), ('Stack 1', [1])], is_linked=(1, 'Misfortune'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12864, stacks_on_recast=True),
         Spell('Luck', [25, 92, 159], Effects(
-            [['15-17', '20-23', '27-30']],
-            [['21', '27', '35']],
-            [WATER],
-        ), is_linked=(1, 'Nerve'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12848),
+            [['15-17', '20-23', '27-30'], ['18-20', '23-26', '30-33']],
+            [['21', '27', '35'], ['24', '30', '38']],
+            [WATER, WATER],
+        ), aggregates=[('Stack 0', [0]), ('Stack 1', [1])], is_linked=(1, 'Nerve'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12848, stacks_on_recast=True),
         Spell('Blakjak', [35, 102, 169], Effects(
-            [['17-20', '22-25', '27-31']],
-            [['23', '30', '37']],
-            [FIRE],
-        ), is_linked=(1, 'Fate of Ecaflip'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12870),
+            [['17-20', '22-25', '27-31'], ['20-23', '25-28', '30-34']],
+            [['23', '30', '37'], ['26', '33', '40']],
+            [FIRE, FIRE],
+        ), aggregates=[('Stack 0', [0]), ('Stack 1', [1])], is_linked=(1, 'Fate of Ecaflip'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12870, stacks_on_recast=True),
         Spell('Belote', [45, 112, 179], Effects(
-            [['17-19', '22-25', '27-30']],
-            [['23', '30', '36']],
-            [EARTH],
-        ), is_linked=(1, 'Peril'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12866),
+            [['17-19', '22-25', '27-30'], ['20-22', '25-28', '30-33']],
+            [['23', '30', '36'], ['26', '33', '39']],
+            [EARTH, EARTH],
+        ), aggregates=[('Stack 0', [0]), ('Stack 1', [1])], is_linked=(1, 'Peril'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=12866, stacks_on_recast=True),
         Spell('Trickery', [50, 117, 184], Effects(
             [['11-12', '15-16', '19-20'],
              ['11-12', '15-16', '19-20'],
@@ -2298,7 +2298,7 @@ DAMAGE_SPELLS = {
             [WATER, WATER, WATER, WATER],
             steals=[True, False, False, False],
             heals=[False, False, True, True],
-        ), aggregates=[('', [0])], is_linked=(1, 'Offence'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [20, 20, 20]}, spell_id=14584, delayed={1: 'turn_begin', 3: 'turn_begin'}),
+        ), aggregates=[('', [0]), ('Through a portal', [1])], is_linked=(1, 'Offence'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [20, 20, 20]}, spell_id=14584, conditional={1: 'portal_turn_begin'}, delayed={3: 'turn_begin'}),
         Spell('Ridicule', [75, 142], Effects(
             [['26-29', '32-36']],
             [['31-35', '38-43']],
@@ -2308,7 +2308,7 @@ DAMAGE_SPELLS = {
             [['26-28', '32-35'], ['26-28', '32-35']],
             [['31-34', '38-42'], ['31-34', '38-42']],
             [FIRE, FIRE],
-        ), aggregates=[('', [0])], is_linked=(1, 'Sermon'), casting={'ap': [5, 5], 'per_turn': [2, 2], 'per_target': [1, 1], 'crit': [25, 25]}, spell_id=14594, delayed={1: 'turn_end'}),
+        ), aggregates=[('', [0]), ('Through a portal', [1])], is_linked=(1, 'Sermon'), casting={'ap': [5, 5], 'per_turn': [2, 2], 'per_target': [1, 1], 'crit': [25, 25]}, spell_id=14594, conditional={1: 'portal_turn_end'}),
         Spell('Contempt', [95, 162], Effects(
             [['19-22', '24-27']],
             [['23-26', '29-32']],
@@ -3026,10 +3026,10 @@ DAMAGE_SPELLS = {
             [FIRE],
         ), is_linked=(2, 'Bubble'), casting={'ap': [4], 'per_turn': [2], 'crit': [20]}, spell_id=14436),
         Spell('Pastureland', [155], Effects(
-            [['31-35'], ['31-35']],
-            [['37-42'], ['37-42']],
-            [AIR, AIR],
-        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Prairie'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13013, conditional={1: 'state'}, caster_states={'forbids': [[238]], 'gives': [[238]]}),
+            [['31-35'], ['10'], ['31-35']],
+            [['37-42'], ['10'], ['37-42']],
+            [AIR, 'buff_final', AIR],
+        ), aggregates=[('', [0]), ('', [1]), ('Glyph damage - State 5260', [2])], is_linked=(2, 'Prairie'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13013, conditional={2: 'state'}, waiting_buffs={1: 'in_the_aura'}, caster_states={'forbids': [[238]], 'gives': [[238]]}),
         Spell('Black Ice', [160], Effects(
             [['31-35'], ['31-35']],
             [['37-42'], ['37-42']],
@@ -3064,7 +3064,7 @@ DAMAGE_SPELLS = {
             [['200'], ['200'], ['200'], ['200']],
             None,
             ['buff_str', 'buff_int', 'buff_cha', 'buff_agi'],
-        ), casting={'ap': [3], 'cooldown': [3]}, spell_id=12997),
+        ), casting={'ap': [3], 'cooldown': [3]}, spell_id=12997, waiting_buffs={0: 'state', 1: 'state', 2: 'state', 3: 'state'}),
     ],
     'Foggernaut': [
         Spell('Spyglass', [1, 66, 132], Effects(
@@ -4404,6 +4404,11 @@ DAMAGE_SPELLS = {
             [['49-55']],
             [FIRE],
         ), is_linked=(2, 'Bloodhound'), casting={'ap': [4], 'per_turn': [2], 'crit': [25]}, spell_id=13753),
+        Spell('New Moon', [200], Effects(
+            [['20']],
+            None,
+            ['buff_final'],
+        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=14321),
     ],
     'Pandawa': [
         Spell('Hangover', [1, 66, 132], Effects(

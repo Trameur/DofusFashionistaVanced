@@ -21,6 +21,8 @@ LOVING_ARROWS = 32618
 TRIBAL_PAINTBRUSH = 25866
 INEBRIATION = 12826
 
+REINFORCED_PROTECTION, PASTURELAND = 12997, 13013
+
 WAITING = {
     GOLDEN_AGE: {0: 'later_turn'},
     GOLDRUSH: {0: 'later_turn'},
@@ -33,6 +35,8 @@ WAITING = {
     LOVING_ARROWS: {0: 'initial_ally'},
     TRIBAL_PAINTBRUSH: {24: 'state'},
     INEBRIATION: {4: 'state'},
+    REINFORCED_PROTECTION: {0: 'state', 1: 'state', 2: 'state', 3: 'state'},
+    PASTURELAND: {1: 'in_the_aura'},
 }
 
 CASTERS = (('Feca', BASTION), ('Enutrof', GOLDEN_AGE), ('Enutrof', GOLDRUSH),
@@ -120,7 +124,8 @@ class TheGeneratorReadsTheModernTriggersTests(SimpleTestCase):
 
     def test_every_token_a_buff_can_wait_for_has_a_label(self):
         generator = _generator()
-        tokens = set(generator.BUFF_TRIGGERS.values()) | {generator.LATER_TURN, generator.INITIAL_ALLY}
+        tokens = set(generator.BUFF_TRIGGERS.values()) | {
+            generator.LATER_TURN, generator.INITIAL_ALLY, generator.IN_THE_AURA}
         self.assertEqual(set(), tokens - set(_CONDITIONAL_LABELS) - set(_DELAYED_LABELS))
 
 
