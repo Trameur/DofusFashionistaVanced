@@ -372,6 +372,11 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     margin-top: 2px;
 }
 
+.solution-additions-note {
+    font-size: 14px;
+    opacity: 1;
+}
+
 .solution-history-notice,
 .solution-history-panel {
     max-width: 1180px;
