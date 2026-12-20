@@ -1038,13 +1038,17 @@ def _limit_notes(spells, order, times_cast, ap):
     return notes
 
 
+def _received_label(stats):
+    """The name of the resistance to the reach the stats are marked with."""
+    return str(_TARGET_FIELD_LABELS[_RECEIVED_AT[0 if stats[HIT_REACH] == MELEE else 1]])
+
+
 def _melee_note(stats, target=None):
     """The sentence on % melee and % ranged: which ones a turn made at one reach counts, else that the build's are not counted; '' when there is none."""
     if HIT_REACH in stats:
         counted = [str(_REACH_STATS[stats[HIT_REACH]])] if dealt_at_reach(stats) else []
         if target is not None and received_at_reach(stats, target):
-            key = _RECEIVED_AT[0 if stats[HIT_REACH] == MELEE else 1]
-            counted.append(str(_TARGET_FIELD_LABELS[key]))
+            counted.append(_received_label(stats))
         return str(_REACH_COUNTED_NOTE) % {'stats': ', '.join(counted)} if counted else ''
     if not any(stats.get(cle) for cle in _UNCOUNTED_STATS):
         return ''

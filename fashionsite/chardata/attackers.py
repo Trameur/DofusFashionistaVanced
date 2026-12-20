@@ -10,6 +10,8 @@ from chardata.monster_damage import attack_stats as stats_by_grade
 from chardata.fight_turns import NEXT_TURN, count_turns, ready_again
 from chardata.spell_combo import cast_limit, crit_chance
 from chardata.targets import _connect, _table_columns
+from chardata.turn_reach import (HIT_REACH, MELEE, MELEE_REACH, MIN_DISTANCE, MIXED, at_reach,
+                                 received_at_reach)
 from fashionistapulp.combat.mitigation import expected_hit, needs_every_roll
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.combat.target_masks import CONDITION, NEVER, why_it_misses_a_player
@@ -27,7 +29,7 @@ _INNERMOST = re.compile(r'\(([01&|]+)\)')
 _READ = re.compile(r'[01](?:[&|][01])*')
 _ZONE = re.compile(r'(.)(\d*)(?:,(\d+))?')
 
-Row = namedtuple('Row', 'kind element low high misses when chance zone critical')
+Row = namedtuple('Row', 'kind element low high misses when chance zone critical cells', defaults=(None,))
 Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows interval', defaults=(0,))
 Cast = namedtuple('Cast', 'spell now apart kills drawn cell')
 Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats ready', defaults=((),))
@@ -56,6 +58,19 @@ def distances(zone):
     if shape in 'Q#':
         return max(inner, 1), size
     return (inner if shape in 'CX+T*G' else 0), size
+
+
+def cells_between(zone, range_min, range_max):
+    """(fewest, most) cells between the caster and a fighter the zone holds, the spell aimed anywhere in its range."""
+    nearest, farthest = distances(zone)
+    return max(range_min - farthest, nearest - range_max, 0), range_max + farthest
+
+
+def lands_at(row, reach):
+    """Whether the hit can be made at this reach, False when its cells are not known."""
+    if row.cells is None:
+        return False
+    return row.cells[0] <= MELEE_REACH if reach == MELEE else row.cells[1] >= MIN_DISTANCE
 
 
 def _any_way(text):
@@ -109,20 +124,23 @@ def read_spells(cursor, game_version, monster_id, grade, stats, language):
                 why_it_misses_a_player(mask, monster_id, held),
                 when_it_lands(triggers, delay), chance / 100.0 if chance else 1.0, zone, critical))
     spells = []
-    for (spell_id, spell_grade, cost, per_turn, per_target, interval, cooldown, crit, criterion,
-         relays) in cursor.execute(
-            'SELECT spell_ankama_id, grade, ap_cost, max_per_turn, max_per_target, cast_interval, '
-            'initial_cooldown, critical_chance, %s FROM monster_spell_levels '
+    for (spell_id, spell_grade, cost, range_min, range_max, per_turn, per_target, interval, cooldown,
+         crit, criterion, relays) in cursor.execute(
+            'SELECT spell_ankama_id, grade, ap_cost, range_min, range_max, max_per_turn, '
+            'max_per_target, cast_interval, initial_cooldown, critical_chance, %s FROM monster_spell_levels '
             'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id' % (
                 ', '.join(column if column in limits else 'NULL'
                           for column in ('states_criterion', 'relays_damage')), places),
             list(cast_at)):
         if cast_at[spell_id] == spell_grade:
+            hits = rows.get(spell_id, [])
+            if None not in (range_min, range_max):
+                hits = [row._replace(cells=cells_between(row.zone, range_min, range_max)) for row in hits]
             spells.append(Spell(
                 spell_id, names.get(spell_id) or '#%d' % spell_id, cost or 0,
                 cast_limit(per_turn, per_target, interval), max(cooldown or 0, 0),
                 crit_chance(crit, {'ch': stats['critical_hit_bonus']}, game_version),
-                criterion, bool(relays), rows.get(spell_id, []), max(interval or 0, 0)))
+                criterion, bool(relays), hits, max(interval or 0, 0)))
     return spells, frozenset(held)
 
 
@@ -131,10 +149,13 @@ def mean_hit(stats, row, critical, target, rules):
     element = TARGET_ELEMENTS[struck_element(stats, row.element)]
     bonus = stats['critical_damage_bonus'] if critical and row.kind != 'fixed' else 0
     rolls = (range(row.low, row.high + 1) if needs_every_roll(rules) else (row.low, row.high))
+    received = (received_at_reach(stats, target)
+                if row.when is None and lands_at(row, stats.get(HIT_REACH)) else 0)
     return row.chance * expected_hit(
         [hit_with(stats, row.element, row.kind, roll) + bonus for roll in rolls],
         target.percent_of(element, attacker_is_player=False), rules,
-        target.flat_of(element, critical, attacker_is_player=False))
+        target.flat_of(element, critical, attacker_is_player=False),
+        (100 - received,) if received else ())
 
 
 def _faces(spell):
@@ -258,6 +279,16 @@ def turns_to_take(hp, turn):
     return count_turns(hp, play, int(at_once + later) + 2 if turn.casts else 0)
 
 
+def reached_hits(turn):
+    """(whether a hit of the turn can be made at the reach it is read at, the names of the spells played with one that cannot)."""
+    reach = turn.stats.get(HIT_REACH)
+    landing = [(cast.spell.name, lands_at(row, reach)) for cast, _times in turn.casts
+               for _odds, _critical, rows in _faces(cast.spell) for row in rows
+               if row.when is None and distances(row.zone)[0] <= cast.cell <= distances(row.zone)[1]]
+    return any(lands for _name, lands in landing), list(dict.fromkeys(
+        name for name, lands in landing if not lands))
+
+
 def same_turn(turn, target, rules):
     """The casts of a Turn on another target: as many of each, from the same cells."""
     return [(one_cast(cast.spell, turn.stats, target, rules, cast.cell), times)
@@ -304,7 +335,10 @@ def read_attacker(game_version, monster_id, grade, language='en'):
         conn.close()
 
 
-def monster_turn(game_version, monster_id, grade, target, language='en'):
-    """The Turn of a monster grade on a build target, None when the game files leave out a term."""
+def monster_turn(game_version, monster_id, grade, target, language='en', reach=MIXED):
+    """The Turn of a monster grade on a build target fought at this reach, None when the game files leave out a term."""
     attacker = read_attacker(game_version, monster_id, grade, language)
-    return attacker and strongest_turn(*attacker, target, load_rules(game_version))
+    if attacker is None:
+        return None
+    spells, held, stats = attacker
+    return strongest_turn(spells, held, at_reach(stats, reach, game_version), target, load_rules(game_version))

@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from chardata import attackers, protections
 from chardata.fight_turns import share_of_hp, turns_field
 from chardata.targets import build_target
+from chardata.turn_reach import HIT_REACH, MIXED, received_at_reach, turn_reach
 from chardata.wearing import let_through
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.translation import get_supported_language
@@ -22,6 +23,8 @@ STRONGEST_NOTE = _lazy('Its strongest turn at average rolls, with every cooldown
                        'you. Its summons, buffs, heals and states are not counted.')
 NEEDS_STATE_NOTE = _lazy('Left out, this grade does not start the fight in the state they need: %(spells)s.')
 NOT_COUNTED_NOTE = _lazy('Not counted for this grade: %(hits)s.')
+OUT_OF_REACH_NOTE = _lazy('Counted without %(stat)s, since these spells cannot hit you from that '
+                          'distance: %(spells)s.')
 UNCOUNTED_HITS = {
     attackers.SHARES: _lazy('hits read on HP, AP or MP'),
     attackers.RELAYS: _lazy('hits through a glyph, a trap or another spell'),
@@ -54,7 +57,7 @@ def their_turn(char, solution, target, game_version, pushback=False):
     build = build_target(char, solution, game_version)
     protected = _protected(char, build, game_version)
     if target.kind == 'monster':
-        return monster_turn_on(build, target, game_version, protected)
+        return monster_turn_on(build, target, game_version, protected, turn_reach(char))
     if not target.source:
         return None
     other, other_solution = target.source
@@ -117,13 +120,14 @@ def _total_under(turn, under, rules):
     return None if hits is None else attackers.shown_total(again, let_through(hits, under))
 
 
-def monster_turn_on(build, monster, game_version, protected=()):
-    """The payload of a monster grade's strongest turn on a build target, a sentence and no total
+def monster_turn_on(build, monster, game_version, protected=(), reach=MIXED):
+    """The payload of a monster grade's strongest turn on a build target fought at this reach, a sentence and no total
     when the game files leave out what its hits need."""
     from chardata.spells_view import (_CONDITIONAL_LABELS, _DELAYED_LABELS, _LIMIT_NOTE, _NOT_COUNTED_NOTE,
-                                      _build_uncounted)
+                                      _build_uncounted, _melee_note, _received_label)
     _kind, monster_id, grade = monster.ref
-    turn = attackers.monster_turn(game_version, monster_id, grade, build, get_supported_language())
+    turn = attackers.monster_turn(game_version, monster_id, grade, build, get_supported_language(),
+                                  reach)
     payload = {'kind': 'monster', 'name': monster.label, 'grade': grade, 'total': None,
                'hp_share': None, 'turns': None, 'casts': [], 'later': [], 'conditional': []}
     if turn is None:
@@ -153,7 +157,14 @@ def monster_turn_on(build, monster, game_version, protected=()):
     if turn.uncounted:
         notes.append(str(NOT_COUNTED_NOTE) % {
             'hits': ', '.join(str(UNCOUNTED_HITS[reason]) for reason in turn.uncounted)})
-    worn = _build_uncounted(build) if turn.casts else []
+    if turn.casts and received_at_reach(turn.stats, build):
+        counted, missing = attackers.reached_hits(turn)
+        if counted:
+            notes.append(_melee_note(turn.stats, build))
+        if missing:
+            notes.append(str(OUT_OF_REACH_NOTE) % {
+                'stat': _received_label(turn.stats), 'spells': ', '.join(missing)})
+    worn = _build_uncounted(build, HIT_REACH in turn.stats) if turn.casts else []
     if worn:
         notes.append(str(_NOT_COUNTED_NOTE) % {'values': ', '.join(worn)})
     try:

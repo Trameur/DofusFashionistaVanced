@@ -9379,6 +9379,10 @@ msgid "%(melee)s and %(ranged)s are not counted here: on most casts the caster c
 msgstr "%(melee)s et %(ranged)s ne sont pas comptés ici : sur la plupart des lancers, c'est le lanceur qui choisit la portée."
 
 #, python-format
+msgid "Counted without %(stat)s, since these spells cannot hit you from that distance: %(spells)s."
+msgstr "Comptés sans %(stat)s, car ces sorts ne peuvent pas te toucher à cette distance : %(spells)s."
+
+#, python-format
 msgid "Counted only on hits that land with their cast: %(stats)s."
 msgstr "Compté uniquement sur les dommages infligés dès le lancer : %(stats)s."
 

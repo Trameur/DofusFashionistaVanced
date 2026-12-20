@@ -8340,6 +8340,10 @@ msgid "%(melee)s and %(ranged)s are not counted here: on most casts the caster c
 msgstr ""
 
 #, python-format
+msgid "Counted without %(stat)s, since these spells cannot hit you from that distance: %(spells)s."
+msgstr ""
+
+#, python-format
 msgid "Counted only on hits that land with their cast: %(stats)s."
 msgstr ""
 
