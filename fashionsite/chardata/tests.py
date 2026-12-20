@@ -20131,6 +20131,8 @@ class SpellComboTests(SimpleTestCase):
                 for spell in spells if getattr(spell, 'delayed', None)}
         self.assertEqual({'Flèche Empoisonnée': {0: 'turn_begin'},
                           'Fulgurance': {0: 'turn_end'},
+                          'Flèche Enflammée': {1: 'turn_begin'},
+                          'Griffe Corrosive': {1: 'turn_begin'},
                           'Guet-Apens': {0: 'turn_end'},
                           'Glyphe Agressif': {0: 'turn_begin'},
                           'Glyphe Enflammé': {0: 'turn_begin'},

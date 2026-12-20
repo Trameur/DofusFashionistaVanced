@@ -157,7 +157,8 @@ class AUniformResistanceScalesTheTurnTests(SimpleTestCase):
             multiplier = final_multiplier(stats)
             target = _uniform(version, 50)
             for castable in self._castables(version, lambda spell: getattr(
-                    spell, 'recasts', None) and getattr(spell, 'late_by_effect', None)):
+                    spell, 'recasts', None) and getattr(spell, 'late_by_effect', None)
+                    and not spell.late_once):
                 for crit in (False, True):
                     raw = late_taken_back(castable, 1, stats, multiplier, crit, version)
                     on = late_taken_back(castable, 1, stats, multiplier, crit, version, target)

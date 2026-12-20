@@ -122,6 +122,10 @@ ELEMENT_TOKEN_TO_CONST.update(
 BESIDE_TOKEN = 'beside_%s'
 ELEMENT_TOKEN_TO_CONST.update(
     {BESIDE_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(DAMAGE_EFFECTS.values())})
+STATE_POISON_TOKEN = 'state_poison_%s'
+ELEMENT_TOKEN_TO_CONST.update(
+    {STATE_POISON_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token]
+     for token in set(DAMAGE_EFFECTS.values())})
 
 # Touch breed id -> Fashionista class name; a breed the channel's Breeds table lacks is skipped
 CLASS_ID_TO_NAME = {
@@ -440,6 +444,24 @@ def _steals_beside_their_hit(effect_list):
             if e.get('effectId') in STEAL_EFFECTS and _hit_key(e) in hits}
 
 
+# "v50" in a mask: the target has more than 50% of its life; "V50": it has no more than that
+TARGET_ABOVE_LIFE_TOKEN = re.compile(r'^v\d+$')
+
+
+def _extra_hits_on_a_healthy_target(effect_list):
+    """Ids of the damage rows a target high on life takes on top of the plain row of their element, zone and trigger."""
+    def aim(effect):
+        tokens = [token for token in str(effect.get('targetMask') or '').split(',') if token]
+        return (DAMAGE_EFFECTS[effect['effectId']], effect.get('rawZone'), effect.get('triggers'),
+                frozenset(token for token in tokens if not TARGET_ABOVE_LIFE_TOKEN.match(token)),
+                any(TARGET_ABOVE_LIFE_TOKEN.match(token) for token in tokens))
+
+    aims = [(id(effect), aim(effect)) for effect in effect_list
+            if effect.get('effectId') in DAMAGE_EFFECTS and not effect.get('isPreview')]
+    plain = {found[:-1] for _id, found in aims if not found[-1]}
+    return {row for row, found in aims if found[-1] and found[:-1] in plain}
+
+
 def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=None,
                    self_cast=False, beside=False, assumed=frozenset()):
     """One effect list -> {row token: (min, max, when)}, strongest line per token."""
@@ -453,6 +475,7 @@ def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=
                   if e.get('effectId') in DAMAGE_EFFECTS
                   and _mask_letters(e) == ENEMY_ONLY_MASK}
     paired = _steals_beside_their_hit(effect_list)
+    extra = _extra_hits_on_a_healthy_target(effect_list)
     best_tokens = tuple(BESIDE_TOKEN % token if beside else token for token in BEST_ELEMENT_TOKENS)
     best_spares_summons = any(
         e.get('effectId') == BEST_ELEMENT_EFFECT and _spares_summons(e) for e in effect_list)
@@ -524,6 +547,13 @@ def collect_damage(effect_list, best_element_rows=False, on_ally=None, on_state=
                 out[REPEATED_HIT_TOKEN % (tokens[0], len(seen))] = seen[0][1]
                 continue
         when = when_it_lands(e.get('triggers'))
+        if id(e) in extra:
+            token = REPEATED_HIT_TOKEN % (tokens[0], 2)
+            if target is not out or id(e) in paired or token in out:
+                raise SystemExit('a touch row for a target high on life meets a steal, an ally-only '
+                                 'line or a second hit; that shape has no rule yet')
+            out[token] = (lo, hi, when)
+            continue
         for elem in tokens:
             prev = target.get(elem)
             if (prev is not None and prev[2] != when
@@ -746,6 +776,35 @@ def _paid_at_turn_end(rows, spells, spell_levels):
     for row, _behind, way in _cast_chain_rows(rows, spells, spell_levels):
         ways.setdefault(DAMAGE_EFFECTS[row['effectId']], set()).add(way)
     return {token for token in shown - real if ways.get(token) == {('TE',)}}
+
+
+def _poison_of_a_state(spell, rows, spells, spell_levels):
+    """{row token: line} of the damage an enemy takes each turn from the spell attached to a state the cast puts on it."""
+    out = {}
+    for effect in rows or []:
+        child = (spells or {}).get(str(effect.get('diceNum'))) if effect.get('diceNum') else None
+        if effect.get('effectId') != STATE_ON or child is None or effect.get('isPreview'):
+            continue
+        level = child_rank(child, int(effect.get('diceSide') or 0), spell_levels)
+        hits = [row for row in level.get('effects') or level.get('criticalEffect') or []
+                if row.get('effectId') in DAMAGE_EFFECTS and not row.get('isPreview')]
+        if not hits:
+            continue
+        gates = {token for token in str(effect.get('targetMask') or '').split(',') if len(token) > 1}
+        tokens = [STATE_POISON_TOKEN % DAMAGE_EFFECTS[row['effectId']] for row in hits]
+        # Laid on an enemy out of the state only, so a recast lays it once: late_once
+        if (_mask_letters(effect) != ENEMY_ONLY_MASK or gates != {'e%s' % effect.get('value')}
+                or effect.get('triggers') != 'I' or effect.get('delay') or effect.get('random')
+                or not effect.get('duration') or len(set(tokens)) != len(tokens) or set(tokens) & set(out)
+                or any(row.get('triggers') != 'TB' or row.get('delay') or row.get('random')
+                       or row.get('rawZone') != 'P' or not _ungated(row)
+                       or 'A' not in _mask_letters(row) for row in hits)):
+            raise SystemExit('touch spell %s puts on state %s, whose spell %s deals damage in a shape '
+                             'no rule reads yet' % (spell.get('id'), effect.get('value'), child.get('id')))
+        for token, row in zip(tokens, hits):
+            low = row.get('diceNum') or 0
+            out[token] = (low, max(low, row.get('diceSide') or 0), when_it_lands(row.get('triggers')))
+    return out
 
 
 def _buffs_of_an_enemy_hit(rows, spells, spell_levels):
@@ -1085,6 +1144,7 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
                 line[token] = line[token][:2] + (THROUGH_OWN_SUMMON,)
             for token in _paid_at_turn_end(lv.get(key), spells, spell_levels):
                 line[token] = line[token][:2] + (DELAYED_TRIGGERS['TE'],)
+            line.update(_poison_of_a_state(spell, lv.get(key), spells, spell_levels))
             if _says(spell, CASTER_GETS_IT_NEXT_TURN):
                 line.update({token: value[:2] + (NEXT_TURN_BUFF,) for token, value in line.items()
                              if token.startswith('buff_')})
@@ -1244,7 +1304,13 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
         'delayed': delayed or None,
         'delayed_crit': delayed_crit,
         'waiting_buffs': waiting_buffs or None,
+        'late_once': any(str(token).startswith(STATE_POISON_TOKEN % '') for token in elements),
     }
+    if entry['late_once'] and (aggregates or set(delayed) != {
+            index for index, token in enumerate(elements)
+            if str(token).startswith(STATE_POISON_TOKEN % '')}):
+        raise SystemExit('touch spell %s lays the poison of a state beside a grouped or another late '
+                         'hit; that shape has no rule yet' % spell.get('id'))
     entry = grown_by_its_casts(spell, ranks, entry, spells, spell_levels)
     if _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
         entry = dict(entry, crit_ranges=None, delayed_crit=None)
@@ -1781,6 +1847,8 @@ def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {
                 tail.append("waiting_buffs=%r" % (dict(sorted(s['waiting_buffs'].items())),))
             if s.get('stacks_on_recast'):
                 tail.append("stacks_on_recast=True")
+            if s.get('late_once'):
+                tail.append("late_once=True")
             if s.get('caster_states'):
                 tail.append("caster_states=%s" % json.dumps(s['caster_states'], sort_keys=True))
             if s.get('assumed_states'):

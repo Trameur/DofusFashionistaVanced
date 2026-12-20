@@ -545,7 +545,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     shown = 0
     earlier = {}
     for index, (name, damage) in enumerate(order):
-        damage -= _late_share(by_name.get(name), name, later, times_cast)
+        damage -= _late_share(by_name.get(name), name, later, times_cast, earlier.get(name, 0))
         held = counted.get(name, 0.0) if last_cast[name] == index else 0.0
         if name in counted:
             damage += held - late_by_cast[index]
@@ -1158,13 +1158,15 @@ def _buff_casts(spells, order):
 
 def _counts_its_late(castable):
     """Whether the total counts the spell's delayed hit: a growing spell whose recast replaces it."""
-    return bool(getattr(castable, 'recasts', None))
+    return bool(getattr(castable, 'recasts', None)) and not getattr(castable, 'late_once', False)
 
 
-def _late_share(castable, name, later, times_cast):
-    """What one cast leaves for later on the panel: the spell's mean, none for a spell whose delayed hit the total counts."""
+def _late_share(castable, name, later, times_cast, cast):
+    """What the cast after `cast` earlier ones leaves for later on the panel: the spell's mean, all of it on the first cast when only that one lays it, none for a spell whose delayed hit the total counts."""
     if _counts_its_late(castable):
         return 0.0
+    if getattr(castable, 'late_once', False):
+        return 0.0 if cast else later.get(name, 0.0)
     return later[name] / times_cast[name] if name in later else 0
 
 
@@ -1179,8 +1181,10 @@ def _burst_total(stats, spells, order, standing, game_version, target=None, more
         times_cast[name] = times_cast.get(name, 0) + 1
     running = more
     shown = 0
+    earlier = {}
     for name, damage in order:
-        damage -= _late_share(by_name.get(name), name, later, times_cast)
+        damage -= _late_share(by_name.get(name), name, later, times_cast, earlier.get(name, 0))
+        earlier[name] = earlier.get(name, 0) + 1
         running += damage
         shown = int(round(running))
     return shown

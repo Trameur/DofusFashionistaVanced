@@ -358,7 +358,7 @@ class Spell:
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False, caster_states=None,
                  recast_needs_prey=False, waiting_buffs=None, counter=None,
-                 assumed_states=None):
+                 assumed_states=None, late_once=False):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -381,6 +381,8 @@ class Spell:
         self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
         self.recast_needs_prey = recast_needs_prey
+        # True when a recast at the same target leaves its late rows as the first cast laid them
+        self.late_once = late_once
         # {'id', 'start', 'faces', 'buffs', 'ap', 'moves'}: the caster counter a cast reads and moves
         self.counter = counter
         # {'needs'/'forbids'/'gives'/'takes': [[state, ...] per spell level]}, the caster's states

@@ -524,6 +524,12 @@ class Castable(object):
             self.recasts = [(at_level(digest.non_crit_dams, group=indices),
                              at_level(digest.crit_dams, critical=True, group=indices))
                             for _label, indices in ladder[1:]]
+        self.late_once = bool(getattr(spell, 'late_once', False))
+        if self.late_once:
+            self.recasts = [tuple(
+                [[effect for effect in alternative if id(effect) not in self.late_by_effect]
+                 for alternative in alternatives]
+                for alternatives in (self.plain_alternatives, self.crit_alternatives))]
         casting = spell.casting or {}
         crit_rates = casting.get('crit') or []
         self.crit_rate = (crit_rates[level_index]
@@ -704,6 +710,7 @@ def late_taken_back(castable, cast, stats, multiplier, crit=False, game_version=
                     target=None):
     """Late damage of the cast before `cast` that a recast of a growing spell removes, else 0."""
     if (not cast or not getattr(castable, 'recasts', None)
+            or getattr(castable, 'late_once', False)
             or not getattr(castable, 'late_by_effect', None)):
         return 0.0
     earlier = recast_alternatives(castable, cast - 1)

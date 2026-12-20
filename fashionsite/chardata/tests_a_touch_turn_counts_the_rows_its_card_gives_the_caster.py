@@ -1,12 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A Touch turn counts the rows its card gives the caster: the plain line of a state, the best-element hit, the fixed buffs, each when it lands."""
+"""A Touch turn counts the rows its card gives the caster: the plain line of a state, the best-element hit, the fixed buffs, the hit on a healthy target, the poison of a state, each when it lands."""
 import json
 import os
 
 from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
-from chardata.spell_combo import Castable
+from chardata.spell_combo import (Castable, best_turn, castable_spells, delayed_by_cast,
+                                  one_cast_damage)
 
 VERSIONS = ('touch', 'touchbeta')
 REFERENCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spell_reference')
@@ -24,6 +25,14 @@ BUFFS = {3202: ('dam', 25, 'du lanceur et des alli'),
          5707: ('pow', 50, 'la puissance du lanceur et de ses alli')}
 
 VORTEX, FULGURANCE, GUET_APENS = 9737, 5925, 8751
+CORROSIVE_CLAW, FLAMING_ARROW, PIERCING_ARROW = 9677, 5827, 5739
+#: {spell id: (hit, critical hit, poison, critical poison) at the last rank}
+STATE_POISONS = {CORROSIVE_CLAW: ((15, 17), (17, 19), (10, 11), (12, 13)),
+                 FLAMING_ARROW: ((23, 25), (26, 28), (10, 12), (10, 12))}
+STATS = {'str': 200, 'int': 200, 'cha': 200, 'agi': 200, 'pow': 0, 'dam': 0, 'cridam': 0, 'heals': 0,
+         'perspedam': 0, 'perweadam': 0, 'permedam': 0, 'perrandam': 0, 'earthdam': 0, 'firedam': 0,
+         'waterdam': 0, 'airdam': 0, 'neutdam': 0, 'ch': 0, 'final': 0, 'negfinal': 0, 'pshdam': 0,
+         'ap': 12}
 CARNAVALO, FURIA, CAPER, SCAPHANDRE, EXPLOSIVE_ARROW = 6095, 6115, 6105, 3202, 5707
 
 
@@ -117,7 +126,101 @@ class TheReaderTests(SimpleTestCase):
                 self.assertEqual(late, reader._paid_at_turn_end([shown, cast], child, levels))
 
 
+def _claw(state_row=None, poison=None):
+    """A spell hitting for 10 to 12 and putting on a state whose spell deals the poison row."""
+    level = {'minPlayerLevel': 1, 'apCost': 3, 'maxCastPerTurn': 2, 'criticalHitProbability': 0,
+             'effects': [_row(EARTH_HIT), _row(EARTH_HIT, low=4, high=5, isPreview=True),
+                         _row(PUTS_STATE, 'A,e5', 7, 1, **dict({'value': 5, 'duration': 2},
+                                                              **(state_row or {})))]}
+    child = [_row(EARTH_HIT, 'a,A', 6, 7, **dict({'triggers': 'TB', 'duration': 2},
+                                                 **(poison or {})))]
+    spell = {'id': 1, 'nameId': 'Claw', 'descriptionId': '', 'spellLevels': [10]}
+    return _reader().decode_spell(spell, {'10': level, '70': {'effects': child}},
+                                  {'1': spell, '7': {'id': 7, 'spellLevels': [70]}})
+
+
+class TheStatePoisonAndTheHealthyTargetReaderTests(SimpleTestCase):
+
+    def test_the_spell_of_a_state_put_on_an_enemy_is_a_late_row_its_recast_does_not_lay_again(self):
+        entry = _claw()
+        self.assertEqual([['10-12'], ['6-7']], entry['non_crit_ranges'])
+        self.assertEqual({1: 'turn_begin'}, entry['delayed'])
+        self.assertTrue(entry['late_once'])
+
+    def test_a_state_poison_of_another_shape_stops_the_reader(self):
+        for state_row, poison in (({'targetMask': 'A'}, None), ({'targetMask': 'A,E5'}, None),
+                                  ({'targetMask': 'C,e5'}, None), ({'delay': 1}, None),
+                                  (None, {'triggers': 'I'}), (None, {'targetMask': 'A,E9'})):
+            with self.subTest(state_row=state_row, poison=poison), self.assertRaises(SystemExit):
+                _claw(state_row, poison)
+
+    def test_a_row_for_a_target_above_a_share_of_its_life_lands_beside_the_plain_hit(self):
+        reader = _reader()
+        rows = [_row(EARTH_HIT, 'a,A', 20, 22), _row(EARTH_HIT, 'a,A,v50', 8, 10)]
+        both = {'earth': (20, 22, None), 'earth_hit_2': (8, 10, None)}
+        self.assertEqual(both, reader.collect_damage(rows))
+        self.assertEqual(both, reader.collect_damage(rows[::-1]))
+        for other in ('a,A,V50', 'a,A,e5', 'A,v50'):
+            with self.subTest(mask=other):
+                self.assertEqual({'earth': (20, 22, None)}, reader.collect_damage(
+                    [rows[0], _row(EARTH_HIT, other, 8, 10)]))
+
+
 class TheTouchTablesTests(SimpleTestCase):
+
+    def _castable(self, version, spell_id):
+        from fashionistapulp.structure import set_current_game_version
+        self.addCleanup(set_current_game_version, 'dofus3')
+        set_current_game_version(version)
+        return next(castable for class_name in get_damage_spells_for_version(version)
+                    if class_name != 'default'
+                    for castable in castable_spells(class_name, 200, version)
+                    if castable.spell_id == spell_id)
+
+    def test_a_state_poison_is_shown_late_and_kept_out_of_the_cast(self):
+        for version in VERSIONS:
+            for spell_id, (hit, critical, poison, critical_poison) in STATE_POISONS.items():
+                spell = self._castable(version, spell_id)
+                with self.subTest(version=version, spell=spell_id):
+                    self.assertEqual([hit, poison], [(row.min_dam, row.max_dam) for row in
+                                                     spell.plain_alternatives[0]])
+                    self.assertEqual([critical, critical_poison], [
+                        (row.min_dam, row.max_dam) for row in spell.crit_alternatives[0]])
+                    self.assertEqual(['turn_begin'], [when for _row, when in spell.delayed_plain])
+                    spell.crit_rate = 0
+                    now, later = one_cast_damage(STATS, spell, game_version=version,
+                                                 caster_level=200)
+                    self.assertAlmostEqual(3 * sum(hit) / 2, now, delta=1)
+                    self.assertAlmostEqual(3 * sum(poison) / 2, later, delta=1)
+
+    def test_a_second_cast_lays_no_second_state_poison(self):
+        from chardata.spells_view import _burst_total, _late_share
+        for version in VERSIONS:
+            for spell_id in STATE_POISONS:
+                spell = self._castable(version, spell_id)
+                with self.subTest(version=version, spell=spell_id):
+                    total, order = best_turn(STATS, [spell], 2 * spell.cost,
+                                             game_version=version, caster_level=200)
+                    first, second = delayed_by_cast(STATS, [spell], order, game_version=version)
+                    self.assertGreater(first, 0)
+                    self.assertEqual(0, second)
+                    self.assertAlmostEqual(first, order[0][1] - order[1][1])
+                    self.assertEqual(int(round(total - first)), _burst_total(
+                        STATS, [spell], order, None, version))
+                    self.assertEqual([first, 0], [
+                        _late_share(spell, spell.name, {spell.name: first}, {spell.name: 2}, cast)
+                        for cast in (0, 1)])
+
+    def test_piercing_arrow_lands_both_hits_on_a_target_at_full_life(self):
+        for version in VERSIONS:
+            arrow = self._castable(version, PIERCING_ARROW)
+            with self.subTest(version=version):
+                self.assertIn('plus de la moiti', _card(version, PIERCING_ARROW))
+                self.assertEqual([(25, 27), (8, 10)], [(row.min_dam, row.max_dam) for row in
+                                                       arrow.plain_alternatives[0]])
+                self.assertEqual([(27, 29), (8, 10)], [(row.min_dam, row.max_dam) for row in
+                                                       arrow.crit_alternatives[0]])
+                self.assertEqual({}, arrow.late_by_effect)
 
     def test_a_spell_with_a_line_per_state_counts_the_plain_one(self):
         for version in VERSIONS:
