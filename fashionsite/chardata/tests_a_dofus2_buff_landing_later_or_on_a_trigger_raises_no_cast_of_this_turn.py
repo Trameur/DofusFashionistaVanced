@@ -12,12 +12,14 @@ GOLDRUSH = 13342
 LUCKY_TUNNEL = 14274
 BASTION = 12995
 GNAW = 13803
+TRIBAL_PAINTBRUSH = 25866
 
 WAITING = {
     GOLDEN_AGE: {0: 'later_turn'},
     GOLDRUSH: {0: 'later_turn'},
     LUCKY_TUNNEL: {0: 'later_turn'},
     BASTION: {0: 'dispelled'},
+    TRIBAL_PAINTBRUSH: {12: 'state'},
 }
 
 

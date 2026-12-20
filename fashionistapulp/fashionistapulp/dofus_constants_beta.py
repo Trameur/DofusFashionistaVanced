@@ -315,7 +315,7 @@ class Spell:
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False,
-                 recast_needs_prey=False, waiting_buffs=None, counter=None):
+                 recast_needs_prey=False, waiting_buffs=None, counter=None, caster_states=None):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -340,6 +340,8 @@ class Spell:
         self.recast_needs_prey = recast_needs_prey
         # {'id', 'start', 'faces', 'buffs', 'ap', 'moves'}: the caster counter a cast reads and moves
         self.counter = counter
+        # {'needs'/'forbids'/'gives'/'takes': [[state, ...] per spell level]}, the caster's states
+        self.caster_states = caster_states or {}
 
     def ap_cost(self, level_index=-1):
         """AP a cast costs at that spell level, or None if it is not known."""
@@ -2525,7 +2527,7 @@ DAMAGE_SPELLS = {
  ('Stack 5', [20]),
  ('', [21]),
  ('', [22]),
- ('', [23])], stacks=5, is_linked=(1, 'Shrill Choir'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'per_target': [1, 1], 'crit': [10, 10]}, spell_id=25866),
+ ('', [23])], stacks=5, is_linked=(1, 'Shrill Choir'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'per_target': [1, 1], 'crit': [10, 10]}, spell_id=25866, waiting_buffs={24: 'state'}),
         Spell('Cryotherapy', [85, 152], Effects(
             [['11-13', '14-16'], ['11-13', '14-16'], ['11-13', '14-16']],
             [['14-16', '17-19'], ['14-16', '17-19'], ['14-16', '17-19']],
@@ -2930,22 +2932,22 @@ DAMAGE_SPELLS = {
             [['20-22', '26-29', '31-35']],
             None,
             [AIR],
-        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Pastureland'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12992, delayed={0: 'turn_begin'}),
+        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Pastureland'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12992, delayed={0: 'turn_begin'}, caster_states={'forbids': [[238], [238], [238]], 'gives': [[238], [238], [238]]}),
         Spell('Valley', [50, 117, 184], Effects(
             [['18-20', '24-27', '28-32']],
             None,
             [WATER],
-        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Black Ice'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12990, delayed={0: 'turn_begin'}),
+        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Black Ice'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12990, delayed={0: 'turn_begin'}, caster_states={'forbids': [[238], [238], [238]], 'gives': [[238], [238], [238]]}),
         Spell('Dirt Floor', [55, 122, 189], Effects(
             [['19-22', '25-29', '29-33']],
             None,
             [EARTH],
-        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Refuge'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12987, delayed={0: 'turn_begin'}),
+        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Refuge'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12987, delayed={0: 'turn_begin'}, caster_states={'forbids': [[238], [238], [238]], 'gives': [[238], [238], [238]]}),
         Spell('Scorched Dirt', [60, 127, 194], Effects(
             [['22-25', '27-30', '30-34']],
             None,
             [FIRE],
-        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Lookout'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12985, delayed={0: 'turn_begin'}),
+        ), aggregates=[('Glyph damage', [0])], is_linked=(1, 'Lookout'), casting={'ap': [3, 3, 3], 'cooldown': [3, 3, 3]}, spell_id=12985, delayed={0: 'turn_begin'}, caster_states={'forbids': [[238], [238], [238]], 'gives': [[238], [238], [238]]}),
         Spell('Silbo', [70, 137], Effects(
             [['13-15', '17-19']],
             [['16-18', '20-23']],
@@ -3005,22 +3007,22 @@ DAMAGE_SPELLS = {
             [['31-35'], ['31-35']],
             [['37-42'], ['37-42']],
             [AIR, AIR],
-        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Prairie'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13013, conditional={1: 'state'}),
+        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Prairie'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13013, conditional={1: 'state'}, caster_states={'forbids': [[238]], 'gives': [[238]]}),
         Spell('Black Ice', [160], Effects(
             [['31-35'], ['31-35']],
             [['37-42'], ['37-42']],
             [WATER, WATER],
-        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Valley'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13023, conditional={1: 'state'}),
+        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Valley'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13023, conditional={1: 'state'}, caster_states={'forbids': [[238]], 'gives': [[238]]}),
         Spell('Refuge', [165], Effects(
             [['32-36'], ['32-36']],
             [['38-43'], ['38-43']],
             [EARTH, EARTH],
-        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Dirt Floor'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13021, conditional={1: 'state'}),
+        ), aggregates=[('', [0]), ('Glyph damage - State 5260', [1])], is_linked=(2, 'Dirt Floor'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13021, conditional={1: 'state'}, caster_states={'forbids': [[238]], 'gives': [[238]]}),
         Spell('Lookout', [170], Effects(
             [['30-34']],
             [['36-41']],
             [FIRE],
-        ), is_linked=(2, 'Scorched Dirt'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13025),
+        ), is_linked=(2, 'Scorched Dirt'), casting={'ap': [3], 'per_turn': [1], 'crit': [10]}, spell_id=13025, caster_states={'forbids': [[238]], 'gives': [[238]]}),
         Spell("Shepherd's Crook", [180], Effects(
             [['18-20']],
             [['22-24']],
@@ -3341,7 +3343,7 @@ DAMAGE_SPELLS = {
             [['21-24', '26-30'], ['21-24', '26-30'], ['21-24', '26-30'], ['21-24', '26-30']],
             None,
             [EARTH, FIRE, WATER, AIR],
-        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={'ap': [2, 2], 'cooldown': [2, 2]}, spell_id=23386),
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={'ap': [2, 2], 'cooldown': [2, 2]}, spell_id=23386, conditional={0: 'trigger', 1: 'trigger', 2: 'trigger', 3: 'trigger'}),
         Spell('Seismic Pike', [125, 192], Effects(
             [['21-24', '26-29']],
             [['25-29', '31-36']],
@@ -5184,7 +5186,7 @@ DAMAGE_SPELLS = {
             None,
             [EARTH, FIRE, WATER, AIR],
             steals=[True, True, True, True],
-        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], is_linked=(1, 'Plot'), casting={'ap': [3, 3], 'cooldown': [3, 3]}, spell_id=12903),
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], is_linked=(1, 'Plot'), casting={'ap': [3, 3], 'cooldown': [3, 3]}, spell_id=12903, conditional={0: 'trap_damage', 1: 'trap_damage', 2: 'trap_damage', 3: 'trap_damage'}),
         Spell('Lethal Trap', [80, 147], Effects(
             [['31-35', '39-43'], ['39-44', '49-54']],
             None,
@@ -5335,11 +5337,6 @@ DAMAGE_SPELLS = {
             [['34-38']],
             [AIR],
         ), stacks=2, is_linked=(2, 'Furrow'), casting={'ap': [5], 'cooldown': [5], 'crit': [25]}, spell_id=12940, delayed={0: 'turn_begin'}),
-        Spell('Misconstrual', [170], Effects(
-            [['1']],
-            None,
-            [NEUTRAL],
-        ), casting={'ap': [3], 'per_turn': [1]}, spell_id=12945),
         Spell('Insidious Trap', [175], Effects(
             [['8-9'], ['8-9']],
             None,
@@ -5365,11 +5362,6 @@ DAMAGE_SPELLS = {
             [['62-66']],
             [EARTH],
         ), stacks=4, is_linked=(2, 'Mistake'), casting={'ap': [6], 'per_turn': [3], 'per_target': [2], 'crit': [25]}, spell_id=12949),
-        Spell('Mortuary Mark', [200], Effects(
-            [['1']],
-            None,
-            [NEUTRAL],
-        ), casting={'ap': [2], 'per_turn': [2], 'per_target': [1]}, spell_id=14313),
     ],
     'Xelor': [
         Spell('Disruption', [1, 66, 132], Effects(
@@ -5515,11 +5507,7 @@ DAMAGE_SPELLS = {
             [FIRE],
         ), is_linked=(2, 'Distortion'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=13292),
         Spell('Knell', [200], Effects(
-            [['3'],
-             ['3'],
-             ['3'],
-             ['3'],
-             ['6'],
+            [['6'],
              ['6'],
              ['6'],
              ['6'],
@@ -5543,11 +5531,7 @@ DAMAGE_SPELLS = {
              ['21'],
              ['21'],
              ['21']],
-            [['4'],
-             ['4'],
-             ['4'],
-             ['4'],
-             ['7'],
+            [['7'],
              ['7'],
              ['7'],
              ['7'],
@@ -5571,14 +5555,13 @@ DAMAGE_SPELLS = {
              ['22'],
              ['22'],
              ['22']],
-            [FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH],
-        ), aggregates=[('Stack 0', [0, 1, 2, 3]),
- ('Stack 1', [4, 5, 6, 7]),
- ('Stack 2', [8, 9, 10, 11]),
- ('Stack 3', [12, 13, 14, 15]),
- ('Stack 4', [16, 17, 18, 19]),
- ('Stack 5', [20, 21, 22, 23]),
- ('Stack 6', [24, 25, 26, 27])], stacks=6, casting={'ap': [3], 'cooldown': [2], 'crit': [5]}, spell_id=13300),
+            [FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH, FIRE, WATER, AIR, EARTH],
+        ), aggregates=[('Stack 1', [0, 1, 2, 3]),
+ ('Stack 2', [4, 5, 6, 7]),
+ ('Stack 3', [8, 9, 10, 11]),
+ ('Stack 4', [12, 13, 14, 15]),
+ ('Stack 5', [16, 17, 18, 19]),
+ ('Stack 6', [20, 21, 22, 23])], stacks=6, casting={'ap': [3], 'cooldown': [2], 'crit': [5]}, spell_id=13300),
     ]
 }
 DAMAGE_TAKEN = {

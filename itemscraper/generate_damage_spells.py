@@ -325,6 +325,10 @@ _MODERN_CONDITIONAL_ROWS = {
     33220: dict.fromkeys((4, 5, 6, 7), "target_uses_ap"),
     33227: dict.fromkeys((4, 5, 6, 7), "enemy_enters_the_bellaura"),
     33233: dict.fromkeys((4, 5, 6, 7), "enemy_leaves_the_bellaura"),
+    # Tooltip of 24003, cast when the target suffers trap damage (DT)
+    12903: dict.fromkeys(range(4), "trap_damage"),   # Sram, Chakra Concentration
+    # Tooltip of the hit on whoever attacks the caster in melee after its turn (TE, then DM)
+    23386: dict.fromkeys(range(4), "trigger"),   # Forgelance, Parry
 }
 
 CONDITIONAL_ROWS_BY_VERSION = {
@@ -354,10 +358,118 @@ CONDITIONAL_ROWS_BY_VERSION = {
         13085: {2: "around_the_target_at_turn_end"},   # Cra, Exploding Arrow
         # Rows 1, 3 and 5 are each Stack's twin on allies, masked a,f5908,f5907
         13074: {1: "on_ally", 3: "on_ally", 5: "on_ally"},   # Cra, Redemption Arrow
+        # The same C63,1 ring as 32446: the steal goes to the enemy the spell left
+        13084: {4: "initial_enemy", 5: "initial_enemy", 6: "initial_enemy"},   # Cra, Devouring Arrow
+        # Tooltip of 24003, cast when the target suffers trap damage (DT)
+        12903: dict.fromkeys(range(4), "trap_damage"),   # Sram, Chakra Concentration
+        # Tooltip of the hit on the enemy that destroys the shovel
+        29755: dict.fromkeys(range(4), "trigger"),   # Enutrof, Lucky Shovel
+        # Tooltip of the hit on whoever attacks the caster in melee after its turn (TE, then DM)
+        23386: dict.fromkeys(range(4), "trigger"),   # Forgelance, Parry
+        # Row 1 needs the target in the area of the caster and of one of its Toads
+        14016: {1: "trigger"},   # Osamodas, Batra
+        # 25908 and 25924 hit an enemy already painted (E4244); on any other the cast only paints
+        25866: dict.fromkeys(range(12), "state"),   # Eniripsa, Tribal Paintbrush
+        # Row 2 is the poison's second tick, a turn after the first
+        12815: {2: LATER_TURN},   # Pandawa, Distillation
     },
 }
 
 CONDITIONAL_ROWS = CONDITIONAL_ROWS_BY_VERSION["dofus3"]
+
+# Mask of a row only the tooltip has: no monster has this id
+NO_SUCH_MONSTER_MASK = re.compile(r"(?:^|,)F50000(?:,|$)")
+
+# Sram, Misconstrual and Mortuary Mark: one point of Neutral damage
+_MODERN_NO_HIT_PREVIEWS = frozenset((12945, 14313))
+
+NO_HIT_PREVIEWS_BY_VERSION = {
+    "dofus3": _MODERN_NO_HIT_PREVIEWS,
+    "beta": _MODERN_NO_HIT_PREVIEWS,
+    # And Chakra Concentration
+    "dofus2": _MODERN_NO_HIT_PREVIEWS | {12903},
+}
+
+NO_HIT_PREVIEWS = NO_HIT_PREVIEWS_BY_VERSION["dofus3"]
+
+# Rows alike but for their zone, one fighter never standing in two, with the French words of the area
+ONE_HIT_IN_TWO_ZONES_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {
+        # Forgelance, Maelstrom: the one cell both zones share has to be free
+        23747: "en ligne jusqu'à la case ciblée et dans un demi-cercle de 2 cases",
+        # Forgelance, Hot Iron: the square leaves out its centre
+        23756: "dans un carré sans diagonale de 2 cases",
+    },
+}
+
+ONE_HIT_IN_TWO_ZONES = ONE_HIT_IN_TWO_ZONES_BY_VERSION["dofus3"]
+
+# A cast that needs the state giving its first boost never lands Stack 0, with the French words saying so
+_MODERN_CAST_FROM_ITS_FIRST_STACK = {
+    13300: "nécessite de consommer au moins un",   # Xelor, Knell
+}
+
+CAST_FROM_ITS_FIRST_STACK_BY_VERSION = {
+    "dofus3": _MODERN_CAST_FROM_ITS_FIRST_STACK,
+    "beta": _MODERN_CAST_FROM_ITS_FIRST_STACK,
+    "dofus2": {
+        **_MODERN_CAST_FROM_ITS_FIRST_STACK,
+        14342: "nécessite de générer au moins une",   # Huppermage, Arcane Torrent
+    },
+}
+
+CAST_FROM_ITS_FIRST_STACK = CAST_FROM_ITS_FIRST_STACK_BY_VERSION["dofus3"]
+
+# The cast hits, then poisons whoever it has not poisoned yet, with the French words saying so
+HIT_AND_POISON_OF_ONE_CAST_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {
+        12815: "ne sont pas réappliqués sur les cibles déjà dans l'état",   # Pandawa, Distillation
+    },
+}
+
+HIT_AND_POISON_OF_ONE_CAST = HIT_AND_POISON_OF_ONE_CAST_BY_VERSION["dofus3"]
+
+# Buffs a spell's summon gives the caster as it appears: (the spell it runs, the French words saying so)
+BUFFS_FROM_THE_SUMMON_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {
+        29755: (28584, "lorsqu'elle est invoquée, puis à chaque début de tour"),   # Enutrof, Lucky Shovel
+    },
+}
+
+BUFFS_FROM_THE_SUMMON = BUFFS_FROM_THE_SUMMON_BY_VERSION["dofus3"]
+
+# Buff rows the cast alone does not give, with the French words saying so
+# Eniripsa, Tribal Paintbrush: cast on the caster, once per painted ally
+_MODERN_HELD_BUFFS = {
+    25866: ("state", "augmente les dommages poussée du lanceur pour chaque allié touché"),
+}
+
+HELD_BUFFS_BY_VERSION = {
+    "dofus3": _MODERN_HELD_BUFFS,
+    "beta": _MODERN_HELD_BUFFS,
+    "dofus2": {
+        25866: ("state", "augmente les dommages poussée du lanceur par allié touché"),
+    },
+}
+
+HELD_BUFFS = HELD_BUFFS_BY_VERSION["dofus3"]
+
+# {spell run on the target: the state it plants there}; run again, it leaves the target with its own hit
+PLANTED_ON_THE_TARGET_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {29800: 3932},   # Forgelance, Incendiary Lance
+}
+
+PLANTED_ON_THE_TARGET = PLANTED_ON_THE_TARGET_BY_VERSION["dofus3"]
+
+BARRED_BY_A_STATE = re.compile(r"^HS!(\d+)$")
 
 # Devouring Arrow holds its ally row by hand: no enemy row repeats its hit
 ALLY_ROWS_WITHOUT_AN_ENEMY_TWIN = frozenset((32446,))
@@ -452,6 +564,7 @@ RECAST_STACKS_BY_VERSION = {
     "dofus2": {
         13138: "sur le lanceur : augmente les dommages du sort",
         13074: "les dommages du sort sont augmentés après chaque lancer",   # Cra, Redemption Arrow
+        13084: "les dommages sont plus importants après chaque lancer sur une même cible",   # Cra, Devouring Arrow
         13146: "les dommages du sort sont augmentés après chaque lancer pour le tour en cours",   # Iop, Pygmachia
         13762: "les dommages du sort sont augmentés après chaque lancer si la cible est la proie",   # Ouginak, Marrow Bone
         13768: "les dommages du sort sont augmentés après chaque lancer si la cible est la proie",   # Ouginak, Carcass
@@ -462,7 +575,7 @@ RECAST_STACKS = RECAST_STACKS_BY_VERSION["dofus3"]
 
 PREY_ONLY_GROWTH = "si la cible est la proie"
 
-STATE_GATED_RECASTS = frozenset({32446})
+STATE_GATED_RECASTS = frozenset({13084, 32446})
 
 # A recast refreshes their one boost, which never stacks
 ONE_BOOST_RECASTS = frozenset({13138})
@@ -698,6 +811,8 @@ class SpellEntry:
     counter: Optional[Dict[str, Any]] = None
     # Why the counter could not be read; never rendered
     counter_problem: Optional[str] = None
+    # {forbids, gives}: the caster states barring the cast and the ones it puts on, per level
+    caster_states: Optional[Dict[str, List[List[int]]]] = None
 
 
 def _parse_damage_literal(literal: str) -> tuple[int, int]:
@@ -2178,6 +2293,22 @@ def _holds_at_the_start(spell: Mapping[str, Any], gates: Sequence[Tuple[str, str
     return all(_gate_holds(gate, starts[gate[0]]) for gate in gates)
 
 
+def _buffs_from_the_summon(spell: Mapping[str, Any], level_count: int,
+                           spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                           ) -> Dict[Any, Dict[str, Any]]:
+    """The rows of the listed spell the summon runs on its summoner as it appears."""
+    child_id, quote = BUFFS_FROM_THE_SUMMON.get(spell.get("ankama_id")) or (None, None)
+    if child_id is None or not _checked_quote(spell, {spell.get("ankama_id"): quote}):
+        return {}
+    child = (spell_lookup or {}).get(child_id)
+    rows = _stat_buff_rows_by_gate({**child, "levels": child["levels"][:level_count]}
+                                   if child else {}, level_count)
+    if not rows:
+        raise SystemExit("spell %s: %s gives its caster no buff any more"
+                         % (spell.get("ankama_id"), child_id))
+    return rows
+
+
 def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
                             spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
                             ) -> List[Dict[str, Any]]:
@@ -2187,6 +2318,8 @@ def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
     if not levels or level_count <= 0:
         return []
     rows = _stat_buff_rows_by_gate(spell, level_count)
+    for gate, row in _buffs_from_the_summon(spell, level_count, spell_lookup).items():
+        rows.setdefault(gate, row)
 
     supplemental: List[Dict[str, Any]] = []
     for (token, gates), row in rows.items():
@@ -3662,11 +3795,22 @@ def _recast_gates_follow_the_casts(spell: Mapping[str, Any], ladder, rows, late)
         for level in spell.get("levels") or [])
 
 
+def _held_rows_apart(aggregates, held):
+    """The groups without the state that gates them, each held-back row in a group of its own."""
+    ladder = [("" if label.startswith("State ") else label,
+               [index for index in indices if index not in held] or list(indices))
+              for label, indices in aggregates]
+    covered = {index for _label, indices in ladder for index in indices}
+    return ladder + [("", [index]) for index in sorted(held - covered)]
+
+
 def _label_the_recast_ladder(spell: Mapping[str, Any], aggregates, conditional):
     """A listed growing spell's unlabelled cast groups named Stack 0, Stack 1, ... in cast order."""
     if spell.get("ankama_id") not in RECAST_STACKS or not aggregates:
         return aggregates
     held = set(conditional or {})
+    if spell.get("ankama_id") in STATE_GATED_RECASTS:
+        aggregates = _held_rows_apart(aggregates, held)
     if any(label for label, _indices in _recast_ladder(aggregates, conditional)):
         return aggregates
     labelled: List[Tuple[str, List[int]]] = []
@@ -4135,6 +4279,95 @@ def _casting(spell: Mapping[str, Any], level_count: int,
     return casting
 
 
+def _checked_quote(spell: Mapping[str, Any], listed: Mapping[int, str]) -> bool:
+    """Whether the spell is listed, its card still saying the words it was listed on."""
+    quote = listed.get(spell.get("ankama_id"))
+    if quote is None:
+        return False
+    if quote.lower() not in str(spell.get("description_fr") or "").lower():
+        raise SystemExit("spell %s no longer says %r; its rows were read on that sentence"
+                         % (spell.get("ankama_id"), quote))
+    return True
+
+
+def _rows_one_enemy_takes(spell: Mapping[str, Any], rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The damage rows without the previews no hit stands behind and the copies on another zone."""
+    if spell.get("ankama_id") in NO_HIT_PREVIEWS:
+        kept = [row for row in rows
+                if not NO_SUCH_MONSTER_MASK.search(str(row.get("situation") or "").split("|")[0])]
+        if rows and len(kept) == len(rows):
+            raise SystemExit("spell %s: none of its rows is a preview" % spell.get("ankama_id"))
+        rows = kept
+    if not rows or not _checked_quote(spell, ONE_HIT_IN_TWO_ZONES):
+        return rows
+    seen, kept = set(), []
+    for row in rows:
+        mask = str(row.get("situation") or "").split("|")[0]
+        hit = (mask, row.get("element"), row.get("triggers"), bool(row.get("steals")),
+               bool(row.get("heals")), tuple(row.get("ranges") or ()))
+        if hit not in seen:
+            kept.append(row)
+        seen.add(hit)
+    if len(rows) != 2 * len(kept):
+        raise SystemExit("spell %s: its rows are no longer one per zone" % spell.get("ankama_id"))
+    return kept
+
+
+def _poison_with_its_hit(rows: Sequence[Mapping[str, Any]], aggregates):
+    """The groups whose mask needs the same states as one, the first cast finding no poison."""
+    merged: Dict[Any, List[int]] = {}
+    for _label, indices in aggregates:
+        row = rows[indices[0]] if indices[0] < len(rows) else None
+        key = tuple(sorted(_gate_states(row.get("state_group"))[0])) if row else ("", indices[0])
+        merged.setdefault(key, []).extend(indices)
+    return [("", sorted(indices)) for indices in merged.values()]
+
+
+def _planted_hit(spell: Mapping[str, Any], level_count: int, spell_lookup
+                 ) -> Optional[Tuple[str, List[str], Dict[str, Any]]]:
+    """(element, range per level, counter) of the hit the cast sets off where an earlier one planted, or None."""
+    for child_id, state in PLANTED_ON_THE_TARGET.items():
+        if spell.get("ankama_id") == child_id:
+            continue
+        wanted = "E%d" % state
+        runs = [[str(effect.get("target_mask") or "").split(",") for effect in level.get("effects") or []
+                 if effect.get("effect_id") in CASTS_A_SPELL_EFFECT_IDS and not _client_only(effect)
+                 and _lands_on_cast(effect.get("triggers"))
+                 and (effect.get("dice") or {}).get("min") == child_id]
+                for level in (spell.get("levels") or [])[:level_count]]
+        on_enemies = [[mask for mask in masks if "A" in mask] for masks in runs]
+        if not any(on_enemies):
+            continue
+        child = spell_lookup.get(child_id) or {}
+        hits = [effect for level in child.get("levels") or [] for effect in level.get("effects") or []
+                if not _client_only(effect) and effect.get("effect_element") in ELEMENT_ID_TO_TOKEN
+                and (effect.get("effect_metadata") or {}).get("category") == 2]
+        if not all(on_enemies) or [hit.get("target_mask") for hit in hits] != ["A," + wanted]:
+            raise SystemExit("spell %s: the hit %s leaves with is no longer read"
+                             % (spell.get("ankama_id"), child_id))
+        # The steps read the value one after the other: 0 goes to 2, then to 1, and 1 to 0
+        takes, plants = [(-1, (("=", 1),))], [(2, (("=", 0),)), (-1, (("=", 1),)), (-1, (("=", 2),))]
+        only_takes = all(wanted in mask for masks in on_enemies for mask in masks)
+        return (ELEMENT_ID_TO_TOKEN[hits[0]["effect_element"]],
+                [SpellTransformer._format_range(hits[0].get("dice"))] * level_count,
+                {"id": child_id, "start": 0, "moves": [takes if only_takes else plants] * level_count})
+    return None
+
+
+def _states_barring_the_next_casts(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]]]]:
+    """The caster state each level is barred by and puts on at once, so one such cast a turn."""
+    states: List[List[int]] = []
+    for level in spell.get("levels") or []:
+        barred = BARRED_BY_A_STATE.match(str(level.get("states_criterion") or ""))
+        state = int(barred.group(1)) if barred else None
+        states.append([state] if state is not None and any(
+            effect.get("effect_id") == APPLIES_STATE_EFFECT_ID and effect.get("value") == state
+            and _lands_on_the_caster(effect) and _lands_on_cast(effect.get("triggers"))
+            and not effect.get("delay")
+            for effect in level.get("effects") or []) else [])
+    return {"forbids": states, "gives": [list(row) for row in states]} if any(states) else None
+
+
 def convert_spell(
     spell: Mapping[str, Any],
     *,
@@ -4166,8 +4399,8 @@ def convert_spell(
     if each_hit:
         stack_limit = max(stack_limit or 0, each_hit)
 
-    normal_rows = damage.get("normal") or []
-    crit_rows = damage.get("critical") or []
+    normal_rows = _rows_one_enemy_takes(spell, damage.get("normal") or [])
+    crit_rows = _rows_one_enemy_takes(spell, damage.get("critical") or [])
     # Before the stack rows are cloned from them
     delay_problem = _stamp_delays(spell, normal_rows, critical=False)
     delay_problem = _stamp_delays(spell, crit_rows, critical=True) or delay_problem
@@ -4187,6 +4420,10 @@ def convert_spell(
             if stack_cap:
                 stack_limit = max(stack_limit or 0, stack_cap)
         stack_row_block = stack_row_block or len(normal_rows)
+        if stack_labels and _checked_quote(spell, CAST_FROM_ITS_FIRST_STACK):
+            crit_block = len(crit_rows) // len(stack_labels)
+            normal_rows, crit_rows = normal_rows[stack_row_block:], crit_rows[crit_block:]
+            stack_labels = stack_labels[1:]
 
     copies: List[Tuple[str, Sequence[int]]] = list(later_boosts)
     if boost:
@@ -4243,6 +4480,9 @@ def convert_spell(
     waiting_buffs: Dict[int, str] = {}
     buff_problem = None
     buff_indexes: List[Tuple[int, Mapping[str, Any]]] = []
+    held_as, held_quote = HELD_BUFFS.get(spell.get("ankama_id")) or (None, None)
+    if held_as and buff_rows and _checked_quote(spell, {spell.get("ankama_id"): held_quote}):
+        buff_rows = [{**row, "waits": row["waits"] or held_as} for row in buff_rows]
     if buff_rows:
         for row in buff_rows:
             buff_indexes.append((len(non_crit), row))
@@ -4304,6 +4544,8 @@ def convert_spell(
     if not aggregates:
         state_aggregates = _build_state_aggregates(normal_rows, len(non_crit))
         aggregates = state_aggregates
+        if aggregates and _checked_quote(spell, HIT_AND_POISON_OF_ONE_CAST):
+            aggregates = state_aggregates = _poison_with_its_hit(normal_rows, aggregates)
     thrown_aggregates = None
     if not aggregates:
         thrown_aggregates = _build_thrown_hit_aggregates(
@@ -4363,6 +4605,17 @@ def convert_spell(
     for idx, trigger in _rows_only_on_allies(normal_rows, crit_rows).items():
         holds_back.setdefault(idx, trigger)
     _check_hand_held_ally_rows(spell.get("ankama_id"), normal_rows, CONDITIONAL_ROWS.get(spell.get("ankama_id")))
+    planted = _planted_hit(spell, level_count, spell_lookup)
+    if planted:
+        if counter or counter_problem or steals or heals or len(aggregates or [0]) != 1:
+            raise SystemExit("spell %s: the hit of what it planted has no place among its rows"
+                             % spell.get("ankama_id"))
+        element, ranges, counter = planted
+        counter["faces"] = [((("=", 1),), [len(non_crit)])]
+        aggregates = [(label, list(indexes) + [len(non_crit)]) for label, indexes in aggregates or []]
+        for table in (non_crit, crit or []):
+            table.append(list(ranges))
+        elements.append(ELEMENT_LITERAL[element])
     conditional = _conditional_rows(spell.get("ankama_id") or 0, elements, holds_back)
     when = DELAYED_WHEN.get(spell.get("ankama_id"), LATER_TURN)
     listed_late = _delayed_rows(spell.get("ankama_id") or 0, normal_rows, crit_rows)
@@ -4417,6 +4670,7 @@ def convert_spell(
                                            normal_rows),
         counter=counter,
         counter_problem=counter_problem,
+        caster_states=_states_barring_the_next_casts(spell),
     )
     entry.recast_needs_prey = (entry.stacks_on_recast
                                and PREY_ONLY_GROWTH in RECAST_STACKS[ankama_id].lower())
@@ -4759,6 +5013,8 @@ def render_spell(entry: SpellEntry) -> List[str]:
         extra_args.append("stacks_on_recast=True")
     if entry.recast_needs_prey:
         extra_args.append("recast_needs_prey=True")
+    if entry.caster_states:
+        extra_args.append(f"caster_states={entry.caster_states!r}")
     if entry.counter:
         extra_args.append("counter=%s" % pprint.pformat(entry.counter, sort_dicts=False))
     if extra_args:
@@ -4832,7 +5088,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global CLIENT_ONLY_EFFECTS, RAW_ZONES, BOMB_SPELLS, RECAST_STACKS, BOOSTS_AFTER_A_SKIPPED_TURN
     global BOOSTS_FROM_A_TARGET_STATE, MP_STACKS_FROM_THE_CARD, COUNTER_FROM_THE_CARD
     global AP_COST_GROWS, AP_GAIN_FROM_THE_CARD, ONE_STACK_FROM_ITS_OWN_STATE
-    global BUFFS_WAIT_FOR_THEIR_TRIGGER
+    global BUFFS_WAIT_FOR_THEIR_TRIGGER, NO_HIT_PREVIEWS, ONE_HIT_IN_TWO_ZONES
+    global CAST_FROM_ITS_FIRST_STACK, HIT_AND_POISON_OF_ONE_CAST, BUFFS_FROM_THE_SUMMON
+    global PLANTED_ON_THE_TARGET, HELD_BUFFS
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
@@ -4856,6 +5114,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     AP_GAIN_FROM_THE_CARD = AP_GAIN_FROM_THE_CARD_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
     BUFFS_WAIT_FOR_THEIR_TRIGGER = BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION[args.game_version]
+    NO_HIT_PREVIEWS = NO_HIT_PREVIEWS_BY_VERSION[args.game_version]
+    ONE_HIT_IN_TWO_ZONES = ONE_HIT_IN_TWO_ZONES_BY_VERSION[args.game_version]
+    CAST_FROM_ITS_FIRST_STACK = CAST_FROM_ITS_FIRST_STACK_BY_VERSION[args.game_version]
+    HIT_AND_POISON_OF_ONE_CAST = HIT_AND_POISON_OF_ONE_CAST_BY_VERSION[args.game_version]
+    BUFFS_FROM_THE_SUMMON = BUFFS_FROM_THE_SUMMON_BY_VERSION[args.game_version]
+    HELD_BUFFS = HELD_BUFFS_BY_VERSION[args.game_version]
+    PLANTED_ON_THE_TARGET = PLANTED_ON_THE_TARGET_BY_VERSION[args.game_version]
     dofus2_rows = _dofus2_effect_rows(args.game_version)
     CLIENT_ONLY_EFFECTS = _client_only_effects(dofus2_rows)
     RAW_ZONES = _raw_zones(dofus2_rows)

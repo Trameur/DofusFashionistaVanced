@@ -17,6 +17,9 @@ _MOITIE_QUI_FRAPPE = {
     'Secret Word': 30.0,
 }
 
+# In 2.73 the hit needs a target painted by an earlier cast, so the cast alone lands nothing
+_PAINTS_THE_TARGET_FIRST = {('dofus2', 'Tribal Paintbrush')}
+
 # Both halves, as the French spell card words them
 _MOTS_DU_JEU = ('soigne les alli', 'ennemis')
 
@@ -72,7 +75,7 @@ class TheHealHalfIsNeverWhatTheTurnIsScoredOnTests(SimpleTestCase):
             sorts = {s.name: s
                      for s in get_damage_spells_for_version(version)['Eniripsa']}
             for nom, attendu in _MOITIE_QUI_FRAPPE.items():
-                if nom not in sorts:
+                if nom not in sorts or (version, nom) in _PAINTS_THE_TARGET_FIRST:
                     continue
                 with self.subTest(version=version, sort=nom):
                     lancer = Castable(sorts[nom], 0, crit=False)

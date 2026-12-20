@@ -18,6 +18,7 @@ AGITATION = 13143
 SUBLIMATION = 13684
 GNAW = 13803
 LOVING_ARROWS = 32618
+TRIBAL_PAINTBRUSH = 25866
 
 WAITING = {
     GOLDEN_AGE: {0: 'later_turn'},
@@ -29,6 +30,7 @@ WAITING = {
     SUBLIMATION: {0: 'earth_attack_suffered', 1: 'fire_attack_suffered',
                   2: 'water_attack_suffered', 3: 'air_attack_suffered'},
     LOVING_ARROWS: {0: 'initial_ally'},
+    TRIBAL_PAINTBRUSH: {24: 'state'},
 }
 
 CASTERS = (('Feca', BASTION), ('Enutrof', GOLDEN_AGE), ('Enutrof', GOLDRUSH),

@@ -2057,6 +2057,7 @@ _CONDITIONAL_LABELS = {
         _lazy("at the end of the target's turn, and only if it landed no "
               "critical hit"),
     'healed': _lazy("only if the target is healed"),
+    'later_turn': _lazy('on a later turn'),
     'dispelled': _lazy("only if the target is unbewitched"),
     'attacked_in_close_combat_or_dispelled':
         _lazy("only if the target is attacked in close combat or unbewitched"),

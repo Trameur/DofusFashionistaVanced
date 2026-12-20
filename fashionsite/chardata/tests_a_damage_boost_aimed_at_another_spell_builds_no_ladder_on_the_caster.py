@@ -73,10 +73,10 @@ class Dofus2LungeAndHotIronShowNoLadderOfTheIncendiaryLanceBoostTests(SimpleTest
                           for rows in lunge.get_effects_digest().non_crit_dams])
         self.assertFalse([label for label in _labels(lunge) if label.startswith('Stack')])
 
-    def test_hot_iron_shows_its_four_rows_and_no_stack(self):
+    def test_hot_iron_shows_its_two_state_rows_and_no_stack(self):
         hot_iron = _spell('dofus2', HOT_IRON)
         digest = hot_iron.get_effects_digest()
-        self.assertEqual([[(27, 30)] * 4], [[(row.min_dam, row.max_dam) for row in rows]
+        self.assertEqual([[(27, 30)] * 2], [[(row.min_dam, row.max_dam) for row in rows]
                                            for rows in digest.non_crit_dams])
         self.assertFalse([label for label in _labels(hot_iron) if label.startswith('Stack')])
 

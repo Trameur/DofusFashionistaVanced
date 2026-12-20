@@ -13,6 +13,9 @@ KNELL = 13300
 ARCANE_TORRENT = 14342
 CLASS_OF = {KNELL: 'Xelor', ARCANE_TORRENT: 'Huppermage'}
 STACKS = 7
+# Knell is cast only once a Telefrag has given the first boost, Arcane Torrent in 2.73 once a combination has
+FIRST_STACK = {KNELL: {'dofus3': 1, 'beta': 1, 'dofus2': 1},
+               ARCANE_TORRENT: {'dofus3': 0, 'beta': 0, 'dofus2': 1}}
 
 # Ankama's words, lower case: the four elements joined by "and"
 SAYS = {
@@ -95,12 +98,13 @@ class EachStackIsOneGroupOfFourTests(SimpleTestCase):
                 spell = _spell(version, spell_id)
                 elements = list(spell.effects.elements)
                 with self.subTest(version=version, spell=spell.name):
-                    self.assertEqual(4 * STACKS, len(elements))
+                    first = FIRST_STACK[spell_id][version]
+                    self.assertEqual(4 * (STACKS - first), len(elements))
                     self.assertEqual(
-                        [('Stack %d' % stack, list(range(4 * stack, 4 * stack + 4)))
-                         for stack in range(STACKS)],
+                        [('Stack %d' % (stack + first), list(range(4 * stack, 4 * stack + 4)))
+                         for stack in range(STACKS - first)],
                         list(spell.aggregates))
-                    for stack in range(STACKS):
+                    for stack in range(STACKS - first):
                         self.assertEqual(elements[:4], elements[4 * stack:4 * stack + 4])
                     self.assertEqual({'fire', 'water', 'air', 'earth'}, set(elements[:4]))
 
@@ -128,7 +132,7 @@ class TheTurnLandsTheFourElementsTests(SimpleTestCase):
                     self.assertEqual(4, len(cast.hits))
                     self.assertEqual({'fire', 'water', 'air', 'earth'},
                                      {row.element for row in cast.hits})
-                    self.assertEqual('Stack 0', cast.scored_group)
+                    self.assertEqual('Stack %d' % FIRST_STACK[spell_id][version], cast.scored_group)
 
     def test_the_turn_adds_the_four_hits_up(self):
         from chardata.spell_combo import best_turn
@@ -155,7 +159,7 @@ class TheTurnLandsTheFourElementsTests(SimpleTestCase):
                 groups = convert_aggregates(digest.aggregates, version,
                                             digest.non_crit_dams[0])
                 with self.subTest(version=version, spell=spell_id):
-                    self.assertEqual(STACKS, len(groups))
+                    self.assertEqual(STACKS - FIRST_STACK[spell_id][version], len(groups))
                     for stack, group in enumerate(groups):
                         self.assertEqual(list(range(4 * stack, 4 * stack + 4)), group[1])
                         self.assertEqual(2, len(group))
