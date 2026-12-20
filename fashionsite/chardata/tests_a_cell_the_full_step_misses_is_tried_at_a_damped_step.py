@@ -306,12 +306,6 @@ class TheFullStepIsTriedAgainAtTheDampedOneTests(SimpleTestCase):
         self.assertEqual(('dev_gain', 'full', None), (record['fallback']['trigger'], record['fallback']['chosen'],
                                                      record['fallback']['damped']))
 
-    def test_a_cell_held_for_its_unverified_rows_is_not_tried_again(self):
-        runner, record = _tune(doors.ECAFLIP, factors=doors.RISING, full={'dev': 0.95})
-        self.assertEqual(('engine', 'dev_gain'), (record['status'], record['reason']))
-        self.assertEqual(4, len(runner.dev_table_calls()))
-        self.assertIsNone(record.get('fallback'))
-
     def test_the_numeraire_is_read_on_the_step_chosen(self):
         _runner_, record = _tune(full={'dev': 0.95}, item_sums={'pow': 100}, moves=None)
         self.assertAlmostEqual(DAMPED * 100, record['numeraire']['table_value'])

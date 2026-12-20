@@ -32,7 +32,7 @@ from fashionistapulp.item_effects import (COST_ONLY_STATUSES, ELEMENT_KEYS, PLAY
 logger = logging.getLogger(__name__)
 
 #: bumped by hand when the reader, the score, the instances or the acceptance change
-GENERATOR_VERSION = 5
+GENERATOR_VERSION = 6
 
 STEP = CHARACTERISTIC_STEP
 MAX_ROUNDS = 4
@@ -74,9 +74,6 @@ BLIND_STATS = ('range', 'mp', 'init', 'lock', 'dodge')
 GUARD_UNFIT = ('fallback', 'out_of_time')
 #: what the guarded pair of a cell that stopped before the guarded check says it was dropped for
 GUARDED_NOT_RUN = 'not_run'
-#: the note of a cell whose spell rows are priced as if they all landed: its power is held to the elements played and
-#: it keeps the engine's weights
-BLUFF_NOTE = 'bluff_rows'
 DRY_ROUNDS = 2
 PROBE_RUNS = 3
 #: for the projection of --plan: seconds of one door call, of the reads after it, and of the reads of a guarded pair
@@ -975,21 +972,11 @@ def _tie_shares(head, tail):
             tail.pop(name, None)
 
 
-def power_limits(engine, count):
-    """(lowest, highest) ratio of power on a cell whose spell rows are priced as if they all landed.
-
-    A point of power is worth the played characteristic's point once per played element, so no more than `count` times
-    it. A cell whose engine weight is above that keeps its engine weight as the highest.
-    """
-    return BOUNDS[0] * engine, max(min(BOUNDS[1] * engine, count), engine)
-
-
-def pool_cell(runs, engine_ratios_, group=None, stamp=None, notes=()):
+def pool_cell(runs, engine_ratios_, group=None, stamp=None):
     """{stat: entry} of one cell from its dev runs; a weak stat is read over the group's runs, else it keeps the engine.
 
     `group` is the dev runs of every cell sharing the class, the number of elements and the scenario. A duo's shares
-    are pooled as one stat, the first element's, and the other takes the rest of 2. On a cell with the bluff note
-    power is held to the number of played elements.
+    are pooled as one stat, the first element's, and the other takes the rest of 2.
     """
     unit = unit_of(runs[0].instance.elements, runs[0].instance.scenario) if runs else 1
     usable = [run for run in runs if run.usable]
@@ -997,8 +984,6 @@ def pool_cell(runs, engine_ratios_, group=None, stamp=None, notes=()):
     entries = {}
     for stat in sorted(engine_ratios_):
         limits = share_bounds() if len(pair) == 2 and stat in pair else None
-        if stat == 'pow' and BLUFF_NOTE in notes and runs:
-            limits = power_limits(engine_ratios_[stat], len(runs[0].instance.elements))
         entries[stat] = _pool_stat(stat, engine_ratios_[stat], usable, group, unit, stamp, limits)
     if len(pair) == 2:
         _tie_shares(entries[pair[0]], entries[pair[1]])
@@ -1203,16 +1188,14 @@ def dev_failure(dev):
     return None
 
 
-def accept_cell(value, dev, test, guarded, blind_share, notes=()):
+def accept_cell(value, dev, test, guarded, blind_share):
     """{'status': 'shipped' or 'engine', 'reason', ...} from the pooled entries and the evaluations.
 
     dev and test hold {'engine': evaluation, 'table': evaluation} per instance; guarded the same plus the guard facts,
     None when the scenario has no guarded door, or a function that makes the pair, which is called only when the cell
     reaches the guarded check and whose pair the verdict then holds under 'guarded'. The table's sets must keep the
     engine's range (the median of the dev pairs and the test pair give up at most MAX_RANGE_LOSS) and its MP (no pair
-    changes it), which no score sees, and the test pair must hold on the panel's turn alone as the dev median does. A
-    cell with the bluff note passes every check and still keeps the engine's weights: its spell rows are priced as if
-    they all landed, which no first-hand source has settled.
+    changes it), which no score sees, and the test pair must hold on the panel's turn alone as the dev median does.
     """
     out = {'status': 'engine', 'reason': None, 'blind_share': blind_share}
     if blind_share is None or blind_share < BLIND_SHARE:
@@ -1279,9 +1262,6 @@ def accept_cell(value, dev, test, guarded, blind_share, notes=()):
         if any(gain is not None and gain < -MAX_LOSS for gain in _gains(guarded).values()):
             out['reason'] = 'guarded_loss'
             return out
-    if BLUFF_NOTE in notes:
-        out['reason'] = BLUFF_NOTE
-        return out
     out['status'] = 'shipped'
     return out
 
@@ -1439,13 +1419,12 @@ def tune_group(runner, cells, max_rounds=MAX_ROUNDS, time_limit=TIME_LIMIT, log=
         base = engine_ratios(cell.char_class, cell.elements, cell.scenario, version)
         unit = unit_of(cell.elements, cell.scenario)
         stamp = {'data': _data_version(version), 'date': date.today().isoformat(), 'source': 'tune'}
-        notes = _notes(cell, runs)
-        entries = pool_cell(runs, base, group, stamp, notes)
+        entries = pool_cell(runs, base, group, stamp)
         applied = applied_ratios(entries)
         dev, symmetric = _dev_pairs(runner, runs, applied, time_limit) if applied else ([], {})
         step, fallback = 'full', None
         failure = dev_failure(dev) if applied else None
-        if failure in DEV_CHECKS and BLUFF_NOTE not in notes:
+        if failure in DEV_CHECKS:
             # the step is chosen on the dev pairs alone; the test pair is solved once, for the step chosen
             damped = damped_entries(entries, unit)
             damped_applied = applied_ratios(damped)
@@ -1463,7 +1442,7 @@ def tune_group(runner, cells, max_rounds=MAX_ROUNDS, time_limit=TIME_LIMIT, log=
             test = _test_pair(runner, instances[4], applied, symmetric[instances[4].tier], time_limit)
             if cell.scenario in GUARDED_PRIORITY:
                 make_guarded = partial(_guarded_pair, runner, instances[0], applied, time_limit)
-        verdict = accept_cell(entries, dev, test, make_guarded, share, notes)
+        verdict = accept_cell(entries, dev, test, make_guarded, share)
         guarded = verdict.pop('guarded', guarded_not_run() if cell.scenario in GUARDED_PRIORITY else None)
         clamped = sorted(stat for stat, value in applied.items() if value * unit > MAX_STAT_WEIGHT)
         records.append(dict(verdict, cell=cell_key(cell), ratios=entries, applied=sorted(applied), clamped=clamped,
@@ -1471,7 +1450,7 @@ def tune_group(runner, cells, max_rounds=MAX_ROUNDS, time_limit=TIME_LIMIT, log=
                             rounds=max((len(run.rounds) for run in runs), default=0),
                             converged=all(run.converged for run in runs),
                             u_fit_gain={instance_key(run.instance): _fit_gain(run) for run in runs},
-                            notes=notes, instances=[run.record() for run in runs], dev=dev, test=test,
+                            notes=_notes(runs), instances=[run.record() for run in runs], dev=dev, test=test,
                             guarded=guarded, forbids={tier: sorted(ids) for tier, ids in symmetric.items()},
                             seconds=time.monotonic() - started))
     return records
@@ -1489,10 +1468,8 @@ def _repeated_sets(runs):
     return len(sets) - len(set(sets))
 
 
-def _notes(cell, runs):
-    notes = ['bluff_rows'] if cell.char_class == 'Ecaflip' else []
-    if _repeated_sets(runs):
-        notes.append('repeated_dev_sets')
+def _notes(runs):
+    notes = ['repeated_dev_sets'] if _repeated_sets(runs) else []
     notes.extend(sorted({note for run in runs for item in run.rounds for note in item.result.notes}))
     return notes
 

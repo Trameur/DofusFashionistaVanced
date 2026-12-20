@@ -152,8 +152,3 @@ class AcceptCellMakesTheGuardedPairWhenItReachesTheCheckTests(SimpleTestCase):
         verdict = pooling._accept(guarded=None)
         self.assertEqual('shipped', verdict['status'])
         self.assertNotIn('guarded', verdict)
-
-    def test_a_cell_with_the_bluff_note_still_reaches_the_check_before_it_keeps_the_engine(self):
-        calls, make = self._maker()
-        verdict = pooling._accept(guarded=make, notes=(tuning.BLUFF_NOTE,))
-        self.assertEqual(([1], tuning.BLUFF_NOTE), (calls, verdict['reason']))

@@ -174,8 +174,6 @@ def _shipped_flaws(where, cell):
         flaws.append('damped')
     if any(not ratios.get(stat, {'weak': True}).get('weak') for stat in tuning.HELD_STATS):
         flaws.append('held')
-    if tuning.BLUFF_NOTE in (cell.get('notes') or ()):
-        flaws.append('bluff')
     if not cell.get('numeraire'):
         flaws.append('numeraire')
     entries = ratios.values()
@@ -536,20 +534,6 @@ class ATableShippedFromARunCarriesItsDigestsTests(SimpleTestCase):
         table = self._shipped()
         table['cells']['Iop']['str']['plain']['200']['ratios']['ap'] = dict(_entry(), source='tune/run-7')
         self.assertEqual([('Iop/str/plain/200', 'held')], table_flaws(table))
-
-    def test_a_shipped_cell_with_the_bluff_note_fails(self):
-        table = self._shipped()
-        cell = table['cells']['Iop']['str']['plain']['200']
-        cell['notes'] = [tuning.BLUFF_NOTE]
-        self.assertEqual([('Iop/str/plain/200', 'bluff')], table_flaws(table))
-        cell['notes'] = []
-        self.assertEqual([], table_flaws(table))
-
-    def test_a_cell_with_the_bluff_note_may_stay_on_the_engine(self):
-        table = self._shipped()
-        cell = table['cells']['Iop']['str']['plain']['200']
-        cell.update(status='engine', reason=tuning.BLUFF_NOTE, notes=[tuning.BLUFF_NOTE])
-        self.assertEqual([], table_flaws(table))
 
     def test_a_shipped_cell_without_its_numeraire_fails(self):
         table = self._shipped()

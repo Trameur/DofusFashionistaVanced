@@ -29,7 +29,7 @@ class TheSplitIsPinnedTests(SimpleTestCase):
         self.assertEqual(PINNED_SPLIT_DIGEST, tuning.split_digest(_all_instances()))
 
     def test_the_generator_version_the_digest_belongs_to(self):
-        self.assertEqual(5, tuning.GENERATOR_VERSION)
+        self.assertEqual(6, tuning.GENERATOR_VERSION)
 
     def test_the_digest_does_not_depend_on_the_order_of_the_instances(self):
         instances = _all_instances()
@@ -237,9 +237,8 @@ class TheTwoFoldsSolveDifferentProblemsTests(SimpleTestCase):
         self.assertEqual(2, tuning._repeated_sets([self._run((1, 2))] * 3))
 
     def test_a_cell_whose_dev_runs_repeat_a_set_says_so_in_its_notes(self):
-        cell = tuning.Cell('Iop', ('str',), 'plain', '200')
-        self.assertIn('repeated_dev_sets', tuning._notes(cell, [self._run((1, 2)), self._run((1, 2))]))
-        self.assertNotIn('repeated_dev_sets', tuning._notes(cell, [self._run((1, 2)), self._run((1, 3))]))
+        self.assertIn('repeated_dev_sets', tuning._notes([self._run((1, 2)), self._run((1, 2))]))
+        self.assertNotIn('repeated_dev_sets', tuning._notes([self._run((1, 2)), self._run((1, 3))]))
 
 
 class TheScenariosAreFixedTests(SimpleTestCase):
