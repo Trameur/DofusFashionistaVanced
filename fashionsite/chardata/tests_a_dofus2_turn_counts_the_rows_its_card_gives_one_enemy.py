@@ -4,7 +4,7 @@ from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
 from chardata.spell_combo import Castable, _search_best_turn, castable_spells
-from chardata.spell_reference import get_spell_reference
+from chardata.spell_reference import get_spell_reference, push_cells, push_info, pushing_spell_ids
 from chardata.spells_view import _CONDITIONAL_LABELS
 
 CHAKRA_CONCENTRATION = 12903
@@ -24,6 +24,10 @@ FIRE_LANCE = 23263
 MUSPEL = 23750
 GLYPHS = (12985, 12987, 12990, 12992, 13013, 13021, 13023, 13025)
 HYPOGLYPH = 238
+STICKY_BOMB = 13479
+INEBRIATION = 12826
+BLUFF = 29785
+TURBULENT_WORD, SONAR, MANIFESTATION = 25860, 13873, 13710
 
 HELD = {
     CHAKRA_CONCENTRATION: dict.fromkeys(range(4), 'trap_damage'),
@@ -33,6 +37,8 @@ HELD = {
     BATRA: {1: 'trigger'},
     TRIBAL_PAINTBRUSH: dict.fromkeys(range(12), 'state'),
     DISTILLATION: {2: 'later_turn'},
+    STICKY_BOMB: dict.fromkeys(range(4), 'trigger'),
+    INEBRIATION: dict.fromkeys(range(4), 'state'),
 }
 
 # Ankama's French words, lower case
@@ -50,6 +56,12 @@ SAYS = {
     ARCANE_TORRENT: 'nécessite de générer au moins une',
     FIRE_LANCE: 'plante une lance incendiaire sur la cible',
     MUSPEL: 'retire toutes lances incendiaires',
+    STICKY_BOMB: 'quand elle est activée, elle occasionne des dommages',
+    INEBRIATION: "augmente la puissance de son invocateur lorsqu'il est porté",
+    BLUFF: "si la main est vide : pioche 4 cartes aléatoires du poker d'ecaflip",
+    TURBULENT_WORD: 'à la fin du tour de la cible, repousse les entités à son contact',
+    SONAR: 'sur un allié : repousse les cibles (hors lanceur) depuis le centre',
+    MANIFESTATION: 'si la case est ou devient libre',
 }
 
 
@@ -126,6 +138,19 @@ class ARowWaitingOnSomebodyElseIsHeldBackTests(InDofus2):
                 self.assertEqual([], self.top(spell_id).hits)
                 self.assertNotIn(spell_id, {spell.spell_id for spell
                                             in castable_spells(char_class, 200, 'dofus2')})
+
+    def test_a_sticky_bomb_and_a_barrel_give_nothing_when_they_are_laid(self):
+        for spell_id in (STICKY_BOMB, INEBRIATION):
+            with self.subTest(spell=spell_id):
+                self.assertEqual([], self.top(spell_id).hits)
+                self.assertEqual({}, self.top(spell_id).buff_deltas(1))
+
+    def test_a_push_that_spares_the_enemy_hit_adds_no_collision(self):
+        for spell_id in (TURBULENT_WORD, SONAR, MANIFESTATION):
+            with self.subTest(spell=spell_id):
+                self.assertIsNone(push_info('dofus2', spell_id))
+                self.assertEqual(0, push_cells('dofus2', spell_id))
+                self.assertNotIn(spell_id, pushing_spell_ids('dofus2'))
 
     def test_batra_lands_its_hit_without_the_poison_of_a_second_area(self):
         self.assertEqual([(27, 30)], self.ranges(BATRA))

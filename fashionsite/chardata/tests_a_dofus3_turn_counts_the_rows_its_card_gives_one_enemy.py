@@ -4,7 +4,8 @@ from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
 from chardata.spell_combo import Castable, _search_best_turn, castable_spells
-from chardata.spell_reference import get_spell_reference
+from chardata.spell_reference import get_spell_reference, push_cells, push_info, pushing_spell_ids
+from chardata.tests import itemscraper_module
 
 VERSIONS = ('dofus3', 'beta')
 CHAKRA_CONCENTRATION = 12903
@@ -16,6 +17,10 @@ LUCKY_SHOVEL = 29755
 MAELSTROM = 23747
 HOT_IRON = 23756
 DISTILLATION = 12815
+STICKY_BOMB = 13479
+INEBRIATION = 12826
+BLUFF = 29785
+ODYSSEY, TURBULENT_WORD, SONAR, MANIFESTATION = 14589, 25860, 13873, 13710
 PREVIEWS_ONLY = (12945, 14313)
 GLYPHS = (12985, 12987, 12990, 12992, 13013, 13021, 13023, 13025)
 HYPOGLYPH = 238
@@ -26,6 +31,13 @@ SAYS = {
     PARRY: "s'il subit des dommages en mêlée",
     KNELL: 'nécessite de consommer au moins un',
     TRIBAL_PAINTBRUSH: 'augmente les dommages poussée du lanceur pour chaque allié touché',
+    STICKY_BOMB: "lorsqu'elle est activée, elle occasionne des dommages",
+    INEBRIATION: "augmente la puissance de son invocateur lorsqu'il est porté",
+    BLUFF: "pioche 4 cartes aléatoires du poker d'ecaflip avant d'appliquer les effets si la main est vide",
+    ODYSSEY: 'sur un allié : repousse la cible',
+    TURBULENT_WORD: 'repousse les entités au contact de la cible à la fin de son tour',
+    SONAR: 'sur un allié : repousse les cibles depuis le centre',
+    MANIFESTATION: 'si la case est ou devient libre',
 }
 SAYS.update(dict.fromkeys(GLYPHS, "empêche l'utilisation d'autres glyphes élémentaires dans le même tour"))
 
@@ -64,6 +76,30 @@ class ADofus3TurnCountsTheRowsItsCardGivesOneEnemyTests(SimpleTestCase):
             for spell_id, waits in ((CHAKRA_CONCENTRATION, 'trap_damage'), (PARRY, 'trigger')):
                 self.assertEqual(dict.fromkeys(range(4), waits), spells[spell_id].conditional)
                 self.assertEqual([], self.top(spells[spell_id]).hits)
+
+    def test_a_sticky_bomb_and_a_barrel_land_nothing_when_they_are_laid(self):
+        for _version, spells in self.each_version():
+            for spell_id, waits in ((STICKY_BOMB, 'trigger'), (INEBRIATION, 'state')):
+                self.assertEqual(dict.fromkeys(range(4), waits), spells[spell_id].conditional)
+                cast = self.top(spells[spell_id])
+                self.assertEqual([], cast.hits)
+                self.assertEqual({}, cast.buff_deltas(1))
+
+    def test_a_push_that_spares_the_enemy_hit_adds_no_collision(self):
+        for version, _spells_by_id in self.each_version():
+            for spell_id in (ODYSSEY, TURBULENT_WORD, SONAR, MANIFESTATION):
+                self.assertIsNone(push_info(version, spell_id))
+                self.assertEqual(0, push_cells(version, spell_id))
+                self.assertNotIn(spell_id, pushing_spell_ids(version))
+
+    def test_the_listed_pushes_stop_the_reference_when_their_card_changes(self):
+        module = itemscraper_module('store_spell_reference')
+        listed = module.PUSHES_OFF_THE_TARGET_FROM_THE_CARD
+        self.assertEqual({ODYSSEY, TURBULENT_WORD, SONAR, MANIFESTATION}, set(listed))
+        self.assertTrue(module._pushes_its_target(BLUFF, 'Repousse la cible.', listed))
+        self.assertFalse(module._pushes_its_target(ODYSSEY, 'Sur un allié : repousse la cible.', listed))
+        with self.assertRaises(ValueError):
+            module._pushes_its_target(ODYSSEY, 'Repousse la cible.', listed)
 
     def test_a_preview_of_one_neutral_point_is_no_row(self):
         for _version, spells in self.each_version():

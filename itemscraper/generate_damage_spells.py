@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from copy import deepcopy
+import itertools
 import json
 import pprint
 import re
@@ -46,6 +48,8 @@ WORST_ELEMENT_FACES = ("EARTH", "FIRE", "WATER", "AIR")
 RANDOM_ELEMENT_LABEL = "Hit in one random element"
 # One group of the effects with a chance lands per cast; must match spell_combo.DRAWN_LABEL
 DRAWN_LABEL = "Drawn at random"
+# Each row lands at its own odds; must match spells_view._DRAWN_HAND
+DRAWN_HAND_LABEL = "Each element hits if one of its cards is drawn"
 # Ebony Dofus poison takes the element of the attack that applies it
 ATTACK_ELEMENT_LABEL = "Poison in the element of the attack"
 # Rows read from the thing a spell places, labelled by kind; the site knows these heads
@@ -141,6 +145,14 @@ BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION = {
     "dofus2": True,
 }
 BUFFS_WAIT_FOR_THEIR_TRIGGER = False
+
+# Whether the value a stat gets on the cast stays when a later row of it waits for a trigger (Gnaw)
+THE_CAST_VALUE_STAYS_BY_VERSION = {
+    "dofus3": True,
+    "beta": True,
+    "dofus2": False,
+}
+THE_CAST_VALUE_STAYS = False
 
 
 def _trigger_tokens(triggers):
@@ -329,6 +341,10 @@ _MODERN_CONDITIONAL_ROWS = {
     12903: dict.fromkeys(range(4), "trap_damage"),   # Sram, Chakra Concentration
     # Tooltip of the hit on whoever attacks the caster in melee after its turn (TE, then DM)
     23386: dict.fromkeys(range(4), "trigger"),   # Forgelance, Parry
+    # Tooltip of 13507, run when a bomb or an activation spell sets the bomb off (EOFF641, EOFF665)
+    13479: dict.fromkeys(range(4), "trigger"),   # Rogue, Sticky Bomb
+    # Tooltip of 25508, run by the spells that throw while the Barrel is carried (E4030)
+    12826: dict.fromkeys(range(4), "state"),   # Pandawa, Inebriation
 }
 
 CONDITIONAL_ROWS_BY_VERSION = {
@@ -370,6 +386,10 @@ CONDITIONAL_ROWS_BY_VERSION = {
         14016: {1: "trigger"},   # Osamodas, Batra
         # 25908 and 25924 hit an enemy already painted (E4244); on any other the cast only paints
         25866: dict.fromkeys(range(12), "state"),   # Eniripsa, Tribal Paintbrush
+        # Tooltip of 13507, run when a bomb or an activation spell sets the bomb off (EOFF641, EOFF665)
+        13479: dict.fromkeys(range(4), "trigger"),   # Rogue, Sticky Bomb
+        # Tooltip of 25508, run by the spells that throw while the Barrel is carried (E4030)
+        12826: dict.fromkeys(range(4), "state"),   # Pandawa, Inebriation
         # Row 2 is the poison's second tick, a turn after the first
         12815: {2: LATER_TURN},   # Pandawa, Distillation
     },
@@ -448,6 +468,8 @@ BUFFS_FROM_THE_SUMMON = BUFFS_FROM_THE_SUMMON_BY_VERSION["dofus3"]
 # Eniripsa, Tribal Paintbrush: cast on the caster, once per painted ally
 _MODERN_HELD_BUFFS = {
     25866: ("state", "augmente les dommages poussée du lanceur pour chaque allié touché"),
+    # Pandawa, Inebriation
+    12826: ("state", "augmente la puissance de son invocateur lorsqu'il est porté"),
 }
 
 HELD_BUFFS_BY_VERSION = {
@@ -455,6 +477,8 @@ HELD_BUFFS_BY_VERSION = {
     "beta": _MODERN_HELD_BUFFS,
     "dofus2": {
         25866: ("state", "augmente les dommages poussée du lanceur par allié touché"),
+        # Pandawa, Inebriation
+        12826: ("state", "augmente la puissance de son invocateur lorsqu'il est porté"),
     },
 }
 
@@ -546,6 +570,11 @@ ONE_ELEMENT_FACES_BY_VERSION = {
 }
 
 ONE_ELEMENT_FACES = ONE_ELEMENT_FACES_BY_VERSION["dofus3"]
+
+# Spells that draw cards, each raising the hit of its suit, with the French words saying so
+DRAWN_HANDS = {
+    29785: "pioche 4 cartes aléatoires",   # Ecaflip, Bluff
+}
 
 _MODERN_RECAST_STACKS = {
     32435: "les dommages du sort sont augmentés après chaque lancer",
@@ -813,6 +842,8 @@ class SpellEntry:
     counter_problem: Optional[str] = None
     # {forbids, gives}: the caster states barring the cast and the ones it puts on, per level
     caster_states: Optional[Dict[str, List[List[int]]]] = None
+    # {draws, normal, critical}: per row, the base damage it lands and how many of the equally likely draws give it
+    drawn_hits: Optional[Dict[str, Any]] = None
 
 
 def _parse_damage_literal(literal: str) -> tuple[int, int]:
@@ -2263,14 +2294,21 @@ def _stat_buff_rows_by_gate(spell: Mapping[str, Any], level_count: int
                     "order": effect.get("order") or 0,
                     "group": _MISSING,
                     "waits": set(),
+                    "on_cast": set(),
                 })
+                waits = None
                 if BUFFS_WAIT_FOR_THEIR_TRIGGER:
-                    row["waits"].add(
-                        INITIAL_ALLY if _lands_on_an_ally_an_earlier_cast_marked(
-                            effect, level.get(key) or [])
-                        else _what_a_buff_waits_for(effect))
+                    waits = (INITIAL_ALLY if _lands_on_an_ally_an_earlier_cast_marked(
+                                 effect, level.get(key) or [])
+                             else _what_a_buff_waits_for(effect))
+                    row["waits"].add(waits)
                 group = effect.get("group") if effect.get("random") else None
                 row["group"] = group if row["group"] in (_MISSING, group) else None
+                if THE_CAST_VALUE_STAYS:
+                    if waits is not None and (key, level_idx) in row["on_cast"]:
+                        continue
+                    if waits is None:
+                        row["on_cast"].add((key, level_idx))
                 if key == "effects":
                     row["normal"][level_idx] = value
                     continue
@@ -3903,6 +3941,108 @@ def _stacks_on_recast(spell: Mapping[str, Any], aggregates, conditional, delayed
     return True
 
 
+def _rows_the_game_runs(level: Mapping[str, Any], key: str = "effects") -> List[Mapping[str, Any]]:
+    return [effect for effect in level.get(key) or [] if not _client_only(effect)]
+
+
+def _level_run(effect: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
+               ) -> Optional[Mapping[str, Any]]:
+    if effect.get("effect_id") not in CASTS_A_SPELL_EFFECT_IDS:
+        return None
+    dice = effect.get("dice") or {}
+    return next((level for level in (spell_lookup.get(dice.get("min")) or {}).get("levels") or []
+                 if level.get("grade") == dice.get("max")), None)
+
+
+def _states_held(effect: Mapping[str, Any]) -> frozenset:
+    return frozenset(int(state) for state in
+                     re.findall(r"(?:^|,)\*?E(\d+)", str(effect.get("target_mask") or "")))
+
+
+def _raises_by_hand(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]],
+                    seen: Set[int]) -> Set[Tuple[frozenset, int, int]]:
+    """{(states asked, spell, base damage it gains)} of a level and of every level it runs."""
+    found = set()
+    for effect in _rows_the_game_runs(level):
+        if effect.get("effect_id") == MP_DAMAGE_EFFECT_ID:
+            found.add((_states_held(effect), (effect.get("dice") or {}).get("min"), effect.get("value") or 0))
+        run = _level_run(effect, spell_lookup)
+        if run is not None and id(run) not in seen:
+            found |= _raises_by_hand(run, spell_lookup, seen | {id(run)})
+    return found
+
+
+def _drawn_hits_at(level: Mapping[str, Any], key: str, spell_lookup: Mapping[int, Mapping[str, Any]],
+                   label: str) -> Tuple[int, Dict[str, List[List[int]]]]:
+    """(draws, {element: [[base damage, draws landing it], ...]}) of a cast with an empty hand."""
+    deck, taken, hits = None, 0, {}
+    for effect in _rows_the_game_runs(level, key):
+        run = _level_run(effect, spell_lookup)
+        if run is None:
+            continue
+        groups: Dict[Any, List[Mapping[str, Any]]] = {}
+        for row in _rows_the_game_runs(run):
+            if row.get("random"):
+                groups.setdefault(row.get("group"), []).append(row)
+        if groups:
+            if deck not in (None, groups):
+                raise SystemExit("%s: its draws are not all from one deck" % label)
+            deck, taken = groups, taken + 1
+            continue
+        for row in _rows_the_game_runs(run, key):
+            if ELEMENT_ID_TO_TOKEN.get(row.get("effect_element")) and _states_held(row):
+                hits[(effect.get("dice") or {}).get("min")] = row
+    if not deck or not hits or len({round(sum(row["random"] for row in rows), 3) for rows in deck.values()}) != 1:
+        raise SystemExit("%s: its cards are no longer drawn alike" % label)
+    cards, bonuses = [], set()
+    for rows in deck.values():
+        runs = [run for run in (_level_run(row, spell_lookup) for row in rows) if run is not None]
+        if len(runs) != 1:
+            raise SystemExit("%s: a draw no longer gives one card" % label)
+        raises = _raises_by_hand(runs[0], spell_lookup, {id(runs[0])})
+        bonuses |= {raised for raised in raises if raised[0] and raised[1] in hits}
+        cards.append((frozenset(row.get("value") for row in _rows_the_game_runs(runs[0])
+                                if row.get("effect_id") == APPLIES_STATE_EFFECT_ID),
+                      {target: value for states, target, value in raises if not states}))
+    out: Dict[str, Dict[int, int]] = {}
+    for hand, draws in Counter(map(frozenset, itertools.product(range(len(cards)), repeat=taken))).items():
+        held = frozenset().union(*(cards[card][0] for card in hand))
+        for target, hit in hits.items():
+            if not _states_held(hit) <= held:
+                continue
+            dice = hit.get("dice") or {}
+            if (dice.get("max") or 0) > (dice.get("min") or 0):
+                raise SystemExit("%s: the hit of a suit rolls dice" % label)
+            base = ((dice.get("min") or 0) + sum(cards[card][1].get(target, 0) for card in hand)
+                    + sum(value for states, spell, value in bonuses if spell == target and states <= held))
+            element = ELEMENT_ID_TO_TOKEN[hit.get("effect_element")]
+            ways = out.setdefault(element, {})
+            ways[base] = ways.get(base, 0) + draws
+    return len(cards) ** taken, {element: [list(pair) for pair in sorted(ways.items())]
+                                 for element, ways in out.items()}
+
+
+def _drawn_hits(spell: Mapping[str, Any], rows: Sequence[Mapping[str, Any]],
+                crit_rows: Sequence[Mapping[str, Any]],
+                spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """What each row of a spell that draws cards lands, checked against the least and the most its card shows."""
+    if not _checked_quote(spell, DRAWN_HANDS):
+        return None
+    label = "spell %s" % spell.get("ankama_id")
+    out: Dict[str, Any] = {}
+    for key, name, shown in (("effects", "normal", rows), ("critical_effects", "critical", crit_rows)):
+        read = [_drawn_hits_at(level, key, spell_lookup or {}, label) for level in spell.get("levels") or []]
+        if any(other != read[0] for other in read):
+            raise SystemExit("%s: its grades no longer draw the same damage" % label)
+        out["draws"], by_element = read[0]
+        out[name] = [by_element.get(row.get("element")) or [] for row in shown]
+        if len(by_element) != len(shown) or any(
+                value != _format_damage_literal(hits[0][0], hits[-1][0])
+                for row, hits in zip(shown, out[name]) for value in row.get("ranges") or []):
+            raise SystemExit("%s: its cards no longer give the damage its card shows" % label)
+    return out
+
+
 def _build_one_element_aggregates(
     spell: Mapping[str, Any],
     rows: Sequence[Mapping[str, Any]],
@@ -4537,6 +4677,9 @@ def convert_spell(
             aggregates = _pair_buffs_with_their_draw(
                 aggregates, drawn_runs, _drawn_groups(spell, normal_rows, critical=False) or {},
                 buff_rows, base_row_count)
+    drawn_hits = _drawn_hits(spell, normal_rows, crit_rows, spell_lookup)
+    if not aggregates and drawn_hits:
+        aggregates = [(DRAWN_HAND_LABEL, list(range(len(normal_rows))))]
     if not aggregates:
         aggregates = _build_one_element_aggregates(
             spell, normal_rows, crit_rows, len(non_crit))
@@ -4671,6 +4814,7 @@ def convert_spell(
         counter=counter,
         counter_problem=counter_problem,
         caster_states=_states_barring_the_next_casts(spell),
+        drawn_hits=drawn_hits,
     )
     entry.recast_needs_prey = (entry.stacks_on_recast
                                and PREY_ONLY_GROWTH in RECAST_STACKS[ankama_id].lower())
@@ -5017,6 +5161,9 @@ def render_spell(entry: SpellEntry) -> List[str]:
         extra_args.append(f"caster_states={entry.caster_states!r}")
     if entry.counter:
         extra_args.append("counter=%s" % pprint.pformat(entry.counter, sort_dicts=False))
+    if entry.drawn_hits:
+        extra_args.append("drawn_hits=%s" % pprint.pformat(entry.drawn_hits, width=100, compact=True,
+                                                           sort_dicts=False))
     if extra_args:
         closing += ", " + ", ".join(extra_args)
     closing += ")"
@@ -5090,7 +5237,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global AP_COST_GROWS, AP_GAIN_FROM_THE_CARD, ONE_STACK_FROM_ITS_OWN_STATE
     global BUFFS_WAIT_FOR_THEIR_TRIGGER, NO_HIT_PREVIEWS, ONE_HIT_IN_TWO_ZONES
     global CAST_FROM_ITS_FIRST_STACK, HIT_AND_POISON_OF_ONE_CAST, BUFFS_FROM_THE_SUMMON
-    global PLANTED_ON_THE_TARGET, HELD_BUFFS
+    global PLANTED_ON_THE_TARGET, HELD_BUFFS, THE_CAST_VALUE_STAYS
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
@@ -5114,6 +5261,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     AP_GAIN_FROM_THE_CARD = AP_GAIN_FROM_THE_CARD_BY_VERSION[args.game_version]
     ONE_STACK_FROM_ITS_OWN_STATE = ONE_STACK_FROM_ITS_OWN_STATE_BY_VERSION[args.game_version]
     BUFFS_WAIT_FOR_THEIR_TRIGGER = BUFFS_WAIT_FOR_THEIR_TRIGGER_BY_VERSION[args.game_version]
+    THE_CAST_VALUE_STAYS = THE_CAST_VALUE_STAYS_BY_VERSION[args.game_version]
     NO_HIT_PREVIEWS = NO_HIT_PREVIEWS_BY_VERSION[args.game_version]
     ONE_HIT_IN_TWO_ZONES = ONE_HIT_IN_TWO_ZONES_BY_VERSION[args.game_version]
     CAST_FROM_ITS_FIRST_STACK = CAST_FROM_ITS_FIRST_STACK_BY_VERSION[args.game_version]

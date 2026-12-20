@@ -151,4 +151,6 @@ def raised_row(row, amount):
     raised = copy.copy(row)
     raised.min_dam = row.min_dam + amount
     raised.max_dam = row.max_dam + amount
+    if getattr(row, 'drawn', None):
+        raised.drawn = [(base + amount, chance) for base, chance in row.drawn]
     return raised

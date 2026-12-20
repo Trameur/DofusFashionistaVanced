@@ -418,6 +418,16 @@ class TheSetCompareSumsOneFaceTests(TestCase):
         self.assertEqual(_js_round(sum(faces) / len(faces)), result['shown'])
         self.assertNotEqual(_js_round(max(faces)), result['shown'])
 
+    def test_a_drawn_hand_shows_what_the_turn_counts(self):
+        from chardata.spell_combo import castable_spells, row_value
+        from fashionistapulp.structure import get_structure
+        shown = self._compare('dofus3', 'Ecaflip', 'Bluff')['shown']
+        stats = dict({stat.key: 0 for stat in get_structure('dofus3').get_stats_list()},
+                     **_COMPARE_STATS)
+        rows = next(spell.plain_alternatives[0] for spell in castable_spells('Ecaflip', 200, 'dofus3')
+                    if spell.name == 'Bluff')
+        self.assertAlmostEqual(row_value(rows, stats, False, True, 1.0), shown, delta=0.51)
+
     def test_a_glyph_waiting_beside_a_direct_hit_adds_to_it(self):
         result = self._compare('dofus3', 'Feca', 'Pastureland')
         rows = result['rows']

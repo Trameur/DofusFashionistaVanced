@@ -1133,7 +1133,7 @@
                     continue;
                 }
 
-                // The server says when only one row of the group lands: 'best' shows the caster's best element, 'one' keeps the faces joined by "or".
+                // The server says when only one row of the group lands: 'best' shows the caster's best element, 'one' keeps the faces joined by "or". Of 'each', any number can land.
                 var oneLands = aggregates[i][2];
                 if ((oneLands === 'best' || oneLands === 'worst') && damageInstances.length > 1) {
                     var best = indexOfLandedFace(damageInstances, oneLands);
@@ -1168,7 +1168,7 @@
                                     damageInstances[0].max_dam, healing, allSteals, table,
                                     whatRowWaitsFor(spell, instanceRows[0],
                                                     isCrit));
-                } else if (oneLands === 'one') {
+                } else if (oneLands === 'one' || oneLands === 'each') {
                     // A face can carry a buff: its rows are written together, the faces joined by "or".
                     var faces = [];
                     $.each(aggregates[i][3] || instanceRows.map(function(row) { return [row]; }),
@@ -1185,7 +1185,7 @@
                         }
                     });
                     $.each(faces, function(f, members) {
-                        if (f > 0) {
+                        if (f > 0 && oneLands === 'one') {
                             var choix = $("<tr></tr>");
                             var choixCell = $("<td align='center'></td>");
                             table.append(choix);

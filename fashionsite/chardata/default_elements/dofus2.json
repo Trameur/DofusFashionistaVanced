@@ -21,10 +21,10 @@
   "Ecaflip": {
    "20": {"element": "agi", "inputs": "fdff5e5209fa", "turns": {"agi": 167.7, "cha": 78.4, "int": 128.4, "str": 128.3}},
    "50": {"element": "int", "inputs": "a587cfe2229a", "turns": {"agi": 230.3, "cha": 212.1, "int": 248.6, "str": 245.1}},
-   "100": {"element": "agi", "inputs": "dc4767e7677d", "turns": {"agi": 813.3, "cha": 789.9, "int": 803.8, "str": 804.2}},
-   "150": {"element": "str", "inputs": "c46c141c6bbd", "turns": {"agi": 1233.2, "cha": 1107.1, "int": 1204.5, "str": 1247.9}},
-   "180": {"element": "agi", "inputs": "a9b13a6e600c", "turns": {"agi": 1581.8, "cha": 1474.0, "int": 1563.5, "str": 1542.5}},
-   "200": {"element": "str", "inputs": "2df543c6aca5", "turns": {"agi": 1955.0, "cha": 1848.5, "int": 1938.5, "str": 1980.2}}
+   "100": {"element": "agi", "inputs": "88d09b5a0450", "turns": {"agi": 530.7, "cha": 493.6, "int": 514.3, "str": 515.8}},
+   "150": {"element": "str", "inputs": "fcf689ec7825", "turns": {"agi": 947.2, "cha": 764.8, "int": 896.0, "str": 963.7}},
+   "180": {"element": "agi", "inputs": "4232f1219da8", "turns": {"agi": 1317.9, "cha": 1218.2, "int": 1288.8, "str": 1283.7}},
+   "200": {"element": "str", "inputs": "eafdf0a87038", "turns": {"agi": 1730.1, "cha": 1631.9, "int": 1731.5, "str": 1767.1}}
   },
   "Eliotrope": {
    "20": {"element": "int", "inputs": "ac4d24a4f6c8", "turns": {"agi": 154.1, "cha": 157.1, "int": 166.9, "str": 118.1}},
@@ -36,11 +36,11 @@
   },
   "Eniripsa": {
    "20": {"element": "cha", "inputs": "59af0a4a52ac", "turns": {"agi": 126.4, "cha": 168.0, "int": 126.4, "str": 144.4}},
-   "50": {"element": "str", "inputs": "8106a856eba3", "turns": {"agi": 207.8, "cha": 228.5, "int": 210.6, "str": 232.5}},
-   "100": {"element": "cha", "inputs": "c24607470d54", "turns": {"agi": 469.3, "cha": 546.9, "int": 470.8, "str": 423.8}},
-   "150": {"element": "cha", "inputs": "56a384655196", "turns": {"agi": 839.3, "cha": 978.1, "int": 866.4, "str": 853.7}},
-   "180": {"element": "cha", "inputs": "c2362d743a7f", "turns": {"agi": 1130.2, "cha": 1309.3, "int": 1201.7, "str": 1213.2}},
-   "200": {"element": "cha", "inputs": "896fff45d9c7", "turns": {"agi": 1637.8, "cha": 1756.6, "int": 1599.9, "str": 1632.5}}
+   "50": {"element": "str", "inputs": "b595a65dd157", "turns": {"agi": 207.8, "cha": 228.5, "int": 210.6, "str": 232.5}},
+   "100": {"element": "cha", "inputs": "2c46edaed243", "turns": {"agi": 469.3, "cha": 546.9, "int": 470.8, "str": 423.8}},
+   "150": {"element": "cha", "inputs": "d6a4f5ef1ea9", "turns": {"agi": 839.3, "cha": 978.1, "int": 866.4, "str": 853.7}},
+   "180": {"element": "cha", "inputs": "a207737bff01", "turns": {"agi": 1130.2, "cha": 1309.3, "int": 1201.7, "str": 1213.2}},
+   "200": {"element": "cha", "inputs": "02549431fd1e", "turns": {"agi": 1637.8, "cha": 1756.6, "int": 1599.9, "str": 1632.5}}
   },
   "Enutrof": {
    "20": {"element": "str", "inputs": "95fc8fe9dbdb", "turns": {"agi": 135.5, "cha": 121.2, "int": 118.1, "str": 172.7}},
@@ -61,10 +61,10 @@
   "Foggernaut": {
    "20": {"element": "cha", "inputs": "2e0a78e7454d", "turns": {"agi": 154.7, "cha": 154.7, "int": 136.1, "str": 139.9}},
    "50": {"element": "cha", "inputs": "87a4100949af", "turns": {"agi": 245.0, "cha": 251.1, "int": 214.2, "str": 234.8}},
-   "100": {"element": "cha", "inputs": "fab0e7a57d8e", "turns": {"agi": 502.8, "cha": 575.9, "int": 528.1, "str": 510.4}},
-   "150": {"element": "str", "inputs": "278c68b0fb77", "turns": {"agi": 919.0, "cha": 940.1, "int": 868.8, "str": 948.4}},
-   "180": {"element": "str", "inputs": "028664fc56ab", "turns": {"agi": 1213.2, "cha": 1321.1, "int": 1233.3, "str": 1325.8}},
-   "200": {"element": "cha", "inputs": "fde23e41bec4", "turns": {"agi": 1620.1, "cha": 1790.2, "int": 1605.0, "str": 1768.4}}
+   "100": {"element": "cha", "inputs": "62b7e102ee53", "turns": {"agi": 502.8, "cha": 575.9, "int": 528.1, "str": 510.4}},
+   "150": {"element": "str", "inputs": "a048933e2c1c", "turns": {"agi": 919.0, "cha": 940.1, "int": 868.8, "str": 948.4}},
+   "180": {"element": "str", "inputs": "b1e17668666d", "turns": {"agi": 1213.2, "cha": 1321.1, "int": 1233.3, "str": 1325.8}},
+   "200": {"element": "cha", "inputs": "262e9b5dbf76", "turns": {"agi": 1620.1, "cha": 1790.2, "int": 1605.0, "str": 1768.4}}
   },
   "Huppermage": {
    "20": {"element": "cha", "inputs": "85239477a552", "turns": {"agi": 169.9, "cha": 185.8, "int": 150.5, "str": 173.2}},
@@ -108,19 +108,19 @@
   },
   "Pandawa": {
    "20": {"element": "str", "inputs": "22bdbbfb2e70", "turns": {"agi": 129.6, "cha": 154.1, "int": 146.8, "str": 177.0}},
-   "50": {"element": "int", "inputs": "5733e374feea", "turns": {"agi": 263.4, "cha": 245.4, "int": 279.5, "str": 253.4}},
-   "100": {"element": "int", "inputs": "b8845ef1230c", "turns": {"agi": 552.7, "cha": 560.0, "int": 624.1, "str": 584.2}},
-   "150": {"element": "int", "inputs": "937f6f1041d9", "turns": {"agi": 1004.4, "cha": 1011.7, "int": 1009.4, "str": 1015.6}},
-   "180": {"element": "str", "inputs": "515df98e3da3", "turns": {"agi": 1452.7, "cha": 1316.8, "int": 1401.8, "str": 1452.6}},
-   "200": {"element": "int", "inputs": "8ef2011ef823", "turns": {"agi": 1910.0, "cha": 1916.2, "int": 1930.7, "str": 1937.7}}
+   "50": {"element": "int", "inputs": "6bd56a88a20a", "turns": {"agi": 250.0, "cha": 242.2, "int": 277.9, "str": 246.6}},
+   "100": {"element": "int", "inputs": "bb3aec363bac", "turns": {"agi": 544.7, "cha": 560.0, "int": 624.1, "str": 584.2}},
+   "150": {"element": "int", "inputs": "cdfd80ad7455", "turns": {"agi": 1004.4, "cha": 1011.7, "int": 1009.4, "str": 1015.6}},
+   "180": {"element": "str", "inputs": "4cd2d5adc3a9", "turns": {"agi": 1452.7, "cha": 1306.1, "int": 1401.8, "str": 1452.6}},
+   "200": {"element": "int", "inputs": "8ee97d0c5ac5", "turns": {"agi": 1910.0, "cha": 1910.6, "int": 1930.7, "str": 1937.7}}
   },
   "Rogue": {
    "20": {"element": "agi", "inputs": "44d4ba17302f", "turns": {"agi": 0.0, "cha": 0.0, "int": 0.0, "str": 0.0}},
    "50": {"element": "cha", "inputs": "bf6dd987f7eb", "turns": {"agi": 199.8, "cha": 231.4, "int": 187.9, "str": 199.8}},
    "100": {"element": "cha", "inputs": "3e753878bdac", "turns": {"agi": 472.9, "cha": 484.3, "int": 435.7, "str": 418.2}},
    "150": {"element": "cha", "inputs": "1c51e85f9a19", "turns": {"agi": 802.4, "cha": 885.0, "int": 715.0, "str": 875.2}},
-   "180": {"element": "cha", "inputs": "06834de00b3b", "turns": {"agi": 1187.9, "cha": 1289.7, "int": 1151.6, "str": 1236.1}},
-   "200": {"element": "agi", "inputs": "bcd381be7cad", "turns": {"agi": 1654.0, "cha": 1665.9, "int": 1614.5, "str": 1640.8}}
+   "180": {"element": "cha", "inputs": "ffbe0ca06722", "turns": {"agi": 1187.9, "cha": 1289.7, "int": 1151.6, "str": 1236.1}},
+   "200": {"element": "agi", "inputs": "857ef2e9974b", "turns": {"agi": 1654.0, "cha": 1665.9, "int": 1614.5, "str": 1640.8}}
   },
   "Sacrier": {
    "20": {"element": "str", "inputs": "b761bcf8fae6", "turns": {"agi": 143.1, "cha": 127.8, "int": 127.8, "str": 179.1}},

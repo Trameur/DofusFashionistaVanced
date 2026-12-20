@@ -316,7 +316,8 @@ class Spell:
                  is_linked=None, stacks=1, special=None, buff_scaling=None,
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False,
-                 recast_needs_prey=False, waiting_buffs=None, caster_states=None, counter=None):
+                 recast_needs_prey=False, waiting_buffs=None, caster_states=None, counter=None,
+                 drawn_hits=None):
         # Ankama spell id from the 2.73 archive, None for hand-written specs
         self.spell_id = spell_id
         self.name = name
@@ -339,6 +340,8 @@ class Spell:
         # {row index: what it waits for} for buff rows that do not land on the cast
         self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
+        # {'draws', 'normal'/'critical': [[(base damage, draws landing it), ...] per row]}, rows the game draws
+        self.drawn_hits = drawn_hits or {}
         self.recast_needs_prey = recast_needs_prey
         # {'forbids'/'gives': [[state, ...] per spell level]}, the caster's states
         self.caster_states = caster_states or {}
@@ -391,7 +394,10 @@ class Spell:
                                                   element,
                                                   steals,
                                                   heals))
-        
+        for ranks, key in ((non_crit, 'normal'), (crit, 'critical')):
+            for rows in ranks:
+                for row, hits in zip(rows, self.drawn_hits.get(key) or []):
+                    row.drawn = [(base, draws / self.drawn_hits['draws']) for base, draws in hits]
         return EffectsDigest(non_crit, crit, self.aggregates)
 
 class Effects:
@@ -1402,7 +1408,23 @@ DAMAGE_SPELLS = {
             [['4-56', '4-56'], ['4-56', '4-56'], ['4-56', '4-56'], ['4-56', '4-56']],
             [['8-60', '8-60'], ['8-60', '8-60'], ['8-60', '8-60'], ['8-60', '8-60']],
             [AIR, WATER, FIRE, EARTH],
-        ), is_linked=(1, 'Rekop'), casting={'ap': [3, 3], 'per_turn': [1, 1], 'crit': [10, 10]}, spell_id=29785),
+        ), aggregates=[('Each element hits if one of its cards is drawn', [0, 1, 2, 3])], is_linked=(1, 'Rekop'), casting={'ap': [3, 3], 'per_turn': [1, 1], 'crit': [10, 10]}, spell_id=29785, drawn_hits={'draws': 65536,
+ 'normal': [[[4, 7825], [6, 7825], [8, 7825], [10, 9855], [12, 2030], [14, 4060], [16, 2030],
+             [18, 2354], [20, 324], [22, 324], [24, 324], [56, 24]],
+            [[4, 7825], [6, 7825], [8, 7825], [10, 9855], [12, 2030], [14, 4060], [16, 2030],
+             [18, 2354], [20, 324], [22, 324], [24, 324], [56, 24]],
+            [[4, 7825], [6, 7825], [8, 7825], [10, 9855], [12, 2030], [14, 4060], [16, 2030],
+             [18, 2354], [20, 324], [22, 324], [24, 324], [56, 24]],
+            [[4, 7825], [6, 7825], [8, 7825], [10, 9855], [12, 2030], [14, 4060], [16, 2030],
+             [18, 2354], [20, 324], [22, 324], [24, 324], [56, 24]]],
+ 'critical': [[[8, 7825], [10, 7825], [12, 7825], [14, 9855], [16, 2030], [18, 4060], [20, 2030],
+               [22, 2354], [24, 324], [26, 324], [28, 324], [60, 24]],
+              [[8, 7825], [10, 7825], [12, 7825], [14, 9855], [16, 2030], [18, 4060], [20, 2030],
+               [22, 2354], [24, 324], [26, 324], [28, 324], [60, 24]],
+              [[8, 7825], [10, 7825], [12, 7825], [14, 9855], [16, 2030], [18, 4060], [20, 2030],
+               [22, 2354], [24, 324], [26, 324], [28, 324], [60, 24]],
+              [[8, 7825], [10, 7825], [12, 7825], [14, 9855], [16, 2030], [18, 4060], [20, 2030],
+               [22, 2354], [24, 324], [26, 324], [28, 324], [60, 24]]]}),
         Spell('Yahtzee', [1, 67, 133], Effects(
             [['1-6', '2-12', '3-18']],
             [['9', '15', '21']],
@@ -3495,7 +3517,7 @@ DAMAGE_SPELLS = {
              ['50', '50', '50']],
             None,
             [EARTH, FIRE, WATER, AIR, 'buff_pow'],
-        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3]), ('', [4])], casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1]}, spell_id=12826),
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3]), ('', [4])], casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1]}, spell_id=12826, conditional={0: 'state', 1: 'state', 2: 'state', 3: 'state'}, waiting_buffs={4: 'state'}),
         Spell('Alcoshu', [130, 197], Effects(
             [['10-12', '11-13']],
             [['13-15', '14-17']],
@@ -3648,7 +3670,7 @@ DAMAGE_SPELLS = {
             [['17-19'], ['17-19'], ['17-19'], ['17-19']],
             None,
             [EARTH, FIRE, WATER, AIR],
-        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={'ap': [3], 'per_turn': [1]}, spell_id=13479),
+        ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={'ap': [3], 'per_turn': [1]}, spell_id=13479, conditional={0: 'trigger', 1: 'trigger', 2: 'trigger', 3: 'trigger'}),
         Spell('Arquebus', [195], Effects(
             [['35-39']],
             [['42-47']],

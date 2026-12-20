@@ -28,7 +28,7 @@ _MOITIE_QUI_FRAPPE = {
 _AVEC_GROUPE_DE_BUFF = 22
 _AVEC_PLUSIEURS_SERIES = 44
 
-_ZEROS_RESTANTS = {'dofus3': 59, 'beta': 59, 'dofus2': 35,
+_ZEROS_RESTANTS = {'dofus3': 63, 'beta': 63, 'dofus2': 39,
                   'touch': 66, 'retro': 48}
 _SORT_DES_ZEROS_RESTANTS = 'Ebony Dofus'
 _ATTENTES_DES_CHOSES_POSEES = {'trap', 'bomb', 'glyph', 'aura', 'state',

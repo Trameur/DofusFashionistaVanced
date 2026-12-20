@@ -7983,20 +7983,6 @@
     1,
     1
    ],
-   "push": [
-    {
-     "cells": 1,
-     "damaging": true
-    },
-    {
-     "cells": 1,
-     "damaging": true
-    },
-    {
-     "cells": 1,
-     "damaging": true
-    }
-   ],
    "range": [
     [
      0,
@@ -15686,20 +15672,6 @@
     2,
     2
    ],
-   "push": [
-    {
-     "cells": 2,
-     "damaging": true
-    },
-    {
-     "cells": 2,
-     "damaging": true
-    },
-    {
-     "cells": 2,
-     "damaging": true
-    }
-   ],
    "range": [
     [
      1,
@@ -21576,16 +21548,6 @@
    "per_turn": [
     2,
     2
-   ],
-   "push": [
-    {
-     "cells": 3,
-     "damaging": true
-    },
-    {
-     "cells": 3,
-     "damaging": true
-    }
    ],
    "range": [
     [

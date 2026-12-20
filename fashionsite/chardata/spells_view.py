@@ -1789,6 +1789,8 @@ _WORST_ELEMENT = 'Hit in worst element'
 _RANDOM_ELEMENT = 'Hit in one random element'
 # Topkaj draws one of its effect groups: faces of one value each
 _DRAWN = 'Drawn at random'
+# Bluff hits in every suit of the hand it draws; must match DRAWN_HAND_LABEL in itemscraper/generate_damage_spells.py
+_DRAWN_HAND = 'Each element hits if one of its cards is drawn'
 _PORTAL = 'Through a portal'
 # Ebony Dofus poisons in the attack's element only: its five rows are one hit
 _ATTACK_ELEMENT = 'Poison in the element of the attack'
@@ -1843,6 +1845,8 @@ def _localized_aggregate_label(label, game_version=None):
         return _('Hit in one random element')
     if label == _DRAWN:
         return _('Drawn at random')
+    if label == _DRAWN_HAND:
+        return _('Each element hits if one of its cards is drawn')
     if label == _PORTAL:
         return _('Through a portal')
     if label == _ATTACK_ELEMENT:
@@ -2190,7 +2194,7 @@ def _merge_faces_of_one_hit(aggregates, rows):
     for label, indices in aggregates:
         head = head_of.get(tuple(indices))
         if head is None:
-            merged.append((label, list(indices), None, None))
+            merged.append((label, list(indices), 'each' if label == _DRAWN_HAND else None, None))
             continue
         if head in done:
             continue

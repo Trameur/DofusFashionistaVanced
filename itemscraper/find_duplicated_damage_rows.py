@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from itemscraper.get_spells import _load_datacenter_table, _unwrap_array, effect_id_of
 
@@ -23,10 +23,10 @@ def _version_key(name: str) -> Tuple[int, ...]:
     return tuple(parts)
 
 
-def _snapshot(directory: Path) -> Dict[int, Tuple[List[Any], Any]]:
+def _snapshot(directory: Path) -> Dict[int, Tuple[List[Any], Any, Set[Any], List[Any]]]:
     spells = _load_datacenter_table(directory / "spells.json")
     levels = _load_datacenter_table(directory / "spell_levels.json")
-    out: Dict[int, Tuple[List[Any], Any]] = {}
+    out: Dict[int, Tuple[List[Any], Any, Set[Any], List[Any]]] = {}
     for spell_id, spell in spells.items():
         level_ids = _unwrap_array(spell.get("spellLevels"))
         if not level_ids:
@@ -34,14 +34,16 @@ def _snapshot(directory: Path) -> Dict[int, Tuple[List[Any], Any]]:
         level = levels.get(int(level_ids[-1]))
         if not level:
             continue
-        rows = [
-            (effect_id_of(effect), effect.get("diceNum"), effect.get("diceSide"),
-             effect.get("targetMask"))
-            for effect in _unwrap_array(level.get("effects"))
-            if effect_id_of(effect) in DAMAGE_EFFECT_IDS and effect.get("diceNum")
-        ]
-        if rows:
-            out[int(spell_id)] = (rows, level.get("apCost"))
+        effects = _unwrap_array(level.get("effects"))
+        hits = [effect for effect in effects
+                if effect_id_of(effect) in DAMAGE_EFFECT_IDS and effect.get("diceNum")]
+        if hits:
+            out[int(spell_id)] = (
+                [(effect_id_of(effect), effect.get("diceNum"), effect.get("diceSide"),
+                  effect.get("targetMask")) for effect in hits],
+                level.get("apCost"),
+                {effect.get("effectUid") for effect in effects} - {None},
+                [effect.get("effectUid") for effect in hits])
     return out
 
 
@@ -54,14 +56,17 @@ def find(raw_root: Path) -> Dict[str, Dict[str, Any]]:
     found: Dict[str, Dict[str, Any]] = {}
     for older, newer in zip(tags, tags[1:]):
         before, after = snapshots[older], snapshots[newer]
-        for spell_id, (rows, ap_cost) in before.items():
+        for spell_id, (rows, ap_cost, known, _uids) in before.items():
             later = after.get(spell_id)
             if not later:
                 continue
-            new_rows, new_ap = later
+            new_rows, new_ap, _known, new_uids = later
             if new_ap != ap_cost or len(new_rows) != 2 * len(rows):
                 continue
             if new_rows[:len(rows)] != rows or new_rows[len(rows):] != rows:
+                continue
+            if known.issuperset(new_uids):
+                # No row was added: another one, a steal say, became a hit of these values
                 continue
             found[str(spell_id)] = {"kept": len(rows),
                                     "seen": "%s -> %s" % (older, newer)}

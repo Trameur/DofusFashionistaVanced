@@ -17843,8 +17843,8 @@ class CombatApTests(SimpleTestCase):
                                         or shape(groups[0]) != shape(groups[1]),
                                         spell.name)
 
-    def test_a_row_a_patch_copied_is_not_a_second_hit(self):
-        # The four Huppermage elemental basics carry each damage row twice
+    def test_a_steal_a_patch_made_damage_is_still_a_second_hit(self):
+        # 3.6 turned the steal of the four Huppermage elemental basics into a twin damage row
         from chardata.spell_buffs import (_decide_spell_level,
                                           get_damage_spells_for_version)
         from chardata.spell_combo import Castable
@@ -17857,9 +17857,8 @@ class CombatApTests(SimpleTestCase):
             castable = Castable(spell, _decide_spell_level(spell.level_req, 200),
                                 False)
             with self.subTest(spell=spell.name):
-                self.assertEqual(1, len(castable.hits), spell.name)
-                self.assertEqual((low, high), (castable.hits[0].min_dam,
-                                               castable.hits[0].max_dam))
+                self.assertEqual([(low, high)] * 2,
+                                 [(hit.min_dam, hit.max_dam) for hit in castable.hits])
 
     def test_dofus2_counts_the_same_damage_once_too(self):
         # Both carry one damage row at their top grade in 2.73
@@ -20048,26 +20047,31 @@ class SpellComboTests(SimpleTestCase):
                 'en': 'exit the bellaura', 'fr': 'sortent de sa bellaura',
                 'es': 'salen de su belaura', 'pt': 'saem da belaura',
                 'de': 'verlassen'},
-            'state': {'en': 'on a painted target', 'fr': 'sur une cible peinte',
-                      'es': 'en un objetivo pintado', 'pt': 'em um alvo pintado',
-                      'de': 'bei einem bemalten ziel'},
+            # Tribal Paintbrush, Inebriation
+            'state': {'en': ('on a painted target', 'when carried', 'when it is carried'),
+                      'fr': ('sur une cible peinte', "lorsqu'il est porté"),
+                      'es': ('en un objetivo pintado', 'cuando es portado'),
+                      'pt': ('em um alvo pintado', 'quando carregado'),
+                      'de': ('bei einem bemalten ziel', 'wenn es getragen wird')},
             'trap_damage': {'en': ('if it suffers trap damage', 'if the target suffers trap damage'),
                             'fr': 'si elle subit des dommages de pièges',
                             'es': ('si sufre daños de trampas', 'si este sufre daños de trampas'),
                             'pt': 'se ele sofrer danos de armadilhas',
                             'de': 'wenn es fallenschaden erleidet'},
-            # Lucky Shovel, Parry, Batra
+            # Lucky Shovel, Parry, Batra, Sticky Bomb
             'trigger': {
                 'en': ('if an enemy destroys it', 'if they suffer close-combat damage',
-                       'of the caster and a toad'),
+                       'of the caster and a toad', 'when activated'),
                 'fr': ('si un ennemi la détruit', "s'il subit des dommages en mêlée",
-                       "du lanceur et d'un crapaud"),
+                       "du lanceur et d'un crapaud", "lorsqu'elle est activée", 'quand elle est activée'),
                 'es': ('si un enemigo la destruye', 'si sufre daños en cuerpo a cuerpo',
-                       'del lanzador y de un sapo'),
+                       'del lanzador y de un sapo', 'cuando se activa'),
                 'pt': ('se um inimigo a destruir', 'se ele sofrer danos corpo a corpo',
-                       'se ele sofrer danos no corpo a corpo', 'do lançador e de um sapo'),
+                       'se ele sofrer danos no corpo a corpo', 'do lançador e de um sapo',
+                       'quando está ativa', 'quando é ativada'),
                 'de': ('wenn ein gegner sie zerstört', 'falls er nahkampfschaden erleidet',
-                       'wenn er nahkampfschaden erleidet', 'des zaubernden und einer kröte')},
+                       'wenn er nahkampfschaden erleidet', 'des zaubernden und einer kröte',
+                       'wenn sie aktiviert wird')},
             'later_turn': {'en': 'on the second turn', 'fr': 'sur le deuxième tour',
                            'es': 'en el segundo turno', 'pt': 'no segundo turno',
                            'de': 'in der zweiten runde'},

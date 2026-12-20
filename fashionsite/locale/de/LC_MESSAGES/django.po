@@ -7638,6 +7638,9 @@ msgstr "Treffer im schlechtesten Element"
 msgid "Hit in one random element"
 msgstr "Treffer in einem zufälligen Element"
 
+msgid "Each element hits if one of its cards is drawn"
+msgstr "Jedes Element trifft, wenn eine seiner Karten gezogen wird"
+
 msgid "Drawn at random"
 msgstr "Zufällig gezogen"
 

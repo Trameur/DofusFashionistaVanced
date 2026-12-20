@@ -18,7 +18,7 @@ GUST = 201
 GUST_LEVEL = 2001
 BLUE_LARVA = 31
 STATE = 3531
-AIR_DAMAGE = 98
+AIR_STEAL, AIR_DAMAGE = 93, 98
 PUSH = 5
 SUMMON = 181
 KEYS = ('effectId', 'actionId')
@@ -126,9 +126,7 @@ class TheSpellTransformReadsEitherKeyTests(_TempRoot):
 
 class TheDuplicateFinderReadsEitherKeyTests(_TempRoot):
 
-    def test_a_row_the_next_dump_doubles_is_found_across_the_two_keys(self):
-        _dump(self.root, '3.7.0.0', 'effectId')
-        _dump(self.root, '3.7.1.0', 'actionId', effects=[AIR_HIT, AIR_HIT] + EFFECTS[1:])
+    def _found(self):
         output = self.root / 'duplicated.json'
         done = subprocess.run(
             [sys.executable, '-m', 'itemscraper.find_duplicated_damage_rows',
@@ -136,8 +134,20 @@ class TheDuplicateFinderReadsEitherKeyTests(_TempRoot):
             cwd=_REPO, capture_output=True, text=True, timeout=120,
             env={key: value for key, value in os.environ.items() if key != 'PYTHONPATH'})
         self.assertEqual(0, done.returncode, done.stderr)
-        self.assertEqual({str(GUST): {'kept': 1, 'seen': '3.7.0.0 -> 3.7.1.0'}},
-                         json.loads(output.read_text(encoding='utf-8')))
+        return json.loads(output.read_text(encoding='utf-8'))
+
+    def test_a_row_the_next_dump_doubles_is_found_across_the_two_keys(self):
+        _dump(self.root, '3.7.0.0', 'effectId')
+        _dump(self.root, '3.7.1.0', 'actionId',
+              effects=[AIR_HIT, dict(AIR_HIT, effectUid=9)] + EFFECTS[1:])
+        self.assertEqual({str(GUST): {'kept': 1, 'seen': '3.7.0.0 -> 3.7.1.0'}}, self._found())
+
+    def test_a_steal_the_next_dump_makes_damage_is_no_copy(self):
+        steal = _instance(AIR_STEAL, 13, 18, element=4, uid=9)
+        _dump(self.root, '3.7.0.0', 'effectId', effects=[AIR_HIT, steal] + EFFECTS[1:])
+        _dump(self.root, '3.7.1.0', 'actionId',
+              effects=[AIR_HIT, dict(steal, effectId=AIR_DAMAGE)] + EFFECTS[1:])
+        self.assertEqual({}, self._found())
 
 
 class TheMonsterSpellTextReadsEitherKeyTests(SimpleTestCase):

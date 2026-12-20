@@ -6840,6 +6840,9 @@ msgstr "Hit in worst element"
 msgid "Hit in one random element"
 msgstr "Hit in one random element"
 
+msgid "Each element hits if one of its cards is drawn"
+msgstr "Each element hits if one of its cards is drawn"
+
 msgid "Drawn at random"
 msgstr "Drawn at random"
 

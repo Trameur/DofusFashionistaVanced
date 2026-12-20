@@ -827,6 +827,17 @@ function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare) {
             }
             var resolvedElement = resolveCompareBestElement(hit.element, stats);
             var resolvedHit = $.extend({}, hit, {element: resolvedElement});
+            if (hit.drawn) {
+                var drawnDamage = 0;
+                $.each(hit.drawn, function(d, roll) {
+                    var landed = $.extend({}, resolvedHit, {min_dam: roll[0], max_dam: roll[0]});
+                    drawnDamage += roll[1] * calculateCompareDamageValue(landed, isCrit, true, spell, stats);
+                });
+                minDamage += drawnDamage;
+                maxDamage += drawnDamage;
+                hitCount += 1;
+                return;
+            }
             minDamage += calculateCompareDamageValue(resolvedHit, isCrit, true, spell, stats);
             maxDamage += calculateCompareDamageValue(resolvedHit, isCrit, false, spell, stats);
             hitCount += 1;

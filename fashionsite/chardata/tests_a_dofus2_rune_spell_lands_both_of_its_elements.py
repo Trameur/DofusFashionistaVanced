@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Huppermage rune spells land both elements on Dofus 2; on Dofus 3 the copied row lands once."""
+"""Huppermage rune spells land two hits: both elements on Dofus 2, the same one twice on Dofus 3."""
 from unittest import mock
 
 from django.test import SimpleTestCase
@@ -109,16 +109,15 @@ class OneCastLandsTheElementsTheTextNamesTests(SimpleTestCase):
                                  [row.element for row in cast.plain_alternatives[0]])
                 self.assertTrue(all(row.min_dam > 0 for row in cast.plain_alternatives[0]))
 
-    def test_dofus3_and_beta_score_the_copied_row_once(self):
+    def test_dofus3_and_beta_score_both_hits_of_their_one_element(self):
         for version in ('dofus3', 'beta'):
             _in_version(self, version)
             for spell_id in RUNE_SPELLS:
                 spell = _spell(version, spell_id)
                 cast = _top_cast(spell)
                 with self.subTest(version=version, spell=spell.name):
-                    self.assertEqual(2, len(spell.effects.elements))
                     self.assertEqual(1, len(cast.plain_alternatives))
-                    self.assertEqual(_named(version, spell_id),
+                    self.assertEqual(_named(version, spell_id) * 2,
                                      [row.element for row in cast.plain_alternatives[0]])
 
 

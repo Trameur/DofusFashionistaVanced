@@ -377,7 +377,9 @@ class TheTurnSpendsTheApItsCastsGiveTests(SimpleTestCase):
     def test_the_turn_counts_no_ap_past_a_supernova(self):
         stats = {'str': 1000, 'cha': 200, 'int': 100, 'agi': 100}
         for version in ('dofus3', 'beta'):
-            spells = castable_spells('Huppermage', TOP, version)
+            # With Telluric Lances the best turn needs no Supernova
+            spells = [spell for spell in castable_spells('Huppermage', TOP, version)
+                      if spell.name != 'Telluric Lances']
             names = [name for name, _damage in _turn(spells, 12, version, stats)[1]]
             gains = ap_back_by_cast(spells, [(name, 0) for name in names])
             with self.subTest(version=version, names=names):

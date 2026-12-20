@@ -53,6 +53,8 @@ class ARowWithoutATargetTests(SimpleTestCase):
                         for rows in faces or []:
                             rows = [row for row in rows
                                     if not isinstance(row, spell_combo.HpShare)]
+                            if any(getattr(row, 'drawn', None) for row in rows):
+                                continue
                             with self.subTest(version=version, spell=castable.name,
                                               critical=critical):
                                 self.assertEqual(

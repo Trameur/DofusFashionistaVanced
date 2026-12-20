@@ -7692,6 +7692,9 @@ msgstr "Coup dans le pire élément"
 msgid "Hit in one random element"
 msgstr "Coup dans un élément au hasard"
 
+msgid "Each element hits if one of its cards is drawn"
+msgstr "Chaque élément frappe si une de ses cartes est piochée"
+
 msgid "Drawn at random"
 msgstr "Tiré au hasard"
 

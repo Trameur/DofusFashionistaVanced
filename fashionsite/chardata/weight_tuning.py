@@ -417,6 +417,8 @@ def visible_damage_share(char_class, level, game_version):
         return None
 
     def worth(effect):
+        if getattr(effect, 'drawn', None):
+            return sum(base * chance for base, chance in effect.drawn)
         return (getattr(effect, 'min_dam', 0) + getattr(effect, 'max_dam', 0)) / 2.0
 
     def per_ap(castable):

@@ -7584,6 +7584,9 @@ msgstr "Golpe en el peor elemento"
 msgid "Hit in one random element"
 msgstr "Golpe en un elemento al azar"
 
+msgid "Each element hits if one of its cards is drawn"
+msgstr "Cada elemento golpea si se roba una de sus cartas"
+
 msgid "Drawn at random"
 msgstr "Elegido al azar"
 

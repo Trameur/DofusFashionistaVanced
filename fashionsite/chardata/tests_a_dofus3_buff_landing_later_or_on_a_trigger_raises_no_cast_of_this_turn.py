@@ -19,6 +19,7 @@ SUBLIMATION = 13684
 GNAW = 13803
 LOVING_ARROWS = 32618
 TRIBAL_PAINTBRUSH = 25866
+INEBRIATION = 12826
 
 WAITING = {
     GOLDEN_AGE: {0: 'later_turn'},
@@ -31,6 +32,7 @@ WAITING = {
                   2: 'water_attack_suffered', 3: 'air_attack_suffered'},
     LOVING_ARROWS: {0: 'initial_ally'},
     TRIBAL_PAINTBRUSH: {24: 'state'},
+    INEBRIATION: {4: 'state'},
 }
 
 CASTERS = (('Feca', BASTION), ('Enutrof', GOLDEN_AGE), ('Enutrof', GOLDRUSH),
@@ -145,13 +147,13 @@ class TheShippedTablesMarkTheWaitingBuffsTests(SimpleTestCase):
                             self.assertTrue(effects[index].element.startswith('buff'),
                                             (version, spell_id, index))
 
-    def test_gnaw_still_counts_its_power(self):
+    def test_gnaw_counts_what_its_cast_gives_and_not_what_each_wound_adds(self):
         for version in VERSIONS:
             with self.subTest(version=version):
                 _in_version(self, version)
                 gnaw = _by_id(version)[GNAW]
                 self.assertFalse(getattr(gnaw, 'waiting_buffs', None))
-                self.assertTrue(Castable(gnaw, 0, False).buff_deltas(1))
+                self.assertEqual({'pow': 80, 'pshdam': 40}, Castable(gnaw, 0, False).buff_deltas(1))
 
 
 class AWaitingBuffRaisesNoCastOfTheTurnTests(SimpleTestCase):

@@ -173,6 +173,27 @@ def _push_per_rank(levels):
     return out if any(out) else None
 
 
+# Pushes that never move the enemy the cast hits, with the French words saying so
+PUSHES_OFF_THE_TARGET_FROM_THE_CARD = {
+    14589: "sur un allié : repousse la cible",   # Eliotrope, Odyssey
+    25860: "repousse les entités au contact de la cible",   # Eniripsa, Turbulent Word
+    13873: "sur un allié : repousse les cibles",   # Foggernaut, Sonar
+    13710: "si la case est ou devient libre",   # Huppermage, Manifestation
+}
+DOFUS2_PUSHES_OFF_THE_TARGET_FROM_THE_CARD = {
+    25860: "à la fin du tour de la cible, repousse les entités à son contact",   # Eniripsa, Turbulent Word
+    13873: "sur un allié : repousse les cibles",   # Foggernaut, Sonar
+    13710: "si la case est ou devient libre",   # Huppermage, Manifestation
+}
+
+
+def _pushes_its_target(spell_id, card, listed):
+    quote = (listed or {}).get(spell_id)
+    if quote is not None and quote not in (card or '').lower():
+        raise ValueError('spell %s no longer says %r' % (spell_id, quote))
+    return quote is None
+
+
 ADD_STATE, REMOVE_STATE = 950, 951
 # Effects 1160 and 2960 cast a spell: dice min is its id, dice max its grade
 CASTS_A_SPELL = (1160, 2960)
@@ -495,6 +516,9 @@ def read_modern(path, tag=None, dump_name='transformed_spells.json'):
                 'crit': _rank_values(levels, 'critical_hit_probability'),
                 'stacks': _rank_values(levels, 'max_stack'),
                 **_push_keys(levels, monsters, pushes_by_spell),
+                **({} if _pushes_its_target(spell.get('ankama_id'), spell.get('description_fr'),
+                                            PUSHES_OFF_THE_TARGET_FROM_THE_CARD)
+                   else {'push': None}),
                 'variant': variant,
             }))
         if spells:
@@ -568,6 +592,9 @@ def read_dofus2(tag):
             'crit': _rank_values(ranks, 'criticalHitProbability'),
             'stacks': _rank_values(ranks, 'maxStack'),
             **_push_keys(_d2o_levels(ranks), monsters, pushes_by_spell),
+            **({} if _pushes_its_target(spell.get('id'), text('fr', spell.get('descriptionId')),
+                                        DOFUS2_PUSHES_OFF_THE_TARGET_FROM_THE_CARD)
+               else {'push': None}),
         })
 
     out = {}

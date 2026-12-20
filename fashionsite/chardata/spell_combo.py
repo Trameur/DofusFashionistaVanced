@@ -852,8 +852,26 @@ def _average(damages):
     return total
 
 
+def _rolls_of(rows):
+    """[(chance, row)] of rows the game draws, each at a base damage it can land."""
+    out = []
+    for row in rows:
+        for base, chance in getattr(row, 'drawn', None) or ():
+            roll = copy.copy(row)
+            roll.min_dam = roll.max_dam = base
+            roll.drawn = None
+            out.append((chance, roll))
+    return out
+
+
 def row_value(rows, stats, critical, is_spell, multiplier, target=None):
     """Mean damage of the rows; on a target, each hit through its version's record."""
+    rolls = _rolls_of(rows)
+    if rolls:
+        return (sum(chance * row_value([roll], stats, critical, is_spell, multiplier, target)
+                    for chance, roll in rolls)
+                + row_value([row for row in rows if not getattr(row, 'drawn', None)],
+                            stats, critical, is_spell, multiplier, target))
     if target is None:
         return (_average(calculate_damage(rows, stats, critical, is_spell)) * multiplier
                 * _reach_factor(stats))
@@ -896,6 +914,12 @@ def _dealt_split(stats, is_spell, multiplier, rules, received=0):
 
 def row_values(rows, stats, critical, is_spell, multiplier, target):
     """(raw, on the target) mean damage of the rows from one pass; a share of HP has no raw part here."""
+    rolls = _rolls_of(rows)
+    if rolls:
+        found = [(chance, row_values([roll], stats, critical, is_spell, multiplier, target)) for chance, roll in rolls]
+        found.append((1, row_values([row for row in rows if not getattr(row, 'drawn', None)],
+                                    stats, critical, is_spell, multiplier, target)))
+        return tuple(sum(chance * values[part] for chance, values in found) for part in (0, 1))
     rules = load_rules(target.version)
     every_roll = needs_every_roll(rules)
     bare, dealt, after, scale = _dealt_split(stats, is_spell, multiplier, rules,
@@ -923,6 +947,21 @@ def row_values(rows, stats, critical, is_spell, multiplier, target):
         total += expected_hit(rolls, target.percent_of(damage.element), rules,
                               target.flat_of(damage.element, critical), dealt, after)
     return raw * multiplier * _reach_factor(stats), total
+
+
+def hands_of(alternative):
+    """[(chance, the rows that land)]; drawn rows land independently here, which is exact for a reader that counts each element apart."""
+    hands = [(1.0, [])]
+    for row in alternative:
+        lands = sum(chance for _base, chance in getattr(row, 'drawn', None) or ())
+        if not lands:
+            hands = [(chance, rows + [row]) for chance, rows in hands]
+            continue
+        hit = copy.copy(row)
+        hit.drawn = [(base, chance / lands) for base, chance in row.drawn]
+        hands = ([(chance * (1 - lands), rows) for chance, rows in hands]
+                 + [(chance * lands, rows + [hit]) for chance, rows in hands])
+    return hands
 
 
 def crit_chance(base_rate, stats, game_version):
@@ -2232,7 +2271,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 return [(odds, [])]
             landed = (alternatives if getattr(spell, 'random_draw', False)
                       else [alternatives[landed_index(spell, raw)]])
-            return [(odds / len(landed), list(hits_of(alternative, critical))) for alternative in landed]
+            return [(odds * chance / len(landed), list(hits_of(rows, critical)))
+                    for alternative in landed for chance, rows in hands_of(alternative)]
 
         def hits_of(alternative, critical):
             scale = every * first
