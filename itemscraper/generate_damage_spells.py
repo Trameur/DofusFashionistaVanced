@@ -5138,4 +5138,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Run as the module ap_given_back imports, which reads the tables main() fills
+    if __spec__ is None:
+        import generate_damage_spells as module
+    else:
+        from itemscraper import generate_damage_spells as module
+    raise SystemExit(module.main())
