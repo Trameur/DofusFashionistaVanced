@@ -1,6 +1,6 @@
 {
   "version": "dofus2",
-  "revision": 2,
+  "revision": 3,
   "verified_on_tag": "2.73.3.14",
   "enabled_stages": [
     "F",
@@ -23,6 +23,7 @@
     "spell_or_weapon": "R",
     "final_damage": "R"
   },
+  "melee_ranged_received": "before_final_damage",
   "tolerance_per_hit": 1,
   "percent_at_or_above_100": "zero",
   "percent_below_0": "amplify",
@@ -161,6 +162,13 @@
       {
         "kind": "client_code",
         "where": "2.73.3.14 DofusInvoker.swf: DamageReceiver.as applyDealtMultiplier l.237-250 multiplies the caster's dealt spell (123) or weapon (122) % and the final damage (107) after the resistances, not DamageSender.as getTotalDamage l.22-68 on the raw roll. Client preview; server equality HYP",
+        "date": "2026-11-24"
+      }
+    ],
+    "melee_ranged_received": [
+      {
+        "kind": "client_code",
+        "where": "2.73.3.14 DofusInvoker.swf: DamageReceiver.as applyDamage l.227-228 and applyDealtMultiplier l.237-250: after the clamp at 0, dealt spell 123 or weapon 122, dealt melee 125 or ranged 120, received spell 141 or weapon 142, received melee 124 or ranged 121, final damage 107, then 1163 buffs, each a multiplication truncated toward zero (tools/Interval.as multiply l.47-52). Client preview; server equality HYP",
         "date": "2026-11-24"
       }
     ]

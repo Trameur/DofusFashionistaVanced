@@ -9241,6 +9241,10 @@ msgid "%(melee)s and %(ranged)s are not counted here: on most casts the caster c
 msgstr "%(melee)s e %(ranged)s não são contados aqui: na maioria dos lançamentos, quem lança escolhe a distância."
 
 #, python-format
+msgid "Counted only on hits that land with their cast: %(stats)s."
+msgstr "Contado apenas no dano causado no momento do lançamento: %(stats)s."
+
+#, python-format
 msgid "Special effects of worn items are not counted here: %(items)s."
 msgstr "Os efeitos especiais dos itens equipados não são contados aqui: %(items)s."
 

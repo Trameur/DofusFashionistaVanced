@@ -31,7 +31,8 @@ from chardata.spell_modifiers import (base_damage_bonus, bonus_stats,
 from chardata.spell_reference import (get_spell_reference, lasting_target_states,
                                       localized, reference_by_spell_id, state_name,
                                       target_state_name)
-from chardata.turn_reach import (MELEE, MIN_DISTANCE, MIXED, RANGED, range_of, turn_distance,
+from chardata.turn_reach import (DEALT_AT, HIT_REACH, MELEE, MIN_DISTANCE, MIXED, RANGED, at_reach,
+                                 dealt_at_reach, deals_damage, range_of, received_at_reach, turn_distance,
                                  turn_reach, within_reach)
 from chardata.util import get_char_encoded_or_raise, get_char_or_raise, set_response
 from chardata.weapon_forge_text import conversion_lines
@@ -108,6 +109,11 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                                                       modifiers.get(spell_id))
             web_digest['variant_partner'] = partenaires.get(spell_id)
             digests.append(web_digest)
+    reach_percents = _reach_percents(char, solution, game_version, modifiers)
+    for web_digest in digests:
+        percents = reach_percents.get(web_digest.get('canonical', WEAPON_REACH))
+        if percents:
+            web_digest['reach_percent'] = percents
     # Local import: solution_view imports _best_combo from here
     from chardata.solution_view import pieces_above_the_character_level
     hors_niveau = pieces_above_the_character_level(char, solution)
@@ -475,10 +481,37 @@ def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
     return castable
 
 
+WEAPON_REACH = object()
+
+
+def _reach_percents(char, solution, game_version, modifiers):
+    """{spell name, or WEAPON_REACH: [% per rank]} the spell table raises a hit by, as the best turn does: only what its reach keeps, {} in a Mixed turn."""
+    from chardata.spell_combo import castable_spells
+    reach, distance = turn_reach(char), turn_distance(char)
+    stats = at_reach(dict(solution.get_stats_total()), reach, game_version)
+    percent = dealt_at_reach(stats)
+    if not percent:
+        return {}
+    names = {spell.name: len(spell.level_req) for spell
+             in get_damage_spells_for_version(game_version).get(char.char_class, [])}
+    ranks = max(names.values(), default=0)
+    found = {name: [0] * ranks for name in names}
+    for rank in range(ranks):
+        castables = castable_spells(char.char_class, char.level, game_version,
+                                    levels=dict.fromkeys(names, rank), modifiers=modifiers)
+        for castable in within_reach(castables, reach, distance, range_of(stats)):
+            if castable.name in found and deals_damage(castable):
+                found[castable.name][rank] = percent
+    if _weapon_castable(solution, reach, distance) is not None:
+        found[WEAPON_REACH] = [percent] * len(DAMAGE_TYPES)
+    return found
+
+
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
-                boosts=None, per_spell=False, same_casts_on=(), count_turns=False):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP."""
+                boosts=None, per_spell=False, same_casts_on=(), count_turns=False,
+                count_reach=True):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -497,6 +530,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
     reach, distance = turn_reach(char), turn_distance(char)
+    if count_reach:
+        stats = at_reach(stats, reach, game_version)
     spells = within_reach(castable_spells(char.char_class, char.level, game_version,
                                           levels=levels,
                                           modifiers=worn_spell_modifiers(solution,
@@ -640,7 +675,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         on_target = _target_fields(
             target, shown_total,
             _burst_total(stats, spells, raw_order, standing, game_version)
-            if raw_order else 0)
+            if raw_order else 0, HIT_REACH in stats)
         if per_spell:
             try:
                 on_target['per_spell'] = _per_spell_damage(
@@ -672,7 +707,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                          else 'picked']),
             # standing holds the buffs really in force, not every ticked box
             'buff_note': str(_BUFF_NOTES['on' if standing else 'off']),
-            'melee_note': _melee_note(stats),
+            'melee_note': _melee_note(stats, target),
             'reach': reach,
             'reach_note': _reach_note(reach, distance),
             'item_effects_note': _item_effects_note([solution], game_version),
@@ -895,8 +930,8 @@ def _best_defense(char, solution, game_version, search=True):
             'ap_available': ap}
 
 
-def _target_fields(target, total, raw_total):
-    """The payload fields a target adds: who it is, the raw total, what is counted and what is not."""
+def _target_fields(target, total, raw_total, reach_counted=False):
+    """The payload fields a target adds: who it is, the raw total, what is counted and what is not; reach_counted when the turn is made at one reach."""
     from chardata.targets import ELEMENTS
     from fashionistapulp.combat.rules import load_rules
     rules = load_rules(target.version)
@@ -916,7 +951,7 @@ def _target_fields(target, total, raw_total):
         uncounted.append('%s %s' % (_TARGET_FIELD_LABELS['push_damage_reduction'],
                                     target.push_flat))
     if target.kind == 'build':
-        uncounted += _build_uncounted(target)
+        uncounted += _build_uncounted(target, reach_counted)
     not_counted = []
     if uncounted:
         not_counted.append(str(_NOT_COUNTED_NOTE) % {'values': ', '.join(uncounted)})
@@ -959,10 +994,11 @@ def _target_fields(target, total, raw_total):
     }
 
 
-def _build_uncounted(target):
-    """The '<label> <value>' lines of a build target no stage counts: received melee, ranged and weapon %, and PvP lines its version does not add."""
+def _build_uncounted(target, reach_counted=False):
+    """The '<label> <value>' lines of a build target no stage counts: received weapon %, melee and ranged % unless the turn is made at one reach, and PvP lines its version does not add."""
     lines = ['%s %s' % (_TARGET_FIELD_LABELS[key], value)
-             for key, value in zip(_RECEIVED_KEYS, target.received or ()) if value]
+             for key, value in zip(_RECEIVED_KEYS, target.received or ())
+             if value and not (reach_counted and key in _RECEIVED_AT)]
     if not target.counts_pvp():
         for keys, values in ((_PVP_PERCENT_KEYS, target.pvp_percent),
                              (_PVP_FLAT_KEYS, target.pvp_flat)):
@@ -1002,12 +1038,17 @@ def _limit_notes(spells, order, times_cast, ap):
     return notes
 
 
-def _melee_note(stats):
-    """The % melee and % ranged sentence, or '' when the build has neither."""
+def _melee_note(stats, target=None):
+    """The sentence on % melee and % ranged: which ones a turn made at one reach counts, else that the build's are not counted; '' when there is none."""
+    if HIT_REACH in stats:
+        counted = [str(_REACH_STATS[stats[HIT_REACH]])] if dealt_at_reach(stats) else []
+        if target is not None and received_at_reach(stats, target):
+            key = _RECEIVED_AT[0 if stats[HIT_REACH] == MELEE else 1]
+            counted.append(str(_TARGET_FIELD_LABELS[key]))
+        return str(_REACH_COUNTED_NOTE) % {'stats': ', '.join(counted)} if counted else ''
     if not any(stats.get(cle) for cle in _UNCOUNTED_STATS):
         return ''
-    return str(_MELEE_NOTE) % {'melee': _('% Melee Damage'),
-                               'ranged': _('% Ranged Damage')}
+    return str(_MELEE_NOTE) % {'melee': _REACH_STATS[MELEE], 'ranged': _REACH_STATS[RANGED]}
 
 
 def _item_effects_note(solutions, game_version):
@@ -1865,11 +1906,14 @@ _DELAYED_LABELS = {
                          'on the entities next to it'),
 }
 
-# calculate_damage never applies % melee or % ranged
+_REACH_STATS = {MELEE: _lazy('% Melee Damage'), RANGED: _lazy('% Ranged Damage')}
+
 _MELEE_NOTE = _lazy('%(melee)s and %(ranged)s are not counted here: on most '
                     'casts the caster chooses the range.')
 
-_UNCOUNTED_STATS = ('permedam', 'perrandam')
+_REACH_COUNTED_NOTE = _lazy('Counted only on hits that land with their cast: %(stats)s.')
+
+_UNCOUNTED_STATS = tuple(DEALT_AT.values())
 
 _REACH_NOTES = {
     RANGED: _lazy('Ranged turn: spells with a range of 1 or less and melee weapons are left '
@@ -1959,7 +2003,8 @@ _TARGET_FIELD_LABELS = {
     'pvpneutres': _lazy('Neutral Resist in PVP'),
 }
 
-_RECEIVED_KEYS = ('respermee', 'resperran', 'resperwea')
+_RECEIVED_AT = ('respermee', 'resperran')
+_RECEIVED_KEYS = _RECEIVED_AT + ('resperwea',)
 _PVP_PERCENT_KEYS = ('pvpearthresper', 'pvpfireresper', 'pvpwaterresper', 'pvpairresper',
                      'pvpneutresper')
 _PVP_FLAT_KEYS = ('pvpearthres', 'pvpfireres', 'pvpwaterres', 'pvpairres', 'pvpneutres')

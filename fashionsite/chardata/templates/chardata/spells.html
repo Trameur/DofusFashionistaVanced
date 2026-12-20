@@ -892,7 +892,7 @@
         return value * (100 + (finalHeals || 0)) / 100;
     }
 
-    function calculateFinalDamageValue(damageHit, isCrit, isMin, spell) {
+    function calculateFinalDamageValue(damageHit, isCrit, isMin, spell, reachPercent) {
         var totalStats = getTotalStats(spell);
 
         var mainStat = {neut: 'str', earth: 'str', fire: 'int', water: 'cha', air: 'agi'}
@@ -937,6 +937,9 @@
         if ((spell.type != 'weapon' && spell.type != 'weapon_non_mageable') && (!damageHit.heals)) {
             finalDamage *= (100 + totalStats['perspedam']) / 100;
         }  
+        if (reachPercent && !damageHit.heals) {
+            finalDamage *= Math.max(100 + reachPercent, 0) / 100;
+        }
         return Math.round(finalDamage);
     }
     
@@ -987,8 +990,9 @@
         return true;
     }
     
-    function calculateFinalDamage(spell, damage, isCrit) {
+    function calculateFinalDamage(spell, damage, isCrit, rank) {
         var totalStats = getTotalStats(spell);
+        var reachPercent = (spell.reach_percent || [])[rank] || 0;
         var result = [];
         $.each(damage, function(i, d) {
             if (d.element.indexOf("buff") != -1 || NON_DAMAGE_ELEMENTS[d.element]) {
@@ -996,8 +1000,9 @@
             } else {
                 var resolvedElement = resolveBestElement(d.element, totalStats);
                 var resolvedHit = $.extend({}, d, {element: resolvedElement});
-                result.push({min_dam: calculateFinalDamageValue(resolvedHit, isCrit, true, spell),
-                             max_dam: calculateFinalDamageValue(resolvedHit, isCrit, false, spell),
+                var raisedBy = reachPercent && !whatRowWaitsFor(spell, i, isCrit) ? reachPercent : 0;
+                result.push({min_dam: calculateFinalDamageValue(resolvedHit, isCrit, true, spell, raisedBy),
+                             max_dam: calculateFinalDamageValue(resolvedHit, isCrit, false, spell, raisedBy),
                              element: resolvedElement,
                              steals: d.steals,
                              heals: d.heals});
@@ -1098,7 +1103,7 @@
     }
 
     function getHits(spell, damage, isCrit, rank) {
-        var finalDamage = calculateFinalDamage(spell, damage, isCrit);
+        var finalDamage = calculateFinalDamage(spell, damage, isCrit, rank);
         var table = $("<table width='100%'></table>");
         if (spell.aggregates != null){
             aggregates = aggregatesWithRowsThatAlwaysLand(spell, isCrit, rank);

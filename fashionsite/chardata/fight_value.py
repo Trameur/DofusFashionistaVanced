@@ -87,7 +87,8 @@ def _taken(aim, build):
 def read_fight(char, solution, aim):
     """The Fight of a set: its best turn on the monster and the monster's strongest turn on it."""
     from chardata.spells_view import _best_combo
-    combo = _best_combo(char, solution, char.game_version, note_without_buffs=False, target=aim.target)
+    combo = _best_combo(char, solution, char.game_version, note_without_buffs=False, target=aim.target,
+                        count_reach=False)
     totals = solution.get_stats_total()
     return Fight(combo['total'] if combo else 0, _taken(aim, build_target(char, solution, char.game_version)),
                  totals.get('hp', 0), effective_hp(totals), totals.get('range', 0))

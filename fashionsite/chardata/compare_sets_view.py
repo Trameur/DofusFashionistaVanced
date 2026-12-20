@@ -289,6 +289,7 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
     A dict passed as later is filled with the damage each set lands on a later turn, which the value leaves out."""
     valeurs = {}
     combos = []
+    names = []
     for build in builds:
         try:
             set_current_game_version(game_version)
@@ -307,13 +308,17 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
             later[build.id] = (combo.get('later_total') or 0) if combo else 0
         if combo:
             combos.append(combo)
+            names.append(build.name)
     note = ''
     if combos:
         # Same notes as the spells page; no buff or level is picked here.
         # The build-dependent ones cover every set that has a total.
         first_combo = combos[0]
-        melee_note = next((combo['melee_note'] for combo in combos
-                           if combo.get('melee_note')), '')
+        melee_notes = [(name, combo['melee_note']) for name, combo in zip(names, combos)
+                       if combo.get('melee_note')]
+        melee_note = melee_notes[0][1] if melee_notes else ''
+        if any(note != melee_note for _name, note in melee_notes):
+            melee_note = ' '.join('%s: %s' % entry for entry in melee_notes)
         reach_notes = {combo.get('reach_note') or '' for combo in combos}
         reach_note = reach_notes.pop() if len(reach_notes) == 1 else ''
         effects_note = _item_effects_note(
@@ -327,7 +332,8 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
                                           first_combo.get('crit_failure_note'))
                         if part)
         if target is not None:
-            note = ' '.join(part for part in (note,) + _target_notes(first_combo) if part)
+            note = ' '.join(part for part in (note,) + _target_notes(
+                max(combos, key=lambda combo: len(' '.join(combo.get('not_counted') or ())))) if part)
     # Diff is set 2 minus set 1, like the other tables
     diff = None
     if len(builds) == 2:

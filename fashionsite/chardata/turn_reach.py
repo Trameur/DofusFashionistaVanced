@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from chardata.char_blobs import read_char_blob
 from chardata.spell_reference import get_spell_reference
+from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.game_versions import get_game_version
 from fashionistapulp.structure import get_current_game_version, get_structure
 
@@ -19,6 +20,10 @@ REACHES = (RANGED, MIXED, MELEE)
 OPTION = 'turn_reach'
 DISTANCE_OPTION = 'turn_distance'
 LABELS = ((RANGED, _('Ranged')), (MIXED, _('Mixed')), (MELEE, _('Melee')))
+
+# Not a stat: the reach every hit landing with its cast is made at
+HIT_REACH = 'hit_reach'
+DEALT_AT = {MELEE: 'permedam', RANGED: 'perrandam'}
 
 _DAMAGE_FIELDS = ('plain_alternatives', 'crit_alternatives', 'waiting_plain', 'waiting_crit',
                   'delayed_plain', 'delayed_crit')
@@ -109,6 +114,34 @@ def turn_distance(char):
         return MIN_DISTANCE
     return (read_distance(options.get(DISTANCE_OPTION), getattr(char, 'game_version', None))
             or MIN_DISTANCE)
+
+
+def at_reach(stats, reach, game_version):
+    """The stats, marked with the reach of the turn so its hits count % Melee or % Ranged; unmarked when Mixed or when the version's record does not count them."""
+    rules = load_rules(game_version)
+    if reach not in DEALT_AT or rules is None or rules.melee_ranged_received() is None:
+        return stats
+    return dict(stats, **{HIT_REACH: reach})
+
+
+def without_reach(stats):
+    """The stats a hit landing after its cast reads: the distance is no longer known."""
+    if HIT_REACH not in stats:
+        return stats
+    return {key: value for key, value in stats.items() if key != HIT_REACH}
+
+
+def dealt_at_reach(stats):
+    """The % the caster's hits gain at the reach the stats are marked with, 0 when unmarked."""
+    return stats.get(DEALT_AT.get(stats.get(HIT_REACH)), 0) or 0
+
+
+def received_at_reach(stats, target):
+    """The % a build target resists at the reach the stats are marked with, 0 when unmarked."""
+    reach = stats.get(HIT_REACH)
+    if reach is None or not target.received:
+        return 0
+    return target.received[0 if reach == MELEE else 1]
 
 
 def range_of(stats):

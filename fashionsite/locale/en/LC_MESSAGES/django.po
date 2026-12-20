@@ -8340,6 +8340,10 @@ msgid "%(melee)s and %(ranged)s are not counted here: on most casts the caster c
 msgstr ""
 
 #, python-format
+msgid "Counted only on hits that land with their cast: %(stats)s."
+msgstr ""
+
+#, python-format
 msgid "Special effects of worn items are not counted here: %(items)s."
 msgstr ""
 

@@ -44,7 +44,8 @@ from chardata.spell_buffs import (_buff_share, _buff_value, _decide_spell_level,
 from chardata.spell_modifiers import (SpellModifier, base_damage_bonus,
                                       bonus_stats, modified_cast, modified_range, raised_row)
 from chardata.spell_variants import variant_of
-from chardata.turn_reach import MIN_DISTANCE, MIXED, range_of, within_reach
+from chardata.turn_reach import (HIT_REACH, MIN_DISTANCE, MIXED, dealt_at_reach, range_of,
+                                 received_at_reach, within_reach, without_reach)
 
 MAX_CASTS = 8
 CEILING_SCORES = 4096
@@ -680,6 +681,7 @@ def recast_alternatives(castable, cast):
 def _late_landed(castable, alternatives, stats, critical, multiplier, target=None):
     """(scored, late) of the alternative a cast lands, the one _damage_of takes; on a target, its values there."""
     late = getattr(castable, 'late_by_effect', None) or {}
+    later_stats = without_reach(stats)
     totals = []
     landed = []
     for alternative in alternatives or []:
@@ -688,12 +690,13 @@ def _late_landed(castable, alternatives, stats, critical, multiplier, target=Non
         on_total = 0.0
         on_delayed = 0.0
         for effect in alternative:
-            value = _row_worth(effect, stats, critical, castable.is_spell, multiplier)
+            own = later_stats if id(effect) in late else stats
+            value = _row_worth(effect, own, critical, castable.is_spell, multiplier)
             total += value
             if id(effect) in late:
                 delayed += value
             if target is not None:
-                value = _row_worth(effect, stats, critical, castable.is_spell, multiplier,
+                value = _row_worth(effect, own, critical, castable.is_spell, multiplier,
                                    target)
                 on_total += value
                 if id(effect) in late:
@@ -852,12 +855,18 @@ def _average(damages):
 def row_value(rows, stats, critical, is_spell, multiplier, target=None):
     """Mean damage of the rows; on a target, each hit through its version's record."""
     if target is None:
-        return _average(calculate_damage(rows, stats, critical, is_spell)) * multiplier
+        return (_average(calculate_damage(rows, stats, critical, is_spell)) * multiplier
+                * _reach_factor(stats))
     return row_values(rows, stats, critical, is_spell, multiplier, target)[1]
 
 
-def _dealt_split(stats, is_spell, multiplier, rules):
-    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls) of the caster's dealt multipliers under this record."""
+def _reach_factor(stats):
+    """What the % Melee or % Ranged Damage of the turn's reach multiplies a hit by."""
+    return max(100 + dealt_at_reach(stats), 0) / 100.0
+
+
+def _dealt_split(stats, is_spell, multiplier, rules, received=0):
+    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls) of the caster's dealt multipliers under this record; received is the % the target resists at the turn's reach."""
     dealt = []
     after = []
     bare = stats
@@ -867,22 +876,30 @@ def _dealt_split(stats, is_spell, multiplier, rules):
         bare = dict(stats)
         bare[key] = 0
         (dealt if place == 'R' else after).append(100 + stats[key])
+    reached = dealt_at_reach(stats)
+    if reached:
+        dealt.append(100 + reached)
+    resisted = [100 - received] if received else []
+    if rules.melee_ranged_received() == 'before_final_damage':
+        dealt += resisted
+        resisted = []
     place = rules.dealt_place('final_damage')
     if place == 'X':
-        return bare, tuple(dealt), tuple(after), multiplier
+        return bare, tuple(dealt + resisted), tuple(after), multiplier
     if multiplier == final_multiplier(stats):
         factors = [100 + stats.get('final', 0), 100 - stats.get('negfinal', 0)]
     else:
         factors = [round(multiplier * 100, 9)]
     (dealt if place == 'R' else after).extend(factor for factor in factors if factor != 100)
-    return bare, tuple(dealt), tuple(after), 1.0
+    return bare, tuple(dealt + resisted), tuple(after), 1.0
 
 
 def row_values(rows, stats, critical, is_spell, multiplier, target):
     """(raw, on the target) mean damage of the rows from one pass; a share of HP has no raw part here."""
     rules = load_rules(target.version)
     every_roll = needs_every_roll(rules)
-    bare, dealt, after, scale = _dealt_split(stats, is_spell, multiplier, rules)
+    bare, dealt, after, scale = _dealt_split(stats, is_spell, multiplier, rules,
+                                             received_at_reach(stats, target))
     raw = 0
     total = 0.0
     for row in rows:
@@ -905,7 +922,7 @@ def row_values(rows, stats, critical, is_spell, multiplier, target):
                          * scale for step in range(span + 1)]
         total += expected_hit(rolls, target.percent_of(damage.element), rules,
                               target.flat_of(damage.element, critical), dealt, after)
-    return raw * multiplier, total
+    return raw * multiplier * _reach_factor(stats), total
 
 
 def crit_chance(base_rate, stats, game_version):
@@ -1619,6 +1636,7 @@ def conditional_extras(stats, spells, order, crit=False, standing=None,
     for name in cast_names:
         counts[name] = counts.get(name, 0) + 1
     standing = standing or {}
+    stats = without_reach(stats)
     as_cast = [(name, cast) for name, (cast, _seen) in zip(cast_names,
                                                           counter_views_by_cast(spells, order))]
     buffed = _add_cast_buffs(dict(stats), as_cast, by_name, standing)
@@ -2139,6 +2157,15 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         multiplier = final_multiplier(buffed)
         every, first = taken_factors(counts, pending)
         late = getattr(spell, 'late_by_effect', None) or {}
+        later_stats = without_reach(buffed)
+
+        def rows_by_stats(alternative):
+            """[(rows, the stats they read)]: apart when some land after the cast of a turn at one reach."""
+            rows = [effect for effect in alternative if not isinstance(effect, HpShare)]
+            if HIT_REACH not in buffed or not late:
+                return [([copy.copy(effect) for effect in rows], buffed)]
+            return [([copy.copy(effect) for effect in rows if (id(effect) in late) == later], own)
+                    for later, own in ((False, buffed), (True, later_stats))]
 
         def raised(alternative, critical, on=None):
             """(scaled, shares of HP) of the alternative's rows, the hits now under the debuffs."""
@@ -2147,17 +2174,18 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             ending_factor = first
             for effect in alternative:
                 share = isinstance(effect, HpShare)
+                own = later_stats if id(effect) in late else buffed
                 if share:
                     value = effect.damage(buffed)
                 else:
-                    value = row_value([copy.copy(effect)], buffed, critical, spell.is_spell, 1.0)
+                    value = row_value([copy.copy(effect)], own, critical, spell.is_spell, 1.0)
                 scale = 1.0
                 if value > 0 and id(effect) not in late:
                     scale = every * ending_factor
                     value *= scale
                     ending_factor = 1.0
                 if on is not None:
-                    fixed += _row_worth(effect, buffed, critical, spell.is_spell, multiplier,
+                    fixed += _row_worth(effect, own, critical, spell.is_spell, multiplier,
                                         on) * scale
                 elif share:
                     fixed += value
@@ -2175,13 +2203,14 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                         scaled, fixed = raised(alternative, critical)
                         raw.append(scaled * multiplier + fixed)
                     continue
-                rows = [copy.copy(effect) for effect in alternative
-                        if not isinstance(effect, HpShare)]
                 if raw is None:
-                    gains.append(row_value(rows, buffed, critical, spell.is_spell, multiplier, on)
+                    gains.append(sum(row_value(rows, own, critical, spell.is_spell, multiplier, on)
+                                     for rows, own in rows_by_stats(alternative))
                                  + _hp_share_damage(alternative, buffed, on))
                     continue
-                plain, landed = row_values(rows, buffed, critical, spell.is_spell, multiplier, on)
+                plain, landed = map(sum, zip(*(
+                    row_values(rows, own, critical, spell.is_spell, multiplier, on)
+                    for rows, own in rows_by_stats(alternative))))
                 gains.append(landed + _hp_share_damage(alternative, buffed, on))
                 raw.append(plain + _hp_share_damage(alternative, buffed))
             return gains

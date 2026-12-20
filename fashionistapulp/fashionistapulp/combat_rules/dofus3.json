@@ -1,6 +1,6 @@
 {
   "version": "dofus3",
-  "revision": 5,
+  "revision": 6,
   "verified_on_tag": "3.8.2.5",
   "enabled_stages": [
     "F",
@@ -23,6 +23,7 @@
     "spell_or_weapon": "R",
     "final_damage": "R"
   },
+  "melee_ranged_received": "after_final_damage",
   "tolerance_per_hit": 1,
   "percent_at_or_above_100": "zero",
   "percent_below_0": "amplify",
@@ -45,7 +46,7 @@
   ],
   "base_erosion_percent": "unknown",
   "shield_rules": "1040 = the dice; 1039 = round half to even(max HP x pct/100); 1020 = round half to even(caster level x pct/100); no characteristic raises a shield; stacking and duration are not in the source",
-  "melee_rule": "unknown",
+  "melee_rule": "distance at the hit: melee when the attacker is 0 or 1 cell from the target, ranged at 2 or more cells; the same split on the dealt and received sides, spells and weapons alike; not the spell's range",
   "monster_keyword_meanings": "unknown",
   "sources": {
     "P": [
@@ -70,7 +71,7 @@
     "R": [
       {
         "kind": "client_code",
-        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107; 125/120, 150, the received % and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120 and 124/121; 150, 141/142 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-10"
       }
     ],
@@ -156,6 +157,20 @@
         "kind": "client_code",
         "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): DamageUtils at 0x182867C10, both percents through the half to even rounding helper. Client damage preview (DamageUtils.cs, ReceivedDamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-17"
+      }
+    ],
+    "melee_rule": [
+      {
+        "kind": "ankama_text",
+        "where": "itemscraper/raw/3.8.2.5/en.json and fr.json, texts 1142414 and 1142404 (damage on entities 0 to 1 cell away is raised by Melee Damage, 2 or more cells away by Ranged Damage) and 1095536 and 1095534 (the same split for the resistances); no text names an exception for weapons, glyphs, traps or poisons",
+        "date": "2026-12-20"
+      }
+    ],
+    "melee_ranged_received": [
+      {
+        "kind": "client_code",
+        "where": "Release client 3.8.2.5 GameAssembly.dll (sha1 33b17b59c1157ef1e2c02ef7ab93f94766e024b8, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120 and 124/121; 150, 141/142 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
       }
     ]
   }
