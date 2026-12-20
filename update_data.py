@@ -36,6 +36,7 @@ Pipeline steps:
     spells/states       store_spell_states.py -> spell_states/dofus3.json
     spells/constants    generate_damage_spells.py -> dofus_constants.py
     spells/defense      generate_defense_spells.py -> defense_rows/dofus3.json
+    spells/summons      store_summon_damage.py -> summon_damage/dofus3.json
     spells/tooltips     store_spell_tooltips.py -> spell_tooltips (what a named spell does)
     spells/modifiers    store_spell_modifiers.py -> spell_modifiers/dofus3.json
     spell-images        download_spell_images.py  -> static spell icons
@@ -368,6 +369,10 @@ def main() -> None:
         ])
         step("spells/defense", [
             PY, "-m", "itemscraper.generate_defense_spells",
+            "--game-version", "dofus3", "--tag", version,
+        ])
+        step("spells/summons", [
+            PY, "-m", "itemscraper.store_summon_damage",
             "--game-version", "dofus3", "--tag", version,
         ])
         # Item spell tooltips, needs the spell archive and the item db

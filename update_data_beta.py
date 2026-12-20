@@ -39,6 +39,7 @@ Pipeline steps:
     spells/states       store_spell_states.py -> spell_states/beta.json
     spells/constants    generate_damage_spells.py -> dofus_constants_beta.py
     spells/defense      generate_defense_spells.py -> defense_rows/beta.json
+    spells/summons      store_summon_damage.py -> summon_damage/beta.json
     spells/tooltips     store_spell_tooltips.py -> spell_tooltips (what a named spell does)
     spells/modifiers    store_spell_modifiers.py -> spell_modifiers/beta.json
     spell-images        download_spell_images.py  -> static spell icons
@@ -430,6 +431,10 @@ def main() -> None:
         step("spells/defense", [
             PY, "-m", "itemscraper.generate_defense_spells",
             "--game-version", "beta", "--tag", version,
+        ])
+        step("spells/summons", [
+            PY, "-m", "itemscraper.store_summon_damage",
+            "--game-version", "beta", "--tag", version, "--raw-dir", str(raw_dir),
         ])
         # Tooltips for spells named by items; needs the spells and the item db
         step("spells/tooltips", [

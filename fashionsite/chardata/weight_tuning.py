@@ -396,27 +396,58 @@ def _english(entry):
     return ((entry.get('description') or {}).get('en') or '').lower()
 
 
+def gate_characteristic(level, game_version):
+    """What the gear of the reference set of store_default_elements gives its main characteristic at the nearest of its
+    levels, None when neither the version nor its main game has the set."""
+    from chardata.default_elements import default_elements_table, nearest_level
+    from fashionistapulp.game_versions import main_game
+    for owner in (game_version, main_game(game_version)):
+        gear = default_elements_table(owner).get('gear')
+        if gear:
+            return gear[str(nearest_level([int(key) for key in gear], level))]['char']
+    return None
+
+
 def visible_damage_share(char_class, level, game_version):
     """Share of the class's damage per AP that best_turn evaluates, None when the data cannot price all of it.
 
-    The rest is what the data holds but the turn leaves out: bombs, traps and glyphs, which wait, and the spells the
-    turn cannot cast. A summon that hits has no rows in the data, so the share is unknown.
+    The rest is what the data holds but the turn leaves out: bombs, traps and glyphs, which wait, the spells the turn
+    cannot cast, and what one summon of each summoning spell lands on one target in one of its turns.
+
+    Both sides are priced on the same character: gate_characteristic in every element, no Power, no flat damage, no
+    critical hit. A summon fights with its own characteristics at that level plus the share the game gives it of those.
+    A share of HP is not raised by a characteristic and keeps its percentage as its worth.
+
+    A summon the game files do not settle leaves the share unknown when the damage data has no rows for its spell
+    (_unpriced_summons), or when counting it for nothing and for the most it can land fall on two sides of BLIND_SHARE.
+    Otherwise it counts for the most it can land. The rows a summoning spell has of its own count once.
     """
     from chardata.spell_buffs import get_damage_spells_for_version
-    from chardata.spell_combo import (BOOSTED_COPIES, Castable, _chosen_level, cast_cost, castable_spells,
+    from chardata.spell_combo import (BOOSTED_COPIES, Castable, HpShare, _chosen_level, cast_cost, castable_spells,
                                       landed_index, recast_alternatives, summon_only_spells)
     from chardata.spell_reference import get_spell_reference
+    from chardata.summon_damage import summoned_damage_per_ap
+    from fashionistapulp.dofus_constants import raised_by_percent
     entries = (get_spell_reference(game_version) or {}).get(char_class)
     spells = (get_damage_spells_for_version(game_version) or {}).get(char_class) or []
-    if not entries:
-        return None
-    if _unpriced_summons(entries, {spell.spell_id for spell in spells}):
+    characteristic = gate_characteristic(level, game_version)
+    if not entries or characteristic is None:
         return None
 
     def worth(effect):
+        raised = 0 if isinstance(effect, HpShare) else characteristic
         if getattr(effect, 'drawn', None):
-            return sum(base * chance for base, chance in effect.drawn)
-        return (getattr(effect, 'min_dam', 0) + getattr(effect, 'max_dam', 0)) / 2.0
+            return sum(raised_by_percent(base, raised) * chance for base, chance in effect.drawn)
+        return (raised_by_percent(getattr(effect, 'min_dam', 0), raised)
+                + raised_by_percent(getattr(effect, 'max_dam', 0), raised)) / 2.0
+
+    own_rows = {}
+
+    def note_rows(castable):
+        rows = [effect for alternative in castable.plain_alternatives or castable.alternatives or []
+                for effect in alternative] + [effect for effect, _trigger in castable.waiting_plain or []]
+        own_rows.setdefault(castable.spell_id, set()).update(
+            (row.min_dam, row.max_dam) for row in rows if not getattr(row, 'heals', False))
 
     def per_ap(castable):
         """What a cast is worth per AP, as (landing now, waiting).
@@ -451,6 +482,7 @@ def visible_damage_share(char_class, level, game_version):
     evaluated = set()
     for castable in castable_spells(char_class, level, game_version):
         evaluated.add(castable.spell_id)
+        note_rows(castable)
         landed, later = per_ap(castable)
         seen += landed
         waiting += later
@@ -458,9 +490,23 @@ def visible_damage_share(char_class, level, game_version):
         if (spell.spell_id in evaluated or not spell.casting or level < spell.level_req[0]
                 or spell.spell_id in summon_only_spells(game_version)):
             continue
-        landed, later = per_ap(Castable(spell, _chosen_level(None, spell, level), False))
+        castable = Castable(spell, _chosen_level(None, spell, level), False)
+        note_rows(castable)
+        landed, later = per_ap(castable)
         waiting += landed + later
-    return seen / (seen + waiting) if seen + waiting else None
+
+    summoner = dict.fromkeys(('strength', 'intelligence', 'chance', 'agility'), characteristic)
+    summoned = {entry['id']: summoned_damage_per_ap(game_version, entry['id'], level, summoner,
+                                                    own_rows.get(entry['id'], ())) for entry in entries}
+    if (any(not summoned[entry['id']][0] for entry in _unpriced_summons(entries, {spell.spell_id for spell in spells}))
+            or any(most is None for _least, most in summoned.values())):
+        return None
+    shares = [seen / (seen + waiting + left_out) if seen + waiting + left_out else None
+              for left_out in (sum(least for least, _most in summoned.values()),
+                               sum(most for _least, most in summoned.values()))]
+    if shares[0] is None:
+        return None
+    return shares[1] if (shares[0] < BLIND_SHARE) == (shares[1] < BLIND_SHARE) else None
 
 
 # The door

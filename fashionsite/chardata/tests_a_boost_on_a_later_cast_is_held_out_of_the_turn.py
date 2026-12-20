@@ -250,14 +250,20 @@ class TheBlindGatePricesABoostedCastByItsBoostTests(SimpleTestCase):
                 mock.patch('chardata.spell_combo.castable_spells', return_value=[cast]):
             return tuning.visible_damage_share('Cls', 200, 'dofus3')
 
+    def _hit(self, base):
+        from chardata.weight_tuning import gate_characteristic
+        from fashionistapulp.dofus_constants import raised_by_percent
+        return float(raised_by_percent(base, gate_characteristic(200, 'dofus3')))
+
     def test_a_boosted_later_cast_waits_for_its_boost_alone(self):
-        self.assertAlmostEqual(30.0 / 40.0, self._share([('later_cast_2_turns', 10)]))
+        self.assertAlmostEqual(self._hit(30) / self._hit(40), self._share([('later_cast_2_turns', 10)]))
 
     def test_each_later_cast_adds_its_own_boost(self):
-        self.assertAlmostEqual(30.0 / 50.0, self._share([('later_cast_1_turn', 10), ('later_cast_2_turns', 10)]))
+        self.assertAlmostEqual(self._hit(30) / (2 * self._hit(40) - self._hit(30)),
+                               self._share([('later_cast_1_turn', 10), ('later_cast_2_turns', 10)]))
 
     def test_a_telefrag_copy_waits_for_its_boost_alone(self):
-        self.assertAlmostEqual(30.0 / 42.0, self._share([('on_a_telefrag_target', 12)]))
+        self.assertAlmostEqual(self._hit(30) / self._hit(42), self._share([('on_a_telefrag_target', 12)]))
 
     def test_a_row_of_another_trigger_still_waits_whole(self):
-        self.assertAlmostEqual(30.0 / 70.0, self._share([('trap', 10)]))
+        self.assertAlmostEqual(self._hit(30) / (self._hit(30) + self._hit(40)), self._share([('trap', 10)]))

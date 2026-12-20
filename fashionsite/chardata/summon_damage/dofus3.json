@@ -1,0 +1,3153 @@
+{
+ "percent_per_level": 1,
+ "spells": {
+  "12744": {
+   "name": "Voracious Sword",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 15,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 4,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 0,
+          "max": 10,
+          "min": 8
+         }
+        ],
+        "spell": 29795
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 10,
+          "min": 8
+         }
+        ],
+        "spell": 12705
+       }
+      ],
+      "monster": 434,
+      "monster_name": "Voracious Sword",
+      "stats": {
+       "agility": 100,
+       "strength": 200
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 82,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 4,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 0,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 29795
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 12705
+       }
+      ],
+      "monster": 434,
+      "monster_name": "Voracious Sword",
+      "stats": {
+       "agility": 150,
+       "strength": 300
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 149,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 4,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 0,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 29795
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 12705
+       }
+      ],
+      "monster": 434,
+      "monster_name": "Voracious Sword",
+      "stats": {
+       "agility": 200,
+       "strength": 400
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "12765": {
+   "name": "Dancing Sword",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 125,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 13,
+          "min": 11
+         }
+        ],
+        "spell": 8153
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 8,
+          "min": 6
+         }
+        ],
+        "spell": 29794
+       }
+      ],
+      "monster": 5192,
+      "monster_name": "Dancing Sword",
+      "stats": {
+       "agility": 150,
+       "strength": 300
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 192,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 8153
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 11,
+          "min": 9
+         }
+        ],
+        "spell": 29794
+       }
+      ],
+      "monster": 5192,
+      "monster_name": "Dancing Sword",
+      "stats": {
+       "agility": 200,
+       "strength": 400
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "12799": {
+   "name": "Spirit Bond",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 85,
+     "summon": {
+      "highest": {
+       "ap": 6,
+       "casts": [
+        {
+         "ap": 2,
+         "cooldown": 0,
+         "per_target": 1,
+         "per_turn": 3,
+         "rows": [
+          {
+           "by": "summoner",
+           "element": -1,
+           "max": 10,
+           "min": 8
+          }
+         ],
+         "spell": 12779
+        }
+       ],
+       "stats": {
+        "agility": 115
+       },
+       "summoner_shares": {}
+      },
+      "monster": 5845,
+      "monster_name": "Pandawasta",
+      "unknown": "needs_a_state"
+     }
+    },
+    {
+     "ap": 3,
+     "level": 152,
+     "summon": {
+      "highest": {
+       "ap": 6,
+       "casts": [
+        {
+         "ap": 2,
+         "cooldown": 0,
+         "per_target": 1,
+         "per_turn": 3,
+         "rows": [
+          {
+           "by": "summoner",
+           "element": -1,
+           "max": 10,
+           "min": 8
+          }
+         ],
+         "spell": 12779
+        }
+       ],
+       "stats": {
+        "agility": 135
+       },
+       "summoner_shares": {}
+      },
+      "monster": 5845,
+      "monster_name": "Pandawasta",
+      "unknown": "needs_a_state"
+     }
+    }
+   ]
+  },
+  "12856": {
+   "name": "Summoning Claw",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 60,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 2,
+        "rows": [
+         {
+          "element": 3,
+          "max": 27,
+          "min": 26
+         }
+        ],
+        "spell": 12860
+       }
+      ],
+      "monster": 5847,
+      "monster_name": "Enraged Kitten",
+      "stats": {
+       "agility": 30,
+       "chance": 150
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 127,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 2,
+        "rows": [
+         {
+          "element": 3,
+          "max": 33,
+          "min": 31
+         }
+        ],
+        "spell": 12860
+       }
+      ],
+      "monster": 5847,
+      "monster_name": "Enraged Kitten",
+      "stats": {
+       "agility": 50,
+       "chance": 200
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 194,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 2,
+        "rows": [
+         {
+          "element": 3,
+          "max": 39,
+          "min": 36
+         }
+        ],
+        "spell": 12860
+       }
+      ],
+      "monster": 5847,
+      "monster_name": "Enraged Kitten",
+      "stats": {
+       "agility": 70,
+       "chance": 250
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13247": {
+   "name": "Synchro",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 90,
+     "summon": {
+      "monster": 3958,
+      "monster_name": "Synchro",
+      "unknown": "has_no_turn"
+     }
+    },
+    {
+     "ap": 2,
+     "level": 157,
+     "summon": {
+      "monster": 3958,
+      "monster_name": "Synchro",
+      "unknown": "has_no_turn"
+     }
+    }
+   ]
+  },
+  "13347": {
+   "name": "Living Chest",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 90,
+     "summon": {
+      "monster": 5840,
+      "monster_name": "Living Chest",
+      "unknown": "reads_a_life"
+     }
+    },
+    {
+     "ap": 3,
+     "level": 157,
+     "summon": {
+      "monster": 5840,
+      "monster_name": "Living Chest",
+      "unknown": "reads_a_life"
+     }
+    }
+   ]
+  },
+  "13361": {
+   "name": "Living Spade",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 145,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 35,
+          "min": 31
+         }
+        ],
+        "spell": 13377
+       }
+      ],
+      "monster": 5841,
+      "monster_name": "Living Spade",
+      "stats": {
+       "agility": 100,
+       "strength": 250
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13490": {
+   "name": "Megabomb",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 155,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": 0,
+          "max": 15,
+          "min": 13
+         }
+        ],
+        "spell": 13498
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 32,
+          "min": 28
+         }
+        ],
+        "spell": 13506
+       }
+      ],
+      "monster": 5163,
+      "monster_name": "Megabomb",
+      "stats": {
+       "strength": 500
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13515": {
+   "name": "Transmuted Madoll",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 120,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 16,
+          "min": 16
+         }
+        ],
+        "spell": 14380
+       }
+      ],
+      "monster": 5896,
+      "monster_name": "Madoll",
+      "stats": {
+       "agility": 100
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 144,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 20,
+          "min": 20
+         }
+        ],
+        "spell": 14380
+       }
+      ],
+      "monster": 5896,
+      "monster_name": "Madoll",
+      "stats": {
+       "agility": 200
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13520": {
+   "name": "Transmuted Ultra-Powerful",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 200,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 23,
+          "min": 23
+         }
+        ],
+        "spell": 14387
+       }
+      ],
+      "monster": 5899,
+      "monster_name": "The Ultra-Powerful",
+      "stats": {
+       "agility": 100,
+       "strength": 250
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13522": {
+   "name": "Transmuted Sacrificial Doll",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 160,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 30,
+          "min": 30
+         }
+        ],
+        "spell": 14385
+       }
+      ],
+      "monster": 5898,
+      "monster_name": "Sacrificial Doll",
+      "stats": {
+       "agility": 100,
+       "chance": 350
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13523": {
+   "name": "Transmuted Inflatable",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 180,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 2,
+        "per_target": 0,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 50,
+          "min": 50
+         }
+        ],
+        "spell": 29624
+       }
+      ],
+      "monster": 5897,
+      "monster_name": "The Inflatable",
+      "stats": {
+       "intelligence": 200
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13564": {
+   "name": "Madoll",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 10,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 12,
+          "min": 12
+         }
+        ],
+        "spell": 14380
+       }
+      ],
+      "monster": 5896,
+      "monster_name": "Madoll",
+      "stats": {
+       "agility": 50
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 77,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 16,
+          "min": 16
+         }
+        ],
+        "spell": 14380
+       }
+      ],
+      "monster": 5896,
+      "monster_name": "Madoll",
+      "stats": {
+       "agility": 100
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 144,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 20,
+          "min": 20
+         }
+        ],
+        "spell": 14380
+       }
+      ],
+      "monster": 5896,
+      "monster_name": "Madoll",
+      "stats": {
+       "agility": 200
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13567": {
+   "name": "Sacrificial Doll",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 50,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 19,
+          "min": 19
+         }
+        ],
+        "spell": 14385
+       }
+      ],
+      "monster": 5898,
+      "monster_name": "Sacrificial Doll",
+      "stats": {
+       "agility": 50,
+       "chance": 150
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 117,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 26,
+          "min": 26
+         }
+        ],
+        "spell": 14385
+       }
+      ],
+      "monster": 5898,
+      "monster_name": "Sacrificial Doll",
+      "stats": {
+       "agility": 75,
+       "chance": 250
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 160,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 30,
+          "min": 30
+         }
+        ],
+        "spell": 14385
+       }
+      ],
+      "monster": 5898,
+      "monster_name": "Sacrificial Doll",
+      "stats": {
+       "agility": 100,
+       "chance": 350
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13573": {
+   "name": "Inflatable Doll",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 70,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 2,
+        "per_target": 0,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 40,
+          "min": 40
+         }
+        ],
+        "spell": 29624
+       }
+      ],
+      "monster": 5897,
+      "monster_name": "The Inflatable",
+      "stats": {
+       "intelligence": 100
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 137,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 2,
+        "per_target": 0,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 50,
+          "min": 50
+         }
+        ],
+        "spell": 29624
+       }
+      ],
+      "monster": 5897,
+      "monster_name": "The Inflatable",
+      "stats": {
+       "intelligence": 200
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13578": {
+   "name": "The Ultra-Powerful",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 90,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 18,
+          "min": 18
+         }
+        ],
+        "spell": 14387
+       }
+      ],
+      "monster": 5899,
+      "monster_name": "The Ultra-Powerful",
+      "stats": {
+       "agility": 75,
+       "strength": 150
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 2,
+     "level": 157,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 23,
+          "min": 23
+         }
+        ],
+        "spell": 14387
+       }
+      ],
+      "monster": 5899,
+      "monster_name": "The Ultra-Powerful",
+      "stats": {
+       "agility": 100,
+       "strength": 250
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13720": {
+   "name": "Elemental Guardian",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 180,
+     "summon": {
+      "ap": 9,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 28,
+          "min": 24
+         }
+        ],
+        "spell": 13734
+       }
+      ],
+      "monster": 5129,
+      "monster_name": "Elemental Guardian",
+      "stats": {
+       "agility": 300,
+       "chance": 300,
+       "intelligence": 300,
+       "strength": 300
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13774": {
+   "name": "Yapper Launcher",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 15,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 13752
+       }
+      ],
+      "monster": 5865,
+      "monster_name": "Yapper",
+      "stats": {
+       "agility": 50,
+       "strength": 150
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 82,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 13752
+       }
+      ],
+      "monster": 5865,
+      "monster_name": "Yapper",
+      "stats": {
+       "agility": 100,
+       "strength": 200
+      },
+      "summoner_shares": {}
+     }
+    },
+    {
+     "ap": 3,
+     "level": 149,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 0,
+          "max": 26,
+          "min": 24
+         }
+        ],
+        "spell": 13752
+       }
+      ],
+      "monster": 5865,
+      "monster_name": "Yapper",
+      "stats": {
+       "agility": 150,
+       "strength": 300
+      },
+      "summoner_shares": {}
+     }
+    }
+   ]
+  },
+  "13829": {
+   "name": "Harpooner",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 5,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": -1,
+          "max": 14,
+          "min": 11
+         }
+        ],
+        "spell": 29112
+       }
+      ],
+      "monster": 5836,
+      "monster_name": "Harpooners",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 72,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": -1,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 29112
+       }
+      ],
+      "monster": 5836,
+      "monster_name": "Harpooners",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 139,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": -1,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 29112
+       }
+      ],
+      "monster": 5836,
+      "monster_name": "Harpooners",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "13864": {
+   "name": "Drill",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 125,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": -1,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 29117
+       }
+      ],
+      "monster": 5833,
+      "monster_name": "Drill",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 192,
+     "summon": {
+      "ap": 6,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 3,
+        "rows": [
+         {
+          "element": -1,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 29117
+       }
+      ],
+      "monster": 5833,
+      "monster_name": "Drill",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "25746": {
+   "name": "Word of Decline",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 120,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 8,
+          "min": 8
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7377,
+      "monster_name": "Fire of Decline",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 187,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 10,
+          "min": 10
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7377,
+      "monster_name": "Fire of Decline",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "25747": {
+   "name": "Discouraging Word",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 170,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 10,
+          "min": 10
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7376,
+      "monster_name": "Discouraging Fire",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "25748": {
+   "name": "Depressing Word",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 155,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 10,
+          "min": 10
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7379,
+      "monster_name": "Depressing Fire",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "25749": {
+   "name": "Overwhelming Word",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 60,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 6,
+          "min": 6
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7378,
+      "monster_name": "Overwhelming Fire",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 127,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 8,
+          "min": 8
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7378,
+      "monster_name": "Overwhelming Fire",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    },
+    {
+     "ap": 2,
+     "level": 194,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 3,
+        "cooldown": 0,
+        "dies": true,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": -1,
+          "max": 10,
+          "min": 10
+         }
+        ],
+        "spell": 25777
+       }
+      ],
+      "monster": 7378,
+      "monster_name": "Overwhelming Fire",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "chance": 100,
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "neutral_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "25795": {
+   "name": "Friendship Word",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 5,
+     "summon": {
+      "highest": {
+       "ap": 7,
+       "casts": [
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 2,
+         "rows": [
+          {
+           "element": 0,
+           "max": 15,
+           "min": 13
+          }
+         ],
+         "spell": 25790
+        },
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 1,
+         "rows": [
+          {
+           "element": 0,
+           "max": 18,
+           "min": 16
+          }
+         ],
+         "spell": 25788
+        }
+       ],
+       "stats": {
+        "agility": 50,
+        "chance": 50,
+        "intelligence": 50,
+        "strength": 50
+       },
+       "summoner_shares": {}
+      },
+      "monster": 7370,
+      "monster_name": "Coney",
+      "unknown": "needs_a_state"
+     }
+    },
+    {
+     "ap": 3,
+     "level": 72,
+     "summon": {
+      "highest": {
+       "ap": 7,
+       "casts": [
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 2,
+         "rows": [
+          {
+           "element": 0,
+           "max": 20,
+           "min": 16
+          }
+         ],
+         "spell": 25790
+        },
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 1,
+         "rows": [
+          {
+           "element": 0,
+           "max": 23,
+           "min": 20
+          }
+         ],
+         "spell": 25788
+        }
+       ],
+       "stats": {
+        "agility": 150,
+        "chance": 150,
+        "intelligence": 150,
+        "strength": 150
+       },
+       "summoner_shares": {}
+      },
+      "monster": 7370,
+      "monster_name": "Coney",
+      "unknown": "needs_a_state"
+     }
+    },
+    {
+     "ap": 3,
+     "level": 139,
+     "summon": {
+      "highest": {
+       "ap": 7,
+       "casts": [
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 2,
+         "rows": [
+          {
+           "element": 0,
+           "max": 25,
+           "min": 21
+          }
+         ],
+         "spell": 25790
+        },
+        {
+         "ap": 3,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 1,
+         "rows": [
+          {
+           "element": 0,
+           "max": 30,
+           "min": 26
+          }
+         ],
+         "spell": 25788
+        }
+       ],
+       "stats": {
+        "agility": 300,
+        "chance": 300,
+        "intelligence": 300,
+        "strength": 300
+       },
+       "summoner_shares": {}
+      },
+      "monster": 7370,
+      "monster_name": "Coney",
+      "unknown": "needs_a_state"
+     }
+    }
+   ]
+  },
+  "25802": {
+   "name": "Alchemical Word",
+   "ranks": [
+    {
+     "ap": 2,
+     "level": 115,
+     "summon": {
+      "highest": {
+       "ap": 0,
+       "casts": [
+        {
+         "ap": 0,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 1,
+         "rows": [
+          {
+           "element": 1,
+           "max": 10,
+           "min": 10
+          }
+         ],
+         "spell": 25796
+        }
+       ],
+       "stats": {},
+       "summoner_shares": {
+        "agility": 100,
+        "air_damage_bonus": 100,
+        "chance": 100,
+        "damage_bonus": 100,
+        "earth_damage_bonus": 100,
+        "fire_damage_bonus": 100,
+        "intelligence": 100,
+        "neutral_damage_bonus": 100,
+        "percent_damage_bonus": 100,
+        "strength": 100,
+        "water_damage_bonus": 100
+       }
+      },
+      "monster": 7371,
+      "monster_name": "Alchemical Vial",
+      "unknown": "has_no_turn"
+     }
+    },
+    {
+     "ap": 2,
+     "level": 182,
+     "summon": {
+      "highest": {
+       "ap": 0,
+       "casts": [
+        {
+         "ap": 0,
+         "cooldown": 0,
+         "per_target": 0,
+         "per_turn": 1,
+         "rows": [
+          {
+           "element": 1,
+           "max": 20,
+           "min": 20
+          }
+         ],
+         "spell": 25796
+        }
+       ],
+       "stats": {},
+       "summoner_shares": {
+        "agility": 100,
+        "air_damage_bonus": 100,
+        "chance": 100,
+        "damage_bonus": 100,
+        "earth_damage_bonus": 100,
+        "fire_damage_bonus": 100,
+        "intelligence": 100,
+        "neutral_damage_bonus": 100,
+        "percent_damage_bonus": 100,
+        "strength": 100,
+        "water_damage_bonus": 100
+       }
+      },
+      "monster": 7371,
+      "monster_name": "Alchemical Vial",
+      "unknown": "has_no_turn"
+     }
+    }
+   ]
+  },
+  "31115": {
+   "name": "Tofu",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 10,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 31154
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 15,
+          "min": 13
+         }
+        ],
+        "spell": 31156
+       }
+      ],
+      "monster": 8070,
+      "monster_name": "Tofu",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 50,
+       "air_damage_bonus": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 77,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 19,
+          "min": 17
+         }
+        ],
+        "spell": 31154
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 31156
+       }
+      ],
+      "monster": 8070,
+      "monster_name": "Tofu",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 50,
+       "air_damage_bonus": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 144,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 23,
+          "min": 21
+         }
+        ],
+        "spell": 31154
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 25,
+          "min": 22
+         }
+        ],
+        "spell": 31156
+       }
+      ],
+      "monster": 8070,
+      "monster_name": "Tofu",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 50,
+       "air_damage_bonus": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    }
+   ]
+  },
+  "31116": {
+   "name": "Gobball",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 15,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 31158
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 17,
+          "min": 15
+         }
+        ],
+        "spell": 31159
+       }
+      ],
+      "monster": 8072,
+      "monster_name": "Gobball",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "earth_damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "strength": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 82,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 18,
+          "min": 16
+         }
+        ],
+        "spell": 31158
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 22,
+          "min": 19
+         }
+        ],
+        "spell": 31159
+       }
+      ],
+      "monster": 8072,
+      "monster_name": "Gobball",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "earth_damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "strength": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 149,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 22,
+          "min": 20
+         }
+        ],
+        "spell": 31158
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 27,
+          "min": 24
+         }
+        ],
+        "spell": 31159
+       }
+      ],
+      "monster": 8072,
+      "monster_name": "Gobball",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "earth_damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "strength": 50
+      }
+     }
+    }
+   ]
+  },
+  "31117": {
+   "name": "Sweetoad",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 20,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 13,
+          "min": 11
+         }
+        ],
+        "spell": 31162
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 31164
+       }
+      ],
+      "monster": 8074,
+      "monster_name": "Sweetoad",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "water_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 87,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 16,
+          "min": 14
+         }
+        ],
+        "spell": 31162
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 21,
+          "min": 19
+         }
+        ],
+        "spell": 31164
+       }
+      ],
+      "monster": 8074,
+      "monster_name": "Sweetoad",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "water_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 154,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 31162
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 26,
+          "min": 23
+         }
+        ],
+        "spell": 31164
+       }
+      ],
+      "monster": 8074,
+      "monster_name": "Sweetoad",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 50,
+       "damage_bonus": 50,
+       "percent_damage_bonus": 50,
+       "water_damage_bonus": 50
+      }
+     }
+    }
+   ]
+  },
+  "31118": {
+   "name": "Dragoone",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 25,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 14,
+          "min": 12
+         }
+        ],
+        "spell": 31166
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 18,
+          "min": 16
+         }
+        ],
+        "spell": 31168
+       }
+      ],
+      "monster": 8076,
+      "monster_name": "Dragoone",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "fire_damage_bonus": 50,
+       "intelligence": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 92,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 17,
+          "min": 15
+         }
+        ],
+        "spell": 31166
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 23,
+          "min": 20
+         }
+        ],
+        "spell": 31168
+       }
+      ],
+      "monster": 8076,
+      "monster_name": "Dragoone",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "fire_damage_bonus": 50,
+       "intelligence": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    },
+    {
+     "ap": 3,
+     "level": 159,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 21,
+          "min": 19
+         }
+        ],
+        "spell": 31166
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 28,
+          "min": 25
+         }
+        ],
+        "spell": 31168
+       }
+      ],
+      "monster": 8076,
+      "monster_name": "Dragoone",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 50,
+       "fire_damage_bonus": 50,
+       "intelligence": 50,
+       "percent_damage_bonus": 50
+      }
+     }
+    }
+   ]
+  },
+  "31126": {
+   "name": "Tofurby",
+   "ranks": [
+    {
+     "ap": 4,
+     "level": 70,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 4,
+          "max": 20,
+          "min": 17
+         }
+        ],
+        "spell": 31155
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 18,
+          "min": 16
+         }
+        ],
+        "spell": 31157
+       }
+      ],
+      "monster": 8071,
+      "monster_name": "Tofurby",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 75,
+       "air_damage_bonus": 75,
+       "damage_bonus": 75,
+       "percent_damage_bonus": 75
+      }
+     }
+    },
+    {
+     "ap": 4,
+     "level": 137,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 4,
+          "max": 25,
+          "min": 22
+         }
+        ],
+        "spell": 31155
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 23,
+          "min": 21
+         }
+        ],
+        "spell": 31157
+       }
+      ],
+      "monster": 8071,
+      "monster_name": "Tofurby",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 75,
+       "air_damage_bonus": 75,
+       "damage_bonus": 75,
+       "percent_damage_bonus": 75
+      }
+     }
+    }
+   ]
+  },
+  "31127": {
+   "name": "Gobbulky",
+   "ranks": [
+    {
+     "ap": 4,
+     "level": 75,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 1,
+          "max": 22,
+          "min": 19
+         }
+        ],
+        "spell": 31160
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 18,
+          "min": 16
+         }
+        ],
+        "spell": 31161
+       }
+      ],
+      "monster": 8073,
+      "monster_name": "Gobbulky",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 75,
+       "earth_damage_bonus": 75,
+       "percent_damage_bonus": 75,
+       "strength": 75
+      }
+     }
+    },
+    {
+     "ap": 4,
+     "level": 142,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 1,
+          "max": 27,
+          "min": 24
+         }
+        ],
+        "spell": 31160
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 22,
+          "min": 20
+         }
+        ],
+        "spell": 31161
+       }
+      ],
+      "monster": 8073,
+      "monster_name": "Gobbulky",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 75,
+       "earth_damage_bonus": 75,
+       "percent_damage_bonus": 75,
+       "strength": 75
+      }
+     }
+    }
+   ]
+  },
+  "31128": {
+   "name": "Sweetoadie",
+   "ranks": [
+    {
+     "ap": 4,
+     "level": 80,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 21,
+          "min": 19
+         },
+         {
+          "element": 3,
+          "max": 21,
+          "min": 19
+         }
+        ],
+        "spell": 31163
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 19,
+          "min": 17
+         }
+        ],
+        "spell": 31165
+       }
+      ],
+      "monster": 8075,
+      "monster_name": "Sweetoadie",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 75,
+       "damage_bonus": 75,
+       "percent_damage_bonus": 75,
+       "water_damage_bonus": 75
+      }
+     }
+    },
+    {
+     "ap": 4,
+     "level": 147,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 26,
+          "min": 23
+         },
+         {
+          "element": 3,
+          "max": 26,
+          "min": 23
+         }
+        ],
+        "spell": 31163
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 24,
+          "min": 21
+         }
+        ],
+        "spell": 31165
+       }
+      ],
+      "monster": 8075,
+      "monster_name": "Sweetoadie",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 75,
+       "damage_bonus": 75,
+       "percent_damage_bonus": 75,
+       "water_damage_bonus": 75
+      }
+     }
+    }
+   ]
+  },
+  "31129": {
+   "name": "Wyrmling",
+   "ranks": [
+    {
+     "ap": 4,
+     "level": 85,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 19,
+          "min": 17
+         },
+         {
+          "power": 75
+         }
+        ],
+        "spell": 31167,
+        "stack": 1
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 2,
+          "max": 23,
+          "min": 20
+         }
+        ],
+        "spell": 31169
+       }
+      ],
+      "monster": 8077,
+      "monster_name": "Wyrmling",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 75,
+       "fire_damage_bonus": 75,
+       "intelligence": 75,
+       "percent_damage_bonus": 75
+      }
+     }
+    },
+    {
+     "ap": 4,
+     "level": 152,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 24,
+          "min": 21
+         },
+         {
+          "power": 125
+         }
+        ],
+        "spell": 31167,
+        "stack": 1
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 2,
+          "max": 28,
+          "min": 25
+         }
+        ],
+        "spell": 31169
+       }
+      ],
+      "monster": 8077,
+      "monster_name": "Wyrmling",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 75,
+       "fire_damage_bonus": 75,
+       "intelligence": 75,
+       "percent_damage_bonus": 75
+      }
+     }
+    }
+   ]
+  },
+  "31131": {
+   "name": "Gluttonous Spirit",
+   "ranks": [
+    {
+     "ap": 3,
+     "level": 90,
+     "summon": {
+      "monster": 8082,
+      "monster_name": "Gluttonous Gobgob",
+      "unknown": "reads_a_life"
+     }
+    },
+    {
+     "ap": 3,
+     "level": 157,
+     "summon": {
+      "monster": 8082,
+      "monster_name": "Gluttonous Gobgob",
+      "unknown": "reads_a_life"
+     }
+    }
+   ]
+  },
+  "31148": {
+   "name": "Scarabolt",
+   "ranks": [
+    {
+     "ap": 5,
+     "level": 195,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 4,
+          "max": 28,
+          "min": 25
+         }
+        ],
+        "spell": 31178
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 4,
+          "max": 23,
+          "min": 21
+         }
+        ],
+        "spell": 31179
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 4,
+          "max": 27,
+          "min": 24
+         }
+        ],
+        "spell": 32222
+       }
+      ],
+      "monster": 8079,
+      "monster_name": "Scarabolt",
+      "stats": {},
+      "summoner_shares": {
+       "agility": 100,
+       "air_damage_bonus": 100,
+       "damage_bonus": 100,
+       "percent_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "31149": {
+   "name": "Crackolossus",
+   "ranks": [
+    {
+     "ap": 5,
+     "level": 180,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 1,
+          "max": 20,
+          "min": 18
+         }
+        ],
+        "spell": 31174
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 2,
+        "rows": [
+         {
+          "element": 1,
+          "max": 29,
+          "min": 26
+         }
+        ],
+        "spell": 31175
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 1,
+          "max": 32,
+          "min": 29
+         }
+        ],
+        "spell": 32198
+       }
+      ],
+      "monster": 8078,
+      "monster_name": "Crackolossus",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 100,
+       "earth_damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "strength": 100
+      }
+     }
+    }
+   ]
+  },
+  "31150": {
+   "name": "Crocurmudgeon",
+   "ranks": [
+    {
+     "ap": 5,
+     "level": 185,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 2,
+        "rows": [
+         {
+          "element": 3,
+          "max": 22,
+          "min": 20
+         }
+        ],
+        "spell": 31180
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 1,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 3,
+          "max": 29,
+          "min": 26
+         }
+        ],
+        "spell": 32225
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 3,
+          "max": 26,
+          "min": 23
+         }
+        ],
+        "spell": 31182
+       }
+      ],
+      "monster": 8080,
+      "monster_name": "Crocurmudgeon",
+      "stats": {},
+      "summoner_shares": {
+       "chance": 100,
+       "damage_bonus": 100,
+       "percent_damage_bonus": 100,
+       "water_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  },
+  "31151": {
+   "name": "Sulphoenix",
+   "ranks": [
+    {
+     "ap": 5,
+     "level": 190,
+     "summon": {
+      "ap": 4,
+      "casts": [
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 2,
+        "per_turn": 0,
+        "rows": [
+         {
+          "element": 2,
+          "max": 21,
+          "min": 19
+         }
+        ],
+        "spell": 31183
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 2,
+          "max": 27,
+          "min": 24
+         }
+        ],
+        "spell": 31184
+       },
+       {
+        "ap": 2,
+        "cooldown": 0,
+        "per_target": 0,
+        "per_turn": 1,
+        "rows": [
+         {
+          "element": 2,
+          "max": 24,
+          "min": 22
+         }
+        ],
+        "spell": 32211
+       }
+      ],
+      "monster": 8081,
+      "monster_name": "Sulphoenix",
+      "stats": {},
+      "summoner_shares": {
+       "damage_bonus": 100,
+       "fire_damage_bonus": 100,
+       "intelligence": 100,
+       "percent_damage_bonus": 100
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tag": "3.8.4.9",
+ "version": "dofus3"
+}

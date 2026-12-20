@@ -700,7 +700,7 @@ class UpdateLauncherTests(TestCase):
         labels = [label for label, _ in commands]
         steps = dict(commands)
         for label in ('spells/transform', 'spells/variants', 'spells/reference', 'spells/states',
-                      'spells/modifiers', 'monster-grades', 'monster-spells', 'stats/starting'):
+                      'spells/modifiers', 'spells/summons', 'monster-grades', 'monster-spells', 'stats/starting'):
             with self.subTest(step=label):
                 self.assertEqual('3.8.1.2', steps[label][steps[label].index('--tag') + 1])
         duplicates = steps['spells/duplicates']
@@ -846,7 +846,7 @@ class UpdateLauncherTests(TestCase):
         self.assertNotIn('--tag', download)
         transform = steps['items/transform']
         self.assertEqual(str(raw), transform[transform.index('--raw-dir') + 1])
-        for label in ('spells/transform', 'spells/reference', 'items/dracorunes', 'monster-spells'):
+        for label in ('spells/transform', 'spells/reference', 'spells/summons', 'items/dracorunes', 'monster-spells'):
             with self.subTest(step=label):
                 self.assertEqual('3.8.2.5', steps[label][steps[label].index('--tag') + 1])
 

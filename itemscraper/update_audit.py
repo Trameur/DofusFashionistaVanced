@@ -95,6 +95,8 @@ def version_files(version):
     for directory in ('spell_reference', 'spell_states', 'spell_modifiers',
                       'starting_stats'):
         files.add(ROOT / 'fashionsite/chardata' / directory / (version + '.json'))
+    if version in ('dofus3', 'beta'):
+        files.add(ROOT / 'fashionsite/chardata/summon_damage' / (version + '.json'))
     if version == 'wakfu':
         files.add(ROOT / 'itemscraper/transformed_wakfu.json')
     else:

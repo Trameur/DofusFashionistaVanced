@@ -114,5 +114,12 @@ class TheShareOfRealClassesTests(SimpleTestCase):
     def test_a_class_that_lives_on_traps_falls_under_the_gate(self):
         self.assertLess(tuning.visible_damage_share('Sram', LEVEL, VERSION), tuning.BLIND_SHARE)
 
-    def test_a_class_that_lives_on_bombs_and_a_summon_has_no_share(self):
-        self.assertIsNone(tuning.visible_damage_share('Rogue', LEVEL, VERSION))
+    def test_a_class_that_lives_on_bombs_and_a_summon_falls_under_the_gate(self):
+        self.assertLess(tuning.visible_damage_share('Rogue', LEVEL, VERSION), tuning.BLIND_SHARE)
+
+    def test_a_class_whose_summon_is_not_settled_has_no_share(self):
+        for char_class in ('Enutrof', 'Foggernaut', 'Osamodas', 'Xelor'):
+            self.assertIsNone(tuning.visible_damage_share(char_class, LEVEL, VERSION), char_class)
+
+    def test_a_class_whose_verdict_hangs_on_a_summon_that_waits_for_a_state_has_no_share(self):
+        self.assertIsNone(tuning.visible_damage_share('Eniripsa', LEVEL, VERSION))
