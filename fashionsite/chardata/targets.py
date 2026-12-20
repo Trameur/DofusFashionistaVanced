@@ -50,7 +50,7 @@ class Target(object):
 
     __slots__ = ('version', 'kind', 'ref', 'level', 'hp', 'percent', 'flat', 'crit_flat',
                  'push_flat', 'received', 'pvp_percent', 'pvp_flat', 'is_player', 'label',
-                 'unknown', 'door', 'char_class', 'source', 'wears')
+                 'unknown', 'door', 'char_class', 'source', 'wears', 'rules')
 
     def __init__(self, **fields):
         for name in self.__slots__:
@@ -71,6 +71,11 @@ class Target(object):
         fields = {name: getattr(self, name) for name in self.__slots__}
         fields.update(changes)
         return Target(**fields)
+
+    def unrounded(self):
+        """This target with no rounding on its hits, None when its record rounds one up."""
+        rules = load_rules(self.version).unrounded()
+        return rules and self.replace(rules=rules)
 
     def key_parts(self):
         return ('target', self.version, self.kind, self.ref, self.level, self.hp,

@@ -178,7 +178,7 @@ def buffs_only(castable):
     for name in _DAMAGE_FIELDS + ('alternatives', 'hits'):
         setattr(kept, name, [])
     for name in ('recasts', 'stack_labels', 'hp_share', 'hp_share_level', 'state_view',
-                 'face_target_state'):
+                 'face_target_state', 'gauge_views', 'gauge_steps'):
         vars(kept).pop(name, None)
     kept.late_by_effect = {}
     kept.taken = None
@@ -204,14 +204,26 @@ def in_reach(castable, reach, distance=MIN_DISTANCE, range_total=0):
     return far is None or far >= distance
 
 
+def _within_the_beasts_range(castable, distance):
+    """The cast, no longer made once its caster's form holds its range under this distance."""
+    value, longest = getattr(castable, 'gauge_range', None) or (None, distance)
+    if longest >= distance or value in castable.gauge_bars:
+        return castable
+    kept = copy.copy(castable)
+    kept.gauge_bars = list(castable.gauge_bars) + [value]
+    return kept
+
+
 def within_reach(castables, reach, distance=MIN_DISTANCE, range_total=0):
     """The castables the turn counts in this mode, on a set of range_total range; a cast out of reach keeps only its buffs."""
     if reach not in (RANGED, MELEE):
         return castables
     kept = []
     for castable in castables:
-        if in_reach(castable, reach, distance, range_total) or not deals_damage(castable):
-            kept.append(castable)
+        near = in_reach(castable, reach, distance, range_total)
+        if near or not deals_damage(castable) and not (
+                getattr(castable, 'gauge_steps', None) and castable.reach and not castable.buffs):
+            kept.append(_within_the_beasts_range(castable, distance) if reach == RANGED else castable)
         elif getattr(castable, 'buffs', None):
             kept.append(buffs_only(castable))
     return kept

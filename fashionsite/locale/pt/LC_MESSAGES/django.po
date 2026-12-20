@@ -9388,6 +9388,24 @@ msgstr "só pode ser lançado a partir do turno %(turn)s do combate"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "Suffering %(level)s"
+msgstr "Sofrimento %(level)s"
+
+#: chardata/spells_view.py
+msgid "Life at the start of the turn"
+msgstr "Vida no início do turno"
+
+#: chardata/spells_view.py
+msgid "Rage at the start of the turn"
+msgstr "Raiva no início do turno"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(state)s: +%(percent)s%% final damage"
+msgstr "%(state)s: +%(percent)s%% de dano final"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "contado em %(group)s, se o alvo for a Presa"
 

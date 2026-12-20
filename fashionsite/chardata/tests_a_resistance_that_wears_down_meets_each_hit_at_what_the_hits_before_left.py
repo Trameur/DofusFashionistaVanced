@@ -166,6 +166,7 @@ class ABuildsHitsTests(SimpleTestCase):
                         or castable.late_by_effect or len(castable.plain_alternatives or ()) != 1
                         or len(castable.crit_alternatives or ()) != 1 or getattr(castable, 'counter_views', None)
                         or getattr(castable, 'state_view', None) or getattr(castable, 'hp_share', None)
+                        or getattr(castable, 'gauge_keeps', None)
                         or any(getattr(row, 'drawn', None) for row in castable.plain_alternatives[0])):
                     continue
                 keys = dict(standing={}, game_version='dofus3', caster_level=200, target=build)

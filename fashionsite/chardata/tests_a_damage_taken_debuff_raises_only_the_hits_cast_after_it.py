@@ -418,7 +418,7 @@ class TheSpellsPageCarriesTheNotesTests(TestCase):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_user('auteur', 'a@x.test', 'pw'))
 
-    def _sacrier_at_the_reference_stats(self):
+    def _iop_at_the_reference_stats(self):
         from chardata.models import Char
         from chardata.solution import get_solution
         from fashionistapulp.structure import get_structure
@@ -430,18 +430,18 @@ class TheSpellsPageCarriesTheNotesTests(TestCase):
                         if not item.removed and item.ankama_id)
             names.append(structure.get_item_name_in_language(item, 'en'))
         self.client.post('/import/text/', {'text': '\n'.join(names), 'confirm': '1',
-                                           'char_class': 'Sacrier', 'level': str(LEVEL)})
+                                           'char_class': 'Iop', 'level': str(LEVEL)})
         char = Char.objects.order_by('-id').first()
         solution = get_solution(char)
         patcher = mock.patch.object(type(solution), 'get_stats_total',
-                                    return_value=_stats('dofus3', 'Sacrier'))
+                                    return_value=_stats('dofus3', 'Iop'))
         patcher.start()
         self.addCleanup(patcher.stop)
         return char, solution
 
     def test_the_page_and_its_refresh_show_every_note_the_turn_carries(self):
         from chardata.spells_view import _best_combo
-        char, solution = self._sacrier_at_the_reference_stats()
+        char, solution = self._iop_at_the_reference_stats()
         for language in ('en', 'es'):
             with self.subTest(language=language):
                 with override(language):

@@ -138,7 +138,8 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'crit_is_fraction': main_game(game_version) == 'retro',
                          'heal_rounding': _heal_rounding(game_version) or '',
                          'char_stats_json': stats_json,
-                         'best_combo': _best_combo(char, solution, game_version),
+                         'best_combo': _best_combo(char, solution, game_version,
+                                                   start=_asked_start(request.GET)),
                          'best_defense': _best_defense(char, solution, game_version, search=False),
                          'target_version': target_version(game_version),
                          'custom_rows': custom_target_rows(),
@@ -510,14 +511,14 @@ def _reach_percents(char, solution, game_version, modifiers):
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
                 boosts=None, per_spell=False, same_casts_on=(), count_turns=False,
-                count_reach=True):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn."""
+                count_reach=True, start=None):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn; start is one of spell_combo.starting_values, the default one when it is not."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
                                       damage_taken_by_cast, delayed_by_cast,
-                                      delayed_damage, delayed_moments, stacks_in_force,
-                                      target_state_gate)
+                                      delayed_damage, delayed_moments, gauge_by_cast,
+                                      stacks_in_force, target_state_gate)
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
@@ -532,18 +533,19 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     reach, distance = turn_reach(char), turn_distance(char)
     if count_reach:
         stats = at_reach(stats, reach, game_version)
+    standing = stacks_in_force(char.char_class, char.level, game_version,
+                               buff_state)
     spells = within_reach(castable_spells(char.char_class, char.level, game_version,
                                           levels=levels,
                                           modifiers=worn_spell_modifiers(solution,
-                                                                         game_version)),
+                                                                         game_version),
+                                          start=start, standing=standing),
                           reach, distance, range_of(stats))
     weapon = _weapon_castable(solution, reach, distance)
     if weapon is not None:
         spells = spells + [weapon]
     if not ap or not spells:
         return None
-    standing = stacks_in_force(char.char_class, char.level, game_version,
-                               buff_state)
     offered = sorted({target_state_gate(spell) for spell in spells
                       if target_state_gate(spell) is not None})
     lasting = lasting_target_states(game_version, char.char_class)
@@ -575,6 +577,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     under_by_cast = damage_taken_by_cast(spells, order)
     as_cast = counter_views_by_cast(spells, order, marked)
     given_back = ap_back_by_cast(spells, order)
+    gauged = gauge_by_cast(spells, order)
     casts = []
     running = 0
     shown = 0
@@ -612,9 +615,11 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           if late_shown else ''),
                       'running': shown,
                       'note': _with_first_turn_note(_with_assumed_state_note(
-                          _with_ap_back_note(_with_counter_note(
+                          _with_ap_back_note(_with_counter_note(_with_gauge_note(
                               _cast_note(cast, name, later, shown - before, game_version,
                                          earlier.get(name, 0)),
+                              castable, gauged and gauged[index:index + 2],
+                              index + 1 == len(order), language, game_version),
                               castable, counted_at, game_version), cast, given_back[index]),
                           castable, index + 1 == len(order), language, game_version),
                           castable, earlier.get(name, 0)),
@@ -721,6 +726,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                  'label': _('Target starts the turn in the %(state)s state')
                  % {'state': target_state_name(game_version, state, language)}}
                 for state in offered],
+            'start': _start_choice(game_version, char.char_class, start, language),
             'can_push': any(getattr(spell, 'push_cells', 0)
                             for spell in spells),
             'total': shown_total,
@@ -1118,6 +1124,59 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
     return '%s; %s' % (note, added) if note else added
 
 
+def _gauge_state(gauge, value, language, game_version):
+    """The game's name of a Suffering level, a Rage value or the beast form, '' for a caster in none."""
+    if gauge['reads'] == 'life':
+        level = next(place for place, (least, _final) in enumerate(gauge['final']) if value >= least)
+        return _('Suffering %(level)s') % {'level': level} if level else ''
+    states = gauge['states']
+    if value == len(states) - 1:
+        return next(filter(None, (state_name(game_version, state, language) for state in states[value])))
+    return '%s %d' % (state_name(game_version, states[1][0], language), value)
+
+
+def _with_gauge_note(note, castable, values, last, language, game_version):
+    """The note, plus the Suffering, Rage or form the cast leaves its caster in when the next casts gain by it."""
+    from chardata.spell_combo import caster_gauge, gauge_final, gauge_of
+    if not values or last or values[0] == values[1]:
+        return note
+    final = [gauge_final(gauge_of([castable]), value) for value in values]
+    gauge = caster_gauge(game_version, castable.gauge['class'])
+    if final[0] == final[1] and (castable.hits or gauge['reads'] == 'life'):
+        return note
+    added = _gauge_state(gauge, values[1], language, game_version)
+    if final[0] != final[1]:
+        added = str(_CAST_NOTES['gauge']) % {'state': added, 'percent': final[1]}
+    return '%s; %s' % (note, added) if note else added
+
+
+def _asked_start(values):
+    """The starting life or Rage a request asks for, None without one."""
+    asked = values.get('start') or ''
+    return int(asked) if asked.isdecimal() and len(asked) < 4 else None
+
+
+def _start_choice(game_version, char_class, start, language):
+    """{'label', 'options': [{'value', 'label', 'selected'}]} of what the caster can start the turn with, None for a class whose hits read neither its life nor its Rage."""
+    from chardata.spell_combo import caster_gauge, starting_values
+    values = starting_values(game_version, char_class)
+    if not values:
+        return None
+    gauge = caster_gauge(game_version, char_class)
+    life = gauge['reads'] == 'life'
+
+    def label(value):
+        state = _gauge_state(gauge, value, language, game_version)
+        if not life:
+            return state if value == values[-1] else str(value)
+        shown = '%d%%' % value
+        return '%s (%s)' % (shown, state) if state else shown
+    chosen = start if start in values else values[0]
+    return {'label': _('Life at the start of the turn') if life else _('Rage at the start of the turn'),
+            'options': [{'value': value, 'label': label(value), 'selected': value == chosen}
+                        for value in values]}
+
+
 def _with_ap_back_note(note, castable, gain=None):
     """The note, plus the AP the cast gave when it gave some, and what it takes on the next turn."""
     from chardata.spell_combo import ap_back
@@ -1197,7 +1256,8 @@ def _buff_casts(spells, order):
     lances = {name for name, _damage in order}
     return {spell.name for spell in spells
             if spell.name in lances
-            and getattr(spell, 'buffs', None)
+            and (getattr(spell, 'buffs', None) or getattr(spell, 'gauge_steps', None)
+                 or getattr(spell, 'gauge_keeps', None))
             and not getattr(spell, 'hits', None)}
 
 
@@ -1695,6 +1755,9 @@ def _best_combo_response(request, char):
     from chardata.spell_combo import read_boosts
     boosts = read_boosts(game_version, posted('boosts'))
     extras = {'boosts': boosts} if boosts else {}
+    start = _asked_start(request.POST)
+    if start is not None:
+        extras['start'] = start
     with_target = dict(extras, count_turns=True) if target is not None else extras
     if target is not None and request.POST.get('per_spell') == '1':
         with_target['per_spell'] = True
@@ -2042,6 +2105,7 @@ _CAST_NOTES = {
     'assumed state': _lazy('counted with %(spell)s already cast'),
     'first turn': _lazy('can only be cast from turn %(turn)s of the fight on'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
+    'gauge': _lazy('%(state)s: +%(percent)s%% final damage'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),
 }

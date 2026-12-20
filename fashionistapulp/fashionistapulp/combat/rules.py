@@ -103,6 +103,12 @@ class RuleSet(object):
         return any(self.rounding_of(stage) in ('floor', 'floor_float32', 'round')
                    for stage in self._record['enabled_stages'])
 
+    def unrounded(self):
+        """This record without its roundings, under which no hit lands less; None when one rounds up."""
+        if 'round' in self._record['rounding'].values():
+            return None
+        return RuleSet(dict(self._record, rounding=dict.fromkeys(self._record['rounding'], UNKNOWN)))
+
     def applied_order(self):
         """The enabled stages in the record's order."""
         order = self._record['order']

@@ -237,6 +237,16 @@
             <input type="checkbox" id="best-combo-pushback"{% if best_combo.pushback %} checked{% endif %}>
             <span>{% trans "Count pushback damage, assuming half of each push is stopped" %}</span>
         </label>
+        {% if best_combo.start %}
+        <label class="best-combo-pushback best-combo-start">
+            <span>{{ best_combo.start.label }}</span>
+            <select id="best-combo-start" autocomplete="off">
+                {% for option in best_combo.start.options %}
+                <option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        {% endif %}
         {% if best_combo.target_states %}
         <div class="best-combo-states" data-version="{{ request.game_version }}">
             {% for state in best_combo.target_states %}
@@ -1892,13 +1902,17 @@
         if (targetStateBoxes().length) {
             payload.target_states = JSON.stringify(targetStateChoices());
         }
+        if ($("#best-combo-start").length) {
+            payload.start = $("#best-combo-start").val();
+        }
         return payload;
     }
 
     function comboSignature(payload) {
         return payload.buff_state + '|' + payload.spell_levels + '|'
                + payload.pushback + '|' + (payload.target || '') + '|'
-               + (payload.target_states || '') + '|' + (payload.boosts || '');
+               + (payload.target_states || '') + '|' + (payload.boosts || '') + '|'
+               + (payload.start || '');
     }
 
     // The page opens on the state the panel was rendered for, so the first
@@ -2150,6 +2164,18 @@
                 url.searchParams.set('target', token);
             } else {
                 url.searchParams.delete('target');
+            }
+            window.history.replaceState(window.history.state, '', url.toString());
+        } catch (e) {}
+    }
+
+    function showStartInUrl(value) {
+        try {
+            var url = new URL(window.location.href);
+            if (value) {
+                url.searchParams.set('start', value);
+            } else {
+                url.searchParams.delete('start');
             }
             window.history.replaceState(window.history.state, '', url.toString());
         } catch (e) {}
@@ -3110,6 +3136,10 @@
         });
 
         $("#best-combo-pushback").on('change', function() {
+            refreshBestCombo();
+        });
+        $("#best-combo-start").on('change', function() {
+            showStartInUrl(this.selectedIndex ? this.value : '');
             refreshBestCombo();
         });
         initTargetPicker();

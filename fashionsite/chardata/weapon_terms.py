@@ -97,7 +97,7 @@ class TurnReader(object):
         return self._spells_only[ap]
 
     def _buffed(self, order):
-        from chardata.spell_combo import ap_steps_by_cast
+        from chardata.spell_combo import add_gauge, ap_steps_by_cast, gauge_by_cast
         counts = {}
         for (name, _damage), (_gained, bare) in zip(order, ap_steps_by_cast(self.spells, order)):
             if not bare:
@@ -107,6 +107,9 @@ class TurnReader(object):
             if spell.buffs and counts.get(spell.name):
                 for stat, value in spell.buff_deltas(counts[spell.name]).items():
                     stats[stat] = stats.get(stat, 0) + value
+        values = gauge_by_cast(self.spells, order)
+        if values and values[-1] not in self.spells[0].gauge['weapon_bars']:
+            add_gauge(stats, self.stats, self.spells, values, -1)
         return stats
 
     def spells_beside(self, spent):

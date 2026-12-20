@@ -1796,6 +1796,16 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
     return tables, not_counted, unsure
 
 
+def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                        game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
+    """{class: what it reads on its caster through a turn}, as caster_gauges.read."""
+    try:
+        from . import caster_gauges
+    except ImportError:
+        import caster_gauges
+    return caster_gauges.read(_class_books(class_data), all_spells, game_version, known_by_class, _casting)
+
+
 # "*V50": the caster has less than 50% of its HP, "*v50" 50% or more
 CASTER_LIFE_GATE = re.compile(r"^\*([vV])(\d+)$")
 
@@ -5155,7 +5165,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  moves_by_class: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
                  ap_back: Optional[Mapping[str, Any]] = None,
                  ap_not_counted: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
-                 ap_unsure: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
+                 ap_unsure: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
+                 gauges: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -5178,6 +5189,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_ap_back("AP_BACK_NOT_COUNTED", ap_not_counted))
     if ap_unsure:
         lines.extend(render_ap_back("AP_BACK_STATES_UNSURE", ap_unsure))
+    if gauges:
+        lines.extend(render_ap_back("CASTER_GAUGES", gauges))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -5412,11 +5425,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     class_data = load_json(args.class_json)
     all_spells = load_json(args.spells_json)
     spells_by_class = build_spell_map(class_data, all_spells)
-    block = render_block(spells_by_class, build_damage_taken_map(class_data, all_spells),
-                         build_hp_share_map(class_data, all_spells),
+    taken = build_damage_taken_map(class_data, all_spells)
+    known = {class_name: {entry.ankama_id for entry in entries}
+             | {entry["spell_id"] for entry in taken.get(class_name) or []}
+             for class_name, entries in spells_by_class.items()}
+    gauges = build_caster_gauges(class_data, all_spells, args.game_version, known)
+    block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells),
                          build_counter_moves_map(class_data, all_spells, spells_by_class),
                          *build_ap_back_map(class_data, all_spells, args.game_version,
-                                            spells_by_class, dofus2_rows))
+                                            spells_by_class, dofus2_rows), gauges)
     update_constants_file(args.constants, block)
     return 0
 

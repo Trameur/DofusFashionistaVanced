@@ -395,8 +395,14 @@
     accent-color: currentColor;
 }
 
-.fm-dark .best-combo-pushback input {
+.fm-dark .best-combo-pushback :is(input, select) {
     color-scheme: dark;
+}
+
+.best-combo-start select {
+    flex: 0 0 auto;
+    max-width: 60%;
+    font: inherit;
 }
 
 .best-combo-note {

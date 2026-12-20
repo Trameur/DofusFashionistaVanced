@@ -9472,6 +9472,24 @@ msgstr "erst ab Runde %(turn)s des Kampfes wirkbar"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "Suffering %(level)s"
+msgstr "Leid %(level)s"
+
+#: chardata/spells_view.py
+msgid "Life at the start of the turn"
+msgstr "Leben zu Beginn der Runde"
+
+#: chardata/spells_view.py
+msgid "Rage at the start of the turn"
+msgstr "Tollwut zu Beginn der Runde"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(state)s: +%(percent)s%% final damage"
+msgstr "%(state)s: +%(percent)s %% Endschaden"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "mit %(group)s gewertet, wenn das Ziel die Beute ist"
 

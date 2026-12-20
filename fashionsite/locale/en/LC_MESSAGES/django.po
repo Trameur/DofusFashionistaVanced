@@ -7238,6 +7238,24 @@ msgstr ""
 
 #: chardata/spells_view.py
 #, python-format
+msgid "Suffering %(level)s"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "Life at the start of the turn"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "Rage at the start of the turn"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
+msgid "%(state)s: +%(percent)s%% final damage"
+msgstr ""
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr ""
 
