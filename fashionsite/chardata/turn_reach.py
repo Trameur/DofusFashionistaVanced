@@ -169,7 +169,7 @@ def deals_damage(castable):
         return True
     return bool(any(rows for name in _DAMAGE_FIELDS for rows in getattr(castable, name, None) or ())
                 or getattr(castable, 'taken', None) or getattr(castable, 'push_cells', 0)
-                or getattr(castable, 'push_cells_with', 0))
+                or getattr(castable, 'push_cells_with', 0) or getattr(castable, 'removes', None))
 
 
 def buffs_only(castable):
@@ -178,7 +178,7 @@ def buffs_only(castable):
     for name in _DAMAGE_FIELDS + ('alternatives', 'hits'):
         setattr(kept, name, [])
     for name in ('recasts', 'stack_labels', 'hp_share', 'hp_share_level', 'state_view',
-                 'face_target_state', 'gauge_views', 'gauge_steps'):
+                 'face_target_state', 'gauge_views', 'gauge_steps', 'mark', 'mark_hit', 'removes'):
         vars(kept).pop(name, None)
     kept.late_by_effect = {}
     kept.taken = None

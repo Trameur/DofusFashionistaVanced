@@ -519,6 +519,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                       damage_taken_by_cast, delayed_by_cast,
                                       delayed_damage, delayed_moments, gauge_by_cast,
                                       stacks_in_force, target_state_gate)
+    from chardata.removal_marks import set_off_by_cast
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
@@ -578,6 +579,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     as_cast = counter_views_by_cast(spells, order, marked)
     given_back = ap_back_by_cast(spells, order)
     gauged = gauge_by_cast(spells, order)
+    set_off = set_off_by_cast(spells, order)
     casts = []
     running = 0
     shown = 0
@@ -616,8 +618,10 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                       'running': shown,
                       'note': _with_first_turn_note(_with_assumed_state_note(
                           _with_ap_back_note(_with_counter_note(_with_gauge_note(
-                              _cast_note(cast, name, later, shown - before, game_version,
-                                         earlier.get(name, 0)),
+                              _with_set_off_note(_with_hand_note(
+                                  _cast_note(cast, name, later, shown - before, game_version,
+                                             earlier.get(name, 0)), cast),
+                                  set_off[index], by_name, language, game_version),
                               castable, gauged and gauged[index:index + 2],
                               index + 1 == len(order), language, game_version),
                               castable, counted_at, game_version), cast, given_back[index]),
@@ -1122,6 +1126,24 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
         return note
     added = str(_CAST_NOTES['counter']) % {'counter': label}
     return '%s; %s' % (note, added) if note else added
+
+
+def _with_hand_note(note, cast):
+    """The note, plus the base damage the cards held add to the cast."""
+    raised = getattr(cast, 'hand_raise', 0)
+    if not raised:
+        return note
+    added = str(_CAST_NOTES['hand']) % {'damage': raised}
+    return '%s; %s' % (note, added) if note else added
+
+
+def _with_set_off_note(note, set_off, by_name, language, game_version):
+    """The note, plus the spells cast before whose mark on the target this cast sets off."""
+    for name, times in set_off:
+        added = str(_CAST_NOTES['set off']) % {
+            'spell': _localized_spell_name(name, language, game_version, by_name[name].spell_id), 'times': times}
+        note = '%s; %s' % (note, added) if note else added
+    return note
 
 
 def _gauge_state(gauge, value, language, game_version):
@@ -2106,6 +2128,8 @@ _CAST_NOTES = {
     'first turn': _lazy('can only be cast from turn %(turn)s of the fight on'),
     'prey': _lazy('counted on %(group)s, if the target is the Prey'),
     'gauge': _lazy('%(state)s: +%(percent)s%% final damage'),
+    'hand': _lazy('Cards in the Hand: +%(damage)s base damage'),
+    'set off': _lazy('counts the damage of %(spell)s it triggers (×%(times)s)'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),
 }

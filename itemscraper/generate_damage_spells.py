@@ -1806,6 +1806,27 @@ def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
     return caster_gauges.read(_class_books(class_data), all_spells, game_version, known_by_class, _casting)
 
 
+def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                        game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
+    """{class: its marks set off by a removal}, as removal_marks.read."""
+    try:
+        from . import removal_marks
+    except ImportError:
+        import removal_marks
+    return removal_marks.read(_class_books(class_data), all_spells, game_version, known_by_class,
+                              CONDITIONAL_ROWS, ELEMENT_ID_TO_TOKEN, _casting)
+
+
+def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                     game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
+    """{class: the cards its casts draw and play}, as card_hands.read."""
+    try:
+        from . import card_hands
+    except ImportError:
+        import card_hands
+    return card_hands.read(_class_books(class_data), all_spells, game_version, known_by_class)
+
+
 # "*V50": the caster has less than 50% of its HP, "*v50" 50% or more
 CASTER_LIFE_GATE = re.compile(r"^\*([vV])(\d+)$")
 
@@ -5166,7 +5187,9 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  ap_back: Optional[Mapping[str, Any]] = None,
                  ap_not_counted: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
                  ap_unsure: Optional[Mapping[str, List[Dict[str, Any]]]] = None,
-                 gauges: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
+                 gauges: Optional[Mapping[str, Dict[str, Any]]] = None,
+                 marks: Optional[Mapping[str, Dict[str, Any]]] = None,
+                 hands: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -5191,6 +5214,10 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_ap_back("AP_BACK_STATES_UNSURE", ap_unsure))
     if gauges:
         lines.extend(render_ap_back("CASTER_GAUGES", gauges))
+    if marks:
+        lines.extend(render_ap_back("REMOVAL_MARKS", marks))
+    if hands:
+        lines.extend(render_ap_back("CARD_HANDS", hands))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -5433,7 +5460,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells),
                          build_counter_moves_map(class_data, all_spells, spells_by_class),
                          *build_ap_back_map(class_data, all_spells, args.game_version,
-                                            spells_by_class, dofus2_rows), gauges)
+                                            spells_by_class, dofus2_rows), gauges,
+                         build_removal_marks(class_data, all_spells, args.game_version, known),
+                         build_card_hands(class_data, all_spells, args.game_version, known))
     update_constants_file(args.constants, block)
     return 0
 

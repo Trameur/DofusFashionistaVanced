@@ -212,6 +212,10 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
             + ([['target_states', sorted(spell.gives_target_states & faced),
                  sorted(spell.takes_target_states & faced)]]
                if (spell.gives_target_states | spell.takes_target_states) & faced else [])
+            + ([['mark', spell.mark, spell.mark_hit.plain_alternatives, spell.mark_hit.crit_alternatives]]
+               if getattr(spell, 'mark', None) else [])
+            + ([['removes', spell.removes]] if getattr(spell, 'removes', None) else [])
+            + ([['hand', spell.hand]] if getattr(spell, 'hand', None) else [])
             for spell in spells]
     reads = []
     for element in ELEMENT_DAMAGE:

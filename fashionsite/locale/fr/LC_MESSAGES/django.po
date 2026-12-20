@@ -9544,6 +9544,16 @@ msgstr "%(state)s : +%(percent)s%% de dégâts finaux"
 
 #: chardata/spells_view.py
 #, python-format
+msgid "Cards in the Hand: +%(damage)s base damage"
+msgstr "Cartes dans la Main : +%(damage)s dommages de base"
+
+#: chardata/spells_view.py
+#, python-format
+msgid "counts the damage of %(spell)s it triggers (×%(times)s)"
+msgstr "compte les dommages de %(spell)s qu'il déclenche (×%(times)s)"
+
+#: chardata/spells_view.py
+#, python-format
 msgid "counted on %(group)s, if the target is the Prey"
 msgstr "compté sur %(group)s, si la cible est la Proie"
 
