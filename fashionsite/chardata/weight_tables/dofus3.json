@@ -14968,7 +14968,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -14998,7 +14998,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
          2.525039798530657
@@ -15031,7 +15031,7 @@
          "median": 336.8627466543257
         },
         "reason": "held",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          371.0,
          371.0
@@ -15058,7 +15058,7 @@
          1.1564705882352941
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.8856730196902379,
          1.104313725490196
@@ -15088,7 +15088,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          10.621789803614737,
          19.052923538573733
@@ -15118,7 +15118,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          3.3240004703029706,
          10.006625988789256
@@ -15148,7 +15148,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
          2.525039798530657
@@ -15172,7 +15172,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -15202,7 +15202,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
          2.525039798530657
@@ -15225,7 +15225,7 @@
          0.20362012860475298
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.18513615943351958,
          0.21571892114880092
@@ -15255,7 +15255,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.15,
          0.3
@@ -15285,7 +15285,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
          2.525039798530657
@@ -15308,7 +15308,7 @@
          23.569971980920652
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          21.38952803536599,
          25.750415926475313
@@ -15338,7 +15338,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          9.6,
          19.2
@@ -15361,7 +15361,7 @@
          2.259922701713713
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          2.2238365632136587,
          2.2897240781208428
@@ -15388,7 +15388,7 @@
          1.1564705882352941
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.895686274509804,
          1.114326980309762
@@ -15411,7 +15411,7 @@
          0.20362012860475298
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.18513615943351958,
          0.21571892114880092
@@ -15434,7 +15434,7 @@
          7.846879985406268
         ],
         "n": 4,
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          6.194380799049309,
          9.323434828131113
@@ -15464,7 +15464,7 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/tune_ecaflip_forgelance_2012",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
          2.525039798530657
@@ -15486,8 +15486,8 @@
        "lo": 0.15033784901188518
       },
       "u_acc_gain": {
-       "hi": 0.06318149573266929,
-       "lo": 0.06753659401734957
+       "hi": 0.06225955324650556,
+       "lo": 0.06661465153118584
       },
       "u_fit_gain": {
        "Ecaflip/str+cha/glasscannon/200/high": 0.04033896012915861,
@@ -24672,7 +24672,7 @@
    "str": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.9036675586337163,
+      "blind_share": 0.8787693249655594,
       "clamped": [],
       "converged": true,
       "mp_delta": {
@@ -24709,8 +24709,8 @@
        "table_value": 1273.7133376079425
       },
       "panel_gain": {
-       "hi": 0.03172711511949711,
-       "lo": 0.039352759683566774
+       "hi": 0.037290903345202686,
+       "lo": 0.03927679085009128
       },
       "pow_share": {
        "engine": 0.0,
@@ -24737,7 +24737,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -24760,7 +24760,7 @@
          0.8015622750366872
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0483580755734547
@@ -24793,7 +24793,7 @@
          "median": 148.8110036555688
         },
         "reason": "held",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          184.0,
          184.0
@@ -24816,7 +24816,7 @@
          5.10999942550046
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          3.6199988510009202,
          6.6
@@ -24839,7 +24839,7 @@
          4.5739656512131175
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          3.1479313024262345,
          6.0
@@ -24862,7 +24862,7 @@
          0.8015622750366872
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0483580755734547
@@ -24886,7 +24886,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -24909,7 +24909,7 @@
          0.8015622750366872
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0483580755734547
@@ -24932,7 +24932,7 @@
          0.09942036039676136
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.07982854639106698,
          0.1111111111111111
@@ -24955,7 +24955,7 @@
          0.375
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.15,
          0.6
@@ -24978,7 +24978,7 @@
          0.8015622750366872
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0483580755734547
@@ -25001,7 +25001,7 @@
          8.711017497017416
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          6.0,
          11.604223160701975
@@ -25024,7 +25024,7 @@
          5.0
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          2.0,
          8.0
@@ -25047,7 +25047,7 @@
          0.8674402137178552
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0682137607690438
@@ -25070,7 +25070,7 @@
          0.09942036039676136
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.07982854639106698,
          0.1111111111111111
@@ -25094,7 +25094,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -25117,7 +25117,7 @@
          0.8015622750366872
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.6666666666666666,
          1.0483580755734547
@@ -25131,16 +25131,16 @@
       "status": "shipped",
       "step": "full",
       "test_gain": {
-       "hi": 0.03126708320012561,
-       "lo": 0.03777523538485994
+       "hi": 0.03279868830743915,
+       "lo": 0.0393068404921717
       },
       "test_panel_gain": {
        "hi": 0.04038398786449804,
        "lo": 0.04689214004923237
       },
       "u_acc_gain": {
-       "hi": 0.10418647836428718,
-       "lo": 0.11056992611385663
+       "hi": 0.09099366998123148,
+       "lo": 0.09297955748612097
       },
       "u_fit_gain": {
        "Eniripsa/str/glasscannon/200/high": 0.0711113652816433,
@@ -26941,7 +26941,7 @@
      "200": {
       "blind_share": 0.8852284803400637,
       "clamped": [],
-      "converged": true,
+      "converged": false,
       "mp_delta": {
        "dev": [
         0,
@@ -26953,12 +26953,11 @@
       },
       "notes": [],
       "numeraire": {
-       "engine_value": 1810.4444444444443,
-       "factor": 1.1956246005046374,
+       "engine_value": 1564.888888888889,
+       "factor": 1.2302019853335677,
        "owned": [
         "airdam",
         "airresper",
-        "dam",
         "earthdam",
         "earthresper",
         "firedam",
@@ -26967,74 +26966,71 @@
         "neutdam",
         "neutresper",
         "perspedam",
+        "perweadam",
         "pow",
         "vit",
         "waterdam",
         "waterresper"
        ],
-       "table_value": 1514.22481912827
+       "table_value": 1272.058497340639
       },
       "panel_gain": {
-       "hi": 0.03371125567112454,
-       "lo": 0.032639806181338216
+       "hi": 0.01815190675888534,
+       "lo": 0.024801820870763436
       },
       "pow_share": {
        "engine": 0.0,
-       "table": 0.03090359422237115
+       "table": 0.27009646302250606
       },
       "range_delta": {
        "dev_median": 0.0,
-       "test": 0
+       "test": 1
       },
       "ratios": {
        "airdam": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 3.401360544217692,
-         "Feca/agi/glasscannon/200/mid": 3.437016669530855,
-         "Feca/agi/glasscannon/200/rest": 3.0347612170968703,
-         "Feca/agi/glasscannon/200/tail": 3.331538112649457
+         "Feca/agi/glasscannon/200/high": 4.027634087480134,
+         "Feca/agi/glasscannon/200/mid": 3.401360544217692,
+         "Feca/agi/glasscannon/200/rest": 4.938271604938234,
+         "Feca/agi/glasscannon/200/tail": 4.241928887712014
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
-         3.4191886068742736,
-         3.183149664873164
+         3.714497315848913,
+         4.5901002463251235
         ],
-        "full": 3.366449328433575,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         3.0347612170968703,
-         3.437016669530855
+         3.401360544217692,
+         4.938271604938234
         ],
-        "value": 4.494295937140928,
+        "value": 4.134781487596074,
         "weak": false
        },
        "airresper": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.0858480144194393,
-         "Feca/agi/glasscannon/200/mid": 1.0996903867770722,
-         "Feca/agi/glasscannon/200/rest": 0.9646494330860166,
-         "Feca/agi/glasscannon/200/tail": 0.9873768960275608
+         "Feca/agi/glasscannon/200/high": 1.112832758718164,
+         "Feca/agi/glasscannon/200/mid": 1.0858480144194393,
+         "Feca/agi/glasscannon/200/rest": 1.2503488996242522,
+         "Feca/agi/glasscannon/200/tail": 1.053272886682734
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0927692005982559,
-         0.9760131645567887
+         1.0993403865688016,
+         1.1518108931534932
         ],
-        "full": 1.0366124552235,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.9646494330860166,
-         1.0996903867770722
+         1.053272886682734,
+         1.2503488996242522
         ],
-        "value": 0.8313091904634521,
+        "value": 1.0993403865688016,
         "weak": false
        },
        "ap": {
@@ -27044,8 +27040,8 @@
          "Feca/agi/glasscannon/200/rest": 184.0,
          "Feca/agi/glasscannon/200/tail": 184.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 184.0,
         "folds": [
          184.0,
@@ -27054,15 +27050,15 @@
         "n": 4,
         "read": {
          "builds": {
-          "Feca/agi/glasscannon/200/high": 181.3874345549758,
-          "Feca/agi/glasscannon/200/mid": 191.706648389312,
-          "Feca/agi/glasscannon/200/rest": 168.26201256024257,
-          "Feca/agi/glasscannon/200/tail": 186.45140353724082
+          "Feca/agi/glasscannon/200/high": 181.3874345549755,
+          "Feca/agi/glasscannon/200/mid": 181.3874345549758,
+          "Feca/agi/glasscannon/200/rest": 171.43468187488685,
+          "Feca/agi/glasscannon/200/tail": 181.3874345549758
          },
-         "median": 183.91941904610832
+         "median": 181.38743455497564
         },
         "reason": "held",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          184.0,
          184.0
@@ -27072,28 +27068,27 @@
        },
        "dam": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 5.442176870748298,
-         "Feca/agi/glasscannon/200/mid": 5.499226671249377,
-         "Feca/agi/glasscannon/200/rest": 5.123605533244076,
-         "Feca/agi/glasscannon/200/tail": 5.351514996950754
+         "Feca/agi/glasscannon/200/high": 6.150312996985107,
+         "Feca/agi/glasscannon/200/mid": 5.442176870748298,
+         "Feca/agi/glasscannon/200/rest": 7.4074074074073515,
+         "Feca/agi/glasscannon/200/tail": 6.38140547538137
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
-         5.470701770998838,
-         5.2375602650974145
+         5.796244933866703,
+         6.894406441394361
         ],
-        "full": 5.3968459338495265,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "reason": "folds",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         5.123605533244076,
-         5.499226671249377
+         5.442176870748298,
+         7.4074074074073515
         ],
-        "value": 5.690437206673768,
-        "weak": false
+        "value": 6.0,
+        "weak": true
        },
        "earthdam": {
         "builds": {
@@ -27102,8 +27097,8 @@
          "Feca/agi/glasscannon/200/rest": 0.0,
          "Feca/agi/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -27111,7 +27106,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -27121,27 +27116,25 @@
        },
        "earthresper": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.0858480144194393,
-         "Feca/agi/glasscannon/200/mid": 1.0996903867770722,
-         "Feca/agi/glasscannon/200/rest": 0.9646494330860166,
-         "Feca/agi/glasscannon/200/tail": 0.9873768960275608
+         "Feca/agi/glasscannon/200/high": 1.112832758718164,
+         "Feca/agi/glasscannon/200/mid": 1.0858480144194393,
+         "Feca/agi/glasscannon/200/rest": 1.2503488996242522,
+         "Feca/agi/glasscannon/200/tail": 1.053272886682734
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0927692005982559,
-         0.9760131645567887
+         1.0993403865688016,
+         1.1518108931534932
         ],
-        "full": 1.0366124552235,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.9646494330860166,
-         1.0996903867770722
+         1.053272886682734,
+         1.2503488996242522
         ],
-        "value": 0.8313091904634521,
+        "value": 1.0993403865688016,
         "weak": false
        },
        "firedam": {
@@ -27151,8 +27144,8 @@
          "Feca/agi/glasscannon/200/rest": 0.0,
          "Feca/agi/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -27160,7 +27153,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -27170,52 +27163,48 @@
        },
        "fireresper": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.0858480144194393,
-         "Feca/agi/glasscannon/200/mid": 1.0996903867770722,
-         "Feca/agi/glasscannon/200/rest": 0.9646494330860166,
-         "Feca/agi/glasscannon/200/tail": 0.9873768960275608
+         "Feca/agi/glasscannon/200/high": 1.112832758718164,
+         "Feca/agi/glasscannon/200/mid": 1.0858480144194393,
+         "Feca/agi/glasscannon/200/rest": 1.2503488996242522,
+         "Feca/agi/glasscannon/200/tail": 1.053272886682734
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0927692005982559,
-         0.9760131645567887
+         1.0993403865688016,
+         1.1518108931534932
         ],
-        "full": 1.0366124552235,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.9646494330860166,
-         1.0996903867770722
+         1.053272886682734,
+         1.2503488996242522
         ],
-        "value": 0.8313091904634521,
+        "value": 1.0993403865688016,
         "weak": false
        },
        "hp": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 0.08656203794258989,
-         "Feca/agi/glasscannon/200/mid": 0.0946359467576789,
-         "Feca/agi/glasscannon/200/rest": 0.0911902452404575,
-         "Feca/agi/glasscannon/200/tail": 0.08646079008856067
+         "Feca/agi/glasscannon/200/high": 0.09532281482540829,
+         "Feca/agi/glasscannon/200/mid": 0.08656203794258989,
+         "Feca/agi/glasscannon/200/rest": 0.1111111111111111,
+         "Feca/agi/glasscannon/200/tail": 0.09832835771886055
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.1111111111111111,
         "folds": [
-         0.0905989923501344,
-         0.08882551766450908
+         0.09094242638399909,
+         0.10471973441498583
         ],
-        "full": 0.0888761415915237,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.08646079008856067,
-         0.0946359467576789
+         0.08656203794258989,
+         0.1111111111111111
         ],
-        "value": 0.09937367278863468,
+        "value": 0.09682558627213442,
         "weak": false
        },
        "neutdam": {
@@ -27225,8 +27214,8 @@
          "Feca/agi/glasscannon/200/rest": 0.0,
          "Feca/agi/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -27234,7 +27223,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -27244,126 +27233,117 @@
        },
        "neutresper": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.0858480144194393,
-         "Feca/agi/glasscannon/200/mid": 1.0996903867770722,
-         "Feca/agi/glasscannon/200/rest": 0.9646494330860166,
-         "Feca/agi/glasscannon/200/tail": 0.9873768960275608
+         "Feca/agi/glasscannon/200/high": 1.112832758718164,
+         "Feca/agi/glasscannon/200/mid": 1.0858480144194393,
+         "Feca/agi/glasscannon/200/rest": 1.2503488996242522,
+         "Feca/agi/glasscannon/200/tail": 1.053272886682734
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0927692005982559,
-         0.9760131645567887
+         1.0993403865688016,
+         1.1518108931534932
         ],
-        "full": 1.0366124552235,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.9646494330860166,
-         1.0996903867770722
+         1.053272886682734,
+         1.2503488996242522
         ],
-        "value": 0.8313091904634521,
+        "value": 1.0993403865688016,
         "weak": false
        },
        "perspedam": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 12.0,
+         "Feca/agi/glasscannon/200/high": 14.973213046495609,
          "Feca/agi/glasscannon/200/mid": 12.0,
          "Feca/agi/glasscannon/200/rest": 12.0,
-         "Feca/agi/glasscannon/200/tail": 14.053073667127315
+         "Feca/agi/glasscannon/200/tail": 12.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
-         12.0,
-         13.026536833563657
+         13.486606523247804,
+         12.0
         ],
-        "full": 12.0,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          12.0,
-         14.053073667127315
+         14.973213046495609
         ],
-        "value": 8.48528137423857,
+        "value": 12.0,
         "weak": false
        },
        "perweadam": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 4.0,
+         "Feca/agi/glasscannon/200/high": 8.0,
          "Feca/agi/glasscannon/200/mid": 4.0,
-         "Feca/agi/glasscannon/200/rest": 7.236947791164635,
+         "Feca/agi/glasscannon/200/rest": 4.0,
          "Feca/agi/glasscannon/200/tail": 8.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 2.0,
         "folds": [
-         4.0,
-         7.6184738955823175
+         6.0,
+         6.0
         ],
         "n": 4,
-        "reason": "folds",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          4.0,
          8.0
         ],
-        "value": 2.0,
-        "weak": true
+        "value": 6.0,
+        "weak": false
        },
        "pow": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.3333333333333333,
+         "Feca/agi/glasscannon/200/high": 1.458092374122912,
          "Feca/agi/glasscannon/200/mid": 1.3333333333333333,
-         "Feca/agi/glasscannon/200/rest": 1.3788487282463175,
-         "Feca/agi/glasscannon/200/tail": 1.3848133283622492
+         "Feca/agi/glasscannon/200/rest": 1.3333333333333333,
+         "Feca/agi/glasscannon/200/tail": 1.3783638583638604
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.3333333333333333,
-         1.3818310283042834
+         1.3957128537281225,
+         1.3558485958485968
         ],
-        "full": 1.3560910307898255,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.3333333333333333,
-         1.3848133283622492
+         1.458092374122912
         ],
-        "value": 0.9508210595023739,
+        "value": 1.3558485958485968,
         "weak": false
        },
        "vit": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 0.08656203794258989,
-         "Feca/agi/glasscannon/200/mid": 0.0946359467576789,
-         "Feca/agi/glasscannon/200/rest": 0.0911902452404575,
-         "Feca/agi/glasscannon/200/tail": 0.08646079008856067
+         "Feca/agi/glasscannon/200/high": 0.09532281482540829,
+         "Feca/agi/glasscannon/200/mid": 0.08656203794258989,
+         "Feca/agi/glasscannon/200/rest": 0.1111111111111111,
+         "Feca/agi/glasscannon/200/tail": 0.09832835771886055
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.1111111111111111,
         "folds": [
-         0.0905989923501344,
-         0.08882551766450908
+         0.09094242638399909,
+         0.10471973441498583
         ],
-        "full": 0.0888761415915237,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.08646079008856067,
-         0.0946359467576789
+         0.08656203794258989,
+         0.1111111111111111
         ],
-        "value": 0.09937367278863468,
+        "value": 0.09682558627213442,
         "weak": false
        },
        "waterdam": {
@@ -27373,8 +27353,8 @@
          "Feca/agi/glasscannon/200/rest": 0.0,
          "Feca/agi/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -27382,7 +27362,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -27392,51 +27372,49 @@
        },
        "waterresper": {
         "builds": {
-         "Feca/agi/glasscannon/200/high": 1.0858480144194393,
-         "Feca/agi/glasscannon/200/mid": 1.0996903867770722,
-         "Feca/agi/glasscannon/200/rest": 0.9646494330860166,
-         "Feca/agi/glasscannon/200/tail": 0.9873768960275608
+         "Feca/agi/glasscannon/200/high": 1.112832758718164,
+         "Feca/agi/glasscannon/200/mid": 1.0858480144194393,
+         "Feca/agi/glasscannon/200/rest": 1.2503488996242522,
+         "Feca/agi/glasscannon/200/tail": 1.053272886682734
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0927692005982559,
-         0.9760131645567887
+         1.0993403865688016,
+         1.1518108931534932
         ],
-        "full": 1.0366124552235,
         "n": 4,
-        "reason": "damped",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.9646494330860166,
-         1.0996903867770722
+         1.053272886682734,
+         1.2503488996242522
         ],
-        "value": 0.8313091904634521,
+        "value": 1.0993403865688016,
         "weak": false
        }
       },
-      "reason": null,
+      "reason": "test_panel",
       "rounds": 5,
-      "status": "shipped",
-      "step": "damped",
+      "status": "engine",
+      "step": "full",
       "test_gain": {
-       "hi": 0.024821588766478442,
-       "lo": 0.024821588766480218
+       "hi": 0.07607030144016136,
+       "lo": 0.05366502753104463
       },
       "test_panel_gain": {
-       "hi": 0.004039049583949961,
-       "lo": 0.004039049583951737
+       "hi": -0.13499491231646488,
+       "lo": -0.12339752497605438
       },
       "u_acc_gain": {
-       "hi": 0.03419046708934026,
-       "lo": 0.03877683200968196
+       "hi": 0.020304381555846795,
+       "lo": 0.010214777398835473
       },
       "u_fit_gain": {
-       "Feca/agi/glasscannon/200/high": 0.044387068585221456,
-       "Feca/agi/glasscannon/200/mid": 0.016907127911860442,
-       "Feca/agi/glasscannon/200/rest": 0.06166670537479568,
-       "Feca/agi/glasscannon/200/tail": 0.12041587174321045
+       "Feca/agi/glasscannon/200/high": 0.05182896492474143,
+       "Feca/agi/glasscannon/200/mid": 0.044387068585221456,
+       "Feca/agi/glasscannon/200/rest": 0.09145043468352121,
+       "Feca/agi/glasscannon/200/tail": 0.09925103153489623
       }
      }
     }
@@ -30059,8 +30037,8 @@
       },
       "notes": [],
       "numeraire": {
-       "engine_value": 1565.5555555555554,
-       "factor": 1.2718492337480007,
+       "engine_value": 1709.5555555555554,
+       "factor": 1.2901987791912743,
        "owned": [
         "airdam",
         "airresper",
@@ -30072,20 +30050,21 @@
         "hp",
         "neutresper",
         "perspedam",
+        "perweadam",
         "pow",
         "vit",
         "waterdam",
         "waterresper"
        ],
-       "table_value": 1230.9285676432216
+       "table_value": 1325.0326873097363
       },
       "panel_gain": {
-       "hi": 0.09847184017120014,
-       "lo": 0.09167638098178621
+       "hi": 0.08010654639216153,
+       "lo": 0.08532410917013689
       },
       "pow_share": {
-       "engine": 0.0,
-       "table": 0.03448275862068969
+       "engine": 0.014341590612777155,
+       "table": 0.0542220317188166
       },
       "range_delta": {
        "dev_median": 0.0,
@@ -30099,8 +30078,8 @@
          "Feca/str/glasscannon/200/rest": 0.0,
          "Feca/str/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -30108,7 +30087,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -30118,25 +30097,25 @@
        },
        "airresper": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.0523803044011066,
-         "Feca/str/glasscannon/200/mid": 1.0940117060018937,
+         "Feca/str/glasscannon/200/high": 1.0684102269231475,
+         "Feca/str/glasscannon/200/mid": 1.0730631028178996,
          "Feca/str/glasscannon/200/rest": 1.0691338987539205,
-         "Feca/str/glasscannon/200/tail": 1.0910134792985362
+         "Feca/str/glasscannon/200/tail": 0.9860564706385857
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0731960052015002,
-         1.0800736890262284
+         1.0707366648705237,
+         1.0275951846962532
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         1.0523803044011066,
-         1.0940117060018937
+         0.9860564706385857,
+         1.0730631028178996
         ],
-        "value": 1.0800736890262284,
+        "value": 1.068772062838534,
         "weak": false
        },
        "ap": {
@@ -30146,8 +30125,8 @@
          "Feca/str/glasscannon/200/rest": 184.0,
          "Feca/str/glasscannon/200/tail": 184.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 184.0,
         "folds": [
          184.0,
@@ -30157,14 +30136,14 @@
         "read": {
          "builds": {
           "Feca/str/glasscannon/200/high": 73.82557857748753,
-          "Feca/str/glasscannon/200/mid": 73.82557857748753,
-          "Feca/str/glasscannon/200/rest": 73.82557857748753,
-          "Feca/str/glasscannon/200/tail": 96.79558634172238
+          "Feca/str/glasscannon/200/mid": 74.19497694734315,
+          "Feca/str/glasscannon/200/rest": 74.19497694734315,
+          "Feca/str/glasscannon/200/tail": 83.83730484798599
          },
-         "median": 73.82557857748753
+         "median": 74.19497694734315
         },
         "reason": "held",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          184.0,
          184.0
@@ -30176,69 +30155,69 @@
         "builds": {
          "Feca/str/glasscannon/200/high": 7.071176710380689,
          "Feca/str/glasscannon/200/mid": 6.5813528336381575,
-         "Feca/str/glasscannon/200/rest": 7.122700952542047,
-         "Feca/str/glasscannon/200/tail": 7.422722552143802
+         "Feca/str/glasscannon/200/rest": 7.151310632627357,
+         "Feca/str/glasscannon/200/tail": 7.17825299780527
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 12.0,
         "folds": [
          6.826264772009424,
-         7.272711752342925
+         7.164781815216314
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          6.5813528336381575,
-         7.422722552143802
+         7.17825299780527
         ],
-        "value": 7.096938831461368,
+        "value": 7.111243671504023,
         "weak": false
        },
        "earthdam": {
         "builds": {
          "Feca/str/glasscannon/200/high": 4.324254259162178,
          "Feca/str/glasscannon/200/mid": 4.387568555758771,
-         "Feca/str/glasscannon/200/rest": 4.417747555382731,
-         "Feca/str/glasscannon/200/tail": 4.809440777806506
+         "Feca/str/glasscannon/200/rest": 4.433352835429268,
+         "Feca/str/glasscannon/200/tail": 4.492883425828145
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
          4.355911407460475,
-         4.613594166594618
+         4.463118130628707
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          4.324254259162178,
-         4.809440777806506
+         4.492883425828145
         ],
-        "value": 4.402658055570751,
+        "value": 4.41046069559402,
         "weak": false
        },
        "earthresper": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.0523803044011066,
-         "Feca/str/glasscannon/200/mid": 1.0940117060018937,
+         "Feca/str/glasscannon/200/high": 1.0684102269231475,
+         "Feca/str/glasscannon/200/mid": 1.0730631028178996,
          "Feca/str/glasscannon/200/rest": 1.0691338987539205,
-         "Feca/str/glasscannon/200/tail": 1.0910134792985362
+         "Feca/str/glasscannon/200/tail": 0.9860564706385857
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0731960052015002,
-         1.0800736890262284
+         1.0707366648705237,
+         1.0275951846962532
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         1.0523803044011066,
-         1.0940117060018937
+         0.9860564706385857,
+         1.0730631028178996
         ],
-        "value": 1.0800736890262284,
+        "value": 1.068772062838534,
         "weak": false
        },
        "firedam": {
@@ -30248,8 +30227,8 @@
          "Feca/str/glasscannon/200/rest": 0.0,
          "Feca/str/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -30257,7 +30236,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -30267,48 +30246,48 @@
        },
        "fireresper": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.0523803044011066,
-         "Feca/str/glasscannon/200/mid": 1.0940117060018937,
+         "Feca/str/glasscannon/200/high": 1.0684102269231475,
+         "Feca/str/glasscannon/200/mid": 1.0730631028178996,
          "Feca/str/glasscannon/200/rest": 1.0691338987539205,
-         "Feca/str/glasscannon/200/tail": 1.0910134792985362
+         "Feca/str/glasscannon/200/tail": 0.9860564706385857
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0731960052015002,
-         1.0800736890262284
+         1.0707366648705237,
+         1.0275951846962532
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         1.0523803044011066,
-         1.0940117060018937
+         0.9860564706385857,
+         1.0730631028178996
         ],
-        "value": 1.0800736890262284,
+        "value": 1.068772062838534,
         "weak": false
        },
        "hp": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 0.08938697497611134,
-         "Feca/str/glasscannon/200/mid": 0.09367304409782283,
-         "Feca/str/glasscannon/200/rest": 0.09897998733949269,
-         "Feca/str/glasscannon/200/tail": 0.09858059681802181
+         "Feca/str/glasscannon/200/high": 0.09248444465892212,
+         "Feca/str/glasscannon/200/mid": 0.09190022484378649,
+         "Feca/str/glasscannon/200/rest": 0.09779564554985763,
+         "Feca/str/glasscannon/200/tail": 0.08840899303269276
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.1111111111111111,
         "folds": [
-         0.09153000953696708,
-         0.09878029207875724
+         0.0921923347513543,
+         0.09310231929127519
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.08938697497611134,
-         0.09897998733949269
+         0.08840899303269276,
+         0.09779564554985763
         ],
-        "value": 0.09612682045792231,
+        "value": 0.0921923347513543,
         "weak": false
        },
        "neutdam": {
@@ -30316,20 +30295,20 @@
          "Feca/str/glasscannon/200/high": 1.5,
          "Feca/str/glasscannon/200/mid": 3.0,
          "Feca/str/glasscannon/200/rest": 1.5,
-         "Feca/str/glasscannon/200/tail": 0.75
+         "Feca/str/glasscannon/200/tail": 1.5
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
          2.25,
-         1.125
+         1.5
         ],
         "n": 4,
         "reason": "folds",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.75,
+         1.5,
          3.0
         ],
         "value": 6.0,
@@ -30337,25 +30316,25 @@
        },
        "neutresper": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.0523803044011066,
-         "Feca/str/glasscannon/200/mid": 1.0940117060018937,
+         "Feca/str/glasscannon/200/high": 1.0684102269231475,
+         "Feca/str/glasscannon/200/mid": 1.0730631028178996,
          "Feca/str/glasscannon/200/rest": 1.0691338987539205,
-         "Feca/str/glasscannon/200/tail": 1.0910134792985362
+         "Feca/str/glasscannon/200/tail": 0.9860564706385857
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0731960052015002,
-         1.0800736890262284
+         1.0707366648705237,
+         1.0275951846962532
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         1.0523803044011066,
-         1.0940117060018937
+         0.9860564706385857,
+         1.0730631028178996
         ],
-        "value": 1.0800736890262284,
+        "value": 1.068772062838534,
         "weak": false
        },
        "perspedam": {
@@ -30363,22 +30342,22 @@
          "Feca/str/glasscannon/200/high": 11.657350894099972,
          "Feca/str/glasscannon/200/mid": 12.0,
          "Feca/str/glasscannon/200/rest": 11.293256026853834,
-         "Feca/str/glasscannon/200/tail": 12.770012261341616
+         "Feca/str/glasscannon/200/tail": 10.173450341733874
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
          11.828675447049985,
-         12.031634144097726
+         10.733353184293854
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         11.293256026853834,
-         12.770012261341616
+         10.173450341733874,
+         12.0
         ],
-        "value": 11.828675447049985,
+        "value": 11.475303460476903,
         "weak": false
        },
        "perweadam": {
@@ -30386,69 +30365,75 @@
          "Feca/str/glasscannon/200/high": 8.0,
          "Feca/str/glasscannon/200/mid": 4.0,
          "Feca/str/glasscannon/200/rest": 8.0,
-         "Feca/str/glasscannon/200/tail": 10.785776843580194
+         "Feca/str/glasscannon/200/tail": 8.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 2.0,
         "folds": [
          6.0,
-         9.392888421790097
+         8.0
+        ],
+        "group": [
+         "Feca",
+         1,
+         "glasscannon"
         ],
         "n": 4,
-        "reason": "folds",
-        "source": "tune/shard_gc_v5",
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          4.0,
-         10.785776843580194
+         8.0
         ],
-        "value": 2.0,
-        "weak": true
+        "value": 8.0,
+        "weak": false
        },
        "pow": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.3788057250954768,
+         "Feca/str/glasscannon/200/high": 1.3680979405361022,
          "Feca/str/glasscannon/200/mid": 1.3333333333333333,
          "Feca/str/glasscannon/200/rest": 1.3623571694978451,
-         "Feca/str/glasscannon/200/tail": 1.467048906957124
+         "Feca/str/glasscannon/200/tail": 1.373029067379079
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.356069529214405,
-         1.4147030382274846
+         1.3507156369347177,
+         1.3676931184384622
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.3333333333333333,
-         1.467048906957124
+         1.373029067379079
         ],
-        "value": 1.370581447296661,
+        "value": 1.3652275550169737,
         "weak": false
        },
        "vit": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 0.08938697497611134,
-         "Feca/str/glasscannon/200/mid": 0.09367304409782283,
-         "Feca/str/glasscannon/200/rest": 0.09897998733949269,
-         "Feca/str/glasscannon/200/tail": 0.09858059681802181
+         "Feca/str/glasscannon/200/high": 0.09248444465892212,
+         "Feca/str/glasscannon/200/mid": 0.09190022484378649,
+         "Feca/str/glasscannon/200/rest": 0.09779564554985763,
+         "Feca/str/glasscannon/200/tail": 0.08840899303269276
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.1111111111111111,
         "folds": [
-         0.09153000953696708,
-         0.09878029207875724
+         0.0921923347513543,
+         0.09310231929127519
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.08938697497611134,
-         0.09897998733949269
+         0.08840899303269276,
+         0.09779564554985763
         ],
-        "value": 0.09612682045792231,
+        "value": 0.0921923347513543,
         "weak": false
        },
        "waterdam": {
@@ -30458,8 +30443,8 @@
          "Feca/str/glasscannon/200/rest": 0.0,
          "Feca/str/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -30467,7 +30452,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -30477,25 +30462,25 @@
        },
        "waterresper": {
         "builds": {
-         "Feca/str/glasscannon/200/high": 1.0523803044011066,
-         "Feca/str/glasscannon/200/mid": 1.0940117060018937,
+         "Feca/str/glasscannon/200/high": 1.0684102269231475,
+         "Feca/str/glasscannon/200/mid": 1.0730631028178996,
          "Feca/str/glasscannon/200/rest": 1.0691338987539205,
-         "Feca/str/glasscannon/200/tail": 1.0910134792985362
+         "Feca/str/glasscannon/200/tail": 0.9860564706385857
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.6666666666666666,
         "folds": [
-         1.0731960052015002,
-         1.0800736890262284
+         1.0707366648705237,
+         1.0275951846962532
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         1.0523803044011066,
-         1.0940117060018937
+         0.9860564706385857,
+         1.0730631028178996
         ],
-        "value": 1.0800736890262284,
+        "value": 1.068772062838534,
         "weak": false
        }
       },
@@ -30504,22 +30489,22 @@
       "status": "shipped",
       "step": "full",
       "test_gain": {
-       "hi": 0.03978276737474751,
-       "lo": 0.04147820680897141
+       "hi": 0.03323115262283238,
+       "lo": 0.03332657464174993
       },
       "test_panel_gain": {
-       "hi": 0.013924139396682023,
-       "lo": 0.015619578830905922
+       "hi": 0.03469467169285956,
+       "lo": 0.03479009371177533
       },
       "u_acc_gain": {
-       "hi": 0.06672921468973492,
-       "lo": 0.05993375550031921
+       "hi": 0.14665477689193906,
+       "lo": 0.1518723396699153
       },
       "u_fit_gain": {
-       "Feca/str/glasscannon/200/high": 0.1714658827977118,
-       "Feca/str/glasscannon/200/mid": 0.1531861570693529,
-       "Feca/str/glasscannon/200/rest": 0.14691113477134543,
-       "Feca/str/glasscannon/200/tail": 0.18886150370466126
+       "Feca/str/glasscannon/200/high": 0.13302117082695197,
+       "Feca/str/glasscannon/200/mid": 0.1514179575537895,
+       "Feca/str/glasscannon/200/rest": 0.16376179726849927,
+       "Feca/str/glasscannon/200/tail": 0.2459137118265442
       }
      }
     }
@@ -31091,7 +31076,7 @@
       "notes": [],
       "numeraire": {
        "engine_value": 1353.6,
-       "factor": 0.7278667178446641,
+       "factor": 0.8073744427426673,
        "owned": [
         "airdam",
         "airresper",
@@ -31102,23 +31087,24 @@
         "hp",
         "neutresper",
         "perspedam",
+        "perweadam",
         "pow",
         "vit",
         "waterdam",
         "waterresper"
        ],
-       "table_value": 1859.6811295455816
+       "table_value": 1676.545513878038
       },
       "panel_gain": {
-       "hi": 0.05650519260679854,
-       "lo": 0.056640850750882876
+       "hi": 0.0928683894300999,
+       "lo": 0.08780174234012961
       },
       "pow_share": {
-       "engine": 0.027389497544389678,
-       "table": 0.0930359085963
+       "engine": 0.026080476900148815,
+       "table": 0.18551175656984728
       },
       "range_delta": {
-       "dev_median": 0.0,
+       "dev_median": 1.0,
        "test": 0
       },
       "ratios": {
@@ -31129,8 +31115,8 @@
          "Feca/str+cha/glasscannon/200/rest": 0.0,
          "Feca/str+cha/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -31138,7 +31124,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -31148,25 +31134,25 @@
        },
        "airresper": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.3591231020271337,
+         "Feca/str+cha/glasscannon/200/high": 1.6,
          "Feca/str+cha/glasscannon/200/mid": 1.6,
          "Feca/str+cha/glasscannon/200/rest": 2.339929765628807,
-         "Feca/str+cha/glasscannon/200/tail": 2.4927737044448195
+         "Feca/str+cha/glasscannon/200/tail": 1.6
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.8,
         "folds": [
-         1.979561551013567,
-         2.4163517350368133
+         1.6,
+         1.9699648828144036
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
-         2.4927737044448195
+         2.339929765628807
         ],
-        "value": 2.3495264338279704,
+        "value": 1.6,
         "weak": false
        },
        "ap": {
@@ -31176,8 +31162,8 @@
          "Feca/str+cha/glasscannon/200/rest": 371.0,
          "Feca/str+cha/glasscannon/200/tail": 371.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 371.0,
         "folds": [
          371.0,
@@ -31186,15 +31172,15 @@
         "n": 4,
         "read": {
          "builds": {
-          "Feca/str+cha/glasscannon/200/high": 319.4301994302006,
-          "Feca/str+cha/glasscannon/200/mid": 320.704187783409,
+          "Feca/str+cha/glasscannon/200/high": 372.4275862068969,
+          "Feca/str+cha/glasscannon/200/mid": 252.1583732935041,
           "Feca/str+cha/glasscannon/200/rest": 366.14940454709523,
-          "Feca/str+cha/glasscannon/200/tail": 337.57818181818186
+          "Feca/str+cha/glasscannon/200/tail": 364.6805174441361
          },
-         "median": 329.14118480079543
+         "median": 365.4149609956157
         },
         "reason": "held",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          371.0,
          371.0
@@ -31204,106 +31190,100 @@
        },
        "cha": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 1.1564705882352941,
+         "Feca/str+cha/glasscannon/200/high": 1.065420560747669,
          "Feca/str+cha/glasscannon/200/mid": 0.8435294117647059,
-         "Feca/str+cha/glasscannon/200/rest": 1.141407482533244,
-         "Feca/str+cha/glasscannon/200/tail": 1.0479375067408296
+         "Feca/str+cha/glasscannon/200/rest": 1.142296918767507,
+         "Feca/str+cha/glasscannon/200/tail": 1.1547225284821627
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 1.0,
         "folds": [
-         1.0,
-         1.0946724946370368
+         0.9544749862561874,
+         1.148509723624835
         ],
         "limits": [
          0.8435294117647059,
          1.1564705882352941
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "reason": "folds",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.8435294117647059,
-         1.1564705882352941
+         1.1547225284821627
         ],
-        "value": 1.0946724946370368,
-        "weak": false
+        "value": 1.0,
+        "weak": true
        },
        "dam": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 17.657080719919232,
-         "Feca/str+cha/glasscannon/200/mid": 10.142630744849388,
-         "Feca/str+cha/glasscannon/200/rest": 17.732961078822015,
-         "Feca/str+cha/glasscannon/200/tail": 17.937711933804387
+         "Feca/str+cha/glasscannon/200/high": 17.253774263119954,
+         "Feca/str+cha/glasscannon/200/mid": 11.560693641618375,
+         "Feca/str+cha/glasscannon/200/rest": 17.716540717574077,
+         "Feca/str+cha/glasscannon/200/tail": 17.64057331863309
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 18.0,
         "folds": [
-         13.89985573238431,
-         17.8353365063132
-        ],
-        "group": [
-         "Feca",
-         2,
-         "glasscannon"
+         14.407233952369165,
+         17.678557018103582
         ],
         "n": 4,
-        "pooled": true,
-        "reason": "pooled",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         10.142630744849388,
-         17.937711933804387
+         11.560693641618375,
+         17.716540717574077
         ],
-        "value": 17.177063999233024,
+        "value": 17.447173790876523,
         "weak": false
        },
        "earthdam": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 4.414270179979808,
-         "Feca/str+cha/glasscannon/200/mid": 5.071315372424694,
-         "Feca/str+cha/glasscannon/200/rest": 4.9121674727706335,
-         "Feca/str+cha/glasscannon/200/tail": 7.474046639085161
+         "Feca/str+cha/glasscannon/200/high": 7.189072609633315,
+         "Feca/str+cha/glasscannon/200/mid": 3.8535645472061253,
+         "Feca/str+cha/glasscannon/200/rest": 4.9053256555839955,
+         "Feca/str+cha/glasscannon/200/tail": 7.3502388827638026
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
-         4.742792776202251,
-         6.193107055927897
+         5.52131857841972,
+         6.127782269173899
         ],
         "n": 4,
         "reason": "folds",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         4.414270179979808,
-         7.474046639085161
+         3.8535645472061253,
+         7.3502388827638026
         ],
         "value": 6.0,
         "weak": true
        },
        "earthresper": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.3591231020271337,
+         "Feca/str+cha/glasscannon/200/high": 1.6,
          "Feca/str+cha/glasscannon/200/mid": 1.6,
          "Feca/str+cha/glasscannon/200/rest": 2.339929765628807,
-         "Feca/str+cha/glasscannon/200/tail": 2.4927737044448195
+         "Feca/str+cha/glasscannon/200/tail": 1.6
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.8,
         "folds": [
-         1.979561551013567,
-         2.4163517350368133
+         1.6,
+         1.9699648828144036
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
-         2.4927737044448195
+         2.339929765628807
         ],
-        "value": 2.3495264338279704,
+        "value": 1.6,
         "weak": false
        },
        "firedam": {
@@ -31313,8 +31293,8 @@
          "Feca/str+cha/glasscannon/200/rest": 0.0,
          "Feca/str+cha/glasscannon/200/tail": 0.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.0,
         "folds": [
          0.0,
@@ -31322,7 +31302,7 @@
         ],
         "n": 4,
         "reason": "unchanged",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.0,
          0.0
@@ -31332,67 +31312,67 @@
        },
        "fireresper": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.3591231020271337,
+         "Feca/str+cha/glasscannon/200/high": 1.6,
          "Feca/str+cha/glasscannon/200/mid": 1.6,
          "Feca/str+cha/glasscannon/200/rest": 2.339929765628807,
-         "Feca/str+cha/glasscannon/200/tail": 2.4927737044448195
+         "Feca/str+cha/glasscannon/200/tail": 1.6
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.8,
         "folds": [
-         1.979561551013567,
-         2.4163517350368133
+         1.6,
+         1.9699648828144036
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
-         2.4927737044448195
+         2.339929765628807
         ],
-        "value": 2.3495264338279704,
+        "value": 1.6,
         "weak": false
        },
        "hp": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 0.2056029880338506,
-         "Feca/str+cha/glasscannon/200/mid": 0.16334508238978004,
-         "Feca/str+cha/glasscannon/200/rest": 0.21480159869653698,
-         "Feca/str+cha/glasscannon/200/tail": 0.21934040515247183
+         "Feca/str+cha/glasscannon/200/high": 0.19983751864795452,
+         "Feca/str+cha/glasscannon/200/mid": 0.1730992292870887,
+         "Feca/str+cha/glasscannon/200/rest": 0.21435939462284032,
+         "Feca/str+cha/glasscannon/200/tail": 0.22063661400979676
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.13333333333333333,
         "folds": [
-         0.18447403521181532,
-         0.2170710019245044
+         0.1864683739675216,
+         0.21749800431631855
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         0.16334508238978004,
-         0.21934040515247183
+         0.1730992292870887,
+         0.22063661400979676
         ],
-        "value": 0.2102022933651938,
+        "value": 0.20709845663539742,
         "weak": false
        },
        "neutdam": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 0.75,
+         "Feca/str+cha/glasscannon/200/high": 3.0,
          "Feca/str+cha/glasscannon/200/mid": 3.0,
          "Feca/str+cha/glasscannon/200/rest": 0.75,
-         "Feca/str+cha/glasscannon/200/tail": 0.75
+         "Feca/str+cha/glasscannon/200/tail": 3.0
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 6.0,
         "folds": [
-         1.875,
-         0.75
+         3.0,
+         1.875
         ],
         "n": 4,
         "reason": "folds",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          0.75,
          3.0
@@ -31402,160 +31382,40 @@
        },
        "neutresper": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.3591231020271337,
+         "Feca/str+cha/glasscannon/200/high": 1.6,
          "Feca/str+cha/glasscannon/200/mid": 1.6,
          "Feca/str+cha/glasscannon/200/rest": 2.339929765628807,
-         "Feca/str+cha/glasscannon/200/tail": 2.4927737044448195
+         "Feca/str+cha/glasscannon/200/tail": 1.6
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.8,
         "folds": [
-         1.979561551013567,
-         2.4163517350368133
+         1.6,
+         1.9699648828144036
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
-         2.4927737044448195
+         2.339929765628807
         ],
-        "value": 2.3495264338279704,
+        "value": 1.6,
         "weak": false
        },
        "perspedam": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 31.4755631777725,
-         "Feca/str+cha/glasscannon/200/mid": 24.9375594294769,
-         "Feca/str+cha/glasscannon/200/rest": 32.210658512413346,
-         "Feca/str+cha/glasscannon/200/tail": 33.542794886282515
+         "Feca/str+cha/glasscannon/200/high": 28.413515456506005,
+         "Feca/str+cha/glasscannon/200/mid": 14.4,
+         "Feca/str+cha/glasscannon/200/rest": 32.24973650912929,
+         "Feca/str+cha/glasscannon/200/tail": 28.8
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 14.4,
         "folds": [
-         28.2065613036247,
-         32.87672669934793
-        ],
-        "n": 4,
-        "source": "tune/shard_gc_v5",
-        "spread": [
-         24.9375594294769,
-         33.542794886282515
-        ],
-        "value": 31.843110845092923,
-        "weak": false
-       },
-       "perweadam": {
-        "builds": {
-         "Feca/str+cha/glasscannon/200/high": 23.625110782865626,
-         "Feca/str+cha/glasscannon/200/mid": 9.6,
-         "Feca/str+cha/glasscannon/200/rest": 24.173764110548582,
-         "Feca/str+cha/glasscannon/200/tail": 24.213353451528125
-        },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
-        "engine": 4.8,
-        "folds": [
-         16.612555391432814,
-         24.193558781038355
-        ],
-        "n": 4,
-        "reason": "folds",
-        "source": "tune/shard_gc_v5",
-        "spread": [
-         9.6,
-         24.213353451528125
-        ],
-        "value": 4.8,
-        "weak": true
-       },
-       "pow": {
-        "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.686826748441916,
-         "Feca/str+cha/glasscannon/200/mid": 2.538827258320124,
-         "Feca/str+cha/glasscannon/200/rest": 2.5910987026274004,
-         "Feca/str+cha/glasscannon/200/tail": 2.6164331570796886
-        },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
-        "engine": 1.6,
-        "folds": [
-         2.61282700338102,
-         2.6037659298535445
-        ],
-        "n": 4,
-        "source": "tune/shard_gc_v5",
-        "spread": [
-         2.538827258320124,
-         2.686826748441916
-        ],
-        "value": 2.6037659298535445,
-        "weak": false
-       },
-       "str": {
-        "builds": {
-         "Feca/str+cha/glasscannon/200/high": 0.8435294117647059,
-         "Feca/str+cha/glasscannon/200/mid": 1.1564705882352941,
-         "Feca/str+cha/glasscannon/200/rest": 0.8585925174667559,
-         "Feca/str+cha/glasscannon/200/tail": 0.9520624932591704
-        },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
-        "engine": 1.0,
-        "folds": [
-         1.0,
-         0.9053275053629631
-        ],
-        "limits": [
-         0.8435294117647059,
-         1.1564705882352941
-        ],
-        "n": 4,
-        "source": "tune/shard_gc_v5",
-        "spread": [
-         0.8435294117647059,
-         1.1564705882352941
-        ],
-        "value": 0.9053275053629631,
-        "weak": false
-       },
-       "vit": {
-        "builds": {
-         "Feca/str+cha/glasscannon/200/high": 0.2056029880338506,
-         "Feca/str+cha/glasscannon/200/mid": 0.16334508238978004,
-         "Feca/str+cha/glasscannon/200/rest": 0.21480159869653698,
-         "Feca/str+cha/glasscannon/200/tail": 0.21934040515247183
-        },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
-        "engine": 0.13333333333333333,
-        "folds": [
-         0.18447403521181532,
-         0.2170710019245044
-        ],
-        "n": 4,
-        "source": "tune/shard_gc_v5",
-        "spread": [
-         0.16334508238978004,
-         0.21934040515247183
-        ],
-        "value": 0.2102022933651938,
-        "weak": false
-       },
-       "waterdam": {
-        "builds": {
-         "Feca/str+cha/glasscannon/200/high": 10.299963753286217,
-         "Feca/str+cha/glasscannon/200/mid": 3.0,
-         "Feca/str+cha/glasscannon/200/rest": 9.865300092914378,
-         "Feca/str+cha/glasscannon/200/tail": 7.474046639085161
-        },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
-        "engine": 6.0,
-        "folds": [
-         6.649981876643109,
-         8.66967336599977
+         21.406757728253,
+         30.524868254564645
         ],
         "group": [
          "Feca",
@@ -31565,35 +31425,169 @@
         "n": 4,
         "pooled": true,
         "reason": "pooled",
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
-         3.0,
-         10.299963753286217
+         14.4,
+         32.24973650912929
         ],
-        "value": 6.58384422239411,
+        "value": 28.312114520962872,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Feca/str+cha/glasscannon/200/high": 9.6,
+         "Feca/str+cha/glasscannon/200/mid": 9.6,
+         "Feca/str+cha/glasscannon/200/rest": 24.173764110548582,
+         "Feca/str+cha/glasscannon/200/tail": 9.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
+        "engine": 4.8,
+        "folds": [
+         9.6,
+         16.88688205527429
+        ],
+        "group": [
+         "Feca",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/tune_rejudged_2012",
+        "spread": [
+         9.6,
+         24.173764110548582
+        ],
+        "value": 13.818545311546606,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Feca/str+cha/glasscannon/200/high": 2.575125808770665,
+         "Feca/str+cha/glasscannon/200/mid": 2.682080924855477,
+         "Feca/str+cha/glasscannon/200/rest": 2.590551357252469,
+         "Feca/str+cha/glasscannon/200/tail": 2.624770305034923
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
+        "engine": 1.6,
+        "folds": [
+         2.628603366813071,
+         2.607660831143696
+        ],
+        "n": 4,
+        "source": "tune/tune_rejudged_2012",
+        "spread": [
+         2.575125808770665,
+         2.682080924855477
+        ],
+        "value": 2.607660831143696,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Feca/str+cha/glasscannon/200/high": 0.934579439252331,
+         "Feca/str+cha/glasscannon/200/mid": 1.1564705882352941,
+         "Feca/str+cha/glasscannon/200/rest": 0.8577030812324931,
+         "Feca/str+cha/glasscannon/200/tail": 0.8452774715178373
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
+        "engine": 1.0,
+        "folds": [
+         1.0455250137438126,
+         0.8514902763751652
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/tune_rejudged_2012",
+        "spread": [
+         0.8452774715178373,
+         1.1564705882352941
+        ],
+        "value": 1.0,
+        "weak": true
+       },
+       "vit": {
+        "builds": {
+         "Feca/str+cha/glasscannon/200/high": 0.19983751864795452,
+         "Feca/str+cha/glasscannon/200/mid": 0.1730992292870887,
+         "Feca/str+cha/glasscannon/200/rest": 0.21435939462284032,
+         "Feca/str+cha/glasscannon/200/tail": 0.22063661400979676
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.1864683739675216,
+         0.21749800431631855
+        ],
+        "n": 4,
+        "source": "tune/tune_rejudged_2012",
+        "spread": [
+         0.1730992292870887,
+         0.22063661400979676
+        ],
+        "value": 0.20709845663539742,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Feca/str+cha/glasscannon/200/high": 7.189072609633315,
+         "Feca/str+cha/glasscannon/200/mid": 3.8535645472061253,
+         "Feca/str+cha/glasscannon/200/rest": 9.858458275727735,
+         "Feca/str+cha/glasscannon/200/tail": 7.3502388827638026
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
+        "engine": 6.0,
+        "folds": [
+         5.52131857841972,
+         8.60434857924577
+        ],
+        "group": [
+         "Feca",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/tune_rejudged_2012",
+        "spread": [
+         3.8535645472061253,
+         9.858458275727735
+        ],
+        "value": 6.0,
         "weak": false
        },
        "waterresper": {
         "builds": {
-         "Feca/str+cha/glasscannon/200/high": 2.3591231020271337,
+         "Feca/str+cha/glasscannon/200/high": 1.6,
          "Feca/str+cha/glasscannon/200/mid": 1.6,
          "Feca/str+cha/glasscannon/200/rest": 2.339929765628807,
-         "Feca/str+cha/glasscannon/200/tail": 2.4927737044448195
+         "Feca/str+cha/glasscannon/200/tail": 1.6
         },
-        "data": "3.7.8.7",
-        "date": "2026-10-12",
+        "data": "3.8.4.9",
+        "date": "2026-12-20",
         "engine": 0.8,
         "folds": [
-         1.979561551013567,
-         2.4163517350368133
+         1.6,
+         1.9699648828144036
         ],
         "n": 4,
-        "source": "tune/shard_gc_v5",
+        "source": "tune/tune_rejudged_2012",
         "spread": [
          1.6,
-         2.4927737044448195
+         2.339929765628807
         ],
-        "value": 2.3495264338279704,
+        "value": 1.6,
         "weak": false
        }
       },
@@ -31602,22 +31596,22 @@
       "status": "shipped",
       "step": "full",
       "test_gain": {
-       "hi": 0.06033383932979142,
-       "lo": 0.06033383932979142
+       "hi": 0.08865677349500167,
+       "lo": 0.09667224413465725
       },
       "test_panel_gain": {
-       "hi": 0.030380935544927823,
-       "lo": 0.030380935544927823
+       "hi": 0.053470508533994376,
+       "lo": 0.06148597917365173
       },
       "u_acc_gain": {
-       "hi": 0.053463365947514774,
-       "lo": 0.04649535631973478
+       "hi": 0.07863947013025196,
+       "lo": 0.06873018654400198
       },
       "u_fit_gain": {
-       "Feca/str+cha/glasscannon/200/high": 0.09014655875268929,
-       "Feca/str+cha/glasscannon/200/mid": 0.10101174843507188,
-       "Feca/str+cha/glasscannon/200/rest": 0.17054440436972662,
-       "Feca/str+cha/glasscannon/200/tail": 0.13831709833259787
+       "Feca/str+cha/glasscannon/200/high": 0.09874704175703641,
+       "Feca/str+cha/glasscannon/200/mid": 0.11224193369076652,
+       "Feca/str+cha/glasscannon/200/rest": 0.16917545645300258,
+       "Feca/str+cha/glasscannon/200/tail": 0.14282593245362563
       }
      }
     }
@@ -54601,6 +54595,17 @@
     "game_data_sha1": "8890d6eec661f1723a09aa1e46d68ce807725e4d",
     "repository_head": "126357fa57d5ed9125be94c1e5052915eefe0e35",
     "run_sha1": "64066da59ee24e16f593eefad3a05f8ae097570e"
+   },
+   {
+    "classes": [
+     "Ecaflip",
+     "Forgelance"
+    ],
+    "created": "2026-12-20",
+    "data_version": "3.8.4.9",
+    "game_data_sha1": "59907fdf341d65c58b938dca4ecd07764482327a",
+    "repository_head": "06ff0d902b1a9901521c6f5a6fcc94ae408d621b",
+    "run_sha1": "1531552711b762e4049ae9a51236e22eeb808429"
    }
   ],
   "engine_digest": "a27b28b018679cc7ed5758cac12e5fdfff307f01",
@@ -54628,8 +54633,8 @@
     "source": "choice"
    }
   },
-  "repository_head": "06ff0d902b1a9901521c6f5a6fcc94ae408d621b",
-  "run_sha1": "1531552711b762e4049ae9a51236e22eeb808429",
+  "repository_head": "b2d870d78993c08cbf629311043573a4b64d6a08",
+  "run_sha1": "47823aba773d3911e61dcfcfbab375c4bcc1cdf0",
   "solver": {
    "name": "PULP_CBC_CMD",
    "threads": null,
