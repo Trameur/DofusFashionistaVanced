@@ -52,6 +52,8 @@ MAX_RANGE_LOSS = 1
 CEILING_FACTOR = 1.5
 CEILING_FLOOR = 0.20
 BLIND_SHARE = 0.75
+NEVER_ON_THE_TARGET = frozenset(('on_ally', 'around_the_target_at_turn_end'))
+PLACED_OR_LANDED = frozenset(('bomb',))
 SPLIT_TOLERANCE = 0.10
 SHARE_MARGIN = 0.02
 #: a shard stops when more than this share of its finished cells could not be judged, from SHARD_MIN_CELLS of them
@@ -454,6 +456,8 @@ def visible_damage_share(char_class, level, game_version):
 
         Both read the best alternative, as best_turn does: the rows that wait for the same trigger are one per element
         or per stage, so only the best of them lands. A boosted copy of the cast's own rows waits for its boost alone.
+        A row that never lands on the target, on an ally or in a ring around it, waits for nothing. A bomb cast on the
+        target lands its hit there instead of placing the bomb, so its explosion waits only when the cast lands nothing.
         A spell whose cost grows with each cast is priced over the casts a turn allows, each at the cost it pays.
         """
         cost = castable.cost or 1
@@ -472,8 +476,11 @@ def visible_damage_share(char_class, level, game_version):
                 paid += cast_cost(castable, cast)
         own = max([worth(effect) for alternative in castable.plain_alternatives or castable.alternatives or []
                    for effect in alternative] or [0.0])
+        lands_on_cast = any(castable.plain_alternatives or castable.alternatives or [])
         by_trigger = {}
         for effect, trigger in castable.waiting_plain or []:
+            if trigger in NEVER_ON_THE_TARGET or trigger in PLACED_OR_LANDED and lands_on_cast:
+                continue
             value = max(0.0, worth(effect) - own) if trigger in BOOSTED_COPIES else worth(effect)
             by_trigger[trigger] = max(by_trigger.get(trigger, 0.0), value)
         return landed / paid, sum(by_trigger.values()) / cost

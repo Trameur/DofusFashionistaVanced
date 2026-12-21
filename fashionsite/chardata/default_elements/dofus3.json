@@ -131,12 +131,12 @@
    "200": {"element": "str", "inputs": "99c2a80a9120", "turns": {"agi": 2110.2, "cha": 2133.1, "int": 2126.8, "str": 2117.1}}
   },
   "Rogue": {
-   "20": {"element": "int", "inputs": "7d6144b2a272", "turns": {"agi": 157.1, "cha": 78.0, "int": 173.4, "str": 78.0}},
-   "50": {"element": "agi", "inputs": "2ea6f1008db2", "turns": {"agi": 247.7, "cha": 236.2, "int": 234.1, "str": 222.9}},
-   "100": {"element": "str", "inputs": "cea0813b1731", "turns": {"agi": 478.2, "cha": 482.6, "int": 490.3, "str": 516.9}},
-   "150": {"element": "int", "inputs": "4ae6c52d721b", "turns": {"agi": 883.0, "cha": 888.0, "int": 1013.1, "str": 899.9}},
-   "180": {"element": "str", "inputs": "c122d4c3e2ef", "turns": {"agi": 1197.5, "cha": 1242.8, "int": 1215.7, "str": 1266.6}},
-   "200": {"element": "agi", "inputs": "002f5182732e", "turns": {"agi": 1690.0, "cha": 1685.1, "int": 1667.1, "str": 1683.1}}
+   "20": {"element": "int", "inputs": "ef13b559b6dc", "turns": {"agi": 157.1, "cha": 103.0, "int": 173.4, "str": 110.5}},
+   "50": {"element": "agi", "inputs": "8aff750de678", "turns": {"agi": 261.2, "cha": 236.2, "int": 234.1, "str": 222.9}},
+   "100": {"element": "str", "inputs": "0f55c01469e3", "turns": {"agi": 509.4, "cha": 545.2, "int": 528.7, "str": 563.3}},
+   "150": {"element": "int", "inputs": "a7efa8cab775", "turns": {"agi": 942.2, "cha": 907.2, "int": 1013.1, "str": 995.3}},
+   "180": {"element": "int", "inputs": "564c2a796b66", "turns": {"agi": 1212.4, "cha": 1250.3, "int": 1307.0, "str": 1266.6}},
+   "200": {"element": "int", "inputs": "ef1e5ac65276", "turns": {"agi": 1690.0, "cha": 1714.9, "int": 1788.9, "str": 1737.5}}
   },
   "Sacrier": {
    "20": {"element": "str", "inputs": "f6951c4b309a", "turns": {"agi": 143.1, "cha": 127.8, "int": 127.8, "str": 179.1}},

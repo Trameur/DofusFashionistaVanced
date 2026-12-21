@@ -93,6 +93,31 @@ class TheShareOfWhatTheTurnSeesTests(SimpleTestCase):
         both = _castable(1, 2, [[_row(20)]], waiting=[(_row(20), 'initial_enemy')])
         self.assertAlmostEqual(0.5, self._share([both]))
 
+    def test_a_row_dealt_on_an_ally_waits_for_nothing(self):
+        hit = _castable(1, 2, [[_row(20)]], waiting=[(_row(10), 'on_ally')])
+        self.assertEqual(1.0, self._share([hit]))
+
+    def test_a_ring_that_spares_the_target_waits_for_nothing(self):
+        hit = _castable(1, 2, [[_row(20)]], waiting=[(_row(20), 'around_the_target_at_turn_end')])
+        self.assertEqual(1.0, self._share([hit]))
+
+    def test_a_spell_the_turn_cannot_cast_counts_none_of_its_rows_on_an_ally(self):
+        ally_only = _castable(2, 2, waiting=[(_row(20), 'on_ally')])
+        self.assertEqual(1.0, self._share([_castable(1, 3, [[_row(30)]])], [self._spell(2, ally_only)]))
+
+    def test_a_bomb_cast_on_the_target_counts_its_hit_and_not_its_explosion(self):
+        bomb = _castable(1, 2, [[_row(20)]], waiting=[(_row(30), 'bomb'), (_row(30), 'bomb')])
+        self.assertEqual(1.0, self._share([bomb]))
+
+    def test_a_bomb_the_turn_cannot_cast_still_waits_for_its_explosion(self):
+        bomb = _castable(2, 2, waiting=[(_row(20), 'bomb')])
+        share = self._share([_castable(1, 3, [[_row(30)]])], [self._spell(2, bomb)])
+        self.assertAlmostEqual(0.5, share)
+
+    def test_a_cast_that_lands_and_places_a_trap_still_counts_the_trap_as_waiting(self):
+        both = _castable(1, 2, [[_row(20)]], waiting=[(_row(20), 'trap')])
+        self.assertAlmostEqual(0.5, self._share([both]))
+
     def test_a_summon_that_hits_leaves_the_share_unknown(self):
         entries = [_entry(1, 'Inflicts Fire damage.'), _entry(2, 'Summons a Golem that can inflict Fire damage.')]
         self.assertIsNone(self._share([_castable(1, 3, [[_row(30)]])], entries=entries))
@@ -114,8 +139,8 @@ class TheShareOfRealClassesTests(SimpleTestCase):
     def test_a_class_that_lives_on_traps_falls_under_the_gate(self):
         self.assertLess(tuning.visible_damage_share('Sram', LEVEL, VERSION), tuning.BLIND_SHARE)
 
-    def test_a_class_that_lives_on_bombs_and_a_summon_falls_under_the_gate(self):
-        self.assertLess(tuning.visible_damage_share('Rogue', LEVEL, VERSION), tuning.BLIND_SHARE)
+    def test_a_class_whose_bombs_land_on_the_target_passes_the_gate(self):
+        self.assertGreaterEqual(tuning.visible_damage_share('Rogue', LEVEL, VERSION), tuning.BLIND_SHARE)
 
     def test_a_class_whose_summon_is_not_settled_has_no_share(self):
         for char_class in ('Enutrof', 'Foggernaut', 'Osamodas', 'Xelor'):

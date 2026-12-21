@@ -290,6 +290,7 @@ class SpellTransformer:
         self.variants = _load_datacenter_table(dataset_dir / "spell_variants.json")
         self.variant_lookup = self._build_variant_lookup()
         self.bomb_spells = self._load_bomb_table()
+        self.bomb_instant_spells = self._load_bomb_table("instantSpellId")
         self._levels_cache: Dict[int, List[Dict[str, Any]]] = {}
         self.missing_levels: Dict[int, List[int]] = {}
         self.missing_effects: Dict[int, List[int]] = {}
@@ -299,11 +300,11 @@ class SpellTransformer:
         self._variant_owners: Dict[int, int] = {}
         self.spell_entries_by_id: Dict[int, Dict[str, Any]] = {}
 
-    def _load_bomb_table(self) -> Dict[int, int]:
+    def _load_bomb_table(self, field: str = "explodSpellId") -> Dict[int, int]:
         path = self.dataset_dir / "bomb_spells.json"
         if not path.exists():
             return {}
-        return {int(monster_id): int(record.get("explodSpellId") or 0)
+        return {int(monster_id): int(record.get(field) or 0)
                 for monster_id, record in _load_datacenter_table(path).items()}
 
     def _build_variant_lookup(self) -> Dict[int, VariantLink]:
@@ -628,6 +629,41 @@ class SpellTransformer:
             return None
         return int(target), int(grade or 0)
 
+    def _instant_bomb_hit(self, effect: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
+        """(spell id, grade) a bomb cast straight on an enemy lands in place of the bomb, or None."""
+        if effect.get("effect_id") != BOMB_EFFECT_ID:
+            return None
+        letters = {token for token in str(effect.get("target_mask") or "").split(",")
+                   if token and not token.startswith("*")}
+        if "A" not in letters:
+            return None
+        dice = effect.get("dice") or {}
+        target = self.bomb_instant_spells.get(dice.get("min"))
+        if not target or target not in self.spells:
+            return None
+        return int(target), int(dice.get("max") or 0)
+
+    def _instant_bomb_rows(self, levels: Sequence[Mapping[str, Any]]
+                           ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """Rows of the hit each level lands when the bomb is cast on an enemy, normal then critical."""
+        synthetic = []
+        for level in levels:
+            effects: List[Mapping[str, Any]] = []
+            critical_effects: List[Mapping[str, Any]] = []
+            for effect in level.get("effects") or []:
+                child = self._instant_bomb_hit(effect)
+                if child is None:
+                    continue
+                by_grade = {lvl.get("grade"): lvl for lvl in self._levels_of(child[0])}
+                child_level = by_grade.get(child[1]) or {}
+                effects.extend(child_level.get("effects") or [])
+                critical_effects.extend(child_level.get("critical_effects") or [])
+            synthetic.append({"effects": effects, "critical_effects": critical_effects})
+        if not any(level["effects"] or level["critical_effects"] for level in synthetic):
+            return [], []
+        return (self._collect_damage_rows(synthetic, critical=False),
+                self._collect_damage_rows(synthetic, critical=True))
+
     def _previewed_spell(self, effect: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
         """(spell id, grade) a preview mark shows, or None."""
         if effect.get("effect_id") != PREVIEW_MARK_EFFECT_ID:
@@ -768,6 +804,9 @@ class SpellTransformer:
         critical = self._collect_damage_rows(
             levels, critical=True,
             copies=self._hits_cast_by(levels, spell_id, "critical_effects"))
+        instant_normal, instant_critical = self._instant_bomb_rows(levels)
+        normal += instant_normal
+        critical += instant_critical
         late_normal, late_critical = self._previewed_late_rows(levels)
         normal += late_normal
         critical += late_critical

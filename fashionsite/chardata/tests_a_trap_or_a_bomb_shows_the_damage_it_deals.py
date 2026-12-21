@@ -50,16 +50,16 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
                 self.assertEqual({0: 'trap'}, trap.conditional)
                 self.assertEqual({}, trap.delayed)
 
-    def test_a_bomb_carries_its_explosion_spells_line(self):
+    def test_a_bomb_carries_its_instant_hit_then_its_explosion_spells_line(self):
         for version in VERSIONS:
             with self.subTest(version=version):
                 bomb = _spell(version, 'Rogue', EXPLOBOMB)
-                self.assertEqual([[(9, 10), (13, 14), (17, 19)]] * 2,
+                self.assertEqual([[(9, 10), (13, 14), (17, 19)]] * 4,
                                  _rows(bomb.effects.non_crit_ranges))
-                self.assertEqual([FIRE, FIRE], bomb.effects.elements)
+                self.assertEqual([FIRE] * 4, bomb.effects.elements)
                 self.assertIsNone(bomb.effects.crit_ranges)
-                self.assertEqual([('Bomb damage', [0])], bomb.aggregates)
-                self.assertEqual({0: 'bomb', 1: 'bomb'}, bomb.conditional)
+                self.assertEqual([('', [0]), ('Bomb damage', [2])], bomb.aggregates)
+                self.assertEqual({2: 'bomb', 3: 'bomb'}, bomb.conditional)
                 self.assertEqual({}, bomb.delayed)
 
     def test_a_start_of_turn_glyph_carries_its_glyph_spells_line(self):
@@ -272,11 +272,11 @@ class ThePageNamesThePlacedThingInEachLanguageTests(SimpleTestCase):
         self.assertEqual({'0': "au début d'un tour"}, digest['delayed'])
         self.assertEqual({}, digest['conditional'])
 
-    def test_a_bomb_says_it_waits_for_the_explosion(self):
+    def test_a_bomb_shows_its_hit_then_says_its_explosion_waits(self):
         digest = self._digest(_spell('dofus3', 'Rogue', EXPLOBOMB), 'en')
-        self.assertEqual([['Bomb damage', [0]]], digest['aggregates'])
-        self.assertEqual({'0': 'only when the bomb explodes',
-                          '1': 'only when the bomb explodes'},
+        self.assertEqual([['', [0]], ['Bomb damage', [2]]], digest['aggregates'])
+        self.assertEqual({'2': 'only when the bomb explodes',
+                          '3': 'only when the bomb explodes'},
                          digest['conditional'])
 
     def test_the_glyph_head_names_the_state_under_its_game_name(self):
@@ -315,11 +315,18 @@ class TheBestTurnLeavesAPlacedThingsDamageOutTests(SimpleTestCase):
         return {castable.name: castable
                 for castable in castable_spells(char_class, 200, version)}
 
-    def test_a_trap_and_a_bomb_are_not_offered_to_the_turn(self):
+    def test_a_trap_is_not_offered_to_the_turn(self):
         for version in VERSIONS:
             with self.subTest(version=version):
                 self.assertNotIn('Tricky Trap', self._castables('Sram', version))
-                self.assertNotIn('Explobomb', self._castables('Rogue', version))
+
+    def test_every_bomb_is_offered_to_the_turn_for_its_instant_hit(self):
+        for version in VERSIONS:
+            castables = self._castables('Rogue', version)
+            for name in ('Explobomb', 'Grenado', 'Water Bomb', 'Seismobomb', 'Resilient Explobomb',
+                         'Resilient Grenado', 'Resilient Water Bomb', 'Resilient Seismobomb'):
+                with self.subTest(version=version, bomb=name):
+                    self.assertIn(name, castables)
 
     def test_their_rows_wait_for_what_sets_them_off(self):
         from chardata.spell_combo import Castable
@@ -329,8 +336,15 @@ class TheBestTurnLeavesAPlacedThingsDamageOutTests(SimpleTestCase):
                 self.assertEqual([], trap.alternatives)
                 self.assertEqual(['trap'], [when for _row, when in trap.waiting_plain])
                 bomb = Castable(_spell(version, 'Rogue', EXPLOBOMB), 2, False)
-                self.assertEqual([], bomb.alternatives)
                 self.assertEqual({'bomb'}, {when for _row, when in bomb.waiting_plain})
+
+    def test_a_bomb_cast_lands_its_instant_hit_once_and_never_its_explosion(self):
+        from chardata.spell_combo import Castable
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                bomb = Castable(_spell(version, 'Rogue', EXPLOBOMB), 2, False)
+                self.assertEqual([[(17, 19)]], [[(row.min_dam, row.max_dam) for row in alternative]
+                                                for alternative in bomb.alternatives])
 
     def test_a_start_of_turn_glyph_counts_as_late_damage(self):
         for version in VERSIONS:
