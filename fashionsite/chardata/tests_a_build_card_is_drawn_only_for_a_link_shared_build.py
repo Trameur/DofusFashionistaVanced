@@ -606,6 +606,8 @@ class TheCardUrlTests(TestCase):
         self.assertNotIn('data-size=', html)
         self.assertIn('id="build_card_toggle"', html)
         self.assertIn('only a shared build has a card', html)
+        self.assertNotIn('id="build_card_img"', html)
+        self.assertLess(html.index('if (!img) return;'), html.index("img.addEventListener('error'"))
         self.assertEqual('summary', self._meta(html, 'twitter:card'))
         self.assertEqual([], self._files())
 

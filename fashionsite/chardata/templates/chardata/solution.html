@@ -2599,6 +2599,7 @@
                 toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
                 if (opening && !current && sizes.length) pick(panel.querySelector('.build-card-size[aria-pressed="true"]') || sizes[0]);
             });
+            if (!img) return;
             sizes.forEach(function(b) { b.addEventListener('click', function() { pick(b); }); });
             img.addEventListener('error', function() {
                 img.style.visibility = 'hidden';
