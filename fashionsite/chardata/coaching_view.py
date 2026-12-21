@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 from chardata.create_project_view import (guest_create_refused,
                                           is_anon_cant_create,
                                           note_guest_create,
+                                          project_cap_refused,
                                           wants_to_publish)
 from chardata.lock_forbid import get_default_exclusions, set_exclusions_list_and_check_inclusions
 from chardata.anon_projects import remember_anon_char
@@ -293,7 +294,7 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
 
 
 def _create_from_coaching(request, game_version, element):
-    refused = guest_create_refused(request)
+    refused = guest_create_refused(request) or project_cap_refused(request, game_version)
     if refused is not None:
         return refused
 

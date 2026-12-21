@@ -9,6 +9,7 @@ SUPPORT_HOW_TO = (
     'the <a href="%(contact)s">contact form</a>. Every coffee also counts on the <a href="%(list)s">supporters list</a>, where '
     'you stay Anonymous unless you choose to show your name. You can hide the badge or show '
     'your name in your settings. To stay fully anonymous on the site, hide the badge too.')
+MORE_BUILDS = 'Supporters can also keep up to %(more)s builds per game version, instead of %(base)s.'
 NAMES_HIDDEN = (
     'Names stay hidden unless their owner chooses to show them in their settings. Want to '
     'join them? Everything is on the <a href="%(support)s">support page</a>.')
@@ -24,6 +25,7 @@ STRINGS = (
     'Nobody on the list yet.',
     NAMES_HIDDEN,
     SUPPORT_HOW_TO,
+    MORE_BUILDS,
     '<b>Supporters.</b> If you donate, Ko-fi tells us about it. We keep the name you use on '
     'Ko-fi, the number of coffees, the day and the transaction number, so that each donation '
     'counts once and goes to the right account; never the amount, your email address or your '
@@ -54,6 +56,9 @@ class TheSupporterStringsAreTranslatedInFiveLanguagesTests(SimpleTestCase):
                 how_to = translation.gettext(SUPPORT_HOW_TO)
                 self.assertIn('href="%(contact)s"', how_to)
                 self.assertIn('href="%(list)s"', how_to)
+                more = translation.gettext(MORE_BUILDS)
+                self.assertIn('%(more)s', more)
+                self.assertIn('%(base)s', more)
                 self.assertIn('href="%(support)s"', translation.gettext(NAMES_HIDDEN))
 
     def test_the_coffee_count_takes_the_plural_form_of_each_language(self):

@@ -43,6 +43,11 @@ def shows_badge(user):
     return bool(user_id) and user_id in supporter_ids([user_id])
 
 
+def is_supporter(user):
+    """Whether the account is flagged and active, badge shown or hidden."""
+    return _active().filter(user_id=user.pk).exists()
+
+
 def badge_since(user):
     """The day the badge counts from, None when the account shows none."""
     user_id = getattr(user, 'pk', user)

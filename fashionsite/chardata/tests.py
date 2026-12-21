@@ -13230,14 +13230,15 @@ class AnonymousProjectPerVersionTests(TestCase):
     def test_duplicating_counts_per_version_too(self):
         from django.contrib.auth.models import User
         from chardata.models import Char
+        import chardata.create_project_view as create_project_view
         import chardata.projects_view as projects_view
         user = User.objects.create_user('dupper2', 'dup2@test.local', 'pw-42-solid')
         self.client.force_login(user)
         self._create('/retro', 'retro-original')
         retro = Char.objects.get(game_version='retro', owner=user)
-        original_limit = projects_view.MAXIMUM_NUMBER_OF_PROJECTS
-        projects_view.MAXIMUM_NUMBER_OF_PROJECTS = 1
-        self.addCleanup(setattr, projects_view, 'MAXIMUM_NUMBER_OF_PROJECTS',
+        original_limit = create_project_view.MAXIMUM_NUMBER_OF_PROJECTS
+        create_project_view.MAXIMUM_NUMBER_OF_PROJECTS = 1
+        self.addCleanup(setattr, create_project_view, 'MAXIMUM_NUMBER_OF_PROJECTS',
                         original_limit)
         try:
             # Dofus 3 is full, Retro has room.
@@ -13251,7 +13252,7 @@ class AnonymousProjectPerVersionTests(TestCase):
             request.user = user
             self.assertFalse(projects_view._unchecked_duplicate_project(request, retro.pk))
         finally:
-            projects_view.MAXIMUM_NUMBER_OF_PROJECTS = original_limit
+            create_project_view.MAXIMUM_NUMBER_OF_PROJECTS = original_limit
 
 
 class CharNameLengthTests(TestCase):

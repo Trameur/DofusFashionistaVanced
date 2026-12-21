@@ -67,17 +67,10 @@ def load_projects_error(request, error):
 
 def user_has_projects(request):
     game_version = getattr(request, 'game_version', 'dofus3')
-    chars = []
-    if request.user is not None and not request.user.is_anonymous:
-        chars = Char.objects.filter(owner=request.user, game_version=game_version)
-        chars = chars.exclude(deleted=True)
-    has_projects = False
-    if len(chars) > 0:
-        has_projects = True
     if request.user.is_anonymous:
-        if get_anon_char_id(request, game_version) is not None:
-            has_projects = True
-    return has_projects
+        return get_anon_char_id(request, game_version) is not None
+    return (Char.objects.filter(owner=request.user, game_version=game_version)
+            .exclude(deleted=True).exists())
 
 def load_a_project(request, char_id):
     char = get_char_or_raise(request, char_id)
@@ -188,13 +181,17 @@ def privacy(request, char_id=0):
 def support(request, char_id=0):
     # settings.SUPPORT_LINKS is a list of {'label', 'url'}.
     support_links = getattr(settings, 'SUPPORT_LINKS', []) or []
+    from chardata.create_project_view import (MAXIMUM_NUMBER_OF_PROJECTS,
+                                              SUPPORTER_NUMBER_OF_PROJECTS)
     return set_response(request,
                         'chardata/support.html',
                         {'request': request,
                          'user': request.user,
                          'canonical_path': version_free_canonical('support'),
                          'char_id': char_id,
-                         'support_links': support_links})
+                         'support_links': support_links,
+                         'builds_kept': MAXIMUM_NUMBER_OF_PROJECTS,
+                         'supporter_builds_kept': SUPPORTER_NUMBER_OF_PROJECTS})
 
 
 def supporters_list(request, char_id=0):

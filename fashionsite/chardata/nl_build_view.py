@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _, get_language
 from chardata.coaching_view import create_build
 from chardata.create_project_view import (guest_create_refused,
                                           is_anon_cant_create,
-                                          note_guest_create)
+                                          note_guest_create, project_cap_refused)
 from chardata.nl_parser import parse_build_request
 from chardata.presets import STYLE_BY_KEY, element_aspects, element_choices, offered_element
 from chardata.smart_build import ASPECT_TO_NAME, ALL_ASPECTS_LIST
@@ -108,7 +108,7 @@ def smart_build(request):
                 response.status_code = 400
             return response
 
-        refused = guest_create_refused(request)
+        refused = guest_create_refused(request) or project_cap_refused(request, game_version)
         if refused is not None:
             return refused
 

@@ -27,13 +27,13 @@ from chardata.aim_choice import without_aim
 from chardata.anon_projects import forget_anon_char, remember_anon_char
 from chardata.build_card import forget_cards
 from chardata.char_blobs import read_char_blob
-from chardata.create_project_view import MAXIMUM_NUMBER_OF_PROJECTS
+from chardata.create_project_view import project_cap_reached
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.models import CharBaseStats, Char
 from chardata.rate_limit import hits, note_hit
 from chardata.solution_view import shared_build_path
-from chardata.util import get_char_or_raise, TESTER_USERS, HttpResponseText, version_reverse
+from chardata.util import get_char_or_raise, HttpResponseText, version_reverse
 from chardata.version_copy import (copy_build, copy_publishes,
                                    guest_holds_a_build_there, version_path)
 from fashionistapulp.game_versions import sibling_versions
@@ -153,10 +153,7 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
     char_to_copy = get_object_or_404(Char, pk=proj_id_to_copy)
     if not signed_out:
         # The project cap is per game version.
-        chars = Char.objects.filter(owner=request.user,
-                                    game_version=char_to_copy.game_version)
-        chars = chars.exclude(deleted=True)
-        if len(chars) >= MAXIMUM_NUMBER_OF_PROJECTS and request.user.email not in TESTER_USERS:
+        if project_cap_reached(request.user, char_to_copy.game_version):
             return False
     
     # Refetched: the copy is made by clearing the pk of this instance.

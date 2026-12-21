@@ -65,6 +65,7 @@ from chardata.weights_minimums import _caps, page_state
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
+from chardata.supporters import is_supporter
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, localized_stat_name
 from chardata.util import (build_section_url, json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
                            get_char_or_raise, TESTER_USERS, HttpResponseText,
@@ -82,7 +83,8 @@ from chardata.turn_reach import DISTANCE_OPTION, MIN_DISTANCE, MIXED, OPTION as 
 from chardata.themes import get_questionmark_URL
 
 
-MAXIMUM_NUMBER_OF_PROJECTS = 500
+MAXIMUM_NUMBER_OF_PROJECTS = 100
+SUPPORTER_NUMBER_OF_PROJECTS = 500
 
 GUEST_CREATE_WINDOW = 60 * 60
 GUEST_CREATES_PER_SESSION = 30
@@ -107,6 +109,26 @@ def note_guest_create(request):
     if request.user.is_anonymous:
         visitor_throttle.note(request, *_guest_create_limits())
 
+
+def project_cap_reached(user, game_version):
+    """Whether a signed-in account holds as many builds of this version as it may."""
+    if user is None or user.is_anonymous or user.email in TESTER_USERS:
+        return False
+    held = (Char.objects.filter(owner=user, game_version=game_version)
+            .exclude(deleted=True).count())
+    if held < MAXIMUM_NUMBER_OF_PROJECTS:
+        return False
+    return held >= SUPPORTER_NUMBER_OF_PROJECTS or not is_supporter(user)
+
+
+def project_cap_refused(request, game_version):
+    """The redirect for an account at its cap of builds on this version, else None."""
+    from chardata.version_copy import version_path
+    if project_cap_reached(request.user, game_version):
+        return HttpResponseRedirect(version_path(game_version, 'load_projects_error', 'too_many'))
+    return None
+
+
 def setup(request, char_id=0):
     too_many_projects_problem = False
     is_new_char = (char_id == 0)
@@ -125,17 +147,10 @@ def setup(request, char_id=0):
     else:
         can_create = True
         login_problem = False
-    if (is_new_char
-        and request.user is not None
-        and not request.user.is_anonymous
-        and can_create):
-        game_version = getattr(request, 'game_version', 'dofus3')
-        chars = Char.objects.filter(owner=request.user, game_version=game_version)
-        chars = chars.exclude(deleted=True)
-        if len(chars) >= MAXIMUM_NUMBER_OF_PROJECTS and request.user.email not in TESTER_USERS:
-            can_create = False
-            too_many_projects_problem = True
-    
+    if is_new_char and can_create and has_too_many_projects(request):
+        can_create = False
+        too_many_projects_problem = True
+
     game_version = getattr(request, 'game_version', 'dofus3')
     class_to_name = _get_class_to_name()
     kept_keys = set(filter_classes_for_version(class_to_name.values(), game_version))
@@ -224,15 +239,7 @@ def is_anon_cant_create(request):
     return get_anon_char_id(request, game_version) is not None
 
 def has_too_many_projects(request):
-    too_many_projects_problem = False
-    if (request.user is not None
-            and not request.user.is_anonymous):
-        game_version = getattr(request, 'game_version', 'dofus3')
-        chars = Char.objects.filter(owner=request.user, game_version=game_version)
-        chars = chars.exclude(deleted=True)
-        if len(chars) >= MAXIMUM_NUMBER_OF_PROJECTS and request.user.email not in TESTER_USERS:
-            too_many_projects_problem = True
-    return too_many_projects_problem
+    return project_cap_reached(request.user, getattr(request, 'game_version', 'dofus3'))
             
 _memoized_aspect_to_name = {}
 def _get_json_aspect_to_name():
@@ -344,7 +351,8 @@ def create_project(request):
     if not within_focus_limit(state['char_build_aspects_set']):
         return HttpResponseBadRequest(_too_many_focus_boxes())
 
-    refused = guest_create_refused(request)
+    refused = (guest_create_refused(request)
+               or project_cap_refused(request, getattr(request, 'game_version', 'dofus3')))
     if refused is not None:
         return refused
 
@@ -541,12 +549,9 @@ def save_project_to_user(request, char_id=None):
     char_ids = [char_id] if char_id else list(get_anon_char_ids(request).values())
     for pk in char_ids:
         char = get_object_or_404(Char, pk=pk)
-        chars = Char.objects.filter(owner=request.user,
-                                    game_version=char.game_version)
-        chars = chars.exclude(deleted=True)
-        if len(chars) < MAXIMUM_NUMBER_OF_PROJECTS or request.user.email in TESTER_USERS:
-            char.owner = request.user
-            logger.debug('saving char %s to user %s', pk, request.user)
-            char.save()
+        # Claimed even at the cap: the visitor would lose the build otherwise.
+        char.owner = request.user
+        logger.debug('saving char %s to user %s', pk, request.user)
+        char.save()
     forget_anon_char(request)
     return HttpResponseText('ok')

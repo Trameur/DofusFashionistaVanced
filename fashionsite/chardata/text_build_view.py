@@ -20,7 +20,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from chardata import fashionista_link_import, import_capture
 from chardata.coaching_view import create_build
-from chardata.create_project_view import is_anon_cant_create
+from chardata.create_project_view import is_anon_cant_create, project_cap_refused
 from chardata import (build_link_import, dofusbook_import, dofuscreator_import,
                       dracorune_import, fashionista_build)
 from chardata.dofusbook_import import ImportError_, MAX_POINTS, read_weapon_forge
@@ -914,6 +914,10 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'form_action': action,
             'login_problem': is_anon_cant_create(request),
         }, formulaire)
+
+    refused = project_cap_refused(request, version)
+    if refused is not None:
+        return refused
 
     nom = (build['name'] if build and build['name'] else _('Imported build'))
     elements = gear_elements(get_structure(version), item_ids, char_class, niveau, version,

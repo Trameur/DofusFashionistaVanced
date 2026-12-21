@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The read-only /setup/ preview shows the weights and minimums of the build the wizard door creates."""
 import json
+import sys
 from functools import lru_cache
 from itertools import product
 from unittest import mock
@@ -82,6 +83,12 @@ class _DoorBuilds(_FreshPreview):
     def setUpTestData(cls):
         cls.owner = User.objects.create_user('setup-preview', 'preview@test.local',
                                              'pw-setup-preview-17')
+
+    def setUp(self):
+        super().setUp()
+        cap = mock.patch('chardata.create_project_view.MAXIMUM_NUMBER_OF_PROJECTS', sys.maxsize)
+        cap.start()
+        self.addCleanup(cap.stop)
 
     def door_build(self, version, fields):
         set_current_game_version(version)

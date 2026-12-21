@@ -212,18 +212,6 @@ def _defaults_only_the_target_has(pieces, source_version, target_version):
     return ids
 
 
-def project_cap_reached(request, game_version):
-    """The per-version cap, as duplicating a build counts it."""
-    from chardata.create_project_view import MAXIMUM_NUMBER_OF_PROJECTS
-    from chardata.util import TESTER_USERS
-    if request.user is None or request.user.is_anonymous:
-        return False
-    chars = Char.objects.filter(owner=request.user, game_version=game_version)
-    chars = chars.exclude(deleted=True)
-    return (len(chars) >= MAXIMUM_NUMBER_OF_PROJECTS
-            and request.user.email not in TESTER_USERS)
-
-
 def guest_holds_a_build_there(request, game_version):
     """A signed-out visitor keeps one build per version; a copy must not replace it."""
     if request.user is not None and not request.user.is_anonymous:
@@ -245,10 +233,11 @@ def copy_build(request, source, target_version):
 
     Refused at the cap, and for a guest who already holds a build on the target.
     """
+    from chardata.create_project_view import project_cap_reached
     if target_version not in sibling_versions(source.game_version):
         raise ValueError('%s is not a sibling of %s'
                          % (target_version, source.game_version))
-    if (project_cap_reached(request, target_version)
+    if (project_cap_reached(request.user, target_version)
             or guest_holds_a_build_there(request, target_version)):
         return None, []
     signed_out = request.user is None or request.user.is_anonymous

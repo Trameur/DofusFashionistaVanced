@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.test import Client, RequestFactory, SimpleTestCase, TestCase
@@ -295,6 +296,9 @@ class _GoldenDoorMixin(object):
 
     def setUp(self):
         self.addCleanup(set_current_game_version, 'dofus3')
+        cap = mock.patch('chardata.create_project_view.MAXIMUM_NUMBER_OF_PROJECTS', sys.maxsize)
+        cap.start()
+        self.addCleanup(cap.stop)
 
     def collect(self):
         raise NotImplementedError
