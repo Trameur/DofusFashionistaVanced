@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from chardata import active_visitors
+from chardata import active_visitors, kofi
 from chardata.encoded_char_id import decode_char_id
 from chardata.middleware import (arrival_source, looks_like_a_robot,
                                  read_seen_token, record_arrival)
@@ -102,6 +102,10 @@ def _count_the_visitor(request, claim, human):
                            human)
 
 
+def _erase_old_kofi_texts(request, claim, human):
+    kofi.forget_old_texts_hourly()
+
+
 def _count(request):
     if (not _from_our_own_page(request) or looks_like_a_robot(request)
             or len(request.body) > MAX_BODY):
@@ -111,7 +115,7 @@ def _count(request):
         return
     human = is_human(request)
     for counter in (_count_the_page, _count_the_arrival, _count_the_usage,
-                    _count_the_build_view, _count_the_visitor):
+                    _count_the_build_view, _count_the_visitor, _erase_old_kofi_texts):
         try:
             counter(request, claim, human)
         except Exception:

@@ -1,7 +1,58 @@
 {% load l10n %}<section class="admin-panel" data-panel="supporters" data-loaded="1" data-generated="{{ dash.generated }}">
     <h2 class="admin-section-title">Supporters</h2>
+    <h3 class="admin-section-title">Donations from Ko-fi</h3>
+    {% if kofi.on %}
+    <p class="admin-note">Ko-fi sends each donation here. {% if kofi.price %}One coffee is {{ kofi.price|unlocalize }} {{ kofi.currency }}.{% else %}<span class="admin-ads-warning">The coffee price setting is not a number: every donation waits for a count.</span>{% endif %}
+        Last test received: {{ kofi.last_test|default:"none yet" }}. Last refused call: {{ kofi.last_refused|default:"none" }}.</p>
+    {% else %}
+    <p class="admin-note">The Ko-fi webhook is off: no token is set. Note donations by hand below.</p>
+    {% endif %}
+    <p class="admin-ads-status" id="admin-donation-status" role="status"></p>
+    {% if kofi.waiting %}
+    <p class="admin-note">{{ kofi.waiting_total }} waiting{% if kofi.waiting_total > kofi.waiting|length %}, the {{ kofi.waiting|length }} oldest shown{% endif %}.</p>
+    <div class="admin-list admin-donations">
+        {% for donation, candidates, follows in kofi.waiting %}
+        <div class="admin-card" data-donation="{{ donation.pk|unlocalize }}"{% if follows %} data-follows="1"{% endif %} data-name="{{ donation.kofi_name|default:"no name" }}">
+            <div class="admin-card-meta"><b>{{ donation.kofi_name|default:"No name" }}</b>, {{ donation.day|date:"Y-m-d" }}, {% if donation.coffees is None %}<span class="admin-ads-warning">coffees to count</span>{% else %}{{ donation.coffees }} coffee{{ donation.coffees|pluralize }}{% endif %}</div>
+            {% if donation.message %}<div class="admin-card-body">{{ donation.message }}</div>{% endif %}
+            {% if donation.coffees is None %}
+            <label class="admin-ads-slot admin-donation-count">
+                <span>Coffees (paid in another currency, see the amount on Ko-fi)</span>
+                <input type="number" min="1" max="{{ max_coffees|unlocalize }}" step="1">
+            </label>
+            {% endif %}
+            {% for user_id, name, why in candidates %}
+            <div class="admin-donation-candidate">
+                <span><b>{{ name }}</b> (#{{ user_id|unlocalize }}), {{ why }}</span>
+                <button type="button" class="admin-btn" data-donation-act="link" data-account="#{{ user_id|unlocalize }}" data-shown="{{ name }}">Link to this account</button>
+            </div>
+            {% empty %}
+            <p class="admin-note">No account with a name like this one.</p>
+            {% endfor %}
+            <div class="admin-donation-actions">
+                <button type="button" class="admin-btn" data-donation-act="other">Link to another account</button>
+                <button type="button" class="admin-btn" data-donation-act="anonymous">Keep anonymous</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="admin-empty">No donation waiting.</p>
+    {% endif %}
+    {% if kofi.recent %}
+    <h3 class="admin-section-title">Recent links</h3>
+    <div class="admin-list admin-donations">
+        {% for donation, name in kofi.recent %}
+        <div class="admin-donation-candidate" data-donation="{{ donation.pk|unlocalize }}" data-name="{{ donation.kofi_name|default:"no name" }}">
+            <span><b>{{ donation.kofi_name|default:"No name" }}</b> to <b>{{ name }}</b> (#{{ donation.user_id|unlocalize }}), {{ donation.day|date:"Y-m-d" }}, {{ donation.coffees }} coffee{{ donation.coffees|pluralize }}, {{ donation.get_state_display }}</span>
+            <button type="button" class="admin-btn admin-btn-delete" data-donation-act="undo" data-shown="{{ name }}">Undo</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <h3 class="admin-section-title">Note a donation by hand</h3>
     <form id="admin-supporter-form" class="admin-ads">
-        <p class="admin-note">Note a donation once it shows on Ko-fi. Give the name the site shows
+        <p class="admin-note">For a donation Ko-fi did not send here: one listed above would count twice. Give the name the site shows
             for the donor (as in the list below), or #<em>user id</em>, and the coffees it brought.
             Flagging an account already listed adds its coffees; Set total replaces the count.
             The badge stays until removed here.</p>
@@ -42,14 +93,14 @@
         </div>
     </form>
     {% if supporters %}
-    <table class="admin-table admin-table-wide">
+    <table class="admin-table admin-table-supporters">
         <thead><tr><th>Id</th><th>Public name</th><th>Coffees</th><th>Since</th><th>Badge</th><th>List</th></tr></thead>
         <tbody>
         {% for user_id, name, row in supporters %}
         {% if user_id %}
-        <tr><td>{{ user_id }}</td><td>{{ name }}</td><td>{{ row.coffees }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>{% if row.show_badge %}shown{% else %}hidden by the donor{% endif %}</td><td>{% if row.show_on_list %}name shown{% else %}Anonymous{% endif %}</td></tr>
+        <tr><td data-label="Id">{{ user_id }}</td><td data-label="Name">{{ name }}</td><td data-label="Coffees">{{ row.coffees }}</td><td data-label="Since">{{ row.since|date:"Y-m-d" }}</td><td data-label="Badge">{% if row.show_badge %}shown{% else %}hidden by the donor{% endif %}</td><td data-label="List">{% if row.show_on_list %}name shown{% else %}Anonymous{% endif %}</td></tr>
         {% else %}
-        <tr><td></td><td>No account</td><td>{{ row.coffees }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>none</td><td>Anonymous <button type="button" class="admin-btn admin-supporter-link" data-entry="{{ row.pk }}" data-coffees="{{ row.coffees|unlocalize }}" data-since="{{ row.since|date:"Y-m-d" }}">Link to account</button> <button type="button" class="admin-btn admin-btn-delete admin-supporter-drop" data-entry="{{ row.pk }}">Remove</button></td></tr>
+        <tr><td></td><td data-label="Name">No account</td><td data-label="Coffees">{{ row.coffees }}</td><td data-label="Since">{{ row.since|date:"Y-m-d" }}</td><td data-label="Badge">none</td><td data-label="List">Anonymous <button type="button" class="admin-btn admin-supporter-link" data-entry="{{ row.pk }}" data-coffees="{{ row.coffees|unlocalize }}" data-since="{{ row.since|date:"Y-m-d" }}">Link to account</button> <button type="button" class="admin-btn admin-btn-delete admin-supporter-drop" data-entry="{{ row.pk }}">Remove</button></td></tr>
         {% endif %}
         {% endfor %}
         </tbody>

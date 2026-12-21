@@ -4,9 +4,9 @@ from django.utils import translation
 
 SUPPORT_HOW_TO = (
     'Any donation, whatever the amount, puts a Supporter badge next to your name on your '
-    'profile, your builds and your comments. To get it, give me your name on the site '
-    'privately: in a private Ko-fi message or through the <a href="%(contact)s">contact '
-    'form</a>. Every coffee also counts on the <a href="%(list)s">supporters list</a>, where '
+    'profile, your builds and your comments. To get it, use the same name on Ko-fi as on the '
+    'site, or give me your name on the site privately: in a private Ko-fi message or through '
+    'the <a href="%(contact)s">contact form</a>. Every coffee also counts on the <a href="%(list)s">supporters list</a>, where '
     'you stay Anonymous unless you choose to show your name. You can hide the badge or show '
     'your name in your settings. To stay fully anonymous on the site, hide the badge too.')
 NAMES_HIDDEN = (
@@ -24,12 +24,17 @@ STRINGS = (
     'Nobody on the list yet.',
     NAMES_HIDDEN,
     SUPPORT_HOW_TO,
-    '<b>Supporters.</b> If you donate, we note by hand the number of coffees offered, as Ko-fi '
-    'shows it, and the day the support started, nothing else: never your Ko-fi or payment '
-    'details, nor a transaction number. If you ask for the badge, this note is tied to your '
-    'account; otherwise it carries no name. The supporters list shows you as Anonymous unless '
-    'you choose to show your name. You can hide the badge or your name in your settings, and '
-    'the note is deleted with your account.',
+    '<b>Supporters.</b> If you donate, Ko-fi tells us about it. We keep the name you use on '
+    'Ko-fi, the number of coffees, the day and the transaction number, so that each donation '
+    'counts once and goes to the right account; never the amount, your email address or your '
+    'payment details. If your Ko-fi name or your message gives your name on the site, the '
+    'donation is linked to that account, otherwise we may link it by hand; your later '
+    'donations under the same Ko-fi name then follow. A linked donation puts the Supporter '
+    'badge next to your name, and you can hide it in your settings. Your message is kept only'
+    ' while a donation waits to be linked by hand, for 30 days at most. The supporters list '
+    'shows you as Anonymous unless you choose to show your name. What is linked to your '
+    'account is deleted with it. If a donation is never linked, your Ko-fi name is erased '
+    'from it after one year.',
 )
 
 

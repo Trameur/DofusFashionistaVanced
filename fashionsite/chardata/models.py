@@ -20,6 +20,8 @@ import re
 from django import forms
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.forms.widgets import Textarea
 
 from chardata.data_versions import current_data_version
@@ -495,7 +497,6 @@ class ActiveVisitor(models.Model):
 
 # Signals live here, Django always imports models.py
 from django.contrib.auth.signals import user_logged_in
-from django.dispatch import receiver
 from django.utils import translation as _translation
 
 
@@ -537,7 +538,7 @@ class SupportClick(models.Model):
 
 
 class Supporter(models.Model):
-    """A donation noted by hand: an account, or no account for a donor who has none."""
+    """The coffees of an account, or an entry with no account for a donor not known."""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='supporter',
                                 null=True, blank=True)
     since = models.DateField()
@@ -548,6 +549,41 @@ class Supporter(models.Model):
 
     def __str__(self):
         return 'supporter %s since %s' % (self.user_id, self.since)
+
+
+class KofiDonation(models.Model):
+    """One Ko-fi payment; the transaction id makes a repeated delivery count once."""
+    WAITING, AUTOMATIC, BY_HAND, ANONYMOUS = 'waiting', 'automatic', 'by_hand', 'anonymous'
+
+    transaction_id = models.CharField(max_length=64, unique=True)
+    kofi_name = models.CharField(max_length=100, blank=True)
+    day = models.DateField()
+    # None until counted by hand: paid in another currency
+    coffees = models.PositiveIntegerField(null=True, blank=True)
+    state = models.CharField(max_length=10, default=WAITING, db_index=True, choices=[
+        (WAITING, 'waiting'), (AUTOMATIC, 'linked automatically'),
+        (BY_HAND, 'linked by hand'), (ANONYMOUS, 'kept anonymous')])
+    message = models.CharField(max_length=500, blank=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    entry = models.OneToOneField(Supporter, on_delete=models.SET_NULL, null=True, blank=True)
+    # The end date the account's row had before this link and those made since, put back by an undo
+    ended = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return 'ko-fi donation %s (%s)' % (self.pk, self.state)
+
+
+class KofiName(models.Model):
+    """A Ko-fi name whose donations go to an account; the key is chardata.kofi.name_key."""
+    key = models.CharField(max_length=64, unique=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    by_hand = models.BooleanField(default=False)
+
+
+@receiver(post_delete, sender=Supporter)
+def _forget_kofi_names(sender, instance, **kwargs):
+    if instance.user_id:
+        KofiName.objects.filter(user_id=instance.user_id).delete()
 
 
 class ItemPopularity(models.Model):

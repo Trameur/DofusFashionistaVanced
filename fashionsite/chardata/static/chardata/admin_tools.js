@@ -494,7 +494,9 @@
         if (data.action === 'link') {
             return 'entry moved onto ' + data.name + ' (#' + data.user_id + '): ' + data.coffees + ' coffees';
         }
+        if (data.action === 'donation_anonymous') { return 'kept anonymous, ' + data.coffees + ' coffees'; }
         var who = data.name + ' (#' + data.user_id + ')';
+        if (data.action === 'donation_undo') { return 'link undone, ' + data.coffees + ' coffees taken back from ' + who; }
         if (data.action === 'remove') { return 'flag removed from ' + who; }
         return who + ': ' + data.coffees + ' coffees';
     }
@@ -543,12 +545,46 @@
         var body = new URLSearchParams(new FormData(form));
         var action = button ? button.value : (form.id === 'admin-anonymous-form' ? 'anonymous' : 'add');
         if (action === 'remove' && !window.confirm('Remove the flag of ' + body.get('account')
-                + '? Its badge, its place on the list, its coffee count and its date are lost.')) { return; }
+                + '? Its badge, its place on the list, its coffee count and its date are lost; its Ko-fi donations become anonymous.')) { return; }
         body.append('action', action);
         postSupporter(body, status);
     }
 
+    function decideDonation(button) {
+        var act = button.dataset.donationAct;
+        var card = button.closest('[data-donation]');
+        var from = 'the donation from ' + card.dataset.name;
+        var count = card.querySelector('.admin-donation-count input');
+        if (count && !count.value) { count.focus(); }
+        if (count && !count.reportValidity()) { return; }
+        if (count && !count.value) {
+            document.getElementById('admin-donation-status').textContent = 'give the number of coffees first';
+            return;
+        }
+        var body = new URLSearchParams();
+        body.append('donation', card.dataset.donation);
+        if (count) { body.append('coffees', count.value); }
+        if (act === 'undo') {
+            if (!window.confirm('Undo the link of ' + from + '? ' + button.dataset.shown
+                    + ' loses its coffees, the Ko-fi name is forgotten and the donation waits again.')) { return; }
+            body.append('action', 'donation_undo');
+        } else if (act === 'anonymous') {
+            if (!window.confirm('Keep ' + from + ' anonymous? Its message is erased.')) { return; }
+            body.append('action', 'donation_anonymous');
+        } else {
+            var account = act === 'link' ? button.dataset.account : window.prompt('Name the site shows, or #user id');
+            if (!account || !window.confirm('Link ' + from + ' to ' + (button.dataset.shown || account)
+                    + '? Its message is erased' + (card.dataset.follows
+                        ? ', and later donations under this Ko-fi name follow.' : '.'))) { return; }
+            body.append('action', 'donation_link');
+            body.append('account', account);
+        }
+        postSupporter(body, document.getElementById('admin-donation-status'));
+    }
+
     root.addEventListener('click', function (e) {
+        var decide = e.target.closest('[data-donation-act]');
+        if (decide) { decideDonation(decide); return; }
         var link = e.target.closest('.admin-supporter-link');
         if (link) {
             var account = window.prompt('Name the site shows, or #user id');

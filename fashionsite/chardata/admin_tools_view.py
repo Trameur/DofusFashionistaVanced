@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 
 from django.contrib.auth.models import User
 
-from chardata import active_visitors, admin_history, admin_import_failures, admin_stats, supporters
+from chardata import active_visitors, admin_history, admin_import_failures, admin_stats, kofi, supporters
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, SiteSetting
 from chardata.util import set_response, request_by_super_user
@@ -174,6 +174,7 @@ def admin_tools(request, char_id=0):
     elif tab == 'ads':
         context['ad_config'] = _ad_form()
     elif tab == 'supporters':
+        context['kofi'] = kofi.panel()
         context['supporters'] = supporters.listing()
         context['max_coffees'] = supporters.MAX_COFFEES
         context['earliest_day'] = supporters.EARLIEST_DAY
@@ -181,9 +182,10 @@ def admin_tools(request, char_id=0):
 
     pending = (context['stats']['reports_pending'] if tab == 'moderation'
                else _pending_report_count())
+    badges = {'moderation': pending, 'supporters': kofi.waiting_count()}
     context['tabs'] = [{'name': name, 'label': label, 'active': name == tab,
                         'template': 'chardata/admin/panel_%s.html' % name,
-                        'badge': pending if name == 'moderation' else 0}
+                        'badge': badges.get(name, 0)}
                        for name, label in TABS]
 
     if request.GET.get('fragment') == '1':
@@ -395,13 +397,61 @@ def admin_ads_action(request):
                          'slots': slots})
 
 
+NO_SUCH_ACCOUNT = 'No account with that name. Give the name the site shows, or #<user id>.'
+
+PAST_THE_CAP = 'This would pass the cap of %d coffees: set the total by hand.' % supporters.MAX_COFFEES
+
+
+def _posted_id(text):
+    return int(text) if text and text.isdecimal() and len(text) <= 18 else None
+
+
+def _donation_action(action, posted):
+    """Decide a Ko-fi donation: donation_link onto an account, donation_anonymous, donation_undo a link.
+    A donation in another currency needs its coffees with either of the first two."""
+    unknown = JsonResponse({'error': 'This donation was already decided. Reload the list.'}, status=404)
+    donation_id = _posted_id(posted.get('donation'))
+    if donation_id is None:
+        return unknown
+    if action == 'donation_undo':
+        undone = kofi.undo(donation_id)
+        if undone is None:
+            return unknown
+        donation, user = undone
+        return JsonResponse({'success': True, 'action': action, 'user_id': user.pk,
+                             'name': supporters.public_name(user), 'coffees': donation.coffees})
+    try:
+        coffees = supporters.coffee_count(posted['coffees']) if posted.get('coffees') else None
+        if action == 'donation_anonymous':
+            donation = kofi.keep_anonymous(donation_id, coffees)
+            if donation is None:
+                return unknown
+            return JsonResponse({'success': True, 'action': action, 'coffees': donation.entry.coffees})
+        user = supporters.find_account(posted.get('account'))
+        if user is None:
+            return JsonResponse({'error': NO_SUCH_ACCOUNT}, status=404)
+        row = kofi.link(donation_id, user, coffees)
+    except kofi.CapReached:
+        return JsonResponse({'error': PAST_THE_CAP}, status=400)
+    except ValueError:
+        return JsonResponse({'error': 'Coffees: a whole number from 1 to %d.' % supporters.MAX_COFFEES},
+                            status=400)
+    if row is None:
+        return unknown
+    return JsonResponse({'success': True, 'action': action, 'user_id': user.pk,
+                         'name': supporters.public_name(user), 'coffees': row.coffees,
+                         'capped': row.capped, 'cap': supporters.MAX_COFFEES})
+
+
 @require_POST
 def admin_supporter_action(request):
     """Note a donation. action = add | set | remove for an account (name the site shows or #<user id>),
     anonymous for a donor without one (coffees and since only), link to move such an entry (entry)
-    onto an account, remove_entry to drop it."""
+    onto an account, remove_entry to drop it. The donation_ actions are for what Ko-fi sent."""
     _require_admin(request)
     action = request.POST.get('action')
+    if action in ('donation_link', 'donation_anonymous', 'donation_undo'):
+        return _donation_action(action, request.POST)
     if action not in ('add', 'set', 'remove', 'anonymous', 'link', 'remove_entry'):
         return JsonResponse({'error': 'Unknown action'}, status=400)
     coffees = None
@@ -422,21 +472,22 @@ def admin_supporter_action(request):
                              'coffees': row.coffees, 'since': row.since.isoformat()})
     entry = None
     if action in ('link', 'remove_entry'):
-        posted = request.POST.get('entry') or ''
-        if not (posted.isdecimal() and len(posted) <= 18):
+        entry = _posted_id(request.POST.get('entry'))
+        if entry is None:
             return JsonResponse({'error': 'Unknown entry'}, status=404)
-        entry = int(posted)
     if action == 'remove_entry':
         if not supporters.remove_anonymous(entry):
             return JsonResponse({'error': 'Unknown entry'}, status=404)
         return JsonResponse({'success': True, 'action': action, 'entry': entry})
     user = supporters.find_account(request.POST.get('account'))
     if user is None:
-        return JsonResponse({'error': 'No account with that name. Give the name the site shows, or #<user id>.'},
-                            status=404)
+        return JsonResponse({'error': NO_SUCH_ACCOUNT}, status=404)
     row = None
     if action == 'link':
-        row = supporters.link_entry(entry, user)
+        try:
+            row = supporters.link_entry(entry, user)
+        except kofi.CapReached:
+            return JsonResponse({'error': PAST_THE_CAP}, status=400)
         if row is None:
             return JsonResponse({'error': 'Unknown entry'}, status=404)
     elif action == 'remove':

@@ -114,6 +114,12 @@ html.fm-modern.fm-dark .admin-tools, html.fm-enhanced.fm-dark .admin-tools { --a
 .admin-supporter-fields .admin-ads-slot { flex: 1 1 200px; }
 .admin-supporter-fields .admin-supporter-count { flex: 0 1 120px; }
 .admin-supporter-actions { flex-wrap: wrap; }
+.admin-donations { max-width: 760px; margin-bottom: 18px; }
+.admin-donation-candidate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+    padding: 6px 0; font-size: 0.88em; overflow-wrap: anywhere; border-bottom: 1px solid var(--ad-line-soft); }
+.admin-donation-candidate > span { flex: 1 1 200px; }
+.admin-donation-actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-donation-count { max-width: 380px; margin: 8px 0; }
 #admin-anonymous-form { margin-bottom: 18px; }
 .admin-cache { font-size: 0.9em; padding: 8px 12px; border-radius: 6px; border-left: 3px solid; background: var(--ad-wash); }
 .admin-cache-ok { border-color: var(--ad-s3); }
@@ -254,6 +260,12 @@ html.fm-dark .admin-tip { background: #2b251a; color: #f2ecdb; border-color: rgb
     .ah-ms-item { grid-template-columns: 1fr; }
     .ah-ms-detail { grid-column: 1; }
     .admin-table-wide { display: block; overflow-x: auto; }
+    .admin-table-supporters, .admin-table-supporters tbody { display: block; }
+    .admin-table-supporters thead { display: none; }
+    .admin-table-supporters tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 0; border-bottom: 1px solid var(--ad-line-soft); }
+    .admin-table-supporters td { border: 0; padding: 2px 0; overflow-wrap: anywhere; }
+    .admin-table-supporters td:empty { display: none; }
+    .admin-table-supporters td::before { content: attr(data-label) " "; color: var(--ad-muted); }
 }
 @media (prefers-reduced-motion: reduce) {
     .admin-panel { transition: none; }

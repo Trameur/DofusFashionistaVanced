@@ -213,8 +213,8 @@ class TheAdminTabCountsCoffeesTests(TestCase):
         Supporter.objects.create(user=self.donor, coffees=9, since=datetime.date(2026, 12, 1))
         entry = supporters.add_anonymous(4, datetime.date(2026, 12, 2))
         html = self.client.get('/admin-tools/', {'tab': 'supporters'}).content.decode()
-        self.assertIn('<td>Amberleaf</td><td>9</td>', html)
-        self.assertIn('<td>No account</td><td>4</td>', html)
+        self.assertIn('<td data-label="Name">Amberleaf</td><td data-label="Coffees">9</td>', html)
+        self.assertIn('<td data-label="Name">No account</td><td data-label="Coffees">4</td>', html)
         self.assertIn('data-entry="%d"' % entry.pk, html)
         self.assertIn('id="admin-anonymous-form"', html)
 

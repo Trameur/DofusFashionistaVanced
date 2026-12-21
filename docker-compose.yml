@@ -55,6 +55,9 @@ services:
       - DEBUG=False
       - GUNICORN_WORKERS=${GUNICORN_WORKERS:-5}
       - SOLVER_SLOTS=${SOLVER_SLOTS:-3}
+      - KOFI_WEBHOOK_TOKEN=${KOFI_WEBHOOK_TOKEN:-}
+      - KOFI_COFFEE_PRICE=${KOFI_COFFEE_PRICE:-3}
+      - KOFI_CURRENCY=${KOFI_CURRENCY:-EUR}
     volumes:
       - ${FASHIONISTA_GEN_CONFIG_PATH:-./docker/gen_config.json}:/etc/fashionista/gen_config.json:ro
       - ${FASHIONISTA_DEBUG_MODE_PATH:-./docker/debug_mode}:/etc/fashionista/debug_mode:ro

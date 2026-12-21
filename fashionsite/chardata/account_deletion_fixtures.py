@@ -14,7 +14,8 @@ from social_django.models import UserSocialAuth
 from chardata.login_view import _prehash_password
 from chardata.models import (BuildComment, BuildTag, BuildVote, Char,
                              CharBaseStats, CommentReport, InventoryFolder,
-                             InventoryItem, ItemInSharedBuild, LongSearch, SolutionGeneration,
+                             InventoryItem, ItemInSharedBuild, KofiDonation, KofiName,
+                             LongSearch, SolutionGeneration,
                              Supporter, UserAlias, UserFollow, WorkshopItem, WorkshopStock,
                              WorkshopUndo)
 
@@ -83,6 +84,9 @@ def fill_every_relation(user, other):
     UserFollow.objects.create(follower=other, followed=user)
     WorkshopItem.objects.create(user=user, item_id=1)
     Supporter.objects.create(user=user, since=timezone.localdate())
+    KofiDonation.objects.create(user=user, transaction_id='txn-%d' % user.pk, kofi_name='Leaver',
+                                day=timezone.localdate(), coffees=1, state=KofiDonation.AUTOMATIC)
+    KofiName.objects.create(user=user, key='key-%d' % user.pk)
     WorkshopStock.objects.create(user=user, ingredient_ankama_id=1, ingredient_subtype='x')
     WorkshopUndo.objects.create(user=user, workshop_item_id=1, item_id=1)
     folder = InventoryFolder.objects.create(user=user, name='Folder')

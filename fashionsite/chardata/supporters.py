@@ -5,19 +5,19 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Donations noted by hand, the badge they give and the public thanks list.
+"""The coffees of each supporter, the badge they give and the public thanks list.
 
-Only a coffee count and dates are kept: no Ko-fi address, no payment detail, no transaction.
+What arrives from Ko-fi by itself is in chardata.kofi.
 """
 import datetime
 import re
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Min, Q, Sum
 from django.db.models.functions import Lower
 from django.utils import timezone
 
-from chardata.models import Supporter, UserAlias, public_handle
+from chardata.models import KofiDonation, KofiName, Supporter, UserAlias, public_handle
 from chardata.public_name import default_public_names, folded_name, looks_like_an_address
 
 _HANDLE = re.compile(r'^player(\d{1,18})$', re.IGNORECASE)
@@ -25,7 +25,8 @@ _ID = re.compile(r'^#(\d{1,18})$')
 
 
 def _active():
-    return Supporter.objects.filter(Q(until__isnull=True) | Q(until__gte=timezone.localdate()))
+    return Supporter.objects.filter(Q(until__isnull=True) | Q(until__gte=timezone.localdate()),
+                                    coffees__gt=0)
 
 
 def supporter_ids(user_ids):
@@ -121,12 +122,21 @@ def donation_day(text):
     return day
 
 
-def credit(coffees, on=None, user=None, entry=None):
+def _start(row, on):
+    return min(row.since, on) if row.coffees else on
+
+
+def _renewed_by_hand(user):
+    KofiDonation.objects.filter(user=user, ended__isnull=False).update(ended=None)
+
+
+def credit(coffees, on=None, user=None, entry=None, by_hand=True):
     """Adds `coffees` given on the day `on` (today by default); returns (row, created).
 
     With an account, to its row, created if needed and back for good if it had ended; with
     `entry`, to that anonymous entry; with neither, to a new anonymous entry. The row keeps
-    the earliest day. `row.capped` says the total stopped at MAX_COFFEES.
+    the earliest day. `row.capped` says the total stopped at MAX_COFFEES, `row.ended` is the
+    end date it had, which only a credit not made `by_hand` lets an undo bring back.
     """
     on = on or timezone.localdate()
     with transaction.atomic():
@@ -138,11 +148,14 @@ def credit(coffees, on=None, user=None, entry=None):
         else:
             row, created = add_anonymous(coffees, on), True
         row.capped = not created and row.coffees + coffees > MAX_COFFEES
+        row.ended = row.until
         if not created:
+            row.since = _start(row, on)
             row.coffees = min(MAX_COFFEES, row.coffees + coffees)
-            row.since = min(row.since, on)
             row.until = None
             row.save(update_fields=['coffees', 'since', 'until'])
+        if user is not None and by_hand:
+            _renewed_by_hand(user)
     return row, created
 
 
@@ -154,10 +167,11 @@ def set_coffees(user, coffees, since=None):
                         .get_or_create(user=user, defaults={'since': since, 'coffees': coffees}))
         row.capped = False
         if not created:
+            row.since = _start(row, since)
             row.coffees = coffees
-            row.since = min(row.since, since)
             row.until = None
             row.save(update_fields=['coffees', 'since', 'until'])
+        _renewed_by_hand(user)
     return row, created
 
 
@@ -177,6 +191,10 @@ def add_anonymous(coffees, since=None):
 
 def link_entry(entry, user):
     """Moves an anonymous entry's coffees onto the account and deletes the entry; the account's row, or None."""
+    donation = KofiDonation.objects.filter(entry=entry).values_list('pk', flat=True).first()
+    if donation is not None:
+        from chardata import kofi
+        return kofi.link(donation, user)
     with transaction.atomic():
         row = Supporter.objects.select_for_update().filter(pk=entry, user__isnull=True).first()
         if row is None:
@@ -188,14 +206,68 @@ def link_entry(entry, user):
 
 def remove_anonymous(row_id):
     """Removes an entry without an account; True when there was one."""
-    deleted, _rows = Supporter.objects.filter(pk=row_id, user__isnull=True).delete()
+    with transaction.atomic():
+        KofiDonation.objects.filter(entry=row_id).update(state=KofiDonation.ANONYMOUS, message='')
+        deleted, _rows = Supporter.objects.filter(pk=row_id, user__isnull=True).delete()
     return bool(deleted)
 
 
 def unflag(user):
-    """Removes the flag; True when there was one."""
-    deleted, _rows = Supporter.objects.filter(user=user).delete()
-    return bool(deleted)
+    """Removes the flag, its Ko-fi donations going back to anonymous entries; True when there was a flag."""
+    from chardata import kofi
+    with transaction.atomic():
+        flagged = Supporter.objects.filter(user=user, coffees__gt=0).exists()
+        for donation in KofiDonation.objects.filter(user=user).values_list('pk', flat=True):
+            kofi.undo(donation, KofiDonation.ANONYMOUS)
+        KofiName.objects.filter(user=user).delete()
+        row = Supporter.objects.select_for_update().filter(user=user).first()
+        if row is not None:
+            _empty(row)
+    return flagged
+
+
+def _empty(row):
+    """Drops a row without coffees, or keeps it unseen when its owner had chosen what it shows."""
+    if row.show_badge and not row.show_on_list:
+        row.delete()
+    else:
+        row.coffees, row.until = 0, None
+        row.save(update_fields=['coffees', 'until'])
+
+
+def take_back(user, donation):
+    """Removes a linked donation's coffees from the account's row.
+
+    The total never drops under what the other linked donations hold, unless it was already set
+    lower by hand. The row starts on its first remaining donation when they are all it holds, and
+    ends again on the day its links had cleared once none of the donations linked since is left.
+    """
+    row = Supporter.objects.select_for_update().filter(user=user).first()
+    if row is None:
+        return
+    others = KofiDonation.objects.filter(user=user).exclude(pk=donation.pk)
+    held = others.aggregate(total=Sum('coffees'), first=Min('day'))
+    left = max(row.coffees - donation.coffees, min(row.coffees, held['total'] or 0))
+    if not left:
+        _empty(row)
+        return
+    if held['total'] == left:
+        row.since = held['first']
+    if donation.ended and row.until is None and not others.filter(ended__isnull=False).exists():
+        row.until = donation.ended
+    row.coffees = left
+    row.save(update_fields=['coffees', 'since', 'until'])
+
+
+def every_public_name():
+    """(user id, public name) of every account."""
+    from django.contrib.auth.models import User
+    named = {user_id: alias for user_id, alias in
+             UserAlias.objects.values_list('user_id', 'alias') if alias}
+    yield from named.items()
+    rest = [user for user in User.objects.only('pk', 'username') if user.pk not in named]
+    for start in range(0, len(rest), 1000):
+        yield from default_public_names(rest[start:start + 1000]).items()
 
 
 _LIST_ORDER = ('-coffees', 'since', 'pk')
@@ -203,7 +275,7 @@ _LIST_ORDER = ('-coffees', 'since', 'pk')
 
 def listing():
     """Every row, most coffees first, as (user id, public name, row); no account gives (None, None, row)."""
-    rows = list(Supporter.objects.select_related('user').order_by(*_LIST_ORDER))
+    rows = list(Supporter.objects.filter(coffees__gt=0).select_related('user').order_by(*_LIST_ORDER))
     names = _shown_names([row.user for row in rows if row.user_id])
     return [(row.user_id, names.get(row.user_id), row) for row in rows]
 

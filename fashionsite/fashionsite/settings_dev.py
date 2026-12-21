@@ -334,6 +334,12 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': False,
         },
+        # Anyone can post to the webhook: its refusals are logged, never mailed
+        'chardata.kofi': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
         'MYAPP': {
             'handlers': ['console'],
             'level': 'DEBUG',
@@ -399,6 +405,11 @@ DEFAULT_THEME = 'auto'
 SUPPORT_LINKS = [
     {'label': 'Ko-fi', 'url': 'https://ko-fi.com/dofusfashionista'},
 ]
+
+# Ko-fi webhook: no token, no endpoint. A donation in another currency waits for a manual count.
+KOFI_WEBHOOK_TOKEN = os.environ.get('KOFI_WEBHOOK_TOKEN', '').strip()
+KOFI_COFFEE_PRICE = os.environ.get('KOFI_COFFEE_PRICE', '') or '3'
+KOFI_CURRENCY = os.environ.get('KOFI_CURRENCY', '') or 'EUR'
 
 
 # --- dev-only overrides ---
