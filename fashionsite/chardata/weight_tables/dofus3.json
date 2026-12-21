@@ -64697,100 +64697,5273 @@
    "agi": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 405.11111111111114,
+       "factor": 1.080317547480927,
+       "owned": [
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 374.9926232853895
+      },
+      "panel_gain": {
+       "hi": 0.0008708899652596358,
+       "lo": -0.0008089704849059132
+      },
+      "pow_share": {
+       "engine": 0.014080375476679409,
+       "table": 0.13706453455168505
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": -1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 6.0,
+         "Rogue/agi/glasscannon/200/mid": 6.2084257206207925,
+         "Rogue/agi/glasscannon/200/rest": 4.307250538406335,
+         "Rogue/agi/glasscannon/200/tail": 6.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.104212860310396,
+         5.153625269203168
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         4.307250538406335,
+         6.2084257206207925
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/agi/glasscannon/200/mid": 1.1758380597773048,
+         "Rogue/agi/glasscannon/200/rest": 0.9984077647873587,
+         "Rogue/agi/glasscannon/200/tail": 0.6666666666666666
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9212523632219858,
+         0.8325372157270127
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1758380597773048
+        ],
+        "value": 0.8325372157270127,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 184.0,
+         "Rogue/agi/glasscannon/200/mid": 184.0,
+         "Rogue/agi/glasscannon/200/rest": 184.0,
+         "Rogue/agi/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/agi/glasscannon/200/high": 286.8979822741809,
+          "Rogue/agi/glasscannon/200/mid": 340.87564042850835,
+          "Rogue/agi/glasscannon/200/rest": 273.4475806451645,
+          "Rogue/agi/glasscannon/200/tail": 276.3262195121974
+         },
+         "median": 281.6121008931891
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 6.0,
+         "Rogue/agi/glasscannon/200/mid": 6.2084257206207925,
+         "Rogue/agi/glasscannon/200/rest": 4.307250538406335,
+         "Rogue/agi/glasscannon/200/tail": 6.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.104212860310396,
+         5.153625269203168
+        ],
+        "group": [
+         "Rogue",
+         1,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         4.307250538406335,
+         6.2084257206207925
+        ],
+        "value": 5.644074980854366,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.0,
+         "Rogue/agi/glasscannon/200/mid": 0.0,
+         "Rogue/agi/glasscannon/200/rest": 0.0,
+         "Rogue/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/agi/glasscannon/200/mid": 1.1758380597773048,
+         "Rogue/agi/glasscannon/200/rest": 0.9984077647873587,
+         "Rogue/agi/glasscannon/200/tail": 0.6666666666666666
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9212523632219858,
+         0.8325372157270127
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1758380597773048
+        ],
+        "value": 0.8325372157270127,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.0,
+         "Rogue/agi/glasscannon/200/mid": 0.0,
+         "Rogue/agi/glasscannon/200/rest": 0.0,
+         "Rogue/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/agi/glasscannon/200/mid": 1.1758380597773048,
+         "Rogue/agi/glasscannon/200/rest": 0.9984077647873587,
+         "Rogue/agi/glasscannon/200/tail": 0.6666666666666666
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9212523632219858,
+         0.8325372157270127
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1758380597773048
+        ],
+        "value": 0.8325372157270127,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.12222222222222222,
+         "Rogue/agi/glasscannon/200/mid": 0.09275694666752712,
+         "Rogue/agi/glasscannon/200/rest": 0.0871795502443399,
+         "Rogue/agi/glasscannon/200/tail": 0.12222222222222222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10748958444487466,
+         0.10470088623328105
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.0871795502443399,
+         0.12222222222222222
+        ],
+        "value": 0.10748958444487466,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.0,
+         "Rogue/agi/glasscannon/200/mid": 0.0,
+         "Rogue/agi/glasscannon/200/rest": 0.0,
+         "Rogue/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/agi/glasscannon/200/mid": 1.1758380597773048,
+         "Rogue/agi/glasscannon/200/rest": 0.9984077647873587,
+         "Rogue/agi/glasscannon/200/tail": 0.6666666666666666
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9212523632219858,
+         0.8325372157270127
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1758380597773048
+        ],
+        "value": 0.8325372157270127,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 7.2,
+         "Rogue/agi/glasscannon/200/mid": 13.193082039911218,
+         "Rogue/agi/glasscannon/200/rest": 14.4,
+         "Rogue/agi/glasscannon/200/tail": 7.2
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 7.2,
+        "folds": [
+         10.196541019955609,
+         10.8
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         7.2,
+         14.4
+        ],
+        "value": 10.196541019955609,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 2.4,
+         "Rogue/agi/glasscannon/200/mid": 4.8,
+         "Rogue/agi/glasscannon/200/rest": 4.8,
+         "Rogue/agi/glasscannon/200/tail": 2.4
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.4,
+        "folds": [
+         3.5999999999999996,
+         3.5999999999999996
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.4,
+         4.8
+        ],
+        "value": 3.5999999999999996,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.8,
+         "Rogue/agi/glasscannon/200/mid": 1.0,
+         "Rogue/agi/glasscannon/200/rest": 1.0,
+         "Rogue/agi/glasscannon/200/tail": 0.8
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         0.9,
+         0.9
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.0
+        ],
+        "value": 0.9,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.12222222222222222,
+         "Rogue/agi/glasscannon/200/mid": 0.09275694666752712,
+         "Rogue/agi/glasscannon/200/rest": 0.0871795502443399,
+         "Rogue/agi/glasscannon/200/tail": 0.12222222222222222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10748958444487466,
+         0.10470088623328105
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.0871795502443399,
+         0.12222222222222222
+        ],
+        "value": 0.10748958444487466,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.0,
+         "Rogue/agi/glasscannon/200/mid": 0.0,
+         "Rogue/agi/glasscannon/200/rest": 0.0,
+         "Rogue/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/agi/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/agi/glasscannon/200/mid": 1.1758380597773048,
+         "Rogue/agi/glasscannon/200/rest": 0.9984077647873587,
+         "Rogue/agi/glasscannon/200/tail": 0.6666666666666666
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9212523632219858,
+         0.8325372157270127
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1758380597773048
+        ],
+        "value": 0.8325372157270127,
+        "weak": false
+       }
+      },
+      "reason": "panel_gain",
+      "rounds": 3,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.03519803350781281,
+       "lo": 0.031199443880266742
+      },
+      "test_panel_gain": {
+       "hi": 0.03519803350781281,
+       "lo": 0.031199443880264965
+      },
+      "u_acc_gain": {
+       "hi": 0.00017665284928991554,
+       "lo": 0.00027929033389195723
+      },
+      "u_fit_gain": {
+       "Rogue/agi/glasscannon/200/high": 0.0,
+       "Rogue/agi/glasscannon/200/mid": 0.03261082183487041,
+       "Rogue/agi/glasscannon/200/rest": 0.01146624421956055,
+       "Rogue/agi/glasscannon/200/tail": 0.0
+      }
      }
     }
    },
    "cha": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1814.6666666666665,
+       "factor": 1.0486561360776074,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1730.4687439814581
+      },
+      "panel_gain": {
+       "hi": 0.014691879907322125,
+       "lo": 0.014691879907322125
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.038829151732377463
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": -1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.0,
+         "Rogue/cha/glasscannon/200/mid": 0.0,
+         "Rogue/cha/glasscannon/200/rest": 0.0,
+         "Rogue/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.184502083400644,
+         "Rogue/cha/glasscannon/200/mid": 1.1050129627447298,
+         "Rogue/cha/glasscannon/200/rest": 1.0783445830352614,
+         "Rogue/cha/glasscannon/200/tail": 0.9160684444000241
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1447575230726867,
+         0.9972065137176427
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9160684444000241,
+         1.184502083400644
+        ],
+        "value": 1.0916787728899955,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 184.0,
+         "Rogue/cha/glasscannon/200/mid": 184.0,
+         "Rogue/cha/glasscannon/200/rest": 184.0,
+         "Rogue/cha/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/cha/glasscannon/200/high": 248.4758364312261,
+          "Rogue/cha/glasscannon/200/mid": 240.59523809523722,
+          "Rogue/cha/glasscannon/200/rest": 239.72812613164348,
+          "Rogue/cha/glasscannon/200/tail": 147.65856950067308
+         },
+         "median": 240.16168211344035
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 5.622489959839439,
+         "Rogue/cha/glasscannon/200/mid": 5.627009646302244,
+         "Rogue/cha/glasscannon/200/rest": 5.661140315406489,
+         "Rogue/cha/glasscannon/200/tail": 3.497726477789419
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.624749803070841,
+         4.579433396597954
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.497726477789419,
+         5.661140315406489
+        ],
+        "value": 5.624749803070841,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.0,
+         "Rogue/cha/glasscannon/200/mid": 0.0,
+         "Rogue/cha/glasscannon/200/rest": 0.0,
+         "Rogue/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.184502083400644,
+         "Rogue/cha/glasscannon/200/mid": 1.1050129627447298,
+         "Rogue/cha/glasscannon/200/rest": 1.0783445830352614,
+         "Rogue/cha/glasscannon/200/tail": 0.9160684444000241
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1447575230726867,
+         0.9972065137176427
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9160684444000241,
+         1.184502083400644
+        ],
+        "value": 1.0916787728899955,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.0,
+         "Rogue/cha/glasscannon/200/mid": 0.0,
+         "Rogue/cha/glasscannon/200/rest": 0.0,
+         "Rogue/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.184502083400644,
+         "Rogue/cha/glasscannon/200/mid": 1.1050129627447298,
+         "Rogue/cha/glasscannon/200/rest": 1.0783445830352614,
+         "Rogue/cha/glasscannon/200/tail": 0.9160684444000241
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1447575230726867,
+         0.9972065137176427
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9160684444000241,
+         1.184502083400644
+        ],
+        "value": 1.0916787728899955,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.10638557117949439,
+         "Rogue/cha/glasscannon/200/mid": 0.10287958853728658,
+         "Rogue/cha/glasscannon/200/rest": 0.09773515858325632,
+         "Rogue/cha/glasscannon/200/tail": 0.07954832804576364
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10463257985839049,
+         0.08864174331450998
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.07954832804576364,
+         0.10638557117949439
+        ],
+        "value": 0.10030737356027145,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.0,
+         "Rogue/cha/glasscannon/200/mid": 0.0,
+         "Rogue/cha/glasscannon/200/rest": 0.0,
+         "Rogue/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.184502083400644,
+         "Rogue/cha/glasscannon/200/mid": 1.1050129627447298,
+         "Rogue/cha/glasscannon/200/rest": 1.0783445830352614,
+         "Rogue/cha/glasscannon/200/tail": 0.9160684444000241
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1447575230726867,
+         0.9972065137176427
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9160684444000241,
+         1.184502083400644
+        ],
+        "value": 1.0916787728899955,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 12.563052208835531,
+         "Rogue/cha/glasscannon/200/mid": 11.999517684887433,
+         "Rogue/cha/glasscannon/200/rest": 11.975495349777791,
+         "Rogue/cha/glasscannon/200/tail": 13.401538999650178
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 7.2,
+        "folds": [
+         12.281284946861483,
+         12.688517174713985
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         11.975495349777791,
+         13.401538999650178
+        ],
+        "value": 12.281284946861483,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 4.8,
+         "Rogue/cha/glasscannon/200/mid": 4.8,
+         "Rogue/cha/glasscannon/200/rest": 4.8,
+         "Rogue/cha/glasscannon/200/tail": 4.8
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.4,
+        "folds": [
+         4.8,
+         4.8
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.8,
+         4.8
+        ],
+        "value": 4.8,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.0,
+         "Rogue/cha/glasscannon/200/mid": 1.0,
+         "Rogue/cha/glasscannon/200/rest": 1.0,
+         "Rogue/cha/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.0,
+         1.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.0
+        ],
+        "value": 1.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 0.10638557117949439,
+         "Rogue/cha/glasscannon/200/mid": 0.10287958853728658,
+         "Rogue/cha/glasscannon/200/rest": 0.09773515858325632,
+         "Rogue/cha/glasscannon/200/tail": 0.07954832804576364
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10463257985839049,
+         0.08864174331450998
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.07954832804576364,
+         0.10638557117949439
+        ],
+        "value": 0.10030737356027145,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 5.622489959839439,
+         "Rogue/cha/glasscannon/200/mid": 5.627009646302244,
+         "Rogue/cha/glasscannon/200/rest": 5.661140315406489,
+         "Rogue/cha/glasscannon/200/tail": 3.497726477789419
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.624749803070841,
+         4.579433396597954
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.497726477789419,
+         5.661140315406489
+        ],
+        "value": 5.624749803070841,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/cha/glasscannon/200/high": 1.184502083400644,
+         "Rogue/cha/glasscannon/200/mid": 1.1050129627447298,
+         "Rogue/cha/glasscannon/200/rest": 1.0783445830352614,
+         "Rogue/cha/glasscannon/200/tail": 0.9160684444000241
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1447575230726867,
+         0.9972065137176427
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9160684444000241,
+         1.184502083400644
+        ],
+        "value": 1.0916787728899955,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.00977578837101234,
+       "lo": 0.007079378680895587
+      },
+      "test_panel_gain": {
+       "hi": 0.00977578837101234,
+       "lo": 0.007079378680895587
+      },
+      "u_acc_gain": {
+       "hi": 0.0033707905289288576,
+       "lo": 0.0033707905289288576
+      },
+      "u_fit_gain": {
+       "Rogue/cha/glasscannon/200/high": 0.0021247624447031654,
+       "Rogue/cha/glasscannon/200/mid": 0.0022142209912807687,
+       "Rogue/cha/glasscannon/200/rest": 0.07084993304797749,
+       "Rogue/cha/glasscannon/200/tail": 0.09693237549434386
+      }
      }
     }
    },
    "cha+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2251.866666666667,
+       "factor": 0.9507678011305376,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2368.471738303527
+      },
+      "panel_gain": {
+       "hi": 0.018448310481438135,
+       "lo": 0.018448310481438135
+      },
+      "pow_share": {
+       "engine": 0.21550434001795743,
+       "table": 0.21550434001795743
+      },
+      "range_delta": {
+       "dev_median": 1.5,
+       "test": 0
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 1.1564705882352941,
+         "Rogue/cha+agi/glasscannon/200/mid": 1.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.856784968684763,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.078235294117647,
+         0.8501571902247345
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.0,
+        "weak": true
+       },
+       "airdam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 8.331966930145946,
+         "Rogue/cha+agi/glasscannon/200/mid": 6.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 6.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 6.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         7.165983465072973,
+         6.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         8.331966930145946
+        ],
+        "value": 6.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0368784160506936,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.8,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.6,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.418439208025347,
+         1.6
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         2.0368784160506936
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 371.0,
+         "Rogue/cha+agi/glasscannon/200/mid": 371.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 371.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/cha+agi/glasscannon/200/high": 292.18567251461855,
+          "Rogue/cha+agi/glasscannon/200/mid": 417.4021352313162,
+          "Rogue/cha+agi/glasscannon/200/rest": 289.5558958652354,
+          "Rogue/cha+agi/glasscannon/200/tail": 316.6945606694581
+         },
+         "median": 304.4401165920383
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.8435294117647059,
+         "Rogue/cha+agi/glasscannon/200/mid": 1.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.1432150313152372,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.9217647058823529,
+         1.1498428097752655
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 9.845729730256904,
+         "Rogue/cha+agi/glasscannon/200/mid": 12.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 10.020876826722414,
+         "Rogue/cha+agi/glasscannon/200/tail": 10.181818181818015
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         10.922864865128453,
+         10.101347504270215
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         9.845729730256904,
+         12.0
+        ],
+        "value": 10.101347504270215,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.0,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0368784160506936,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.8,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.6,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.418439208025347,
+         1.6
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         2.0368784160506936
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.0,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0368784160506936,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.8,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.6,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.418439208025347,
+         1.6
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         2.0368784160506936
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.17818127327496142,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.14666666666666667,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.16635577532648388
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.16242396997081404,
+         0.15651122099657527
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.14666666666666667,
+         0.17818127327496142
+        ],
+        "value": 0.15651122099657527,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.0,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0368784160506936,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.8,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.6,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.418439208025347,
+         1.6
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         2.0368784160506936
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 27.496799397830024,
+         "Rogue/cha+agi/glasscannon/200/mid": 17.28,
+         "Rogue/cha+agi/glasscannon/200/rest": 17.28,
+         "Rogue/cha+agi/glasscannon/200/tail": 27.028363636363213
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         22.388399698915013,
+         22.154181818181605
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         17.28,
+         27.496799397830024
+        ],
+        "value": 22.154181818181605,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 21.90635078316763,
+         "Rogue/cha+agi/glasscannon/200/mid": 5.76,
+         "Rogue/cha+agi/glasscannon/200/rest": 11.52,
+         "Rogue/cha+agi/glasscannon/200/tail": 11.52
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         13.833175391583815,
+         11.52
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.76,
+         21.90635078316763
+        ],
+        "value": 11.52,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0,
+         "Rogue/cha+agi/glasscannon/200/mid": 1.92,
+         "Rogue/cha+agi/glasscannon/200/rest": 2.0,
+         "Rogue/cha+agi/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         1.96,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.92,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 0.17818127327496142,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.14666666666666667,
+         "Rogue/cha+agi/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/cha+agi/glasscannon/200/tail": 0.16635577532648388
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.16242396997081404,
+         0.15651122099657527
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.14666666666666667,
+         0.17818127327496142
+        ],
+        "value": 0.15651122099657527,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.275028094053062,
+         "Rogue/cha+agi/glasscannon/200/mid": 6.0,
+         "Rogue/cha+agi/glasscannon/200/rest": 6.680584551148276,
+         "Rogue/cha+agi/glasscannon/200/tail": 5.818181818181722
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         4.1375140470265315,
+         6.249383184665
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         2.275028094053062,
+         6.680584551148276
+        ],
+        "value": 5.909090909090861,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/cha+agi/glasscannon/200/high": 2.0368784160506936,
+         "Rogue/cha+agi/glasscannon/200/mid": 0.8,
+         "Rogue/cha+agi/glasscannon/200/rest": 1.6,
+         "Rogue/cha+agi/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.418439208025347,
+         1.6
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         2.0368784160506936
+        ],
+        "value": 1.6,
+        "weak": false
+       }
+      },
+      "reason": "test_gain",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.0,
+       "lo": 0.0
+      },
+      "test_panel_gain": {
+       "hi": 0.0,
+       "lo": 0.0
+      },
+      "u_acc_gain": {
+       "hi": 0.013337623540103927,
+       "lo": 0.01041175551914364
+      },
+      "u_fit_gain": {
+       "Rogue/cha+agi/glasscannon/200/high": 0.10795826431949607,
+       "Rogue/cha+agi/glasscannon/200/mid": 0.0,
+       "Rogue/cha+agi/glasscannon/200/rest": 0.24663749152181147,
+       "Rogue/cha+agi/glasscannon/200/tail": 0.005399522173508586
+      }
      }
     }
    },
    "int": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "notes": [],
+      "numeraire": {
+       "engine_value": null,
+       "factor": 1.0,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": null
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.0,
+         "Rogue/int/glasscannon/200/mid": 0.0,
+         "Rogue/int/glasscannon/200/rest": 0.0,
+         "Rogue/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/rest": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/tail": 0.9086458583937299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.6666666666666666,
+         0.7876562625301983
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9086458583937299
+        ],
+        "value": 0.6666666666666666,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 184.0,
+         "Rogue/int/glasscannon/200/mid": 184.0,
+         "Rogue/int/glasscannon/200/rest": 184.0,
+         "Rogue/int/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/int/glasscannon/200/high": 246.22393326916838,
+          "Rogue/int/glasscannon/200/mid": 229.95391705069744,
+          "Rogue/int/glasscannon/200/rest": 328.5714285714255,
+          "Rogue/int/glasscannon/200/tail": 256.83089637635425
+         },
+         "median": 251.52741482276133
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 6.0,
+         "Rogue/int/glasscannon/200/mid": 6.0,
+         "Rogue/int/glasscannon/200/rest": 6.0,
+         "Rogue/int/glasscannon/200/tail": 3.7394827048924726
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.0,
+         4.869741352446236
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         3.7394827048924726,
+         6.0
+        ],
+        "value": 6.0,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.0,
+         "Rogue/int/glasscannon/200/mid": 0.0,
+         "Rogue/int/glasscannon/200/rest": 0.0,
+         "Rogue/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/rest": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/tail": 0.9086458583937299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.6666666666666666,
+         0.7876562625301983
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9086458583937299
+        ],
+        "value": 0.6666666666666666,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 6.0,
+         "Rogue/int/glasscannon/200/mid": 6.0,
+         "Rogue/int/glasscannon/200/rest": 6.0,
+         "Rogue/int/glasscannon/200/tail": 3.7394827048924726
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.0,
+         4.869741352446236
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         3.7394827048924726,
+         6.0
+        ],
+        "value": 6.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/rest": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/tail": 0.9086458583937299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.6666666666666666,
+         0.7876562625301983
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9086458583937299
+        ],
+        "value": 0.6666666666666666,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/mid": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/rest": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/tail": 0.07876427157870643
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.12222222222222222,
+         0.10049324690046432
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.07876427157870643,
+         0.12222222222222222
+        ],
+        "value": 0.12222222222222222,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.0,
+         "Rogue/int/glasscannon/200/mid": 0.0,
+         "Rogue/int/glasscannon/200/rest": 0.0,
+         "Rogue/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/rest": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/tail": 0.9086458583937299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.6666666666666666,
+         0.7876562625301983
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9086458583937299
+        ],
+        "value": 0.6666666666666666,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 7.2,
+         "Rogue/int/glasscannon/200/mid": 7.2,
+         "Rogue/int/glasscannon/200/rest": 7.2,
+         "Rogue/int/glasscannon/200/tail": 9.69323776877529
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 7.2,
+        "folds": [
+         7.2,
+         8.446618884387645
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         7.2,
+         9.69323776877529
+        ],
+        "value": 7.2,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 2.4,
+         "Rogue/int/glasscannon/200/mid": 2.4,
+         "Rogue/int/glasscannon/200/rest": 2.4,
+         "Rogue/int/glasscannon/200/tail": 4.8
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.4,
+        "folds": [
+         2.4,
+         3.5999999999999996
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         2.4,
+         4.8
+        ],
+        "value": 2.4,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.8,
+         "Rogue/int/glasscannon/200/mid": 0.8,
+         "Rogue/int/glasscannon/200/rest": 0.8,
+         "Rogue/int/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         0.8,
+         0.9
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.0
+        ],
+        "value": 0.8,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/mid": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/rest": 0.12222222222222222,
+         "Rogue/int/glasscannon/200/tail": 0.07876427157870643
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.12222222222222222,
+         0.10049324690046432
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.07876427157870643,
+         0.12222222222222222
+        ],
+        "value": 0.12222222222222222,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.0,
+         "Rogue/int/glasscannon/200/mid": 0.0,
+         "Rogue/int/glasscannon/200/rest": 0.0,
+         "Rogue/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/int/glasscannon/200/high": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/rest": 0.6666666666666666,
+         "Rogue/int/glasscannon/200/tail": 0.9086458583937299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.6666666666666666,
+         0.7876562625301983
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9086458583937299
+        ],
+        "value": 0.6666666666666666,
+        "weak": false
+       }
+      },
+      "reason": "no_change",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "u_fit_gain": {
+       "Rogue/int/glasscannon/200/high": 0.0,
+       "Rogue/int/glasscannon/200/mid": 0.0,
+       "Rogue/int/glasscannon/200/rest": 0.0,
+       "Rogue/int/glasscannon/200/tail": 0.008597385095717058
+      }
      }
     }
    },
    "int+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2022.0,
+       "factor": 0.8054753496017701,
+       "owned": [
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2510.31890795874
+      },
+      "panel_gain": {
+       "hi": -0.051254029750270824,
+       "lo": -0.058456371703018206
+      },
+      "pow_share": {
+       "engine": 0.09599999999999974,
+       "table": 0.11926605504587133
+      },
+      "range_delta": {
+       "dev_median": -0.5,
+       "test": 3
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.1564705882352941,
+         "Rogue/int+agi/glasscannon/200/mid": 0.8435294117647059,
+         "Rogue/int+agi/glasscannon/200/rest": 0.8435294117647059,
+         "Rogue/int+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.0,
+         0.8435294117647059
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 0.8435294117647059,
+        "weak": false
+       },
+       "airdam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 8.595744680851062,
+         "Rogue/int+agi/glasscannon/200/mid": 1.5,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.047872340425531,
+         1.5
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         1.5,
+         8.595744680851062
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.6,
+         "Rogue/int+agi/glasscannon/200/mid": 1.595701470226339,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5005180398778697,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5166011168800337
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5978507351131697,
+         1.5085595783789518
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5005180398778697,
+         1.6
+        ],
+        "value": 1.5561512935531865,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 371.0,
+         "Rogue/int+agi/glasscannon/200/mid": 371.0,
+         "Rogue/int+agi/glasscannon/200/rest": 371.0,
+         "Rogue/int+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/int+agi/glasscannon/200/high": 523.695011830621,
+          "Rogue/int+agi/glasscannon/200/mid": 407.1973087250472,
+          "Rogue/int+agi/glasscannon/200/rest": 426.68751595607915,
+          "Rogue/int+agi/glasscannon/200/tail": 366.3801351659186
+         },
+         "median": 416.9424123405632
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 16.085106382978722,
+         "Rogue/int+agi/glasscannon/200/mid": 8.19834959476537,
+         "Rogue/int+agi/glasscannon/200/rest": 7.883448856288693,
+         "Rogue/int+agi/glasscannon/200/tail": 7.757406693321895
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         12.141727988872045,
+         7.820427774805294
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         7.757406693321895,
+         16.085106382978722
+        ],
+        "value": 10.273958457444614,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.0,
+         "Rogue/int+agi/glasscannon/200/mid": 0.0,
+         "Rogue/int+agi/glasscannon/200/rest": 0.0,
+         "Rogue/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.6,
+         "Rogue/int+agi/glasscannon/200/mid": 1.595701470226339,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5005180398778697,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5166011168800337
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5978507351131697,
+         1.5085595783789518
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5005180398778697,
+         1.6
+        ],
+        "value": 1.5561512935531865,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 6.0,
+         "Rogue/int+agi/glasscannon/200/mid": 7.886677473836592,
+         "Rogue/int+agi/glasscannon/200/rest": 7.883448856288693,
+         "Rogue/int+agi/glasscannon/200/tail": 7.757406693321895
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.943338736918296,
+         7.820427774805294
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         7.886677473836592
+        ],
+        "value": 7.820427774805294,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.6,
+         "Rogue/int+agi/glasscannon/200/mid": 1.595701470226339,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5005180398778697,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5166011168800337
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5978507351131697,
+         1.5085595783789518
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5005180398778697,
+         1.6
+        ],
+        "value": 1.5561512935531865,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.17067746817412982,
+         "Rogue/int+agi/glasscannon/200/mid": 0.15008587860904288,
+         "Rogue/int+agi/glasscannon/200/rest": 0.13896783037247665,
+         "Rogue/int+agi/glasscannon/200/tail": 0.14807573527934564
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.16038167339158635,
+         0.14352178282591116
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13896783037247665,
+         0.17067746817412982
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.8435294117647059,
+         "Rogue/int+agi/glasscannon/200/mid": 1.1564705882352941,
+         "Rogue/int+agi/glasscannon/200/rest": 1.1564705882352941,
+         "Rogue/int+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.0,
+         1.1564705882352941
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.1564705882352941,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.0,
+         "Rogue/int+agi/glasscannon/200/mid": 0.0,
+         "Rogue/int+agi/glasscannon/200/rest": 0.0,
+         "Rogue/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.6,
+         "Rogue/int+agi/glasscannon/200/mid": 1.595701470226339,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5005180398778697,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5166011168800337
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5978507351131697,
+         1.5085595783789518
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5005180398778697,
+         1.6
+        ],
+        "value": 1.5561512935531865,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 20.721702127659576,
+         "Rogue/int+agi/glasscannon/200/mid": 16.89848019384157,
+         "Rogue/int+agi/glasscannon/200/rest": 15.828278833880066,
+         "Rogue/int+agi/glasscannon/200/tail": 16.10466557563023
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         18.810091160750574,
+         15.966472204755148
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         15.828278833880066,
+         20.721702127659576
+        ],
+        "value": 17.7158100005154,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 11.52,
+         "Rogue/int+agi/glasscannon/200/mid": 21.374400111654772,
+         "Rogue/int+agi/glasscannon/200/rest": 18.165423056238605,
+         "Rogue/int+agi/glasscannon/200/tail": 18.045881899357134
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         16.447200055827388,
+         18.105652477797868
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         11.52,
+         21.374400111654772
+        ],
+        "value": 18.105652477797868,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 2.1872340425531758,
+         "Rogue/int+agi/glasscannon/200/mid": 2.0,
+         "Rogue/int+agi/glasscannon/200/rest": 2.0,
+         "Rogue/int+agi/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         2.0936170212765877,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.1872340425531758
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.17067746817412982,
+         "Rogue/int+agi/glasscannon/200/mid": 0.15008587860904288,
+         "Rogue/int+agi/glasscannon/200/rest": 0.13896783037247665,
+         "Rogue/int+agi/glasscannon/200/tail": 0.14807573527934564
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.16038167339158635,
+         0.14352178282591116
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13896783037247665,
+         0.17067746817412982
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 0.0,
+         "Rogue/int+agi/glasscannon/200/mid": 0.0,
+         "Rogue/int+agi/glasscannon/200/rest": 0.0,
+         "Rogue/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/int+agi/glasscannon/200/high": 1.6,
+         "Rogue/int+agi/glasscannon/200/mid": 1.595701470226339,
+         "Rogue/int+agi/glasscannon/200/rest": 1.5005180398778697,
+         "Rogue/int+agi/glasscannon/200/tail": 1.5166011168800337
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5978507351131697,
+         1.5085595783789518
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5005180398778697,
+         1.6
+        ],
+        "value": 1.5561512935531865,
+        "weak": false
+       }
+      },
+      "reason": "panel_gain",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.149210688676904,
+       "lo": 0.15891946960955927
+      },
+      "test_panel_gain": {
+       "hi": 0.1708320443062501,
+       "lo": 0.18054082523890536
+      },
+      "u_acc_gain": {
+       "hi": 0.008344643819821584,
+       "lo": 0.00446650143549121
+      },
+      "u_fit_gain": {
+       "Rogue/int+agi/glasscannon/200/high": 0.010253953549096195,
+       "Rogue/int+agi/glasscannon/200/mid": 0.3161301561024459,
+       "Rogue/int+agi/glasscannon/200/rest": 0.1953727189492831,
+       "Rogue/int+agi/glasscannon/200/tail": 0.03059168473651752
+      }
      }
     }
    },
    "int+cha": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2652.0,
+       "factor": 1.0908200817126732,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2431.198365761796
+      },
+      "panel_gain": {
+       "hi": -0.026146279290999885,
+       "lo": -0.01125897190270031
+      },
+      "pow_share": {
+       "engine": 0.22787385554425596,
+       "table": 0.07187499999999993
+      },
+      "range_delta": {
+       "dev_median": -0.5,
+       "test": 2
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.0,
+         "Rogue/int+cha/glasscannon/200/mid": 0.0,
+         "Rogue/int+cha/glasscannon/200/rest": 0.0,
+         "Rogue/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.7885312850111763,
+         "Rogue/int+cha/glasscannon/200/mid": 1.538825950943788,
+         "Rogue/int+cha/glasscannon/200/rest": 1.5347131111164936,
+         "Rogue/int+cha/glasscannon/200/tail": 1.5458921614848222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.663678617977482,
+         1.540302636300658
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5347131111164936,
+         1.7885312850111763
+        ],
+        "value": 1.542359056214305,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 371.0,
+         "Rogue/int+cha/glasscannon/200/mid": 371.0,
+         "Rogue/int+cha/glasscannon/200/rest": 371.0,
+         "Rogue/int+cha/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/int+cha/glasscannon/200/high": 416.20936255749933,
+          "Rogue/int+cha/glasscannon/200/mid": 320.95928476501405,
+          "Rogue/int+cha/glasscannon/200/rest": 312.3837594871399,
+          "Rogue/int+cha/glasscannon/200/tail": 311.9379002053908
+         },
+         "median": 316.671522126077
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.1564705882352941,
+         "Rogue/int+cha/glasscannon/200/mid": 1.0982839313572708,
+         "Rogue/int+cha/glasscannon/200/rest": 1.1564705882352941,
+         "Rogue/int+cha/glasscannon/200/tail": 1.0995260663507136
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.1273772597962823,
+         1.1279983272930039
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0982839313572708,
+         1.1564705882352941
+        ],
+        "value": 1.1279983272930039,
+        "weak": false
+       },
+       "dam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 12.209719701103545,
+         "Rogue/int+cha/glasscannon/200/mid": 7.488299531981236,
+         "Rogue/int+cha/glasscannon/200/rest": 10.366098733071214,
+         "Rogue/int+cha/glasscannon/200/tail": 7.582938388625571
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         9.849009616542391,
+         8.974518560848392
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         7.488299531981236,
+         12.209719701103545
+        ],
+        "value": 8.974518560848392,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.0,
+         "Rogue/int+cha/glasscannon/200/mid": 0.0,
+         "Rogue/int+cha/glasscannon/200/rest": 0.0,
+         "Rogue/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.7885312850111763,
+         "Rogue/int+cha/glasscannon/200/mid": 1.538825950943788,
+         "Rogue/int+cha/glasscannon/200/rest": 1.5347131111164936,
+         "Rogue/int+cha/glasscannon/200/tail": 1.5458921614848222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.663678617977482,
+         1.540302636300658
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5347131111164936,
+         1.7885312850111763
+        ],
+        "value": 1.542359056214305,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.1743981209629926,
+         "Rogue/int+cha/glasscannon/200/mid": 3.0,
+         "Rogue/int+cha/glasscannon/200/rest": 1.6326530612244896,
+         "Rogue/int+cha/glasscannon/200/tail": 3.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         2.0871990604814963,
+         2.316326530612245
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.1743981209629926,
+         3.0
+        ],
+        "value": 2.316326530612245,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.7885312850111763,
+         "Rogue/int+cha/glasscannon/200/mid": 1.538825950943788,
+         "Rogue/int+cha/glasscannon/200/rest": 1.5347131111164936,
+         "Rogue/int+cha/glasscannon/200/tail": 1.5458921614848222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.663678617977482,
+         1.540302636300658
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5347131111164936,
+         1.7885312850111763
+        ],
+        "value": 1.542359056214305,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.17478267826277802,
+         "Rogue/int+cha/glasscannon/200/mid": 0.13824823924283325,
+         "Rogue/int+cha/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/int+cha/glasscannon/200/tail": 0.1388830681296336
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.15651545875280565,
+         0.14277486739815015
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13824823924283325,
+         0.17478267826277802
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.8435294117647059,
+         "Rogue/int+cha/glasscannon/200/mid": 0.9017160686427292,
+         "Rogue/int+cha/glasscannon/200/rest": 0.8435294117647059,
+         "Rogue/int+cha/glasscannon/200/tail": 0.9004739336492864
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8726227402037176,
+         0.8720016727069961
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         0.9017160686427292
+        ],
+        "value": 0.8720016727069961,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.0,
+         "Rogue/int+cha/glasscannon/200/mid": 0.0,
+         "Rogue/int+cha/glasscannon/200/rest": 0.0,
+         "Rogue/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.7885312850111763,
+         "Rogue/int+cha/glasscannon/200/mid": 1.538825950943788,
+         "Rogue/int+cha/glasscannon/200/rest": 1.5347131111164936,
+         "Rogue/int+cha/glasscannon/200/tail": 1.5458921614848222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.663678617977482,
+         1.540302636300658
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5347131111164936,
+         1.7885312850111763
+        ],
+        "value": 1.542359056214305,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 20.76810816392193,
+         "Rogue/int+cha/glasscannon/200/mid": 18.80436817472689,
+         "Rogue/int+cha/glasscannon/200/rest": 19.054859049207707,
+         "Rogue/int+cha/glasscannon/200/tail": 18.84802527646124
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         19.78623816932441,
+         18.951442162834475
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         18.80436817472689,
+         20.76810816392193
+        ],
+        "value": 18.951442162834475,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 22.75634150520294,
+         "Rogue/int+cha/glasscannon/200/mid": 11.52,
+         "Rogue/int+cha/glasscannon/200/rest": 17.513616902974746,
+         "Rogue/int+cha/glasscannon/200/tail": 11.52
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         17.138170752601468,
+         14.516808451487373
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         11.52,
+         22.75634150520294
+        ],
+        "value": 14.516808451487373,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 2.0587199060481494,
+         "Rogue/int+cha/glasscannon/200/mid": 2.0,
+         "Rogue/int+cha/glasscannon/200/rest": 2.0,
+         "Rogue/int+cha/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         2.0293599530240747,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.0587199060481494
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 0.17478267826277802,
+         "Rogue/int+cha/glasscannon/200/mid": 0.13824823924283325,
+         "Rogue/int+cha/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/int+cha/glasscannon/200/tail": 0.1388830681296336
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.15651545875280565,
+         0.14277486739815015
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13824823924283325,
+         0.17478267826277802
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 10.643855539819555,
+         "Rogue/int+cha/glasscannon/200/mid": 4.992199687987491,
+         "Rogue/int+cha/glasscannon/200/rest": 9.277663358921554,
+         "Rogue/int+cha/glasscannon/200/tail": 5.055292259083714
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         7.8180276139035225,
+         7.166477809002634
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.992199687987491,
+         10.643855539819555
+        ],
+        "value": 7.166477809002634,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/int+cha/glasscannon/200/high": 1.7885312850111763,
+         "Rogue/int+cha/glasscannon/200/mid": 1.538825950943788,
+         "Rogue/int+cha/glasscannon/200/rest": 1.5347131111164936,
+         "Rogue/int+cha/glasscannon/200/tail": 1.5458921614848222
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.663678617977482,
+         1.540302636300658
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5347131111164936,
+         1.7885312850111763
+        ],
+        "value": 1.542359056214305,
+        "weak": false
+       }
+      },
+      "reason": "panel_gain",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": -0.01850849427185608,
+       "lo": 0.013463558039646273
+      },
+      "test_panel_gain": {
+       "hi": -0.05404647674009588,
+       "lo": -0.02207442442859353
+      },
+      "u_acc_gain": {
+       "hi": 0.1091400327931824,
+       "lo": 0.12402734018148198
+      },
+      "u_fit_gain": {
+       "Rogue/int+cha/glasscannon/200/high": 0.08908491953189213,
+       "Rogue/int+cha/glasscannon/200/mid": 0.04565478230744979,
+       "Rogue/int+cha/glasscannon/200/rest": 0.08335716147174921,
+       "Rogue/int+cha/glasscannon/200/tail": 0.006784770134766305
+      }
      }
     }
    },
    "str": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1533.888888888889,
+       "factor": 1.1625207999202658,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1319.4507048769315
+      },
+      "panel_gain": {
+       "hi": 0.034311275783870165,
+       "lo": 0.04407271048338757
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.029925187032419396
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 2
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.0,
+         "Rogue/str/glasscannon/200/mid": 0.0,
+         "Rogue/str/glasscannon/200/rest": 0.0,
+         "Rogue/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0462590032231966,
+         "Rogue/str/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/str/glasscannon/200/rest": 0.9960299649708471,
+         "Rogue/str/glasscannon/200/tail": 0.9667249451627978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8564628349449317,
+         0.9813774550668224
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0462590032231966
+        ],
+        "value": 0.9813774550668224,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 184.0,
+         "Rogue/str/glasscannon/200/mid": 184.0,
+         "Rogue/str/glasscannon/200/rest": 184.0,
+         "Rogue/str/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/str/glasscannon/200/high": 187.42217080353262,
+          "Rogue/str/glasscannon/200/mid": 425.0928641251213,
+          "Rogue/str/glasscannon/200/rest": 222.5603416264445,
+          "Rogue/str/glasscannon/200/tail": 185.09687398241041
+         },
+         "median": 204.99125621498857
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 5.030542579949691,
+         "Rogue/str/glasscannon/200/mid": 6.6,
+         "Rogue/str/glasscannon/200/rest": 5.536771236854111,
+         "Rogue/str/glasscannon/200/tail": 5.030542579949707
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.6,
+        "folds": [
+         5.815271289974845,
+         5.283656908401909
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.030542579949691,
+         6.6
+        ],
+        "value": 5.283656908401909,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 5.030542579949691,
+         "Rogue/str/glasscannon/200/mid": 6.0,
+         "Rogue/str/glasscannon/200/rest": 5.536771236854111,
+         "Rogue/str/glasscannon/200/tail": 5.030542579949707
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.515271289974845,
+         5.283656908401909
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.030542579949691,
+         6.0
+        ],
+        "value": 5.283656908401909,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0462590032231966,
+         "Rogue/str/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/str/glasscannon/200/rest": 0.9960299649708471,
+         "Rogue/str/glasscannon/200/tail": 0.9667249451627978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8564628349449317,
+         0.9813774550668224
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0462590032231966
+        ],
+        "value": 0.9813774550668224,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.0,
+         "Rogue/str/glasscannon/200/mid": 0.0,
+         "Rogue/str/glasscannon/200/rest": 0.0,
+         "Rogue/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0462590032231966,
+         "Rogue/str/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/str/glasscannon/200/rest": 0.9960299649708471,
+         "Rogue/str/glasscannon/200/tail": 0.9667249451627978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8564628349449317,
+         0.9813774550668224
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0462590032231966
+        ],
+        "value": 0.9813774550668224,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.08943145211476188,
+         "Rogue/str/glasscannon/200/mid": 0.12222222222222222,
+         "Rogue/str/glasscannon/200/rest": 0.08812185119053495,
+         "Rogue/str/glasscannon/200/tail": 0.08263309120889747
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10582683716849205,
+         0.08537747119971621
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08263309120889747,
+         0.12222222222222222
+        ],
+        "value": 0.08877665165264842,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.3,
+         "Rogue/str/glasscannon/200/mid": 0.6,
+         "Rogue/str/glasscannon/200/rest": 0.15,
+         "Rogue/str/glasscannon/200/tail": 0.3
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.44999999999999996,
+         0.22499999999999998
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.15,
+         0.6
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0462590032231966,
+         "Rogue/str/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/str/glasscannon/200/rest": 0.9960299649708471,
+         "Rogue/str/glasscannon/200/tail": 0.9667249451627978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8564628349449317,
+         0.9813774550668224
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0462590032231966
+        ],
+        "value": 0.9813774550668224,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 12.120229967660848,
+         "Rogue/str/glasscannon/200/mid": 7.2,
+         "Rogue/str/glasscannon/200/rest": 13.489090302280099,
+         "Rogue/str/glasscannon/200/tail": 11.127057132590782
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 7.2,
+        "folds": [
+         9.660114983830423,
+         12.308073717435441
+        ],
+        "group": [
+         "Rogue",
+         1,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         7.2,
+         13.489090302280099
+        ],
+        "value": 11.551276241184286,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 4.8,
+         "Rogue/str/glasscannon/200/mid": 2.4,
+         "Rogue/str/glasscannon/200/rest": 9.6,
+         "Rogue/str/glasscannon/200/tail": 4.8
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.4,
+        "folds": [
+         3.5999999999999996,
+         7.199999999999999
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         2.4,
+         9.6
+        ],
+        "value": 2.4,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0,
+         "Rogue/str/glasscannon/200/mid": 0.8,
+         "Rogue/str/glasscannon/200/rest": 1.0,
+         "Rogue/str/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         0.9,
+         1.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.0
+        ],
+        "value": 1.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.08943145211476188,
+         "Rogue/str/glasscannon/200/mid": 0.12222222222222222,
+         "Rogue/str/glasscannon/200/rest": 0.08812185119053495,
+         "Rogue/str/glasscannon/200/tail": 0.08263309120889747
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.12222222222222222,
+        "folds": [
+         0.10582683716849205,
+         0.08537747119971621
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08263309120889747,
+         0.12222222222222222
+        ],
+        "value": 0.08877665165264842,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 0.0,
+         "Rogue/str/glasscannon/200/mid": 0.0,
+         "Rogue/str/glasscannon/200/rest": 0.0,
+         "Rogue/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/str/glasscannon/200/high": 1.0462590032231966,
+         "Rogue/str/glasscannon/200/mid": 0.6666666666666666,
+         "Rogue/str/glasscannon/200/rest": 0.9960299649708471,
+         "Rogue/str/glasscannon/200/tail": 0.9667249451627978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8564628349449317,
+         0.9813774550668224
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0462590032231966
+        ],
+        "value": 0.9813774550668224,
+        "weak": false
+       }
+      },
+      "reason": "test_panel",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": -0.10127000558960297,
+       "lo": -0.10081138297234382
+      },
+      "test_panel_gain": {
+       "hi": -0.08147216701435234,
+       "lo": -0.08101354439709141
+      },
+      "u_acc_gain": {
+       "hi": 0.022099624493730374,
+       "lo": 0.03365958006285208
+      },
+      "u_fit_gain": {
+       "Rogue/str/glasscannon/200/high": 0.052238304028902505,
+       "Rogue/str/glasscannon/200/mid": 0.0,
+       "Rogue/str/glasscannon/200/rest": 0.06927560268022859,
+       "Rogue/str/glasscannon/200/tail": 0.06156947469321494
+      }
      }
     }
    },
    "str+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1531.4666666666667,
+       "factor": 0.8153346573988084,
+       "owned": [
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1878.3289202406286
+      },
+      "panel_gain": {
+       "hi": 0.012925257308275206,
+       "lo": 0.012925257308275206
+      },
+      "pow_share": {
+       "engine": 0.04172966434835245,
+       "table": 0.06828057107386727
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 1
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 1.0,
+         "Rogue/str+agi/glasscannon/200/mid": 0.8435294117647059,
+         "Rogue/str+agi/glasscannon/200/rest": 1.0,
+         "Rogue/str+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.9217647058823529,
+         0.9217647058823529
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.0
+        ],
+        "value": 0.921764705882353,
+        "weak": false
+       },
+       "airdam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 6.0,
+         "Rogue/str+agi/glasscannon/200/mid": 3.0,
+         "Rogue/str+agi/glasscannon/200/rest": 6.0,
+         "Rogue/str+agi/glasscannon/200/tail": 0.75
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         4.5,
+         3.375
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.75,
+         6.0
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.8,
+         "Rogue/str+agi/glasscannon/200/mid": 1.9196276577934037,
+         "Rogue/str+agi/glasscannon/200/rest": 0.8,
+         "Rogue/str+agi/glasscannon/200/tail": 1.9135301544460375
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.3598138288967019,
+         1.3567650772230189
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9196276577934037
+        ],
+        "value": 1.3567650772230189,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 371.0,
+         "Rogue/str+agi/glasscannon/200/mid": 371.0,
+         "Rogue/str+agi/glasscannon/200/rest": 371.0,
+         "Rogue/str+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/str+agi/glasscannon/200/high": 199.11746031746355,
+          "Rogue/str+agi/glasscannon/200/mid": 394.3321563969425,
+          "Rogue/str+agi/glasscannon/200/rest": 187.90777113578383,
+          "Rogue/str+agi/glasscannon/200/tail": 673.4241356319637
+         },
+         "median": 296.724808357203
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 12.6,
+         "Rogue/str+agi/glasscannon/200/mid": 12.097613301153137,
+         "Rogue/str+agi/glasscannon/200/rest": 12.6,
+         "Rogue/str+agi/glasscannon/200/tail": 14.512914668849643
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         12.348806650576568,
+         13.55645733442482
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         12.097613301153137,
+         14.512914668849643
+        ],
+        "value": 10.787656380316843,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 6.0,
+         "Rogue/str+agi/glasscannon/200/mid": 10.787878787878766,
+         "Rogue/str+agi/glasscannon/200/rest": 6.0,
+         "Rogue/str+agi/glasscannon/200/tail": 10.96248155767299
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         8.393939393939384,
+         8.481240778836495
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         10.96248155767299
+        ],
+        "value": 8.393939393939384,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.8,
+         "Rogue/str+agi/glasscannon/200/mid": 1.9196276577934037,
+         "Rogue/str+agi/glasscannon/200/rest": 0.8,
+         "Rogue/str+agi/glasscannon/200/tail": 1.9135301544460375
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.3598138288967019,
+         1.3567650772230189
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9196276577934037
+        ],
+        "value": 1.3567650772230189,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.0,
+         "Rogue/str+agi/glasscannon/200/mid": 0.0,
+         "Rogue/str+agi/glasscannon/200/rest": 0.0,
+         "Rogue/str+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.8,
+         "Rogue/str+agi/glasscannon/200/mid": 1.9196276577934037,
+         "Rogue/str+agi/glasscannon/200/rest": 0.8,
+         "Rogue/str+agi/glasscannon/200/tail": 1.9135301544460375
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.3598138288967019,
+         1.3567650772230189
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9196276577934037
+        ],
+        "value": 1.3567650772230189,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.14666666666666667,
+         "Rogue/str+agi/glasscannon/200/mid": 0.19008133717974074,
+         "Rogue/str+agi/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+agi/glasscannon/200/tail": 0.17939992633978966
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.1683740019232037,
+         0.16303329650322818
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.14666666666666667,
+         0.19008133717974074
+        ],
+        "value": 0.16303329650322818,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.6,
+         "Rogue/str+agi/glasscannon/200/mid": 0.15,
+         "Rogue/str+agi/glasscannon/200/rest": 0.6,
+         "Rogue/str+agi/glasscannon/200/tail": 0.3
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.375,
+         0.44999999999999996
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.15,
+         0.6
+        ],
+        "value": 0.44999999999999996,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.8,
+         "Rogue/str+agi/glasscannon/200/mid": 1.9196276577934037,
+         "Rogue/str+agi/glasscannon/200/rest": 0.8,
+         "Rogue/str+agi/glasscannon/200/tail": 1.9135301544460375
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.3598138288967019,
+         1.3567650772230189
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9196276577934037
+        ],
+        "value": 1.3567650772230189,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 17.28,
+         "Rogue/str+agi/glasscannon/200/mid": 22.45531177259322,
+         "Rogue/str+agi/glasscannon/200/rest": 17.28,
+         "Rogue/str+agi/glasscannon/200/tail": 22.20687626742041
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         19.86765588629661,
+         19.743438133710207
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         17.28,
+         22.45531177259322
+        ],
+        "value": 19.743438133710207,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 5.76,
+         "Rogue/str+agi/glasscannon/200/mid": 22.829381818181815,
+         "Rogue/str+agi/glasscannon/200/rest": 5.76,
+         "Rogue/str+agi/glasscannon/200/tail": 24.492394436244616
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         14.294690909090907,
+         15.126197218122307
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.76,
+         24.492394436244616
+        ],
+        "value": 14.294690909090907,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 1.92,
+         "Rogue/str+agi/glasscannon/200/mid": 2.0,
+         "Rogue/str+agi/glasscannon/200/rest": 1.92,
+         "Rogue/str+agi/glasscannon/200/tail": 2.2293920144939396
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         1.96,
+         2.0746960072469696
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.92,
+         2.2293920144939396
+        ],
+        "value": 1.96,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 1.0,
+         "Rogue/str+agi/glasscannon/200/mid": 1.1564705882352941,
+         "Rogue/str+agi/glasscannon/200/rest": 1.0,
+         "Rogue/str+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.078235294117647,
+         1.078235294117647
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.1564705882352941
+        ],
+        "value": 1.078235294117647,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.14666666666666667,
+         "Rogue/str+agi/glasscannon/200/mid": 0.19008133717974074,
+         "Rogue/str+agi/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+agi/glasscannon/200/tail": 0.17939992633978966
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.1683740019232037,
+         0.16303329650322818
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.14666666666666667,
+         0.19008133717974074
+        ],
+        "value": 0.16303329650322818,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.0,
+         "Rogue/str+agi/glasscannon/200/mid": 0.0,
+         "Rogue/str+agi/glasscannon/200/rest": 0.0,
+         "Rogue/str+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/str+agi/glasscannon/200/high": 0.8,
+         "Rogue/str+agi/glasscannon/200/mid": 1.9196276577934037,
+         "Rogue/str+agi/glasscannon/200/rest": 0.8,
+         "Rogue/str+agi/glasscannon/200/tail": 1.9135301544460375
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.3598138288967019,
+         1.3567650772230189
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9196276577934037
+        ],
+        "value": 1.3567650772230189,
+        "weak": false
+       }
+      },
+      "reason": "loss",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.018442716839206952,
+       "lo": 0.014900017684720268
+      },
+      "test_panel_gain": {
+       "hi": 0.030255790884476497,
+       "lo": 0.026713091729989813
+      },
+      "u_acc_gain": {
+       "hi": 0.01089606830833656,
+       "lo": 0.01089606830833656
+      },
+      "u_fit_gain": {
+       "Rogue/str+agi/glasscannon/200/high": 0.0,
+       "Rogue/str+agi/glasscannon/200/mid": 0.21912777284639873,
+       "Rogue/str+agi/glasscannon/200/rest": 0.0,
+       "Rogue/str+agi/glasscannon/200/tail": 0.11349484446522418
+      }
      }
     }
    },
    "str+cha": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2306.6,
+       "factor": 0.9543383791299613,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2416.9624217595133
+      },
+      "panel_gain": {
+       "hi": 0.03712220702355307,
+       "lo": 0.03712220702355307
+      },
+      "pow_share": {
+       "engine": 0.13964167419452014,
+       "table": 0.13930609792730592
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.0,
+         "Rogue/str+cha/glasscannon/200/mid": 0.0,
+         "Rogue/str+cha/glasscannon/200/rest": 0.0,
+         "Rogue/str+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.6,
+         "Rogue/str+cha/glasscannon/200/mid": 1.3245589317737998,
+         "Rogue/str+cha/glasscannon/200/rest": 0.8,
+         "Rogue/str+cha/glasscannon/200/tail": 1.9630950849297608
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.4622794658868998,
+         1.3815475424648804
+        ],
+        "full": 1.4622794658868998,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9630950849297608
+        ],
+        "value": 1.081583826020674,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 371.0,
+         "Rogue/str+cha/glasscannon/200/mid": 371.0,
+         "Rogue/str+cha/glasscannon/200/rest": 371.0,
+         "Rogue/str+cha/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/str+cha/glasscannon/200/high": 594.0909090909106,
+          "Rogue/str+cha/glasscannon/200/mid": 194.62408070147296,
+          "Rogue/str+cha/glasscannon/200/rest": 365.53978043443425,
+          "Rogue/str+cha/glasscannon/200/tail": 617.1077621800101
+         },
+         "median": 479.81534476267245
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.8435294117647059,
+         "Rogue/str+cha/glasscannon/200/mid": 1.0,
+         "Rogue/str+cha/glasscannon/200/rest": 1.0,
+         "Rogue/str+cha/glasscannon/200/tail": 0.8532658788682129
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.9217647058823529,
+         0.9266329394341064
+        ],
+        "full": 0.9266329394341064,
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.0
+        ],
+        "value": 0.9639657049277308,
+        "weak": false
+       },
+       "dam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 14.802631578947544,
+         "Rogue/str+cha/glasscannon/200/mid": 7.693931645985315,
+         "Rogue/str+cha/glasscannon/200/rest": 12.6,
+         "Rogue/str+cha/glasscannon/200/tail": 14.417249772845555
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         11.24828161246643,
+         13.508624886422776
+        ],
+        "full": 10.787656380316843,
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         7.693931645985315,
+         14.802631578947544
+        ],
+        "value": 11.658665034728129,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 11.51315789473698,
+         "Rogue/str+cha/glasscannon/200/mid": 6.0,
+         "Rogue/str+cha/glasscannon/200/rest": 6.0,
+         "Rogue/str+cha/glasscannon/200/tail": 10.479027124947763
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         8.756578947368489,
+         8.239513562473881
+        ],
+        "full": 8.239513562473881,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         11.51315789473698
+        ],
+        "value": 7.031150785955545,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.6,
+         "Rogue/str+cha/glasscannon/200/mid": 1.3245589317737998,
+         "Rogue/str+cha/glasscannon/200/rest": 0.8,
+         "Rogue/str+cha/glasscannon/200/tail": 1.9630950849297608
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.4622794658868998,
+         1.3815475424648804
+        ],
+        "full": 1.4622794658868998,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9630950849297608
+        ],
+        "value": 1.081583826020674,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.0,
+         "Rogue/str+cha/glasscannon/200/mid": 0.0,
+         "Rogue/str+cha/glasscannon/200/rest": 0.0,
+         "Rogue/str+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.6,
+         "Rogue/str+cha/glasscannon/200/mid": 1.3245589317737998,
+         "Rogue/str+cha/glasscannon/200/rest": 0.8,
+         "Rogue/str+cha/glasscannon/200/tail": 1.9630950849297608
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.4622794658868998,
+         1.3815475424648804
+        ],
+        "full": 1.4622794658868998,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9630950849297608
+        ],
+        "value": 1.081583826020674,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.1889135942728955,
+         "Rogue/str+cha/glasscannon/200/mid": 0.12640364865333026,
+         "Rogue/str+cha/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+cha/glasscannon/200/tail": 0.18973672076328724
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.15765862146311288,
+         0.16820169371497695
+        ],
+        "full": 0.16779013046978108,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.12640364865333026,
+         0.18973672076328724
+        ],
+        "value": 0.1568732581913434,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.3,
+         "Rogue/str+cha/glasscannon/200/mid": 0.3,
+         "Rogue/str+cha/glasscannon/200/rest": 0.6,
+         "Rogue/str+cha/glasscannon/200/tail": 0.075
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.3,
+         0.33749999999999997
+        ],
+        "full": 0.3,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.075,
+         0.6
+        ],
+        "value": 0.4242640687119285,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.6,
+         "Rogue/str+cha/glasscannon/200/mid": 1.3245589317737998,
+         "Rogue/str+cha/glasscannon/200/rest": 0.8,
+         "Rogue/str+cha/glasscannon/200/tail": 1.9630950849297608
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.4622794658868998,
+         1.3815475424648804
+        ],
+        "full": 1.4622794658868998,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9630950849297608
+        ],
+        "value": 1.081583826020674,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 21.51825657894761,
+         "Rogue/str+cha/glasscannon/200/mid": 16.78803374696032,
+         "Rogue/str+cha/glasscannon/200/rest": 17.28,
+         "Rogue/str+cha/glasscannon/200/tail": 21.23702090009352
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         19.153145162953965,
+         19.25851045004676
+        ],
+        "full": 19.25851045004676,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         16.78803374696032,
+         21.51825657894761
+        ],
+        "value": 18.242452153611588,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 11.52,
+         "Rogue/str+cha/glasscannon/200/mid": 11.52,
+         "Rogue/str+cha/glasscannon/200/rest": 5.76,
+         "Rogue/str+cha/glasscannon/200/tail": 25.560583837664808
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         11.52,
+         15.660291918832403
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         5.76,
+         25.560583837664808
+        ],
+        "value": 5.76,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 2.0,
+         "Rogue/str+cha/glasscannon/200/mid": 2.0,
+         "Rogue/str+cha/glasscannon/200/rest": 1.92,
+         "Rogue/str+cha/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         2.0,
+         1.96
+        ],
+        "full": 2.0,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         1.92,
+         2.0
+        ],
+        "value": 1.9595917942265424,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.1564705882352941,
+         "Rogue/str+cha/glasscannon/200/mid": 1.0,
+         "Rogue/str+cha/glasscannon/200/rest": 1.0,
+         "Rogue/str+cha/glasscannon/200/tail": 1.1467341211317872
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.078235294117647,
+         1.0733670605658936
+        ],
+        "full": 1.0733670605658936,
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.1564705882352941
+        ],
+        "value": 1.0360342950722692,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 0.1889135942728955,
+         "Rogue/str+cha/glasscannon/200/mid": 0.12640364865333026,
+         "Rogue/str+cha/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+cha/glasscannon/200/tail": 0.18973672076328724
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.15765862146311288,
+         0.16820169371497695
+        ],
+        "full": 0.16779013046978108,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.12640364865333026,
+         0.18973672076328724
+        ],
+        "value": 0.1568732581913434,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 6.0,
+         "Rogue/str+cha/glasscannon/200/mid": 3.0,
+         "Rogue/str+cha/glasscannon/200/rest": 6.0,
+         "Rogue/str+cha/glasscannon/200/tail": 3.774570897130825
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         4.5,
+         4.887285448565413
+        ],
+        "full": 4.887285448565413,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         3.0,
+         6.0
+        ],
+        "value": 5.4151373658839415,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/str+cha/glasscannon/200/high": 1.6,
+         "Rogue/str+cha/glasscannon/200/mid": 1.3245589317737998,
+         "Rogue/str+cha/glasscannon/200/rest": 0.8,
+         "Rogue/str+cha/glasscannon/200/tail": 1.9630950849297608
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.4622794658868998,
+         1.3815475424648804
+        ],
+        "full": 1.4622794658868998,
+        "n": 4,
+        "reason": "damped",
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.9630950849297608
+        ],
+        "value": 1.081583826020674,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "damped",
+      "test_gain": {
+       "hi": 0.0024060161982788486,
+       "lo": 0.0024060161982788486
+      },
+      "test_panel_gain": {
+       "hi": 0.0024829311328247172,
+       "lo": 0.0024829311328247172
+      },
+      "u_acc_gain": {
+       "hi": 0.009352301030148169,
+       "lo": 0.009352301030148169
+      },
+      "u_fit_gain": {
+       "Rogue/str+cha/glasscannon/200/high": 0.052364170644176866,
+       "Rogue/str+cha/glasscannon/200/mid": 0.21781452166530002,
+       "Rogue/str+cha/glasscannon/200/rest": 0.0,
+       "Rogue/str+cha/glasscannon/200/tail": 0.10457710695414768
+      }
      }
     }
    },
    "str+int": {
     "glasscannon": {
      "200": {
-      "blind_share": null,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.8268597585459218,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1504.8,
+       "factor": 0.8669423117544096,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1735.7556317153026
+      },
+      "panel_gain": {
+       "hi": 0.03872468091644343,
+       "lo": 0.03872468091644343
+      },
+      "pow_share": {
+       "engine": 0.08993267072779673,
+       "table": 0.09030907920154575
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.0,
+         "Rogue/str+int/glasscannon/200/mid": 0.0,
+         "Rogue/str+int/glasscannon/200/rest": 0.0,
+         "Rogue/str+int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.5875008994747177,
+         "Rogue/str+int/glasscannon/200/mid": 1.5841874134665332,
+         "Rogue/str+int/glasscannon/200/rest": 0.8,
+         "Rogue/str+int/glasscannon/200/tail": 1.7604656165251185
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5858441564706256,
+         1.2802328082625594
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.7604656165251185
+        ],
+        "value": 1.5858441564706256,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 371.0,
+         "Rogue/str+int/glasscannon/200/mid": 371.0,
+         "Rogue/str+int/glasscannon/200/rest": 371.0,
+         "Rogue/str+int/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Rogue/str+int/glasscannon/200/high": 383.4129373896788,
+          "Rogue/str+int/glasscannon/200/mid": 369.52702702702226,
+          "Rogue/str+int/glasscannon/200/rest": 229.79959919840002,
+          "Rogue/str+int/glasscannon/200/tail": 419.7373712376623
+         },
+         "median": 376.46998220835053
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 9.68862755579323,
+         "Rogue/str+int/glasscannon/200/mid": 9.276116654421038,
+         "Rogue/str+int/glasscannon/200/rest": 12.6,
+         "Rogue/str+int/glasscannon/200/tail": 8.249698580747769
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         9.482372105107135,
+         10.424849290373885
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         8.249698580747769,
+         12.6
+        ],
+        "value": 9.482372105107135,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 6.748630228518052,
+         "Rogue/str+int/glasscannon/200/mid": 6.625797610300742,
+         "Rogue/str+int/glasscannon/200/rest": 6.0,
+         "Rogue/str+int/glasscannon/200/tail": 1.0452961672473933
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.6872139194093965,
+         3.5226480836236966
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.0452961672473933,
+         6.748630228518052
+        ],
+        "value": 6.312898805150371,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.5875008994747177,
+         "Rogue/str+int/glasscannon/200/mid": 1.5841874134665332,
+         "Rogue/str+int/glasscannon/200/rest": 0.8,
+         "Rogue/str+int/glasscannon/200/tail": 1.7604656165251185
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5858441564706256,
+         1.2802328082625594
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.7604656165251185
+        ],
+        "value": 1.5858441564706256,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 3.0,
+         "Rogue/str+int/glasscannon/200/mid": 2.7259978425027174,
+         "Rogue/str+int/glasscannon/200/rest": 6.0,
+         "Rogue/str+int/glasscannon/200/tail": 7.619668840943305
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         2.862998921251359,
+         6.8098344204716525
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         2.7259978425027174,
+         7.619668840943305
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "fireresper": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.5875008994747177,
+         "Rogue/str+int/glasscannon/200/mid": 1.5841874134665332,
+         "Rogue/str+int/glasscannon/200/rest": 0.8,
+         "Rogue/str+int/glasscannon/200/tail": 1.7604656165251185
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5858441564706256,
+         1.2802328082625594
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.7604656165251185
+        ],
+        "value": 1.5858441564706256,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.14666666666666667,
+         "Rogue/str+int/glasscannon/200/mid": 0.13550179249679678,
+         "Rogue/str+int/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+int/glasscannon/200/tail": 0.15718653275903413
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.14108422958173172,
+         0.15192659971285039
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13550179249679678,
+         0.15718653275903413
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.8435294117647059,
+         "Rogue/str+int/glasscannon/200/mid": 0.8435294117647059,
+         "Rogue/str+int/glasscannon/200/rest": 1.0,
+         "Rogue/str+int/glasscannon/200/tail": 1.1443986715207253
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8435294117647059,
+         1.0721993357603625
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1443986715207253
+        ],
+        "value": 0.9266329394341064,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.3,
+         "Rogue/str+int/glasscannon/200/mid": 0.15,
+         "Rogue/str+int/glasscannon/200/rest": 0.6,
+         "Rogue/str+int/glasscannon/200/tail": 0.075
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.22499999999999998,
+         0.33749999999999997
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.075,
+         0.6
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.5875008994747177,
+         "Rogue/str+int/glasscannon/200/mid": 1.5841874134665332,
+         "Rogue/str+int/glasscannon/200/rest": 0.8,
+         "Rogue/str+int/glasscannon/200/tail": 1.7604656165251185
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5858441564706256,
+         1.2802328082625594
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.7604656165251185
+        ],
+        "value": 1.5858441564706256,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 17.237471602298672,
+         "Rogue/str+int/glasscannon/200/mid": 17.26144567275987,
+         "Rogue/str+int/glasscannon/200/rest": 17.28,
+         "Rogue/str+int/glasscannon/200/tail": 18.151620001030803
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 17.28,
+        "folds": [
+         17.249458637529273,
+         17.715810000515404
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         17.237471602298672,
+         18.151620001030803
+        ],
+        "value": 17.7158100005154,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 11.52,
+         "Rogue/str+int/glasscannon/200/mid": 19.172038834951625,
+         "Rogue/str+int/glasscannon/200/rest": 5.76,
+         "Rogue/str+int/glasscannon/200/tail": 23.018999126530446
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 5.76,
+        "folds": [
+         15.346019417475812,
+         14.389499563265222
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.76,
+         23.018999126530446
+        ],
+        "value": 15.346019417475812,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 2.0,
+         "Rogue/str+int/glasscannon/200/mid": 2.0,
+         "Rogue/str+int/glasscannon/200/rest": 1.92,
+         "Rogue/str+int/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.92,
+        "folds": [
+         2.0,
+         1.96
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.92,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.1564705882352941,
+         "Rogue/str+int/glasscannon/200/mid": 1.1564705882352941,
+         "Rogue/str+int/glasscannon/200/rest": 1.0,
+         "Rogue/str+int/glasscannon/200/tail": 0.8556013284792747
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.1564705882352941,
+         0.9278006642396374
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.8556013284792747,
+         1.1564705882352941
+        ],
+        "value": 1.0733670605658936,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.14666666666666667,
+         "Rogue/str+int/glasscannon/200/mid": 0.13550179249679678,
+         "Rogue/str+int/glasscannon/200/rest": 0.14666666666666667,
+         "Rogue/str+int/glasscannon/200/tail": 0.15718653275903413
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.14666666666666667,
+        "folds": [
+         0.14108422958173172,
+         0.15192659971285039
+        ],
+        "group": [
+         "Rogue",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.13550179249679678,
+         0.15718653275903413
+        ],
+        "value": 0.14666666666666667,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 0.0,
+         "Rogue/str+int/glasscannon/200/mid": 0.0,
+         "Rogue/str+int/glasscannon/200/rest": 0.0,
+         "Rogue/str+int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Rogue/str+int/glasscannon/200/high": 1.5875008994747177,
+         "Rogue/str+int/glasscannon/200/mid": 1.5841874134665332,
+         "Rogue/str+int/glasscannon/200/rest": 0.8,
+         "Rogue/str+int/glasscannon/200/tail": 1.7604656165251185
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5858441564706256,
+         1.2802328082625594
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8,
+         1.7604656165251185
+        ],
+        "value": 1.5858441564706256,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.051288571812506234,
+       "lo": 0.05128857181250446
+      },
+      "test_panel_gain": {
+       "hi": 0.02255204809125999,
+       "lo": 0.02255204809125999
+      },
+      "u_acc_gain": {
+       "hi": 0.026362477774243942,
+       "lo": 0.03129423523599417
+      },
+      "u_fit_gain": {
+       "Rogue/str+int/glasscannon/200/high": 0.04271059780391262,
+       "Rogue/str+int/glasscannon/200/mid": 0.044657013931416856,
+       "Rogue/str+int/glasscannon/200/rest": 0.0,
+       "Rogue/str+int/glasscannon/200/tail": 0.20330121369945253
+      }
      }
     }
    }
@@ -70342,7 +75515,7 @@
   }
  },
  "header": {
-  "created": "2026-12-20",
+  "created": "2026-12-21",
   "data_version": "3.8.4.9",
   "earlier_runs": [
    {
@@ -70357,7 +75530,6 @@
      "Masqueraider",
      "Osamodas",
      "Pandawa",
-     "Rogue",
      "Sadida",
      "Sram",
      "Xelor"
@@ -70400,6 +75572,18 @@
     "game_data_sha1": "59907fdf341d65c58b938dca4ecd07764482327a",
     "repository_head": "b2d870d78993c08cbf629311043573a4b64d6a08",
     "run_sha1": "47823aba773d3911e61dcfcfbab375c4bcc1cdf0"
+   },
+   {
+    "classes": [
+     "Huppermage",
+     "Ouginak",
+     "Sacrier"
+    ],
+    "created": "2026-12-20",
+    "data_version": "3.8.4.9",
+    "game_data_sha1": "59907fdf341d65c58b938dca4ecd07764482327a",
+    "repository_head": "33228c6fc8596a6d796abc01dbf98efa1dc562bb",
+    "run_sha1": "b9fce3b67a503974e4f9ce58f7508aa56812e85c"
    }
   ],
   "engine_digest": "a27b28b018679cc7ed5758cac12e5fdfff307f01",
@@ -70427,8 +75611,8 @@
     "source": "choice"
    }
   },
-  "repository_head": "33228c6fc8596a6d796abc01dbf98efa1dc562bb",
-  "run_sha1": "b9fce3b67a503974e4f9ce58f7508aa56812e85c",
+  "repository_head": "103b59f9dc7d2825d2260b9f0f39b9c2c6e93ba1",
+  "run_sha1": "5aa67636f8507363d061b109104eeeec3543f036",
   "solver": {
    "name": "PULP_CBC_CMD",
    "threads": null,
