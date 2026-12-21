@@ -39,7 +39,11 @@ from get_spells import (  # noqa: E402
     PLACED_BY_EFFECT, _ELEMENT_EFFECT_IDS, _unwrap_array, effect_id_of)
 if os.path.join(ROOT, 'fashionistapulp') not in sys.path:
     sys.path.append(os.path.join(ROOT, 'fashionistapulp'))
-from fashionistapulp.combat.target_masks import mask_tokens, reaches_a_player  # noqa: E402
+try:
+    from fashionistapulp.combat.target_masks import mask_tokens, reaches_a_player  # noqa: E402
+except ModuleNotFoundError:
+    # store_item_obtainment, imported first, binds the name to the outer folder
+    from fashionistapulp.fashionistapulp.combat.target_masks import mask_tokens, reaches_a_player  # noqa: E402
 
 RAW_ROOT = os.path.join(CURRENT_DIR, 'raw')
 DB_FILES = {
