@@ -75313,100 +75313,5275 @@
    "agi": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1539.5555555555554,
+       "factor": 1.0618416007703284,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1449.8919183790338
+      },
+      "panel_gain": {
+       "hi": 0.03599003054093419,
+       "lo": 0.038818750532165325
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.008942457231726323
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 6.0,
+         "Sram/agi/glasscannon/200/mid": 4.074507480823304,
+         "Sram/agi/glasscannon/200/rest": 6.0,
+         "Sram/agi/glasscannon/200/tail": 4.472605292582866
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.037253740411652,
+         5.236302646291433
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.074507480823304,
+         6.0
+        ],
+        "value": 5.236302646291433,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 0.9780240251035428,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.1007123480978314
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8223453458851047,
+         0.883689507382249
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1007123480978314
+        ],
+        "value": 0.8223453458851047,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 184.0,
+         "Sram/agi/glasscannon/200/mid": 184.0,
+         "Sram/agi/glasscannon/200/rest": 184.0,
+         "Sram/agi/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/agi/glasscannon/200/high": 431.8733608093061,
+          "Sram/agi/glasscannon/200/mid": 442.56378084483754,
+          "Sram/agi/glasscannon/200/rest": 463.36846213894756,
+          "Sram/agi/glasscannon/200/tail": 432.3035439137129
+         },
+         "median": 437.43366237927523
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 6.0,
+         "Sram/agi/glasscannon/200/mid": 4.074507480823304,
+         "Sram/agi/glasscannon/200/rest": 6.0,
+         "Sram/agi/glasscannon/200/tail": 4.472605292582866
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.037253740411652,
+         5.236302646291433
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.074507480823304,
+         6.0
+        ],
+        "value": 5.236302646291433,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.0,
+         "Sram/agi/glasscannon/200/mid": 0.0,
+         "Sram/agi/glasscannon/200/rest": 0.0,
+         "Sram/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 0.9780240251035428,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.1007123480978314
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8223453458851047,
+         0.883689507382249
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1007123480978314
+        ],
+        "value": 0.8223453458851047,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.0,
+         "Sram/agi/glasscannon/200/mid": 0.0,
+         "Sram/agi/glasscannon/200/rest": 0.0,
+         "Sram/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 0.9780240251035428,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.1007123480978314
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8223453458851047,
+         0.883689507382249
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1007123480978314
+        ],
+        "value": 0.8223453458851047,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.1111111111111111,
+         "Sram/agi/glasscannon/200/mid": 0.09834465390145312,
+         "Sram/agi/glasscannon/200/rest": 0.1111111111111111,
+         "Sram/agi/glasscannon/200/tail": 0.1111111111111111
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.10472788250628212,
+         0.1111111111111111
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.09834465390145312,
+         0.1111111111111111
+        ],
+        "value": 0.1111111111111111,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.0,
+         "Sram/agi/glasscannon/200/mid": 0.0,
+         "Sram/agi/glasscannon/200/rest": 0.0,
+         "Sram/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 0.9780240251035428,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.1007123480978314
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8223453458851047,
+         0.883689507382249
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1007123480978314
+        ],
+        "value": 0.8223453458851047,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 6.0,
+         "Sram/agi/glasscannon/200/mid": 10.855683259147593,
+         "Sram/agi/glasscannon/200/rest": 6.0,
+         "Sram/agi/glasscannon/200/tail": 10.737905329854486
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         8.427841629573797,
+         8.368952664927242
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         10.855683259147593
+        ],
+        "value": 8.368952664927242,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 2.0,
+         "Sram/agi/glasscannon/200/mid": 12.307899624889203,
+         "Sram/agi/glasscannon/200/rest": 2.0,
+         "Sram/agi/glasscannon/200/tail": 4.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.0,
+        "folds": [
+         7.153949812444601,
+         3.0
+        ],
+        "group": [
+         "Sram",
+         1,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         12.307899624889203
+        ],
+        "value": 4.0,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 1.0,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8333333333333333,
+         0.8333333333333333
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0
+        ],
+        "value": 0.8333333333333333,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.1111111111111111,
+         "Sram/agi/glasscannon/200/mid": 0.09834465390145312,
+         "Sram/agi/glasscannon/200/rest": 0.1111111111111111,
+         "Sram/agi/glasscannon/200/tail": 0.1111111111111111
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.10472788250628212,
+         0.1111111111111111
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.09834465390145312,
+         0.1111111111111111
+        ],
+        "value": 0.1111111111111111,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.0,
+         "Sram/agi/glasscannon/200/mid": 0.0,
+         "Sram/agi/glasscannon/200/rest": 0.0,
+         "Sram/agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/agi/glasscannon/200/high": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/mid": 0.9780240251035428,
+         "Sram/agi/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/agi/glasscannon/200/tail": 1.1007123480978314
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8223453458851047,
+         0.883689507382249
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.1007123480978314
+        ],
+        "value": 0.8223453458851047,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.04832686648509643,
+       "lo": 0.04464244332066336
+      },
+      "test_panel_gain": {
+       "hi": 0.019836833716732727,
+       "lo": 0.016152410552299656
+      },
+      "u_acc_gain": {
+       "hi": 0.023828448437394734,
+       "lo": 0.022718227056587104
+      },
+      "u_fit_gain": {
+       "Sram/agi/glasscannon/200/high": 0.0,
+       "Sram/agi/glasscannon/200/mid": 0.038768507258257756,
+       "Sram/agi/glasscannon/200/rest": 0.0,
+       "Sram/agi/glasscannon/200/tail": 0.04562493380657706
+      }
      }
     }
    },
    "cha": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1687.7777777777778,
+       "factor": 1.3174083563140295,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1281.1348658057727
+      },
+      "panel_gain": {
+       "hi": 0.04612450166623816,
+       "lo": 0.038378860765301503
+      },
+      "pow_share": {
+       "engine": 0.013162335470806589,
+       "table": 0.05488795063332239
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.0,
+         "Sram/cha/glasscannon/200/mid": 0.0,
+         "Sram/cha/glasscannon/200/rest": 0.0,
+         "Sram/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.1166043619501163,
+         "Sram/cha/glasscannon/200/mid": 1.1763094286129827,
+         "Sram/cha/glasscannon/200/rest": 1.0766031556237203,
+         "Sram/cha/glasscannon/200/tail": 1.0002439794483162
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1464568952815495,
+         1.0384235675360183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0002439794483162,
+         1.1763094286129827
+        ],
+        "value": 1.0966037587869182,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 184.0,
+         "Sram/cha/glasscannon/200/mid": 184.0,
+         "Sram/cha/glasscannon/200/rest": 184.0,
+         "Sram/cha/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/cha/glasscannon/200/high": 324.7251936554761,
+          "Sram/cha/glasscannon/200/mid": 392.07612456747296,
+          "Sram/cha/glasscannon/200/rest": 405.22491349480856,
+          "Sram/cha/glasscannon/200/tail": 432.2876949740047
+         },
+         "median": 398.6505190311408
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 4.662004662004701,
+         "Sram/cha/glasscannon/200/mid": 4.3859649122807545,
+         "Sram/cha/glasscannon/200/rest": 3.7950664136622523,
+         "Sram/cha/glasscannon/200/tail": 3.616636528028921
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         4.523984787142728,
+         3.7058514708455865
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.616636528028921,
+         4.662004662004701
+        ],
+        "value": 4.090515662971503,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.0,
+         "Sram/cha/glasscannon/200/mid": 0.0,
+         "Sram/cha/glasscannon/200/rest": 0.0,
+         "Sram/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.1166043619501163,
+         "Sram/cha/glasscannon/200/mid": 1.1763094286129827,
+         "Sram/cha/glasscannon/200/rest": 1.0766031556237203,
+         "Sram/cha/glasscannon/200/tail": 1.0002439794483162
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1464568952815495,
+         1.0384235675360183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0002439794483162,
+         1.1763094286129827
+        ],
+        "value": 1.0966037587869182,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.0,
+         "Sram/cha/glasscannon/200/mid": 0.0,
+         "Sram/cha/glasscannon/200/rest": 0.0,
+         "Sram/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.1166043619501163,
+         "Sram/cha/glasscannon/200/mid": 1.1763094286129827,
+         "Sram/cha/glasscannon/200/rest": 1.0766031556237203,
+         "Sram/cha/glasscannon/200/tail": 1.0002439794483162
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1464568952815495,
+         1.0384235675360183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0002439794483162,
+         1.1763094286129827
+        ],
+        "value": 1.0966037587869182,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.10240079026664481,
+         "Sram/cha/glasscannon/200/mid": 0.09677818480861358,
+         "Sram/cha/glasscannon/200/rest": 0.09356194090539476,
+         "Sram/cha/glasscannon/200/tail": 0.09110656005577435
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.0995894875376292,
+         0.09233425048058455
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.09110656005577435,
+         0.10240079026664481
+        ],
+        "value": 0.09517006285700416,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.0,
+         "Sram/cha/glasscannon/200/mid": 0.0,
+         "Sram/cha/glasscannon/200/rest": 0.0,
+         "Sram/cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.1166043619501163,
+         "Sram/cha/glasscannon/200/mid": 1.1763094286129827,
+         "Sram/cha/glasscannon/200/rest": 1.0766031556237203,
+         "Sram/cha/glasscannon/200/tail": 1.0002439794483162
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1464568952815495,
+         1.0384235675360183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0002439794483162,
+         1.1763094286129827
+        ],
+        "value": 1.0966037587869182,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 10.677972027972107,
+         "Sram/cha/glasscannon/200/mid": 11.128326023391946,
+         "Sram/cha/glasscannon/200/rest": 12.0,
+         "Sram/cha/glasscannon/200/tail": 12.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         10.903149025682026,
+         12.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         10.677972027972107,
+         12.0
+        ],
+        "value": 11.564163011695973,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 4.0,
+         "Sram/cha/glasscannon/200/mid": 4.0,
+         "Sram/cha/glasscannon/200/rest": 4.0,
+         "Sram/cha/glasscannon/200/tail": 4.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.0,
+        "folds": [
+         4.0,
+         4.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.0,
+         4.0
+        ],
+        "value": 4.0,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.0,
+         "Sram/cha/glasscannon/200/mid": 1.0,
+         "Sram/cha/glasscannon/200/rest": 1.0,
+         "Sram/cha/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.0,
+         1.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.0
+        ],
+        "value": 1.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 0.10240079026664481,
+         "Sram/cha/glasscannon/200/mid": 0.09677818480861358,
+         "Sram/cha/glasscannon/200/rest": 0.09356194090539476,
+         "Sram/cha/glasscannon/200/tail": 0.09110656005577435
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.0995894875376292,
+         0.09233425048058455
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.09110656005577435,
+         0.10240079026664481
+        ],
+        "value": 0.09517006285700416,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 4.662004662004701,
+         "Sram/cha/glasscannon/200/mid": 4.3859649122807545,
+         "Sram/cha/glasscannon/200/rest": 3.7950664136622523,
+         "Sram/cha/glasscannon/200/tail": 3.616636528028921
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         4.523984787142728,
+         3.7058514708455865
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.616636528028921,
+         4.662004662004701
+        ],
+        "value": 4.090515662971503,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/cha/glasscannon/200/high": 1.1166043619501163,
+         "Sram/cha/glasscannon/200/mid": 1.1763094286129827,
+         "Sram/cha/glasscannon/200/rest": 1.0766031556237203,
+         "Sram/cha/glasscannon/200/tail": 1.0002439794483162
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.1464568952815495,
+         1.0384235675360183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0002439794483162,
+         1.1763094286129827
+        ],
+        "value": 1.0966037587869182,
+        "weak": false
+       }
+      },
+      "reason": "guarded_loss",
+      "rounds": 3,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.034267260786046805,
+       "lo": 0.036263631610475855
+      },
+      "test_panel_gain": {
+       "hi": 0.034267260786046805,
+       "lo": 0.036263631610475855
+      },
+      "u_acc_gain": {
+       "hi": 0.07449034542438149,
+       "lo": 0.07111059700616273
+      },
+      "u_fit_gain": {
+       "Sram/cha/glasscannon/200/high": 0.019643443230908275,
+       "Sram/cha/glasscannon/200/mid": 0.0052930151156118654,
+       "Sram/cha/glasscannon/200/rest": 0.11543265340240616,
+       "Sram/cha/glasscannon/200/tail": 0.09890071510915988
+      }
      }
     }
    },
    "cha+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1411.2,
+       "factor": 1.0066834956815969,
+       "owned": [
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1401.8308694377833
+      },
+      "panel_gain": {
+       "hi": 0.07145173387058978,
+       "lo": 0.06171626920869322
+      },
+      "pow_share": {
+       "engine": 0.03295978905735024,
+       "table": 0.0
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.8435294117647059,
+         "Sram/cha+agi/glasscannon/200/mid": 0.8435294117647059,
+         "Sram/cha+agi/glasscannon/200/rest": 1.1564705882352941,
+         "Sram/cha+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.0,
+        "weak": true
+       },
+       "airdam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.5610098176718126,
+         "Sram/cha+agi/glasscannon/200/mid": 0.44999999999999996,
+         "Sram/cha+agi/glasscannon/200/rest": 5.6160056160056016,
+         "Sram/cha+agi/glasscannon/200/tail": 5.865102639296243
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         0.5055049088359063,
+         5.740554127650922
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.44999999999999996,
+         5.865102639296243
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "airresper": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.761177372752158,
+         "Sram/cha+agi/glasscannon/200/mid": 1.7860911379643505,
+         "Sram/cha+agi/glasscannon/200/rest": 1.6,
+         "Sram/cha+agi/glasscannon/200/tail": 1.5188392384981635
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7736342553582543,
+         1.559419619249082
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5188392384981635,
+         1.7860911379643505
+        ],
+        "value": 1.680588686376079,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 371.0,
+         "Sram/cha+agi/glasscannon/200/mid": 371.0,
+         "Sram/cha+agi/glasscannon/200/rest": 371.0,
+         "Sram/cha+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/cha+agi/glasscannon/200/high": 123.8042152935029,
+          "Sram/cha+agi/glasscannon/200/mid": 708.7772894558285,
+          "Sram/cha+agi/glasscannon/200/rest": 95.12953367875758,
+          "Sram/cha+agi/glasscannon/200/tail": 600.4682464455083
+         },
+         "median": 362.1362308695056
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.1564705882352941,
+         "Sram/cha+agi/glasscannon/200/mid": 1.1564705882352941,
+         "Sram/cha+agi/glasscannon/200/rest": 0.8435294117647059,
+         "Sram/cha+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.1564705882352941,
+         0.8435294117647059
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 9.488054812206029,
+         "Sram/cha+agi/glasscannon/200/mid": 9.659484638823958,
+         "Sram/cha+agi/glasscannon/200/rest": 7.020007020006994,
+         "Sram/cha+agi/glasscannon/200/tail": 7.331378299120237
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         9.573769725514993,
+         7.175692659563616
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         7.020007020006994,
+         9.659484638823958
+        ],
+        "value": 8.220957597558709,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.0,
+         "Sram/cha+agi/glasscannon/200/mid": 0.0,
+         "Sram/cha+agi/glasscannon/200/rest": 0.0,
+         "Sram/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.761177372752158,
+         "Sram/cha+agi/glasscannon/200/mid": 1.7860911379643505,
+         "Sram/cha+agi/glasscannon/200/rest": 1.6,
+         "Sram/cha+agi/glasscannon/200/tail": 1.5188392384981635
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7736342553582543,
+         1.559419619249082
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5188392384981635,
+         1.7860911379643505
+        ],
+        "value": 1.680588686376079,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.0,
+         "Sram/cha+agi/glasscannon/200/mid": 0.0,
+         "Sram/cha+agi/glasscannon/200/rest": 0.0,
+         "Sram/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.761177372752158,
+         "Sram/cha+agi/glasscannon/200/mid": 1.7860911379643505,
+         "Sram/cha+agi/glasscannon/200/rest": 1.6,
+         "Sram/cha+agi/glasscannon/200/tail": 1.5188392384981635
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7736342553582543,
+         1.559419619249082
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5188392384981635,
+         1.7860911379643505
+        ],
+        "value": 1.680588686376079,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.16619857504831592,
+         "Sram/cha+agi/glasscannon/200/mid": 0.16571731286901653,
+         "Sram/cha+agi/glasscannon/200/rest": 0.1827542427234877,
+         "Sram/cha+agi/glasscannon/200/tail": 0.13333333333333333
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.16595794395866623,
+         0.15804378802841051
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.13333333333333333,
+         0.1827542427234877
+        ],
+        "value": 0.16595794395866623,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.0,
+         "Sram/cha+agi/glasscannon/200/mid": 0.0,
+         "Sram/cha+agi/glasscannon/200/rest": 0.0,
+         "Sram/cha+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.761177372752158,
+         "Sram/cha+agi/glasscannon/200/mid": 1.7860911379643505,
+         "Sram/cha+agi/glasscannon/200/rest": 1.6,
+         "Sram/cha+agi/glasscannon/200/tail": 1.5188392384981635
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7736342553582543,
+         1.559419619249082
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5188392384981635,
+         1.7860911379643505
+        ],
+        "value": 1.680588686376079,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 17.153183738330142,
+         "Sram/cha+agi/glasscannon/200/mid": 17.30522189432527,
+         "Sram/cha+agi/glasscannon/200/rest": 21.376904176904038,
+         "Sram/cha+agi/glasscannon/200/tail": 17.303665689149717
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         17.229202816327707,
+         19.34028493302688
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         17.153183738330142,
+         21.376904176904038
+        ],
+        "value": 17.304443791737494,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 23.187185443541413,
+         "Sram/cha+agi/glasscannon/200/mid": 23.789493856619167,
+         "Sram/cha+agi/glasscannon/200/rest": 9.6,
+         "Sram/cha+agi/glasscannon/200/tail": 9.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         23.48833965008029,
+         9.6
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         9.6,
+         23.789493856619167
+        ],
+        "value": 4.8,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 2.0,
+         "Sram/cha+agi/glasscannon/200/mid": 2.0315457413249205,
+         "Sram/cha+agi/glasscannon/200/rest": 2.0,
+         "Sram/cha+agi/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.0157728706624605,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.0315457413249205
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 0.16619857504831592,
+         "Sram/cha+agi/glasscannon/200/mid": 0.16571731286901653,
+         "Sram/cha+agi/glasscannon/200/rest": 0.1827542427234877,
+         "Sram/cha+agi/glasscannon/200/tail": 0.13333333333333333
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.16595794395866623,
+         0.15804378802841051
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.13333333333333333,
+         0.1827542427234877
+        ],
+        "value": 0.16595794395866623,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 9.114048267091487,
+         "Sram/cha+agi/glasscannon/200/mid": 9.17704510149487,
+         "Sram/cha+agi/glasscannon/200/rest": 3.0,
+         "Sram/cha+agi/glasscannon/200/tail": 3.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         9.14554668429318,
+         3.0
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         3.0,
+         9.17704510149487
+        ],
+        "value": 3.221095834296084,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/cha+agi/glasscannon/200/high": 1.761177372752158,
+         "Sram/cha+agi/glasscannon/200/mid": 1.7860911379643505,
+         "Sram/cha+agi/glasscannon/200/rest": 1.6,
+         "Sram/cha+agi/glasscannon/200/tail": 1.5188392384981635
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7736342553582543,
+         1.559419619249082
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5188392384981635,
+         1.7860911379643505
+        ],
+        "value": 1.680588686376079,
+        "weak": false
+       }
+      },
+      "reason": "test_gain",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": -0.01622356282570081,
+       "lo": -0.0070355186667381275
+      },
+      "test_panel_gain": {
+       "hi": 0.03881683958236515,
+       "lo": 0.04800488374132961
+      },
+      "u_acc_gain": {
+       "hi": 0.05977845401562476,
+       "lo": 0.05004298935372731
+      },
+      "u_fit_gain": {
+       "Sram/cha+agi/glasscannon/200/high": 0.00570448993199868,
+       "Sram/cha+agi/glasscannon/200/mid": 0.26382029283850983,
+       "Sram/cha+agi/glasscannon/200/rest": 0.038164485776112755,
+       "Sram/cha+agi/glasscannon/200/tail": 0.2624005510043208
+      }
      }
     }
    },
    "int": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1457.3333333333333,
+       "factor": 1.1319056934113731,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1287.5041991715545
+      },
+      "panel_gain": {
+       "hi": -0.007788378668416307,
+       "lo": -0.01053088128277313
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.0
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.0,
+         "Sram/int/glasscannon/200/mid": 0.0,
+         "Sram/int/glasscannon/200/rest": 0.0,
+         "Sram/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 0.9922127145110121,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 0.9690478267049343
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8294396905888394,
+         0.8178572466858005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9922127145110121
+        ],
+        "value": 0.8178572466858005,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 184.0,
+         "Sram/int/glasscannon/200/mid": 184.0,
+         "Sram/int/glasscannon/200/rest": 184.0,
+         "Sram/int/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/int/glasscannon/200/high": 250.0914429667424,
+          "Sram/int/glasscannon/200/mid": 233.7732630272934,
+          "Sram/int/glasscannon/200/rest": 267.57619955869694,
+          "Sram/int/glasscannon/200/tail": 261.51336536398543
+         },
+         "median": 255.8024041653639
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 6.0,
+         "Sram/int/glasscannon/200/mid": 4.299794932856995,
+         "Sram/int/glasscannon/200/rest": 6.0,
+         "Sram/int/glasscannon/200/tail": 4.253161243886011
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.149897466428497,
+         5.126580621943006
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.253161243886011,
+         6.0
+        ],
+        "value": 5.149897466428497,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.0,
+         "Sram/int/glasscannon/200/mid": 0.0,
+         "Sram/int/glasscannon/200/rest": 0.0,
+         "Sram/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 0.9922127145110121,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 0.9690478267049343
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8294396905888394,
+         0.8178572466858005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9922127145110121
+        ],
+        "value": 0.8178572466858005,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 6.0,
+         "Sram/int/glasscannon/200/mid": 4.299794932856995,
+         "Sram/int/glasscannon/200/rest": 6.0,
+         "Sram/int/glasscannon/200/tail": 4.253161243886011
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.149897466428497,
+         5.126580621943006
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         4.253161243886011,
+         6.0
+        ],
+        "value": 5.149897466428497,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 0.9922127145110121,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 0.9690478267049343
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8294396905888394,
+         0.8178572466858005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9922127145110121
+        ],
+        "value": 0.8178572466858005,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.1111111111111111,
+         "Sram/int/glasscannon/200/mid": 0.08667605322165163,
+         "Sram/int/glasscannon/200/rest": 0.1111111111111111,
+         "Sram/int/glasscannon/200/tail": 0.08405673283328194
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.09889358216638136,
+         0.09758392197219652
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08405673283328194,
+         0.1111111111111111
+        ],
+        "value": 0.09889358216638136,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.0,
+         "Sram/int/glasscannon/200/mid": 0.0,
+         "Sram/int/glasscannon/200/rest": 0.0,
+         "Sram/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 0.9922127145110121,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 0.9690478267049343
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8294396905888394,
+         0.8178572466858005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9922127145110121
+        ],
+        "value": 0.8178572466858005,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 6.0,
+         "Sram/int/glasscannon/200/mid": 9.164334854799138,
+         "Sram/int/glasscannon/200/rest": 6.0,
+         "Sram/int/glasscannon/200/tail": 9.127607923966384
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         7.582167427399569,
+         7.563803961983192
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         6.0,
+         9.164334854799138
+        ],
+        "value": 7.563803961983192,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 2.0,
+         "Sram/int/glasscannon/200/mid": 4.0,
+         "Sram/int/glasscannon/200/rest": 2.0,
+         "Sram/int/glasscannon/200/tail": 4.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.0,
+        "folds": [
+         3.0,
+         3.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         4.0
+        ],
+        "value": 3.0,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 1.0,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8333333333333333,
+         0.8333333333333333
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         1.0
+        ],
+        "value": 0.8333333333333333,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.1111111111111111,
+         "Sram/int/glasscannon/200/mid": 0.08667605322165163,
+         "Sram/int/glasscannon/200/rest": 0.1111111111111111,
+         "Sram/int/glasscannon/200/tail": 0.08405673283328194
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.09889358216638136,
+         0.09758392197219652
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08405673283328194,
+         0.1111111111111111
+        ],
+        "value": 0.09889358216638136,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.0,
+         "Sram/int/glasscannon/200/mid": 0.0,
+         "Sram/int/glasscannon/200/rest": 0.0,
+         "Sram/int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/int/glasscannon/200/high": 0.6666666666666666,
+         "Sram/int/glasscannon/200/mid": 0.9922127145110121,
+         "Sram/int/glasscannon/200/rest": 0.6666666666666666,
+         "Sram/int/glasscannon/200/tail": 0.9690478267049343
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.8294396905888394,
+         0.8178572466858005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.6666666666666666,
+         0.9922127145110121
+        ],
+        "value": 0.8178572466858005,
+        "weak": false
+       }
+      },
+      "reason": "dev_gain",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": -0.031574652777283774,
+       "lo": -0.008859575623814564
+      },
+      "test_panel_gain": {
+       "hi": -0.031574652777283774,
+       "lo": -0.008859575623814564
+      },
+      "u_acc_gain": {
+       "hi": -0.017907669711775043,
+       "lo": -0.0110304956723839
+      },
+      "u_fit_gain": {
+       "Sram/int/glasscannon/200/high": 0.0,
+       "Sram/int/glasscannon/200/mid": 0.007746718672814623,
+       "Sram/int/glasscannon/200/rest": 0.0,
+       "Sram/int/glasscannon/200/tail": 0.04852777944661568
+      }
      }
     }
    },
    "int+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2510.5333333333333,
+       "factor": 0.9945905256548009,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2524.1878628197196
+      },
+      "panel_gain": {
+       "hi": 0.16207544544419328,
+       "lo": 0.16816118137165237
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.08151236342725783
+      },
+      "range_delta": {
+       "dev_median": 0.5,
+       "test": 1
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.8435294117647059,
+         "Sram/int+agi/glasscannon/200/mid": 0.8435294117647059,
+         "Sram/int+agi/glasscannon/200/rest": 1.1564705882352941,
+         "Sram/int+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8435294117647059,
+         1.0
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 0.8435294117647059,
+        "weak": false
+       },
+       "airdam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 4.416052282458278,
+         "Sram/int+agi/glasscannon/200/mid": 3.0,
+         "Sram/int+agi/glasscannon/200/rest": 5.296259516716392,
+         "Sram/int+agi/glasscannon/200/tail": 3.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         3.708026141229139,
+         4.148129758358197
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.0,
+         5.296259516716392
+        ],
+        "value": 3.708026141229139,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.014180881232136,
+         "Sram/int+agi/glasscannon/200/mid": 1.6,
+         "Sram/int+agi/glasscannon/200/rest": 1.6,
+         "Sram/int+agi/glasscannon/200/tail": 1.5750311119273401
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.807090440616068,
+         1.58751555596367
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5750311119273401,
+         2.014180881232136
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 371.0,
+         "Sram/int+agi/glasscannon/200/mid": 371.0,
+         "Sram/int+agi/glasscannon/200/rest": 371.0,
+         "Sram/int+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/int+agi/glasscannon/200/high": 427.3573582270724,
+          "Sram/int+agi/glasscannon/200/mid": 458.54039033426807,
+          "Sram/int+agi/glasscannon/200/rest": 390.8023216114713,
+          "Sram/int+agi/glasscannon/200/tail": 441.0745131112563
+         },
+         "median": 434.2159356691643
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 17.463479480630458,
+         "Sram/int+agi/glasscannon/200/mid": 8.653398122878304,
+         "Sram/int+agi/glasscannon/200/rest": 7.944389275074589,
+         "Sram/int+agi/glasscannon/200/tail": 8.485916642188027
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         13.05843880175438,
+         8.215152958631307
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         7.944389275074589,
+         17.463479480630458
+        ],
+        "value": 8.220957597558709,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.0,
+         "Sram/int+agi/glasscannon/200/mid": 0.0,
+         "Sram/int+agi/glasscannon/200/rest": 0.0,
+         "Sram/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.014180881232136,
+         "Sram/int+agi/glasscannon/200/mid": 1.6,
+         "Sram/int+agi/glasscannon/200/rest": 1.6,
+         "Sram/int+agi/glasscannon/200/tail": 1.5750311119273401
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.807090440616068,
+         1.58751555596367
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5750311119273401,
+         2.014180881232136
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 8.631374915713906,
+         "Sram/int+agi/glasscannon/200/mid": 8.653398122878304,
+         "Sram/int+agi/glasscannon/200/rest": 6.0,
+         "Sram/int+agi/glasscannon/200/tail": 5.613760240216695
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         8.642386519296105,
+         5.806880120108348
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         5.613760240216695,
+         8.653398122878304
+        ],
+        "value": 7.075624981930086,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.014180881232136,
+         "Sram/int+agi/glasscannon/200/mid": 1.6,
+         "Sram/int+agi/glasscannon/200/rest": 1.6,
+         "Sram/int+agi/glasscannon/200/tail": 1.5750311119273401
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.807090440616068,
+         1.58751555596367
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5750311119273401,
+         2.014180881232136
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.19613417030108438,
+         "Sram/int+agi/glasscannon/200/mid": 0.16495560216177083,
+         "Sram/int+agi/glasscannon/200/rest": 0.1600472408834136,
+         "Sram/int+agi/glasscannon/200/tail": 0.15990584145290723
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.18054488623142761,
+         0.1599765411681604
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.15990584145290723,
+         0.19613417030108438
+        ],
+        "value": 0.16250142152259223,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 1.1564705882352941,
+         "Sram/int+agi/glasscannon/200/mid": 1.1564705882352941,
+         "Sram/int+agi/glasscannon/200/rest": 0.8435294117647059,
+         "Sram/int+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.1564705882352941,
+         1.0
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.1564705882352941,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.0,
+         "Sram/int+agi/glasscannon/200/mid": 0.0,
+         "Sram/int+agi/glasscannon/200/rest": 0.0,
+         "Sram/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.014180881232136,
+         "Sram/int+agi/glasscannon/200/mid": 1.6,
+         "Sram/int+agi/glasscannon/200/rest": 1.6,
+         "Sram/int+agi/glasscannon/200/tail": 1.5750311119273401
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.807090440616068,
+         1.58751555596367
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5750311119273401,
+         2.014180881232136
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 20.34662550845527,
+         "Sram/int+agi/glasscannon/200/mid": 15.640437995074345,
+         "Sram/int+agi/glasscannon/200/rest": 16.513935782853572,
+         "Sram/int+agi/glasscannon/200/tail": 14.700923659388291
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         17.993531751764806,
+         15.607429721120932
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         14.700923659388291,
+         20.34662550845527
+        ],
+        "value": 16.077186888963958,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 19.2,
+         "Sram/int+agi/glasscannon/200/mid": 9.6,
+         "Sram/int+agi/glasscannon/200/rest": 4.8,
+         "Sram/int+agi/glasscannon/200/tail": 9.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         14.399999999999999,
+         7.199999999999999
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         4.8,
+         19.2
+        ],
+        "value": 4.8,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.259326113457487,
+         "Sram/int+agi/glasscannon/200/mid": 2.0,
+         "Sram/int+agi/glasscannon/200/rest": 2.0,
+         "Sram/int+agi/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.1296630567287433,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.259326113457487
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.19613417030108438,
+         "Sram/int+agi/glasscannon/200/mid": 0.16495560216177083,
+         "Sram/int+agi/glasscannon/200/rest": 0.1600472408834136,
+         "Sram/int+agi/glasscannon/200/tail": 0.15990584145290723
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.18054488623142761,
+         0.1599765411681604
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.15990584145290723,
+         0.19613417030108438
+        ],
+        "value": 0.16250142152259223,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 0.0,
+         "Sram/int+agi/glasscannon/200/mid": 0.0,
+         "Sram/int+agi/glasscannon/200/rest": 0.0,
+         "Sram/int+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/int+agi/glasscannon/200/high": 2.014180881232136,
+         "Sram/int+agi/glasscannon/200/mid": 1.6,
+         "Sram/int+agi/glasscannon/200/rest": 1.6,
+         "Sram/int+agi/glasscannon/200/tail": 1.5750311119273401
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.807090440616068,
+         1.58751555596367
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.5750311119273401,
+         2.014180881232136
+        ],
+        "value": 1.6,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.14007910082922947,
+       "lo": 0.12476346336977429
+      },
+      "test_panel_gain": {
+       "hi": 0.1755783550175991,
+       "lo": 0.16026271755814392
+      },
+      "u_acc_gain": {
+       "hi": 0.1731735364015341,
+       "lo": 0.1792592723289932
+      },
+      "u_fit_gain": {
+       "Sram/int+agi/glasscannon/200/high": 0.2591172259646335,
+       "Sram/int+agi/glasscannon/200/mid": 0.14203308334142584,
+       "Sram/int+agi/glasscannon/200/rest": 0.03957055371166973,
+       "Sram/int+agi/glasscannon/200/tail": 0.16139785085203862
+      }
      }
     }
    },
    "int+cha": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2110.266666666667,
+       "factor": 1.196495965133833,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutdam",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1763.705627231785
+      },
+      "panel_gain": {
+       "hi": 0.09794650732359589,
+       "lo": 0.10616881125326127
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.03583354739275561
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.0,
+         "Sram/int+cha/glasscannon/200/mid": 0.0,
+         "Sram/int+cha/glasscannon/200/rest": 0.0,
+         "Sram/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.5848839997101356,
+         "Sram/int+cha/glasscannon/200/mid": 1.4542517456132558,
+         "Sram/int+cha/glasscannon/200/rest": 1.744658553471674,
+         "Sram/int+cha/glasscannon/200/tail": 1.3967025723740556
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5195678726616957,
+         1.5706805629228648
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3967025723740556,
+         1.744658553471674
+        ],
+        "value": 1.5195678726616957,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 371.0,
+         "Sram/int+cha/glasscannon/200/mid": 371.0,
+         "Sram/int+cha/glasscannon/200/rest": 371.0,
+         "Sram/int+cha/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/int+cha/glasscannon/200/high": 428.0770480826165,
+          "Sram/int+cha/glasscannon/200/mid": 428.0770480826165,
+          "Sram/int+cha/glasscannon/200/rest": 446.774226857341,
+          "Sram/int+cha/glasscannon/200/tail": 161.48827457876018
+         },
+         "median": 428.0770480826165
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.8748235294117648,
+         "Sram/int+cha/glasscannon/200/mid": 0.8907871661099893,
+         "Sram/int+cha/glasscannon/200/rest": 0.8582315011607752,
+         "Sram/int+cha/glasscannon/200/tail": 0.9493838062122908
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.882805347760877,
+         0.9038076536865329
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8582315011607752,
+         0.9493838062122908
+        ],
+        "value": 0.882805347760877,
+        "weak": false
+       },
+       "dam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 8.017897921951732,
+         "Sram/int+cha/glasscannon/200/mid": 7.394716861668112,
+         "Sram/int+cha/glasscannon/200/rest": 8.828077308628007,
+         "Sram/int+cha/glasscannon/200/tail": 6.16881037536318
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.0,
+        "folds": [
+         7.706307391809922,
+         7.498443841995593
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         6.16881037536318,
+         8.828077308628007
+        ],
+        "value": 7.706307391809922,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.0,
+         "Sram/int+cha/glasscannon/200/mid": 0.0,
+         "Sram/int+cha/glasscannon/200/rest": 0.0,
+         "Sram/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.5848839997101356,
+         "Sram/int+cha/glasscannon/200/mid": 1.4542517456132558,
+         "Sram/int+cha/glasscannon/200/rest": 1.744658553471674,
+         "Sram/int+cha/glasscannon/200/tail": 1.3967025723740556
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5195678726616957,
+         1.5706805629228648
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3967025723740556,
+         1.744658553471674
+        ],
+        "value": 1.5195678726616957,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 6.4070283498743255,
+         "Sram/int+cha/glasscannon/200/mid": 4.082765855757238,
+         "Sram/int+cha/glasscannon/200/rest": 7.744221613985847,
+         "Sram/int+cha/glasscannon/200/tail": 3.1336587207945197
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         5.244897102815782,
+         5.438940167390183
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.1336587207945197,
+         7.744221613985847
+        ],
+        "value": 5.244897102815782,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.5848839997101356,
+         "Sram/int+cha/glasscannon/200/mid": 1.4542517456132558,
+         "Sram/int+cha/glasscannon/200/rest": 1.744658553471674,
+         "Sram/int+cha/glasscannon/200/tail": 1.3967025723740556
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5195678726616957,
+         1.5706805629228648
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3967025723740556,
+         1.744658553471674
+        ],
+        "value": 1.5195678726616957,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.1507857318400408,
+         "Sram/int+cha/glasscannon/200/mid": 0.14889277728929104,
+         "Sram/int+cha/glasscannon/200/rest": 0.1574239656952268,
+         "Sram/int+cha/glasscannon/200/tail": 0.1414799496753485
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.1498392545646659,
+         0.14945195768528763
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.1414799496753485,
+         0.1574239656952268
+        ],
+        "value": 0.1498392545646659,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.1251764705882352,
+         "Sram/int+cha/glasscannon/200/mid": 1.1092128338900107,
+         "Sram/int+cha/glasscannon/200/rest": 1.141768498839225,
+         "Sram/int+cha/glasscannon/200/tail": 1.0506161937877092
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.117194652239123,
+         1.096192346313467
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0506161937877092,
+         1.141768498839225
+        ],
+        "value": 1.117194652239123,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.0,
+         "Sram/int+cha/glasscannon/200/mid": 0.0,
+         "Sram/int+cha/glasscannon/200/rest": 0.0,
+         "Sram/int+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.5848839997101356,
+         "Sram/int+cha/glasscannon/200/mid": 1.4542517456132558,
+         "Sram/int+cha/glasscannon/200/rest": 1.744658553471674,
+         "Sram/int+cha/glasscannon/200/tail": 1.3967025723740556
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5195678726616957,
+         1.5706805629228648
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3967025723740556,
+         1.744658553471674
+        ],
+        "value": 1.5195678726616957,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 16.87964425647212,
+         "Sram/int+cha/glasscannon/200/mid": 16.369483658458794,
+         "Sram/int+cha/glasscannon/200/rest": 17.415790905052514,
+         "Sram/int+cha/glasscannon/200/tail": 14.293003786166594
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         16.624563957465455,
+         15.854397345609554
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         14.293003786166594,
+         17.415790905052514
+        ],
+        "value": 16.624563957465455,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 22.34520731094817,
+         "Sram/int+cha/glasscannon/200/mid": 17.2125900414347,
+         "Sram/int+cha/glasscannon/200/rest": 24.485171728289046,
+         "Sram/int+cha/glasscannon/200/tail": 19.004037698970286
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         19.778898676191435,
+         21.744604713629666
+        ],
+        "n": 4,
+        "reason": "bound",
+        "source": "tune/run",
+        "spread": [
+         17.2125900414347,
+         24.485171728289046
+        ],
+        "value": 19.2,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 2.0,
+         "Sram/int+cha/glasscannon/200/mid": 2.0,
+         "Sram/int+cha/glasscannon/200/rest": 2.0,
+         "Sram/int+cha/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.0,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 0.1507857318400408,
+         "Sram/int+cha/glasscannon/200/mid": 0.14889277728929104,
+         "Sram/int+cha/glasscannon/200/rest": 0.1574239656952268,
+         "Sram/int+cha/glasscannon/200/tail": 0.1414799496753485
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.1498392545646659,
+         0.14945195768528763
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.1414799496753485,
+         0.1574239656952268
+        ],
+        "value": 0.1498392545646659,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 2.5470649540676495,
+         "Sram/int+cha/glasscannon/200/mid": 3.3119510059108284,
+         "Sram/int+cha/glasscannon/200/rest": 1.083855694642161,
+         "Sram/int+cha/glasscannon/200/tail": 3.1302406626813397
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         2.929507979989239,
+         2.10704817866175
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.083855694642161,
+         3.3119510059108284
+        ],
+        "value": 3.221095834296084,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/int+cha/glasscannon/200/high": 1.5848839997101356,
+         "Sram/int+cha/glasscannon/200/mid": 1.4542517456132558,
+         "Sram/int+cha/glasscannon/200/rest": 1.744658553471674,
+         "Sram/int+cha/glasscannon/200/tail": 1.3967025723740556
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5195678726616957,
+         1.5706805629228648
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3967025723740556,
+         1.744658553471674
+        ],
+        "value": 1.5195678726616957,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.3857781211836411,
+       "lo": 0.3810196816783158
+      },
+      "test_panel_gain": {
+       "hi": 0.31523841709792855,
+       "lo": 0.31047997759260326
+      },
+      "u_acc_gain": {
+       "hi": 0.160450106771866,
+       "lo": 0.16302239980580513
+      },
+      "u_fit_gain": {
+       "Sram/int+cha/glasscannon/200/high": 0.08817716449394197,
+       "Sram/int+cha/glasscannon/200/mid": 0.13589939472077717,
+       "Sram/int+cha/glasscannon/200/rest": 0.18010186580403875,
+       "Sram/int+cha/glasscannon/200/tail": 0.08855203718910332
+      }
      }
     }
    },
    "str": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1515.5555555555554,
+       "factor": 1.3527035555544373,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1120.390014007444
+      },
+      "panel_gain": {
+       "hi": 0.0013915348671611483,
+       "lo": 0.005459514769252216
+      },
+      "pow_share": {
+       "engine": 0.0,
+       "table": 0.06634118322803025
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.0,
+         "Sram/str/glasscannon/200/mid": 0.0,
+         "Sram/str/glasscannon/200/rest": 0.0,
+         "Sram/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.9460099750623384,
+         "Sram/str/glasscannon/200/mid": 0.9821003460502982,
+         "Sram/str/glasscannon/200/rest": 0.9520352383956168,
+         "Sram/str/glasscannon/200/tail": 0.9140740003352167
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9640551605563183,
+         0.9330546193654168
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9140740003352167,
+         0.9821003460502982
+        ],
+        "value": 0.9490226067289775,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 184.0,
+         "Sram/str/glasscannon/200/mid": 184.0,
+         "Sram/str/glasscannon/200/rest": 184.0,
+         "Sram/str/glasscannon/200/tail": 184.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 184.0,
+        "folds": [
+         184.0,
+         184.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/str/glasscannon/200/high": 392.97172260055135,
+          "Sram/str/glasscannon/200/mid": 392.97172260055135,
+          "Sram/str/glasscannon/200/rest": 379.84794705271594,
+          "Sram/str/glasscannon/200/tail": 343.57294349340935
+         },
+         "median": 386.40983482663364
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         184.0,
+         184.0
+        ],
+        "value": 184.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 3.896103896103888,
+         "Sram/str/glasscannon/200/mid": 4.095645495306533,
+         "Sram/str/glasscannon/200/rest": 4.184271252541379,
+         "Sram/str/glasscannon/200/tail": 4.200605071274729
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.6,
+        "folds": [
+         3.9958746957052105,
+         4.192438161908054
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.896103896103888,
+         4.200605071274729
+        ],
+        "value": 4.139958373923956,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 3.896103896103888,
+         "Sram/str/glasscannon/200/mid": 4.095645495306533,
+         "Sram/str/glasscannon/200/rest": 4.184271252541379,
+         "Sram/str/glasscannon/200/tail": 4.200605071274729
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         3.9958746957052105,
+         4.192438161908054
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.896103896103888,
+         4.200605071274729
+        ],
+        "value": 4.139958373923956,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.9460099750623384,
+         "Sram/str/glasscannon/200/mid": 0.9821003460502982,
+         "Sram/str/glasscannon/200/rest": 0.9520352383956168,
+         "Sram/str/glasscannon/200/tail": 0.9140740003352167
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9640551605563183,
+         0.9330546193654168
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9140740003352167,
+         0.9821003460502982
+        ],
+        "value": 0.9490226067289775,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.0,
+         "Sram/str/glasscannon/200/mid": 0.0,
+         "Sram/str/glasscannon/200/rest": 0.0,
+         "Sram/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.9460099750623384,
+         "Sram/str/glasscannon/200/mid": 0.9821003460502982,
+         "Sram/str/glasscannon/200/rest": 0.9520352383956168,
+         "Sram/str/glasscannon/200/tail": 0.9140740003352167
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9640551605563183,
+         0.9330546193654168
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9140740003352167,
+         0.9821003460502982
+        ],
+        "value": 0.9490226067289775,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.08158064516128982,
+         "Sram/str/glasscannon/200/mid": 0.08912371078403888,
+         "Sram/str/glasscannon/200/rest": 0.08520114811608734,
+         "Sram/str/glasscannon/200/tail": 0.09092598726862616
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.08535217797266435,
+         0.08806356769235675
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08158064516128982,
+         0.09092598726862616
+        ],
+        "value": 0.08716242945006311,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.3,
+         "Sram/str/glasscannon/200/mid": 0.15,
+         "Sram/str/glasscannon/200/rest": 0.15,
+         "Sram/str/glasscannon/200/tail": 0.15
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.22499999999999998,
+         0.15
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.15,
+         0.3
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.9460099750623384,
+         "Sram/str/glasscannon/200/mid": 0.9821003460502982,
+         "Sram/str/glasscannon/200/rest": 0.9520352383956168,
+         "Sram/str/glasscannon/200/tail": 0.9140740003352167
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9640551605563183,
+         0.9330546193654168
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9140740003352167,
+         0.9821003460502982
+        ],
+        "value": 0.9490226067289775,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 9.794415584415546,
+         "Sram/str/glasscannon/200/mid": 9.934254677898176,
+         "Sram/str/glasscannon/200/rest": 10.299923932775538,
+         "Sram/str/glasscannon/200/tail": 9.97798329678509
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         9.86433513115686,
+         10.138953614780315
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         9.794415584415546,
+         10.299923932775538
+        ],
+        "value": 9.956118987341632,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 4.0,
+         "Sram/str/glasscannon/200/mid": 8.0,
+         "Sram/str/glasscannon/200/rest": 8.0,
+         "Sram/str/glasscannon/200/tail": 8.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 2.0,
+        "folds": [
+         6.0,
+         8.0
+        ],
+        "group": [
+         "Sram",
+         1,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         4.0,
+         8.0
+        ],
+        "value": 4.0,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 1.0,
+         "Sram/str/glasscannon/200/mid": 1.0,
+         "Sram/str/glasscannon/200/rest": 1.0,
+         "Sram/str/glasscannon/200/tail": 1.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         1.0,
+         1.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.0
+        ],
+        "value": 1.0,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.08158064516128982,
+         "Sram/str/glasscannon/200/mid": 0.08912371078403888,
+         "Sram/str/glasscannon/200/rest": 0.08520114811608734,
+         "Sram/str/glasscannon/200/tail": 0.09092598726862616
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.1111111111111111,
+        "folds": [
+         0.08535217797266435,
+         0.08806356769235675
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.08158064516128982,
+         0.09092598726862616
+        ],
+        "value": 0.08716242945006311,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.0,
+         "Sram/str/glasscannon/200/mid": 0.0,
+         "Sram/str/glasscannon/200/rest": 0.0,
+         "Sram/str/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/str/glasscannon/200/high": 0.9460099750623384,
+         "Sram/str/glasscannon/200/mid": 0.9821003460502982,
+         "Sram/str/glasscannon/200/rest": 0.9520352383956168,
+         "Sram/str/glasscannon/200/tail": 0.9140740003352167
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6666666666666666,
+        "folds": [
+         0.9640551605563183,
+         0.9330546193654168
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.9140740003352167,
+         0.9821003460502982
+        ],
+        "value": 0.9490226067289775,
+        "weak": false
+       }
+      },
+      "reason": "guarded_loss",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.08889212248289802,
+       "lo": 0.10472868506609956
+      },
+      "test_panel_gain": {
+       "hi": 0.04884317101021729,
+       "lo": 0.06467973359341883
+      },
+      "u_acc_gain": {
+       "hi": 0.033627369005126084,
+       "lo": 0.03928930855988266
+      },
+      "u_fit_gain": {
+       "Sram/str/glasscannon/200/high": 0.07190075754239977,
+       "Sram/str/glasscannon/200/mid": 0.17881793612742847,
+       "Sram/str/glasscannon/200/rest": 0.06453458198212836,
+       "Sram/str/glasscannon/200/tail": 0.06465296090233075
+      }
      }
     }
    },
    "str+agi": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 739.7333333333333,
+       "factor": 0.7724538943977525,
+       "owned": [
+        "airresper",
+        "dam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 957.6407584948098
+      },
+      "panel_gain": {
+       "hi": 0.08630165034274118,
+       "lo": 0.08361301924813525
+      },
+      "pow_share": {
+       "engine": 0.0761145342515405,
+       "table": 0.17506252232940353
+      },
+      "range_delta": {
+       "dev_median": -0.5,
+       "test": -1
+      },
+      "ratios": {
+       "agi": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.895686274509804,
+         "Sram/str+agi/glasscannon/200/mid": 0.8435294117647059,
+         "Sram/str+agi/glasscannon/200/rest": 0.8435294117647059,
+         "Sram/str+agi/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8696078431372549,
+         0.8435294117647059
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         0.895686274509804
+        ],
+        "value": 0.8435294117647059,
+        "weak": false
+       },
+       "airdam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.8278490429220748,
+         "Sram/str+agi/glasscannon/200/mid": 1.8779342723004535,
+         "Sram/str+agi/glasscannon/200/rest": 3.0,
+         "Sram/str+agi/glasscannon/200/tail": 3.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         1.8528916576112642,
+         3.0
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         1.8278490429220748,
+         3.0
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "airresper": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.5784327478009519,
+         "Sram/str+agi/glasscannon/200/mid": 1.9049013681325648,
+         "Sram/str+agi/glasscannon/200/rest": 1.3757530980073698,
+         "Sram/str+agi/glasscannon/200/tail": 1.3762159881275968
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7416670579667584,
+         1.3759845430674833
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.3757530980073698,
+         1.9049013681325648
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 371.0,
+         "Sram/str+agi/glasscannon/200/mid": 371.0,
+         "Sram/str+agi/glasscannon/200/rest": 371.0,
+         "Sram/str+agi/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/str+agi/glasscannon/200/high": 549.3350062735319,
+          "Sram/str+agi/glasscannon/200/mid": 810.5781377597702,
+          "Sram/str+agi/glasscannon/200/rest": 228.92524239134414,
+          "Sram/str+agi/glasscannon/200/tail": 228.92524239134414
+         },
+         "median": 389.130124332438
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 7.209665221096863,
+         "Sram/str+agi/glasscannon/200/mid": 10.400477237088335,
+         "Sram/str+agi/glasscannon/200/rest": 6.3,
+         "Sram/str+agi/glasscannon/200/tail": 6.588700378850366
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         8.805071229092599,
+         6.444350189425183
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         6.3,
+         10.400477237088335
+        ],
+        "value": 8.632005477436643,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 4.814378964498993,
+         "Sram/str+agi/glasscannon/200/mid": 9.1485210555547,
+         "Sram/str+agi/glasscannon/200/rest": 3.729024238657517,
+         "Sram/str+agi/glasscannon/200/tail": 3.95322022731022
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.981450010026846,
+         3.8411222329838686
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         3.729024238657517,
+         9.1485210555547
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.5784327478009519,
+         "Sram/str+agi/glasscannon/200/mid": 1.9049013681325648,
+         "Sram/str+agi/glasscannon/200/rest": 1.3757530980073698,
+         "Sram/str+agi/glasscannon/200/tail": 1.3762159881275968
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7416670579667584,
+         1.3759845430674833
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.3757530980073698,
+         1.9049013681325648
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.0,
+         "Sram/str+agi/glasscannon/200/mid": 0.0,
+         "Sram/str+agi/glasscannon/200/rest": 0.0,
+         "Sram/str+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.5784327478009519,
+         "Sram/str+agi/glasscannon/200/mid": 1.9049013681325648,
+         "Sram/str+agi/glasscannon/200/rest": 1.3757530980073698,
+         "Sram/str+agi/glasscannon/200/tail": 1.3762159881275968
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7416670579667584,
+         1.3759845430674833
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.3757530980073698,
+         1.9049013681325648
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.1466933317368759,
+         "Sram/str+agi/glasscannon/200/mid": 0.19641624721883771,
+         "Sram/str+agi/glasscannon/200/rest": 0.11469485632047828,
+         "Sram/str+agi/glasscannon/200/tail": 0.13333333333333333
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.1715547894778568,
+         0.12401409482690581
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.11469485632047828,
+         0.19641624721883771
+        ],
+        "value": 0.15410484876763378,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.3,
+         "Sram/str+agi/glasscannon/200/mid": 0.15,
+         "Sram/str+agi/glasscannon/200/rest": 0.3,
+         "Sram/str+agi/glasscannon/200/tail": 0.3
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.22499999999999998,
+         0.3
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.15,
+         0.3
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.5784327478009519,
+         "Sram/str+agi/glasscannon/200/mid": 1.9049013681325648,
+         "Sram/str+agi/glasscannon/200/rest": 1.3757530980073698,
+         "Sram/str+agi/glasscannon/200/tail": 1.3762159881275968
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7416670579667584,
+         1.3759845430674833
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.3757530980073698,
+         1.9049013681325648
+        ],
+        "value": 1.6,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 17.505261781873216,
+         "Sram/str+agi/glasscannon/200/mid": 19.793471820700553,
+         "Sram/str+agi/glasscannon/200/rest": 17.10851460534477,
+         "Sram/str+agi/glasscannon/200/tail": 17.970284961291622
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         18.649366801286885,
+         17.539399783318196
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         17.10851460534477,
+         19.793471820700553
+        ],
+        "value": 17.73777337158242,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 21.575282005931683,
+         "Sram/str+agi/glasscannon/200/mid": 19.2,
+         "Sram/str+agi/glasscannon/200/rest": 9.6,
+         "Sram/str+agi/glasscannon/200/tail": 9.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         20.387641002965843,
+         9.6
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         9.6,
+         21.575282005931683
+        ],
+        "value": 4.8,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 2.0,
+         "Sram/str+agi/glasscannon/200/mid": 2.0,
+         "Sram/str+agi/glasscannon/200/rest": 2.0,
+         "Sram/str+agi/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.0,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.104313725490196,
+         "Sram/str+agi/glasscannon/200/mid": 1.1564705882352941,
+         "Sram/str+agi/glasscannon/200/rest": 1.1564705882352941,
+         "Sram/str+agi/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.130392156862745,
+         1.1564705882352941
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.104313725490196,
+         1.1564705882352941
+        ],
+        "value": 1.1564705882352941,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.1466933317368759,
+         "Sram/str+agi/glasscannon/200/mid": 0.19641624721883771,
+         "Sram/str+agi/glasscannon/200/rest": 0.11469485632047828,
+         "Sram/str+agi/glasscannon/200/tail": 0.13333333333333333
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.1715547894778568,
+         0.12401409482690581
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         0.11469485632047828,
+         0.19641624721883771
+        ],
+        "value": 0.15410484876763378,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 0.0,
+         "Sram/str+agi/glasscannon/200/mid": 0.0,
+         "Sram/str+agi/glasscannon/200/rest": 0.0,
+         "Sram/str+agi/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/str+agi/glasscannon/200/high": 1.5784327478009519,
+         "Sram/str+agi/glasscannon/200/mid": 1.9049013681325648,
+         "Sram/str+agi/glasscannon/200/rest": 1.3757530980073698,
+         "Sram/str+agi/glasscannon/200/tail": 1.3762159881275968
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.7416670579667584,
+         1.3759845430674833
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         1.3757530980073698,
+         1.9049013681325648
+        ],
+        "value": 1.6,
+        "weak": false
+       }
+      },
+      "reason": null,
+      "rounds": 5,
+      "status": "shipped",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.010486292327859914,
+       "lo": 0.012372731003180704
+      },
+      "test_panel_gain": {
+       "hi": 0.019735886962662263,
+       "lo": 0.021622325637983053
+      },
+      "u_acc_gain": {
+       "hi": 0.052419553150635956,
+       "lo": 0.06309068359422909
+      },
+      "u_fit_gain": {
+       "Sram/str+agi/glasscannon/200/high": 0.18312250644822115,
+       "Sram/str+agi/glasscannon/200/mid": 0.31524884969528877,
+       "Sram/str+agi/glasscannon/200/rest": 0.06030695006339393,
+       "Sram/str+agi/glasscannon/200/tail": 0.09269234852155961
+      }
      }
     }
    },
    "str+cha": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": true,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 2205.6,
+       "factor": 1.0126452255054132,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthdam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "perweadam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 2178.0579658578654
+      },
+      "panel_gain": {
+       "hi": 0.06455415622235972,
+       "lo": 0.06676872830252645
+      },
+      "pow_share": {
+       "engine": 0.02740167633784654,
+       "table": 0.08630506442912779
+      },
+      "range_delta": {
+       "dev_median": -0.5,
+       "test": -1
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.0,
+         "Sram/str+cha/glasscannon/200/mid": 0.0,
+         "Sram/str+cha/glasscannon/200/rest": 0.0,
+         "Sram/str+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.9568126512294497,
+         "Sram/str+cha/glasscannon/200/mid": 1.3651282489390497,
+         "Sram/str+cha/glasscannon/200/rest": 2.022169831358082,
+         "Sram/str+cha/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.6609704500842497,
+         1.811084915679041
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3651282489390497,
+         2.022169831358082
+        ],
+        "value": 1.778406325614725,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 371.0,
+         "Sram/str+cha/glasscannon/200/mid": 371.0,
+         "Sram/str+cha/glasscannon/200/rest": 371.0,
+         "Sram/str+cha/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/str+cha/glasscannon/200/high": 646.5310052638416,
+          "Sram/str+cha/glasscannon/200/mid": 213.1384213193934,
+          "Sram/str+cha/glasscannon/200/rest": 497.78015928049683,
+          "Sram/str+cha/glasscannon/200/tail": 719.4184720638633
+         },
+         "median": 572.1555822721692
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "cha": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.8435294117647059,
+         "Sram/str+cha/glasscannon/200/mid": 0.8435294117647059,
+         "Sram/str+cha/glasscannon/200/rest": 1.1564705882352941,
+         "Sram/str+cha/glasscannon/200/tail": 0.8435294117647059
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.8435294117647059,
+         1.0
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 0.8435294117647059,
+        "weak": false
+       },
+       "dam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 13.297088044952526,
+         "Sram/str+cha/glasscannon/200/mid": 5.693610974335096,
+         "Sram/str+cha/glasscannon/200/rest": 14.330222932798586,
+         "Sram/str+cha/glasscannon/200/tail": 13.961318934012722
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         9.49534950964381,
+         14.145770933405654
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         5.693610974335096,
+         14.330222932798586
+        ],
+        "value": 8.632005477436643,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 9.972816033714395,
+         "Sram/str+cha/glasscannon/200/mid": 3.5520485059109013,
+         "Sram/str+cha/glasscannon/200/rest": 3.6250402263596433,
+         "Sram/str+cha/glasscannon/200/tail": 10.347801092268252
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.762432269812648,
+         6.986420659313948
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         3.5520485059109013,
+         10.347801092268252
+        ],
+        "value": 6.7989281300370195,
+        "weak": false
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.9568126512294497,
+         "Sram/str+cha/glasscannon/200/mid": 1.3651282489390497,
+         "Sram/str+cha/glasscannon/200/rest": 2.022169831358082,
+         "Sram/str+cha/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.6609704500842497,
+         1.811084915679041
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3651282489390497,
+         2.022169831358082
+        ],
+        "value": 1.778406325614725,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.0,
+         "Sram/str+cha/glasscannon/200/mid": 0.0,
+         "Sram/str+cha/glasscannon/200/rest": 0.0,
+         "Sram/str+cha/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.9568126512294497,
+         "Sram/str+cha/glasscannon/200/mid": 1.3651282489390497,
+         "Sram/str+cha/glasscannon/200/rest": 2.022169831358082,
+         "Sram/str+cha/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.6609704500842497,
+         1.811084915679041
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3651282489390497,
+         2.022169831358082
+        ],
+        "value": 1.778406325614725,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.188869441962222,
+         "Sram/str+cha/glasscannon/200/mid": 0.1262071080826549,
+         "Sram/str+cha/glasscannon/200/rest": 0.17499508393721996,
+         "Sram/str+cha/glasscannon/200/tail": 0.18167087479791577
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.15753827502243845,
+         0.17833297936756787
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.1262071080826549,
+         0.188869441962222
+        ],
+        "value": 0.17833297936756787,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.15,
+         "Sram/str+cha/glasscannon/200/mid": 0.15,
+         "Sram/str+cha/glasscannon/200/rest": 0.15,
+         "Sram/str+cha/glasscannon/200/tail": 0.3
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.15,
+         0.22499999999999998
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.15,
+         0.3
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.9568126512294497,
+         "Sram/str+cha/glasscannon/200/mid": 1.3651282489390497,
+         "Sram/str+cha/glasscannon/200/rest": 2.022169831358082,
+         "Sram/str+cha/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.6609704500842497,
+         1.811084915679041
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3651282489390497,
+         2.022169831358082
+        ],
+        "value": 1.778406325614725,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 18.910100961357738,
+         "Sram/str+cha/glasscannon/200/mid": 15.464592816859927,
+         "Sram/str+cha/glasscannon/200/rest": 19.121684583045937,
+         "Sram/str+cha/glasscannon/200/tail": 18.43756416047369
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         17.18734688910883,
+         18.779624371759816
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         15.464592816859927,
+         19.121684583045937
+        ],
+        "value": 18.673832560915713,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 19.2,
+         "Sram/str+cha/glasscannon/200/mid": 9.6,
+         "Sram/str+cha/glasscannon/200/rest": 19.2,
+         "Sram/str+cha/glasscannon/200/tail": 9.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         14.399999999999999,
+         14.399999999999999
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         9.6,
+         19.2
+        ],
+        "value": 14.399999999999999,
+        "weak": false
+       },
+       "pow": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 2.0,
+         "Sram/str+cha/glasscannon/200/mid": 2.0,
+         "Sram/str+cha/glasscannon/200/rest": 2.0,
+         "Sram/str+cha/glasscannon/200/tail": 2.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.0,
+         2.0
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         2.0,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.1564705882352941,
+         "Sram/str+cha/glasscannon/200/mid": 1.1564705882352941,
+         "Sram/str+cha/glasscannon/200/rest": 0.8435294117647059,
+         "Sram/str+cha/glasscannon/200/tail": 1.1564705882352941
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.1564705882352941,
+         1.0
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "value": 1.1564705882352941,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 0.188869441962222,
+         "Sram/str+cha/glasscannon/200/mid": 0.1262071080826549,
+         "Sram/str+cha/glasscannon/200/rest": 0.17499508393721996,
+         "Sram/str+cha/glasscannon/200/tail": 0.18167087479791577
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.15753827502243845,
+         0.17833297936756787
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.1262071080826549,
+         0.188869441962222
+        ],
+        "value": 0.17833297936756787,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 3.3242720112381314,
+         "Sram/str+cha/glasscannon/200/mid": 2.520373873757156,
+         "Sram/str+cha/glasscannon/200/rest": 10.706092276319138,
+         "Sram/str+cha/glasscannon/200/tail": 3.6135178417444695
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         2.922322942497644,
+         7.159805059031804
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         2.520373873757156,
+         10.706092276319138
+        ],
+        "value": 3.221095834296084,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/str+cha/glasscannon/200/high": 1.9568126512294497,
+         "Sram/str+cha/glasscannon/200/mid": 1.3651282489390497,
+         "Sram/str+cha/glasscannon/200/rest": 2.022169831358082,
+         "Sram/str+cha/glasscannon/200/tail": 1.6
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.6609704500842497,
+         1.811084915679041
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.3651282489390497,
+         2.022169831358082
+        ],
+        "value": 1.778406325614725,
+        "weak": false
+       }
+      },
+      "reason": "guarded_loss",
+      "rounds": 4,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": 0.12610855995864867,
+       "lo": 0.10946405292452255
+      },
+      "test_panel_gain": {
+       "hi": 0.04338444824403709,
+       "lo": 0.026739941209910967
+      },
+      "u_acc_gain": {
+       "hi": 0.08933690803615324,
+       "lo": 0.09155148011631997
+      },
+      "u_fit_gain": {
+       "Sram/str+cha/glasscannon/200/high": 0.04317772373107154,
+       "Sram/str+cha/glasscannon/200/mid": 0.22985634620477668,
+       "Sram/str+cha/glasscannon/200/rest": 0.029801040709829252,
+       "Sram/str+cha/glasscannon/200/tail": 0.05588928221117051
+      }
      }
     }
    },
    "str+int": {
     "glasscannon": {
      "200": {
-      "blind_share": 0.6261368406324332,
-      "ratios": {},
-      "reason": "blind",
-      "status": "engine"
+      "blind_share": 0.9865107913669064,
+      "clamped": [],
+      "converged": false,
+      "mp_delta": {
+       "dev": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "test": 0
+      },
+      "notes": [],
+      "numeraire": {
+       "engine_value": 1175.4666666666667,
+       "factor": 0.7747825312371535,
+       "owned": [
+        "airdam",
+        "airresper",
+        "dam",
+        "earthresper",
+        "firedam",
+        "fireresper",
+        "hp",
+        "neutresper",
+        "perspedam",
+        "pow",
+        "vit",
+        "waterdam",
+        "waterresper"
+       ],
+       "table_value": 1517.156904389301
+      },
+      "panel_gain": {
+       "hi": 0.03907328464588744,
+       "lo": 0.042346929243312736
+      },
+      "pow_share": {
+       "engine": 0.051771956856702474,
+       "table": 0.1258644536652825
+      },
+      "range_delta": {
+       "dev_median": 0.0,
+       "test": 0
+      },
+      "ratios": {
+       "airdam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 0.0,
+         "Sram/str+int/glasscannon/200/mid": 0.0,
+         "Sram/str+int/glasscannon/200/rest": 0.0,
+         "Sram/str+int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "airresper": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.4606619650822532,
+         "Sram/str+int/glasscannon/200/mid": 1.6476616183229,
+         "Sram/str+int/glasscannon/200/rest": 1.5987872850164007,
+         "Sram/str+int/glasscannon/200/tail": 1.618607331970302
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5541617917025765,
+         1.6086973084933514
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.4606619650822532,
+         1.6476616183229
+        ],
+        "value": 1.6086973084933514,
+        "weak": false
+       },
+       "ap": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 371.0,
+         "Sram/str+int/glasscannon/200/mid": 371.0,
+         "Sram/str+int/glasscannon/200/rest": 371.0,
+         "Sram/str+int/glasscannon/200/tail": 371.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 371.0,
+        "folds": [
+         371.0,
+         371.0
+        ],
+        "n": 4,
+        "read": {
+         "builds": {
+          "Sram/str+int/glasscannon/200/high": 323.8545024417918,
+          "Sram/str+int/glasscannon/200/mid": 440.517853348346,
+          "Sram/str+int/glasscannon/200/rest": 395.16287747702074,
+          "Sram/str+int/glasscannon/200/tail": 442.69673845883875
+         },
+         "median": 417.84036541268335
+        },
+        "reason": "held",
+        "source": "tune/run",
+        "spread": [
+         371.0,
+         371.0
+        ],
+        "value": 371.0,
+        "weak": true
+       },
+       "dam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 8.647929486113405,
+         "Sram/str+int/glasscannon/200/mid": 8.238431223049023,
+         "Sram/str+int/glasscannon/200/rest": 8.61608146875988,
+         "Sram/str+int/glasscannon/200/tail": 8.962900194224103
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 12.6,
+        "folds": [
+         8.443180354581214,
+         8.789490831491992
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         8.238431223049023,
+         8.962900194224103
+        ],
+        "value": 8.632005477436643,
+        "weak": false
+       },
+       "earthdam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 6.0,
+         "Sram/str+int/glasscannon/200/mid": 1.5,
+         "Sram/str+int/glasscannon/200/rest": 1.5,
+         "Sram/str+int/glasscannon/200/tail": 1.3474591972511734
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         3.75,
+         1.4237295986255867
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         1.3474591972511734,
+         6.0
+        ],
+        "value": 6.0,
+        "weak": true
+       },
+       "earthresper": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.4606619650822532,
+         "Sram/str+int/glasscannon/200/mid": 1.6476616183229,
+         "Sram/str+int/glasscannon/200/rest": 1.5987872850164007,
+         "Sram/str+int/glasscannon/200/tail": 1.618607331970302
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5541617917025765,
+         1.6086973084933514
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.4606619650822532,
+         1.6476616183229
+        ],
+        "value": 1.6086973084933514,
+        "weak": false
+       },
+       "firedam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 5.72093796773656,
+         "Sram/str+int/glasscannon/200/mid": 8.238431223049023,
+         "Sram/str+int/glasscannon/200/rest": 8.61608146875988,
+         "Sram/str+int/glasscannon/200/tail": 7.862900194224103
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 6.0,
+        "folds": [
+         6.979684595392792,
+         8.239490831491992
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         5.72093796773656,
+         8.61608146875988
+        ],
+        "value": 8.050665708636563,
+        "weak": false
+       },
+       "fireresper": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.4606619650822532,
+         "Sram/str+int/glasscannon/200/mid": 1.6476616183229,
+         "Sram/str+int/glasscannon/200/rest": 1.5987872850164007,
+         "Sram/str+int/glasscannon/200/tail": 1.618607331970302
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5541617917025765,
+         1.6086973084933514
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.4606619650822532,
+         1.6476616183229
+        ],
+        "value": 1.6086973084933514,
+        "weak": false
+       },
+       "hp": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 0.13333333333333333,
+         "Sram/str+int/glasscannon/200/mid": 0.14705005266140225,
+         "Sram/str+int/glasscannon/200/rest": 0.14110457446775032,
+         "Sram/str+int/glasscannon/200/tail": 0.14878731093578978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.14019169299736778,
+         0.14494594270177005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.13333333333333333,
+         0.14878731093578978
+        ],
+        "value": 0.1440773135645763,
+        "weak": false
+       },
+       "int": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.0,
+         "Sram/str+int/glasscannon/200/mid": 1.1564705882352941,
+         "Sram/str+int/glasscannon/200/rest": 1.1564705882352941,
+         "Sram/str+int/glasscannon/200/tail": 1.130392156862745
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         1.078235294117647,
+         1.1434313725490197
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.0,
+         1.1564705882352941
+        ],
+        "value": 1.1434313725490197,
+        "weak": false
+       },
+       "neutdam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 0.3,
+         "Sram/str+int/glasscannon/200/mid": 0.15,
+         "Sram/str+int/glasscannon/200/rest": 0.075,
+         "Sram/str+int/glasscannon/200/tail": 0.075
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.6,
+        "folds": [
+         0.22499999999999998,
+         0.075
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         0.075,
+         0.3
+        ],
+        "value": 0.6,
+        "weak": true
+       },
+       "neutresper": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.4606619650822532,
+         "Sram/str+int/glasscannon/200/mid": 1.6476616183229,
+         "Sram/str+int/glasscannon/200/rest": 1.5987872850164007,
+         "Sram/str+int/glasscannon/200/tail": 1.618607331970302
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5541617917025765,
+         1.6086973084933514
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.4606619650822532,
+         1.6476616183229
+        ],
+        "value": 1.6086973084933514,
+        "weak": false
+       },
+       "perspedam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 14.4,
+         "Sram/str+int/glasscannon/200/mid": 14.780062055118124,
+         "Sram/str+int/glasscannon/200/rest": 14.40218164097451,
+         "Sram/str+int/glasscannon/200/tail": 14.381659609154323
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 14.4,
+        "folds": [
+         14.590031027559062,
+         14.391920625064415
+        ],
+        "group": [
+         "Sram",
+         2,
+         "glasscannon"
+        ],
+        "n": 4,
+        "pooled": true,
+        "reason": "pooled",
+        "source": "tune/run",
+        "spread": [
+         14.381659609154323,
+         14.780062055118124
+        ],
+        "value": 17.130849171837458,
+        "weak": false
+       },
+       "perweadam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 9.6,
+         "Sram/str+int/glasscannon/200/mid": 19.2,
+         "Sram/str+int/glasscannon/200/rest": 22.05207142101137,
+         "Sram/str+int/glasscannon/200/tail": 16.554110637189382
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 4.8,
+        "folds": [
+         14.399999999999999,
+         19.303091029100376
+        ],
+        "n": 4,
+        "reason": "folds",
+        "source": "tune/run",
+        "spread": [
+         9.6,
+         22.05207142101137
+        ],
+        "value": 4.8,
+        "weak": true
+       },
+       "pow": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 2.0,
+         "Sram/str+int/glasscannon/200/mid": 2.0,
+         "Sram/str+int/glasscannon/200/rest": 2.0,
+         "Sram/str+int/glasscannon/200/tail": 1.9333333333333333
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.6,
+        "folds": [
+         2.0,
+         1.9666666666666668
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.9333333333333333,
+         2.0
+        ],
+        "value": 2.0,
+        "weak": false
+       },
+       "str": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.0,
+         "Sram/str+int/glasscannon/200/mid": 0.8435294117647059,
+         "Sram/str+int/glasscannon/200/rest": 0.8435294117647059,
+         "Sram/str+int/glasscannon/200/tail": 0.8696078431372549
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 1.0,
+        "folds": [
+         0.9217647058823529,
+         0.8565686274509804
+        ],
+        "limits": [
+         0.8435294117647059,
+         1.1564705882352941
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.8435294117647059,
+         1.0
+        ],
+        "value": 0.8565686274509804,
+        "weak": false
+       },
+       "vit": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 0.13333333333333333,
+         "Sram/str+int/glasscannon/200/mid": 0.14705005266140225,
+         "Sram/str+int/glasscannon/200/rest": 0.14110457446775032,
+         "Sram/str+int/glasscannon/200/tail": 0.14878731093578978
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.13333333333333333,
+        "folds": [
+         0.14019169299736778,
+         0.14494594270177005
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         0.13333333333333333,
+         0.14878731093578978
+        ],
+        "value": 0.1440773135645763,
+        "weak": false
+       },
+       "waterdam": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 0.0,
+         "Sram/str+int/glasscannon/200/mid": 0.0,
+         "Sram/str+int/glasscannon/200/rest": 0.0,
+         "Sram/str+int/glasscannon/200/tail": 0.0
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.0,
+        "folds": [
+         0.0,
+         0.0
+        ],
+        "n": 4,
+        "reason": "unchanged",
+        "source": "tune/run",
+        "spread": [
+         0.0,
+         0.0
+        ],
+        "value": 0.0,
+        "weak": false
+       },
+       "waterresper": {
+        "builds": {
+         "Sram/str+int/glasscannon/200/high": 1.4606619650822532,
+         "Sram/str+int/glasscannon/200/mid": 1.6476616183229,
+         "Sram/str+int/glasscannon/200/rest": 1.5987872850164007,
+         "Sram/str+int/glasscannon/200/tail": 1.618607331970302
+        },
+        "data": "3.8.4.9",
+        "date": "2026-12-21",
+        "engine": 0.8,
+        "folds": [
+         1.5541617917025765,
+         1.6086973084933514
+        ],
+        "n": 4,
+        "source": "tune/run",
+        "spread": [
+         1.4606619650822532,
+         1.6476616183229
+        ],
+        "value": 1.6086973084933514,
+        "weak": false
+       }
+      },
+      "reason": "test_panel",
+      "rounds": 5,
+      "status": "engine",
+      "step": "full",
+      "test_gain": {
+       "hi": -0.22187711305110724,
+       "lo": -0.1867083755088661
+      },
+      "test_panel_gain": {
+       "hi": -0.07836678314082413,
+       "lo": -0.043198045598584756
+      },
+      "u_acc_gain": {
+       "hi": 0.015788270205230326,
+       "lo": 0.015788270205230326
+      },
+      "u_fit_gain": {
+       "Sram/str+int/glasscannon/200/high": 0.015502967010057489,
+       "Sram/str+int/glasscannon/200/mid": 0.149370612862894,
+       "Sram/str+int/glasscannon/200/rest": 0.16352261683698366,
+       "Sram/str+int/glasscannon/200/tail": 0.16273140380258866
+      }
      }
     }
    }
@@ -75531,7 +80706,6 @@
      "Osamodas",
      "Pandawa",
      "Sadida",
-     "Sram",
      "Xelor"
     ],
     "created": "2026-10-12",
@@ -75584,6 +80758,16 @@
     "game_data_sha1": "59907fdf341d65c58b938dca4ecd07764482327a",
     "repository_head": "33228c6fc8596a6d796abc01dbf98efa1dc562bb",
     "run_sha1": "b9fce3b67a503974e4f9ce58f7508aa56812e85c"
+   },
+   {
+    "classes": [
+     "Rogue"
+    ],
+    "created": "2026-12-21",
+    "data_version": "3.8.4.9",
+    "game_data_sha1": "59907fdf341d65c58b938dca4ecd07764482327a",
+    "repository_head": "103b59f9dc7d2825d2260b9f0f39b9c2c6e93ba1",
+    "run_sha1": "5aa67636f8507363d061b109104eeeec3543f036"
    }
   ],
   "engine_digest": "a27b28b018679cc7ed5758cac12e5fdfff307f01",
@@ -75611,8 +80795,8 @@
     "source": "choice"
    }
   },
-  "repository_head": "103b59f9dc7d2825d2260b9f0f39b9c2c6e93ba1",
-  "run_sha1": "5aa67636f8507363d061b109104eeeec3543f036",
+  "repository_head": "2a9e383c7c06291d10e344f1ed4c8b5d92169d46",
+  "run_sha1": "998dab53d434b89bfcaf10c58c54ac1f0b9494cc",
   "solver": {
    "name": "PULP_CBC_CMD",
    "threads": null,
