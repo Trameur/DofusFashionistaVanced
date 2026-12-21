@@ -138,7 +138,7 @@ class EveryDebuffIsReadTests(SimpleTestCase):
 
 class APlacedDebuffWaitsWithItsHitTests(SimpleTestCase):
 
-    def test_vendetta_puts_its_debuff_on_a_trap_whose_hit_the_turn_leaves_out(self):
+    def test_vendetta_puts_its_debuff_on_a_trap_and_the_turn_casts_it_for_its_hit_alone(self):
         from chardata.spell_buffs import get_damage_spells_for_version
         for version in ('dofus3', 'beta'):
             with self.subTest(version=version):
@@ -151,8 +151,8 @@ class APlacedDebuffWaitsWithItsHitTests(SimpleTestCase):
                                 for spell in get_damage_spells_for_version(version)['Cra']
                                 if spell.spell_id == VENDETTA)
                 self.assertEqual({'trap'}, set(vendetta.conditional.values()))
-                self.assertNotIn(VENDETTA,
-                                 [spell.spell_id for spell in _castables(version, 'Cra')])
+                (cast,) = [spell for spell in _castables(version, 'Cra') if spell.spell_id == VENDETTA]
+                self.assertEqual(([], None, 'trap'), (cast.alternatives, cast.taken, cast.mark['trigger']))
 
     def test_a_debuff_on_any_placed_thing_attaches_nothing(self):
         from chardata.spell_combo import _damage_taken_at

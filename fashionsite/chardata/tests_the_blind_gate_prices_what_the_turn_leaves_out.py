@@ -136,8 +136,8 @@ class TheShareOfRealClassesTests(SimpleTestCase):
             self.assertGreaterEqual(tuning.visible_damage_share(char_class, LEVEL, VERSION), tuning.BLIND_SHARE,
                                     char_class)
 
-    def test_a_class_that_lives_on_traps_falls_under_the_gate(self):
-        self.assertLess(tuning.visible_damage_share('Sram', LEVEL, VERSION), tuning.BLIND_SHARE)
+    def test_a_class_that_lives_on_traps_passes_the_gate_once_its_moves_set_them_off(self):
+        self.assertGreaterEqual(tuning.visible_damage_share('Sram', LEVEL, VERSION), tuning.BLIND_SHARE)
 
     def test_a_class_whose_bombs_land_on_the_target_passes_the_gate(self):
         self.assertGreaterEqual(tuning.visible_damage_share('Rogue', LEVEL, VERSION), tuning.BLIND_SHARE)

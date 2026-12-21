@@ -315,10 +315,12 @@ class TheBestTurnLeavesAPlacedThingsDamageOutTests(SimpleTestCase):
         return {castable.name: castable
                 for castable in castable_spells(char_class, 200, version)}
 
-    def test_a_trap_is_not_offered_to_the_turn(self):
+    def test_a_trap_is_offered_to_the_turn_only_for_the_hit_a_later_move_lands(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                self.assertNotIn('Tricky Trap', self._castables('Sram', version))
+                trap = self._castables('Sram', version)['Tricky Trap']
+                self.assertEqual([], trap.alternatives)
+                self.assertEqual('trap', trap.mark['trigger'])
 
     def test_every_bomb_is_offered_to_the_turn_for_its_instant_hit(self):
         for version in VERSIONS:

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a cast leaves on the target, each landing a hit when a later cast of the turn surely tries the AP, MP or range removal it waits for (Enutrof)."""
+"""The marks a cast leaves on the target, each landing a hit when a later cast of the turn surely tries the AP, MP or range removal it waits for (Enutrof), takes off the state it rides (Sticky Bomb) or moves the target onto it (a trap)."""
 
 import copy
 
@@ -14,6 +14,7 @@ def read_marks(castable, marks, level_index):
     if mark:
         castable.mark = {key: mark[key] for key in ('trigger', 'hits')}
         castable.mark['once'] = bool(mark.get('once'))
+        castable.mark['placed'] = bool(mark.get('placed'))
         castable.mark_hit = _mark_hit(castable, mark['rows'] if 'rows' in mark else [mark['row']], level_index)
     # A cast counted for the buff it gives its caster is not made on the target
     if not castable.buffs:
@@ -23,9 +24,32 @@ def read_marks(castable, marks, level_index):
             castable.removes = removes
 
 
+def under_a_higher_face(conditions):
+    """Positions of the (key, condition) pairs for a target under a share of its HP whose twin at that share or more has the same key: the turn holds its target at the higher face of its life."""
+    from chardata.spells_view import _HP_AT_LEAST_LABEL, _HP_UNDER_LABEL
+    held = {(key, found.group(1)) for key, condition in conditions
+            for found in [_HP_AT_LEAST_LABEL.match(condition or '')] if found}
+    return {position for position, (key, condition) in enumerate(conditions)
+            for found in [_HP_UNDER_LABEL.match(condition or '')] if found and (key, found.group(1)) in held}
+
+
+def _conditions(digest, rows):
+    """The condition each row's group names, its placed head left out."""
+    from chardata.spell_combo import PLACED_LABEL
+    labels = {index: label for label, indexes in digest.aggregates or [] for index in indexes}
+    out = []
+    for row in rows:
+        label = labels.get(row) or ''
+        placed = PLACED_LABEL.match(label)
+        out.append((placed.group(2) or '') if placed else label)
+    return out
+
+
 def _mark_hit(castable, faces, level_index):
     """The hit as a cast of its own, landing the best of its faces: another spell lands it, so neither the critical odds nor the item bonuses of the one that left the mark are its own."""
     digest = castable.spell.get_effects_digest()
+    dropped = under_a_higher_face([(None, condition) for condition in _conditions(digest, faces)])
+    faces = [row for position, row in enumerate(faces) if position not in dropped]
     plain = digest.non_crit_dams[level_index]
     critical = digest.crit_dams[level_index] if digest.crit_dams[level_index] else plain
     hit = copy.copy(castable)
@@ -55,26 +79,40 @@ def without_idle_removals(castables):
 
 
 def set_off(castable, marked, by_name, again):
-    """[(the mark's spell name, hits)] the cast sets off among marked, [(spell name, hits left)]; again when the turn already made this cast, whose removal may then not land."""
+    """[(the mark's spell name, hits)] the cast sets off among marked, [(spell name, hits left)]; again when the turn already made this cast, whose removal may then not land.
+
+    A placed mark (a trap) shares one count with the others of its trigger: one move carries the target onto one trap
+    in all. Which of the traps waiting it lands is left to the order of their names: every hit is one, and the search
+    tries every order of the casts, laying a trap only before the move that lands it."""
     removes = getattr(castable, 'removes', None)
     if not removes:
         return []
+    shared = dict(removes)
     found = []
     for name, left in marked:
         mark = by_name[name].mark
-        times = 0 if mark['once'] and again else min(removes.get(mark['trigger'], 0), left)
+        if mark.get('placed'):
+            times = min(shared.get(mark['trigger'], 0), left)
+            if times:
+                shared[mark['trigger']] -= times
+        else:
+            times = 0 if mark['once'] and again else min(removes.get(mark['trigger'], 0), left)
         if times:
             found.append((name, times))
     return found
 
 
 def marked_next(castable, marked, landed):
-    """[(spell name, hits left)] once the cast is made and these hits have landed."""
+    """[(spell name, hits left)] once the cast is made and these hits have landed.
+
+    A cast leaving a mark again replaces it, but a placed mark adds its hits to those of the same trap still waiting."""
     used = dict(landed)
-    left = [(name, hits - used.get(name, 0)) for name, hits in marked if name != castable.name]
-    if getattr(castable, 'mark', None):
-        left.append((castable.name, castable.mark['hits']))
-    return tuple(sorted(entry for entry in left if entry[1] > 0))
+    mark = getattr(castable, 'mark', None)
+    left = {name: hits - used.get(name, 0) for name, hits in marked
+            if name != castable.name or mark and mark.get('placed')}
+    if mark:
+        left[castable.name] = left.get(castable.name, 0) + mark['hits']
+    return tuple(sorted(entry for entry in left.items() if entry[1] > 0))
 
 
 def set_off_by_cast(spells, order):

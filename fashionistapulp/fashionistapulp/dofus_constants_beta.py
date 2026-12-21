@@ -6332,6 +6332,10 @@ CASTER_GAUGES = {
                     'casting': {'ap': [3, 2], 'cooldown': [3, 3]}}]},
 }
 REMOVAL_MARKS = {
+    'Cra':
+        {'marks': {32473: {'trigger': 'trap', 'rows': [0, 1, 2, 3], 'hits': 1, 'placed': True}},
+         'removes': {'trap': {32426: [1, 1, 1], 32531: [1, 1]}},
+         'casts': []},
     'Enutrof':
         {'marks': {13352: {'trigger': 'range_removal', 'row': 1, 'hits': 4, 'once': True},
                    13353: {'trigger': 'ap_removal', 'row': 1, 'hits': 4},
@@ -6367,6 +6371,23 @@ REMOVAL_MARKS = {
                     'name': 'Fuze',
                     'levels': [115, 182],
                     'casting': {'ap': [1, 1], 'per_turn': [1, 1]}}]},
+    'Sram':
+        {'marks': {12906: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12914: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12916: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12918: {'trigger': 'trap', 'rows': [1], 'hits': 1, 'placed': True},
+                   12920: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12921: {'trigger': 'trap', 'rows': [0, 1], 'hits': 1, 'placed': True},
+                   12931: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12941: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12942: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12948: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True},
+                   12950: {'trigger': 'trap', 'rows': [0], 'hits': 1, 'placed': True}},
+         'removes': {'trap': {12904: [1, 1, 1], 12908: [1, 1, 1], 12939: [1, 1], 12947: [1]}},
+         'casts': [{'spell_id': 12908,
+                    'name': 'Fear',
+                    'levels': [60, 127, 194],
+                    'casting': {'ap': [2, 2, 2], 'per_turn': [3, 3, 3]}}]},
 }
 CARD_HANDS = {
     'Ecaflip':

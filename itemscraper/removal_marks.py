@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, or when a later cast takes off the state the mark rides, and the spells doing so, from the client's rows."""
+"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, when a later cast takes off the state the mark rides, or when a later cast moves the target onto the trap it is, and the spells doing so, from the client's rows."""
 from __future__ import annotations
 
 import re
@@ -28,6 +28,71 @@ LONGEST_MARK = 10
 DISPELS_A_SPELL = 406
 STATE_GIVEN = re.compile(r"\bEON(\d+)\b")
 STATE_TAKEN_OFF = re.compile(r"^EOFF(\d+)$")
+TRAP = "trap"
+PLACES_A_TRAP = 400
+MOVES_ALONG_A_LINE = frozenset((5, 6, 783, 1021, 1022, 1043, 1103, 4001, 4002, 4003))
+CASTER_STATE_ABSENT = re.compile(r"^\*e\d+$")
+POINT = 80
+NEED_FREE_CELL = 8
+
+
+def _cells(zone: Mapping[str, Any]) -> Set[Any]:
+    """The cells a zone centred on (0, 0) covers, by the client's SpellZoneShape."""
+    shape, size, inner = zone.get("shape"), zone.get("param1") or 0, zone.get("param2") or 0
+    inside = {
+        80: lambda line, square, axis, diagonal: line == 0,
+        67: lambda line, square, axis, diagonal: inner <= line <= size,
+        79: lambda line, square, axis, diagonal: line == size,
+        88: lambda line, square, axis, diagonal: axis and inner <= line <= size,
+        81: lambda line, square, axis, diagonal: axis and 1 <= line <= size,
+        43: lambda line, square, axis, diagonal: diagonal and inner <= square <= size,
+        35: lambda line, square, axis, diagonal: diagonal and 1 <= square <= size,
+        71: lambda line, square, axis, diagonal: inner <= square <= size,
+    }.get(shape)
+    if inside is None:
+        raise SystemExit("zone shape %s: its cells are not drawn, a trap's hit cannot be told" % shape)
+    return {(x, y) for x in range(-size, size + 1) for y in range(-size, size + 1)
+            if inside(abs(x) + abs(y), max(abs(x), abs(y)), x == 0 or y == 0, abs(x) == abs(y))}
+
+
+def _covers(zone: Mapping[str, Any], trap_zone: Mapping[str, Any]) -> bool:
+    return _cells(trap_zone) <= _cells(zone)
+
+
+def _zone_of(situation: str) -> Dict[str, int]:
+    shape, size, inner = (int(part) for part in situation.split("|")[1].split(","))
+    return {"shape": shape, "param1": size, "param2": inner}
+
+
+def trap_hits(spell: Mapping[str, Any], rows: Sequence[int]) -> List[int]:
+    """Of the rows of the damage table waiting on the spell's trap, those landing on whoever sets it off: on its
+    setting off, on enemies, in a zone that covers every cell of the trap."""
+    blocks = [block for block in (spell.get("damage_templates") or {}).get("placed") or []
+              if block.get("effect_id") == PLACES_A_TRAP and block.get("waits") == TRAP]
+    placed = [(block, row) for block in blocks for row in block.get("normal") or []]
+    if len(placed) != len(rows):
+        raise SystemExit("spell %s: its trap rows no longer match the rows its trap places" % spell.get("ankama_id"))
+    out = []
+    for index, (block, row) in zip(sorted(rows), placed):
+        laid = [effect.get("zone") or {} for level in spell["levels"] for effect in level.get("effects") or []
+                if effect.get("effect_id") == PLACES_A_TRAP and _value(effect) == block.get("spell_id")]
+        mask = str(row.get("situation") or "").split("|")[0].split(",")
+        if ("I" in str(row.get("triggers") or "").split("|") and "A" in mask and laid
+                and all(_covers(_zone_of(row["situation"]), zone) for zone in laid)):
+            out.append(index)
+    return out
+
+
+def _moves(level: Mapping[str, Any]) -> int:
+    """1 when a cast on one enemy surely moves it along a line, else 0."""
+    found = []
+    for rows in (level, _critical(level)):
+        found.append(int(any(effect.get("effect_id") in MOVES_ALONG_A_LINE and "A" in _mask(effect)
+                             and all(token in ("a", "g", "A") or CASTER_STATE_ABSENT.match(token)
+                                     for token in _mask(effect))
+                             and not effect.get("random") and (effect.get("zone") or {}).get("shape") == POINT
+                             for effect in _now(rows))))
+    return min(found)
 
 
 def _critical(level: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -155,8 +220,9 @@ def _removes(level: Mapping[str, Any], effect_id: int, value: Optional[int] = No
 
 def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]], game_version: str,
          known_by_class: Mapping[str, Set[Any]], waiting: Mapping[int, Mapping[int, str]],
-         elements: Mapping[int, str], casting) -> Dict[str, Dict[str, Any]]:
-    """{class: {'marks': {spell: what it leaves}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove}}; waiting is CONDITIONAL_ROWS."""
+         elements: Mapping[int, str], casting, placed: Optional[Mapping[int, List[int]]] = None
+         ) -> Dict[str, Dict[str, Any]]:
+    """{class: {'marks': {spell: what it leaves}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove}}; waiting is CONDITIONAL_ROWS, placed {trap spell: the rows of its hit}."""
     if game_version not in MARK_VERSIONS:
         return {}
     by_id = {spell.get("ankama_id"): spell for spell in all_spells}
@@ -198,6 +264,18 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
                 raise SystemExit("spell %s: its mark waits on %s like another mark of its class" % (spell_id, name))
             marks[spell_id] = {"trigger": name, "rows": sorted(waiting[spell_id]), "hits": 1}
             removes[name] = removing
+        traps = sorted(book & set(placed or {}) - set(marks))
+        for spell_id in traps:
+            if not all((level.get("flags") or 0) & NEED_FREE_CELL for level in by_id[spell_id]["levels"]):
+                raise SystemExit("spell %s: its trap can be laid under its target, decide how it lands" % spell_id)
+        moving = {other: counts for other in sorted(book) if traps and other in by_id
+                  for counts in [[_moves(level) for level in by_id[other]["levels"]]] if any(counts)}
+        if moving:
+            if TRAP in removes:
+                raise SystemExit("class %s: its traps wait on %s like another mark of its class" % (class_name, TRAP))
+            for spell_id in traps:
+                marks[spell_id] = {"trigger": TRAP, "rows": placed[spell_id], "hits": 1, "placed": True}
+            removes[TRAP] = moving
         if marks:
             known = known_by_class[class_name]
             removing = sorted(set().union(*removes.values()) - known)

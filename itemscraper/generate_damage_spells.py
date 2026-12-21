@@ -1807,14 +1807,24 @@ def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
 
 
 def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
-                        game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
-    """{class: its marks set off by a removal}, as removal_marks.read."""
+                        game_version: str, known_by_class: Mapping[str, Set[Any]],
+                        spells_by_class: Optional[Mapping[str, Sequence[SpellEntry]]] = None
+                        ) -> Dict[str, Dict[str, Any]]:
+    """{class: its marks set off by a removal or a move}, as removal_marks.read."""
     try:
         from . import removal_marks
     except ImportError:
         import removal_marks
+    by_id = {spell.get("ankama_id"): spell for spell in all_spells}
+    placed = {}
+    for entries in (spells_by_class or {}).values():
+        for entry in entries:
+            rows = sorted(index for index, trigger in (entry.conditional or {}).items() if trigger == removal_marks.TRAP)
+            hits = rows and removal_marks.trap_hits(by_id[entry.ankama_id], rows)
+            if hits:
+                placed[entry.ankama_id] = hits
     return removal_marks.read(_class_books(class_data), all_spells, game_version, known_by_class,
-                              CONDITIONAL_ROWS, ELEMENT_ID_TO_TOKEN, _casting)
+                              CONDITIONAL_ROWS, ELEMENT_ID_TO_TOKEN, _casting, placed)
 
 
 def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
@@ -5476,7 +5486,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap_back = build_ap_back_map(class_data, all_spells, args.game_version, spells_by_class, dofus2_rows)
     block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells), moves,
                          *ap_back, gauges,
-                         build_removal_marks(class_data, all_spells, args.game_version, known),
+                         build_removal_marks(class_data, all_spells, args.game_version, known, spells_by_class),
                          build_card_hands(class_data, all_spells, args.game_version, known),
                          build_elemental_states(class_data, all_spells, args.game_version, known, ap_back[0]))
     update_constants_file(args.constants, block)

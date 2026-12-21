@@ -427,7 +427,7 @@ def visible_damage_share(char_class, level, game_version):
     from chardata.spell_buffs import get_damage_spells_for_version
     from chardata.spell_combo import (BOOSTED_COPIES, PLACED_LABEL, Castable, HpShare, _chosen_level, cast_cost,
                                       castable_spells, landed_index, recast_alternatives, summon_only_spells)
-    from chardata.spells_view import _HP_AT_LEAST_LABEL, _HP_UNDER_LABEL
+    from chardata.removal_marks import under_a_higher_face
     from chardata.spell_reference import get_spell_reference
     from chardata.summon_damage import summoned_damage_per_ap
     from fashionistapulp.dofus_constants import raised_by_percent
@@ -492,12 +492,10 @@ def visible_damage_share(char_class, level, game_version):
 
         waiting = [(effect, trigger) for effect, trigger in castable.waiting_plain or []
                    if trigger not in NEVER_ON_THE_TARGET and not (trigger in PLACED_OR_LANDED and lands_on_cast)]
-        held = {(trigger, found.group(1)) for effect, trigger in waiting
-                for found in [_HP_AT_LEAST_LABEL.match(condition(effect))] if found}
+        dropped = under_a_higher_face([(trigger, condition(effect)) for effect, trigger in waiting])
         by_trigger = {}
-        for effect, trigger in waiting:
-            under = _HP_UNDER_LABEL.match(condition(effect))
-            if under and (trigger, under.group(1)) in held:
+        for position, (effect, trigger) in enumerate(waiting):
+            if position in dropped:
                 continue
             value = max(0.0, worth(effect) - own) if trigger in BOOSTED_COPIES else worth(effect)
             by_trigger[trigger] = max(by_trigger.get(trigger, 0.0), value)

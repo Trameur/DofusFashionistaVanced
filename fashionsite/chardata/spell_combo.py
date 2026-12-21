@@ -2647,12 +2647,27 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     def set_off_by(index, held, counts):
         return set_off(spells[index], told_by(held, MARK), marking, counts[index] > 0) if removing[index] else []
 
-    def set_off_gain(index, held, counts, pending, faced=(), struck=None):
-        """What the hits of the marks this cast sets off land."""
+    def set_off_gain(index, held, counts, pending, faced=(), struck=None, on=None):
+        """What the hits of the marks this cast sets off land; a move ending on a trap pushes into no obstacle."""
         total = 0.0
-        for name, times in set_off_by(index, held, counts):
+        found = set_off_by(index, held, counts)
+        for name, times in found:
             total += times * mark_gain(name, counts, pending_after(index, pending), faced, lift_of(held), struck, times)
+        if pushback and any(marking[name].mark['placed'] for name, _times in found):
+            total -= pushed_by(index, counts, pending, faced, lift_of(held), on)
         return total
+
+    pushed_at = {}
+
+    def pushed_by(index, counts, pending, faced, lift, on):
+        """What the cast's push adds to its damage."""
+        key = (index, signature_of(counts, pending, faced), on, lift)
+        found = pushed_at.get(key)
+        if found is None:
+            parts = []
+            _damage_of(spells[index], counts, pending, counts[index], on, faced, lift, parts=parts)
+            found = pushed_at[key] = parts[0]
+        return found
 
     def mark_gain(name, counts, pending, faced, lift, struck=None, times=1):
         key = ((MARK, name), None, signature_of(counts, pending, faced), None, lift)
@@ -2888,7 +2903,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 _damage_of(spell or spells[index], counts, pending, counts[index], on_of(index, marked),
                            faced, lift_of(held), struck)
             if removing[index]:
-                found[-1] += set_off_gain(index, held, counts, pending, faced, struck)
+                found[-1] += set_off_gain(index, held, counts, pending, faced, struck, on_of(index, marked))
             made = counts
             spent = ((spell.cost if counting else costs[index])
                      + growths[index] * min(counts[index], growth_caps[index]))
@@ -2951,7 +2966,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     gained = gain_of(index, counts, pending, signature, on_of(index, marked),
                                      spell, face, faced, lift_of(held))
                 if removing[index]:
-                    gained += set_off_gain(index, held, counts, pending, faced)
+                    gained += set_off_gain(index, held, counts, pending, faced, on=on_of(index, marked))
                 count = counts[index]
                 if folding and count >= caps[index]:
                     after = counts
@@ -3018,7 +3033,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                               for index in ending]
         except TypeError:
             return None
-        scoring = [index for index in range(len(spells)) if not scoreless[index]]
+        scoring = [index for index in range(len(spells)) if not scoreless[index] or index in marks_left_by]
         drawers = {}
         for index, spell in enumerate(spells) if dealing else ():
             card = (getattr(spell, 'hand', None) or {}).get('draws')
@@ -3049,7 +3064,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     for _cast in range(casts_of(index)):
                         drawn[cost:] = [max(drawn[left], drawn[left - cost] + worth_of)
                                         for left in range(cost, room + 1)]
-        in_order = sorted((index for index in range(len(spells)) if not scoreless[index]),
+        in_order = sorted((index for index in range(len(spells)) if not scoreless[index] or index in marks_left_by),
                           key=lambda index: (index in marks_left_by, index in point_of, index not in drawn_by))
         # {mark: the most of its hits the removals this AP buys set off}
         set_off_within = {}
@@ -3403,7 +3418,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     gained = gain_of(index, counts, pending, signature, on_of(index, marked), spell, face,
                                      lift=lift_of(held))
             if removing[index]:
-                gained += set_off_gain(index, held, counts, pending, faced)
+                gained += set_off_gain(index, held, counts, pending, faced, on=on_of(index, marked))
             left = max(ap_left - spent + back, 0)
             stood = combo
             if index in tracked and counts[index] < caps[index]:
