@@ -425,8 +425,9 @@ def visible_damage_share(char_class, level, game_version):
     Otherwise it counts for the most it can land. The rows a summoning spell has of its own count once.
     """
     from chardata.spell_buffs import get_damage_spells_for_version
-    from chardata.spell_combo import (BOOSTED_COPIES, Castable, HpShare, _chosen_level, cast_cost, castable_spells,
-                                      landed_index, recast_alternatives, summon_only_spells)
+    from chardata.spell_combo import (BOOSTED_COPIES, PLACED_LABEL, Castable, HpShare, _chosen_level, cast_cost,
+                                      castable_spells, landed_index, recast_alternatives, summon_only_spells)
+    from chardata.spells_view import _HP_AT_LEAST_LABEL, _HP_UNDER_LABEL
     from chardata.spell_reference import get_spell_reference
     from chardata.summon_damage import summoned_damage_per_ap
     from fashionistapulp.dofus_constants import raised_by_percent
@@ -458,6 +459,9 @@ def visible_damage_share(char_class, level, game_version):
         or per stage, so only the best of them lands. A boosted copy of the cast's own rows waits for its boost alone.
         A row that never lands on the target, on an ally or in a ring around it, waits for nothing. A bomb cast on the
         target lands its hit there instead of placing the bomb, so its explosion waits only when the cast lands nothing.
+        The turn holds its target at the higher face of its life: a row for a target under a share of its HP waits
+        for nothing when the same trigger has the row for a target at that share or more. The hit of a mark lands when
+        another cast of the class sets it off, as best_turn counts it.
         A spell whose cost grows with each cast is priced over the casts a turn allows, each at the cost it pays.
         """
         cost = castable.cost or 1
@@ -477,17 +481,35 @@ def visible_damage_share(char_class, level, game_version):
         own = max([worth(effect) for alternative in castable.plain_alternatives or castable.alternatives or []
                    for effect in alternative] or [0.0])
         lands_on_cast = any(castable.plain_alternatives or castable.alternatives or [])
+        digest = castable.spell.get_effects_digest() if hasattr(castable, 'spell') else None
+        labels = {id(rows[index]): label for rows in getattr(digest, 'non_crit_dams', None) or []
+                  for label, indices in digest.aggregates or [] for index in indices if index < len(rows)}
+
+        def condition(effect):
+            label = labels.get(id(effect)) or ''
+            placed = PLACED_LABEL.match(label)
+            return (placed.group(2) or '') if placed else label
+
+        waiting = [(effect, trigger) for effect, trigger in castable.waiting_plain or []
+                   if trigger not in NEVER_ON_THE_TARGET and not (trigger in PLACED_OR_LANDED and lands_on_cast)]
+        held = {(trigger, found.group(1)) for effect, trigger in waiting
+                for found in [_HP_AT_LEAST_LABEL.match(condition(effect))] if found}
         by_trigger = {}
-        for effect, trigger in castable.waiting_plain or []:
-            if trigger in NEVER_ON_THE_TARGET or trigger in PLACED_OR_LANDED and lands_on_cast:
+        for effect, trigger in waiting:
+            under = _HP_UNDER_LABEL.match(condition(effect))
+            if under and (trigger, under.group(1)) in held:
                 continue
             value = max(0.0, worth(effect) - own) if trigger in BOOSTED_COPIES else worth(effect)
             by_trigger[trigger] = max(by_trigger.get(trigger, 0.0), value)
-        return landed / paid, sum(by_trigger.values()) / cost
+        mark = getattr(castable, 'mark', None)
+        marked = by_trigger.pop(mark['trigger'], 0.0) if mark and mark['trigger'] in set_off else 0.0
+        return landed / paid + marked / cost, sum(by_trigger.values()) / cost
 
     seen = waiting = 0.0
     evaluated = set()
-    for castable in castable_spells(char_class, level, game_version):
+    castables = castable_spells(char_class, level, game_version)
+    set_off = {trigger for castable in castables for trigger in getattr(castable, 'removes', None) or ()}
+    for castable in castables:
         evaluated.add(castable.spell_id)
         note_rows(castable)
         landed, later = per_ap(castable)

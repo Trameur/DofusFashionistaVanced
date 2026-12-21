@@ -1637,6 +1637,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         known |= {spell.spell_id for spell in spells}
         spells += _listed_casts(marks, known)
     moving = {entry['spell_id'] for table in (gauge, marks) if table for entry in table['casts']}
+    moving |= set((marks or {}).get('marks') or ())
 
     def processed(spell, level_index, counter_value=None, group=None):
         castable = Castable(spell, level_index, crit, counter_value, group)

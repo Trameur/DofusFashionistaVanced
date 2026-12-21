@@ -6347,6 +6347,26 @@ REMOVAL_MARKS = {
                     'name': 'Clumsiness',
                     'levels': [50, 117, 184],
                     'casting': {'ap': [1, 1, 1], 'per_turn': [2, 3, 4], 'per_target': [1, 1, 1]}}]},
+    'Rogue':
+        {'marks': {13479: {'trigger': 'trigger', 'rows': [0, 1, 2, 3], 'hits': 1}},
+         'removes': {'trigger': {13432: [1, 1, 1],
+                                 13435: [1, 1, 1],
+                                 13436: [1, 1, 1],
+                                 13444: [1, 1, 1],
+                                 13470: [1, 1],
+                                 13471: [1, 1],
+                                 13474: [1, 1],
+                                 13478: [1, 1],
+                                 13486: [1, 1],
+                                 13491: [1, 1, 1]}},
+         'casts': [{'spell_id': 13432,
+                    'name': 'Detonator',
+                    'levels': [5, 72, 139],
+                    'casting': {'ap': [1, 1, 1], 'per_turn': [2, 2, 2]}},
+                   {'spell_id': 13470,
+                    'name': 'Fuze',
+                    'levels': [115, 182],
+                    'casting': {'ap': [1, 1], 'per_turn': [1, 1]}}]},
 }
 CARD_HANDS = {
     'Ecaflip':

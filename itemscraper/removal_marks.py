@@ -1,16 +1,18 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, and the spells that remove some, from the client's rows."""
+"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, or when a later cast takes off the state the mark rides, and the spells doing so, from the client's rows."""
 from __future__ import annotations
 
 import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set
 
 try:
-    from .caster_gauges import (CLIENT_ONLY_FLAG, GIVES_STATE, REMOVES_STATE, _cast_entry, _mask, _now, _run,
-                                _state_gates)
+    from .caster_gauges import (CHILD_DEPTH, CLIENT_ONLY_FLAG, GIVES_STATE, REMOVES_STATE, _cast_entry, _mask, _now,
+                                _run, _state_gates, _value)
+    from .get_spells import CAST_EFFECT_IDS
 except ImportError:
-    from caster_gauges import (CLIENT_ONLY_FLAG, GIVES_STATE, REMOVES_STATE, _cast_entry, _mask, _now, _run,
-                               _state_gates)
+    from caster_gauges import (CHILD_DEPTH, CLIENT_ONLY_FLAG, GIVES_STATE, REMOVES_STATE, _cast_entry, _mask, _now,
+                               _run, _state_gates, _value)
+    from get_spells import CAST_EFFECT_IDS
 
 # {the client's trigger: (the row's trigger, the effect removing it, what the card says)}
 REMOVALS = {
@@ -25,6 +27,7 @@ MARK_VERSIONS = frozenset(("dofus3", "beta"))
 LONGEST_MARK = 10
 DISPELS_A_SPELL = 406
 STATE_GIVEN = re.compile(r"\bEON(\d+)\b")
+STATE_TAKEN_OFF = re.compile(r"^EOFF(\d+)$")
 
 
 def _critical(level: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -90,11 +93,61 @@ def _shown(level: Mapping[str, Any], mark: Mapping[str, Any], elements) -> bool:
                for hit, rows in ((mark["normal"], level), (mark["critical"], _critical(level))))
 
 
-def _removes(level: Mapping[str, Any], effect_id: int) -> int:
-    """How many times a cast on one enemy surely tries this removal."""
+def _child(effect: Mapping[str, Any], by_id) -> Optional[Mapping[str, Any]]:
+    """The spell level this row casts, whoever casts it, else None."""
+    if effect.get("effect_id") not in CAST_EFFECT_IDS:
+        return None
+    grade = (effect.get("dice") or {}).get("max")
+    return next((level for level in (by_id.get(_value(effect)) or {}).get("levels") or []
+                 if level.get("grade") == grade), None)
+
+
+def _reached(level: Mapping[str, Any], by_id, depth: int = 0) -> List[Mapping[str, Any]]:
+    """The rows of the level and of every level its cast runs, whatever their trigger."""
+    rows = [effect for effect in level.get("effects") or [] if not (effect.get("flags") or 0) & CLIENT_ONLY_FLAG]
+    if depth > CHILD_DEPTH:
+        return rows
+    for effect in _now(level):
+        child = _child(effect, by_id)
+        if child is not None and child is not level:
+            rows += _reached(child, by_id, depth + 1)
+    return rows
+
+
+def _state_mark(spell: Mapping[str, Any], by_id) -> Optional[int]:
+    """The state a cast gives its target, whose going off runs the hit the card previews, else None."""
+    found = set()
+    for level in spell["levels"]:
+        rows = _reached(level, by_id)
+        given = {effect.get("value") for effect in rows
+                 if effect.get("effect_id") == GIVES_STATE and "A" in _mask(effect)}
+        card = {(effect.get("effect_id"), (effect.get("dice") or {}).get("min"), (effect.get("dice") or {}).get("max"))
+                for effect in level.get("effects") or [] if (effect.get("flags") or 0) & CLIENT_ONLY_FLAG}
+        states = set()
+        for effect in rows:
+            taken_off = STATE_TAKEN_OFF.match(str(effect.get("triggers") or ""))
+            child = _child(effect, by_id) if taken_off and "A" in _mask(effect) else None
+            if child is None or int(taken_off.group(1)) not in given:
+                continue
+            hits = {(row.get("effect_id"), (row.get("dice") or {}).get("min"), (row.get("dice") or {}).get("max"))
+                    for row in _reached(child, by_id)
+                    if _mask(row) == ["A"] and row.get("effect_id") not in CAST_EFFECT_IDS
+                    and "I" in str(row.get("triggers") or "").split("|")
+                    and ((row.get("dice") or {}).get("min") or (row.get("dice") or {}).get("max"))}
+            if hits and hits <= card:
+                states.add(int(taken_off.group(1)))
+        if len(states) != 1:
+            return None
+        found |= states
+    return found.pop() if len(found) == 1 else None
+
+
+def _removes(level: Mapping[str, Any], effect_id: int, value: Optional[int] = None) -> int:
+    """How many times a cast on one enemy surely tries this removal, of this value when one is given."""
     found = []
     for rows in (level, _critical(level)):
         found.append(sum(1 for effect in _now(rows) if effect.get("effect_id") == effect_id
+                         and (value is None or effect.get("value") == value)
                          and "A" in _mask(effect) and set(_mask(effect)) <= {"a", "g", "A"}
                          and not effect.get("random") and not (effect.get("zone") or {}).get("param2")))
     return min(found)
@@ -130,6 +183,21 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
                 removes[name] = {other: counts for other in sorted(book) if other in by_id
                                  for counts in [[_removes(level, effect_id) for level in by_id[other]["levels"]]]
                                  if any(counts)}
+        for spell_id in sorted(book & set(waiting) - set(marks)):
+            labels = set(waiting[spell_id].values())
+            state = _state_mark(by_id[spell_id], by_id) if spell_id in by_id and len(labels) == 1 else None
+            if state is None:
+                continue
+            name = labels.pop()
+            removing = {other: counts for other in sorted(book - {spell_id}) if other in by_id
+                        for counts in [[_removes(level, REMOVES_STATE, state) for level in by_id[other]["levels"]]]
+                        if any(counts)}
+            if not removing:
+                continue
+            if name in removes:
+                raise SystemExit("spell %s: its mark waits on %s like another mark of its class" % (spell_id, name))
+            marks[spell_id] = {"trigger": name, "rows": sorted(waiting[spell_id]), "hits": 1}
+            removes[name] = removing
         if marks:
             known = known_by_class[class_name]
             removing = sorted(set().union(*removes.values()) - known)

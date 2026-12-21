@@ -14,7 +14,7 @@ def read_marks(castable, marks, level_index):
     if mark:
         castable.mark = {key: mark[key] for key in ('trigger', 'hits')}
         castable.mark['once'] = bool(mark.get('once'))
-        castable.mark_hit = _mark_hit(castable, mark['row'], level_index)
+        castable.mark_hit = _mark_hit(castable, mark['rows'] if 'rows' in mark else [mark['row']], level_index)
     # A cast counted for the buff it gives its caster is not made on the target
     if not castable.buffs:
         removes = {trigger: ranks[spell_id][level_index] for trigger, ranks in marks['removes'].items()
@@ -23,12 +23,13 @@ def read_marks(castable, marks, level_index):
             castable.removes = removes
 
 
-def _mark_hit(castable, row, level_index):
-    """The hit as a cast of its own: another spell lands it, so neither the critical odds nor the item bonuses of the one that left the mark are its own."""
+def _mark_hit(castable, faces, level_index):
+    """The hit as a cast of its own, landing the best of its faces: another spell lands it, so neither the critical odds nor the item bonuses of the one that left the mark are its own."""
     digest = castable.spell.get_effects_digest()
+    plain = digest.non_crit_dams[level_index]
+    critical = digest.crit_dams[level_index] if digest.crit_dams[level_index] else plain
     hit = copy.copy(castable)
-    hit.plain_alternatives, hit.crit_alternatives = (
-        [[rows[level_index][row]]] for rows in (digest.non_crit_dams, digest.crit_dams))
+    hit.plain_alternatives, hit.crit_alternatives = ([[rows[row]] for row in faces] for rows in (plain, critical))
     hit.alternatives = hit.crit_alternatives if hit.crit else hit.plain_alternatives
     hit.hits = hit.alternatives[0]
     hit.crit_rate = 0
