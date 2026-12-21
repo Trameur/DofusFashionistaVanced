@@ -1816,15 +1816,18 @@ def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
     except ImportError:
         import removal_marks
     by_id = {spell.get("ankama_id"): spell for spell in all_spells}
-    placed = {}
+    placed, stacks = {}, {}
     for entries in (spells_by_class or {}).values():
         for entry in entries:
             rows = sorted(index for index, trigger in (entry.conditional or {}).items() if trigger == removal_marks.TRAP)
             hits = rows and removal_marks.trap_hits(by_id[entry.ankama_id], rows)
             if hits:
                 placed[entry.ankama_id] = hits
+            labels = [label for label, _indexes in entry.aggregates or []]
+            if len(labels) > 1 and labels == [removal_marks.STACK_LABEL % stack for stack in range(len(labels))]:
+                stacks[entry.ankama_id] = [list(indexes) for _label, indexes in entry.aggregates]
     return removal_marks.read(_class_books(class_data), all_spells, game_version, known_by_class,
-                              CONDITIONAL_ROWS, ELEMENT_ID_TO_TOKEN, _casting, placed)
+                              CONDITIONAL_ROWS, ELEMENT_ID_TO_TOKEN, _casting, placed, stacks)
 
 
 def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],

@@ -1125,11 +1125,22 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
         return note
     if counter_face(counter, value) == counter_face(counter, counter['start']):
         return note
-    label = _localized_aggregate_label('Counter %s=%s' % (counter['id'], value), game_version)
-    if label in note:
+    label = _counter_label(counter, value, castable, game_version)
+    if not label or label in note:
         return note
     added = str(_CAST_NOTES['counter']) % {'counter': label}
     return '%s; %s' % (note, added) if note else added
+
+
+def _counter_label(counter, value, castable, game_version=None):
+    """What the counter's value is shown as: a counter only a mark's hit feeds by the group of the cast it picks, else ''."""
+    if not counter.get('fed'):
+        return _localized_aggregate_label('Counter %s=%s' % (counter['id'], value), game_version)
+    from chardata.spell_combo import counter_holds
+    rows = [tuple(indexes) for gates, indexes in counter.get('faces') or () if counter_holds(gates, value)]
+    groups = {tuple(indexes): label for label, indexes in castable.spell.get_effects_digest().aggregates or []}
+    group = groups.get(rows[0]) if len(rows) == 1 else None
+    return _localized_aggregate_label(group, game_version) if group else ''
 
 
 def _with_hand_note(note, cast):

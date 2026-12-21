@@ -16,6 +16,8 @@ def read_marks(castable, marks, level_index):
         castable.mark['once'] = bool(mark.get('once'))
         castable.mark['placed'] = bool(mark.get('placed'))
         castable.mark['rides'] = mark.get('rides')
+        if mark.get('steps'):
+            castable.mark['steps'] = dict(mark['steps'])
         castable.mark_hit = _mark_hit(castable, mark['rows'] if 'rows' in mark else [mark['row']], level_index)
     # A cast counted for the buff it gives its caster is not made on the target
     if not castable.buffs:
@@ -70,6 +72,20 @@ def _mark_hit(castable, faces, level_index):
 def _only_removes(castable):
     return (bool(getattr(castable, 'removes', None))
             and not (castable.alternatives or castable.waiting_plain or castable.delayed_plain))
+
+
+def fed_counters(castables):
+    """The caster counters the hit of a mark among the castables steps, one of them removing what it waits for."""
+    removed = set().union(*(getattr(castable, 'removes', None) or () for castable in castables))
+    return frozenset(counter for castable in castables if getattr(castable, 'mark', None)
+                     and castable.mark['trigger'] in removed for counter in castable.mark.get('steps') or ())
+
+
+def counters_fed_by(castables, landed):
+    """[(counter, its steps)] the hits a cast sets off make, once per hit."""
+    by_name = {castable.name: castable for castable in castables}
+    return [(counter, steps) for name, times in landed for counter, steps in
+            sorted((by_name[name].mark.get('steps') or {}).items()) for _hit in range(times)]
 
 
 def without_idle_removals(castables):

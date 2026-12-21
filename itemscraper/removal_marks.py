@@ -37,6 +37,9 @@ NEED_FREE_CELL = 8
 NO_SUCH_MONSTER = "F50000"
 RIDDEN = {"DT": TRAP}
 RIDER_HITS = 1
+RAISES_BASE_DAMAGE, LOWERS_AP_COST = 293, 285
+CASTER_STATE_HELD = re.compile(r"^\*E(\d+)$")
+STACK_LABEL = "Stack %d"
 
 
 def _cells(zone: Mapping[str, Any]) -> Set[Any]:
@@ -251,14 +254,126 @@ def _removes(level: Mapping[str, Any], effect_id: int, value: Optional[int] = No
     return min(found)
 
 
+def _run_on_the_caster(level: Mapping[str, Any], by_id, held=(), depth: int = 0) -> List[Any]:
+    """[(spell, the caster states its row asks the caster to hold)] of each spell the level runs on its caster at once, through every level they run."""
+    out = []
+    for effect in _now(level):
+        mask = _mask(effect)
+        child = _child(effect, by_id)
+        states = [CASTER_STATE_HELD.match(token) for token in mask[1:]]
+        if child is None or mask[:1] != ["C"] or not all(states) or depth > CHILD_DEPTH:
+            continue
+        gates = tuple(held) + tuple(int(found.group(1)) for found in states)
+        out.append((_value(effect), gates))
+        out += _run_on_the_caster(child, by_id, gates, depth + 1)
+    return out
+
+
+def _stacking(counter: Mapping[str, Any], reader: int) -> Optional[Any]:
+    """(effect, value, most stacks) of the rows a spell leaves on its caster changing the reader's base damage or AP cost, else None."""
+    rows = [effect for level in counter.get("levels") or [] for effect in level.get("effects") or []
+            if effect.get("effect_id") in (RAISES_BASE_DAMAGE, LOWERS_AP_COST) and _mask(effect)[:1] == ["C"]
+            and (effect.get("dice") or {}).get("min") == reader and effect.get("duration")
+            and not effect.get("delay") and "I" in str(effect.get("triggers") or "").split("|")]
+    if not rows:
+        return None
+    kinds = {(effect["effect_id"], effect.get("value")) for effect in rows}
+    caps = {level.get("max_stack") for level in counter["levels"]}
+    cap = next(iter(caps))
+    if len(kinds) != 1 or len(caps) != 1 or not isinstance(cap, int) or cap < 1:
+        raise SystemExit("spell %s: the stacks it leaves on spell %s are not read" % (counter.get("ankama_id"), reader))
+    (effect_id, value), = kinds
+    return effect_id, int(value), cap
+
+
+def _resets(spell: Mapping[str, Any], counter: int) -> bool:
+    """Whether a cast of every rank takes the counter spell's stacks off its caster."""
+    return bool(spell.get("levels")) and all(
+        any(effect.get("effect_id") == DISPELS_A_SPELL and effect.get("value") == counter and _mask(effect) == ["C"]
+            for effect in _now(level)) for level in spell["levels"])
+
+
+def _givers(all_spells: Sequence[Mapping[str, Any]]) -> Dict[int, Set[str]]:
+    """{caster state: the names of the spells giving it to their caster}."""
+    out: Dict[int, Set[str]] = {}
+    for spell in all_spells:
+        for level in spell.get("levels") or []:
+            for effect in level.get("effects") or []:
+                if effect.get("effect_id") == GIVES_STATE and _mask(effect) == ["C"]:
+                    out.setdefault(effect.get("value"), set()).add(spell.get("name_en"))
+    return out
+
+
+def _read_counter(reader: Mapping[str, Any], counter: int, kind: Any, stacks: Mapping[int, List[List[int]]]
+                  ) -> Dict[str, Any]:
+    """The counter the reader reads: its Stack groups for the base damage, a lower AP cost for each stack, taken off by its cast."""
+    effect_id, value, cap = kind
+    reader_id = reader["ankama_id"]
+    out: Dict[str, Any] = {"id": counter, "start": 0, "fed": True}
+    if effect_id == RAISES_BASE_DAMAGE:
+        groups = stacks.get(reader_id) or []
+        own = {(effect.get("value"), level.get("max_stack")) for level in reader["levels"]
+               for effect in level.get("effects") or []
+               if effect.get("effect_id") == RAISES_BASE_DAMAGE and (effect.get("dice") or {}).get("min") == reader_id}
+        if len(groups) != cap + 1 or own != {(value, cap)}:
+            raise SystemExit("spell %s: its Stack groups no longer match the %d stacks of %+d base damage spell %s "
+                             "leaves" % (reader_id, cap, value, counter))
+        out["faces"] = ([((("<", 1),), groups[0])] + [((("=", stack),), groups[stack]) for stack in range(1, cap)]
+                        + [(((">", cap - 1),), groups[cap])])
+    else:
+        out["ap"] = [(((">", stack),), -value) for stack in range(cap)]
+    out["moves"] = [[(-stack, (("=", stack),)) for stack in range(1, cap + 1)] for _level in reader["levels"]]
+    return out
+
+
+def _trap_counters(marks: Dict[int, Dict[str, Any]], known: Set[Any], by_id, stacks, givers
+                   ) -> Dict[int, Dict[str, Any]]:
+    """{spell: the counter it reads}, the stacks a trap's hit leaves on its caster that a known spell reads and takes off when cast; each placed mark gets the step its hit makes on them."""
+    read_on: Dict[int, Dict[str, Any]] = {}
+    for spell_id, mark in marks.items():
+        if not mark.get("placed"):
+            continue
+        children = [(_value(effect), (effect.get("dice") or {}).get("max"))
+                    for level in by_id[spell_id]["levels"] for effect in _now(level)
+                    if effect.get("effect_id") == PLACES_A_TRAP]
+        reached = {}
+        for child, grade in children:
+            level = next((level for level in (by_id.get(child) or {}).get("levels") or []
+                          if level.get("grade") == grade), None)
+            for counter, gates in _run_on_the_caster(level or {}, by_id):
+                reached.setdefault(counter, set()).add(gates)
+        steps = {}
+        for counter, gates in sorted(reached.items()):
+            if len(gates) != 1:
+                raise SystemExit("spell %s: its trap runs spell %s in several caster states" % (spell_id, counter))
+            readers = [(reader, kind) for reader in sorted(known) if reader in by_id and _resets(by_id[reader], counter)
+                       for kind in [_stacking(by_id[counter], reader)] if kind]
+            if not readers:
+                continue
+            if len(readers) > 1:
+                raise SystemExit("spell %s: spells %s read its stacks" % (counter, [found for found, _kind in readers]))
+            (reader, kind), = readers
+            name = by_id[reader].get("name_en")
+            unexplained = [state for state in next(iter(gates)) if name not in givers.get(state, ())]
+            if unexplained:
+                raise SystemExit("spell %s: its trap runs spell %s in caster states %s no spell named %s gives"
+                                 % (spell_id, counter, unexplained, name))
+            read_on[reader] = _read_counter(by_id[reader], counter, kind, stacks)
+            steps[counter] = [(1, (("<", kind[2]),))]
+        if steps:
+            mark["steps"] = steps
+    return read_on
+
+
 def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]], game_version: str,
          known_by_class: Mapping[str, Set[Any]], waiting: Mapping[int, Mapping[int, str]],
-         elements: Mapping[int, str], casting, placed: Optional[Mapping[int, List[int]]] = None
-         ) -> Dict[str, Dict[str, Any]]:
-    """{class: {'marks': {spell: what it leaves, or the mark its hit rides}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove}}; waiting is CONDITIONAL_ROWS, placed {trap spell: the rows of its hit}."""
+         elements: Mapping[int, str], casting, placed: Optional[Mapping[int, List[int]]] = None,
+         stacks: Optional[Mapping[int, List[List[int]]]] = None) -> Dict[str, Dict[str, Any]]:
+    """{class: {'marks': {spell: what it leaves, or the mark its hit rides}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove, 'counters': {spell: the counter a trap's hit raises and its cast reads}}}; waiting is CONDITIONAL_ROWS, placed {trap spell: the rows of its hit}, stacks {spell: the rows of each of its Stack groups}."""
     if game_version not in MARK_VERSIONS:
         return {}
     by_id = {spell.get("ankama_id"): spell for spell in all_spells}
+    givers = None
     out: Dict[str, Dict[str, Any]] = {}
     for class_name, book in books.items():
         marks, removes = {}, {}
@@ -316,9 +431,16 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
             if rides in laid:
                 marks[spell_id] = {"trigger": labels.pop(), "rows": sorted(waiting[spell_id]), "hits": RIDER_HITS,
                                    "rides": rides}
+        read_on = {}
+        if laid:
+            if givers is None:
+                givers = _givers(all_spells)
+            read_on = _trap_counters(marks, book & known_by_class[class_name], by_id, stacks or {}, givers)
         if marks:
             known = known_by_class[class_name]
             removing = sorted(set().union(*removes.values()) - known)
             out[class_name] = {"marks": marks, "removes": removes,
                                "casts": [_cast_entry(by_id[spell_id], casting) for spell_id in removing]}
+            if read_on:
+                out[class_name]["counters"] = read_on
     return out

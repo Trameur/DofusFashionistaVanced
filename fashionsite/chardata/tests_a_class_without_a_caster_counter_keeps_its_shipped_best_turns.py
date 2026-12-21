@@ -18,17 +18,24 @@ def _classes(game_version):
 
 class OnlyAClassSteppingACounterCarriesOneTests(SimpleTestCase):
 
-    def test_the_bellaphone_alone_carries_a_caster_counter(self):
+    def test_the_bellaphone_and_the_sram_alone_carry_a_caster_counter(self):
         for game_version in VERSIONS:
             carrying = {char_class for char_class in _classes(game_version)
                         if turn_counters(castable_spells(char_class, TOP_LEVEL, game_version))}
             with self.subTest(game_version=game_version):
-                self.assertEqual({'Bellaphone'}, carrying)
+                self.assertEqual({'Bellaphone', 'Sram'}, carrying)
+
+    def test_the_sram_reads_its_trap_counters_on_pitfall_and_perfidy_alone(self):
+        for game_version in VERSIONS:
+            with self.subTest(game_version=game_version):
+                self.assertEqual(['Perfidy', 'Pitfall'], sorted(
+                    castable.name for castable in castable_spells('Sram', TOP_LEVEL, game_version)
+                    if castable.counter or castable.counter_moves or getattr(castable, 'counter_views', None)))
 
     def test_no_other_class_casts_a_spell_reading_or_stepping_one(self):
         for game_version in VERSIONS:
             for char_class in _classes(game_version):
-                if char_class == 'Bellaphone':
+                if char_class in ('Bellaphone', 'Sram'):
                     continue
                 with self.subTest(game_version=game_version, char_class=char_class):
                     self.assertEqual([], [castable.name for castable in
