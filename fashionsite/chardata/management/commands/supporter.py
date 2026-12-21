@@ -5,16 +5,14 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-import datetime
-
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
 
 from chardata import supporters
 
 
 class Command(BaseCommand):
     help = ('Flag an account as a supporter after a donation, remove the flag, or list them. '
+            'add on an account already flagged adds its coffees. '
             'add and remove change nothing unless --go is given. Prints public names only.')
 
     def add_arguments(self, parser):
@@ -22,7 +20,13 @@ class Command(BaseCommand):
         parser.add_argument('account', nargs='?', default='',
                             help='Name as the site shows it, or #<user id>.')
         parser.add_argument('--since', default='',
-                            help='Day the support started, YYYY-MM-DD. Today by default.')
+                            help='Day the support started, YYYY-MM-DD. Today by default. '
+                                 'A flagged account keeps its earliest day.')
+        coffees = parser.add_mutually_exclusive_group()
+        coffees.add_argument('--coffees', default='',
+                             help='Set the total number of coffees to this.')
+        coffees.add_argument('--add-coffees', default='',
+                             help='Add this many coffees. One by default.')
         parser.add_argument('--go', action='store_true',
                             help='Really change the flag. Without it the command only says what it would do.')
 
@@ -40,26 +44,43 @@ class Command(BaseCommand):
             self._remove(user, name, options['go'])
 
     def _since(self, text):
-        if not text:
+        try:
+            return supporters.donation_day(text)
+        except ValueError:
+            raise CommandError('--since takes a date as YYYY-MM-DD, from %s to today.'
+                               % supporters.EARLIEST_DAY)
+
+    def _count(self, options, key):
+        if not options[key]:
             return None
         try:
-            since = datetime.date.fromisoformat(text)
+            return supporters.coffee_count(options[key])
         except ValueError:
-            raise CommandError('--since takes a date as YYYY-MM-DD.')
-        if since > timezone.localdate():
-            raise CommandError('--since cannot be in the future.')
-        return since
+            raise CommandError('--%s takes a whole number from 1 to %d.'
+                               % (key.replace('_', '-'), supporters.MAX_COFFEES))
 
     def _add(self, user, name, options):
         since = self._since(options['since'])
+        coffees = self._count(options, 'coffees')
+        add = self._count(options, 'add_coffees')
         if not options['go']:
-            self.stdout.write('%s would be flagged as a supporter. Run again with --go.' % name)
+            if coffees:
+                change = 'set to %d coffees' % coffees
+            else:
+                change = 'given %d more coffees' % (add or 1)
+            self.stdout.write('%s would be flagged as a supporter, or %s if already flagged. '
+                              'Run again with --go.' % (name, change))
             return
-        row, created = supporters.flag(user, since)
+        row, created = supporters.flag(user, since, coffees=coffees, add=add)
         if created:
-            self.stdout.write(self.style.SUCCESS('%s is a supporter since %s.' % (name, row.since)))
+            self.stdout.write(self.style.SUCCESS('%s is a supporter since %s, %d coffees.'
+                                                 % (name, row.since, row.coffees)))
         else:
-            self.stdout.write('%s was already a supporter, since %s.' % (name, row.since))
+            self.stdout.write(self.style.SUCCESS('%s was already a supporter, since %s: now %d coffees.'
+                                                 % (name, row.since, row.coffees)))
+        if row.capped:
+            self.stdout.write(self.style.WARNING('The total stopped at the cap of %d: the coffees '
+                                                 'past it are not counted.' % supporters.MAX_COFFEES))
 
     def _remove(self, user, name, go):
         if not go:
@@ -73,9 +94,15 @@ class Command(BaseCommand):
     def _list(self):
         rows = supporters.listing()
         for user_id, name, row in rows:
-            flags = [] if row.show_badge else ['badge hidden']
+            if user_id is None:
+                flags = ['no account']
+            else:
+                flags = [] if row.show_badge else ['badge hidden']
+                if row.show_on_list:
+                    flags.append('name on the list')
             if row.until is not None:
                 flags.append('until %s' % row.until)
-            self.stdout.write('%d\t%s\tsince %s%s' % (user_id, name, row.since,
-                                                      ('\t' + ', '.join(flags)) if flags else ''))
+            self.stdout.write('%s\t%s\t%d coffees\tsince %s%s' % (
+                user_id if user_id is not None else '-', name or 'Anonymous', row.coffees, row.since,
+                ('\t' + ', '.join(flags)) if flags else ''))
         self.stdout.write('%d supporters.' % len(rows))

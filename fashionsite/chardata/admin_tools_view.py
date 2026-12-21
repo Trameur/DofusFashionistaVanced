@@ -175,6 +175,9 @@ def admin_tools(request, char_id=0):
         context['ad_config'] = _ad_form()
     elif tab == 'supporters':
         context['supporters'] = supporters.listing()
+        context['max_coffees'] = supporters.MAX_COFFEES
+        context['earliest_day'] = supporters.EARLIEST_DAY
+        context['today'] = timezone.localdate()
 
     pending = (context['stats']['reports_pending'] if tab == 'moderation'
                else _pending_report_count())
@@ -394,23 +397,60 @@ def admin_ads_action(request):
 
 @require_POST
 def admin_supporter_action(request):
-    """Flag or unflag a supporter. action = add | remove, account = name the site shows or #<user id>."""
+    """Note a donation. action = add | set | remove for an account (name the site shows or #<user id>),
+    anonymous for a donor without one (coffees and since only), link to move such an entry (entry)
+    onto an account, remove_entry to drop it."""
     _require_admin(request)
+    action = request.POST.get('action')
+    if action not in ('add', 'set', 'remove', 'anonymous', 'link', 'remove_entry'):
+        return JsonResponse({'error': 'Unknown action'}, status=400)
+    coffees = None
+    if action in ('add', 'set', 'anonymous'):
+        try:
+            coffees = supporters.coffee_count(request.POST.get('coffees')
+                                              or ('' if action == 'set' else '1'))
+        except ValueError:
+            return JsonResponse({'error': 'Coffees: a whole number from 1 to %d.' % supporters.MAX_COFFEES},
+                                status=400)
+    if action == 'anonymous':
+        try:
+            since = supporters.donation_day(request.POST.get('since'))
+        except ValueError:
+            return JsonResponse({'error': 'Date: YYYY-MM-DD, from %s to today.' % supporters.EARLIEST_DAY}, status=400)
+        row, _created = supporters.credit(coffees, since)
+        return JsonResponse({'success': True, 'action': action, 'entry': row.pk,
+                             'coffees': row.coffees, 'since': row.since.isoformat()})
+    entry = None
+    if action in ('link', 'remove_entry'):
+        posted = request.POST.get('entry') or ''
+        if not (posted.isdecimal() and len(posted) <= 18):
+            return JsonResponse({'error': 'Unknown entry'}, status=404)
+        entry = int(posted)
+    if action == 'remove_entry':
+        if not supporters.remove_anonymous(entry):
+            return JsonResponse({'error': 'Unknown entry'}, status=404)
+        return JsonResponse({'success': True, 'action': action, 'entry': entry})
     user = supporters.find_account(request.POST.get('account'))
     if user is None:
         return JsonResponse({'error': 'No account with that name. Give the name the site shows, or #<user id>.'},
                             status=404)
-    action = request.POST.get('action')
-    if action == 'add':
-        row, _created = supporters.flag(user)
-        since = row.since.isoformat()
+    row = None
+    if action == 'link':
+        row = supporters.link_entry(entry, user)
+        if row is None:
+            return JsonResponse({'error': 'Unknown entry'}, status=404)
     elif action == 'remove':
         supporters.unflag(user)
-        since = None
+    elif action == 'set':
+        row, _created = supporters.set_coffees(user, coffees)
     else:
-        return JsonResponse({'error': 'Unknown action'}, status=400)
+        row, _created = supporters.credit(coffees, user=user)
+    since = row.since.isoformat() if row else None
+    total = row.coffees if row else None
+    capped = row.capped if row else False
     return JsonResponse({'success': True, 'user_id': user.pk, 'action': action,
-                         'name': supporters.public_name(user), 'since': since})
+                         'name': supporters.public_name(user), 'since': since, 'coffees': total,
+                         'capped': capped, 'cap': supporters.MAX_COFFEES})
 
 
 @require_POST

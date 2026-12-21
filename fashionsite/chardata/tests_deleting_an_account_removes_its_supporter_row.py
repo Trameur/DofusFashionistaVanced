@@ -17,3 +17,12 @@ class DeletingAnAccountRemovesItsSupporterRowTests(TestCase):
             Supporter.objects.create(user=user, since=datetime.date(2026, 12, 1))
         destroy_account(leaving.pk)
         self.assertEqual([staying.pk], list(Supporter.objects.values_list('user_id', flat=True)))
+
+    def test_the_named_list_entry_goes_and_entries_without_an_account_stay(self):
+        leaving = User.objects.create_user('Elmleaf', 'elm@example.test', 'pw-42-solid')
+        Supporter.objects.create(user=leaving, since=datetime.date(2026, 12, 1), coffees=6,
+                                 show_on_list=True)
+        Supporter.objects.create(user=None, since=datetime.date(2026, 12, 2), coffees=2)
+        destroy_account(leaving.pk)
+        self.assertEqual([(None, 2)], list(Supporter.objects.values_list('user_id', 'coffees')))
+        self.assertNotIn('Elmleaf', self.client.get('/supporters/').content.decode('utf-8'))

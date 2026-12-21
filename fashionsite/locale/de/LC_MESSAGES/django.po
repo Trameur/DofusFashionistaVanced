@@ -11585,19 +11585,6 @@ msgstr "Unterstützer seit %(date)s"
 msgid "Show the Supporter badge next to my name"
 msgstr "Das Unterstützer-Abzeichen neben meinem Namen zeigen"
 
-#: chardata/templates/chardata/support.html
-msgid "Supporter badge"
-msgstr "Unterstützer-Abzeichen"
-
-#: chardata/templates/chardata/support.html
-#, python-format
-msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. You can hide it in your settings."
-msgstr "Jede Spende, egal wie hoch, bringt dir ein Unterstützer-Abzeichen neben deinem Namen auf deinem Profil, deinen Builds und deinen Kommentaren. Schick mir dafür deinen Namen auf der Seite privat: in einer privaten Ko-fi-Nachricht oder über das <a href=\"%(contact)s\">Kontaktformular</a>. Du kannst es in deinen Einstellungen ausblenden."
-
-#: chardata/templates/chardata/privacy.html
-msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
-msgstr "<b>Unterstützer-Abzeichen.</b> Wenn Sie spenden und das Abzeichen wünschen, speichern wir, dass Ihr Konto ein Unterstützer ist, und den Tag, an dem es begann, sonst nichts: nie den Betrag, Ihre Ko-fi- oder Zahlungsdaten oder eine Transaktionsnummer. Sie können das Abzeichen in Ihren Einstellungen ausblenden, und es wird mit Ihrem Konto gelöscht."
-
 #: chardata/templates/chardata/solution.html
 msgid "Share as a card"
 msgstr "Als Karte teilen"
@@ -11645,6 +11632,44 @@ msgstr "Die Karte ist noch nicht fertig, versuch es gleich noch einmal."
 #, python-format
 msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
 msgstr "Klick zuerst auf „%(button)s“ und lade die Seite neu: Nur ein geteiltes Build hat eine Karte."
+
+#: chardata/templates/chardata/supporters.html
+#: chardata/templates/chardata/support.html
+msgid "Supporters"
+msgstr "Unterstützer"
+
+#: chardata/templates/chardata/supporters.html
+msgid "A big thank you to everyone who offered a coffee: they pay for the server and keep the site free for everyone."
+msgstr "Ein großes Dankeschön an alle, die einen Kaffee spendiert haben: dank ihnen ist der Server bezahlt und die Seite bleibt für alle kostenlos."
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "%(counter)s coffee"
+msgid_plural "%(counter)s coffees"
+msgstr[0] "%(counter)s Kaffee"
+msgstr[1] "%(counter)s Kaffees"
+
+#: chardata/templates/chardata/supporters.html
+msgid "Nobody on the list yet."
+msgstr "Noch niemand auf der Liste."
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "Names stay hidden unless their owner chooses to show them in their settings. Want to join them? Everything is on the <a href=\"%(support)s\">support page</a>."
+msgstr "Namen bleiben verborgen, außer ihr Inhaber zeigt sie in seinen Einstellungen. Lust, dabei zu sein? Alles steht auf der <a href=\"%(support)s\">Unterstützungsseite</a>."
+
+#: chardata/templates/chardata/user_settings.html
+msgid "Show my name on the supporters list, next to my number of coffees"
+msgstr "Meinen Namen auf der Unterstützerliste zeigen, neben der Zahl meiner Kaffees"
+
+#: chardata/templates/chardata/support.html
+#, python-format
+msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. Every coffee also counts on the <a href=\"%(list)s\">supporters list</a>, where you stay Anonymous unless you choose to show your name. You can hide the badge or show your name in your settings. To stay fully anonymous on the site, hide the badge too."
+msgstr "Jede Spende, egal wie hoch, bringt dir ein Unterstützer-Abzeichen neben deinem Namen auf deinem Profil, deinen Builds und deinen Kommentaren. Schick mir dafür deinen Namen auf der Seite privat: in einer privaten Ko-fi-Nachricht oder über das <a href=\"%(contact)s\">Kontaktformular</a>. Jeder Kaffee zählt auch auf der <a href=\"%(list)s\">Unterstützerliste</a>, wo du anonym bleibst, außer du entscheidest dich, deinen Namen zu zeigen. In deinen Einstellungen kannst du das Abzeichen ausblenden oder deinen Namen zeigen. Um auf der Seite ganz anonym zu bleiben, blende auch das Abzeichen aus."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Supporters.</b> If you donate, we note by hand the number of coffees offered, as Ko-fi shows it, and the day the support started, nothing else: never your Ko-fi or payment details, nor a transaction number. If you ask for the badge, this note is tied to your account; otherwise it carries no name. The supporters list shows you as Anonymous unless you choose to show your name. You can hide the badge or your name in your settings, and the note is deleted with your account."
+msgstr "<b>Unterstützer.</b> Wenn Sie spenden, notieren wir von Hand die Zahl der spendierten Kaffees, wie Ko-fi sie anzeigt, und den Tag, an dem die Unterstützung begann, sonst nichts: nie Ihre Ko-fi- oder Zahlungsdaten oder eine Transaktionsnummer. Wenn Sie das Abzeichen wünschen, ist diese Notiz mit Ihrem Konto verknüpft; sonst trägt sie keinen Namen. Die Unterstützerliste zeigt Sie als Anonym, außer Sie entscheiden sich, Ihren Namen zu zeigen. Sie können das Abzeichen oder Ihren Namen in Ihren Einstellungen ausblenden, und die Notiz wird mit Ihrem Konto gelöscht."
 
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."

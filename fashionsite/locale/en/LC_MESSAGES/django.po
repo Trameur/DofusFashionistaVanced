@@ -10549,19 +10549,6 @@ msgstr ""
 msgid "Show the Supporter badge next to my name"
 msgstr ""
 
-#: chardata/templates/chardata/support.html
-msgid "Supporter badge"
-msgstr ""
-
-#: chardata/templates/chardata/support.html
-#, python-format
-msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. You can hide it in your settings."
-msgstr ""
-
-#: chardata/templates/chardata/privacy.html
-msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
-msgstr ""
-
 #: chardata/templates/chardata/solution.html
 msgid "Share as a card"
 msgstr ""
@@ -10608,6 +10595,44 @@ msgstr ""
 #: chardata/templates/chardata/solution.html
 #, python-format
 msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
+msgstr ""
+
+#: chardata/templates/chardata/supporters.html
+#: chardata/templates/chardata/support.html
+msgid "Supporters"
+msgstr ""
+
+#: chardata/templates/chardata/supporters.html
+msgid "A big thank you to everyone who offered a coffee: they pay for the server and keep the site free for everyone."
+msgstr ""
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "%(counter)s coffee"
+msgid_plural "%(counter)s coffees"
+msgstr[0] ""
+msgstr[1] ""
+
+#: chardata/templates/chardata/supporters.html
+msgid "Nobody on the list yet."
+msgstr ""
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "Names stay hidden unless their owner chooses to show them in their settings. Want to join them? Everything is on the <a href=\"%(support)s\">support page</a>."
+msgstr ""
+
+#: chardata/templates/chardata/user_settings.html
+msgid "Show my name on the supporters list, next to my number of coffees"
+msgstr ""
+
+#: chardata/templates/chardata/support.html
+#, python-format
+msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. Every coffee also counts on the <a href=\"%(list)s\">supporters list</a>, where you stay Anonymous unless you choose to show your name. You can hide the badge or show your name in your settings. To stay fully anonymous on the site, hide the badge too."
+msgstr ""
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Supporters.</b> If you donate, we note by hand the number of coffees offered, as Ko-fi shows it, and the day the support started, nothing else: never your Ko-fi or payment details, nor a transaction number. If you ask for the badge, this note is tied to your account; otherwise it carries no name. The supporters list shows you as Anonymous unless you choose to show your name. You can hide the badge or your name in your settings, and the note is deleted with your account."
 msgstr ""
 
 #~ msgid "This game has no exos: they are left out."

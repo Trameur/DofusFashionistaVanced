@@ -161,6 +161,7 @@ urlpatterns = [
     re_path(r'^about/', views.about, name='about'),
     re_path(r'^faq/', views.faq, name='faq'),
     re_path(r'^support/', views.support, name='support'),
+    re_path(r'^supporters/$', views.supporters_list, name='supporters'),
     re_path(r'^license/', views.license_page, name='license_page'),
     re_path(r'^privacy/', views.privacy, name='privacy'),
     re_path(r'^contact/thankyou/', contact_view.thankyou, name='thankyou'),

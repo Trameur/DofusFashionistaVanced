@@ -433,6 +433,7 @@
     root.addEventListener('submit', function (e) {
         if (e.target.id === 'admin-ads-form') { e.preventDefault(); saveAds(e.target); }
         if (e.target.id === 'admin-supporter-form') { e.preventDefault(); saveSupporter(e.target, e.submitter); }
+        if (e.target.id === 'admin-anonymous-form') { e.preventDefault(); saveSupporter(e.target, e.submitter); }
     });
 
     function moderate(btn) {
@@ -472,34 +473,102 @@
             .catch(function () { status.textContent = 'save failed'; });
     }
 
-    var supporterNote = '';
+    var supporterNote = null;
     listeners.push(function (panel) {
-        var note = panel.querySelector('#admin-supporter-status');
-        if (note && supporterNote) { note.textContent = supporterNote; supporterNote = ''; }
+        if (!supporterNote) { return; }
+        var note = panel.querySelector('#' + supporterNote.id);
+        if (note) { note.textContent = supporterNote.text; }
+        supporterNote = null;
     });
 
-    function saveSupporter(form, button) {
-        var status = document.getElementById('admin-supporter-status');
-        var body = new URLSearchParams(new FormData(form));
-        body.append('action', button ? button.value : 'add');
+    function supporterDone(data) {
+        return supporterResult(data) + (data.capped
+            ? ', stopped at the cap of ' + data.cap + ': the coffees past it are not counted' : '');
+    }
+
+    function supporterResult(data) {
+        if (data.action === 'anonymous') {
+            return 'added an anonymous entry, ' + data.coffees + ' coffees';
+        }
+        if (data.action === 'remove_entry') { return 'anonymous entry removed'; }
+        if (data.action === 'link') {
+            return 'entry moved onto ' + data.name + ' (#' + data.user_id + '): ' + data.coffees + ' coffees';
+        }
+        var who = data.name + ' (#' + data.user_id + ')';
+        if (data.action === 'remove') { return 'flag removed from ' + who; }
+        return who + ': ' + data.coffees + ' coffees';
+    }
+
+    var supporterBusy = false;
+
+    function lockSupporters(busy) {
+        supporterBusy = busy;
+        root.querySelectorAll('.admin-panel[data-panel="supporters"] button').forEach(function (b) {
+            b.disabled = busy;
+        });
+    }
+
+    function reloadSupporters(st, status, text) {
+        supporterNote = {id: status.id, text: text};
+        status.textContent = text;
+        delete cache[keyOf(st)];
+        if (state.tab === st.tab) { load(state, false); } else { delete panelOf(st.tab).dataset.key; }
+    }
+
+    function postSupporter(body, status) {
+        if (supporterBusy) { return; }
+        var st = state;
+        lockSupporters(true);
         body.append('csrfmiddlewaretoken', csrf);
         status.textContent = 'saving';
         fetch(root.dataset.supporterUrl, {method: 'POST', headers: {'X-CSRFToken': csrf}, body: body,
                                            credentials: 'same-origin'})
             .then(function (r) { return r.json(); })
             .then(function (data) {
+                lockSupporters(false);
                 if (data && data.success) {
-                    supporterNote = (data.action === 'add' ? 'flagged ' : 'flag removed from ')
-                        + data.name + ' (#' + data.user_id + ')';
-                    status.textContent = supporterNote;
-                    delete cache[keyOf(state)];
-                    load(state, false);
+                    reloadSupporters(st, status, supporterDone(data));
                 } else {
                     status.textContent = (data && data.error) || 'save failed';
                 }
-            })
-            .catch(function () { status.textContent = 'save failed'; });
+            }, function () {
+                lockSupporters(false);
+                reloadSupporters(st, status, 'answer lost, check the list before retrying');
+            });
     }
+
+    function saveSupporter(form, button) {
+        if (supporterBusy) { return; }
+        var status = form.querySelector('.admin-ads-status');
+        var body = new URLSearchParams(new FormData(form));
+        var action = button ? button.value : (form.id === 'admin-anonymous-form' ? 'anonymous' : 'add');
+        if (action === 'remove' && !window.confirm('Remove the flag of ' + body.get('account')
+                + '? Its badge, its place on the list, its coffee count and its date are lost.')) { return; }
+        body.append('action', action);
+        postSupporter(body, status);
+    }
+
+    root.addEventListener('click', function (e) {
+        var link = e.target.closest('.admin-supporter-link');
+        if (link) {
+            var account = window.prompt('Name the site shows, or #user id');
+            if (!account || !window.confirm('Move ' + link.dataset.coffees + ' coffees (since '
+                    + link.dataset.since + ') onto ' + account
+                    + '? The anonymous entry is deleted.')) { return; }
+            var linkBody = new URLSearchParams();
+            linkBody.append('action', 'link');
+            linkBody.append('entry', link.dataset.entry);
+            linkBody.append('account', account);
+            postSupporter(linkBody, document.getElementById('admin-anonymous-status'));
+            return;
+        }
+        var drop = e.target.closest('.admin-supporter-drop');
+        if (!drop || !window.confirm('Remove this anonymous entry?')) { return; }
+        var body = new URLSearchParams();
+        body.append('action', 'remove_entry');
+        body.append('entry', drop.dataset.entry);
+        postSupporter(body, document.getElementById('admin-anonymous-status'));
+    });
 
     var tipEl = document.createElement('div');
     tipEl.className = 'admin-tip';

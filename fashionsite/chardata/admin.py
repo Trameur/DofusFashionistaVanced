@@ -105,6 +105,6 @@ class SolutionGenerationAdmin(admin.ModelAdmin):
 
 @admin.register(Supporter)
 class SupporterAdmin(admin.ModelAdmin):
-    list_display = ('user', 'since', 'until', 'show_badge', 'show_on_list')
+    list_display = ('user', 'coffees', 'since', 'until', 'show_badge', 'show_on_list')
     search_fields = ('user__useralias__alias',)
     raw_id_fields = ('user',)

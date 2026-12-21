@@ -537,10 +537,12 @@ class SupportClick(models.Model):
 
 
 class Supporter(models.Model):
-    """An account flagged by hand after a donation; no amount is ever stored."""
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='supporter')
+    """A donation noted by hand: an account, or no account for a donor who has none."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='supporter',
+                                null=True, blank=True)
     since = models.DateField()
     until = models.DateField(null=True, blank=True)
+    coffees = models.PositiveIntegerField(default=1)
     show_badge = models.BooleanField(default=True)
     show_on_list = models.BooleanField(default=False)
 

@@ -197,6 +197,17 @@ def support(request, char_id=0):
                          'support_links': support_links})
 
 
+def supporters_list(request, char_id=0):
+    from chardata.supporters import thanks_list
+    return set_response(request,
+                        'chardata/supporters.html',
+                        {'request': request,
+                         'user': request.user,
+                         'canonical_path': version_free_canonical('supporters'),
+                         'char_id': char_id,
+                         'entries': thanks_list()})
+
+
 DONATION_SOURCES = frozenset({'support', 'solution', 'footer'})
 
 

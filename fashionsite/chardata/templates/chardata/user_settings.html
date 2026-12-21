@@ -60,6 +60,8 @@
                 <div class="advanced-options-field setup-more-field">
                     <input type="hidden" name="supporter_badge" value="0">
                     <label><input type="checkbox" name="supporter_badge" value="1" data-site-checked="true"{% if supporter.show_badge %} checked{% endif %} autocomplete="off"> {% trans "Show the Supporter badge next to my name" %}</label>
+                    <input type="hidden" name="supporter_list" value="0">
+                    <label><input type="checkbox" name="supporter_list" value="1" data-site-checked="false"{% if supporter.show_on_list %} checked{% endif %} autocomplete="off"> {% trans "Show my name on the supporters list, next to my number of coffees" %}</label>
                 </div>
             </div>
             {% endif %}

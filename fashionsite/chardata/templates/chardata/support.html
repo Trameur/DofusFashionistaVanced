@@ -50,9 +50,10 @@
             </a>
             {% endfor %}
         </div>
-        <div class="support-section-title">{% trans "Supporter badge" %}</div>
+        <div class="support-section-title">{% trans "Supporters" %}</div>
         {% game_url 'contact' as contact_url %}
-        <p>{% blocktrans with contact=contact_url %}Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href="{{ contact }}">contact form</a>. You can hide it in your settings.{% endblocktrans %}</p>
+        {% game_url 'supporters' as list_url %}
+        <p>{% blocktrans with contact=contact_url list=list_url %}Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href="{{ contact }}">contact form</a>. Every coffee also counts on the <a href="{{ list }}">supporters list</a>, where you stay Anonymous unless you choose to show your name. You can hide the badge or show your name in your settings. To stay fully anonymous on the site, hide the badge too.{% endblocktrans %}</p>
         {% endif %}
 
         <div class="support-section-title">{% trans "Free ways to help" %}</div>

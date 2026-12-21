@@ -110,6 +110,11 @@ html.fm-modern.fm-dark .admin-tools, html.fm-enhanced.fm-dark .admin-tools { --a
     border: 1px solid var(--ad-line); background: transparent; color: inherit; }
 .admin-ads-actions { display: flex; align-items: center; gap: 10px; }
 .admin-ads-status { font-size: 0.85em; color: var(--ad-muted); }
+.admin-supporter-fields { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.admin-supporter-fields .admin-ads-slot { flex: 1 1 200px; }
+.admin-supporter-fields .admin-supporter-count { flex: 0 1 120px; }
+.admin-supporter-actions { flex-wrap: wrap; }
+#admin-anonymous-form { margin-bottom: 18px; }
 .admin-cache { font-size: 0.9em; padding: 8px 12px; border-radius: 6px; border-left: 3px solid; background: var(--ad-wash); }
 .admin-cache-ok { border-color: var(--ad-s3); }
 .admin-cache-bad { border-color: #c0562a; }

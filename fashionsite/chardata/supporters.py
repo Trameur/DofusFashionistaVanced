@@ -5,20 +5,23 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Accounts flagged by hand after a donation, and the badge they show.
+"""Donations noted by hand, the badge they give and the public thanks list.
 
-Only a flag and dates are kept: no amount, no Ko-fi address, no transaction.
+Only a coffee count and dates are kept: no Ko-fi address, no payment detail, no transaction.
 """
+import datetime
 import re
 
+from django.db import transaction
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 from chardata.models import Supporter, UserAlias, public_handle
-from chardata.public_name import looks_like_an_address
+from chardata.public_name import default_public_names, folded_name, looks_like_an_address
 
-_HANDLE = re.compile(r'^player(\d+)$', re.IGNORECASE)
-_ID = re.compile(r'^#(\d+)$')
+_HANDLE = re.compile(r'^player(\d{1,18})$', re.IGNORECASE)
+_ID = re.compile(r'^#(\d{1,18})$')
 
 
 def _active():
@@ -55,18 +58,18 @@ def own_row(user):
     return _active().filter(user_id=user.pk).first()
 
 
-def _shown_name(user, alias):
-    if alias:
-        return alias
-    if looks_like_an_address(user.username):
-        return public_handle(user.pk)
-    return user.username
+def _shown_names(users):
+    """The public name of each account by user id: its alias, else its default public name."""
+    names = {user_id: alias for user_id, alias in
+             UserAlias.objects.filter(user_id__in=[user.pk for user in users])
+             .values_list('user_id', 'alias') if alias}
+    names.update(default_public_names([user for user in users if user.pk not in names]))
+    return names
 
 
 def public_name(user):
-    """The name the site shows for the account, with the Player handle in place of an address."""
-    alias = UserAlias.objects.filter(user_id=user.pk).values_list('alias', flat=True).first()
-    return _shown_name(user, alias)
+    """The name the site shows for the account, with the Player handle in place of a private username."""
+    return _shown_names([user])[user.pk]
 
 
 def find_account(text):
@@ -95,14 +98,98 @@ def find_account(text):
     return None
 
 
-def flag(user, since=None):
-    """Makes the account a supporter for good; returns (row, created)."""
-    since = since or timezone.localdate()
-    row, created = Supporter.objects.get_or_create(user=user, defaults={'since': since})
-    if not created and row.until is not None:
-        row.until = None
-        row.save(update_fields=['until'])
+MAX_COFFEES = 100000
+EARLIEST_DAY = datetime.date(2015, 1, 1)
+
+
+def coffee_count(text):
+    """A posted or typed number of coffees, from 1 to MAX_COFFEES; ValueError otherwise."""
+    count = int(str(text).strip())
+    if not 1 <= count <= MAX_COFFEES:
+        raise ValueError(text)
+    return count
+
+
+def donation_day(text):
+    """A posted or typed day, None when empty; ValueError before EARLIEST_DAY or in the future."""
+    text = (text or '').strip()
+    if not text:
+        return None
+    day = datetime.date.fromisoformat(text)
+    if not EARLIEST_DAY <= day <= timezone.localdate():
+        raise ValueError(text)
+    return day
+
+
+def credit(coffees, on=None, user=None, entry=None):
+    """Adds `coffees` given on the day `on` (today by default); returns (row, created).
+
+    With an account, to its row, created if needed and back for good if it had ended; with
+    `entry`, to that anonymous entry; with neither, to a new anonymous entry. The row keeps
+    the earliest day. `row.capped` says the total stopped at MAX_COFFEES.
+    """
+    on = on or timezone.localdate()
+    with transaction.atomic():
+        if user is not None:
+            row, created = (Supporter.objects.select_for_update()
+                            .get_or_create(user=user, defaults={'since': on, 'coffees': coffees}))
+        elif entry is not None:
+            row, created = Supporter.objects.select_for_update().get(pk=entry, user__isnull=True), False
+        else:
+            row, created = add_anonymous(coffees, on), True
+        row.capped = not created and row.coffees + coffees > MAX_COFFEES
+        if not created:
+            row.coffees = min(MAX_COFFEES, row.coffees + coffees)
+            row.since = min(row.since, on)
+            row.until = None
+            row.save(update_fields=['coffees', 'since', 'until'])
     return row, created
+
+
+def set_coffees(user, coffees, since=None):
+    """Sets the account's total, flagging it if needed and keeping the earliest day; returns (row, created)."""
+    since = since or timezone.localdate()
+    with transaction.atomic():
+        row, created = (Supporter.objects.select_for_update()
+                        .get_or_create(user=user, defaults={'since': since, 'coffees': coffees}))
+        row.capped = False
+        if not created:
+            row.coffees = coffees
+            row.since = min(row.since, since)
+            row.until = None
+            row.save(update_fields=['coffees', 'since', 'until'])
+    return row, created
+
+
+def flag(user, since=None, coffees=None, add=None):
+    """Notes a donation from the account: sets the total to `coffees`, else credits `add` or one coffee."""
+    if coffees:
+        return set_coffees(user, coffees, since)
+    return credit(add or 1, since, user=user)
+
+
+def add_anonymous(coffees, since=None):
+    """A donation from someone without an account: a count and a date, never a badge or a name."""
+    return Supporter.objects.create(user=None, coffees=coffees,
+                                    since=since or timezone.localdate(),
+                                    show_badge=False, show_on_list=False)
+
+
+def link_entry(entry, user):
+    """Moves an anonymous entry's coffees onto the account and deletes the entry; the account's row, or None."""
+    with transaction.atomic():
+        row = Supporter.objects.select_for_update().filter(pk=entry, user__isnull=True).first()
+        if row is None:
+            return None
+        account_row, _created = credit(row.coffees, row.since, user=user)
+        row.delete()
+    return account_row
+
+
+def remove_anonymous(row_id):
+    """Removes an entry without an account; True when there was one."""
+    deleted, _rows = Supporter.objects.filter(pk=row_id, user__isnull=True).delete()
+    return bool(deleted)
 
 
 def unflag(user):
@@ -111,10 +198,47 @@ def unflag(user):
     return bool(deleted)
 
 
+_LIST_ORDER = ('-coffees', 'since', 'pk')
+
+
 def listing():
-    """Every flagged account, oldest first, as (user id, public name, row)."""
-    rows = list(Supporter.objects.select_related('user').order_by('since', 'user_id'))
-    aliases = dict(UserAlias.objects.filter(user_id__in=[row.user_id for row in rows])
-                   .values_list('user_id', 'alias'))
-    return [(row.user_id, _shown_name(row.user, aliases.get(row.user_id)), row)
+    """Every row, most coffees first, as (user id, public name, row); no account gives (None, None, row)."""
+    rows = list(Supporter.objects.select_related('user').order_by(*_LIST_ORDER))
+    names = _shown_names([row.user for row in rows if row.user_id])
+    return [(row.user_id, names.get(row.user_id), row) for row in rows]
+
+
+def _with_a_profile(users, names):
+    """The ids whose shown name opens their own profile, by the rule of profile_view._resolve_user."""
+    if not users:
+        return set()
+    shown = [names[user.pk] for user in users]
+    by_alias = {}
+    for user_id, alias in (UserAlias.objects.annotate(lowered=Lower('alias'))
+                           .filter(Q(alias__in=shown) | Q(lowered__in=[name.lower() for name in shown]))
+                           .order_by('pk').values_list('user_id', 'alias')):
+        by_alias.setdefault(alias, user_id)
+    folded = {folded_name(alias) for alias in by_alias}
+    linked = set()
+    for user in users:
+        name = names[user.pk]
+        if name in by_alias:
+            if by_alias[name] == user.pk:
+                linked.add(user.pk)
+        elif name == user.username and folded_name(name) not in folded:
+            linked.add(user.pk)
+    return linked
+
+
+def thanks_list():
+    """The public list: every active row, most coffees first, named only where its owner chose to be.
+
+    Each entry is {'name', 'coffees', 'linked'}; name is None for anonymous.
+    """
+    rows = list(_active().select_related('user').order_by(*_LIST_ORDER))
+    users = [row.user for row in rows if row.user_id and row.show_on_list]
+    names = {user_id: public_handle(user_id) if looks_like_an_address(name) else name
+             for user_id, name in _shown_names(users).items()}
+    linked = _with_a_profile(users, names)
+    return [{'name': names.get(row.user_id), 'coffees': row.coffees, 'linked': row.user_id in linked}
             for row in rows]

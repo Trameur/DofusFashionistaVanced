@@ -47,7 +47,7 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 PATHS = (
     '/', '/encyclopedia/', '/encyclopedia/sets/', '/encyclopedia/monsters/',
     '/guides/', '/forgemagie/', '/sharedbuilds/', '/quickstart/',
-    '/about/', '/faq/', '/support/', '/license/', '/privacy/',
+    '/about/', '/faq/', '/support/', '/supporters/', '/license/', '/privacy/',
     '/developers/send-a-build/',
 )
 

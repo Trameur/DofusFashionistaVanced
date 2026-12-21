@@ -902,6 +902,7 @@ urlpatterns = [
     re_path(r'^faq/', views.faq, name='faq'),
     re_path(r'^privacy/', views.privacy, name='privacy'),
     re_path(r'^support/', views.support, name='support'),
+    re_path(r'^supporters/$', views.supporters_list, name='supporters'),
     # Ko-fi redirect; the address comes from settings, never the request
     re_path(r'^out/donate/$', views.donate, name='donate'),
     re_path(r'^out/donate/(?P<index>\d+)/$', views.donate, name='donate_indexed'),

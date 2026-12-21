@@ -1,25 +1,56 @@
-<section class="admin-panel" data-panel="supporters" data-loaded="1" data-generated="{{ dash.generated }}">
+{% load l10n %}<section class="admin-panel" data-panel="supporters" data-loaded="1" data-generated="{{ dash.generated }}">
     <h2 class="admin-section-title">Supporters</h2>
     <form id="admin-supporter-form" class="admin-ads">
-        <p class="admin-note">Flag an account once its donation shows on Ko-fi. Give the
-            name the site shows for the donor (as in the list below), or #<em>user id</em>.
-            No amount is stored; the badge stays until removed here.</p>
-        <label class="admin-ads-slot">
-            <span>Name or #user id</span>
-            <input type="text" name="account" required autocomplete="off">
-        </label>
-        <div class="admin-ads-actions">
-            <button type="submit" class="admin-btn" name="action" value="add">Flag as supporter</button>
+        <p class="admin-note">Note a donation once it shows on Ko-fi. Give the name the site shows
+            for the donor (as in the list below), or #<em>user id</em>, and the coffees it brought.
+            Flagging an account already listed adds its coffees; Set total replaces the count.
+            The badge stays until removed here.</p>
+        <div class="admin-supporter-fields">
+            <label class="admin-ads-slot">
+                <span>Name or #user id</span>
+                <input type="text" name="account" required autocomplete="off">
+            </label>
+            <label class="admin-ads-slot admin-supporter-count">
+                <span>Coffees</span>
+                <input type="number" name="coffees" value="1" min="1" max="{{ max_coffees }}" step="1" required>
+            </label>
+        </div>
+        <div class="admin-ads-actions admin-supporter-actions">
+            <button type="submit" class="admin-btn" name="action" value="add">Flag or add coffees</button>
+            <button type="submit" class="admin-btn" name="action" value="set">Set total</button>
             <button type="submit" class="admin-btn admin-btn-delete" name="action" value="remove">Remove the flag</button>
             <span class="admin-ads-status" id="admin-supporter-status"></span>
         </div>
     </form>
+    <form id="admin-anonymous-form" class="admin-ads">
+        <h3 class="admin-section-title">Donor without an account</h3>
+        <p class="admin-note">Shown as Anonymous on the public list, never with a badge. Link to account,
+            in the list below, moves its coffees onto an account once the donor is known.</p>
+        <div class="admin-supporter-fields">
+            <label class="admin-ads-slot admin-supporter-count">
+                <span>Coffees</span>
+                <input type="number" name="coffees" value="1" min="1" max="{{ max_coffees }}" step="1" required>
+            </label>
+            <label class="admin-ads-slot">
+                <span>Date</span>
+                <input type="date" name="since" value="{{ today|date:"Y-m-d" }}" min="{{ earliest_day|date:"Y-m-d" }}" max="{{ today|date:"Y-m-d" }}" required>
+            </label>
+        </div>
+        <div class="admin-ads-actions admin-supporter-actions">
+            <button type="submit" class="admin-btn" name="action" value="anonymous">Add an anonymous entry</button>
+            <span class="admin-ads-status" id="admin-anonymous-status"></span>
+        </div>
+    </form>
     {% if supporters %}
-    <table class="admin-table">
-        <thead><tr><th>Id</th><th>Public name</th><th>Since</th><th>Badge</th></tr></thead>
+    <table class="admin-table admin-table-wide">
+        <thead><tr><th>Id</th><th>Public name</th><th>Coffees</th><th>Since</th><th>Badge</th><th>List</th></tr></thead>
         <tbody>
         {% for user_id, name, row in supporters %}
-        <tr><td>{{ user_id }}</td><td>{{ name }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>{% if row.show_badge %}shown{% else %}hidden by the donor{% endif %}</td></tr>
+        {% if user_id %}
+        <tr><td>{{ user_id }}</td><td>{{ name }}</td><td>{{ row.coffees }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>{% if row.show_badge %}shown{% else %}hidden by the donor{% endif %}</td><td>{% if row.show_on_list %}name shown{% else %}Anonymous{% endif %}</td></tr>
+        {% else %}
+        <tr><td></td><td>No account</td><td>{{ row.coffees }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>none</td><td>Anonymous <button type="button" class="admin-btn admin-supporter-link" data-entry="{{ row.pk }}" data-coffees="{{ row.coffees|unlocalize }}" data-since="{{ row.since|date:"Y-m-d" }}">Link to account</button> <button type="button" class="admin-btn admin-btn-delete admin-supporter-drop" data-entry="{{ row.pk }}">Remove</button></td></tr>
+        {% endif %}
         {% endfor %}
         </tbody>
     </table>

@@ -11531,19 +11531,6 @@ msgstr "Mecenas desde %(date)s"
 msgid "Show the Supporter badge next to my name"
 msgstr "Mostrar la insignia Mecenas junto a mi nombre"
 
-#: chardata/templates/chardata/support.html
-msgid "Supporter badge"
-msgstr "Insignia Mecenas"
-
-#: chardata/templates/chardata/support.html
-#, python-format
-msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. You can hide it in your settings."
-msgstr "Cualquier donación, sea cual sea la cantidad, añade una insignia Mecenas junto a tu nombre en tu perfil, tus builds y tus comentarios. Para obtenerla, dime tu nombre en el sitio en privado: en un mensaje privado de Ko-fi o con el <a href=\"%(contact)s\">formulario de contacto</a>. Puedes ocultarla en tu configuración."
-
-#: chardata/templates/chardata/privacy.html
-msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
-msgstr "<b>Insignia Mecenas.</b> Si haces una donación y pides la insignia, guardamos que tu cuenta es mecenas y el día en que empezó, nada más: nunca el importe, tus datos de Ko-fi o de pago, ni un número de transacción. Puedes ocultar la insignia en tu configuración, y se borra con tu cuenta."
-
 #: chardata/templates/chardata/solution.html
 msgid "Share as a card"
 msgstr "Compartir como tarjeta"
@@ -11591,6 +11578,44 @@ msgstr "La tarjeta aún no está lista, inténtalo de nuevo en un momento."
 #, python-format
 msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
 msgstr "Pulsa primero «%(button)s» y recarga la página: solo un build compartido tiene tarjeta."
+
+#: chardata/templates/chardata/supporters.html
+#: chardata/templates/chardata/support.html
+msgid "Supporters"
+msgstr "Mecenas"
+
+#: chardata/templates/chardata/supporters.html
+msgid "A big thank you to everyone who offered a coffee: they pay for the server and keep the site free for everyone."
+msgstr "Muchas gracias a todas las personas que han invitado a un café: pagan el servidor y mantienen el sitio gratis para todos."
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "%(counter)s coffee"
+msgid_plural "%(counter)s coffees"
+msgstr[0] "%(counter)s café"
+msgstr[1] "%(counter)s cafés"
+
+#: chardata/templates/chardata/supporters.html
+msgid "Nobody on the list yet."
+msgstr "Todavía no hay nadie en la lista."
+
+#: chardata/templates/chardata/supporters.html
+#, python-format
+msgid "Names stay hidden unless their owner chooses to show them in their settings. Want to join them? Everything is on the <a href=\"%(support)s\">support page</a>."
+msgstr "Los nombres permanecen ocultos salvo que su dueño elija mostrarlos en su configuración. ¿Quieres unirte? Todo está en la <a href=\"%(support)s\">página de apoyo</a>."
+
+#: chardata/templates/chardata/user_settings.html
+msgid "Show my name on the supporters list, next to my number of coffees"
+msgstr "Mostrar mi nombre en la lista de mecenas, junto a mi número de cafés"
+
+#: chardata/templates/chardata/support.html
+#, python-format
+msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. Every coffee also counts on the <a href=\"%(list)s\">supporters list</a>, where you stay Anonymous unless you choose to show your name. You can hide the badge or show your name in your settings. To stay fully anonymous on the site, hide the badge too."
+msgstr "Cualquier donación, sea cual sea la cantidad, añade una insignia Mecenas junto a tu nombre en tu perfil, tus builds y tus comentarios. Para obtenerla, dime tu nombre en el sitio en privado: en un mensaje privado de Ko-fi o con el <a href=\"%(contact)s\">formulario de contacto</a>. Cada café también cuenta en la <a href=\"%(list)s\">lista de mecenas</a>, donde sigues siendo anónimo salvo que elijas mostrar tu nombre. Puedes ocultar la insignia o mostrar tu nombre en tu configuración. Para mantener el anonimato completo en el sitio, oculta también la insignia."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Supporters.</b> If you donate, we note by hand the number of coffees offered, as Ko-fi shows it, and the day the support started, nothing else: never your Ko-fi or payment details, nor a transaction number. If you ask for the badge, this note is tied to your account; otherwise it carries no name. The supporters list shows you as Anonymous unless you choose to show your name. You can hide the badge or your name in your settings, and the note is deleted with your account."
+msgstr "<b>Mecenas.</b> Si haces una donación, anotamos a mano el número de cafés ofrecidos, tal como lo muestra Ko-fi, y el día en que empezó el apoyo, nada más: nunca tus datos de Ko-fi o de pago, ni un número de transacción. Si pides la insignia, esta nota se vincula a tu cuenta; si no, no lleva ningún nombre. La lista de mecenas te muestra como Anónimo salvo que elijas mostrar tu nombre. Puedes ocultar la insignia o tu nombre en tu configuración, y la nota se borra con tu cuenta."
 
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este juego no tiene exos: se quedan fuera."

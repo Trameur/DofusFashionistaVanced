@@ -28,11 +28,20 @@ def _posted_new_builds(post, preferences, game_version):
     preferences[user_preferences.NEW_BUILDS] = builds
 
 
-def _posted_supporter_badge(post, user):
+_SUPPORTER_SWITCHES = (('supporter_badge', 'show_badge'), ('supporter_list', 'show_on_list'))
+
+
+def _posted_supporter_switches(post, user):
     row = supporters.own_row(user)
-    if row is not None and 'supporter_badge' in post:
-        row.show_badge = post.get('supporter_badge') in ON
-        row.save(update_fields=['show_badge'])
+    if row is None:
+        return
+    changed = []
+    for key, field in _SUPPORTER_SWITCHES:
+        if key in post:
+            setattr(row, field, post.get(key) in ON)
+            changed.append(field)
+    if changed:
+        row.save(update_fields=changed)
 
 
 def swap_account(request):
@@ -68,7 +77,7 @@ def save_settings(request):
     _posted_flags(request.POST, preferences)
     if 'new_builds' in request.POST:
         _posted_new_builds(request.POST, preferences, game_version)
-    _posted_supporter_badge(request.POST, request.user)
+    _posted_supporter_switches(request.POST, request.user)
     try:
         user_preferences.write(request.user, preferences)
     except user_preferences.TooLarge:

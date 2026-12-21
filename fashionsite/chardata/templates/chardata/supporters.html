@@ -1,0 +1,46 @@
+{% extends 'chardata/base.html' %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Supporters" %}{% endblock %}
+{% block meta_robots %}noindex, follow{% endblock %}
+{% block canonical %}<link rel="canonical" href="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}
+{% block og_url %}<meta property="og:url" content="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'chardata/forms.css' %}">
+    {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
+    <style>
+        .support-wrap { max-width: 640px; margin: 28px auto; padding: 0 14px; }
+        .support-intro { opacity: 0.9; margin-bottom: 20px; }
+        .supporters-list { list-style: none; margin: 0 0 20px; padding: 0; }
+        .supporters-list li {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+            padding: 8px 2px; border-bottom: 1px solid rgba(128,128,128,0.3);
+        }
+        .supporters-name { overflow-wrap: anywhere; }
+        .supporters-coffees { white-space: nowrap; opacity: 0.9; }
+    </style>
+{% endblock %}
+
+{% block main %}
+    <div class="support-wrap">
+        <h1 align="center">{% trans "Supporters" %}</h1>
+        <p class="support-intro">{% trans "A big thank you to everyone who offered a coffee: they pay for the server and keep the site free for everyone." %}</p>
+        {% if entries %}
+        <ol class="supporters-list">
+            {% for entry in entries %}
+            <li>
+                <span class="supporters-name">{% if entry.name %}{% profile_url entry.name as profile %}{% if entry.linked and profile %}<a href="{{ profile }}">{{ entry.name }}</a>{% else %}{{ entry.name }}{% endif %}{% else %}{% trans "Anonymous" %}{% endif %}</span>
+                <span class="supporters-coffees">{% blocktrans count counter=entry.coffees %}{{ counter }} coffee{% plural %}{{ counter }} coffees{% endblocktrans %}</span>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="support-intro">{% trans "Nobody on the list yet." %}</p>
+        {% endif %}
+        {% game_url 'support' as support_url %}
+        <p class="support-intro">{% blocktrans with support=support_url %}Names stay hidden unless their owner chooses to show them in their settings. Want to join them? Everything is on the <a href="{{ support }}">support page</a>.{% endblocktrans %}</p>
+    </div>
+{% endblock %}

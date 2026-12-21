@@ -29,7 +29,7 @@ def _is_unsafe(character):
             or bool(_UNSAFE_CHARACTERS.match(character)))
 
 
-def _folded(name):
+def folded_name(name):
     decomposed = unicodedata.normalize('NFKD', name)
     return ''.join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
@@ -48,20 +48,29 @@ def looks_like_an_address(name):
 
 
 def default_public_name(user):
-    if (looks_like_an_address(user.username)
-            or UserSocialAuth.objects.filter(user=user).exists()):
-        return public_handle(user.pk)
-    return user.username
+    return default_public_names([user])[user.pk]
+
+
+def default_public_names(users):
+    """default_public_name of each account by user id, in one query."""
+    names = {user.pk: public_handle(user.pk) if looks_like_an_address(user.username) else user.username
+             for user in users}
+    plain = [user.pk for user in users if names[user.pk] == user.username]
+    if plain:
+        for user_id in (UserSocialAuth.objects.filter(user_id__in=plain)
+                        .values_list('user_id', flat=True)):
+            names[user_id] = public_handle(user_id)
+    return names
 
 
 def public_name_is_taken(name, user=None):
     """Whether this name belongs to another account, or is the handle of one."""
     # LIKE compares per character: a decomposed spelling would miss the composed one
     name = unicodedata.normalize('NFC', name)
-    folded = _folded(name)
+    folded = folded_name(name)
     own_names = ()
     if user is not None:
-        own_names = (_folded(user.username), _folded(public_handle(user.pk)))
+        own_names = (folded_name(user.username), folded_name(public_handle(user.pk)))
     if _HANDLE.match(folded) and folded not in own_names:
         return True
     aliases = UserAlias.objects.filter(alias__iexact=name)
