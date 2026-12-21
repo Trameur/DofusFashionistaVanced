@@ -103,7 +103,7 @@ class TheGeneratorTests(SimpleTestCase):
             marks, _hands, _elements = turn_tables(version, 'Sram')
             self.assertEqual({12904, 12908, 12939, 12947}, set(marks['removes']['trap']), version)
             self.assertEqual({12906, 12914, 12916, 12918, 12920, 12921, 12931, 12941, 12942, 12948, 12950},
-                             set(marks['marks']), version)
+                             {spell_id for spell_id, mark in marks['marks'].items() if mark.get('placed')}, version)
             self.assertEqual(([0, 1], [1], [0]), tuple(marks['marks'][spell_id]['rows']
                                                        for spell_id in (12921, 12918, 12941)), version)
 

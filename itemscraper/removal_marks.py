@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, when a later cast takes off the state the mark rides, or when a later cast moves the target onto the trap it is, and the spells doing so, from the client's rows."""
+"""The marks a class leaves on its target, each landing a hit when an AP, MP or range removal follows, when a later cast takes off the state the mark rides, or when a later cast moves the target onto the trap it is, or riding such a trap's hit, and the spells doing so, from the client's rows."""
 from __future__ import annotations
 
 import re
@@ -34,6 +34,9 @@ MOVES_ALONG_A_LINE = frozenset((5, 6, 783, 1021, 1022, 1043, 1103, 4001, 4002, 4
 CASTER_STATE_ABSENT = re.compile(r"^\*e\d+$")
 POINT = 80
 NEED_FREE_CELL = 8
+NO_SUCH_MONSTER = "F50000"
+RIDDEN = {"DT": TRAP}
+RIDER_HITS = 1
 
 
 def _cells(zone: Mapping[str, Any]) -> Set[Any]:
@@ -179,6 +182,22 @@ def _reached(level: Mapping[str, Any], by_id, depth: int = 0) -> List[Mapping[st
     return rows
 
 
+def _card(level: Mapping[str, Any]) -> Set[Any]:
+    """The hits the card previews: its client-only rows and those on a monster no fight holds."""
+    return {(effect.get("effect_id"), (effect.get("dice") or {}).get("min"), (effect.get("dice") or {}).get("max"))
+            for effect in level.get("effects") or []
+            if (effect.get("flags") or 0) & CLIENT_ONLY_FLAG or NO_SUCH_MONSTER in _mask(effect)}
+
+
+def _hits_run(child: Mapping[str, Any], by_id) -> Set[Any]:
+    """The hits a level run on the target lands on it at once, through every level it runs."""
+    return {(row.get("effect_id"), (row.get("dice") or {}).get("min"), (row.get("dice") or {}).get("max"))
+            for row in _reached(child, by_id)
+            if _mask(row) == ["A"] and row.get("effect_id") not in CAST_EFFECT_IDS
+            and "I" in str(row.get("triggers") or "").split("|")
+            and ((row.get("dice") or {}).get("min") or (row.get("dice") or {}).get("max"))}
+
+
 def _state_mark(spell: Mapping[str, Any], by_id) -> Optional[int]:
     """The state a cast gives its target, whose going off runs the hit the card previews, else None."""
     found = set()
@@ -186,24 +205,38 @@ def _state_mark(spell: Mapping[str, Any], by_id) -> Optional[int]:
         rows = _reached(level, by_id)
         given = {effect.get("value") for effect in rows
                  if effect.get("effect_id") == GIVES_STATE and "A" in _mask(effect)}
-        card = {(effect.get("effect_id"), (effect.get("dice") or {}).get("min"), (effect.get("dice") or {}).get("max"))
-                for effect in level.get("effects") or [] if (effect.get("flags") or 0) & CLIENT_ONLY_FLAG}
+        card = _card(level)
         states = set()
         for effect in rows:
             taken_off = STATE_TAKEN_OFF.match(str(effect.get("triggers") or ""))
             child = _child(effect, by_id) if taken_off and "A" in _mask(effect) else None
             if child is None or int(taken_off.group(1)) not in given:
                 continue
-            hits = {(row.get("effect_id"), (row.get("dice") or {}).get("min"), (row.get("dice") or {}).get("max"))
-                    for row in _reached(child, by_id)
-                    if _mask(row) == ["A"] and row.get("effect_id") not in CAST_EFFECT_IDS
-                    and "I" in str(row.get("triggers") or "").split("|")
-                    and ((row.get("dice") or {}).get("min") or (row.get("dice") or {}).get("max"))}
+            hits = _hits_run(child, by_id)
             if hits and hits <= card:
                 states.add(int(taken_off.group(1)))
         if len(states) != 1:
             return None
         found |= states
+    return found.pop() if len(found) == 1 else None
+
+
+def _rider(spell: Mapping[str, Any], by_id) -> Optional[str]:
+    """The mark a cast's hit rides: one whose hit on the target runs the hit the card previews, else None."""
+    found = set()
+    for level in spell["levels"]:
+        card = _card(level)
+        riding = set()
+        for effect in level.get("effects") or []:
+            trigger = str(effect.get("triggers") or "")
+            child = (_child(effect, by_id) if trigger in RIDDEN and _mask(effect) == ["A"]
+                     and not (effect.get("flags") or 0) & CLIENT_ONLY_FLAG else None)
+            hits = _hits_run(child, by_id) if child is not None else set()
+            if hits and hits <= card:
+                riding.add(RIDDEN[trigger])
+        if len(riding) != 1:
+            return None
+        found |= riding
     return found.pop() if len(found) == 1 else None
 
 
@@ -222,7 +255,7 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
          known_by_class: Mapping[str, Set[Any]], waiting: Mapping[int, Mapping[int, str]],
          elements: Mapping[int, str], casting, placed: Optional[Mapping[int, List[int]]] = None
          ) -> Dict[str, Dict[str, Any]]:
-    """{class: {'marks': {spell: what it leaves}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove}}; waiting is CONDITIONAL_ROWS, placed {trap spell: the rows of its hit}."""
+    """{class: {'marks': {spell: what it leaves, or the mark its hit rides}, 'removes': {row trigger: {spell: removals per rank}}, 'casts': entries of the spells that only remove}}; waiting is CONDITIONAL_ROWS, placed {trap spell: the rows of its hit}."""
     if game_version not in MARK_VERSIONS:
         return {}
     by_id = {spell.get("ankama_id"): spell for spell in all_spells}
@@ -276,6 +309,13 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
             for spell_id in traps:
                 marks[spell_id] = {"trigger": TRAP, "rows": placed[spell_id], "hits": 1, "placed": True}
             removes[TRAP] = moving
+        laid = {mark["trigger"] for mark in marks.values() if mark.get("placed")}
+        for spell_id in sorted(book & set(waiting) - set(marks)) if laid else ():
+            labels = set(waiting[spell_id].values())
+            rides = _rider(by_id[spell_id], by_id) if spell_id in by_id and len(labels) == 1 else None
+            if rides in laid:
+                marks[spell_id] = {"trigger": labels.pop(), "rows": sorted(waiting[spell_id]), "hits": RIDER_HITS,
+                                   "rides": rides}
         if marks:
             known = known_by_class[class_name]
             removing = sorted(set().union(*removes.values()) - known)

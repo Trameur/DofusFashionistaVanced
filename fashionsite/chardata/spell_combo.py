@@ -3066,12 +3066,15 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                         for left in range(cost, room + 1)]
         in_order = sorted((index for index in range(len(spells)) if not scoreless[index] or index in marks_left_by),
                           key=lambda index: (index in marks_left_by, index in point_of, index not in drawn_by))
-        # {mark: the most of its hits the removals this AP buys set off}
+        # {mark: the most of its hits the removals this AP buys set off, a mark riding a trap's by the moves}
         set_off_within = {}
+        laid = {mark.mark['trigger'] for mark in marking.values() if mark.mark['placed']}
         for place, mark in enumerate(marking.values()):
             hits = [0] * (room + 1)
+            rides = mark.mark.get('rides')
+            trigger = (rides if rides in laid else None) if rides else mark.mark['trigger']
             for index, spell in enumerate(spells):
-                times = removing[index] and spell.removes.get(mark.mark['trigger'], 0)
+                times = removing[index] and trigger and spell.removes.get(trigger, 0)
                 for _cast in range(0 if not times else 1 if mark.mark['once'] else casts_of(index)):
                     for left in range(room, int(net_costs[index]) - 1, -1):
                         hits[left] = max(hits[left], hits[left - int(net_costs[index])] + times)

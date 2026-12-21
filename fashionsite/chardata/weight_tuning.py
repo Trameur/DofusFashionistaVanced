@@ -500,7 +500,8 @@ def visible_damage_share(char_class, level, game_version):
             value = max(0.0, worth(effect) - own) if trigger in BOOSTED_COPIES else worth(effect)
             by_trigger[trigger] = max(by_trigger.get(trigger, 0.0), value)
         mark = getattr(castable, 'mark', None)
-        marked = by_trigger.pop(mark['trigger'], 0.0) if mark and mark['trigger'] in set_off else 0.0
+        marked = (by_trigger.pop(mark['trigger'], 0.0)
+                  if mark and set_off.intersection((mark['trigger'], mark.get('rides'))) else 0.0)
         return landed / paid + marked / cost, sum(by_trigger.values()) / cost
 
     seen = waiting = 0.0

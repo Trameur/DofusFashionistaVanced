@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a cast leaves on the target, each landing a hit when a later cast of the turn surely tries the AP, MP or range removal it waits for (Enutrof), takes off the state it rides (Sticky Bomb) or moves the target onto it (a trap)."""
+"""The marks a cast leaves on the target, each landing a hit when a later cast of the turn surely tries the AP, MP or range removal it waits for (Enutrof), takes off the state it rides (Sticky Bomb) or moves the target onto it (a trap), or when the trap it rides lands (Chakra Concentration)."""
 
 import copy
 
@@ -15,6 +15,7 @@ def read_marks(castable, marks, level_index):
         castable.mark = {key: mark[key] for key in ('trigger', 'hits')}
         castable.mark['once'] = bool(mark.get('once'))
         castable.mark['placed'] = bool(mark.get('placed'))
+        castable.mark['rides'] = mark.get('rides')
         castable.mark_hit = _mark_hit(castable, mark['rows'] if 'rows' in mark else [mark['row']], level_index)
     # A cast counted for the buff it gives its caster is not made on the target
     if not castable.buffs:
@@ -83,20 +84,28 @@ def set_off(castable, marked, by_name, again):
 
     A placed mark (a trap) shares one count with the others of its trigger: one move carries the target onto one trap
     in all. Which of the traps waiting it lands is left to the order of their names: every hit is one, and the search
-    tries every order of the casts, laying a trap only before the move that lands it."""
+    tries every order of the casts, laying a trap only before the move that lands it. A mark riding a trap's hit
+    lands once for each trap hit, up to its hits."""
     removes = getattr(castable, 'removes', None)
     if not removes:
         return []
     shared = dict(removes)
-    found = []
+    found, landed = [], {}
     for name, left in marked:
         mark = by_name[name].mark
+        if mark.get('rides'):
+            continue
         if mark.get('placed'):
             times = min(shared.get(mark['trigger'], 0), left)
             if times:
                 shared[mark['trigger']] -= times
+                landed[mark['trigger']] = landed.get(mark['trigger'], 0) + times
         else:
             times = 0 if mark['once'] and again else min(removes.get(mark['trigger'], 0), left)
+        if times:
+            found.append((name, times))
+    for name, left in marked:
+        times = min(landed.get(by_name[name].mark.get('rides'), 0), left)
         if times:
             found.append((name, times))
     return found
