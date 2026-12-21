@@ -25,8 +25,9 @@ from chardata.data_versions import (build_patch_info, current_data_version, patc
 from chardata.character_look import CLASS_TO_BREED
 from chardata.create_project_view import is_anon_cant_create, has_too_many_projects
 from chardata.encoded_char_id import decode_char_id, encode_char_id
-from chardata.models import Char, UserAlias
+from chardata.models import Char
 from chardata.presets import DEFAULT_STYLE, ELEMENT_BOXES, NO_ELEMENT, NO_ELEMENT_LABEL, play_styles
+from chardata.public_name import shown_names
 from chardata.setup_preview import MAX_LEVEL
 from chardata.smart_build import ASPECT_TO_NAME
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, LOCALIZED_ELEMENTS
@@ -194,14 +195,13 @@ def _score_featured_builds(game_version):
               .order_by('-tier', '-score', F('solved_time').desc(nulls_last=True),
                         '-id'))
     builds = list(ranked[:FEATURED_BUILDS_COUNT])
-    owner_ids = [b.owner_id for b in builds if b.owner_id]
-    aliases = {a.user_id: a.alias for a in UserAlias.objects.filter(user_id__in=owner_ids) if a.alias}
+    names = shown_names({b.owner for b in builds if b.owner})
 
     featured = []
     for b in builds:
         # Left as None rather than translated here: the name the reader sees
         # for an owner-less build is their language's word, not the cache's.
-        creator = aliases.get(b.owner_id) or (b.owner.username if b.owner else None)
+        creator = names.get(b.owner_id)
         featured.append({
             'name': _typed_name(b),
             'char_class': b.char_class,

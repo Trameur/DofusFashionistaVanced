@@ -5827,8 +5827,8 @@ class ApiTierListRankingTests(TestCase):
     def test_the_creator_name_costs_no_query_per_row(self):
         for i in range(6):
             self._shared('Iop%d' % i, 'Iop', i)
-        # One count query, one ranked read, one alias lookup
-        with self.assertNumQueries(3):
+        # One count query, one ranked read, two lookups for the public names
+        with self.assertNumQueries(4):
             sections = self._sections('?top=3')
         self.assertEqual(3, len(sections['Iop']['top']))
         self.assertTrue(all(b['creator'] for b in sections['Iop']['top']))

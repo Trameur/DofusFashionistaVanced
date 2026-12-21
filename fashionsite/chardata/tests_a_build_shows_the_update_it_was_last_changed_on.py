@@ -401,7 +401,7 @@ class TheApiGivesTheVersionsTests(_Pages, TestCase):
             _build(self.owner, 'Tier%d' % index, created_version='3.6.11.15',
                    solved_version='3.7.0.1')
         _build(self.owner, 'TierOlder', stuff_time=IN_AUGUST)
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(4):
             body = self.client.get('/api/v1/tier-list/?top=4').json()
         top = body['sections'][0]['top']
         self.assertEqual(4, len(top))

@@ -17,7 +17,8 @@ from django.views.decorators.cache import cache_page
 from functools import wraps
 
 from chardata.encoded_char_id import encode_char_id, decode_char_id
-from chardata.models import BuildComment, BuildTag, Char, UserAlias
+from chardata.models import BuildComment, BuildTag, Char
+from chardata.public_name import shown_names
 from chardata.url_language import SITE_URL
 
 API_VERSION = 'v1'
@@ -56,13 +57,7 @@ def _absent(quoi):
     return _json({'error': 'not found', 'resource': quoi}, status=404)
 
 
-def _creator(char, alias_map):
-    if not char.owner_id:
-        return None
-    return alias_map.get(char.owner_id) or (char.owner.username if char.owner else None)
-
-
-def _build_payload(char, alias_map, tags_by_char=None, include_tags=True,
+def _build_payload(char, names, tags_by_char=None, include_tags=True,
                    has_solution=None):
     """One shared build, as all three endpoints render it."""
     encoded = encode_char_id(int(char.id))
@@ -75,7 +70,7 @@ def _build_payload(char, alias_map, tags_by_char=None, include_tags=True,
         'char_class': char.char_class,
         'level': char.level,
         'game_version': char.game_version,
-        'creator': _creator(char, alias_map),
+        'creator': names.get(char.owner_id),
         'like_count': getattr(char, 'like_count', None) or 0,
         'favorite_count': getattr(char, 'favorite_count', None) or 0,
         'view_count': char.view_count,
@@ -154,9 +149,7 @@ def api_shared_builds(request):
     start = (page - 1) * page_size
     rows = list(qs[start:start + page_size])
 
-    owner_ids = [r.owner_id for r in rows if r.owner_id]
-    alias_map = {a.user_id: a.alias
-                 for a in UserAlias.objects.filter(user_id__in=owner_ids) if a.alias}
+    names = shown_names({r.owner for r in rows if r.owner})
 
     tags_by_char = {}
     if rows:
@@ -167,7 +160,7 @@ def api_shared_builds(request):
         'page': page,
         'page_size': page_size,
         'total': total,
-        'results': [_build_payload(r, alias_map, tags_by_char) for r in rows],
+        'results': [_build_payload(r, names, tags_by_char) for r in rows],
     })
 
 
@@ -191,13 +184,8 @@ def api_shared_build_detail(request, encoded_id):
     except Char.DoesNotExist:
         return _absent('shared build')
 
-    alias_map = {}
-    if char.owner_id:
-        ua = UserAlias.objects.filter(user_id=char.owner_id).first()
-        if ua and ua.alias:
-            alias_map[char.owner_id] = ua.alias
-
-    payload = _build_payload(char, alias_map)
+    names = shown_names([char.owner] if char.owner else [])
+    payload = _build_payload(char, names)
     payload['comment_count'] = BuildComment.objects.filter(build=char, deleted=False).count()
     # proven is None for solutions stored before it was recorded
     from chardata.solution import get_solver_facts
@@ -250,7 +238,7 @@ def api_tier_list(request):
 
     wanted = {cls: min(top_n, n) for cls, n in counts.items()}
     picked = {}
-    aliases_needed = set()
+    owners = set()
     for row in ranked.iterator(chunk_size=100):
         cls = row.char_class or 'Unknown'
         bucket = picked.setdefault(cls, [])
@@ -259,18 +247,16 @@ def api_tier_list(request):
                 break
             continue
         bucket.append(row)
-        if row.owner_id:
-            aliases_needed.add(row.owner_id)
+        if row.owner:
+            owners.add(row.owner)
 
-    alias_map = {a.user_id: a.alias
-                 for a in UserAlias.objects.filter(user_id__in=aliases_needed)
-                 if a.alias}
+    names = shown_names(owners)
 
     sections = []
     for cls, rows in picked.items():
         top = []
         for row in rows:
-            payload = _build_payload(row, alias_map, include_tags=False,
+            payload = _build_payload(row, names, include_tags=False,
                                      has_solution=True)
             payload['score'] = row.score
             top.append(payload)

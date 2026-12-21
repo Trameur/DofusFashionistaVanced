@@ -63,6 +63,24 @@ def default_public_names(users):
     return names
 
 
+def shown_names(users):
+    """The public name of each account by user id: its alias, else its default public name."""
+    users = list(users)
+    names = {user_id: alias for user_id, alias in
+             UserAlias.objects.filter(user_id__in=[user.pk for user in users])
+             .values_list('user_id', 'alias') if alias}
+    names.update(default_public_names([user for user in users if user.pk not in names]))
+    return names
+
+
+def shown_name(user):
+    try:
+        alias = user.useralias.alias
+    except UserAlias.DoesNotExist:
+        alias = None
+    return alias or default_public_name(user)
+
+
 def public_name_is_taken(name, user=None):
     """Whether this name belongs to another account, or is the handle of one."""
     # LIKE compares per character: a decomposed spelling would miss the composed one

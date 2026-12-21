@@ -22,6 +22,7 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
 from chardata.rate_limit import hits, note_hit
+from chardata.public_name import shown_name
 from chardata.supporters import shows_badge, supporter_ids
 
 
@@ -40,13 +41,7 @@ NOTIFIES_PER_BUILD_AND_OWNER = 1
 
 
 def _serialize_comment(comment, request_user, supporter=False):
-    display_name = comment.user.username
-    try:
-        alias = comment.user.useralias.alias
-        if alias:
-            display_name = alias
-    except UserAlias.DoesNotExist:
-        pass
+    display_name = shown_name(comment.user)
 
     can_delete = bool(
         request_user.is_authenticated
@@ -119,13 +114,7 @@ def _notify_build_owner(request, build, comment):
     note_hit(mail_key, NOTIFY_WINDOW)
 
     try:
-        commenter_name = comment.user.username
-        try:
-            if comment.user.useralias and comment.user.useralias.alias:
-                commenter_name = comment.user.useralias.alias
-        except UserAlias.DoesNotExist:
-            pass
-
+        commenter_name = shown_name(comment.user)
         extract = comment.content
         if len(extract) > NOTIFY_EXTRACT_LENGTH:
             extract = extract[:NOTIFY_EXTRACT_LENGTH].rstrip() + '…'

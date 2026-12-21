@@ -32,7 +32,7 @@ import pickle
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from chardata.data_versions import build_patch_info
-from chardata.models import BuildComment, BuildTag, BuildVote, Char, UserAlias
+from chardata.models import BuildComment, BuildTag, BuildVote, Char
 from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
@@ -43,6 +43,7 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (build_label,
                                      translate_build_name)
 from chardata.image_store import get_image_url
+from chardata.public_name import shown_names
 from chardata.item_sources import (format_acquisition_counts,
                                    summarize_by_ankama_id)
 from chardata.solution import get_solution
@@ -604,11 +605,7 @@ def _gallery(request, forced_class=None):
             char.favorite_count = favorite_counts.get(char.id, 0)
 
     owner_ids = [char.owner_id for char in page_chars if char.owner_id]
-    alias_by_user_id = {
-        alias.user_id: alias.alias
-        for alias in UserAlias.objects.filter(user_id__in=owner_ids)
-        if alias.alias
-    }
+    names = shown_names({char.owner for char in page_chars if char.owner})
     supporter_owner_ids = supporter_ids(owner_ids)
 
     # Bulk-fetch tags for the page items.
@@ -634,9 +631,7 @@ def _gallery(request, forced_class=None):
         link = request.build_absolute_uri(version_reverse(request, 'solution_linked',
                                                            char_name, encoded_id))
 
-        creator_name = None
-        if char.owner:
-            creator_name = alias_by_user_id.get(char.owner_id, char.owner.username)
+        creator_name = names.get(char.owner_id)
 
         build_name_translated = build_label(char.char_build)
 

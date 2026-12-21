@@ -18,7 +18,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 from chardata.models import KofiDonation, KofiName, Supporter, UserAlias, public_handle
-from chardata.public_name import default_public_names, folded_name, looks_like_an_address
+from chardata.public_name import default_public_names, folded_name, looks_like_an_address, shown_names
 
 _HANDLE = re.compile(r'^player(\d{1,18})$', re.IGNORECASE)
 _ID = re.compile(r'^#(\d{1,18})$')
@@ -59,18 +59,9 @@ def own_row(user):
     return _active().filter(user_id=user.pk).first()
 
 
-def _shown_names(users):
-    """The public name of each account by user id: its alias, else its default public name."""
-    names = {user_id: alias for user_id, alias in
-             UserAlias.objects.filter(user_id__in=[user.pk for user in users])
-             .values_list('user_id', 'alias') if alias}
-    names.update(default_public_names([user for user in users if user.pk not in names]))
-    return names
-
-
 def public_name(user):
     """The name the site shows for the account, with the Player handle in place of a private username."""
-    return _shown_names([user])[user.pk]
+    return shown_names([user])[user.pk]
 
 
 def find_account(text):
@@ -276,7 +267,7 @@ _LIST_ORDER = ('-coffees', 'since', 'pk')
 def listing():
     """Every row, most coffees first, as (user id, public name, row); no account gives (None, None, row)."""
     rows = list(Supporter.objects.filter(coffees__gt=0).select_related('user').order_by(*_LIST_ORDER))
-    names = _shown_names([row.user for row in rows if row.user_id])
+    names = shown_names([row.user for row in rows if row.user_id])
     return [(row.user_id, names.get(row.user_id), row) for row in rows]
 
 
@@ -310,7 +301,7 @@ def thanks_list():
     rows = list(_active().select_related('user').order_by(*_LIST_ORDER))
     users = [row.user for row in rows if row.user_id and row.show_on_list]
     names = {user_id: public_handle(user_id) if looks_like_an_address(name) else name
-             for user_id, name in _shown_names(users).items()}
+             for user_id, name in shown_names(users).items()}
     linked = _with_a_profile(users, names)
     return [{'name': names.get(row.user_id), 'coffees': row.coffees, 'linked': row.user_id in linked}
             for row in rows]

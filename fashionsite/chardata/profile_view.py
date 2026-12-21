@@ -21,7 +21,7 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildVote, Char, UserAlias, UserFollow
 from chardata.model_wrappers import build_label
 from chardata.util import set_response, version_reverse
-from chardata.public_name import default_public_name
+from chardata.public_name import default_public_name, shown_name, shown_names
 from chardata.supporters import badge_since
 from chardata.url_language import SITE_URL
 
@@ -48,15 +48,6 @@ def _resolve_user(alias_or_username):
     if default_public_name(user) != user.username:
         return None
     return user
-
-
-def _display_name(user):
-    try:
-        if user.useralias and user.useralias.alias:
-            return user.useralias.alias
-    except UserAlias.DoesNotExist:
-        pass
-    return user.username
 
 
 def user_profile(request, alias):
@@ -121,7 +112,7 @@ def user_profile(request, alias):
 
     return set_response(request, 'chardata/user_profile.html', {
         'profile_user': target,
-        'profile_display_name': _display_name(target),
+        'profile_display_name': shown_name(target),
         'supporter_since': badge_since(target),
         'canonical_url': canonique,
         'noindex': bool(canonique),
@@ -177,16 +168,12 @@ def feed(request):
                      )
                      .order_by('-modified_time')[:50])
 
-        owner_ids = [b.owner_id for b in builds_qs if b.owner_id]
-        aliases = {
-            a.user_id: a.alias
-            for a in UserAlias.objects.filter(user_id__in=owner_ids) if a.alias
-        }
+        names = shown_names({b.owner for b in builds_qs if b.owner})
 
         for b in builds_qs:
             encoded = encode_char_id(int(b.id))
             char_name = b.char_name or 'shared'
-            creator = aliases.get(b.owner_id) or (b.owner.username if b.owner else _('Anonymous'))
+            creator = names.get(b.owner_id) or _('Anonymous')
             builds_data.append({
                 'char': b,
                 'link': request.build_absolute_uri(
