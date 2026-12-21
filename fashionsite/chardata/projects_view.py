@@ -25,6 +25,7 @@ import pickle
 
 from chardata.aim_choice import without_aim
 from chardata.anon_projects import forget_anon_char, remember_anon_char
+from chardata.build_card import forget_cards
 from chardata.char_blobs import read_char_blob
 from chardata.create_project_view import MAXIMUM_NUMBER_OF_PROJECTS
 from chardata.encoded_char_id import decode_char_id
@@ -56,6 +57,7 @@ def delete_projects(request):
         char.deleted = True
         char.save()
         forget_anon_char(request, char.pk)
+        forget_cards([char.pk])
     return HttpResponseText('ok')
         
 @require_POST

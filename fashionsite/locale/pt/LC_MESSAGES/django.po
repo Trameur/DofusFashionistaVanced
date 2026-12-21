@@ -11514,6 +11514,54 @@ msgstr "Qualquer doação, seja qual for o valor, coloca um selo Apoiador ao lad
 msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
 msgstr "<b>Selo Apoiador.</b> Se você fizer uma doação e pedir o selo, guardamos que a sua conta é apoiadora e o dia em que isso começou, nada mais: nunca o valor, seus dados do Ko-fi ou de pagamento, nem um número de transação. Você pode ocultar o selo nas suas configurações, e ele é apagado junto com a sua conta."
 
+#: chardata/templates/chardata/solution.html
+msgid "Share as a card"
+msgstr "Compartilhar como cartão"
+
+#: chardata/templates/chardata/solution.html
+msgid "Card size"
+msgstr "Tamanho do cartão"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Mini"
+msgstr "Mini"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Medium"
+msgstr "Médio"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Large"
+msgstr "Grande"
+
+#: chardata/templates/chardata/solution.html
+msgid "Copy the image"
+msgstr "Copiar a imagem"
+
+#: chardata/templates/chardata/solution.html
+msgid "Code to paste"
+msgstr "Código para colar"
+
+#: chardata/templates/chardata/solution.html
+msgid "On Discord or X, paste the link: the large card shows up by itself. Most forums read BBCode, GitHub reads Markdown, a web page reads HTML."
+msgstr "No Discord ou no X, cole o link: o cartão grande aparece sozinho. A maioria dos fóruns lê BBCode, o GitHub lê Markdown e uma página web lê HTML."
+
+#: chardata/templates/chardata/solution.html
+msgid "Your browser cannot copy images, so the card was downloaded instead."
+msgstr "Seu navegador não consegue copiar imagens, então o cartão foi baixado."
+
+#: chardata/templates/chardata/solution.html
+msgid "The card is not ready yet, try again in a moment."
+msgstr "O cartão ainda não está pronto, tente de novo em instantes."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
+msgstr "Clique primeiro em \"%(button)s\" e recarregue a página: só um build compartilhado tem cartão."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este jogo não tem exos: eles ficam de fora."
 

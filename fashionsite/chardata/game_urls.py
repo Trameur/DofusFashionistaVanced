@@ -9,6 +9,7 @@ from chardata import (
     comment_view, coaching_view, workshop_view, profile_view,
     tag_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, forgemagie_view, inventory_view, guides_view,
     fashionista_build_view, setup_preview, long_search_view, user_settings_view,
+    build_card_view,
 )
 
 urlpatterns = [
@@ -139,6 +140,8 @@ urlpatterns = [
     re_path(r'^solution/(?P<char_id>\d+)/', solution_view.solution, name='solution_2'),
     re_path(r'^getsharinglink/(?P<char_id>\d+)/', solution_view.get_sharing_link, name='get_sharing_link'),
     re_path(r'^hidesharinglink/(?P<char_id>\d+)/', solution_view.hide_sharing_link, name='hide_sharing_link'),
+    re_path(r'^s/(?P<char_name>.*)/(?P<encoded_char_id>[^/]+)/card-(?P<size>[a-z]+)-(?P<language>[a-z]{2})\.png$',
+            build_card_view.build_card_image, name='build_card_image'),
     re_path(r'^s/(?P<char_name>.*)/(?P<encoded_char_id>.+)/', solution_view.solution_linked, name='solution_linked'),
     re_path(r'^setchargender/(?P<char_id>\d+)/', solution_view.set_char_gender, name='set_char_gender'),
     re_path(r'^setcharcolors/(?P<char_id>\d+)/', solution_view.set_char_colors, name='set_char_colors'),

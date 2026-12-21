@@ -11652,6 +11652,54 @@ msgstr "Tout don, quel que soit le montant, ajoute un badge Soutien à côté de
 msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
 msgstr "<b>Badge Soutien.</b> Si tu fais un don et demandes le badge, nous enregistrons que ton compte est un soutien et le jour où cela a commencé, rien d'autre : jamais le montant, tes informations Ko-fi ou de paiement, ni un numéro de transaction. Tu peux masquer le badge dans tes paramètres, et il est supprimé avec ton compte."
 
+#: chardata/templates/chardata/solution.html
+msgid "Share as a card"
+msgstr "Partager en vignette"
+
+#: chardata/templates/chardata/solution.html
+msgid "Card size"
+msgstr "Taille de la vignette"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Mini"
+msgstr "Mini"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Medium"
+msgstr "Moyenne"
+
+#: chardata/templates/chardata/solution.html
+msgctxt "card size"
+msgid "Large"
+msgstr "Grande"
+
+#: chardata/templates/chardata/solution.html
+msgid "Copy the image"
+msgstr "Copier l'image"
+
+#: chardata/templates/chardata/solution.html
+msgid "Code to paste"
+msgstr "Code à coller"
+
+#: chardata/templates/chardata/solution.html
+msgid "On Discord or X, paste the link: the large card shows up by itself. Most forums read BBCode, GitHub reads Markdown, a web page reads HTML."
+msgstr "Sur Discord ou X, colle le lien : la grande vignette s'affiche toute seule. La plupart des forums lisent le BBCode, GitHub le Markdown, une page web le HTML."
+
+#: chardata/templates/chardata/solution.html
+msgid "Your browser cannot copy images, so the card was downloaded instead."
+msgstr "Ton navigateur ne sait pas copier une image, la vignette a donc été téléchargée."
+
+#: chardata/templates/chardata/solution.html
+msgid "The card is not ready yet, try again in a moment."
+msgstr "La vignette n'est pas encore prête, réessaie dans un instant."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
+msgstr "Clique d'abord sur « %(button)s », puis recharge la page : seul un build partagé a une vignette."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 

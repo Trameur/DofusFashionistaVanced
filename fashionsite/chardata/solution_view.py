@@ -30,6 +30,7 @@ import pickle
 logger = logging.getLogger(__name__)
 
 from chardata.aim_choice import aim_report, aim_state
+from chardata.build_card import forget_cards
 from chardata.build_name import display_name
 from chardata.gallery_visibility import sentence_for as _gallery_sentence_for
 from chardata.translation_util import localized_stat_name
@@ -633,13 +634,18 @@ _CLASS_AVATAR_DIRS = {'Bellaphone', 'Cra', 'Ecaflip', 'Eliotrope', 'Eniripsa', '
 _CLASS_AVATAR_COUNT = 6
 
 
-def get_class_avatar(char):
-    """Stable per-char avatar URL; placeholder for a class with no art."""
+def class_avatar_path(char):
+    """Static path of the stable per-char avatar; placeholder for a class with no art."""
     cls = char.char_class or ''
     if cls not in _CLASS_AVATAR_DIRS:
-        return static('chardata/QuestionMark-lighttheme.png')
+        return 'chardata/QuestionMark-lighttheme.png'
     idx = 1 + (int(char.id or 0) % _CLASS_AVATAR_COUNT)
-    return static('chardata/designs/wizard/%s/myWizard%s%d.png' % (cls, cls, idx))
+    return 'chardata/designs/wizard/%s/myWizard%s%d.png' % (cls, cls, idx)
+
+
+def get_class_avatar(char):
+    """Stable per-char avatar URL; placeholder for a class with no art."""
+    return static(class_avatar_path(char))
 
 
 _OG_CARD = 'chardata/og-card.jpg'
@@ -650,6 +656,19 @@ def get_og_image(char):
     if (char.char_class or '') in _CLASS_AVATAR_DIRS:
         return get_class_avatar(char)
     return static(_OG_CARD)
+
+
+def _build_card_params(char, owner_alias, owner_supporter):
+    """The share-as-a-card urls; the large card becomes the page's og:image."""
+    from chardata import build_card, build_card_view
+    author = build_card._shown_author(owner_alias)
+    cards = build_card_view.card_urls(char, author, bool(author) and owner_supporter)
+    return {'og_image': cards['large'],
+            'og_image_is_card': True,
+            'card_sizes': [{'key': key, 'path': url, 'url': SITE_URL + url,
+                            'width': build_card.SIZES[key][0],
+                            'height': build_card.SIZES[key][1]}
+                           for key, url in cards.items()]}
 
 
 def _get_stat_filter_options():
@@ -994,6 +1013,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     solver_space_exponent = _search_space_exponent(solver_pool)
 
     vote_data = _get_live_vote_data(request, char)
+    owner_alias = get_alias(char.owner)
+    owner_supporter = shows_badge(char.owner_id)
     class_avatar = get_class_avatar(char)
     character_look = get_character_look(
         char, snapshot_solution if snapshot_solution is not None else current_solution(),
@@ -1108,8 +1129,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'link_shared': char.link_shared,
               # Why the gallery hides this build, if it does
               'gallery_refusal': gallery_refusal_sentence(char),
-              'owner_alias': get_alias(char.owner),
-              'owner_supporter': shows_badge(char.owner_id),
+              'owner_alias': owner_alias,
+              'owner_supporter': owner_supporter,
               'is_dueler': chardata.smart_build.char_has_aspect(char, 'duel'),
               'class_avatar': class_avatar,
               'og_image': get_og_image(char),
@@ -1186,11 +1207,13 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               
     if char.link_shared:
         params['initial_link'] = generate_link(request, char)
+        params.update(_build_card_params(char, owner_alias, owner_supporter))
         params['comments'] = get_comments_for_build(char, request.user)
         params['comments_json'] = json.dumps(params['comments'])
     else:
         params['comments'] = []
         params['comments_json'] = '[]'
+        params['card_needs_sharing'] = not is_guest and not is_generation_snapshot
 
     # "With buffs" stat preview: the character's class self-buffs fully active.
     game_version = getattr(request, 'game_version', 'dofus3')
@@ -1254,6 +1277,7 @@ def hide_sharing_link(request, char_id):
     # Same here: a private build must stay private through later solves
     char.auto_publish = False
     char.save()
+    forget_cards([char.pk])
 
     return HttpResponseText('hid')
 

@@ -34,7 +34,7 @@ from chardata import home_view, login_view, views, projects_view, base_stats_vie
   compare_sets_view, item_exchange, util_views, shared_builds_view, encyclopedia_view, comment_view, \
     coaching_view, workshop_view, profile_view, tag_view, api_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, csp_report_view, forgemagie_view, \
     inventory_view, guides_view, admin_tools_view, character_assets, fashionista_build_view, \
-    page_seen_view, admin_import_failures, long_search_view, user_settings_view
+    page_seen_view, admin_import_failures, long_search_view, user_settings_view, build_card_view
 from chardata.models import Char
 from chardata.encoded_char_id import encode_char_id
 admin.autodiscover()
@@ -879,6 +879,8 @@ urlpatterns = [
     re_path(r'^solution/(?P<char_id>\d+)/', solution_view.solution, name='solution_2'),
     re_path(r'^getsharinglink/(?P<char_id>\d+)/', solution_view.get_sharing_link, name='get_sharing_link'),
     re_path(r'^hidesharinglink/(?P<char_id>\d+)/', solution_view.hide_sharing_link),
+    re_path(r'^s/(?P<char_name>.*)/(?P<encoded_char_id>[^/]+)/card-(?P<size>[a-z]+)-(?P<language>[a-z]{2})\.png$',
+            build_card_view.build_card_image, name='build_card_image'),
     re_path(r'^s/(?P<char_name>.*)/(?P<encoded_char_id>.+)/', solution_view.solution_linked, name='solution_linked'),
     re_path(r'^setchargender/(?P<char_id>\d+)/', solution_view.set_char_gender, name='set_char_gender'),
     re_path(r'^setcharcolors/(?P<char_id>\d+)/', solution_view.set_char_colors, name='set_char_colors'),

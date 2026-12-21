@@ -38,7 +38,15 @@ class ThePreviewPictureIsBigEnoughToRenderTests(TestCase):
     """A class with no artwork gets a 16x16 placeholder from get_class_avatar, too small for a preview."""
 
     def setUp(self):
+        import shutil
+        import tempfile
         from django.contrib.auth.models import User
+        from django.test import override_settings
+        cards = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, cards, True)
+        override = override_settings(BUILD_CARD_DIR=cards)
+        override.enable()
+        self.addCleanup(override.disable)
         self.owner = User.objects.create_user('previewowner',
                                               'preview@test.local',
                                               'pw-42-solid')
@@ -87,6 +95,18 @@ class ThePreviewPictureIsBigEnoughToRenderTests(TestCase):
         chemin = url.split('/static/')[-1].split('?')[0]
         return finders.find(chemin)
 
+    def _taille(self, url):
+        """Width and height of the picture an og:image url serves."""
+        if '/card-large-' in url:
+            import io
+            from PIL import Image
+            response = self.client.get('/' + url.split('://', 1)[1].split('/', 1)[1])
+            self.assertEqual(response.status_code, 200, url)
+            return Image.open(io.BytesIO(response.content)).size
+        chemin = self._fichier(url)
+        self.assertIsNotNone(chemin, 'the page names %s which is not on disk' % url)
+        return dimensions(chemin)
+
     def test_the_class_without_artwork_gets_a_card_not_a_16_pixel_mark(self):
         from types import SimpleNamespace
         from chardata.solution_view import get_og_image
@@ -95,8 +115,13 @@ class ThePreviewPictureIsBigEnoughToRenderTests(TestCase):
 
     def test_a_class_with_artwork_keeps_its_own_avatar(self):
         # the fix must not replace every other class's avatar with a generic card; they are 260x260 and clear both floors
-        url = self._og_image(self._char(char_class='Cra'))
+        url = self._og_image(self._char(char_class='Cra', shared=False))
         self.assertIn('myWizardCra', url, 'Cra lost its avatar: %s' % url)
+
+    def test_a_shared_build_offers_its_large_card(self):
+        url = self._og_image(self._char(char_class='Cra'))
+        self.assertIn('/card-large-', url)
+        self.assertEqual((1200, 630), self._taille(url))
 
     def test_every_class_offers_a_picture_that_can_actually_render(self):
         """Checked over every class the site knows, not a hand-picked pair."""
@@ -106,13 +131,9 @@ class ThePreviewPictureIsBigEnoughToRenderTests(TestCase):
         for char_class in sorted(LOCALIZED_CHARACTER_CLASSES):
             with self.subTest(char_class=char_class):
                 url = self._og_image(self._char(char_class=char_class))
-                chemin = self._fichier(url)
+                taille = self._taille(url)
                 self.assertIsNotNone(
-                    chemin, '%s names %s which is not on disk'
-                    % (char_class, url))
-                taille = dimensions(chemin)
-                self.assertIsNotNone(
-                    taille, '%s is neither PNG nor JPEG' % chemin)
+                    taille, '%s is neither PNG nor JPEG' % url)
                 mesurees += 1
                 if min(taille) < PLANCHER:
                     trop_petites.append((char_class, url, taille))

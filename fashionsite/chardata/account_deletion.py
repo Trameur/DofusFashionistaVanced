@@ -23,6 +23,7 @@ from django.db import DatabaseError, transaction
 from django.db.models import Q
 from social_django.models import UserSocialAuth
 
+from chardata.build_card import forget_cards
 from chardata.models import BuildTag, Char, LongSearch, PageHit, UserAlias
 from chardata.rate_limit import clear_hits
 
@@ -70,6 +71,7 @@ def destroy_account(user_pk):
             | Q(content_type=ContentType.objects.get_for_model(UserSocialAuth),
                 object_id__in=social_ids)).delete()
         user.delete()
+    forget_cards(deleted.build_ids)
     return deleted
 
 
