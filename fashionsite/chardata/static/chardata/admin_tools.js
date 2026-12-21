@@ -9,7 +9,7 @@
     var filtersBar = document.getElementById('admin-filters');
     var refreshLink = document.getElementById('admin-refresh');
     var generatedEl = document.getElementById('admin-generated');
-    var NO_FILTER = {history: true, moderation: true, ads: true};
+    var NO_FILTER = {history: true, moderation: true, ads: true, supporters: true};
     var CLIENT_TTL = 10 * 60 * 1000;
     var listeners = [];
     var cache = {};
@@ -432,6 +432,7 @@
 
     root.addEventListener('submit', function (e) {
         if (e.target.id === 'admin-ads-form') { e.preventDefault(); saveAds(e.target); }
+        if (e.target.id === 'admin-supporter-form') { e.preventDefault(); saveSupporter(e.target, e.submitter); }
     });
 
     function moderate(btn) {
@@ -467,6 +468,35 @@
             .then(function (data) {
                 status.textContent = (data && data.success) ? 'saved, live within 30 seconds'
                     : ((data && data.error) || 'save failed');
+            })
+            .catch(function () { status.textContent = 'save failed'; });
+    }
+
+    var supporterNote = '';
+    listeners.push(function (panel) {
+        var note = panel.querySelector('#admin-supporter-status');
+        if (note && supporterNote) { note.textContent = supporterNote; supporterNote = ''; }
+    });
+
+    function saveSupporter(form, button) {
+        var status = document.getElementById('admin-supporter-status');
+        var body = new URLSearchParams(new FormData(form));
+        body.append('action', button ? button.value : 'add');
+        body.append('csrfmiddlewaretoken', csrf);
+        status.textContent = 'saving';
+        fetch(root.dataset.supporterUrl, {method: 'POST', headers: {'X-CSRFToken': csrf}, body: body,
+                                           credentials: 'same-origin'})
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.success) {
+                    supporterNote = (data.action === 'add' ? 'flagged ' : 'flag removed from ')
+                        + data.name + ' (#' + data.user_id + ')';
+                    status.textContent = supporterNote;
+                    delete cache[keyOf(state)];
+                    load(state, false);
+                } else {
+                    status.textContent = (data && data.error) || 'save failed';
+                }
             })
             .catch(function () { status.textContent = 'save failed'; });
     }

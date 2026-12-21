@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 
 from django.contrib.auth.models import User
 
-from chardata import active_visitors, admin_history, admin_import_failures, admin_stats
+from chardata import active_visitors, admin_history, admin_import_failures, admin_stats, supporters
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, SiteSetting
 from chardata.util import set_response, request_by_super_user
@@ -53,7 +53,7 @@ TABS = (('history', 'History'), ('overview', 'Overview'),
         ('versions', 'Game versions'), ('community', 'Community'),
         ('pages', 'Pages'), ('usage', 'Usage'), ('imports', 'Import and export'),
         ('import_failures', 'Import failures'), ('solver', 'Solver'),
-        ('moderation', 'Moderation'), ('ads', 'Ads'))
+        ('moderation', 'Moderation'), ('ads', 'Ads'), ('supporters', 'Supporters'))
 DEFAULT_TAB = 'history'
 #: The sections each tab computes, and only those
 TAB_SECTIONS = {'overview': ('overview',), 'versions': ('versions',),
@@ -173,6 +173,8 @@ def admin_tools(request, char_id=0):
         context.update(_moderation(now - timedelta(days=7)))
     elif tab == 'ads':
         context['ad_config'] = _ad_form()
+    elif tab == 'supporters':
+        context['supporters'] = supporters.listing()
 
     pending = (context['stats']['reports_pending'] if tab == 'moderation'
                else _pending_report_count())
@@ -388,6 +390,27 @@ def admin_ads_action(request):
     cache.delete(AD_SETTING_KEY)
     return JsonResponse({'success': True, 'enabled': stored['enabled'],
                          'slots': slots})
+
+
+@require_POST
+def admin_supporter_action(request):
+    """Flag or unflag a supporter. action = add | remove, account = name the site shows or #<user id>."""
+    _require_admin(request)
+    user = supporters.find_account(request.POST.get('account'))
+    if user is None:
+        return JsonResponse({'error': 'No account with that name. Give the name the site shows, or #<user id>.'},
+                            status=404)
+    action = request.POST.get('action')
+    if action == 'add':
+        row, _created = supporters.flag(user)
+        since = row.since.isoformat()
+    elif action == 'remove':
+        supporters.unflag(user)
+        since = None
+    else:
+        return JsonResponse({'error': 'Unknown action'}, status=400)
+    return JsonResponse({'success': True, 'user_id': user.pk, 'action': action,
+                         'name': supporters.public_name(user), 'since': since})
 
 
 @require_POST

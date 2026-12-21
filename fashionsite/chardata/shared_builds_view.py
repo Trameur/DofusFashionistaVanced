@@ -47,6 +47,7 @@ from chardata.item_sources import (format_acquisition_counts,
                                    summarize_by_ankama_id)
 from chardata.solution import get_solution
 from chardata.solution_scores import calculate_public_build_score
+from chardata.supporters import supporter_ids
 from chardata.stat_icons import get_stat_icon_path
 from chardata.presets import option_box_labels, setup_columns
 from chardata.smart_build import ASPECT_TO_NAME, ASPECT_TO_SHORT_NAME
@@ -608,6 +609,7 @@ def _gallery(request, forced_class=None):
         for alias in UserAlias.objects.filter(user_id__in=owner_ids)
         if alias.alias
     }
+    supporter_owner_ids = supporter_ids(owner_ids)
 
     # Bulk-fetch tags for the page items.
     tags_by_char = {}
@@ -656,6 +658,7 @@ def _gallery(request, forced_class=None):
             'view_count': char.view_count,
             'build_name_translated': build_name_translated,
             'creator_name': creator_name,
+            'creator_supporter': char.owner_id in supporter_owner_ids,
             'like_count': char.like_count,
             'favorite_count': char.favorite_count,
             'user_liked': False,

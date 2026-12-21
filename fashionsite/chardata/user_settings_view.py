@@ -5,7 +5,7 @@ from django.http import (HttpResponseBadRequest, HttpResponseForbidden, HttpResp
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from chardata import user_preferences
+from chardata import supporters, user_preferences
 from chardata.new_build_defaults import posted_entry, settings_context
 from chardata.util import set_response, version_reverse
 
@@ -28,6 +28,13 @@ def _posted_new_builds(post, preferences, game_version):
     preferences[user_preferences.NEW_BUILDS] = builds
 
 
+def _posted_supporter_badge(post, user):
+    row = supporters.own_row(user)
+    if row is not None and 'supporter_badge' in post:
+        row.show_badge = post.get('supporter_badge') in ON
+        row.save(update_fields=['show_badge'])
+
+
 def swap_account(request):
     """The viewer's two swap list boxes and where a change is saved, None for a visitor."""
     flags = user_preferences.swap_flags(getattr(request, 'user', None))
@@ -47,6 +54,7 @@ def user_settings(request):
         context['publish'] = user_preferences.get(request.user,
                                                   user_preferences.PUBLISH_NEW_BUILDS)
         context['swap'] = user_preferences.swap_flags(request.user)
+        context['supporter'] = supporters.own_row(request.user)
     return set_response(request, 'chardata/user_settings.html', context)
 
 
@@ -60,6 +68,7 @@ def save_settings(request):
     _posted_flags(request.POST, preferences)
     if 'new_builds' in request.POST:
         _posted_new_builds(request.POST, preferences, game_version)
+    _posted_supporter_badge(request.POST, request.user)
     try:
         user_preferences.write(request.user, preferences)
     except user_preferences.TooLarge:

@@ -8,7 +8,7 @@
 from django.contrib import admin
 
 from chardata.models import (BuildComment, BuildTag, CommentReport,
-                             SolutionGeneration, UserAlias, UserFollow,
+                             SolutionGeneration, Supporter, UserAlias, UserFollow,
                              WorkshopItem, WorkshopStock)
 
 
@@ -101,3 +101,10 @@ class SolutionGenerationAdmin(admin.ModelAdmin):
     list_display = ('id', 'char', 'game_version', 'created_time', 'kept')
     list_filter = ('game_version', 'created_time', 'kept')
     raw_id_fields = ('char',)
+
+
+@admin.register(Supporter)
+class SupporterAdmin(admin.ModelAdmin):
+    list_display = ('user', 'since', 'until', 'show_badge', 'show_on_list')
+    search_fields = ('user__useralias__alias',)
+    raw_id_fields = ('user',)

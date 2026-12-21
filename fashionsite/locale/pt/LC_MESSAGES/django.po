@@ -11481,6 +11481,39 @@ msgstr "Limiares de alcance"
 msgid "Weapon hits"
 msgstr "Golpes de arma"
 
+#: chardata/templates/chardata/supporter_badge.html
+#: chardata/templates/chardata/solution.html
+#: chardata/templates/chardata/user_settings.html
+msgid "Supporter"
+msgstr "Apoiador"
+
+#: chardata/templates/chardata/supporter_badge.html
+#: chardata/templates/chardata/solution.html
+msgid "Supported the site with a donation"
+msgstr "Apoiou o site com uma doação"
+
+#: chardata/templates/chardata/user_profile.html
+#, python-format
+msgid "Supporter since %(date)s"
+msgstr "Apoiador desde %(date)s"
+
+#: chardata/templates/chardata/user_settings.html
+msgid "Show the Supporter badge next to my name"
+msgstr "Mostrar o selo Apoiador ao lado do meu nome"
+
+#: chardata/templates/chardata/support.html
+msgid "Supporter badge"
+msgstr "Selo Apoiador"
+
+#: chardata/templates/chardata/support.html
+#, python-format
+msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. You can hide it in your settings."
+msgstr "Qualquer doação, seja qual for o valor, coloca um selo Apoiador ao lado do seu nome no seu perfil, nas suas builds e nos seus comentários. Para recebê-lo, me passe o seu nome no site em particular: numa mensagem privada do Ko-fi ou pelo <a href=\"%(contact)s\">formulário de contato</a>. Você pode ocultá-lo nas suas configurações."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
+msgstr "<b>Selo Apoiador.</b> Se você fizer uma doação e pedir o selo, guardamos que a sua conta é apoiadora e o dia em que isso começou, nada mais: nunca o valor, seus dados do Ko-fi ou de pagamento, nem um número de transação. Você pode ocultar o selo nas suas configurações, e ele é apagado junto com a sua conta."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Este jogo não tem exos: eles ficam de fora."
 

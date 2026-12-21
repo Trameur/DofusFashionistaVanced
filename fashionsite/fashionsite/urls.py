@@ -711,6 +711,7 @@ urlpatterns = [
     re_path(r'^admin-comment-action/$', admin_tools_view.admin_comment_action, name='admin_comment_action'),
     re_path(r'^admin-tools/provenance/$', admin_tools_view.provenance, name='provenance'),
     re_path(r'^admin-ads-action/$', admin_tools_view.admin_ads_action, name='admin_ads_action'),
+    re_path(r'^admin-supporter-action/$', admin_tools_view.admin_supporter_action, name='admin_supporter_action'),
     re_path(r'^admin-tools/import-failures/(?P<attempt_id>\d+)/reread/$',
             admin_import_failures.reread, name='admin_import_failure_reread'),
     re_path(r'^admin-tools/import-failures/(?P<attempt_id>\d+)/delete/$',

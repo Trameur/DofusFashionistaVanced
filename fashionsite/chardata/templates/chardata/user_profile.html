@@ -86,10 +86,11 @@
     <div class="profile-wrap">
         <div class="profile-header">
             <div>
-                <h2 class="profile-name">{{ profile_display_name }}</h2>
+                <h2 class="profile-name">{{ profile_display_name }}{% if supporter_since %} {% include "chardata/supporter_badge.html" %}{% endif %}</h2>
                 <div class="profile-meta">
                     {{ follower_count }} {% blocktrans count n=follower_count context "counter" %}follower{% plural %}followers{% endblocktrans %}
                     · {{ following_count }} {% blocktrans count n=following_count context "counter" %}following{% plural %}following{% endblocktrans %}
+                    {% if supporter_since %}· {% blocktrans with date=supporter_since|date:"F Y" %}Supporter since {{ date }}{% endblocktrans %}{% endif %}
                 </div>
             </div>
             <div class="profile-spacer"></div>

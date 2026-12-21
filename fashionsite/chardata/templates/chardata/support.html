@@ -50,6 +50,9 @@
             </a>
             {% endfor %}
         </div>
+        <div class="support-section-title">{% trans "Supporter badge" %}</div>
+        {% game_url 'contact' as contact_url %}
+        <p>{% blocktrans with contact=contact_url %}Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href="{{ contact }}">contact form</a>. You can hide it in your settings.{% endblocktrans %}</p>
         {% endif %}
 
         <div class="support-section-title">{% trans "Free ways to help" %}</div>

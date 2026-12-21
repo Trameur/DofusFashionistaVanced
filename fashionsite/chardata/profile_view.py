@@ -22,6 +22,7 @@ from chardata.models import BuildVote, Char, UserAlias, UserFollow
 from chardata.model_wrappers import build_label
 from chardata.util import set_response, version_reverse
 from chardata.public_name import default_public_name
+from chardata.supporters import badge_since
 from chardata.url_language import SITE_URL
 
 
@@ -121,6 +122,7 @@ def user_profile(request, alias):
     return set_response(request, 'chardata/user_profile.html', {
         'profile_user': target,
         'profile_display_name': _display_name(target),
+        'supporter_since': badge_since(target),
         'canonical_url': canonique,
         'noindex': bool(canonique),
         'builds': builds,

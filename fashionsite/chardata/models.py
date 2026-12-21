@@ -536,6 +536,18 @@ class SupportClick(models.Model):
         return '%s %s %s' % (self.day, self.language, self.count)
 
 
+class Supporter(models.Model):
+    """An account flagged by hand after a donation; no amount is ever stored."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='supporter')
+    since = models.DateField()
+    until = models.DateField(null=True, blank=True)
+    show_badge = models.BooleanField(default=True)
+    show_on_list = models.BooleanField(default=False)
+
+    def __str__(self):
+        return 'supporter %s since %s' % (self.user_id, self.since)
+
+
 class ItemPopularity(models.Model):
     """Builds wearing an item; `eligible` counts builds at or above its level."""
     ankama_id = models.IntegerField()

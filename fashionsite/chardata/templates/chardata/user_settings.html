@@ -54,6 +54,15 @@
                     <label><input type="checkbox" name="swap_set_bonuses" value="1" data-site-checked="true"{% if swap.swap_set_bonuses %} checked{% endif %} autocomplete="off"> {% trans "Take set bonuses into account" %}</label>
                 </div>
             </div>
+            {% if supporter %}
+            <div class="advanced-options-row" role="group" aria-labelledby="user-settings-supporter">
+                <span id="user-settings-supporter" class="advanced-options-name">{% trans "Supporter" %}</span>
+                <div class="advanced-options-field setup-more-field">
+                    <input type="hidden" name="supporter_badge" value="0">
+                    <label><input type="checkbox" name="supporter_badge" value="1" data-site-checked="true"{% if supporter.show_badge %} checked{% endif %} autocomplete="off"> {% trans "Show the Supporter badge next to my name" %}</label>
+                </div>
+            </div>
+            {% endif %}
         </div>
         {% include "chardata/setup_more_options.html" %}
         <div class="setup-more-actions user-settings-actions">

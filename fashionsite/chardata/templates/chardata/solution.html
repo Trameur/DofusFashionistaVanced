@@ -55,7 +55,7 @@
                 <h1 class="fm-sol-title">{{ char.char_class|localized_class }} {% trans "level" %} {{ char.level }}</h1>
                 <div class="fm-sol-sub">
                     <span class="fm-tag">{{ wrapped_char.build_string }}</span>
-                    <span class="fm-sol-meta">{{ current_game_version_label }}{% if char.solved_time %} · <time datetime="{{ char.solved_time|date:'c' }}" data-fm-local-time>{{ char.solved_time|date:"SHORT_DATETIME_FORMAT" }}</time>{% endif %}{% if owner_alias %} · {% trans "by" %} {{ owner_alias }}{% endif %}</span>
+                    <span class="fm-sol-meta">{{ current_game_version_label }}{% if char.solved_time %} · <time datetime="{{ char.solved_time|date:'c' }}" data-fm-local-time>{{ char.solved_time|date:"SHORT_DATETIME_FORMAT" }}</time>{% endif %}{% if owner_alias %} · {% trans "by" %} {{ owner_alias }}{% if owner_supporter %} {% include "chardata/supporter_badge.html" %}{% endif %}{% endif %}</span>
                 </div>
             </div>
         </div>
@@ -128,7 +128,7 @@
             <div class="char-banner-name">{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %}</div>
             <div class="char-banner-meta">
                 {{ char.char_class|localized_class }} · {% trans "level" %} {{ char.level }}
-                {% if owner_alias %}· {% trans "by" %} {{ owner_alias }}{% endif %}
+                {% if owner_alias %}· {% trans "by" %} {{ owner_alias }}{% if owner_supporter %} {% include "chardata/supporter_badge.html" %}{% endif %}{% endif %}
                 {% if temporix_solve %}· <span class="temporix-solve" title="{% trans "Solved under the TemporiX rules: shiny pieces, and no AP, MP, Range or summon limit." %}">TemporiX</span>{% endif %}
             </div>
             {% if build_patch.patch %}
@@ -1015,6 +1015,7 @@
                 <div class="comment-meta">
                     {% profile_url comment.author as author_url %}
                     {% if author_url %}<a class="comment-author" href="{{ author_url }}">{{ comment.author }}</a>{% else %}<span class="comment-author">{{ comment.author }}</span>{% endif %}
+                    {% if comment.supporter %}{% include "chardata/supporter_badge.html" %}{% endif %}
                     <span class="comment-date">{% if comment.created_time %}<time datetime="{{ comment.created_time }}" data-fm-local-time>{{ comment.created_time }}</time>{% endif %}</span>
                     {% if comment.can_delete %}
                     <a href="#" class="comment-delete" onclick="deleteComment(event, {{ comment.id }});">{% trans "delete" %}</a>
@@ -2383,6 +2384,13 @@
             var $meta = $('<div>').addClass('comment-meta');
             var profileUrl = '{{ api_base }}/user/' + encodeURIComponent(comment.author) + '/';
             $meta.append($('<a>').addClass('comment-author').attr('href', profileUrl).text(comment.author));
+            if (comment.supporter) {
+                {% trans 'Supported the site with a donation' as supporter_title %}{% trans 'Supporter' as supporter_label %}
+                $meta.append(' ');
+                $meta.append($('<span>').addClass('fm-supporter-badge')
+                    .attr('title', "{{ supporter_title|escapejs }}")
+                    .text("{{ supporter_label|escapejs }}"));
+            }
             $meta.append(' ');
             $meta.append($('<span>').addClass('comment-date').append(
                 $('<time>').attr('datetime', comment.created_time).attr('data-fm-local-time', '').text(comment.created_time)));

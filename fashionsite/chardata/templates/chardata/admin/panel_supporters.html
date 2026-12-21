@@ -1,0 +1,29 @@
+<section class="admin-panel" data-panel="supporters" data-loaded="1" data-generated="{{ dash.generated }}">
+    <h2 class="admin-section-title">Supporters</h2>
+    <form id="admin-supporter-form" class="admin-ads">
+        <p class="admin-note">Flag an account once its donation shows on Ko-fi. Give the
+            name the site shows for the donor (as in the list below), or #<em>user id</em>.
+            No amount is stored; the badge stays until removed here.</p>
+        <label class="admin-ads-slot">
+            <span>Name or #user id</span>
+            <input type="text" name="account" required autocomplete="off">
+        </label>
+        <div class="admin-ads-actions">
+            <button type="submit" class="admin-btn" name="action" value="add">Flag as supporter</button>
+            <button type="submit" class="admin-btn admin-btn-delete" name="action" value="remove">Remove the flag</button>
+            <span class="admin-ads-status" id="admin-supporter-status"></span>
+        </div>
+    </form>
+    {% if supporters %}
+    <table class="admin-table">
+        <thead><tr><th>Id</th><th>Public name</th><th>Since</th><th>Badge</th></tr></thead>
+        <tbody>
+        {% for user_id, name, row in supporters %}
+        <tr><td>{{ user_id }}</td><td>{{ name }}</td><td>{{ row.since|date:"Y-m-d" }}</td><td>{% if row.show_badge %}shown{% else %}hidden by the donor{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="admin-empty">No supporter flagged yet.</p>
+    {% endif %}
+</section>

@@ -11565,6 +11565,39 @@ msgstr "Reichweitenschwellen"
 msgid "Weapon hits"
 msgstr "Waffenschläge"
 
+#: chardata/templates/chardata/supporter_badge.html
+#: chardata/templates/chardata/solution.html
+#: chardata/templates/chardata/user_settings.html
+msgid "Supporter"
+msgstr "Unterstützer"
+
+#: chardata/templates/chardata/supporter_badge.html
+#: chardata/templates/chardata/solution.html
+msgid "Supported the site with a donation"
+msgstr "Hat die Seite mit einer Spende unterstützt"
+
+#: chardata/templates/chardata/user_profile.html
+#, python-format
+msgid "Supporter since %(date)s"
+msgstr "Unterstützer seit %(date)s"
+
+#: chardata/templates/chardata/user_settings.html
+msgid "Show the Supporter badge next to my name"
+msgstr "Das Unterstützer-Abzeichen neben meinem Namen zeigen"
+
+#: chardata/templates/chardata/support.html
+msgid "Supporter badge"
+msgstr "Unterstützer-Abzeichen"
+
+#: chardata/templates/chardata/support.html
+#, python-format
+msgid "Any donation, whatever the amount, puts a Supporter badge next to your name on your profile, your builds and your comments. To get it, give me your name on the site privately: in a private Ko-fi message or through the <a href=\"%(contact)s\">contact form</a>. You can hide it in your settings."
+msgstr "Jede Spende, egal wie hoch, bringt dir ein Unterstützer-Abzeichen neben deinem Namen auf deinem Profil, deinen Builds und deinen Kommentaren. Schick mir dafür deinen Namen auf der Seite privat: in einer privaten Ko-fi-Nachricht oder über das <a href=\"%(contact)s\">Kontaktformular</a>. Du kannst es in deinen Einstellungen ausblenden."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>Supporter badge.</b> If you donate and ask for the badge, we store that your account is a supporter and the day it started, nothing else: never the amount, your Ko-fi or payment details, or a transaction number. You can hide the badge in your settings, and it is deleted with your account."
+msgstr "<b>Unterstützer-Abzeichen.</b> Wenn Sie spenden und das Abzeichen wünschen, speichern wir, dass Ihr Konto ein Unterstützer ist, und den Tag, an dem es begann, sonst nichts: nie den Betrag, Ihre Ko-fi- oder Zahlungsdaten oder eine Transaktionsnummer. Sie können das Abzeichen in Ihren Einstellungen ausblenden, und es wird mit Ihrem Konto gelöscht."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."
 

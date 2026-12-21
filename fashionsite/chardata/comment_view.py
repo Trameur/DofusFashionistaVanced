@@ -22,6 +22,7 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
 from chardata.rate_limit import hits, note_hit
+from chardata.supporters import shows_badge, supporter_ids
 
 
 logger = logging.getLogger(__name__)
@@ -38,7 +39,7 @@ NOTIFY_WINDOW = 5 * 60
 NOTIFIES_PER_BUILD_AND_OWNER = 1
 
 
-def _serialize_comment(comment, request_user):
+def _serialize_comment(comment, request_user, supporter=False):
     display_name = comment.user.username
     try:
         alias = comment.user.useralias.alias
@@ -60,6 +61,7 @@ def _serialize_comment(comment, request_user):
         'content': comment.content,
         'created_time': comment.created_time.isoformat() if comment.created_time else '',
         'author': display_name,
+        'supporter': supporter,
         'can_delete': can_delete,
         'can_report': can_report,
     }
@@ -71,7 +73,9 @@ def get_comments_for_build(build, request_user):
                 .filter(build=build, deleted=False)
                 .select_related('user', 'user__useralias')
                 .order_by('created_time'))
-    return [_serialize_comment(c, request_user) for c in comments]
+    comments = list(comments)
+    badges = supporter_ids(c.user_id for c in comments)
+    return [_serialize_comment(c, request_user, c.user_id in badges) for c in comments]
 
 
 def _build_share_url(request, build):
@@ -181,7 +185,8 @@ def post_comment(request, build_id):
     note_hit('comment-user:%s' % request.user.id, COMMENT_WINDOW)
     _notify_build_owner(request, build, comment)
 
-    return JsonResponse({'success': True, 'comment': _serialize_comment(comment, request.user)})
+    return JsonResponse({'success': True, 'comment': _serialize_comment(
+        comment, request.user, shows_badge(request.user))})
 
 
 @login_required

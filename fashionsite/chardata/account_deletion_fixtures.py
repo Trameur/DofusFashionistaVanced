@@ -15,7 +15,7 @@ from chardata.login_view import _prehash_password
 from chardata.models import (BuildComment, BuildTag, BuildVote, Char,
                              CharBaseStats, CommentReport, InventoryFolder,
                              InventoryItem, ItemInSharedBuild, LongSearch, SolutionGeneration,
-                             UserAlias, UserFollow, WorkshopItem, WorkshopStock,
+                             Supporter, UserAlias, UserFollow, WorkshopItem, WorkshopStock,
                              WorkshopUndo)
 
 ADDRESS = 'holder@test.local'
@@ -82,6 +82,7 @@ def fill_every_relation(user, other):
     UserFollow.objects.create(follower=user, followed=other)
     UserFollow.objects.create(follower=other, followed=user)
     WorkshopItem.objects.create(user=user, item_id=1)
+    Supporter.objects.create(user=user, since=timezone.localdate())
     WorkshopStock.objects.create(user=user, ingredient_ankama_id=1, ingredient_subtype='x')
     WorkshopUndo.objects.create(user=user, workshop_item_id=1, item_id=1)
     folder = InventoryFolder.objects.create(user=user, name='Folder')

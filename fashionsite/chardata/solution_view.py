@@ -58,6 +58,7 @@ from chardata.lock_forbid import (set_excluded,
                                   set_empty_slot)
 from chardata.wear_conditions import not_locked_text, reasons_the_build_cannot_wear
 from chardata.comment_view import get_comments_for_build
+from chardata.supporters import shows_badge
 from chardata.data_versions import build_patch_info
 from chardata.model_wrappers import WrappedChar
 from chardata.models import Char, BuildVote, SolutionGeneration
@@ -1108,6 +1109,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               # Why the gallery hides this build, if it does
               'gallery_refusal': gallery_refusal_sentence(char),
               'owner_alias': get_alias(char.owner),
+              'owner_supporter': shows_badge(char.owner_id),
               'is_dueler': chardata.smart_build.char_has_aspect(char, 'duel'),
               'class_avatar': class_avatar,
               'og_image': get_og_image(char),
