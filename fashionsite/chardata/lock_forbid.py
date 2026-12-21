@@ -439,6 +439,7 @@ DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION = {
         11745,  # Epee Clipse (GM sword)
         7810,   # Ebony and Ivory Dragoturkey (tester mount, 1000 prospecting)
         20361,  # Zabelle Arms (unfinished cloak, no stat)
+        8896,   # Game-Masters Ring (no stat, no source, absent from the French file)
     ],
 }
 DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['touchbeta'] = DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION['touch']

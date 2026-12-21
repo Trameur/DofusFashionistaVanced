@@ -60,6 +60,7 @@ EFFECT_MAP = {
     153: ('Vitality', -1), 154: ('Agility', -1), 155: ('Intelligence', -1),
     156: ('Wisdom', -1), 157: ('Strength', -1), 152: ('Chance', -1),
     175: ('Initiative', -1), 177: ('Prospecting', -1),
+    116: ('Range', -1), 159: ('Pods', -1),
     168: ('AP', -1), 169: ('MP', -1), 166: ('AP', 1),
     # 194 (kamas) and 173 (physical reduction) have no stat here
     158: ('Pods', 1), 225: ('Trap Damage', 1), 226: ('% Trap Damage', 1),
