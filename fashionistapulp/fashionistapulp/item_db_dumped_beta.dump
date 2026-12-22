@@ -4341,9 +4341,6 @@ INSERT INTO "item_criteria" VALUES(24031,'CS>299&CC>299');
 INSERT INTO "item_criteria" VALUES(25221,'CP<12|CM<6');
 INSERT INTO "item_criteria" VALUES(25235,'Qa=2415');
 INSERT INTO "item_criteria" VALUES(25952,'PZ=1&Pn!8&(Pm=74186754|Pm=74187778)&BI=1');
-INSERT INTO "item_criteria" VALUES(27094,'SC=5&ST=7');
-INSERT INTO "item_criteria" VALUES(27228,'SC=5&ST=7');
-INSERT INTO "item_criteria" VALUES(27229,'SC=5&ST=7');
 INSERT INTO "item_criteria" VALUES(27265,'OS=505');
 INSERT INTO "item_criteria" VALUES(27266,'OS=505');
 INSERT INTO "item_criteria" VALUES(27267,'OS=505');
@@ -7801,9 +7798,6 @@ More times than he cares to remember, a practical joke that made too much noise 
 INSERT INTO "item_descriptions" VALUES(26343,'en','A strip of orange fabric dyed with cawwot extracts. It''s covered with bow meow hairs of the same colour. Do you think it''d be possible to dye a whole bow meow to go with your look?');
 INSERT INTO "item_descriptions" VALUES(26344,'en','The masterfully shaped blade makes this the perfect tool for scraping dried-out bogeys off the underside of tables.');
 INSERT INTO "item_descriptions" VALUES(26366,'en','Created thousands of years ago, this magic ring looks as new as the day it was made. It won''t make you invisible or turn you into a lord. But it will be useful if you need to honour the forest dragon''s solemn vow. So try not to lose it and don''t let it get all banged up at the bottom of your bag.');
-INSERT INTO "item_descriptions" VALUES(27094,'en','Any self-respecting harvester would be delighted to receive this chest''s contents.');
-INSERT INTO "item_descriptions" VALUES(27228,'en','Use this horn to teleport all the members of your group to your map if they are less than 50 maps away from you.');
-INSERT INTO "item_descriptions" VALUES(27229,'en','Use this horn to teleport all the members of your group to your map if they are less than 50 maps away from you.');
 INSERT INTO "item_descriptions" VALUES(27265,'en','This brooch seems to be the template for the famous amulet crafted by Boulgur, blacksmith to the gods.');
 INSERT INTO "item_descriptions" VALUES(27266,'en','This belt is delightfully light, but very fragile: keep it well away from water. If you get it wet, it won''t hide anything at all. And no one wants to see that!');
 INSERT INTO "item_descriptions" VALUES(27267,'en','Everyone knows this legendary cloak. But did you know there''s a khardboard version that you can even paint blue?');
@@ -7887,7 +7881,6 @@ INSERT INTO "item_descriptions" VALUES(1029434,'en','Often used by scouts patrol
 INSERT INTO "item_descriptions" VALUES(1029435,'en','Have a hard time taking the initiative? Climb on this imposing snake''s back, and your wallflower days will be a thing of the past! And don''t be afraid that this mount will slow you down: the kobrapid is living proof that a well-styled head is more important than having legs.');
 INSERT INTO "item_descriptions" VALUES(1029456,'en','As an extraordinary bird once said, "To fly as fast as thought, to anywhere that is, you must begin by knowing that you have already arrived." The truly spiritual words of a soul that refused to be weighed down by convention or taboo. Maybe that''s why you feel as light as a feather when riding on your Kwismas gull.');
 INSERT INTO "item_descriptions" VALUES(29463,'en','Often seen on the arms of Bontarian soldiers, this shield is instantly recognisable by its fine detailing, the quality of its wood, its perfect curves, its... Oh... hang on... Sorry, this one''s just an especially good replica. The artisan who crafted it must have been blessed by Jember.');
-INSERT INTO "item_descriptions" VALUES(29485,'en','This proof of victory allows you to collect a title from Jonatem Poriss at Amakna Castle.');
 INSERT INTO "item_descriptions" VALUES(30060,'en','"Good kings are slaves, and their people are free."
 
 — Allister, King of Amakna');
@@ -11992,9 +11985,6 @@ En effet, il ne compte plus le nombre de fois où suite à une farce trop bruyan
 INSERT INTO "item_descriptions" VALUES(26343,'fr','Un ruban de tissu orangé teint à base d''extraits de cawotte. Il est couvert de poils de chacha de la même couleur. Pensez-vous qu''il soit possible de teindre un chacha pour l''assortir à votre look ?');
 INSERT INTO "item_descriptions" VALUES(26344,'fr','La forme de sa lame rend cet outil idéal pour gratter les crottes de nez collées sous les tables.');
 INSERT INTO "item_descriptions" VALUES(26366,'fr','Créé il y a des milliers d''années, cet anneau magique ne fait pas son âge. Il ne vous rendra pas invisible ni ne fera de vous un seigneur. Néanmoins, il vous sera utile si vous devez honorer le serment du dragon des forêts. Évitez donc de le perdre ou de le laisser végéter au fond de votre sac.');
-INSERT INTO "item_descriptions" VALUES(27094,'fr','Tout récolteur qui se respecte serait a priori ravi de recevoir le contenu de ce coffre.');
-INSERT INTO "item_descriptions" VALUES(27228,'fr','En utilisant cette corne, vous pouvez téléporter les membres de votre groupe, sur la carte où vous vous trouvez, s''ils sont à moins de 50 cartes de vous.');
-INSERT INTO "item_descriptions" VALUES(27229,'fr','En utilisant cette corne, vous pouvez téléporter les membres de votre groupe, sur la carte où vous vous trouvez, s''ils sont à moins de 50 cartes de vous.');
 INSERT INTO "item_descriptions" VALUES(27265,'fr','Cette broche semble être le patron de la célèbre amulette confectionnée par Boulgur, le forgeron des dieux.');
 INSERT INTO "item_descriptions" VALUES(27266,'fr','Cette ceinture est légère, mais très fragile, car elle craint beaucoup l''eau. Attention de ne pas la mouiller si vous ne voulez pas que les gens voient le Meulou.');
 INSERT INTO "item_descriptions" VALUES(27267,'fr','Cette cape légendaire est connue de tous. Mais saviez-vous qu''il existait une version Ankarton, que vous pourrez vous-même peindre en bleu ?');
@@ -12078,7 +12068,6 @@ INSERT INTO "item_descriptions" VALUES(1029434,'fr','Adopté par les éclaireurs
 INSERT INTO "item_descriptions" VALUES(1029435,'fr','Vous avez du mal à prendre l''initiative ? Grimpez sur le dos de cet imposant serpent pour vous imposer ! Et n''ayez pas peur d''être ralenti dans vos mouvements : le kobrapid est la preuve vivante qu''une tête bien coiffée est plus importante que des jambes.');
 INSERT INTO "item_descriptions" VALUES(1029456,'fr','Un oiseau peu ordinaire disait : « Pour voler à la vitesse de la pensée vers tout lieu existant, il te faut commencer par être convaincu que tu es déjà arrivé à destination. » Des paroles spirituelles qui ne s''encombrent pas du poids des conventions ni des interdits. Peut-être est-ce pour cela que vous vous sentez léger comme une plume sur votre gowelan.');
 INSERT INTO "item_descriptions" VALUES(29463,'fr','Fréquemment visible au bras de soldats bontariens, vous pourrez admirer la finesse des détails de ce bouclier, la qualité de son bois, sa courbe parfaite, son... Ah... non, pardon... celui-ci n''est qu''une imitation particulièrement réussie. L''artisan qui l''a fabriqué devait être béni par Jember.');
-INSERT INTO "item_descriptions" VALUES(29485,'fr','Cette preuve de triomphe vous permet d''aller récupérer un titre auprès de Jonathan Paurisse au Chateau d''Amakna.');
 INSERT INTO "item_descriptions" VALUES(30060,'fr','« Les bons rois sont esclaves et leurs peuples sont libres. »
 
 — Allister, roi d''Amakna');
@@ -16180,9 +16169,6 @@ En efecto, ha perdido la cuenta de las veces en las que, tras una broma demasiad
 INSERT INTO "item_descriptions" VALUES(26343,'es','Un lazo de tela anaranjado teñido a base de extractos de zanahowia. Está cubierto de pelos de miaumiau del mismo color. ¿Crees que es posible teñir a un miaumiau para que vaya a juego con tu look?');
 INSERT INTO "item_descriptions" VALUES(26344,'es','La forma de su hoja hace que esta herramienta sea ideal para quitar los mocos pegados bajo las mesas.');
 INSERT INTO "item_descriptions" VALUES(26366,'es','Creado hace miles de años, este anillo mágico no aparenta su edad. No te volverá invisible ni te convertirá en un señor. Sin embargo, te será útil si debes hacer el juramento del dragón de los bosques. Evita pues perderlo o dejarlo olvidado en el fondo de tu bolsa.');
-INSERT INTO "item_descriptions" VALUES(27094,'es','Todo recolector que se respete estaría, en principio, contento de recibir el contenido de este cofre.');
-INSERT INTO "item_descriptions" VALUES(27228,'es','Al utilizar este cuerno, podrás teletransportar a los miembros de tu grupo, al mapa en el que te encuentres, si están a menos de 50 mapas de ti.');
-INSERT INTO "item_descriptions" VALUES(27229,'es','Al utilizar este cuerno, podrás teletransportar a los miembros de tu grupo, al mapa en el que te encuentres, si están a menos de 50 mapas de ti.');
 INSERT INTO "item_descriptions" VALUES(27265,'es','Este broche parece ser el patrón del famoso amuleto confeccionado por Bulguro, el herrero de los dioses.');
 INSERT INTO "item_descriptions" VALUES(27266,'es','Este cinturón es ligero, pero muy frágil. ya que le teme mucho al agua. Ten cuidado de no mojarlo si no quieres que la gente vea al Maxilubo.');
 INSERT INTO "item_descriptions" VALUES(27267,'es','Esta legendaria capa es bastante conocida. ¿Pero sabías que existe una versión Ankartón que puedes incluso pintar de azul?');
@@ -16266,7 +16252,6 @@ INSERT INTO "item_descriptions" VALUES(1029434,'es','Este ágil reptil al que ha
 INSERT INTO "item_descriptions" VALUES(1029435,'es','¿Te cuesta tomar la iniciativa? ¡Súbete a lomos de esta imponente serpiente para imponerte tú! Y no temas que tus movimientos se vuelvan más lentos: la kobraviva es la prueba viviente de que una cabeza bien peinada es más importante que unas piernas.');
 INSERT INTO "item_descriptions" VALUES(1029456,'es','Un pájaro poco común decía: «Para volar tan rápido como el pensamiento y a cualquier sitio que exista, debes empezar por saber que ya has llegado». Palabras ingeniosas que no se molestan con el peso de las convenciones ni de las prohibiciones. Tal vez por eso te sientes ligero como una pluma a lomos de tu gavioto.');
 INSERT INTO "item_descriptions" VALUES(29463,'es','Podrás admirar la fineza de los detalles de este escudo, frecuentemente visible en el brazo de los soldados bontarianos, la calidad de la madera, su curva perfecta, su... Ah, no, perdón... No es más que una imitación especialmente lograda. Jember debería bendecir al artesano que lo haya fabricado.');
-INSERT INTO "item_descriptions" VALUES(29485,'es','Con esta prueba de triunfo puedes ir al castillo de Amakna a ver a Jonathan Poris y conseguir un título.');
 INSERT INTO "item_descriptions" VALUES(30060,'es','«Los buenos reyes son esclavos, y sus pueblos, libres».
 
 — Allister, rey de Amakna');
@@ -20351,9 +20336,6 @@ Já perdeu a conta de quantas vezes, após uma brincadeira barulhenta, ele ouvu 
 INSERT INTO "item_descriptions" VALUES(26343,'pt','Uma faixa de pano alaranjada tingida com extrato de cenouwa. Está coberta de pelos de Miaw da mesma cor. Será que dá para tingir um Miaw para realçar o seu look?');
 INSERT INTO "item_descriptions" VALUES(26344,'pt','A forma desta lâmina é ideal para raspar a meleca grudada nas mesas.');
 INSERT INTO "item_descriptions" VALUES(26366,'pt','Criado há milhares de anos, este anel mágico ainda está novinho. Ele não deixará você invisível nem fará de você um senhor. Contudo, ele será útil se você tiver que honrar o juramento do dragão das florestas. Sendo assim, procure não perdê-lo nem deixá-lo rolando no fundo da mochila');
-INSERT INTO "item_descriptions" VALUES(27094,'pt','Todo coletor que se preze adoraria receber o conteúdo deste baú.');
-INSERT INTO "item_descriptions" VALUES(27228,'pt','Com este chifre, você poderá teletransportar os membros do seu grupo para o mapa em que você estiver se eles se encontrarem a menos de 50 mapas de você.');
-INSERT INTO "item_descriptions" VALUES(27229,'pt','Com este chifre, você poderá teletransportar os membros do seu grupo para o mapa em que você estiver se eles se encontrarem a menos de 50 mapas de você.');
 INSERT INTO "item_descriptions" VALUES(27265,'pt','Esse broche parece ser o modelo do célebre amuleto confeccionado por Boulgur, o ferreiro dos deuses.');
 INSERT INTO "item_descriptions" VALUES(27266,'pt','Este cinto é leve e muito frágil, pois é muito sensível à água. Cuidado para não molhá-lo se não quiser que as pessoas vejam o Mulobo.');
 INSERT INTO "item_descriptions" VALUES(27267,'pt','Esta capa lendária é bem conhecida por todos. Mas sabia que existe uma versão Ankartolina que você pintar de azul?');
@@ -20437,7 +20419,6 @@ INSERT INTO "item_descriptions" VALUES(1029434,'pt','Adotado pelos batedores que
 INSERT INTO "item_descriptions" VALUES(1029435,'pt','Você tem dificuldade para tomar a iniciativa? Suba no dorso desta serpente imponente para se impor! E não tenha medo de ficar com movimentos mais lentos: a Kobrápida é a prova de que uma cabeça bem penteada é mais importante que pernas.');
 INSERT INTO "item_descriptions" VALUES(1029456,'pt','Um pássaro incomum já dizia: "Para voar como um raio rumo a qualquer lugar, é preciso se convencer de que você já chegou ao seu destino." Palavras sábias sem o peso de tabus e convenções. Talvez seja por isso que você se sente leve como uma pluma na sua Taivoga.');
 INSERT INTO "item_descriptions" VALUES(29463,'pt','Frequentemente visto nos braços dos soldados bontarianos, você pode admirar os detalhes finos desse escudo, a qualidade de sua madeira, sua curva perfeita, sua... Ah... não, desculpe... este aqui é apenas uma imitação especialmente bem-feita. O artesão que fabricou deve ter sido abençoado por Jember.');
-INSERT INTO "item_descriptions" VALUES(29485,'pt','Esta prova de triunfo permite que você pegue um título com Jonathen Poris no Castelo de Amakna.');
 INSERT INTO "item_descriptions" VALUES(30060,'pt','"Os bons reis são escravos e seus povos são livres."
 
 — Allister, rei de Amakna');
@@ -24547,9 +24528,6 @@ Er kann nämlich nicht aufzählen, wie oft er nach einem zu lauten Streich die S
 INSERT INTO "item_descriptions" VALUES(26343,'de','Ein Band aus orangefarbenem Stoff, der mit Kawottenextrakt eingefärbt wurde. Es ist mit Maunzmiez-Haaren der gleichen Farbe bedeckt. Haltet ihr es für möglich, eine Maunzmiez zu färben, um sie an euren Look anzupassen?');
 INSERT INTO "item_descriptions" VALUES(26344,'de','Dank seiner Klingenform ist dieses Werkzeug wie dafür geschaffen, um Popel unter den Tischen abzukratzen.');
 INSERT INTO "item_descriptions" VALUES(26366,'de','Obwohl er vor Millionen von Jahren erschaffen wurde, sieht man diesem Ring sein Alter nicht an. Er macht euch weder unsichtbar noch zu einem Herrscher. Nichtsdestotrotz wird er euch von Nutzen sein, wenn ihr den Eid des Drachen der Wälder einhalten müsst. Vermeidet also, ihn zu verlieren oder auf dem Boden eurer Tasche vergammeln zu lassen.');
-INSERT INTO "item_descriptions" VALUES(27094,'de','Jeder Sammler mit Eigenrespekt ist grundsätzlich erfreut, den Inhalt dieser Truhe zu erhalten.');
-INSERT INTO "item_descriptions" VALUES(27228,'de','Dieses Horn erlaubt die Teleportation der Mitglieder eurer Gruppe auf die Karte, auf der ihr euch befindet, wenn sie sich in weniger als 50 Karten Entfernung von euch aufhalten.');
-INSERT INTO "item_descriptions" VALUES(27229,'de','Dieses Horn erlaubt die Teleportation der Mitglieder eurer Gruppe auf die Karte, auf der ihr euch befindet, wenn sie sich in weniger als 50 Karten Entfernung von euch aufhalten.');
 INSERT INTO "item_descriptions" VALUES(27265,'de','Diese Brosche scheint das Muster für das berühmte Amulett von Bulgur zu sein, dem Schmied der Götter.');
 INSERT INTO "item_descriptions" VALUES(27266,'de','Dieser Gürtel ist leicht, aber sehr zerbrechlich, da er große Angst vor dem Wasser hat. Achtet darauf, ihn nicht nass zu machen, wenn ihr nicht wollt, dass die Leute den MuWulf kennenlernen.');
 INSERT INTO "item_descriptions" VALUES(27267,'de','Dieser legendäre Umhang ist überall bekannt. Wusstest ihr aber, dass es eine Ankarton-Ausführung gab, die man sogar blau lackieren konnte?');
@@ -24633,7 +24611,6 @@ INSERT INTO "item_descriptions" VALUES(1029434,'de','Dieses flinke Reptil wurde 
 INSERT INTO "item_descriptions" VALUES(1029435,'de','Fällt es euch schwer, die Initiative zu ergreifen? Klettert auf den Rücken dieser imposanten Schlange, um euch durchzusetzen! Und sorgt euch nicht, dass ihr langsamer vorankommt: Die Kobrasch ist der lebende Beweis, dass eine stylische Frisur wichtiger ist als Beine.');
 INSERT INTO "item_descriptions" VALUES(1029456,'de','Ein außergewöhnlicher Vogel sagte einst: „Um in Gedankenschnelle an jeden existierenden Ort zu fliegen, musst du zuerst davon überzeugt sein, dass du bereits am Ziel angekommen bist.“ Spirituelle Worte, die sich nicht mit dem Gewicht von Konventionen oder Verboten aufhalten. Vielleicht ist das der Grund, warum ihr euch auf eurer Möhve leicht wie eine Feder fühlt.');
 INSERT INTO "item_descriptions" VALUES(29463,'de','Dieser Schild wird häufig von Bonta-Soldaten getragen. Seht euch doch nur die fein gearbeiteten Verzierungen, das hochwertige Holz, die perfekte Wölbung, den ... Ach nein, das ist ja nur ein täuschend echtes Imitat. Der Handwerker, der diesen Schild hergestellt hat, muss wohl Jembers Segen gehabt haben.');
-INSERT INTO "item_descriptions" VALUES(29485,'de','Mit diesem Triumphbeweis könnt ihr euch bei Jurt Emporiss in Schloss von Amakna einen Titel abholen.');
 INSERT INTO "item_descriptions" VALUES(30060,'de','„Die guten Könige sind Sklaven und ihre Völker sind frei.“
 
 – Allister, König von Amakna');
@@ -32853,9 +32830,6 @@ INSERT INTO "item_extra_info" VALUES(26337,10);
 INSERT INTO "item_extra_info" VALUES(26343,10);
 INSERT INTO "item_extra_info" VALUES(26344,10);
 INSERT INTO "item_extra_info" VALUES(26366,0);
-INSERT INTO "item_extra_info" VALUES(27094,1);
-INSERT INTO "item_extra_info" VALUES(27228,1);
-INSERT INTO "item_extra_info" VALUES(27229,1);
 INSERT INTO "item_extra_info" VALUES(27265,10);
 INSERT INTO "item_extra_info" VALUES(27266,10);
 INSERT INTO "item_extra_info" VALUES(27267,10);
@@ -32914,7 +32888,6 @@ INSERT INTO "item_extra_info" VALUES(29134,10);
 INSERT INTO "item_extra_info" VALUES(29135,10);
 INSERT INTO "item_extra_info" VALUES(29136,10);
 INSERT INTO "item_extra_info" VALUES(29463,5);
-INSERT INTO "item_extra_info" VALUES(29485,0);
 INSERT INTO "item_extra_info" VALUES(30060,10);
 INSERT INTO "item_extra_info" VALUES(30356,10);
 INSERT INTO "item_extra_info" VALUES(30451,10);
@@ -33771,9 +33744,6 @@ INSERT INTO "item_flags" VALUES(26085,'Linked to the character');
 INSERT INTO "item_flags" VALUES(26099,'Linked to the character');
 INSERT INTO "item_flags" VALUES(26131,'Linked to the character');
 INSERT INTO "item_flags" VALUES(26366,'Linked to the character');
-INSERT INTO "item_flags" VALUES(27094,'Linked to the character');
-INSERT INTO "item_flags" VALUES(27228,'Exchangeable');
-INSERT INTO "item_flags" VALUES(27229,'Exchangeable');
 INSERT INTO "item_flags" VALUES(27265,'Exchangeable');
 INSERT INTO "item_flags" VALUES(27266,'Exchangeable');
 INSERT INTO "item_flags" VALUES(27267,'Exchangeable');
@@ -47458,18 +47428,6 @@ INSERT INTO "item_names" VALUES(26366,'fr','Anneau Ocre');
 INSERT INTO "item_names" VALUES(26366,'es','Anillo ocre');
 INSERT INTO "item_names" VALUES(26366,'pt','Anel Ocre');
 INSERT INTO "item_names" VALUES(26366,'de','Ocker-Ring');
-INSERT INTO "item_names" VALUES(27094,'fr','Coffre de rékloots');
-INSERT INTO "item_names" VALUES(27094,'es','Cofre de recobotín');
-INSERT INTO "item_names" VALUES(27094,'pt','Baú de Saquolheita');
-INSERT INTO "item_names" VALUES(27094,'de','Rekloot-Truhe');
-INSERT INTO "item_names" VALUES(27228,'fr','Corne de ralliement');
-INSERT INTO "item_names" VALUES(27228,'es','Cuerno de agrupación');
-INSERT INTO "item_names" VALUES(27228,'pt','Chifre de Convocação');
-INSERT INTO "item_names" VALUES(27228,'de','Versammlungshorn');
-INSERT INTO "item_names" VALUES(27229,'fr','Corne de ralliement illimitée');
-INSERT INTO "item_names" VALUES(27229,'es','Cuerno de agrupación ilimitado');
-INSERT INTO "item_names" VALUES(27229,'pt','Chifre de Convocação Ilimitado');
-INSERT INTO "item_names" VALUES(27229,'de','Unbegrenztes Versammlungshorn');
 INSERT INTO "item_names" VALUES(27265,'fr','La Broche Céleste Ankarton');
 INSERT INTO "item_names" VALUES(27265,'es','El Broche Celeste Ankartón');
 INSERT INTO "item_names" VALUES(27265,'pt','Broche Celestial Ankartolina');
@@ -47730,10 +47688,6 @@ INSERT INTO "item_names" VALUES(29463,'fr','Bouclier Tonbarien');
 INSERT INTO "item_names" VALUES(29463,'es','Escudo tombariano');
 INSERT INTO "item_names" VALUES(29463,'pt','Escudo Tonbariano');
 INSERT INTO "item_names" VALUES(29463,'de','Tonba-Schild');
-INSERT INTO "item_names" VALUES(29485,'fr','Preuve de triomphe : "En ligue et contre tous"');
-INSERT INTO "item_names" VALUES(29485,'es','Prueba de triunfo: En liga hasta el final');
-INSERT INTO "item_names" VALUES(29485,'pt','Prova de Triunfo: "Vai Dar Liga"');
-INSERT INTO "item_names" VALUES(29485,'de','Triumphbeweis: „In der Liga und gegen alle“');
 INSERT INTO "item_names" VALUES(30060,'fr','Égide d''Allister');
 INSERT INTO "item_names" VALUES(30060,'es','Égida de Allister');
 INSERT INTO "item_names" VALUES(30060,'pt','Égide de Allister');
@@ -81627,9 +81581,6 @@ INSERT INTO "items" VALUES(26337,'Director Grunob''s Boots',42,8,502,26337,'equi
 INSERT INTO "items" VALUES(26343,'Director Grunob''s Belt',36,7,502,26343,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(26344,'Director Grunob''s Scythe',38,1,502,26344,'equipment',NULL,NULL,4454);
 INSERT INTO "items" VALUES(26366,'Ochre Ring',40,6,NULL,26366,'equipment',NULL,NULL,NULL);
-INSERT INTO "items" VALUES(27094,'Harvloot Chest',200,9,NULL,27094,'equipment',NULL,NULL,NULL);
-INSERT INTO "items" VALUES(27228,'Rallying Horn',1,9,NULL,27228,'equipment',NULL,NULL,NULL);
-INSERT INTO "items" VALUES(27229,'Unlimited Rallying Horn',1,9,NULL,27229,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(27265,'Khardboard Celestial Brooch',175,5,505,27265,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(27266,'Khardboard Moowolf Belt',150,7,505,27266,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(27267,'Khardboard Dazzling Cloak',75,4,505,27267,'equipment',NULL,NULL,465);
@@ -81688,7 +81639,6 @@ INSERT INTO "items" VALUES(29134,'Sylvan Dofus',180,9,NULL,29134,'equipment',NUL
 INSERT INTO "items" VALUES(29135,'Verdant Dofus',180,9,NULL,29135,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(29136,'Sylvan Dofus 2',180,9,NULL,29136,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(29463,'Tonbarian Shield',15,2,NULL,29463,'equipment',NULL,NULL,NULL);
-INSERT INTO "items" VALUES(29485,'Proof of Victory: "Alone Against the League"',1,9,NULL,29485,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(30060,'Allister''s Aegis',197,2,243,30060,'equipment',NULL,NULL,5170);
 INSERT INTO "items" VALUES(30356,'Aiwuztheya Dofus',20,9,NULL,30356,'equipment',NULL,NULL,NULL);
 INSERT INTO "items" VALUES(30451,'Cautious',150,9,NULL,30451,'equipment',NULL,NULL,NULL);

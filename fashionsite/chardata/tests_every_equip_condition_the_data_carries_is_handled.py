@@ -156,13 +156,12 @@ class EveryConditionKindIsHandledTests(SimpleTestCase):
                                   if handled is None})
                 self.assertEqual([], unknown)
 
-    def test_dofus3_reads_the_server_gates_of_the_beta_pieces_as_the_beta_does(self):
+    def test_dofus3_and_its_beta_read_a_server_gate_alike(self):
         criteria = _criteria()
-        gated = [tree for tree in _trees('beta').values()
-                 if {('SC', '='), ('ST', '=')} & set(criteria.kinds('beta', tree))]
-        self.assertTrue(gated)
-        for tree in gated:
-            self.assertEqual(criteria.kinds('beta', tree), criteria.kinds('dofus3', tree))
+        tree = criteria.parse('SC=5&ST=7')
+        self.assertEqual({('SC', '='): criteria.SERVER, ('ST', '='): criteria.SERVER},
+                         criteria.kinds('beta', tree))
+        self.assertEqual(criteria.kinds('beta', tree), criteria.kinds('dofus3', tree))
 
     def test_a_kind_the_registry_drops_is_reported(self):
         criteria = _criteria()

@@ -27,6 +27,7 @@ sys.path.insert(0, current_directory)
 from untranslated_tag import clean_display_name  # noqa: E402
 import item_criteria  # noqa: E402
 import item_effect_texts  # noqa: E402
+import untyped_items  # noqa: E402
 
 _parser = argparse.ArgumentParser(description="Transform downloaded equipment JSON files")
 _parser.add_argument("--work-dir", default=None, help="Directory to read/write JSON files (default: script directory)")
@@ -284,6 +285,12 @@ def load_data_for_language(lang, data_type):
     
 # Load equipment data for all languages
 equipment_data = {lang: load_data_for_language(lang, 'equipment') for lang in LANGUAGES}
+equipment_data['en']['items'], misfiled_items = untyped_items.split_misfiled(
+    equipment_data['en']['items'],
+    untyped_items.live_non_equipment_ids(os.path.dirname(os.path.abspath(__file__))))
+for misfiled in misfiled_items:
+    print(f"Not a piece of equipment on the live client, left out: "
+          f"{misfiled['ankama_id']} {misfiled['name']}")
 items_by_ankama_id = {
     lang: {i.get('ankama_id'): i for i in data['items']}
     for lang, data in equipment_data.items()

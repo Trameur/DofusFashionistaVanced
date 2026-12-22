@@ -7,12 +7,14 @@ from django.test import TestCase
 
 from chardata import text_build_view
 from chardata.models import Char
-from chardata.tests_a_build_copied_to_its_sibling_version_names_the_pieces_left_behind import renumbered_beta
+from chardata.tests_a_build_copied_to_its_sibling_version_names_the_pieces_left_behind import (
+    beta_piece_made_wearable, renumbered_beta)
 from chardata.version_copy import import_offers, link_build_in
 from fashionistapulp.structure import get_structure, set_current_game_version
 
 LEVEL = 60
-BETA_ONLY_PIECE = 27228
+BETA_ONLY_PIECE = 16340
+BETA_ONLY_PIECE_LEVEL = 200
 
 _OFFER = re.compile(r'<div[^>]*import-sibling-(\w+)[^>]*>(.*?)</div>', re.S)
 
@@ -30,7 +32,7 @@ def _common(level=LEVEL):
     return names
 
 
-def _horn():
+def _amulet():
     beta = get_structure('beta')
     return beta.get_item_name_in_language(beta.get_item_by_ankama_id(BETA_ONLY_PIECE), 'en')
 
@@ -44,25 +46,25 @@ class TheImportNamesTheSiblingThatHasMoreTests(TestCase):
     def setUp(self):
         self.addCleanup(set_current_game_version, 'dofus3')
 
-    def test_the_horn_is_a_beta_piece_only(self):
+    def test_the_amulet_is_a_beta_piece_only(self):
         self.assertIsNone(get_structure('dofus3').get_item_by_ankama_id(BETA_ONLY_PIECE))
         self.assertIsNotNone(get_structure('beta').get_item_by_ankama_id(BETA_ONLY_PIECE))
 
     def test_a_beta_piece_pasted_on_dofus3_offers_the_beta(self):
         page = self.client.post('/import/text/', {
-            'text': '\n'.join(_common() + [_horn()])}, HTTP_ACCEPT_LANGUAGE='en')
+            'text': '\n'.join(_common() + [_amulet()])}, HTTP_ACCEPT_LANGUAGE='en')
         offers = _offers(page)
         self.assertEqual(['beta'], list(offers))
-        self.assertEqual([_horn()], re.findall(r'<li>(.*?)</li>', offers['beta']))
+        self.assertEqual([_amulet()], re.findall(r'<li>(.*?)</li>', offers['beta']))
         self.assertIn('Import on Dofus 3 Beta instead', offers['beta'])
         self.assertRegex(offers['beta'], r'action="?/beta/import/text/')
 
     def test_the_offer_counts_only_the_pieces_this_version_lacks(self):
-        offers = import_offers('\n'.join(_common() + [_horn()]), 'dofus3', 'en')
-        self.assertEqual([('beta', 1, [_horn()])],
+        offers = import_offers('\n'.join(_common() + [_amulet()]), 'dofus3', 'en')
+        self.assertEqual([('beta', 1, [_amulet()])],
                          [(o['key'], o['count'], o['names']) for o in offers])
         self.assertEqual([], import_offers('\n'.join(_common()), 'dofus3', 'en'))
-        self.assertEqual([], import_offers('\n'.join(_common() + [_horn()]), 'beta', 'en'))
+        self.assertEqual([], import_offers('\n'.join(_common() + [_amulet()]), 'beta', 'en'))
         self.assertEqual([], import_offers('\n'.join(_common()), 'dofus2', 'en'))
 
     def test_a_paste_both_versions_carry_offers_nothing(self):
@@ -72,9 +74,9 @@ class TheImportNamesTheSiblingThatHasMoreTests(TestCase):
 
     def test_the_offer_takes_the_paste_to_the_beta_preview(self):
         page = self.client.post('/beta/import/text/', {
-            'text': '\n'.join(_common() + [_horn()])}, HTTP_ACCEPT_LANGUAGE='en')
+            'text': '\n'.join(_common() + [_amulet()])}, HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(page, 'Bring this build in')
-        self.assertContains(page, _horn())
+        self.assertContains(page, _amulet())
         self.assertEqual({}, _offers(page))
 
 
@@ -162,7 +164,7 @@ class ALinksBetaPiecesAreFoundOnTheBetaTests(TestCase):
                        for type_name in ('Hat', 'Cloak')]
         self.link = _stuffer_link({'Hat': [self.common[0].ankama_id],
                                    'Cloak': [self.common[1].ankama_id],
-                                   'Dofus': [BETA_ONLY_PIECE]})
+                                   'Amulet': [BETA_ONLY_PIECE]})
 
     def test_the_reader_keeps_the_ankama_id_of_the_piece_it_could_not_place(self):
         from chardata import build_link_import
@@ -172,12 +174,13 @@ class ALinksBetaPiecesAreFoundOnTheBetaTests(TestCase):
         self.assertEqual([BETA_ONLY_PIECE], build['missing_ankama_ids'])
 
     def test_the_link_imported_on_the_beta_wears_the_beta_piece(self):
+        beta_piece_made_wearable(self, BETA_ONLY_PIECE)
         preview = self.client.post('/beta/import/text/', {'text': self.link},
                                    HTTP_ACCEPT_LANGUAGE='en')
-        self.assertContains(preview, _horn())
+        self.assertContains(preview, _amulet())
         answer = self.client.post('/beta/import/text/', {
             'text': self.link, 'confirm': '1', 'char_class': 'Cra',
-            'level': str(LEVEL)})
+            'level': str(BETA_ONLY_PIECE_LEVEL)})
         self.assertEqual(302, answer.status_code)
         char = Char.objects.get()
         self.assertEqual('beta', char.game_version)
@@ -193,7 +196,7 @@ class ALinksBetaPiecesAreFoundOnTheBetaTests(TestCase):
                                 HTTP_ACCEPT_LANGUAGE='en')
         offers = _offers(page)
         self.assertEqual(['beta'], list(offers))
-        self.assertEqual([_horn()], re.findall(r'<li>(.*?)</li>', offers['beta']))
+        self.assertEqual([_amulet()], re.findall(r'<li>(.*?)</li>', offers['beta']))
 
 
 class ALinkMovedToTheBetaUsesTheBetasIdsTests(TestCase):
@@ -215,9 +218,9 @@ class ALinkMovedToTheBetaUsesTheBetasIdsTests(TestCase):
 
         def there(item):
             return beta.get_item_by_ankama_id(item.ankama_id).id + self.SHIFT
-        horn = beta.get_item_by_ankama_id(BETA_ONLY_PIECE).id + self.SHIFT
+        amulet = beta.get_item_by_ankama_id(BETA_ONLY_PIECE).id + self.SHIFT
         self.assertEqual('beta', moved['game_version'])
-        self.assertEqual([there(hat), there(cloak), horn], moved['item_ids'])
+        self.assertEqual([there(hat), there(cloak), amulet], moved['item_ids'])
         self.assertEqual([], moved['missing'])
         self.assertEqual([], moved['missing_ankama_ids'])
         self.assertEqual({there(hat): [{'key': 'vit', 'value': 40}]}, moved['rolls'])

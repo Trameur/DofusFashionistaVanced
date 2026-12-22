@@ -173887,83 +173887,6 @@
         "conditions": []
     },
     {
-        "ankama_id": 27094,
-        "ankama_type": "equipment",
-        "name_en": "Harvloot Chest",
-        "name_fr": "Coffre de rékloots",
-        "name_es": "Cofre de recobotín",
-        "name_pt": "Baú de Saquolheita",
-        "name_de": "Rekloot-Truhe",
-        "w_type": "",
-        "level": 200,
-        "stats": [
-            [
-                null,
-                null,
-                "Linked to the character"
-            ],
-            [
-                1,
-                null,
-                "What's inside?"
-            ]
-        ],
-        "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/172000-128.png",
-        "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/172000-64.png",
-        "dofustouch": false,
-        "has_conditions": true,
-        "conditions": [],
-        "criteria": "SC=5&ST=7"
-    },
-    {
-        "ankama_id": 27228,
-        "ankama_type": "equipment",
-        "name_en": "Rallying Horn",
-        "name_fr": "Corne de ralliement",
-        "name_es": "Cuerno de agrupación",
-        "name_pt": "Chifre de Convocação",
-        "name_de": "Versammlungshorn",
-        "w_type": "",
-        "level": 1,
-        "stats": [
-            [
-                null,
-                null,
-                "Exchangeable"
-            ]
-        ],
-        "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/15750-128.png",
-        "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/15750-64.png",
-        "dofustouch": false,
-        "has_conditions": true,
-        "conditions": [],
-        "criteria": "SC=5&ST=7"
-    },
-    {
-        "ankama_id": 27229,
-        "ankama_type": "equipment",
-        "name_en": "Unlimited Rallying Horn",
-        "name_fr": "Corne de ralliement illimitée",
-        "name_es": "Cuerno de agrupación ilimitado",
-        "name_pt": "Chifre de Convocação Ilimitado",
-        "name_de": "Unbegrenztes Versammlungshorn",
-        "w_type": "",
-        "level": 1,
-        "stats": [
-            [
-                null,
-                null,
-                "Exchangeable"
-            ]
-        ],
-        "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/15751-128.png",
-        "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/15751-64.png",
-        "dofustouch": false,
-        "has_conditions": true,
-        "conditions": [],
-        "criteria": "SC=5&ST=7"
-    },
-    {
         "ankama_id": 27265,
         "ankama_type": "equipment",
         "name_en": "Khardboard Celestial Brooch",
@@ -177639,22 +177562,6 @@
         ],
         "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/82475-128.png",
         "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/82475-64.png",
-        "dofustouch": false,
-        "conditions": []
-    },
-    {
-        "ankama_id": 29485,
-        "ankama_type": "equipment",
-        "name_en": "Proof of Victory: \"Alone Against the League\"",
-        "name_fr": "Preuve de triomphe : \"En ligue et contre tous\"",
-        "name_es": "Prueba de triunfo: En liga hasta el final",
-        "name_pt": "Prova de Triunfo: \"Vai Dar Liga\"",
-        "name_de": "Triumphbeweis: „In der Liga und gegen alle“",
-        "w_type": "",
-        "level": 1,
-        "stats": [],
-        "image_url": "https://api.dofusdu.de/dofus3beta/v1/img/item/13006-128.png",
-        "image_url_fallback": "https://api.dofusdu.de/dofus3beta/v1/img/item/13006-64.png",
         "dofustouch": false,
         "conditions": []
     },

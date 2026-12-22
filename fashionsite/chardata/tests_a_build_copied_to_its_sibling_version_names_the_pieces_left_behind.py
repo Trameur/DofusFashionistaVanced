@@ -15,10 +15,19 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 LEVEL = 60
 
 SHARED_TROPHY = 12640
-BETA_ONLY_PIECE = 27228
+BETA_ONLY_PIECE = 16341
+BETA_ONLY_PIECE_LEVEL = 200
 BETA_ONLY_PIECE_BANNED_BY_DEFAULT = 16340
 
 _PREFIX = {'dofus3': '', 'beta': '/beta'}
+
+
+def beta_piece_made_wearable(test, ankama_id):
+    """The pieces only the Beta has carry the condition no character meets: lift it for the test."""
+    piece = get_structure('beta').get_item_by_ankama_id(ankama_id)
+    patch = mock.patch.object(piece, 'unusable', False)
+    patch.start()
+    test.addCleanup(patch.stop)
 
 
 def _read_back(blob):
@@ -139,12 +148,12 @@ class _Builds(TestCase):
         self.owner = User.objects.create_user('owner', 'o@x.test', 'pw-42-solid')
         self.client.force_login(self.owner)
 
-    def _import(self, version, names, client=None):
+    def _import(self, version, names, client=None, level=LEVEL):
         client = client or self.client
         before = set(Char.objects.values_list('id', flat=True))
         answer = client.post(_PREFIX[version] + '/import/text/', {
             'text': '\n'.join(names), 'confirm': '1',
-            'char_class': 'Cra', 'level': str(LEVEL)})
+            'char_class': 'Cra', 'level': str(level)})
         self.assertEqual(302, answer.status_code)
         made = Char.objects.exclude(id__in=before).get()
         self.assertEqual(version, made.game_version)
@@ -265,9 +274,10 @@ class ACopyLandsOnTheSiblingVersionTests(_Builds):
         self.assertNotContains(again, 'Copied from Dofus 3.')
 
     def test_a_piece_the_target_lacks_is_left_out_and_named(self):
-        horn = _name('beta', BETA_ONLY_PIECE)
+        beta_piece_made_wearable(self, BETA_ONLY_PIECE)
+        amulet = _name('beta', BETA_ONLY_PIECE)
         self.assertIsNone(get_structure('dofus3').get_item_by_ankama_id(BETA_ONLY_PIECE))
-        char = self._import('beta', _shared_pieces(LEVEL) + [horn])
+        char = self._import('beta', _shared_pieces(LEVEL) + [amulet], level=BETA_ONLY_PIECE_LEVEL)
         self.assertIn(BETA_ONLY_PIECE, _worn(char)[0])
         page = self.client.post('/beta/copytoversion/%d/' % char.id,
                                 {'version': 'dofus3'}, follow=True,
@@ -278,16 +288,18 @@ class ACopyLandsOnTheSiblingVersionTests(_Builds):
         self.assertEqual(2, len(worn))
         body = _text(page.content.decode('utf-8'))
         self.assertIn('Copied from Dofus 3 Beta. These pieces do not exist here and were left out:', body)
-        self.assertIn('left out: %s (Dofus)' % horn, body)
+        self.assertIn('left out: %s (Amulet)' % amulet, body)
 
     def test_the_report_speaks_the_readers_language(self):
-        horn = get_structure('beta').get_item_by_ankama_id(BETA_ONLY_PIECE)
-        char = self._import('beta', _shared_pieces(LEVEL) + [_name('beta', BETA_ONLY_PIECE)])
+        beta_piece_made_wearable(self, BETA_ONLY_PIECE)
+        amulet = get_structure('beta').get_item_by_ankama_id(BETA_ONLY_PIECE)
+        char = self._import('beta', _shared_pieces(LEVEL) + [_name('beta', BETA_ONLY_PIECE)],
+                            level=BETA_ONLY_PIECE_LEVEL)
         page = self.client.post('/fr/beta/copytoversion/%d/' % char.id,
                                 {'version': 'dofus3'}, follow=True,
                                 HTTP_ACCEPT_LANGUAGE='fr')
-        name = get_structure('beta').get_item_name_in_language(horn, 'fr')
-        self.assertNotEqual(horn.name, name)
+        name = get_structure('beta').get_item_name_in_language(amulet, 'fr')
+        self.assertNotEqual(amulet.name, name)
         self.assertIn(name, _text(page.content.decode('utf-8')))
 
 
