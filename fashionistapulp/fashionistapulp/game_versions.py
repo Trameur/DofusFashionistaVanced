@@ -25,7 +25,7 @@ class GameVersion:
                  rings_can_double=True, temporix=False,
                  weapon_element_rate=0.85, element_potion_heals=True,
                  extra_slot_types=(), family=None, exo_per_item=False,
-                 channel='main'):
+                 channel='main', steps_aside=False):
         self.key = key
         self.label = label
         self.db_file = db_file
@@ -51,6 +51,8 @@ class GameVersion:
         # Retro: one exo per forgeable piece, no build limit
         self.exo_per_item = exo_per_item
         self.channel = channel
+        # A beta that leaves the menus and search engines to its live game unless its data is ahead
+        self.steps_aside = steps_aside
 
     @property
     def game_name(self):
@@ -78,16 +80,17 @@ GAME_VERSIONS = {
                     temporix=True, extra_slot_types=('Emblem',)),
         GameVersion('touchbeta', 'Touch Beta', 'items_touchbeta.db',
                     'item_db_dumped_touchbeta.dump', seo_word='Touch Beta',
-                    experimental=True, temporix=True,
+                    temporix=True,
                     extra_slot_types=('Emblem',), family='touch',
-                    channel='beta'),
+                    channel='beta', steps_aside=True),
         GameVersion('retro', 'Retro', 'items_retro.db',
                     'item_db_dumped_retro.dump', seo_word='Retro',
                     rings_can_double=False, exo_per_item=True),
         GameVersion('retrobeta', 'Retro Beta', 'items_retrobeta.db',
                     'item_db_dumped_retrobeta.dump', seo_word='Retro Beta',
-                    experimental=True, rings_can_double=False,
-                    exo_per_item=True, family='retro', channel='beta'),
+                    rings_can_double=False,
+                    exo_per_item=True, family='retro', channel='beta',
+                    steps_aside=True),
         # Nothing may link to Wakfu yet; doubled rings unknown there, so one copy
         GameVersion('wakfu', 'Wakfu', 'items_wakfu.db',
                     'item_db_dumped_wakfu.dump', seo_word='Wakfu',

@@ -5,7 +5,7 @@ import re
 from unittest import mock
 
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from chardata.context_processors import switcher_groups
 from chardata.tests_the_atelier_phone_bar_is_one_row_with_a_menu_button import BASE, NAV, block
@@ -153,29 +153,30 @@ class TheMenuStyleTests(SimpleTestCase):
         self.assertIn('gap:1px', rule(TINY, '  html.fm-modern .fm-topnav.fm-nav-js .fm-topnav-vers .version-selector'))
 
 
-class AStagedBetaOnceLiveGetsTheMenuOfItsGameTests(SimpleTestCase):
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
+class EachBetaGetsTheMenuOfItsGameTests(SimpleTestCase):
 
-    def staged(self):
-        return [key for key in version_keys(include_experimental=True)
-                if is_beta(key) and game_versions.GAME_VERSIONS[key].experimental]
+    def betas(self):
+        return [key for key in version_keys() if is_beta(key)]
 
-    def go_live(self, key):
-        live = copy.copy(game_versions.GAME_VERSIONS[key])
-        live.experimental = False
-        return mock.patch.dict(game_versions.GAME_VERSIONS, {key: live})
+    def staged(self, key):
+        staged = copy.copy(game_versions.GAME_VERSIONS[key])
+        staged.experimental = True
+        return mock.patch.dict(game_versions.GAME_VERSIONS, {key: staged})
 
     def render(self, key):
         context = {'version_switch_games': switcher_groups(), 'current_game_version': key,
                    'version_switch_base_path': '/', 'version_switch_language_prefix': ''}
         return render_to_string('chardata/version-selector.html', context)
 
-    def test_each_staged_beta_joins_its_game_and_the_group_names_its_menu(self):
-        staged = self.staged()
-        self.assertTrue(staged)
+    def test_each_beta_joins_its_game_and_the_group_names_its_menu(self):
+        betas = self.betas()
+        self.assertEqual(['beta', 'touchbeta', 'retrobeta'], betas)
         menus = self.render('dofus3').count('data-menu="')
-        for key in staged:
+        self.assertEqual(len(betas), menus)
+        for key in betas:
             main = main_of(key)
-            with self.subTest(key=key), self.go_live(key):
+            with self.subTest(key=key):
                 html = self.render(key)
                 members = family_members(key)
                 group = re.search(r'<span class="version-game" data-family="%s"([^>]*)>(.*?)</span>\s*(?:<span class="version-game"|</div>)' % main, html, re.S)
@@ -183,12 +184,5 @@ class AStagedBetaOnceLiveGetsTheMenuOfItsGameTests(SimpleTestCase):
                 self.assertEqual(members, re.findall(r'data-version="([^"]+)"', group.group(2)))
                 self.assertEqual([main, key], members)
                 self.assertIn('version-beta active', group.group(2))
-                self.assertEqual(menus + 1, html.count('data-menu="'))
-
-    def test_the_registry_is_untouched_after_going_live(self):
-        for key in self.staged():
-            with self.go_live(key):
-                pass
-            with self.subTest(key=key):
-                self.assertTrue(game_versions.GAME_VERSIONS[key].experimental)
-                self.assertNotIn(key, version_keys())
+                with self.staged(key):
+                    self.assertEqual(menus - 1, self.render('dofus3').count('data-menu="'))

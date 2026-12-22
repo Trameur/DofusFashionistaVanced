@@ -39,7 +39,7 @@ def contact(request):
     return set_response(request,
                         'chardata/contacts.html',
                         {'form': ContactForm(),
-                         # Same page under the five versions; canonical at the unversioned address, like /about/ and /faq/
+                         # Same page under every version; canonical at the unversioned address, like /about/ and /faq/
                          'canonical_path': version_free_canonical('contact'),
                          'known_email': known_email})
 

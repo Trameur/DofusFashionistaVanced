@@ -9,8 +9,7 @@ from django.utils.translation import gettext, override
 
 LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
-PHRASE = ('Critical failure is not counted; this version is the only one '
-          'that has it.')
+PHRASE = 'Critical failure is not counted; it only exists in Dofus Retro.'
 
 NOTE = re.compile(
     r'<span[^>]*best-combo-crit-failure-note[^>]*>(.*?)</span>', re.S)
@@ -102,16 +101,18 @@ class TheNoteIsRetroOnlyTests(TestCase):
         trouve = NOTE.search(page)
         return _texte(trouve.group(1)) if trouve else None
 
-    def test_retro_is_told(self):
-        char, prefixe = self._build('retro')
-        self.assertEqual(gettext(PHRASE), self._note(char, prefixe))
+    def test_retro_and_its_beta_are_told(self):
+        for version in ('retro', 'retrobeta'):
+            with self.subTest(version=version):
+                char, prefixe = self._build(version)
+                self.assertEqual(gettext(PHRASE), self._note(char, prefixe))
 
-    def test_the_four_other_versions_are_not_bothered(self):
+    def test_the_other_games_are_not_bothered(self):
         """The mechanic doesn't exist there; the note would be wrong."""
-        from fashionistapulp.game_versions import version_keys
+        from fashionistapulp.game_versions import main_game, version_keys
         vues = 0
         for version in version_keys():
-            if version == 'retro':
+            if main_game(version) == 'retro':
                 continue
             with self.subTest(version=version):
                 char, prefixe = self._build(version)

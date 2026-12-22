@@ -26,7 +26,8 @@ import store_retro_monster_grades as grades  # noqa: E402
 import update_data_retro as pipeline  # noqa: E402
 
 OLD_TOKENS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro', 'wakfu', 'touchbeta')
-OWN_FIELDS = {'key', 'label', 'db_file', 'dump_file', 'prefix', 'seo_word', 'experimental', 'channel'}
+OWN_FIELDS = {'key', 'label', 'db_file', 'dump_file', 'prefix', 'seo_word', 'experimental', 'channel',
+              'steps_aside'}
 
 
 class RetroBetaIsAStagedRetroVersionTests(SimpleTestCase):
@@ -35,7 +36,7 @@ class RetroBetaIsAStagedRetroVersionTests(SimpleTestCase):
         retrobeta = GAME_VERSIONS['retrobeta']
         self.assertEqual('retro', main_of('retrobeta'))
         self.assertTrue(is_beta('retrobeta'))
-        self.assertTrue(retrobeta.experimental)
+        self.assertFalse(retrobeta.experimental)
         self.assertTrue(retrobeta.dofus)
         self.assertEqual(('Retro Beta', 'Dofus Retro Beta'), (retrobeta.label, retrobeta.game_name))
         self.assertEqual(('items_retrobeta.db', 'item_db_dumped_retrobeta.dump'),
@@ -48,14 +49,14 @@ class RetroBetaIsAStagedRetroVersionTests(SimpleTestCase):
             with self.subTest(rule=rule):
                 self.assertEqual(getattr(retro, rule), getattr(retrobeta, rule))
 
-    def test_it_sits_after_retro_and_reaches_no_reader(self):
+    def test_it_sits_after_retro_and_reaches_the_readers(self):
         self.assertEqual(('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta', 'wakfu'),
                          VERSION_ORDER)
         self.assertIn('retrobeta', dofus_versions())
-        self.assertNotIn('retrobeta', version_keys())
-        self.assertNotIn('retrobeta', reader_dofus_versions())
-        self.assertEqual(['retro'], family_members('retro'))
-        self.assertIn(('retro', ['retro']), switcher_games())
+        self.assertIn('retrobeta', version_keys())
+        self.assertIn('retrobeta', reader_dofus_versions())
+        self.assertEqual(['retro', 'retrobeta'], family_members('retro'))
+        self.assertIn(('retro', ['retro', 'retrobeta']), switcher_games())
 
     def test_the_release_helpers_name_the_registry_files(self):
         self.assertEqual('beta', retro_release.release_of('retrobeta'))
@@ -100,10 +101,12 @@ class TheUpdaterKeepsEveryOldChoiceTests(SimpleTestCase):
                          (updater.NAMES['retrobeta'], updater.PIPELINES['retrobeta'],
                           updater.METADATA['retrobeta']))
 
-    def test_all_and_changed_never_pick_a_staged_beta(self):
+    def test_all_and_changed_pick_the_beta_with_the_other_dofus_versions(self):
         rows = self._rows()
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('all', rows))
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('changed', rows))
+        for token in ('all', 'changed'):
+            with self.subTest(token=token):
+                self.assertIn('retrobeta', updater.selection(token, rows))
+                self.assertNotIn('wakfu', updater.selection(token, rows))
 
 
 class TheMainRetroRunIsUnchangedTests(SimpleTestCase):

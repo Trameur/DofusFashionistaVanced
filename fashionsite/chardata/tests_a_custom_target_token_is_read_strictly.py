@@ -75,10 +75,8 @@ class ATypedTargetTests(SimpleTestCase):
         self.assertEqual((None, ''), read_target('dofus3', ''))
 
     def test_a_version_without_targets_refuses_a_well_formed_token_for_its_version(self):
-        for version in ('touchbeta', 'retrobeta', 'wakfu'):
-            with self.subTest(version=version):
-                self.assertEqual((None, 'version'), read_target(version, GOOD))
-                self.assertEqual((None, 'malformed'), read_target(version, GOOD + 'x'))
+        self.assertEqual((None, 'version'), read_target('wakfu', GOOD))
+        self.assertEqual((None, 'malformed'), read_target('wakfu', GOOD + 'x'))
 
     def test_reading_a_token_keeps_nothing_in_the_monster_memory(self):
         before = (dict(targets._GRADES), dict(targets._INDEX))

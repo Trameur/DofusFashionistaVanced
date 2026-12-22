@@ -577,6 +577,7 @@
         </script>
 
         <div class="maincolumn" role="main" id="main-content">
+        {% if caught_up_note %}{% include "chardata/caught_up_note.html" with live=caught_up_note %}{% endif %}
         {% if not home %}
             <div class="maincontent" >
                 {% include "chardata/main-header.html" with char=char %}

@@ -92,16 +92,18 @@ class TheUpdaterKeepsEveryOldChoiceTests(SimpleTestCase):
                           'FASHIONISTA_TOUCH_VERSION', 'FASHIONISTA_RETRO_VERSION', None],
                          [updater.METADATA.get(key) for key in OLD_TOKENS])
 
-    def test_all_and_changed_never_pick_the_staged_beta(self):
+    def test_all_and_changed_pick_the_beta_with_the_other_dofus_versions(self):
         rows = self._rows()
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('all', rows))
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('changed', rows))
+        for token in ('all', 'changed'):
+            with self.subTest(token=token):
+                self.assertIn('touchbeta', updater.selection(token, rows))
+                self.assertNotIn('wakfu', updater.selection(token, rows))
 
-    def test_the_staged_beta_does_not_turn_the_list_into_a_failure(self):
+    def test_a_beta_that_cannot_be_read_does_not_turn_the_list_into_a_failure(self):
         rows = [{'key': 'dofus3', 'current': '3.6.11.15', 'available': '3.6.11.15', 'official': '3.6.11.15',
                  'source': {}, 'changed': False, 'warnings': [], 'error': None},
                 {'key': 'touchbeta', 'current': '1.75.0', 'available': None, 'official': None, 'source': {},
-                 'changed': False, 'warnings': [], 'error': 'staged'}]
+                 'changed': False, 'warnings': [], 'error': 'offline'}]
         with tempfile.TemporaryDirectory() as root, \
                 mock.patch.object(updater, 'REPORTS', Path(root) / 'reports'), \
                 mock.patch.object(updater, 'discover', return_value=rows), \

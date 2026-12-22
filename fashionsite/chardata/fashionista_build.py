@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy
 
 from chardata import readable_versions
 from chardata.build_import import _can_be_worn_twice
+from chardata.data_versions import listed_versions
 from chardata.dofusbook_import import ImportError_, MAX_POINTS
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES,
                                              STATS_NAMES,
@@ -135,7 +136,7 @@ class FormatError(ImportError_):
 def message(code, details=None):
     text = str(_MESSAGES.get(code, code))
     if code == 'unknown_game':
-        return text % {'games': readable_versions.join_names(switcher_order(), conjunction='or')}
+        return text % {'games': readable_versions.join_names(listed_versions(switcher_order()), conjunction='or')}
     if code in _MESSAGES_WITH_DETAILS and details:
         text = text % details
     return text
@@ -545,7 +546,7 @@ def _last_per_key(reading, lines, path):
 
 def _other_games(game, ankama, kind):
     found = []
-    for other in switcher_order():
+    for other in listed_versions(switcher_order()):
         if other == game:
             continue
         structure = get_structure(other)

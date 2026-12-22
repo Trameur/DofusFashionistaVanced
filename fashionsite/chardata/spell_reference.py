@@ -3,7 +3,7 @@
 its range and how often a turn allows it.
 
 One file per version under spell_reference/, written by
-itemscraper/store_spell_reference.py. All five versions state the cast. Dofus 2
+itemscraper/store_spell_reference.py. Every version states the cast. Dofus 2
 was the poor relation for as long as we read the dofusdude mirror, which
 publishes its spells without their ranks; Ankama's own CDN has the table.
 """

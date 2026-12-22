@@ -148,7 +148,7 @@ def _login_page_generic(request, from_confirmation, prefilled_user, char_id, alr
                         {'request': request,
                          'user': request.user,
                          'char_id': char_id,
-                         # Same form under the five versions
+                         # Same form under every version
                          'canonical_path': version_free_canonical(
                              'login_page'),
                          'from_confirmation': from_confirmation,

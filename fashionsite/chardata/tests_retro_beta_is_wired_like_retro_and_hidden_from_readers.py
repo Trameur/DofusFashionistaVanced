@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Retro Beta carries its own data, reads every Retro table through the Retro rules, forbids the Retro rows by default, builds a Retro set, and no reader page, route or sitemap names it."""
+"""Retro Beta carries its own data, reads every Retro table through the Retro rules, forbids the Retro rows by default, builds a Retro set, and the readers reach it like any other version."""
 import glob
 import importlib
 import json
@@ -9,6 +9,7 @@ import sqlite3
 from django.contrib.auth.models import User
 from django.test import RequestFactory, SimpleTestCase, TestCase
 
+from chardata.data_versions import indexed_version, is_listed
 from chardata.lock_forbid import DEFAULT_EXCLUSION_ANKAMA_IDS, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION, get_default_exclusions
 from chardata.spell_buffs import get_damage_spells_for_version, retro_spell_module
 from chardata.targets import TARGET_VERSIONS
@@ -29,7 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PULP = os.path.dirname(os.path.abspath(fashionista_config.__file__))
 SITEMAP_SECTIONS = ('pages', 'items', 'sets', 'resources', 'monsters')
 SHARED_WITH_THE_MAIN_GAME = ('combat_rules', 'combat_readings')
-OWN_RULES = ('CLASSES_NOT_IN_VERSION', 'DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION')
+OWN_RULES = ('CLASSES_NOT_IN_VERSION', 'DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION', '_FRENCH_VERSION_NAME',
+             'VERSION_COLOURS')
 
 
 def per_key_tables():
@@ -73,10 +75,10 @@ class RetroBetaCarriesItsOwnDataTests(SimpleTestCase):
                 with open(os.path.join(folder, KEY + '.json'), encoding='utf-8') as handle:
                     self.assertTrue(json.load(handle))
 
-    def test_it_reads_the_combat_record_of_its_main_game_and_takes_no_target(self):
+    def test_it_reads_the_combat_record_of_its_main_game_and_takes_targets(self):
         self.assertEqual(MAIN, record_version(KEY))
         self.assertIn(MAIN, TARGET_VERSIONS)
-        self.assertNotIn(KEY, TARGET_VERSIONS)
+        self.assertIn(KEY, TARGET_VERSIONS)
 
     def test_its_spells_are_its_own_module_and_keep_every_retro_damage_spell(self):
         beta = get_damage_spells_for_version(KEY)
@@ -222,31 +224,27 @@ class RetroBetaBuildsARetroSetTests(TestCase):
                 self.assertTrue(all(item.level <= 50 for item in equipped))
 
 
-class RetroBetaIsHiddenFromReadersTests(TestCase):
+class RetroBetaReachesTheReadersTests(TestCase):
 
-    def test_no_reader_list_or_switcher_names_it(self):
-        self.assertNotIn(KEY, version_keys())
-        self.assertNotIn(KEY, reader_dofus_versions())
-        self.assertNotIn(KEY, prefixed_reader_versions())
-        for main, members in switcher_games():
-            with self.subTest(game=main):
-                self.assertNotIn(KEY, [main] + list(members))
+    def test_the_reader_lists_name_it_and_the_switcher_keeps_it_in_its_game(self):
+        self.assertIn(KEY, version_keys())
+        self.assertIn(KEY, reader_dofus_versions())
+        self.assertIn(KEY, prefixed_reader_versions())
+        self.assertEqual([MAIN], [main for main, members in switcher_games() if KEY in [main] + list(members)])
 
-    def test_it_has_no_route(self):
-        for pattern in urls._prefixed_version_routes():
-            with self.subTest(route=str(pattern.pattern)):
-                self.assertNotEqual(GAME_VERSIONS[KEY].prefix + '/', str(pattern.pattern))
-                self.assertNotEqual(KEY, pattern.namespace)
+    def test_it_has_its_own_routes(self):
+        self.assertIn((GAME_VERSIONS[KEY].prefix + '/', KEY),
+                      [(str(pattern.pattern), pattern.namespace) for pattern in urls._prefixed_version_routes()])
 
-    def test_the_home_page_names_it_in_no_link_or_alternate(self):
+    def test_the_home_page_links_to_it_only_while_it_is_listed(self):
         response = self.client.get('/')
         self.assertEqual(200, response.status_code)
         page = response.content.decode('utf-8')
         self.assertIn('rel="alternate"', page)
         self.assertIn('/%s/' % MAIN, page)
-        self.assertNotIn(KEY, page)
+        self.assertEqual(is_listed(KEY), '/%s/' % KEY in page)
 
-    def test_the_sitemap_names_it_nowhere(self):
+    def test_the_sitemap_names_it_only_while_the_live_game_is_behind(self):
         saved = dict(urls._SITEMAP_CACHES)
         saved_items = dict(urls._SITEMAP_ITEM_CACHE)
         urls._SITEMAP_CACHES.clear()
@@ -257,4 +255,4 @@ class RetroBetaIsHiddenFromReadersTests(TestCase):
         for name, body in built.items():
             with self.subTest(section=name):
                 self.assertIn('/%s/' % MAIN, body)
-                self.assertNotIn(KEY, body)
+                self.assertEqual(indexed_version(KEY) == KEY and name in ('pages', 'items'), '/%s/' % KEY in body)

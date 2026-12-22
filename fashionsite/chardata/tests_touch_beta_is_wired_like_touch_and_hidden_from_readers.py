@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Touch Beta carries its own data, reads every Touch table through the Touch rules, builds a Touch and a Bellaphone set, and no reader page, route or sitemap names it."""
+"""Touch Beta carries its own data, reads every Touch table through the Touch rules, builds a Touch and a Bellaphone set, and the readers reach it like any other version."""
 import glob
 import importlib
 import json
@@ -8,6 +8,7 @@ import os
 from django.contrib.auth.models import User
 from django.test import RequestFactory, SimpleTestCase, TestCase
 
+from chardata.data_versions import indexed_version, is_listed
 from chardata.spell_buffs import get_damage_spells_for_version, touch_spell_module
 from chardata.targets import TARGET_VERSIONS
 from chardata.tests_every_per_version_table_names_every_dofus_version import KEYED_TABLES, SPLIT_TABLES
@@ -63,10 +64,10 @@ class TouchBetaCarriesItsOwnDataTests(SimpleTestCase):
                 with open(os.path.join(folder, KEY + '.json'), encoding='utf-8') as handle:
                     self.assertTrue(json.load(handle))
 
-    def test_it_reads_the_combat_record_of_its_main_game_and_takes_no_target(self):
+    def test_it_reads_the_combat_record_of_its_main_game_and_takes_targets(self):
         self.assertEqual(MAIN, record_version(KEY))
         self.assertIn(MAIN, TARGET_VERSIONS)
-        self.assertNotIn(KEY, TARGET_VERSIONS)
+        self.assertIn(KEY, TARGET_VERSIONS)
 
     def test_its_spells_are_its_own_module_and_keep_every_touch_damage_spell(self):
         beta = get_damage_spells_for_version(KEY)
@@ -92,7 +93,7 @@ class TouchBetaReadsTheTouchTablesTests(SimpleTestCase):
 
     def test_every_keyed_table_gives_it_the_touch_entry(self):
         for module_name, attribute in KEYED_TABLES:
-            if attribute == 'CLASSES_NOT_IN_VERSION':
+            if attribute in ('CLASSES_NOT_IN_VERSION', '_FRENCH_VERSION_NAME', 'VERSION_COLOURS'):
                 continue
             found = table(module_name, attribute)
             with self.subTest(table='%s.%s' % (module_name, attribute)):
@@ -134,7 +135,7 @@ class TouchBetaBuildsATouchSetTests(TestCase):
                 self.assertTrue(all(item.level <= 50 for item in equipped))
 
 
-class TouchBetaIsHiddenFromReadersTests(TestCase):
+class TouchBetaReachesTheReadersTests(TestCase):
 
     def test_the_reader_lists_and_the_switcher_name_it_only_once_it_is_not_experimental(self):
         hidden = GAME_VERSIONS[KEY].experimental
@@ -153,17 +154,17 @@ class TouchBetaIsHiddenFromReadersTests(TestCase):
             for pattern in urls._prefixed_version_routes():
                 self.assertNotEqual(KEY, pattern.namespace)
 
-    def test_the_home_page_names_it_in_a_link_or_alternate_only_once_it_is_not_experimental(self):
+    def test_the_home_page_names_it_in_a_link_or_alternate_only_while_it_is_listed(self):
         response = self.client.get('/')
         self.assertEqual(200, response.status_code)
         page = response.content.decode('utf-8')
         self.assertIn('rel="alternate"', page)
         self.assertIn('/%s/' % MAIN, page)
-        self.assertEqual(not GAME_VERSIONS[KEY].experimental, '/%s/' % KEY in page)
-        if GAME_VERSIONS[KEY].experimental:
+        self.assertEqual(not GAME_VERSIONS[KEY].experimental and is_listed(KEY), '/%s/' % KEY in page)
+        if not is_listed(KEY):
             self.assertNotIn(KEY, page)
 
-    def test_the_sitemap_names_it_only_once_it_is_not_experimental(self):
+    def test_the_sitemap_names_it_only_once_it_is_readable_and_the_live_game_is_behind(self):
         saved = dict(urls._SITEMAP_CACHES)
         saved_items = dict(urls._SITEMAP_ITEM_CACHE)
         urls._SITEMAP_CACHES.clear()
@@ -174,7 +175,6 @@ class TouchBetaIsHiddenFromReadersTests(TestCase):
         for name, body in built.items():
             with self.subTest(section=name):
                 self.assertIn('/%s/' % MAIN, body)
-                if GAME_VERSIONS[KEY].experimental:
-                    self.assertNotIn(KEY, body)
-        if not GAME_VERSIONS[KEY].experimental:
-            self.assertIn('/%s/' % KEY, built['pages'])
+                shown = (not GAME_VERSIONS[KEY].experimental and indexed_version(KEY) == KEY
+                         and name in ('pages', 'items'))
+                self.assertEqual(shown, '/%s/' % KEY in body)

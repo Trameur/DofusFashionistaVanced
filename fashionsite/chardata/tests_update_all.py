@@ -111,7 +111,8 @@ class UpdateLauncherTests(TestCase):
     def test_an_unavailable_source_cannot_be_selected_and_wakfu_is_explicit(self):
         rows = [{'key': key, 'error': 'offline' if key == 'beta' else None, 'changed': True}
                 for key in updater.VERSIONS]
-        self.assertEqual(['dofus3', 'dofus2', 'touch', 'retro'], updater.selection('all', rows))
+        self.assertEqual(['dofus3', 'dofus2', 'touch', 'retro', 'touchbeta', 'retrobeta'],
+                         updater.selection('all', rows))
         self.assertEqual(['touch', 'wakfu'], updater.selection('4,6', rows))
         self.assertEqual([], updater.selection('', rows))
         with self.assertRaises(ValueError):

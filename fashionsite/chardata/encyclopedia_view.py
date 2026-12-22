@@ -10,7 +10,7 @@ from django.shortcuts import redirect
 from django.utils.translation import get_language, gettext as _
 from django.utils import translation
 
-from chardata.context_processors import ACTIVE_GAME_VERSIONS
+from chardata.context_processors import ACTIVE_GAME_VERSIONS, listed_game_versions
 from chardata.monster_damage import add_damage_lines, per_grade
 from chardata.pagination import pagination_items
 from chardata.retired_sets import retired_set_name
@@ -1342,7 +1342,7 @@ def _versions_carrying(kind, current_version, language, slug=None,
     """[{label, name, url}] for every other version carrying the entity."""
     candidates = []
     try:
-        for game_version, label in ACTIVE_GAME_VERSIONS:
+        for game_version, label in listed_game_versions():
             if game_version == current_version:
                 continue
             if kind == 'item' and ankama_id:
@@ -1667,7 +1667,7 @@ def _other_versions_with_item(current_version, ankama_type, ankama_id, name,
     links = []
     # Compare on the english name both pools store
     here = _version_item_keys(current_version).get((ankama_type, ankama_id))
-    for game_version, label in ACTIVE_GAME_VERSIONS:
+    for game_version, label in listed_game_versions():
         if game_version == current_version:
             continue
         there = _version_item_keys(game_version).get((ankama_type, ankama_id))
@@ -1733,7 +1733,7 @@ def _other_versions_with_resource(current_version, subtype, ankama_id, name,
     """Cross-version resource links; ingredient ids collide, so names must match."""
     links = []
     here = _version_resource_keys(current_version).get((subtype, ankama_id))
-    for game_version, label in ACTIVE_GAME_VERSIONS:
+    for game_version, label in listed_game_versions():
         if game_version == current_version:
             continue
         there = _version_resource_keys(game_version).get((subtype, ankama_id))
@@ -1772,7 +1772,7 @@ def _other_versions_with_set(current_version, set_id, language):
     current_en = _normalized_text(
         current_set.localized_names.get('en') or current_set.name or '')
     links = []
-    for game_version, label in ACTIVE_GAME_VERSIONS:
+    for game_version, label in listed_game_versions():
         if game_version == current_version:
             continue
         other_structure = get_structure(game_version)
@@ -3659,7 +3659,7 @@ def _get_monster_index(game_version, language):
 
 def warm_caches():
     """Build the encyclopedia caches, run in a thread at wsgi startup."""
-    for game_version, _label in ACTIVE_GAME_VERSIONS:
+    for game_version, _label in listed_game_versions():
         structure = get_structure(game_version)
         _get_light_core(structure)
         _item_groups(structure)
@@ -3679,7 +3679,7 @@ def _get_monster_version_links(monster_id, current_game_version, language):
     links = []
     here = _get_monster_core_by_id(current_game_version).get(monster_id) or {}
     here_en = (here.get('names') or {}).get('en')
-    for game_version, version_label in ACTIVE_GAME_VERSIONS:
+    for game_version, version_label in listed_game_versions():
         if game_version == current_game_version:
             continue
         entry = _get_monster_core_by_id(game_version).get(monster_id)

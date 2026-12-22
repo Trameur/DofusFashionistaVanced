@@ -97,9 +97,9 @@ Content-Signal: search=yes,ai-train=no,use=reference
 # twin for the version-prefixed copies (/beta/…, /dofus2/…, /retro/…, /touch/…).
 
 # Keep the public "create a project" landing, block the per-project editors.
-# Every version has its own landing and the sitemap submits all five, so the
-# Allow has to cover the prefixed ones too: /setup/$ alone was telling crawlers
-# to skip four pages we ask them to index.
+# Every version has its own landing and the sitemap submits them all but a beta
+# the live game caught up with, so the Allow has to cover the prefixed ones too:
+# /setup/$ alone was telling crawlers to skip pages we ask them to index.
 Allow: /setup/$
 Allow: /*/setup/$
 Disallow: /setup/

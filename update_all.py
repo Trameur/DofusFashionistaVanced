@@ -39,9 +39,8 @@ METADATA = dict(zip(VERSIONS[:5], ('FASHIONISTA_VERSION',
                     'FASHIONISTA_BETA_VERSION', 'FASHIONISTA_DOFUS2_VERSION',
                     'FASHIONISTA_TOUCH_VERSION', 'FASHIONISTA_RETRO_VERSION')),
                 touchbeta='FASHIONISTA_TOUCHBETA_VERSION', retrobeta='FASHIONISTA_RETROBETA_VERSION')
-EXPLICIT_ONLY = ('wakfu', 'touchbeta', 'retrobeta')
-STAGED = ('touchbeta', 'retrobeta')
-STAGED_ARGUMENTS = {'touchbeta': ('--channel', 'early'), 'retrobeta': ('--release', 'beta')}
+EXPLICIT_ONLY = ('wakfu',)
+CHANNEL_ARGUMENTS = {'touchbeta': ('--channel', 'early'), 'retrobeta': ('--release', 'beta')}
 WATCHED = {'touch': ('WATCHED_TOUCH_ASSETS',),
            'touchbeta': ('WATCHED_TOUCH_BETA_ASSETS',),
            'retrobeta': ('WATCHED_RETROBETA_BUILD', 'WATCHED_RETROBETA_LANG_ROOT', 'WATCHED_RETROBETA_LANG'),
@@ -55,6 +54,7 @@ ITEMS_FROM_RELEASE = ('dofus3', 'beta')
 LOCAL_RELEASES = {}
 RELEASE_ASSETS = frozenset({'spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'recipes.json',
                             'en.json', 'fr.json', 'es.json', 'pt.json', 'de.json'})
+PROBE_SECONDS = 90
 ITEM_ASSETS = frozenset(release_items.ASSETS)
 GAME_VERSION = r'\d+(?:\.\d+){2,4}'
 CYTRUS = 'https://cytrus.cdn.ankama.com/cytrus.json'
@@ -158,12 +158,12 @@ def fetch_json(url):
 
 
 def family_of(key):
-    """The game family of a version key: a staged beta follows the registry, any other key is its own."""
+    """The game family of a version key: a beta read from its game's own channel follows the registry, any other key is its own."""
     try:
         from fashionistapulp.fashionistapulp.game_versions import get_game_version
     except ImportError:
         from fashionistapulp.game_versions import get_game_version
-    return get_game_version(key).family if key in STAGED else key
+    return get_game_version(key).family if key in CHANNEL_ARGUMENTS else key
 
 
 def read_metadata():
@@ -388,8 +388,8 @@ def stage_local_release(folder, tag):
     return raw
 
 
-def staged_row(version, ours, available, source, current_data, moved, older, live_text):
-    """A staged version's row: moved when its channel differs from what its data was built from, never when older."""
+def channel_row(version, ours, available, source, current_data, moved, older, live_text):
+    """The row of a beta with a channel of its own: moved when the channel differs from what its data was built from, never when older."""
     row = {'key': version, 'current': ours.get(METADATA[version], '?'), 'available': available,
            'official': available, 'source': source, 'warnings': [], 'error': None, 'changed': False,
            'current_data': current_data}
@@ -417,7 +417,7 @@ def probe_touchbeta(ours, state):
              < (stamp_order(watched), stamp_order(ours.get('FASHIONISTA_TOUCHBETA_VERSION', ''))))
     moved = assets != watched or bool(previous and any(
         previous.get(field) != source[field] for field in ('build', 'languages', 'data_url')))
-    return staged_row('touchbeta', ours, build, source, watched, moved, older, assets)
+    return channel_row('touchbeta', ours, build, source, watched, moved, older, assets)
 
 
 def probe_retrobeta(catalog, ours, state):
@@ -439,8 +439,8 @@ def probe_retrobeta(catalog, ours, state):
     watched_lang = (previous or {}).get('lang', ours['WATCHED_RETROBETA_LANG'])
     older = ((stamp_order(short), static_data_id(root))
              < (stamp_order(watched), static_data_id(watched_root)))
-    return staged_row('retrobeta', ours, retro_game_version(build), source, watched,
-                      short != watched or root != watched_root or source['lang'] != watched_lang, older, short)
+    return channel_row('retrobeta', ours, retro_game_version(build), source, watched,
+                       short != watched or root != watched_root or source['lang'] != watched_lang, older, short)
 
 
 def probe(version, catalog=None):
@@ -536,6 +536,27 @@ def probe(version, catalog=None):
     return result
 
 
+def probe_in_time(key, catalog):
+    """A beta's own channel gets PROBE_SECONDS to answer, so that it cannot hold up the live versions."""
+    if key not in CHANNEL_ARGUMENTS:
+        return probe(key, catalog)
+    answers = []
+
+    def ask():
+        try:
+            answers.append(probe(key, catalog))
+        except Exception as exc:
+            answers.append(exc)
+    thread = threading.Thread(target=ask, daemon=True)
+    thread.start()
+    thread.join(PROBE_SECONDS)
+    if not answers:
+        raise TimeoutError('No answer from the channel in %d s.' % PROBE_SECONDS)
+    if isinstance(answers[0], Exception):
+        raise answers[0]
+    return answers[0]
+
+
 def discover():
     rows = []
     try:
@@ -545,7 +566,7 @@ def discover():
     for key in VERSIONS:
         print('Checking for updates: ' + NAMES[key], flush=True)
         try:
-            row = probe(key, catalog)
+            row = probe_in_time(key, catalog)
         except Exception as exc:
             row = {'key': key, 'current': read_metadata().get(METADATA.get(key), '?'),
                    'available': None, 'official': None, 'source': {}, 'changed': False,
@@ -588,7 +609,8 @@ def selection(text, rows):
     keys = []
     for token in tokens:
         if token in ('all', 'tout'):
-            keys.extend(row['key'] for row in rows if not row['error'] and row['key'] not in EXPLICIT_ONLY)
+            keys.extend(row['key'] for row in rows
+                        if not row['error'] and not row.get('older') and row['key'] not in EXPLICIT_ONLY)
         elif token in ('changed', 'nouveau'):
             keys.extend(row['key'] for row in rows
                         if row['changed'] and not row['error'] and row['key'] not in EXPLICIT_ONLY)
@@ -982,7 +1004,7 @@ def worker(job_path):
         args += ['--version', job['available']]
     if (job.get('source') or {}).get('local_release'):
         args += ['--local-raw', str(stage_local_release(job['source']['local_release'], job['available']))]
-    args += STAGED_ARGUMENTS.get(key, ())
+    args += CHANNEL_ARGUMENTS.get(key, ())
     if not job['images']:
         args += ['--skip-images']
     sys.argv = args
@@ -1835,6 +1857,22 @@ def execute(rows, keys, images, args):
     return exit_code(report)
 
 
+def run_live_then_betas(rows, keys, images, args):
+    """The live versions are imported and checked first, the betas with a channel of their own after them, in a run of their own."""
+    live = [key for key in keys if key not in CHANNEL_ARGUMENTS]
+    betas = [key for key in keys if key in CHANNEL_ARGUMENTS]
+    if not live or not betas:
+        return execute(rows, keys, images, args)
+    code = execute(rows, live, {key: images[key] for key in live}, args)
+    if code == 130:
+        return code
+    print('\nBetas, in a run of their own: ' + ', '.join(NAMES[key] for key in betas), flush=True)
+    beta_code = execute(rows, betas, {key: images[key] for key in betas}, args)
+    if beta_code == 130:
+        return beta_code
+    return code or (2 if beta_code else 0)
+
+
 def restore_run_images(directory):
     manifest = read_json(directory / 'images/manifest.json')
     names = read_json(directory / 'images-changed.json')
@@ -2098,7 +2136,7 @@ def main(argv=None):
     if args.list:
         files, size = folder_size(REPORTS) if REPORTS.is_dir() else (0, 0)
         print('\nBackups and logs in %s: %s (%s)' % (REPORTS, size_text(size), files_text(files)))
-        return 1 if any(row['error'] for row in rows if row['key'] not in STAGED) else 0
+        return 1 if any(row['error'] for row in rows if row['key'] not in CHANNEL_ARGUMENTS) else 0
     while True:
         choice = args.versions if args.versions is not None else input(
             '\nWhich versions? (1,4; all; changed; Enter to quit): ')
@@ -2139,7 +2177,7 @@ def main(argv=None):
         return 0
     if not args.yes and input('Start? [y/N]: ').strip().lower() not in ('y', 'yes', 'o', 'oui'):
         return 0
-    return execute(rows, keys, images, args)
+    return run_live_then_betas(rows, keys, images, args)
 
 
 if __name__ == '__main__':

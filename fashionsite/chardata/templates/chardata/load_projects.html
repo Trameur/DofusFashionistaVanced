@@ -24,6 +24,9 @@
         {% blocktrans with version=target_name %} You already have a build on {{ version }}, and you can find it <a href="{{load_proj_link}}">here</a>. <a href="{{login_link}}">Log in</a> to keep several builds per version. {% endblocktrans %}
     </p>
     {% endif %}
+    {% for version in unlisted_builds %}
+    <p class='text unlisted-builds' align="center"><a href="{{ version.url }}">{% blocktrans with game=version.name %}Your builds on {{ game }}{% endblocktrans %}</a></p>
+    {% endfor %}
     {% if user %}
         {% if has_projects %}
              <table class="load-project-table">

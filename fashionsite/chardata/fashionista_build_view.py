@@ -19,6 +19,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from chardata import export_count, fashionista_build, text_build_view
 from chardata.api_view import _api_endpoint, _absent, _json
+from chardata.data_versions import listed_versions
 from chardata.fashionista_build import FormatError
 from chardata.util import get_char_or_raise, set_response, version_free_canonical
 from fashionistapulp import weapon_forge
@@ -181,7 +182,7 @@ def send_a_build(request):
                                             checker_language),
         'answer_example': json.dumps(answer, indent=2, ensure_ascii=False),
         'import_path': _import_url(page_version),
-        'games': switcher_order(),
+        'games': listed_versions(switcher_order(), page_version),
         'errors': [(code, fashionista_build.message(code)) for code, _text in fashionista_build.ERRORS],
         'warnings': fashionista_build.documented_warnings(),
         'stat_keys': _stat_keys(page_version),

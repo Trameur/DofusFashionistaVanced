@@ -10,6 +10,7 @@ from django.urls import NoReverseMatch, reverse
 from chardata.anon_projects import get_anon_char_id, remember_anon_char
 from chardata import piece_additions
 from chardata.char_blobs import read_char_blob
+from chardata.data_versions import listed_versions
 from chardata.fight_value import AIM_OPTION
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
@@ -404,7 +405,7 @@ def version_path(game_version, url_name, *args):
 def copy_targets(game_version):
     """[{'key', 'name'}] of the versions a build of this version can be copied to."""
     return [{'key': key, 'name': get_game_version(key).game_name}
-            for key in sibling_versions(game_version)]
+            for key in listed_versions(sibling_versions(game_version))]
 
 
 def link_build_in(build, target_version, language=None):
@@ -462,7 +463,7 @@ def import_offers(text, game_version, language, link_build=None):
     """The siblings that know pieces of a paste this version lacks: [{'key', 'name', 'url', 'count', 'names'}]."""
     from chardata.text_build_import import read_items
     offers = []
-    for key in sibling_versions(game_version):
+    for key in listed_versions(sibling_versions(game_version)):
         pieces = pieces_between(key, game_version)
         read_there = read_items(text, key, language) if (text or '').strip() else None
         names = []

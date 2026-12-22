@@ -3,7 +3,7 @@
 import os
 import re
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import translation
 
 from chardata.context_processors import switcher_groups
@@ -28,6 +28,7 @@ def groups_of(block):
     return [(chunk.split('"', 1)[0], re.findall(r'data-version="([^"]+)"', chunk)) for chunk in chunks]
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheServerMarkupGroupsEachGameTests(TestCase):
 
     def block(self, path='/'):
@@ -87,6 +88,7 @@ class TheServerMarkupGroupsEachGameTests(TestCase):
         self.assertEqual(['beta'], active)
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheGroupsComeFromTheRegistryTests(SimpleTestCase):
 
     def test_the_groups_are_the_registry_games(self):

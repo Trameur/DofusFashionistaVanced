@@ -6,6 +6,8 @@ from html.parser import HTMLParser
 
 from django.test import SimpleTestCase, TestCase
 
+from chardata.data_versions import live_caught_up_with
+
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 
@@ -38,7 +40,7 @@ class TheCanonicalFollowsWhatThePageSaysTests(SimpleTestCase):
         for slug in ordered_slugs():
             for version in version_keys():
                 canonical = guide_canonical_version(slug, version)
-                if canonical == version:
+                if canonical == version or live_caught_up_with(version):
                     continue
                 pointing += 1
                 for language in LANGUAGES:
@@ -48,6 +50,15 @@ class TheCanonicalFollowsWhatThePageSaysTests(SimpleTestCase):
                         self.assertEqual(re.findall(r'\d+', target), re.findall(r'\d+', own))
                         self.assertEqual(target, own)
         self.assertGreater(pointing, 0)
+
+    def test_a_beta_the_live_game_caught_up_with_points_where_the_live_game_does(self):
+        from chardata.guides_content import guide_canonical_version, ordered_slugs
+        from fashionistapulp.game_versions import version_keys
+        for version in version_keys():
+            live = live_caught_up_with(version)
+            for slug in ordered_slugs() if live else ():
+                with self.subTest(slug=slug, version=version):
+                    self.assertEqual(guide_canonical_version(slug, live), guide_canonical_version(slug, version))
 
     def test_a_self_canonical_page_reads_unlike_every_version_before_it(self):
         from chardata.guides_content import guide_canonical_version, ordered_slugs
@@ -69,7 +80,8 @@ class TheCanonicalFollowsWhatThePageSaysTests(SimpleTestCase):
         from chardata.guides_content import canonical_versions, guide_canonical_version
         from fashionistapulp.game_versions import version_keys
         # The Beta and Dofus 3 both read the 3.8 numbers
-        self.assertEqual([version for version in version_keys() if version != 'beta'],
+        self.assertEqual([version for version in version_keys()
+                          if version != 'beta' and live_caught_up_with(version) is None],
                          canonical_versions('lock-and-dodge'))
         self.assertEqual('dofus3', guide_canonical_version('lock-and-dodge', 'beta'))
         self.assertEqual(['dofus3', 'dofus2', 'touch'],

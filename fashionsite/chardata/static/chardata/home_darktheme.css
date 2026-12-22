@@ -190,6 +190,7 @@ html:not(.fm-modern, .fm-enhanced) .fm-vs-menu {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 html:not(.fm-modern, .fm-enhanced) .fm-vs-menu a.fm-vs-choice { color: #dddddd; }
+html:not(.fm-modern, .fm-enhanced) .caught-up-note { background: #2a2a2a; border-color: #555555; color: #dddddd; }
 html:not(.fm-modern, .fm-enhanced) .fm-vs-menu a.fm-vs-choice:hover {
     background: #3a3a3a;
     color: #ffffff;

@@ -2,7 +2,7 @@
 """Where a first-match lookup walks the versions in registry order and what a reader sees of the game keys in switcher order, with the accepted set of keys unchanged."""
 from unittest import mock
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from chardata import encyclopedia_view, fashionista_build
 from fashionistapulp.game_versions import switcher_order, version_keys
@@ -57,6 +57,7 @@ class AMissingNameIsAskedOfTheVersionsInRegistryOrderTests(SimpleTestCase):
         self.assertEqual(asked, _the_others())
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheSendABuildPageListsTheGamesInSwitcherOrderTests(TestCase):
 
     def test_the_page_hands_its_template_the_games_in_switcher_order(self):

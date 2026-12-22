@@ -13199,23 +13199,25 @@ class AnonymousProjectPerVersionTests(TestCase):
         resp = self.client.get('/setup/', HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(resp, 'You already have a build on Dofus 3')
         self.assertContains(resp, 'You can still start one on another version')
+        from chardata.data_versions import listed_versions
         from fashionistapulp.game_versions import prefixed_reader_versions
         # The header selector links every version too
         body = resp.content.decode('utf-8')
         block = body.split('class="free-versions"')[1].split('</span>')[0]
-        for url in ['/%s/setup/' % key for key in prefixed_reader_versions()]:
+        for url in ['/%s/setup/' % key for key in listed_versions(prefixed_reader_versions())]:
             with self.subTest(url=url):
                 self.assertIn(url, block)
         self.assertNotIn('href="/setup/"', block)
 
     def test_the_free_version_list_shrinks_as_versions_are_taken(self):
         from chardata.create_project_view import _free_versions_for_anon
+        from chardata.data_versions import listed_versions
         from fashionistapulp.game_versions import GAME_VERSIONS, switcher_order
         self._create('', 'anon-dofus3')
         self._create('/retro', 'anon-retro')
         request = self.client.get('/').wsgi_request
         free = [entry['label'] for entry in _free_versions_for_anon(request)]
-        self.assertEqual(free, [GAME_VERSIONS[key].label for key in switcher_order()
+        self.assertEqual(free, [GAME_VERSIONS[key].label for key in listed_versions(switcher_order())
                                 if key not in ('dofus3', 'retro')])
 
     def test_a_signed_in_user_gets_no_free_version_list(self):
@@ -13683,11 +13685,11 @@ class VersionSpecificGuideTests(TestCase):
 
 
 class EncyclopediaCacheWarmupTests(SimpleTestCase):
-    def test_warm_caches_covers_every_version(self):
+    def test_warm_caches_covers_every_listed_version(self):
         from chardata import encyclopedia_view as ev
 
         ev.warm_caches()
-        for version, _label in ev.ACTIVE_GAME_VERSIONS:
+        for version, _label in ev.listed_game_versions():
             structure = ev.get_structure(version)
             self.assertIn(id(structure), ev._light_core_cache)
             for language in ev.SUPPORTED_LANGUAGES:

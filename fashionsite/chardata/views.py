@@ -23,16 +23,34 @@ from django.urls import reverse
 from django.utils.translation import get_language
 
 from chardata.model_wrappers import WrappedChar
-from chardata.anon_projects import get_anon_char_id
+from chardata.anon_projects import get_anon_char_id, get_anon_char_ids
 from chardata.closest_set import failure_context
+from chardata.data_versions import is_listed
 from chardata.middleware import looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char
+from chardata.readable_versions import native_name
 from chardata.solution import get_solution
 from chardata.util import (build_section_url, get_char_or_raise, set_response,
                            version_free_canonical,
                            version_reverse)
 from chardata.themes import get_needle_URL
+from chardata.version_copy import version_path
+from fashionistapulp.game_versions import version_keys
+
+
+def _builds_on_unlisted_versions(request, game_version):
+    """[{'name', 'url'}] of the versions no menu lists where this visitor has builds."""
+    unlisted = [key for key in version_keys() if key != game_version and not is_listed(key)]
+    if not unlisted:
+        return []
+    if request.user.is_anonymous:
+        held = set(get_anon_char_ids(request))
+    else:
+        held = set(Char.objects.filter(owner=request.user, deleted=False, game_version__in=unlisted)
+                   .order_by().values_list('game_version', flat=True).distinct())
+    return [{'name': native_name(key), 'url': version_path(key, 'load_projects')}
+            for key in unlisted if key in held]
 
 
 def load_projects(request, char_id=0):
@@ -61,6 +79,7 @@ def load_projects_error(request, error):
                          'char_id': 0,
                          'noindex': True,
                          'has_projects': has_projects,
+                         'unlisted_builds': _builds_on_unlisted_versions(request, game_version),
                          'compare_preselect': request.GET.get('compare') or '',
                          'needle': json.dumps(get_needle_URL(request)),
                          'error_msg': error})

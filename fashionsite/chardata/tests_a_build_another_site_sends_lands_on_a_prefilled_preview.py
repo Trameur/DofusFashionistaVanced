@@ -12,6 +12,7 @@ from django.test import Client, TestCase
 
 from chardata import fashionista_build
 from chardata.char_blobs import read_char_blob
+from chardata.data_versions import listed_versions
 from chardata.management.commands import check_actions
 from chardata.models import Char, CharBaseStats, ImportSourceHit
 from fashionistapulp.game_versions import switcher_order, version_keys
@@ -300,7 +301,7 @@ class UnknownAndWrongGameIdsAreNamedTests(_SentBuild):
         self.assertContains(page, 'id="import-link-missing"')
         self.assertContains(page, '#%d' % UNKNOWN_ID)
         self.assertContains(page, 'id="import-sent-wrong-game"')
-        self.assertContains(page, '#%d (Retro)' % retro_only)
+        self.assertRegex(page.content.decode('utf-8'), r'#%d \(Retro[,)]' % retro_only)
 
     def test_a_build_of_only_another_games_ids_is_refused_with_the_reason(self):
         payload = fashionista_build.example_payload('dofus3')
@@ -341,8 +342,8 @@ class ABadPayloadGetsATranslatedMessageTests(_SentBuild):
          'Le champ format doit valoir fashionista-build.'),
         ('unsupported_version', 'Only version 1 of the format can be read.',
          'Seule la version 1 du format peut être lue.'),
-        ('unknown_game', 'The game field must be %s or %s.' % (', '.join(switcher_order()[:-1]), switcher_order()[-1]),
-         'Le champ game doit valoir %s ou %s.' % (', '.join(switcher_order()[:-1]), switcher_order()[-1])),
+        ('unknown_game', 'The game field must be %s or %s.' % (', '.join(listed_versions(switcher_order())[:-1]), switcher_order()[-1]),
+         'Le champ game doit valoir %s ou %s.' % (', '.join(listed_versions(switcher_order())[:-1]), switcher_order()[-1])),
     )
 
     def _links(self):

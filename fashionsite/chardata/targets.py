@@ -12,10 +12,10 @@ from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.dofus_constants import AIR, EARTH, FIRE, NEUTRAL, WATER
 from fashionistapulp.fashion_util import strip_accents
 from fashionistapulp.fashionista_config import get_items_db_path
-from fashionistapulp.game_versions import main_game
+from fashionistapulp.game_versions import dofus_versions, main_game
 from fashionistapulp.translation import get_supported_language
 
-TARGET_VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
+TARGET_VERSIONS = tuple(dofus_versions())
 PERCENT_ONLY_GAMES = ('dofus2', 'touch', 'retro')
 ELEMENTS = (EARTH, FIRE, WATER, AIR, NEUTRAL)
 TOKEN = re.compile(r'^m([1-9][0-9]{0,9})\.([1-9][0-9]{0,2})$')

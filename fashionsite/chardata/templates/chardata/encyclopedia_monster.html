@@ -116,6 +116,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
         {% if grades %}
         <div class="encyclopedia-section" id="monster-stats">
             <b id="monster-stats-label">{{ mt.stats_section_label }}</b>
+            {% include "chardata/borrowed_note.html" with kind="monsters" %}
             <div class="monster-grades-scroll">
             <table class="monster-grades">
                 <thead>
@@ -235,6 +236,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
         {% if resource_drops %}
         <div class="encyclopedia-section" id="resource-drops">
             <b>{{ mt.dropped_resources_label }} ({{ resource_drops|length }})</b>
+            {% include "chardata/borrowed_note.html" with kind="drops" %}
             <ul class="encyclopedia-list">
                 {% for drop in resource_drops|slice:":20" %}
                 <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}
@@ -258,6 +260,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
         {% if item_drops %}
         <div class="encyclopedia-section" id="item-drops">
             <b>{{ mt.dropped_items_label }} ({{ item_drops|length }})</b>
+            {% if not resource_drops %}{% include "chardata/borrowed_note.html" with kind="drops" %}{% endif %}
             <ul class="encyclopedia-list">
                 {% for drop in item_drops|slice:":20" %}
                 <li class="drop-item">

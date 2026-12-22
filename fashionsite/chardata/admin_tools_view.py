@@ -253,8 +253,8 @@ def _ad_form():
 
 VERSION_COLOURS = {'dofus3': 'var(--ad-s1)', 'beta': 'var(--ad-s5)', 'dofus2': 'var(--ad-s2)',
                    'touch': 'var(--ad-s3)', 'retro': 'var(--ad-s4)'}
-VERSION_COLOURS['touchbeta'] = VERSION_COLOURS['touch']
-VERSION_COLOURS['retrobeta'] = VERSION_COLOURS['retro']
+VERSION_COLOURS['touchbeta'] = 'var(--ad-s6)'
+VERSION_COLOURS['retrobeta'] = 'var(--ad-s7)'
 
 
 ESTIMATE_COLOUR = 'var(--ad-est)'

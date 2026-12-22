@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 from chardata.spell_combo import (HpShare, castable_spells, final_multiplier, landed_index,
                                   row_value)
 from chardata.targets import TARGET_VERSIONS, _monster_index, read_target
-from fashionistapulp.combat.rules import load_rules
+from fashionistapulp.combat.rules import load_rules, record_version
 from fashionistapulp.dofus_constants import calculate_damage
 from fashionistapulp.structure import get_structure, set_current_game_version
 
@@ -48,13 +48,16 @@ def off_by(entry, version):
                - (entry['observed']['min'] + entry['observed']['max']) / 2.0)
 
 
+OWN_RECORDS = tuple(version for version in TARGET_VERSIONS if record_version(version) == version)
+
+
 class TheReadingsReplayTests(SimpleTestCase):
 
     def setUp(self):
         self.addCleanup(set_current_game_version, 'dofus3')
 
-    def test_each_version_has_its_own_readings_file_in_the_format(self):
-        for version in TARGET_VERSIONS:
+    def test_each_version_with_its_own_record_has_a_readings_file_in_the_format(self):
+        for version in OWN_RECORDS:
             entries = readings(version)
             with self.subTest(version=version):
                 self.assertIsInstance(entries, list)
@@ -64,7 +67,7 @@ class TheReadingsReplayTests(SimpleTestCase):
                 self.assertEqual(len(entries), len({entry['id'] for entry in entries}))
 
     def test_every_reading_replays_within_the_tolerance(self):
-        for version in TARGET_VERSIONS:
+        for version in OWN_RECORDS:
             set_current_game_version(version)
             tolerance = load_rules(version).tolerance_per_hit
             for entry in readings(version):

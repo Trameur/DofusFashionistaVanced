@@ -207,6 +207,8 @@ def set_response(request, path, params, char=None):
                 params['hreflang_urls'] = hreflang_alternates(
                     request, canonical_the_page_will_render(request, params))
     params.setdefault('hreflang_urls', params.get('alternate_urls') or {})
+    from chardata.caught_up import point_search_engines_at_live
+    point_search_engines_at_live(request, params)
     params['debug_mode'] = settings.DEBUG
     params['language'] = get_language()
     params['experiments'] = settings.EXPERIMENTS

@@ -1,15 +1,9 @@
 from django import template
-from django.urls import resolve, reverse, NoReverseMatch, Resolver404
+from django.urls import reverse, NoReverseMatch
+
+from chardata.url_language import is_routed
 
 register = template.Library()
-
-
-def _resolves(path):
-    try:
-        resolve(path)
-        return True
-    except Resolver404:
-        return False
 
 
 @register.simple_tag(takes_context=True)
@@ -68,10 +62,10 @@ def version_switch_href(context, version_key):
     if not context.get('version_switch_is_entity'):
         # Guides are routed once per language, login exists in one version only
         candidate = prefix + version_prefix + base_path
-        if _resolves(candidate):
+        if is_routed(candidate):
             return candidate
         candidate = version_prefix + base_path
-        if _resolves(candidate):
+        if is_routed(candidate):
             return candidate
         hub = '/encyclopedia/' if base_path.startswith('/encyclopedia/') else '/'
         return prefix + version_prefix + hub

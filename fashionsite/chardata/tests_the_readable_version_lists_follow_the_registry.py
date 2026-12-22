@@ -3,7 +3,7 @@
 import re
 from unittest import mock
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from chardata import guides_content, readable_versions
 from fashionistapulp import game_versions
@@ -34,6 +34,7 @@ def _home(client, language):
     return response.content.decode('utf-8')
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheCountAndTheNamesComeFromTheRegistryTests(SimpleTestCase):
 
     def test_the_count_is_the_number_of_readable_dofus_versions(self):

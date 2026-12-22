@@ -31,8 +31,8 @@ the differences and runs the tests. See [the update guide](UPDATE_DATA.md).
 The Dofus Fashionista, an equipment advisor for Dofus.
 
 This is a fork that keeps the site running and up to date. Beyond the live game, it
-now supports several game versions side by side (**Dofus 3**, **Beta**, **Dofus 2**,
-**Dofus Retro** and **Dofus Touch**), each with its own item, set, spell and mount
+now supports several game versions side by side (**Dofus 3**, **Dofus 2**, **Dofus Retro**
+and **Dofus Touch**, and the betas of Dofus 3, Retro and Touch), each with its own item, set, spell and mount
 data, reachable under its own URL prefix (`/retro/`, `/touch/`, …).
 
 # Install Fashionista:
@@ -136,6 +136,8 @@ summary of warnings at the end. Run them from the repo root.
 | Dofus 2      | `python update_data_dofus2.py`   | dofusdude Dofus 2 data                             |
 | Dofus Retro  | `python update_data_retro.py`    | Ankama's official Retro "lang" CDN                 |
 | Dofus Touch  | `python update_data_touch.py`    | the live Dofus Touch client data backend           |
+| Dofus Retro Beta | `python update_data_retro.py --release beta` | the lang CDN folder the Retro beta client reads |
+| Dofus Touch Beta | `python update_data_touch.py --channel early` | the Dofus Touch early channel            |
 
 Common flags: `--skip-images` / `--images-only` / `--no-resize` control the (slow) image
 steps. For Dofus 3 / Beta / Dofus 2, `--version <tag>` updates the data **and** bumps the
@@ -284,7 +286,7 @@ availability), i18n catalogues and template guards. If a run leaves
 
 # Progress and Roadmap
 
-**Current status:** the site runs all five game versions side by side, each with its own
+**Current status:** the site runs every game version listed below side by side, each with its own
 data pipeline (see *Updating game data* above), and is mobile friendly. The live in-game
 version of each variant is tracked in [fashionista_version.py](fashionista_version.py).
 On top of the set optimizer it offers an inventory, a workshop, smithmagic (forgemagie),
@@ -327,7 +329,9 @@ the five supported languages (English, French, Spanish, Portuguese, German).
 - Dofus 3 Beta
 - Dofus 2
 - Dofus Retro
+- Dofus Retro Beta
 - Dofus Touch
+- Dofus Touch Beta
 - Original /guides/ editorial content (5 languages)
 
 # Reference

@@ -81,11 +81,9 @@ class APostedTargetTests(SimpleTestCase):
 
     def test_a_version_without_targets_refuses_a_well_formed_one(self):
         monster_id, grade, _last = _known('dofus3')
-        for version in ('touchbeta', 'retrobeta', 'wakfu'):
-            payload, target = self._post(version, 'm%d.%d' % (monster_id, grade))
-            with self.subTest(version=version):
-                self.assertIsNone(target)
-                self.assertEqual('version', payload['target_refused'])
+        payload, target = self._post('wakfu', 'm%d.%d' % (monster_id, grade))
+        self.assertIsNone(target)
+        self.assertEqual('version', payload['target_refused'])
 
     def test_a_reader_that_fails_never_turns_into_an_error_page(self):
         def broken(version, value, language=None):

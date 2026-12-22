@@ -8599,8 +8599,8 @@ msgstr ""
 msgid "How this site is made"
 msgstr "Wie diese Seite gebaut ist"
 
-msgid "The Dofus Fashionista goes back to February 2012, when Kameghan released it as a desktop tool, and it has been a website since 2014. This site is the fork that keeps it running, up to date with the current game and its four other versions."
-msgstr "Die Dofus Fashionista gibt es seit Februar 2012, als Kameghan sie als Desktop-Tool veröffentlichte, und seit 2014 ist sie eine Website. Diese Seite ist der Fork, der sie am Leben und auf dem Stand des aktuellen Spiels und seiner vier weiteren Versionen hält."
+msgid "The Dofus Fashionista goes back to February 2012, when Kameghan released it as a desktop tool, and it has been a website since 2014. This site is the fork that keeps it running, up to date with the current game and its other versions."
+msgstr "Die Dofus Fashionista gibt es seit Februar 2012, als Kameghan sie als Desktop-Tool veröffentlichte, und seit 2014 ist sie eine Website. Diese Seite ist der Fork, der sie am Leben und auf dem Stand des aktuellen Spiels und seiner weiteren Versionen hält."
 
 msgid "Your set is not written by an AI. It is computed by a mathematical solver: your class, your level, your minimum stats and your priorities become equations and constraints, and the solver searches every item you have not excluded for the best combination it can find. It computes an answer, it does not generate one, and there is no language model anywhere in that path. The code is open source, so you can check for yourself."
 msgstr "Dein Set wird nicht von einer KI geschrieben. Es wird von einem echten mathematischen Solver berechnet: deine Klasse, dein Level, deine Mindestwerte und deine Prioritäten werden zu Gleichungen und Nebenbedingungen, und der Solver durchsucht jeden Gegenstand, den du nicht ausgeschlossen hast, nach der besten Kombination, die er finden kann. Er berechnet eine Antwort, er generiert keine, und nirgendwo auf diesem Weg steckt ein Sprachmodell. Der Code ist Open Source, du kannst also selbst nachsehen."
@@ -9346,8 +9346,8 @@ msgstr "Spezialeffekte getragener Gegenstände, etwa Endschaden, werden hier nic
 msgid "at the most one turn on one target allows"
 msgstr "am Maximum, das eine Runde auf ein Ziel erlaubt"
 
-msgid "Critical failure is not counted; this version is the only one that has it."
-msgstr "Kritischer Fehlschlag wird nicht mitgerechnet; nur diese Version kennt ihn."
+msgid "Critical failure is not counted; it only exists in Dofus Retro."
+msgstr "Kritischer Fehlschlag wird nicht mitgerechnet; es gibt ihn nur in Dofus Retro."
 
 #: chardata/templates/chardata/about.html
 msgid "monster artwork for Dofus 3 and the Beta"
@@ -11675,6 +11675,45 @@ msgstr "Unterstützer können außerdem bis zu %(more)s Builds pro Spielversion 
 #: chardata/templates/chardata/privacy.html
 msgid "<b>Supporters.</b> If you donate, Ko-fi tells us about it. We keep the name you use on Ko-fi, the number of coffees, the day and the transaction number, so that each donation counts once and goes to the right account; never the amount, your email address or your payment details. If your Ko-fi name or your message gives your name on the site, the donation is linked to that account, otherwise we may link it by hand; your later donations under the same Ko-fi name then follow. A linked donation puts the Supporter badge next to your name, and you can hide it in your settings. Your message is kept only while a donation waits to be linked by hand, for 30 days at most. The supporters list shows you as Anonymous unless you choose to show your name. What is linked to your account is deleted with it. If a donation is never linked, your Ko-fi name is erased from it after one year."
 msgstr "<b>Unterstützer.</b> Wenn Sie spenden, informiert uns Ko-fi darüber. Wir speichern den Namen, den Sie auf Ko-fi verwenden, die Zahl der Kaffees, den Tag und die Transaktionsnummer, damit jede Spende nur einmal zählt und beim richtigen Konto ankommt; nie den Betrag, Ihre E-Mail-Adresse oder Ihre Zahlungsdaten. Wenn Ihr Ko-fi-Name oder Ihre Nachricht Ihren Namen auf der Seite nennt, wird die Spende mit diesem Konto verknüpft, sonst können wir sie von Hand verknüpfen; spätere Spenden unter demselben Ko-fi-Namen folgen dann. Eine verknüpfte Spende zeigt das Unterstützer-Abzeichen neben Ihrem Namen, das Sie in Ihren Einstellungen ausblenden können. Ihre Nachricht wird nur gespeichert, solange eine Spende auf die Verknüpfung von Hand wartet, höchstens 30 Tage. Die Unterstützerliste zeigt Sie als Anonym, außer Sie entscheiden sich, Ihren Namen zu zeigen. Was mit Ihrem Konto verknüpft ist, wird mit ihm gelöscht. Wird eine Spende nie verknüpft, wird Ihr Ko-fi-Name nach einem Jahr daraus gelöscht."
+
+#: chardata/templates/chardata/caught_up_note.html
+#, python-format
+msgid "The live game has caught up with this beta: %(game)s is at %(stamp)s, the beta at %(beta_stamp)s."
+msgstr "Das Hauptspiel hat diese Beta eingeholt: %(game)s steht bei %(stamp)s, die Beta bei %(beta_stamp)s."
+
+#: chardata/templates/chardata/caught_up_note.html
+#, python-format
+msgid "Go to %(game)s"
+msgstr "Zu %(game)s"
+
+#: chardata/templates/chardata/version-selector.html
+msgid "the live game has caught up"
+msgstr "vom Hauptspiel eingeholt"
+
+#: chardata/templates/chardata/borrowed_note.html
+#, python-format
+msgid "These bonuses come from %(game)s: nothing describes them for the beta."
+msgstr "Diese Boni stammen aus %(game)s: Für die Beta sind sie nirgends beschrieben."
+
+#: chardata/templates/chardata/borrowed_note.html
+#, python-format
+msgid "The stats of this mount come from %(game)s: nothing describes them for the beta."
+msgstr "Die Werte dieses Reittiers stammen aus %(game)s: Für die Beta sind sie nirgends beschrieben."
+
+#: chardata/templates/chardata/borrowed_note.html
+#, python-format
+msgid "These drops come from %(game)s, except where the beta's own files change them."
+msgstr "Diese Drops stammen aus %(game)s, außer wo die Dateien der Beta sie ändern."
+
+#: chardata/templates/chardata/borrowed_note.html
+#, python-format
+msgid "These stats come from %(game)s, except where the beta's own files change them."
+msgstr "Diese Werte stammen aus %(game)s, außer wo die Dateien der Beta sie ändern."
+
+#: chardata/templates/chardata/load_projects.html
+#, python-format
+msgid "Your builds on %(game)s"
+msgstr "Deine Builds auf %(game)s"
 
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."

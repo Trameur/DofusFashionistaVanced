@@ -122,6 +122,11 @@ html.fm-modern .fm-vs-menu .version-short{ display:none; }
 html.fm-modern .fm-vs-menu .version-full{ position:static; display:flex; align-items:center; flex:1 1 auto; width:auto; height:auto; overflow:visible; clip:auto; clip-path:none; }
 html.fm-modern .fm-vs-menu .version-patch{ margin-left:auto; padding-left:20px; color:var(--fm-navmuted); font-size:12.5px; font-variant-numeric:tabular-nums; }
 html.fm-modern .fm-vs-menu a.fm-vs-choice:hover .version-patch{ color:var(--fm-navink); }
+html.fm-modern .fm-vs-menu .version-caught-up{ color:var(--fm-navmuted); font-size:12px; }
+html.fm-modern .fm-vs-menu a.fm-vs-choice:hover .version-caught-up{ color:var(--fm-navink); }
+html.fm-modern .caught-up-note{ box-sizing:border-box; margin:0 0 var(--fm-space-4); padding:10px 16px; background:var(--fm-surface-2); border:1px solid var(--fm-border); border-radius:var(--fm-radius); color:var(--fm-text); font-size:15px; line-height:1.45; }
+html.fm-modern .caught-up-note a{ font-weight:600; white-space:nowrap; }
+html.fm-modern .borrowed-note{ color:var(--fm-muted); }
 
 html.fm-modern .fm-topnav-end{
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-left:auto; min-width:0;

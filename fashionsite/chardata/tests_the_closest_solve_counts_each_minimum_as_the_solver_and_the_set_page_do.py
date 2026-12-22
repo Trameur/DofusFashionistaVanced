@@ -185,6 +185,10 @@ class RetroCountsEachMinimumTests(_EveryMinimumMixin, TestCase):
     version = 'retro'
 
 
+class RetroBetaCountsEachMinimumTests(_EveryMinimumMixin, TestCase):
+    version = 'retrobeta'
+
+
 class EveryVersionIsCountedTests(TestCase):
 
     def test_each_version_of_the_registry_has_its_class(self):

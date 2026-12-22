@@ -1065,7 +1065,9 @@
         var wrap = sectionOf('Game versions and traffic channels', 'Versions are measured, bot copies removed. Channels are estimated, so look only at the general shape.');
         var grid = h('div', 'ah-minis');
         var versions = [['v_dofus3', 'Dofus 3', 'var(--ad-s1)'], ['v_dofus2', 'Dofus 2', 'var(--ad-s2)'], ['v_touch', 'Dofus Touch', 'var(--ad-s3)'],
-                        ['v_retro', 'Dofus Retro', 'var(--ad-s4)'], ['v_beta', 'Dofus 3 Beta', 'var(--ad-s5)']];
+                        ['v_retro', 'Dofus Retro', 'var(--ad-s4)'], ['v_beta', 'Dofus 3 Beta', 'var(--ad-s5)'],
+                        ['v_touchbeta', 'Dofus Touch Beta', 'var(--ad-s6)'], ['v_retrobeta', 'Dofus Retro Beta', 'var(--ad-s7)']]
+            .filter(function (v) { return model.S[v[0]] && model.S[v[0]].list.length; });
         var channels = [['ch_organic', 'Search engines', 'var(--ad-s2)'], ['ch_direct', 'Direct', 'var(--ad-s1)'], ['ch_ai', 'AI assistants', 'var(--ad-s4)'],
                         ['ch_other', 'Other', 'var(--ad-s3)']];
         function conv(list) { return list.map(function (x) { return {key: x[0], label: x[1], color: x[2]}; }); }

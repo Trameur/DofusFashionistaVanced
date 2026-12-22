@@ -207,8 +207,6 @@ class TheGameDatabasesTests(_FreshMemo, SimpleTestCase):
         self.assertTrue(differs)
 
     def test_a_version_without_targets_reads_none(self):
-        for version in ('touchbeta', 'retrobeta', 'wakfu'):
-            with self.subTest(version=version):
-                self.assertEqual((None, 'version'), read_target(version, 'm1.1'))
-                self.assertIsNone(monster_target(version, 1, 1))
-                self.assertEqual([], search_monsters(version, 'a'))
+        self.assertEqual((None, 'version'), read_target('wakfu', 'm1.1'))
+        self.assertIsNone(monster_target('wakfu', 1, 1))
+        self.assertEqual([], search_monsters('wakfu', 'a'))

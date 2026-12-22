@@ -29,12 +29,15 @@ class TheSitemapSubmitsTheImportPageTests(TestCase):
                           reponse.content.decode('utf-8'))
 
     def test_the_page_and_its_version_twins_are_listed(self):
+        from chardata.data_versions import indexed_versions
         from fashionistapulp.game_versions import prefixed_reader_versions
         urls = self._pages()
         self.assertIn('https://dofusfashionista.gg/import/text/', urls)
+        indexed = indexed_versions(prefixed_reader_versions())
         for version in prefixed_reader_versions():
-            self.assertIn('https://dofusfashionista.gg/%s/import/text/' % version,
-                          urls, version)
+            with self.subTest(version=version):
+                self.assertEqual(version in indexed,
+                                 'https://dofusfashionista.gg/%s/import/text/' % version in urls)
 
     def test_every_listed_import_page_answers_200_to_a_stranger(self):
         for url in self._pages():

@@ -54,6 +54,7 @@ def render_selector(key='dofus3'):
     return render_to_string('chardata/version-selector.html', context)
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheSwitcherOrderTests(SimpleTestCase):
 
     def test_the_reader_versions_run_dofus3_its_beta_touch_retro_then_dofus2(self):
@@ -85,6 +86,7 @@ class TheSwitcherOrderTests(SimpleTestCase):
             self.assertEqual(switcher_order(), re.findall(r'data-version="([^"]+)"', render_selector()))
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class ThePageListsTheVersionsInSwitcherOrderTests(TestCase):
 
     def test_the_home_page_links_follow_the_switcher_order(self):
@@ -93,6 +95,7 @@ class ThePageListsTheVersionsInSwitcherOrderTests(TestCase):
         self.assertEqual(switcher_order(), re.findall(r'data-version="([^"]+)"', block))
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheLabelsComeFromTheDataTests(SimpleTestCase):
 
     def test_each_stamp_is_the_whole_site_version_of_its_data(self):

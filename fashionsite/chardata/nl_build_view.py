@@ -124,7 +124,7 @@ def smart_build(request):
         return HttpResponseRedirect(version_reverse(request, 'tailoring', char.id))
 
     return set_response(request, 'chardata/smart_build.html', {
-        # Same page under the five versions, only the footer's version line changes; canonical at the unversioned address
+        # Same page under every version, only the footer's version line changes; canonical at the unversioned address
         'canonical_path': version_free_canonical('smart_build'),
         'query': '',
         'examples': _example_queries(),

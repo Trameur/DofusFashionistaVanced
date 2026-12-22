@@ -1,9 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The versions readers can reach, counted and named for prose in the five languages."""
+"""The versions the menus list, counted and named for prose in the five languages."""
 import re
 
 from django.utils.translation import get_language
 
+from chardata.data_versions import listed_versions
 from fashionistapulp.game_versions import GAME_VERSIONS, reader_dofus_versions
 
 _NUMBERS = {
@@ -27,8 +28,8 @@ def _language(language):
 
 
 def readable_keys():
-    """The Dofus versions a reader can reach, in page order, experimental ones left out."""
-    return reader_dofus_versions()
+    """The Dofus versions the menus list, in page order, experimental ones left out."""
+    return listed_versions(reader_dofus_versions())
 
 
 def native_name(key, language=None):

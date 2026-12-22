@@ -265,12 +265,16 @@ class TheMainVersionsAreReadAsBeforeTests(SimpleTestCase):
         builder.assert_called_once_with()
         self.assertEqual('3.3.6_hash', row['source']['assets'])
 
-    def test_the_numbers_and_tables_of_the_six_older_versions_are_unchanged(self):
+    def test_the_numbers_are_unchanged_and_all_takes_every_dofus_version_whose_source_is_not_older(self):
         self.assertEqual(('dofus3', 'beta', 'dofus2', 'touch', 'retro', 'wakfu'), updater.VERSIONS[:6])
-        self.assertEqual(('touchbeta', 'retrobeta'), updater.EXPLICIT_ONLY[1:])
+        self.assertEqual(('touchbeta', 'retrobeta'), updater.VERSIONS[6:])
+        self.assertEqual(('wakfu',), updater.EXPLICIT_ONLY)
         rows = [{'key': key, 'error': None, 'changed': True} for key in updater.VERSIONS]
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('changed', rows))
-        self.assertEqual(['dofus3', 'beta', 'dofus2', 'touch', 'retro'], updater.selection('all', rows))
+        every = ['dofus3', 'beta', 'dofus2', 'touch', 'retro', 'touchbeta', 'retrobeta']
+        self.assertEqual(every, updater.selection('changed', rows))
+        self.assertEqual(every, updater.selection('all', rows))
+        rows[updater.VERSIONS.index('touchbeta')].update(older=True, changed=False)
+        self.assertEqual([key for key in every if key != 'touchbeta'], updater.selection('all', rows))
 
     def test_the_retro_import_still_hands_its_lang_root_through_the_old_variable(self):
         seen = []

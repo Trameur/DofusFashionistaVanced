@@ -238,6 +238,10 @@ html:not(.fm-modern, .fm-enhanced) .fm-vs-menu .version-full {
     overflow: visible; clip: auto; clip-path: none;
 }
 html:not(.fm-modern, .fm-enhanced) .fm-vs-menu .version-patch { margin-left: auto; padding-left: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fm-vs-menu .version-caught-up { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; white-space: normal; }
+.borrowed-note { margin: 4px 0 6px; font-size: 0.9em; }
+html:not(.fm-modern, .fm-enhanced) .caught-up-note { box-sizing: border-box; max-width: 760px; margin: 0 auto 12px; padding: 8px 14px; border: 1px solid; border-radius: 5px; font-size: 13px; line-height: 1.45; text-align: center; }
+html:not(.fm-modern, .fm-enhanced) .caught-up-note a { color: inherit; font-weight: 700; text-decoration: underline; white-space: nowrap; }
 
 
 

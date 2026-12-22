@@ -13,10 +13,11 @@ from django.utils import translation
 from chardata import spells_view, targets
 from chardata.models import Char
 from chardata.targets import _monster_index
+from fashionistapulp.game_versions import dofus_versions
 from fashionistapulp.modelresult import ModelResultMinimal
 
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-PAGE_VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
+PAGE_VERSIONS = tuple(dofus_versions())
 DEFAULT_LINE = 'Target: none (raw damage)'
 TEMPLATE = Path(__file__).parent / 'templates' / 'chardata' / 'spells.html'
 
@@ -172,14 +173,15 @@ class TheMonsterSearchViewTests(SimpleTestCase):
     def test_only_a_get_is_answered(self):
         self.assertEqual(405, self._get('blop', method='post').status_code)
 
-    def test_an_empty_query_or_another_version_finds_nothing(self):
+    def test_an_empty_query_or_a_version_without_targets_finds_nothing(self):
         self.assertEqual([], json.loads(self._get('').content)['monsters'])
-        for version in ('touchbeta', 'retrobeta'):
-            self.assertEqual([], json.loads(self._get('blop', version=version).content)['monsters'])
-        first = _monster_index('retro')[0][0]
-        self.assertEqual([], json.loads(self._get(str(first[0]), version='retrobeta').content)
-                         ['monsters'])
-        self.assertTrue(json.loads(self._get(str(first[0]), version='retro').content)['monsters'])
+        self.assertEqual([], json.loads(self._get('blop', version='wakfu').content)['monsters'])
+        for version in ('touch', 'touchbeta', 'retro', 'retrobeta'):
+            first = _monster_index(version)[0][0]
+            with self.subTest(version=version):
+                self.assertTrue(json.loads(self._get(str(first[0]), version=version).content)['monsters'])
+                with mock.patch.object(targets, 'TARGET_VERSIONS', ()):
+                    self.assertEqual([], json.loads(self._get(str(first[0]), version=version).content)['monsters'])
 
     def test_a_very_long_query_is_cut_not_refused(self):
         self.assertEqual(200, self._get('a' * 5000).status_code)

@@ -23,9 +23,9 @@ from django.db import connections
 from fashionsite.preload import preload
 preload()
 from chardata import encyclopedia_view as view
-from chardata.context_processors import ACTIVE_GAME_VERSIONS
+from chardata.context_processors import listed_game_versions
 from fashionistapulp.structure import get_structure
-versions = [version for version, _label in ACTIVE_GAME_VERSIONS]
+versions = [version for version, _label in listed_game_versions()]
 print(json.dumps({
     'threads': [thread.name for thread in threading.enumerate()],
     'frozen': gc.get_freeze_count(),

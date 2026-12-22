@@ -9,8 +9,10 @@ py update_all.py
 For each game, the launcher shows the local version, the Ankama client version
 and the version that can really be imported. Answer with the numbers or names of
 the versions (`1,4`, `dofus3,touch`), `changed` for the ones that changed, or
-`all` for the five Dofus versions. Wakfu is available with `6` or `wakfu` and
-stays an explicit choice, since it is experimental. Then choose with or without
+`all` for every Dofus version. Dofus Touch Beta (`touchbeta`) and Dofus Retro Beta
+(`retrobeta`) read the beta channel of their game; when that channel serves something
+older than the last import, the launcher says so and leaves the version out. Wakfu is
+available with `6` or `wakfu` and stays an explicit choice, since it is experimental. Then choose with or without
 images for each version, and confirm. Pressing Enter without a choice quits.
 
 The old scripts can still be run directly; the launcher reuses their steps and

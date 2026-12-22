@@ -49,7 +49,11 @@ class TheMonsterSearchTests(SimpleTestCase):
         starts = [strip_accents(entry['name']).lower().startswith('a') for entry in found]
         self.assertEqual(sorted(starts, reverse=True), starts)
 
-    def test_an_empty_query_or_another_version_finds_nothing(self):
+    def test_an_empty_query_or_a_version_without_targets_finds_nothing(self):
         self.assertEqual([], search_monsters('dofus3', '   ', 'en'))
-        for version in ('touchbeta', 'retrobeta'):
-            self.assertEqual([], search_monsters(version, 'a', 'en'))
+        self.assertEqual([], search_monsters('wakfu', 'a', 'en'))
+
+    def test_a_beta_finds_its_own_monsters(self):
+        for version in ('beta', 'touchbeta', 'retrobeta'):
+            with self.subTest(version=version):
+                self.assertTrue(search_monsters(version, 'a', 'en'))

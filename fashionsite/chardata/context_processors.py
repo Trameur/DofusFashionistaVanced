@@ -16,7 +16,7 @@ def site_stats(request):
     stats = cache.get(shared.CACHE_KEY)
     if stats is None:
         try:
-            stats = shared.for_template(shared.raw_stats(), ACTIVE_GAME_VERSIONS)
+            stats = shared.for_template(shared.raw_stats(), listed_game_versions())
         except Exception:
             logger.warning('the site stats could not be read', exc_info=True)
             return {}
@@ -50,10 +50,18 @@ def band_version(gv):
     return gv if gv in BAND_VERSIONS else 'dofus3'
 
 
-def switcher_groups():
-    """The header switcher as groups: one per game, its main version first."""
+def listed_game_versions():
+    """(key, label) of the versions menus and lists name."""
+    from chardata.data_versions import listed_versions
+    return [(key, GAME_VERSIONS[key].label) for key in listed_versions(switcher_order())]
+
+
+def switcher_groups(current=None):
+    """The header switcher as groups: one per game, its main version first; the page's own version is always in."""
+    from chardata.data_versions import listed_versions
     groups = []
     for main, members in switcher_games():
+        members = listed_versions(members, current)
         groups.append({
             'key': main,
             'label': GAME_VERSIONS[main].label,
@@ -63,9 +71,20 @@ def switcher_groups():
     return groups
 
 
+def caught_up_note(key):
+    """The live game that caught up with this beta, named with both stamps, or None."""
+    from chardata.data_versions import current_data_version, live_caught_up_with
+    from chardata.readable_versions import native_name
+    live = live_caught_up_with(key)
+    if live is None:
+        return None
+    return {'key': live, 'name': native_name(live), 'stamp': current_data_version(live),
+            'beta_stamp': current_data_version(key)}
+
+
 def switcher_member(key):
     """One version of the switcher: its pill label, its full name and its complete data stamp."""
-    from chardata.data_versions import current_data_version
+    from chardata.data_versions import current_data_version, live_caught_up_with
     from chardata.readable_versions import native_name
     name = native_name(key)
     stamp = current_data_version(key)
@@ -76,6 +95,7 @@ def switcher_member(key):
         'name': name,
         'stamp': stamp,
         'title': '%s · %s' % (name, stamp) if stamp else name,
+        'caught_up': live_caught_up_with(key) is not None,
     }
 
 
@@ -107,8 +127,9 @@ def game_version(request):
         'current_game_version_label': _GAME_VERSION_LABELS.get(gv, 'Dofus 3'),
         'current_game_version_seo': _GAME_VERSION_SEO_WORDS.get(gv, ''),
         'game_band': band_version(gv),
+        'caught_up_note': caught_up_note(gv),
         'active_game_versions': ACTIVE_GAME_VERSIONS,
-        'version_switch_games': switcher_groups(),
+        'version_switch_games': switcher_groups(gv),
         'version_switch_language_prefix': language_prefix,
         'version_switch_base_path': base_path,
         'version_switch_is_entity': bool(

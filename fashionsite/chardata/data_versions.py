@@ -12,6 +12,7 @@ from datetime import date, datetime, time, timezone
 from django.conf import settings
 
 import fashionista_version
+from fashionistapulp.game_versions import GAME_VERSIONS, main_of
 
 
 def current_data_version(game_version):
@@ -26,6 +27,58 @@ def patch_of(version):
 
 def patch_key(patch):
     return tuple(int(part) for part in patch.split('.'))
+
+
+def _stamp_numbers(stamp):
+    """The stamp as numbers without its trailing zeros, so 1.76 and 1.76.0 are equal; None when unreadable."""
+    numbers = stamp.split('.')
+    if not all(number.isdecimal() for number in numbers):
+        return None
+    numbers = [int(number) for number in numbers]
+    while numbers and not numbers[-1]:
+        numbers.pop()
+    return tuple(numbers)
+
+
+def steps_aside(game_version):
+    return game_version in GAME_VERSIONS and GAME_VERSIONS[game_version].steps_aside
+
+
+def _is_ahead(beta):
+    """Whether the beta's data is newer than its live game's, None when a stamp cannot be read."""
+    beta_stamp = _stamp_numbers(current_data_version(beta))
+    live_stamp = _stamp_numbers(current_data_version(main_of(beta)))
+    return None if beta_stamp is None or live_stamp is None else beta_stamp > live_stamp
+
+
+def live_caught_up_with(game_version):
+    """The main version of a beta that steps aside and whose data is not newer than the live game's, else None."""
+    return main_of(game_version) if steps_aside(game_version) and _is_ahead(game_version) is False else None
+
+
+def is_listed(game_version):
+    """Whether menus and lists name this version: every one but a beta not known to be ahead, unless HIDE_CAUGHT_UP_BETAS is off."""
+    return (not getattr(settings, 'HIDE_CAUGHT_UP_BETAS', True) or not steps_aside(game_version)
+            or bool(_is_ahead(game_version)))
+
+
+def listed_versions(keys, current=None):
+    """The keys menus and lists name; current, the version of the page itself, always stays."""
+    return [key for key in keys if key == current or is_listed(key)]
+
+
+def indexed_version(game_version):
+    """The version search engines are sent to: the live one unless the beta is known to be ahead."""
+    return main_of(game_version) if steps_aside(game_version) and not _is_ahead(game_version) else game_version
+
+
+def indexed_versions(keys):
+    return [key for key in keys if indexed_version(key) == key]
+
+
+def catalogue_versions(keys):
+    """The versions whose set, resource and monster pages go in the sitemap: a beta that steps aside leaves them to its live game."""
+    return [key for key in keys if not steps_aside(key)]
 
 
 def patch_timeline(game_version):

@@ -430,6 +430,8 @@ SITE_VERSIONS = {
     'touchbeta': FASHIONISTA_TOUCHBETA_VERSION,
     'retrobeta': FASHIONISTA_RETROBETA_VERSION,
 }
+# True: Touch Beta and Retro Beta are in the menus and lists only while their data is ahead of the live game
+HIDE_CAUGHT_UP_BETAS = True
 
 EXPERIMENTS = {
     'COMPARE_SETS': True,

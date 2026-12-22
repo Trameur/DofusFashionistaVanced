@@ -35,7 +35,7 @@ from chardata.exclusions_view import apply_edit_forbid_group, forbid_section, fo
 from chardata.inclusions_view import apply_edit_lock_group, lock_section, lock_section_state
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
-from chardata.context_processors import ACTIVE_GAME_VERSIONS
+from chardata.context_processors import listed_game_versions
 from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
                                     get_anon_char_ids, remember_anon_char)
 from chardata.build_name import cleaned_at_creation
@@ -223,7 +223,7 @@ def _free_versions_for_anon(request):
         return []
     taken = set(get_anon_char_ids(request))
     free = []
-    for slug, label in ACTIVE_GAME_VERSIONS:
+    for slug, label in listed_game_versions():
         if slug in taken:
             continue
         free.append({'label': label,

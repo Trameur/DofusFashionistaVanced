@@ -4,7 +4,7 @@ import pickle
 from unittest import mock
 
 from django.contrib.auth.models import User
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from chardata.models import Char, CharBaseStats
 from chardata.version_copy import copy_targets
@@ -39,6 +39,7 @@ def _keys(version):
     return [target['key'] for target in copy_targets(version)]
 
 
+@override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheOfferFollowsTheFamilyOfTheRegistryTests(SimpleTestCase):
 
     def test_a_hidden_beta_is_offered_from_nowhere(self):

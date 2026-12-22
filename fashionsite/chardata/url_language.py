@@ -21,6 +21,7 @@ import re
 from django.conf import settings
 from django.http import HttpResponsePermanentRedirect
 from django.middleware.locale import LocaleMiddleware
+from django.urls import Resolver404, resolve
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -192,6 +193,16 @@ def split_language_prefix(path):
     if parts and parts[0] in codes:
         return '/' + parts[0], '/' + (parts[1] if len(parts) > 1 else '')
     return '', path
+
+
+def is_routed(path):
+    """Whether a page answers there; an address without a language prefix is routed in the default language."""
+    with translation.override(translation.get_language_from_path(path) or settings.LANGUAGE_CODE):
+        try:
+            resolve(path)
+        except Resolver404:
+            return False
+    return True
 
 
 def strip_language_prefix(path):

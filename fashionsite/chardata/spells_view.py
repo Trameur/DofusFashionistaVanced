@@ -2145,8 +2145,7 @@ _RANK_NOTES = {
 }
 
 # Not modelled: on some spells a critical failure also ends the turn
-_CRIT_FAILURE_NOTE = _lazy('Critical failure is not counted; this version is '
-                           'the only one that has it.')
+_CRIT_FAILURE_NOTE = _lazy('Critical failure is not counted; it only exists in Dofus Retro.')
 
 # Castable.limit is the lowest of per turn, per target and cooldown
 _LIMIT_NOTE = _lazy('at the most one turn on one target allows')

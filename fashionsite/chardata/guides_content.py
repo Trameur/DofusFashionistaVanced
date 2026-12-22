@@ -19,6 +19,7 @@ from fashionistapulp.game_versions import (DEFAULT_VERSION, GAME_VERSIONS, get_g
                                            main_of, version_keys)
 
 from chardata import readable_versions
+from chardata.data_versions import indexed_version, indexed_versions, steps_aside
 from chardata.guides_slugs import GUIDE_SLUGS
 
 logger = logging.getLogger(__name__)
@@ -5584,13 +5585,16 @@ def _reading(guide, game_version, named):
 
 
 def guide_canonical_version(slug, game_version='dofus3'):
-    """The first version whose page reads like this one, dofus3 first."""
+    """The first version whose page reads like this one, dofus3 first; a beta the live game caught up with reads as live."""
+    game_version = indexed_version(game_version)
     guide = GUIDES.get(slug)
     if guide is None:
         return 'dofus3'
     for version in version_keys():
         if version == game_version:
             return version
+        if steps_aside(version):
+            continue
         if all(own == other for own, other in zip_longest(
                 _reading(guide, game_version, version),
                 _reading(guide, version, version))):
@@ -5623,7 +5627,8 @@ def head_title_and_desc(key, language_code, game_version='dofus3', canonical_ver
     versions = list(version_keys())
     if canonical_version != game_version or game_version == versions[0]:
         return title, desc
-    others = [fields(version) for version in versions if version != game_version]
+    others = [fields(version) for version in indexed_versions(versions)
+              if version != game_version and main_of(version) != game_version]
     # Page titles carry the unaccented name in every language, as base.html does
     name = _version_name(game_version, 'en')
     if title in [other[0] for other in others]:
@@ -5785,8 +5790,8 @@ _TROPHY_CONDITION = {
 
 _FRENCH_VERSION_NAME = {'dofus3': None, 'beta': 'Dofus 3 Bêta', 'dofus2': None,
                         'touch': None, 'retro': 'Dofus Rétro'}
-_FRENCH_VERSION_NAME['touchbeta'] = _FRENCH_VERSION_NAME['touch']
-_FRENCH_VERSION_NAME['retrobeta'] = _FRENCH_VERSION_NAME['retro']
+_FRENCH_VERSION_NAME['touchbeta'] = 'Dofus Touch Bêta'
+_FRENCH_VERSION_NAME['retrobeta'] = 'Dofus Rétro Bêta'
 
 
 def _version_name(game_version, language):

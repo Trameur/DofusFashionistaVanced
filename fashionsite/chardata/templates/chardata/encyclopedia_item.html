@@ -66,6 +66,7 @@
         {% if stats or not pet_feedable_bonuses %}
         <div class="encyclopedia-section">
             <b>{{ t.stats_label }}</b>
+            {% if item.ankama_type == 'mounts' %}{% include "chardata/borrowed_note.html" with kind="mounts" %}{% endif %}
             <ul class="encyclopedia-list">
                 {% for stat in stats %}
                 <li>
@@ -134,6 +135,7 @@
         {% if pet_feedable_bonuses %}
         <div class="encyclopedia-section">
             <b>{{ t.pet_feedable_label }}</b>
+            {% include "chardata/borrowed_note.html" with kind="pets" %}
             <ul class="encyclopedia-list">
                 {% for bonus in pet_feedable_bonuses %}
                 <li>
@@ -285,6 +287,7 @@
         {% if drops %}
         <div class="encyclopedia-section">
             <b>{{ t.dropped_by_label }}</b>
+            {% include "chardata/borrowed_note.html" with kind="drops" %}
             <ul class="encyclopedia-list">
                 {% for drop in drops|slice:":12" %}
                 <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}{% if drop.level %} <span class="drop-level">{{ drop.level }}</span>{% endif %} <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text drop_conditions_label %}</span>{% endif %}</li>
