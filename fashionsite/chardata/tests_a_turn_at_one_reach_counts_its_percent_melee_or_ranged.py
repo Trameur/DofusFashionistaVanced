@@ -232,7 +232,7 @@ class ThePanelTests(_InVersions):
                     uncounted = ' '.join(combo['not_counted'])
                     self.assertNotIn('% Melee Resist', uncounted)
                     self.assertNotIn('% Ranged Resist', uncounted)
-                    self.assertIn('% Weapon Resist 5', uncounted)
+                    self.assertNotIn('% Weapon Resist', uncounted)
             mixed = self._combo(version, MIXED, tough, True)
             self.assertIn('% Melee Resist 15, % Ranged Resist 25', ' '.join(mixed['not_counted']))
 

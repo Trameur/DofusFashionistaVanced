@@ -11769,6 +11769,10 @@ msgstr "Ces caractéristiques viennent de %(game)s, sauf là où les fichiers de
 msgid "Your builds on %(game)s"
 msgstr "Tes builds sur %(game)s"
 
+#, python-format
+msgid "Not counted, the cards in hand are random: %(spells)s."
+msgstr "Pas compté, les cartes en main sont aléatoires : %(spells)s."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Ce jeu n’a pas d’exos : ils restent de côté."
 

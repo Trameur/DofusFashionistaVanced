@@ -266,6 +266,7 @@
             <span class="best-combo-melee-note">{{ best_combo.melee_note }}</span>
             <span class="best-combo-item-effects-note">{{ best_combo.item_effects_note }}</span>
             <span class="best-combo-crit-failure-note">{{ best_combo.crit_failure_note }}</span>
+            <span class="best-combo-hand-note">{{ best_combo.hand_note }}</span>
         </p>
         {% if target_version %}
         <div class="best-combo-their-turn" hidden>
@@ -1112,6 +1113,38 @@
         return best;
     }
 
+    // Positions in rows of the members of each face; a face whose rows are all hidden is left out.
+    function membersOfFaces(faces, rows) {
+        var out = [];
+        $.each(faces || rows.map(function(row) { return [row]; }), function(f, face) {
+            var members = [];
+            $.each(face, function(m, row) {
+                var at = rows.indexOf(row);
+                if (at !== -1) {
+                    members.push(at);
+                }
+            });
+            if (members.length) {
+                out.push(members);
+            }
+        });
+        return out;
+    }
+
+    // The face of a best or worst element hit that lands, by its damage alone.
+    function landedMembers(faces, hits, oneLands) {
+        return faces[indexOfLandedFace(faces.map(function(members) {
+            var total = {min_dam: 0, max_dam: 0};
+            $.each(members, function(m, at) {
+                if (hits[at].element.indexOf('buff') === -1) {
+                    total.min_dam += hits[at].min_dam;
+                    total.max_dam += hits[at].max_dam;
+                }
+            });
+            return total;
+        }), oneLands)];
+    }
+
     function getHits(spell, damage, isCrit, rank) {
         var finalDamage = calculateFinalDamage(spell, damage, isCrit, rank);
         var table = $("<table width='100%'></table>");
@@ -1146,9 +1179,10 @@
                 // The server says when only one row of the group lands: 'best' shows the caster's best element, 'one' keeps the faces joined by "or". Of 'each', any number can land.
                 var oneLands = aggregates[i][2];
                 if ((oneLands === 'best' || oneLands === 'worst') && damageInstances.length > 1) {
-                    var best = indexOfLandedFace(damageInstances, oneLands);
-                    damageInstances = [damageInstances[best]];
-                    instanceRows = [instanceRows[best]];
+                    var landed = landedMembers(membersOfFaces(aggregates[i][3], instanceRows),
+                                               damageInstances, oneLands);
+                    damageInstances = landed.map(function(at) { return damageInstances[at]; });
+                    instanceRows = landed.map(function(at) { return instanceRows[at]; });
                 }
 
                 var healing = true;
@@ -1178,22 +1212,12 @@
                                     damageInstances[0].max_dam, healing, allSteals, table,
                                     whatRowWaitsFor(spell, instanceRows[0],
                                                     isCrit));
-                } else if (oneLands === 'one' || oneLands === 'each') {
+                } else if (oneLands === 'one' || oneLands === 'each'
+                           || (aggregates[i][3] && damageInstances.some(function(damageHit) {
+                               return damageHit.element.indexOf('buff') !== -1;
+                           }))) {
                     // A face can carry a buff: its rows are written together, the faces joined by "or".
-                    var faces = [];
-                    $.each(aggregates[i][3] || instanceRows.map(function(row) { return [row]; }),
-                           function(f, face) {
-                        var members = [];
-                        $.each(face, function(m, row) {
-                            var at = instanceRows.indexOf(row);
-                            if (at !== -1) {
-                                members.push(at);
-                            }
-                        });
-                        if (members.length) {
-                            faces.push(members);
-                        }
-                    });
+                    var faces = membersOfFaces(aggregates[i][3], instanceRows);
                     $.each(faces, function(f, members) {
                         if (f > 0 && oneLands === 'one') {
                             var choix = $("<tr></tr>");
@@ -1587,10 +1611,15 @@
         return scaling.stats[stat] || null;
     }
 
+    // The mean of a rolled critical damage, as the turn counts it.
+    function buffAmount(effect) {
+        return effect.element === 'buff_cridam' ? (effect.min_dam + effect.max_dam) / 2 : effect.max_dam;
+    }
+
     function calculateBuffValue(spell, statBuffed, buffStacks, effect) {
         var statScaling = getBuffScalingForStat(spell, statBuffed);
         if (!statScaling) {
-            return buffStacks * effect.max_dam;
+            return buffStacks * buffAmount(effect);
         }
         if (buffStacks <= 0) {
             return 0;
@@ -1694,6 +1723,22 @@
         return select;
     }
     
+    // Rows of the face a best element hit lands on the build's own stats.
+    function landedRowsUnbuffed(spell, dams, faces) {
+        var rank = spellLevel[spell.name];
+        var rows = [].concat.apply([], faces);
+        var heldBuffs = buffsForSpell;
+        var heldBoosts = comboBoosts;
+        buffsForSpell = {};
+        comboBoosts = {};
+        var damage = calculateFinalDamage(spell, dams[rank], false, rank);
+        buffsForSpell = heldBuffs;
+        comboBoosts = heldBoosts;
+        var members = membersOfFaces(faces, rows);
+        return landedMembers(members, rows.map(function(row) { return damage[row]; }), 'best')
+            .map(function(at) { return rows[at]; });
+    }
+
     function recalculateBuffsForSpell(spell) {
         var value = buffState[spell.name];
         var buffCrit = value.charAt(0) == 'c';
@@ -1701,7 +1746,14 @@
         var dams = (buffCrit ? spell.crit_dams : spell.non_crit_dams);
         buffsForSpell[spell.name] = [];
         var drawnFaces = {};
+        var leftFaces = {};
         $.each(spell.aggregates || [], function(a, group) {
+            if (group[2] === 'best' && group[3]) {
+                var landed = landedRowsUnbuffed(spell, dams, group[3]);
+                $.each(group[1], function(r, row) {
+                    leftFaces[row] = landed.indexOf(row) === -1;
+                });
+            }
             if (group[2] === 'one' && group[3]) {
                 $.each(group[3], function(f, face) {
                     $.each(face, function(m, row) {
@@ -1712,7 +1764,7 @@
         });
         $.each(dams[spellLevel[spell.name]], function(i, effect) {
             effectParts = effect.element.split(/[_]+/);
-            if (effectParts[0] == "buff") {
+            if (effectParts[0] == "buff" && !leftFaces[i]) {
                 var statBuffed = effectParts[1];
                 var valueBuffed = calculateBuffValue(spell, statBuffed, buffStacks, effect)
                                   / (drawnFaces[i] || 1);
@@ -2061,6 +2113,7 @@
                      .text(combo.item_effects_note || '');
                 panel.find('.best-combo-crit-failure-note')
                      .text(combo.crit_failure_note || '');
+                panel.find('.best-combo-hand-note').text(combo.hand_note || '');
                 showTargetMode(combo);
                 showTheirTurn(data.their_turn);
             });

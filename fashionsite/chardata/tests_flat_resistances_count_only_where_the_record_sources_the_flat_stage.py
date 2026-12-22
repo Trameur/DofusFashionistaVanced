@@ -116,14 +116,15 @@ class TheFlatStageTests(SimpleTestCase):
                     self.assertIn('Earth Resist %d' % FLAT, notes)
                     self.assertIn('Critical Resist %d' % CRIT_FLAT, notes)
 
-    def test_the_received_melee_ranged_and_weapon_percents_are_listed_as_not_counted(self):
+    def test_the_received_percents_are_listed_as_not_counted_unless_the_version_counts_them(self):
         for version in FLAT_VERSIONS + PERCENT_ONLY:
             target = _build(version).replace(received=(5, 6, 7))
             notes = ' '.join(_target_fields(target, 1, 1)['not_counted'])
             with self.subTest(version=version):
                 self.assertIn('% Melee Resist 5', notes)
                 self.assertIn('% Ranged Resist 6', notes)
-                self.assertIn('% Weapon Resist 7', notes)
+                self.assertEqual(load_rules(version).weapon_received() is None,
+                                 '% Weapon Resist 7' in notes)
 
     def test_final_damage_and_negative_final_damage_multiply_each_other(self):
         row = BaseDamage(min_dam=10, max_dam=10, element='earth')

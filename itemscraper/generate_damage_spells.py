@@ -72,12 +72,15 @@ STAT_BUFF_CHARACTERISTICS = {
     107: "buff_final",
 }
 
-# Read on a row that lands on the caster (C) only; their a rows go to the targeted ally
+# Read on a row that lands on the caster (C), or on any fighter targeted (a,A) by a spell cast on oneself;
+# their other a rows go to the targeted ally
 CASTER_BUFF_CHARACTERISTICS = {
     16: "buff_dam",
     18: "buff_ch",
+    86: "buff_cridam",
 }
-CASTER_BUFF_TOKENS = frozenset(CASTER_BUFF_CHARACTERISTICS.values())
+# The engine counts the mean of a rolled buff_cridam
+CASTER_BUFF_TOKENS = frozenset(CASTER_BUFF_CHARACTERISTICS.values()) - {"buff_cridam"}
 
 # P with these letters: the caster's own summons ("a,P", "i,P,F5789"). "h,P" is the summoner, the caster
 OWN_SUMMONS_ONLY_MASK_LETTERS = frozenset("PagijU")
@@ -590,10 +593,48 @@ _MODERN_ONE_ELEMENT_FACES = {
 ONE_ELEMENT_FACES_BY_VERSION = {
     "dofus3": _MODERN_ONE_ELEMENT_FACES,
     "beta": _MODERN_ONE_ELEMENT_FACES,
-    "dofus2": {},
+    "dofus2": {
+        # Huppermage, Runification and Manifestation: the one rune under an enemy
+        13670: "dans l'élément de la rune",
+        13710: "dans l'élément de la rune",
+    },
 }
 
 ONE_ELEMENT_FACES = ONE_ELEMENT_FACES_BY_VERSION["dofus3"]
+
+# The element whose damage each characteristic raises
+ELEMENT_OF_A_BUFF = {
+    "buff_str": "EARTH",
+    "buff_int": "FIRE",
+    "buff_cha": "WATER",
+    "buff_agi": "AIR",
+}
+
+# Spells whose damage is cast by another spell, their own rows being the card's
+HIT_BY_ANOTHER_SPELL_BY_VERSION = {
+    "dofus3": {23735: 24959},   # Forgelance, Noa
+    "beta": {23735: 24959},
+    "dofus2": {},
+}
+
+HIT_BY_ANOTHER_SPELL = HIT_BY_ANOTHER_SPELL_BY_VERSION["dofus3"]
+
+# Spells whose rows are those of the runes they trigger, with the French words saying so
+RUNES_TRIGGERED_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {
+        13670: "déclenche toutes les runes du lanceur occupées par un ennemi",   # Runification
+        13710: "déclenche la rune ciblée",   # Manifestation
+    },
+}
+
+RUNES_TRIGGERED = RUNES_TRIGGERED_BY_VERSION["dofus3"]
+
+# Spells landing the hits of the hand their caster holds, no file giving the odds of a hand
+HELD_HANDS = {
+    12853: "utilise la main gagnante",   # Ecaflip, Rekop
+}
 
 # Spells that draw cards, each raising the hit of its suit, with the French words saying so
 DRAWN_HANDS = {
@@ -770,6 +811,7 @@ DAMAGE_TAKEN_EFFECT_ID = 1163
 REMOVES_SPELL_EFFECTS_EFFECT_ID = 406
 # "#3 state", the state in value
 APPLIES_STATE_EFFECT_ID = 950
+PLACES_A_RUNE_EFFECT_ID = 2022
 # "AP cost of the #1 spell +#3", the spell id in dice min
 RAISES_ITS_AP_COST_EFFECT_ID = 296
 # "+#1 AP"
@@ -804,6 +846,7 @@ BUFF_SORT_ORDER = {
     "buff_finalheals": 8,
     "buff_dam": 9,
     "buff_ch": 10,
+    "buff_cridam": 11,
 }
 
 BASE_CLASSES = [
@@ -879,6 +922,8 @@ class SpellEntry:
     caster_states: Optional[Dict[str, List[List[int]]]] = None
     # {draws, normal, critical}: per row, the base damage it lands and how many of the equally likely draws give it
     drawn_hits: Optional[Dict[str, Any]] = None
+    # Its groups are the hands the caster may hold, so no turn counts it
+    held_hand: bool = False
 
 
 def _parse_damage_literal(literal: str) -> tuple[int, int]:
@@ -2367,7 +2412,7 @@ def _stat_buff_rows_by_gate(spell: Mapping[str, Any], level_count: int
     for key in ("effects", "critical_effects"):
         for level_idx, level in enumerate(spell.get("levels") or []):
             for effect in level.get(key, []):
-                token = _stat_buff_token(effect)
+                token = _stat_buff_token(effect, level)
                 if not token:
                     continue
                 if _one_aura_of_several(effect, named):
@@ -2585,7 +2630,7 @@ def _on_the_casters_summons_only(effect: Mapping[str, Any]) -> bool:
     return "P" in letters and letters <= OWN_SUMMONS_ONLY_MASK_LETTERS
 
 
-def _stat_buff_token(effect: Mapping[str, Any]) -> Optional[str]:
+def _stat_buff_token(effect: Mapping[str, Any], level: Optional[Mapping[str, Any]] = None) -> Optional[str]:
     if _on_the_casters_summons_only(effect):
         return None
     metadata = effect.get("effect_metadata") or {}
@@ -2593,7 +2638,7 @@ def _stat_buff_token(effect: Mapping[str, Any]) -> Optional[str]:
     token = STAT_BUFF_CHARACTERISTICS.get(characteristic)
     if not token:
         token = CASTER_BUFF_CHARACTERISTICS.get(characteristic)
-        if not token or not _lands_on_the_caster(effect):
+        if not token or not (_lands_on_the_caster(effect) or _lands_on_a_caster_who_targets_themselves(effect, level)):
             return None
 
     description = (metadata.get("description") or {}).get("en", "").lower()
@@ -2620,6 +2665,12 @@ def _stat_buff_token(effect: Mapping[str, Any]) -> Optional[str]:
 
 def _lands_on_the_caster(effect: Mapping[str, Any]) -> bool:
     return "C" in str(effect.get("target_mask") or "").split(",") and not _client_only(effect)
+
+
+def _lands_on_a_caster_who_targets_themselves(effect: Mapping[str, Any], level: Optional[Mapping[str, Any]]) -> bool:
+    """True when the row lands on any fighter targeted and the level can target its caster (Dofus 2 Piercing Shots)."""
+    return (((level or {}).get("range") or {}).get("min") == 0 and set(_mask_tokens(effect)) == {"a", "A"}
+            and not effect.get("random") and not _client_only(effect))
 
 
 def _format_buff_value(dice: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -4216,8 +4267,9 @@ def _build_one_element_aggregates(
     rows: Sequence[Mapping[str, Any]],
     crit_rows: Sequence[Mapping[str, Any]],
     total_row_count: int,
+    buff_rows: Sequence[Mapping[str, Any]] = (),
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Rows alike but for their element are the faces of one hit; the hits first."""
+    """Rows alike but for their element are the faces of one hit, each with the characteristic of its element; the hits first."""
     ankama_id = spell.get("ankama_id")
     quote = ONE_ELEMENT_FACES.get(ankama_id)
     if quote is None:
@@ -4245,9 +4297,186 @@ def _build_one_element_aggregates(
                                                indexes[0])):
         aggregates.extend((BEST_ELEMENT_LABEL if position == 0 else "", [idx])
                           for position, idx in enumerate(indexes))
-    for idx in range(len(rows), total_row_count):
+    if buff_rows:
+        faces = {rows[group[0]].get("element"): group for _label, group in aggregates}
+        buffed = [ELEMENT_OF_A_BUFF.get(row["token"]) for row in buff_rows]
+        if len(runs) != 1 or sorted(faces) != sorted(map(str, buffed)):
+            raise SystemExit("spell %s: its buffs are no longer one per element" % ankama_id)
+        for idx, element in enumerate(buffed, len(rows)):
+            faces[element].append(idx)
+    for idx in range(len(rows) + len(buff_rows), total_row_count):
         aggregates.append(("", [idx]))
     return aggregates
+
+
+def _give_the_rows_of_the_spell_run(spell: Mapping[str, Any], rows: Sequence[Dict[str, Any]],
+                                    spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
+                                    critical: bool) -> None:
+    """Writes on the cast row and the pushback row what the spell the cast runs deals."""
+    ankama_id = spell.get("ankama_id")
+    child_id = HIT_BY_ANOTHER_SPELL.get(ankama_id)
+    if child_id is None or not spell_lookup:
+        return
+    key = "critical_effects" if critical else "effects"
+    grades = {level.get("grade"): level.get(key) or level.get("effects") or []
+              for level in (spell_lookup.get(child_id) or {}).get("levels") or []}
+
+    def runs(effects, on_cast):
+        return {effect["dice"]["max"] for effect in effects
+                if effect.get("effect_id") in CASTS_A_SPELL_EFFECT_IDS
+                and (effect.get("dice") or {}).get("min") == child_id
+                and _lands_on_cast(effect.get("triggers")) == on_cast}
+
+    def hit(effects, element):
+        """The one damage range of a grade, or of the grades it runs at once."""
+        for _step in grades:
+            dice = [effect["dice"] for effect in effects
+                    if ELEMENT_ID_TO_TOKEN.get(effect.get("effect_element")) == element]
+            if len(dice) == 1:
+                return _format_damage_literal(dice[0]["min"], dice[0]["max"])
+            effects = grades.get(only(runs(effects, True))) or []
+        return None
+
+    def only(found):
+        return next(iter(found)) if len(found) == 1 else None
+
+    ranges = []
+    for level in spell.get("levels") or []:
+        first = grades.get(only(runs(level.get("effects") or [], True))) or []
+        pushed = grades.get(only(runs(first, False))) or []
+        ranges.append([hit(effects, row.get("element")) for effects, row in zip((first, pushed), rows)])
+    if len(rows) != 2 or not ranges or any(None in level for level in ranges):
+        raise SystemExit("spell %s no longer runs spell %s for its hit and its pushback hit"
+                         % (ankama_id, child_id))
+    for idx, row in enumerate(rows):
+        row["ranges"] = [level[idx] for level in ranges]
+
+
+def _runes_triggered(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(hit rows, caster buff rows), one of each per rune, of a cast triggering the runes of its caster."""
+    if not spell_lookup or not _checked_quote(spell, RUNES_TRIGGERED):
+        return [], []
+    levels = spell.get("levels") or []
+    book = str(spell.get("type_name_en") or "").replace(" Variants", "")
+
+    def given(level):
+        return {effect["value"] for effect in level.get("effects") or []
+                if effect.get("effect_id") == APPLIES_STATE_EFFECT_ID and _lands_on_the_caster(effect)}
+
+    def lands(effect, states):
+        gates = [token for token in str(effect.get("target_mask") or "").split(",") if len(token) > 1]
+        return _lands_on_cast(effect.get("triggers")) and all(
+            token[:2] in ("*E", "*e") and (int(token[2:]) in states) == (token[1] == "E") for token in gates)
+
+    # {rune: [(level, grade placed)]} of the spells every caster starts with
+    placed: Dict[int, List[Tuple[int, int]]] = {}
+    for other in spell_lookup.values():
+        ranks = other.get("levels") or []
+        if other.get("type_name_en") != book or not ranks or ranks[0].get("min_player_level") != 1:
+            continue
+        for level in ranks:
+            for effect in level.get("effects") or []:
+                if effect.get("effect_id") == PLACES_A_RUNE_EFFECT_ID:
+                    placed.setdefault(effect["dice"]["min"], []).append(
+                        (level["min_player_level"], effect["dice"]["max"]))
+    hits, buffs = [], []
+    for rune, grades in sorted(placed.items()):
+        own = {level.get("grade"): level.get("effects") or [] for level in spell_lookup[rune]["levels"]}
+        ranges, raised, element, token = [], [], set(), set()
+        for level in levels:
+            grade = max(place for place in grades if place[0] <= level["min_player_level"])[1]
+            landing = [effect for effect in own[grade] if lands(effect, given(level))]
+            hit = [effect for effect in landing if (effect.get("effect_metadata") or {}).get("category") == 2
+                   and "A" in str(effect.get("target_mask")).split(",")]
+            raises = [effect for effect in landing if _stat_buff_token(effect) and _lands_on_the_caster(effect)]
+            if len(hit) != 1 or len(raises) != 1:
+                raise SystemExit("spell %s: rune %s no longer lands one hit and one characteristic"
+                                 % (spell.get("ankama_id"), rune))
+            element.add(ELEMENT_ID_TO_TOKEN.get(hit[0].get("effect_element")))
+            token.add(_stat_buff_token(raises[0]))
+            ranges.append(SpellTransformer._format_range(hit[0].get("dice")))
+            raised.append(SpellTransformer._format_range(raises[0].get("dice")))
+        if len(element) != 1 or len(token) != 1:
+            raise SystemExit("spell %s: rune %s changes element" % (spell.get("ankama_id"), rune))
+        hits.append({"element": element.pop(), "steals": False, "heals": False, "ranges": ranges,
+                     "triggers": "I", "situation": "A|"})
+        name = token.pop()
+        buffs.append({"token": name, "element": repr(name), "normal": raised, "critical": None, "waits": None})
+    if len(hits) != len(ELEMENT_OF_A_BUFF):
+        raise SystemExit("spell %s: the runes are no longer one per element" % spell.get("ankama_id"))
+    return hits, buffs
+
+
+def _held_hand_entry(spell: Mapping[str, Any], level_requirements: Sequence[int],
+                     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> Optional[SpellEntry]:
+    """The entry of a spell listed in HELD_HANDS: each hand a group named by its state, its best or worst element hits as faces."""
+    if not _checked_quote(spell, HELD_HANDS):
+        return None
+    levels = spell.get("levels") or []
+
+    def read(key):
+        """{state: [(element or label, [range per level])]} in the order of the file."""
+        hands: Dict[int, List[Tuple[str, List[str]]]] = {}
+        for position, level in enumerate(levels):
+            landed: Dict[int, int] = {}
+            for effect in level.get(key) or []:
+                metadata = effect.get("effect_metadata") or {}
+                if metadata.get("category") != 2 or _client_only(effect):
+                    continue
+                gates = re.findall(r"\*([Ee])(\d+)", str(effect.get("target_mask") or ""))
+                if len(gates) != 1 or gates[0][0] != "E" or not _lands_on_cast(effect.get("triggers")):
+                    raise SystemExit("spell %s: a hit is not that of one hand" % spell.get("ankama_id"))
+                state = int(gates[0][1])
+                text = ((metadata.get("description") or {}).get("en") or "").lower()
+                kind = (ELEMENT_ID_TO_TOKEN.get(effect.get("effect_element"))
+                        or (BEST_ELEMENT_LABEL if any(word in text for word in BEST_ELEMENT_DESCRIPTION_TOKENS)
+                            else WORST_ELEMENT_LABEL if any(word in text for word in WORST_ELEMENT_DESCRIPTION_TOKENS)
+                            else None))
+                rows = hands.setdefault(state, [])
+                place = landed[state] = landed.get(state, -1) + 1
+                if not position:
+                    rows.append((kind, []))
+                if kind is None or place >= len(rows) or rows[place][0] != kind:
+                    raise SystemExit("spell %s: the hits of hand %d are not read" % (spell.get("ankama_id"), state))
+                rows[place][1].append(SpellTransformer._format_range(effect.get("dice")))
+        return hands
+
+    normal, critical = read("effects"), read("critical_effects")
+    if ({state: [kind for kind, _ranges in rows] for state, rows in normal.items()}
+            != {state: [kind for kind, _ranges in rows] for state, rows in critical.items()}):
+        raise SystemExit("spell %s: its critical hands are not its normal ones" % spell.get("ankama_id"))
+    tables: Tuple[List[List[str]], List[List[str]]] = ([], [])
+    elements: List[str] = []
+    aggregates: List[Tuple[str, List[int]]] = []
+    for state, rows in normal.items():
+        for kind in dict.fromkeys(kind if kind in (BEST_ELEMENT_LABEL, WORST_ELEMENT_LABEL) else "" for kind, _ in rows):
+            hits = [place for place, (own, _ranges) in enumerate(rows)
+                    if (own == kind if kind else own in ELEMENT_LITERAL)]
+            faces = []
+            for element in WORST_ELEMENT_FACES if kind else (None,):
+                faces.append([len(elements) + step for step in range(len(hits))])
+                for place in hits:
+                    elements.append(ELEMENT_LITERAL[element or rows[place][0]])
+                    for table, hands in zip(tables, (normal, critical)):
+                        table.append(list(hands[state][place][1]))
+            head = "State %d%s" % (state, " - " + kind if kind else "")
+            aggregates.extend((head if not position else "", face) for position, face in enumerate(faces))
+    return SpellEntry(
+        name=pick_name(spell),
+        level_requirements=[int(level) for level in level_requirements],
+        non_crit_ranges=tables[0],
+        crit_ranges=tables[1],
+        elements=elements,
+        steals=None,
+        is_linked=_convert_variant_link(spell.get("variant_link")),
+        stacks=_extract_stack_limit(spell),
+        aggregates=aggregates,
+        order=spell.get("order") or 0,
+        ankama_id=spell.get("ankama_id") or 0,
+        casting=_casting(spell, len(level_requirements), spell_lookup),
+        held_hand=True,
+    )
 
 
 def _worst_element_rows(
@@ -4699,6 +4928,9 @@ def convert_spell(
     level_requirements = spell.get("level_requirements") or damage.get("levels")
     if not level_requirements:
         return None
+    held = _held_hand_entry(spell, level_requirements, spell_lookup)
+    if held:
+        return held
     level_count = len(level_requirements)
     mp_stack_spec = _prepare_mp_stackable_damage(spell, damage, level_count)
     if not damage.get("stackable_damage"):
@@ -4724,6 +4956,10 @@ def convert_spell(
 
     normal_rows = _rows_one_enemy_takes(spell, damage.get("normal") or [])
     crit_rows = _rows_one_enemy_takes(spell, damage.get("critical") or [])
+    runes, rune_buffs = _runes_triggered(spell, spell_lookup)
+    normal_rows = normal_rows or runes
+    _give_the_rows_of_the_spell_run(spell, normal_rows, spell_lookup, critical=False)
+    _give_the_rows_of_the_spell_run(spell, crit_rows, spell_lookup, critical=True)
     # Before the stack rows are cloned from them
     delay_problem = _stamp_delays(spell, normal_rows, critical=False)
     delay_problem = _stamp_delays(spell, crit_rows, critical=True) or delay_problem
@@ -4800,7 +5036,7 @@ def convert_spell(
     heals_raw = [bool(row.get("heals")) for row in normal_rows]
     heals = heals_raw if any(heals_raw) else None
 
-    buff_rows = _extract_stat_buff_rows(spell, len(level_requirements), spell_lookup)
+    buff_rows = _extract_stat_buff_rows(spell, len(level_requirements), spell_lookup) + rune_buffs
     waiting_buffs: Dict[int, str] = {}
     buff_problem = None
     buff_indexes: List[Tuple[int, Mapping[str, Any]]] = []
@@ -4866,7 +5102,7 @@ def convert_spell(
         aggregates = [(DRAWN_HAND_LABEL, list(range(len(normal_rows))))]
     if not aggregates:
         aggregates = _build_one_element_aggregates(
-            spell, normal_rows, crit_rows, len(non_crit))
+            spell, normal_rows, crit_rows, len(non_crit), buff_rows)
     state_aggregates = None
     if not aggregates:
         state_aggregates = _build_state_aggregates(normal_rows, len(non_crit))
@@ -5365,6 +5601,8 @@ def render_spell(entry: SpellEntry) -> List[str]:
     if entry.drawn_hits:
         extra_args.append("drawn_hits=%s" % pprint.pformat(entry.drawn_hits, width=100, compact=True,
                                                            sort_dicts=False))
+    if entry.held_hand:
+        extra_args.append("held_hand=True")
     if extra_args:
         closing += ", " + ", ".join(extra_args)
     closing += ")"
@@ -5439,7 +5677,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global BUFFS_WAIT_FOR_THEIR_TRIGGER, NO_HIT_PREVIEWS, ONE_HIT_IN_TWO_ZONES
     global CAST_FROM_ITS_FIRST_STACK, HIT_AND_POISON_OF_ONE_CAST, BUFFS_FROM_THE_SUMMON
     global PLANTED_ON_THE_TARGET, HELD_BUFFS, THE_CAST_VALUE_STAYS
-    global BUFFS_OF_THE_SPELLS_RUN, PORTAL_POISONS_WAIT
+    global BUFFS_OF_THE_SPELLS_RUN, PORTAL_POISONS_WAIT, HIT_BY_ANOTHER_SPELL, RUNES_TRIGGERED
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
@@ -5452,6 +5690,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ALLY_ONLY_MASKS = ALLY_ONLY_MASKS_BY_VERSION[args.game_version]
     CARRIED_MASK_LETTER = CARRIED_MASK_LETTER_BY_VERSION[args.game_version]
     ONE_ELEMENT_FACES = ONE_ELEMENT_FACES_BY_VERSION[args.game_version]
+    HIT_BY_ANOTHER_SPELL = HIT_BY_ANOTHER_SPELL_BY_VERSION[args.game_version]
+    RUNES_TRIGGERED = RUNES_TRIGGERED_BY_VERSION[args.game_version]
     DELAYED_WHEN = DELAYED_WHEN_BY_VERSION[args.game_version]
     DELAYED_ROWS = DELAYED_ROWS_BY_VERSION[args.game_version]
     RECAST_STACKS = RECAST_STACKS_BY_VERSION[args.game_version]

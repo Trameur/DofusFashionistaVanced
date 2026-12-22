@@ -34,11 +34,11 @@ LATE = {
 
 # Ankama's words for the trigger of each held row, lower case
 SAYS = {
-    HAND: {'en': 'upon leaving the {spell,24510,1::telefrag} state',
-           'fr': "en sortie d'état {spell,24510,1::téléfrag}",
-           'es': 'al salir del estado {spell,24510,1::telefrag}',
-           'pt': 'na saída do estado {spell,24510,1::telefrag}',
-           'de': 'am ende des zustands „{spell,24510,1::telefrag}“'},
+    HAND: {'en': 'upon leaving the telefrag state',
+           'fr': "en sortie d'état téléfrag",
+           'es': 'al salir del estado telefrag',
+           'pt': 'na saída do estado telefrag',
+           'de': 'am ende des zustands „telefrag“'},
     CRYOTHERAPY: {'en': 'if the target loses the state',
                   'fr': "si la cible perd l'état",
                   'es': 'si el objetivo pierde el estado',

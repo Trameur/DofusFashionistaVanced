@@ -47,13 +47,13 @@ from chardata.elemental_states import (ELEMENTS, NO_STEAL, START, ElementCeiling
 from chardata.pushback import pushback_damage
 from chardata.removal_marks import (MARK, counters_fed_by, fed_counters, marked_next, read_marks, set_off,
                                     set_off_by_cast, without_idle_removals)
-from chardata.spell_buffs import (_buff_share, _buff_value, _decide_spell_level,
+from chardata.spell_buffs import (_buff_amount, _buff_share, _buff_value, _decide_spell_level,
                                   get_damage_spells_for_version, touch_spell_module)
 from chardata.spell_modifiers import (SpellModifier, base_damage_bonus,
                                       bonus_stats, modified_cast, modified_range, raised_row)
 from chardata.spell_variants import variant_of
 from chardata.turn_reach import (HIT_REACH, MIN_DISTANCE, MIXED, dealt_at_reach, range_of,
-                                 received_at_reach, within_reach, without_reach)
+                                 received_at_reach, weapon_resisted, within_reach, without_reach)
 
 MAX_CASTS = 8
 CEILING_SCORES = 4096
@@ -184,6 +184,41 @@ def drawn_buff_faces(aggregates, effects):
                 if effects[index].element.startswith('buff'):
                     shares[index] = len(run)
     return shares
+
+
+def picked_buff_faces(aggregates, effects):
+    """[(hit rows, buff rows)] of a best-element hit whose every face brings its own buff, else []."""
+    for run in element_runs(aggregates, effects):
+        faces = [([index for index in indices if not effects[index].element.startswith('buff')],
+                  [index for index in indices if effects[index].element.startswith('buff')])
+                 for _label, indices in run]
+        if run[0][0] == BEST_ELEMENT_LABEL and all(buffs for _hits, buffs in faces):
+            return faces
+    return []
+
+
+def _picked_shares(faces, effects, stats):
+    """{row index: faces} of picked_buff_faces: 1 on the face these stats land, 0 on the others; an equal share each without stats."""
+    if stats is None:
+        return {index: len(faces) for _hits, buffs in faces for index in buffs}
+    worth = [sum(_row_worth(effects[index], stats, False, True, 1.0) for index in hits)
+             for hits, _buffs in faces]
+    landed = worth.index(max(worth)) if worth else None
+    return {index: int(place == landed)
+            for place, (_hits, buffs) in enumerate(faces) for index in buffs}
+
+
+def buff_shares(aggregates, effects, stats=None):
+    """{row index: faces} the value of each buff row riding one face of a hit is split over."""
+    return {**drawn_buff_faces(aggregates, effects),
+            **_picked_shares(picked_buff_faces(aggregates, effects), effects, stats)}
+
+
+def settle_buffs(spells, stats):
+    """Gives the buff of each best-element hit to the face these stats land."""
+    for castable in spells:
+        if getattr(castable, 'picked_faces', None):
+            castable.settle_buffs(stats)
 
 
 def _element_alternatives(aggregates, effects):
@@ -416,7 +451,8 @@ class Castable(object):
         # A drawn face brings its buff with it: the cast lands one of them
         self.buff_faces = {
             id(self.effects[index]): faces for index, faces
-            in drawn_buff_faces(digest.aggregates, self.effects).items()}
+            in buff_shares(digest.aggregates, self.effects).items()}
+        self.picked_faces = picked_buff_faces(digest.aggregates, self.effects)
 
         # Rows waiting on something the cast does not do, like a push (Noa)
         waiting_rows = set(getattr(spell, 'conditional', None) or {})
@@ -571,6 +607,11 @@ class Castable(object):
         (self.needs_states, self.forbids_states, self.gives_states, self.takes_states,
          self.flips_states) = caster_states_at(spell, level_index)
 
+    def settle_buffs(self, stats):
+        self.buff_faces = {**self.buff_faces, **{
+            id(self.effects[index]): share for index, share
+            in _picked_shares(self.picked_faces, self.effects, stats).items()}}
+
     def buff_deltas(self, count, in_force=False):
         deltas = {}
         capped = min(count, self.stacks)
@@ -580,7 +621,7 @@ class Castable(object):
                 continue
             scaled_as = effect.element.split('_')[1]
             value = _buff_share(
-                _buff_value(self.spell.buff_scaling, scaled_as, capped, effect.max_dam),
+                _buff_value(self.spell.buff_scaling, scaled_as, capped, _buff_amount(effect)),
                 self.buff_faces.get(id(effect), 1))
             if scaled_as == 'depow':
                 value = -value
@@ -891,8 +932,8 @@ def _reach_factor(stats):
     return max(100 + dealt_at_reach(stats), 0) / 100.0
 
 
-def _dealt_split(stats, is_spell, multiplier, rules, received=0):
-    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls) of the caster's dealt multipliers under this record; received is the % the target resists at the turn's reach."""
+def _dealt_split(stats, is_spell, multiplier, rules, received=0, weapon_received=0):
+    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls) of the caster's dealt multipliers under this record; received is the % the target resists at the turn's reach, weapon_received the % it resists on a weapon."""
     dealt = []
     after = []
     bare = stats
@@ -905,10 +946,11 @@ def _dealt_split(stats, is_spell, multiplier, rules, received=0):
     reached = dealt_at_reach(stats)
     if reached:
         dealt.append(100 + reached)
-    resisted = [100 - received] if received else []
-    if rules.melee_ranged_received() == 'before_final_damage':
-        dealt += resisted
-        resisted = []
+    resisted = []
+    for percent, place in ((weapon_received, rules.weapon_received()),
+                           (received, rules.melee_ranged_received())):
+        if percent:
+            (dealt if place == 'before_final_damage' else resisted).append(100 - percent)
     place = rules.dealt_place('final_damage')
     if place == 'X':
         return bare, tuple(dealt + resisted), tuple(after), multiplier
@@ -931,7 +973,8 @@ def row_values(rows, stats, critical, is_spell, multiplier, target):
     rules = getattr(target, 'rules', None) or load_rules(target.version)
     every_roll = needs_every_roll(rules)
     bare, dealt, after, scale = _dealt_split(stats, is_spell, multiplier, rules,
-                                             received_at_reach(stats, target))
+                                             received_at_reach(stats, target),
+                                             0 if is_spell else weapon_resisted(target))
     raw = 0
     total = 0.0
     for row in rows:
@@ -1002,13 +1045,15 @@ def final_multiplier(stats):
 
 
 def buffs_in_force(char_class, char_level, game_version, buff_state,
-                   levels=None):
-    """Stat deltas of the ticked buffs, stored as 'n2' or 'c1' (crit, stacks)."""
+                   levels=None, stats=None):
+    """Stat deltas of the ticked buffs, stored as 'n2' or 'c1' (crit, stacks); stats pick the face of a best-element hit."""
     deltas = {}
     for spell, stacks, crit in _ticked_buffs(char_class, char_level,
                                              game_version, buff_state):
         level_index = _chosen_level(levels, spell, char_level)
         castable = Castable(spell, level_index, crit)
+        if stats is not None:
+            settle_buffs([castable], stats)
         for stat, delta in castable.buff_deltas(stacks, in_force=True).items():
             deltas[stat] = deltas.get(stat, 0) + delta
     return deltas
@@ -1654,7 +1699,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
     for spell in spells:
         if not spell.casting or char_level < spell.level_req[0]:
             continue
-        if spell.spell_id in summon_only:
+        if spell.spell_id in summon_only or getattr(spell, 'held_hand', False):
             continue
         read_on = ((marks or {}).get('counters') or {}).get(spell.spell_id)
         if read_on:
@@ -3719,6 +3764,7 @@ def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushba
     """The casts of an order best_turn found, [(spell name, damage)] as it counts them on this target, None when it cannot replay them; struck, a list, receives the outcomes of each."""
     if not order:
         return []
+    settle_buffs(spells, stats)
     turn = _search_best_turn(stats, spells, ap, standing=standing, game_version=game_version,
                              pushback=pushback, caster_level=caster_level, target=target,
                              target_states=target_states, casts=[name for name, _damage in order], struck=struck)
@@ -3732,6 +3778,7 @@ def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=
     spells = without_unfed_counters(within_reach([castable], reach, distance, range_of(stats)))
     if not spells:
         return 0.0, 0.0
+    settle_buffs(spells, stats)
     if reads_element(spells[0]):
         # Priced on the state it lands most on, with no combination made
         spells = [copy.copy(spells[0])]
@@ -3828,6 +3875,9 @@ class _TurnKey(object):
             return
         fields = dict(vars(castable))
         fields.pop('late_by_effect', None)
+        faces = fields.pop('buff_faces', None)
+        if faces:
+            fields['buff_shares'] = [faces.get(id(effect)) for effect in castable.every_buff]
         views = fields.pop('counter_views', None)
         gauge_views = fields.pop('gauge_views', None)
         state_view = fields.pop('state_view', None)
@@ -3871,7 +3921,7 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
               target=None, target_states=None, reach=MIXED):
     kept = _within_ap(spells, ap)
     key = _TurnKey()
-    key.parts.append(('best_turn', 4))
+    key.parts.append(('best_turn', 5))
     for value in (game_version, get_current_game_version(),
                   getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''),
                   ap, crit, pushback, caster_level, standing, dict(stats)):
@@ -3896,6 +3946,7 @@ def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
               distance=MIN_DISTANCE, again=None):
     """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need. again is _search_best_turn's, left empty by a turn read from the cache."""
     spells = within_reach(spells, reach, distance, range_of(stats))
+    settle_buffs(spells, stats)
     key = None
     if type(spells) in (list, tuple) and type(stats) is dict:
         try:

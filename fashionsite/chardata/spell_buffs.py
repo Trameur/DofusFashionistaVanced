@@ -158,17 +158,26 @@ def _buff_value(buff_scaling, stat, stacks, effect_max_dam):
     return base + effective * per_stack
 
 
+def _buff_amount(effect):
+    """What one stack of a buff row gives: the mean of a rolled critical damage, the top of any other."""
+    if effect.element == 'buff_cridam':
+        return _buff_share(effect.min_dam + effect.max_dam, 2)
+    return effect.max_dam
+
+
 def _buff_share(value, faces):
-    """A buff's value on one of the faces of a drawn hit, whole when it divides."""
+    """A buff's value on one of the faces of a hit, whole when it divides; 0 on a face that does not land."""
+    if not faces:
+        return 0
     if faces > 1:
         value = value / faces
         value = int(value) if value == int(value) else value
     return value
 
 
-def compute_full_buff_stats(char, game_version):
-    """{stat_key: value} deltas if the character's class self-buffs are fully active."""
-    from chardata.spell_combo import drawn_buff_faces
+def compute_full_buff_stats(char, game_version, stats=None):
+    """{stat_key: value} deltas if the character's class self-buffs are fully active; stats, the build's own, pick the face of a best-element hit."""
+    from chardata.spell_combo import buff_shares
     spells_by_class = get_damage_spells_for_version(game_version)
     spells = spells_by_class.get(char.char_class, []) + spells_by_class.get('default', [])
     buff_spells = [spell for spell in spells if _spell_is_buff(spell)]
@@ -184,7 +193,7 @@ def compute_full_buff_stats(char, game_version):
         crit_available = len(digest.crit_dams[0]) > 0
         dams = digest.crit_dams if crit_available else digest.non_crit_dams
         rows = dams[_decide_spell_level(spell.level_req, char.level)]
-        faces = drawn_buff_faces(digest.aggregates, rows)
+        faces = buff_shares(digest.aggregates, rows, stats)
         for row, effect in enumerate(rows):
             if not effect.element.startswith('buff'):
                 continue
@@ -196,7 +205,7 @@ def compute_full_buff_stats(char, game_version):
             if stat in _BUFF_STATS_WITHOUT_ROW:
                 continue
             value = _buff_share(
-                _buff_value(spell.buff_scaling, stat, spell.stacks, effect.max_dam),
+                _buff_value(spell.buff_scaling, stat, spell.stacks, _buff_amount(effect)),
                 faces.get(row, 1))
             if stat == 'depow':
                 stat, value = 'pow', -value

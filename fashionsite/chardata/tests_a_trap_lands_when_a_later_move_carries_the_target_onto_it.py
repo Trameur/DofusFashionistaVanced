@@ -74,6 +74,10 @@ class TheGeneratorTests(SimpleTestCase):
         self.assertEqual([0], _reader().trap_hits(_trap([_placed(), _placed(RING, mask='a,A')]), [0, 1]))
         self.assertEqual([1], _reader().trap_hits(_trap([_placed(), _placed(CROSS)], CROSS), [0, 1]))
 
+    def test_a_trap_row_read_without_a_zone_is_not_counted_as_its_hit(self):
+        zoneless = dict(_placed(), situation='A|')
+        self.assertEqual([1], _reader().trap_hits(_trap([zoneless, _placed()]), [0, 1]))
+
     def test_a_trap_row_that_ticks_at_turn_end_is_not_its_hit(self):
         self.assertEqual([1], _reader().trap_hits(_trap([_placed(triggers='TE'), _placed()]), [0, 1]))
 

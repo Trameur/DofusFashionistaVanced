@@ -30,8 +30,8 @@ _BULLETS = ('•', '▪', '●', '·')
 _HEAD_LIMIT = 80
 
 
-# Ankama's cross-reference with the name inside, {{spell,8395,1::Pourpre Profond}}: the client resolves it, the archive stores it raw
-_TEMPLATE = re.compile(r'\{\{[^{}]*?::([^{}]*?)\}\}')
+# Ankama's cross-reference with the name inside, {{spell,8395,1::Pourpre Profond}}, one brace on Dofus 2: the client resolves it, the archive stores it raw
+_TEMPLATE = re.compile(r'\{\{?[^{}]*?::([^{}]*?)\}\}?')
 
 
 def resolve_templates(text):
@@ -39,9 +39,14 @@ def resolve_templates(text):
     return _TEMPLATE.sub(lambda match: match.group(1), text or '')
 
 
+def clean_text(text):
+    """The text without rich text tags, each template read as its name."""
+    text = _MARKUP.sub('', _SPRITE.sub('', text or ''))
+    return re.sub(r'[ \t]{2,}', ' ', resolve_templates(text)).strip()
+
+
 def clean_line(line):
-    text = _MARKUP.sub('', _SPRITE.sub('', line or ''))
-    text = resolve_templates(text).strip()
+    text = clean_text(line)
     while text[:1] in _BULLETS:
         text = text[1:].strip()
     return re.sub(r'\s{2,}', ' ', text)

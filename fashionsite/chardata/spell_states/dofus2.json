@@ -161,60 +161,60 @@
   "pt": "Ricochet 1"
  },
  "1213": {
-  "de": "{spell,24600,2::Tofuladung 1/4}",
-  "en": "{spell,24600,2::Tofucharge 1/4}",
-  "es": "{spell,24600,2::Tofucarga 1/4}",
-  "fr": "{spell,24600,2::Tofucharge 1/4}",
-  "pt": "{spell,24600,2::Tofucarga 1/4}"
+  "de": "Tofuladung 1/4",
+  "en": "Tofucharge 1/4",
+  "es": "Tofucarga 1/4",
+  "fr": "Tofucharge 1/4",
+  "pt": "Tofucarga 1/4"
  },
  "1214": {
-  "de": "{spell,24600,2::Tofuladung 2/4}",
-  "en": "{spell,24600,2::Tofucharge 2/4}",
-  "es": "{spell,24600,2::Tofucarga 2/4}",
-  "fr": "{spell,24600,2::Tofucharge 2/4}",
-  "pt": "{spell,24600,2::Tofucarga 2/4}"
+  "de": "Tofuladung 2/4",
+  "en": "Tofucharge 2/4",
+  "es": "Tofucarga 2/4",
+  "fr": "Tofucharge 2/4",
+  "pt": "Tofucarga 2/4"
  },
  "1215": {
-  "de": "{spell,24600,2::Tofuladung 3/4}",
-  "en": "{spell,24600,2::Tofucharge 3/4}",
-  "es": "{spell,24600,2::Tofucarga 3/4}",
-  "fr": "{spell,24600,2::Tofucharge 3/4}",
-  "pt": "{spell,24600,2::Tofucarga 3/4}"
+  "de": "Tofuladung 3/4",
+  "en": "Tofucharge 3/4",
+  "es": "Tofucarga 3/4",
+  "fr": "Tofucharge 3/4",
+  "pt": "Tofucarga 3/4"
  },
  "1216": {
-  "de": "{spell,24600,2::Tofuladung 4/4}",
-  "en": "{spell,24600,2::Tofucharge 4/4}",
-  "es": "{spell,24600,2::Tofucarga 4/4}",
-  "fr": "{spell,24600,2::Tofucharge 4/4}",
-  "pt": "{spell,24600,2::Tofucarga 4/4}"
+  "de": "Tofuladung 4/4",
+  "en": "Tofucharge 4/4",
+  "es": "Tofucarga 4/4",
+  "fr": "Tofucharge 4/4",
+  "pt": "Tofucarga 4/4"
  },
  "1217": {
-  "de": "{spell,24598,2::Fresssackladung 1/4}",
-  "en": "{spell,24598,2::Gobbacharge 1/4}",
-  "es": "{spell,24598,2::Jalacarga 1/4}",
-  "fr": "{spell,24598,2::Bouftocharge 1/4}",
-  "pt": "{spell,24598,2::Papatucarga 1/4}"
+  "de": "Fresssackladung 1/4",
+  "en": "Gobbacharge 1/4",
+  "es": "Jalacarga 1/4",
+  "fr": "Bouftocharge 1/4",
+  "pt": "Papatucarga 1/4"
  },
  "1218": {
-  "de": "{spell,24598,2::Fresssackladung 2/4}",
-  "en": "{spell,24598,2::Gobbacharge 2/4}",
-  "es": "{spell,24598,2::Jalacarga 2/4}",
-  "fr": "{spell,24598,2::Bouftocharge 2/4}",
-  "pt": "{spell,24598,2::Papatucarga 2/4}"
+  "de": "Fresssackladung 2/4",
+  "en": "Gobbacharge 2/4",
+  "es": "Jalacarga 2/4",
+  "fr": "Bouftocharge 2/4",
+  "pt": "Papatucarga 2/4"
  },
  "1219": {
-  "de": "{spell,24598,2::Fresssackladung 3/4}",
-  "en": "{spell,24598,2::Gobbacharge 3/4}",
-  "es": "{spell,24598,2::Jalacarga 3/4}",
-  "fr": "{spell,24598,2::Bouftocharge 3/4}",
-  "pt": "{spell,24598,2::Papatucarga 3/4}"
+  "de": "Fresssackladung 3/4",
+  "en": "Gobbacharge 3/4",
+  "es": "Jalacarga 3/4",
+  "fr": "Bouftocharge 3/4",
+  "pt": "Papatucarga 3/4"
  },
  "1220": {
-  "de": "{spell,24598,2::Fresssackladung 4/4}",
-  "en": "{spell,24598,2::Gobbacharge 4/4}",
-  "es": "{spell,24598,2::Jalacarga 4/4}",
-  "fr": "{spell,24598,2::Bouftocharge 4/4}",
-  "pt": "{spell,24598,2::Papatucarga 4/4}"
+  "de": "Fresssackladung 4/4",
+  "en": "Gobbacharge 4/4",
+  "es": "Jalacarga 4/4",
+  "fr": "Bouftocharge 4/4",
+  "pt": "Papatucarga 4/4"
  },
  "1270": {
   "de": "Aquaculture cible initiale",
@@ -742,11 +742,11 @@
   "pt": "Tranches fines"
  },
  "244": {
-  "de": "{spell,24510,1::Telefrag}",
-  "en": "{spell,24510,1::Telefrag}",
-  "es": "{spell,24510,1::Telefrag}",
-  "fr": "{spell,24510,1::Téléfrag}",
-  "pt": "{spell,24510,1::Telefrag}"
+  "de": "Telefrag",
+  "en": "Telefrag",
+  "es": "Telefrag",
+  "fr": "Téléfrag",
+  "pt": "Telefrag"
  },
  "245": {
   "de": "Mumie",
@@ -791,11 +791,11 @@
   "pt": "Plombage"
  },
  "251": {
-  "de": "{spell,24510,1::Telefrag}",
-  "en": "{spell,24510,1::Telefrag}",
-  "es": "{spell,24510,1::Telefrag}",
-  "fr": "{spell,24510,1::Téléfrag}",
-  "pt": "{spell,24510,1::Telefrag}"
+  "de": "Telefrag",
+  "en": "Telefrag",
+  "es": "Telefrag",
+  "fr": "Téléfrag",
+  "pt": "Telefrag"
  },
  "2528": {
   "de": "Dofus des Alptraums",
@@ -819,11 +819,11 @@
   "pt": "Osso Cilação"
  },
  "256": {
-  "de": "{spell,24283,1::Laubbaum}",
-  "en": "{spell,24283,1::Leafy}",
-  "es": "{spell,24283,1::Frondoso}",
-  "fr": "{spell,24283,1::Feuillu}",
-  "pt": "{spell,24283,1::Frondosa}"
+  "de": "Laubbaum",
+  "en": "Leafy",
+  "es": "Frondoso",
+  "fr": "Feuillu",
+  "pt": "Frondosa"
  },
  "2575": {
   "de": "Geist des Wals",
@@ -875,11 +875,11 @@
   "pt": "Ódio Brakmariano 10"
  },
  "263": {
-  "de": "{spell,24278,1::Infiziert}",
-  "en": "{spell,24278,1::Infected}",
-  "es": "{spell,24278,1::Infectado}",
-  "fr": "{spell,24278,1::Infecté}",
-  "pt": "{spell,24278,1::Infectado}"
+  "de": "Infiziert",
+  "en": "Infected",
+  "es": "Infectado",
+  "fr": "Infecté",
+  "pt": "Infectado"
  },
  "264": {
   "de": "Vergiftet",
@@ -1036,11 +1036,11 @@
   "pt": "Runa"
  },
  "3": {
-  "de": "{spell,24243,1::Träger}",
-  "en": "{spell,24243,1::Carrying}",
-  "es": "{spell,24243,1::Portador}",
-  "fr": "{spell,24243,1::Porteur}",
-  "pt": "{spell,24243,1::Carregador}"
+  "de": "Träger",
+  "en": "Carrying",
+  "es": "Portador",
+  "fr": "Porteur",
+  "pt": "Carregador"
  },
  "300": {
   "de": "Bremsspur",
@@ -1085,18 +1085,18 @@
   "pt": "Mutação III"
  },
  "3360": {
-  "de": "{spell,24629,1::Bewaffnet}",
-  "en": "{spell,24629,1::Armed}",
-  "es": "{spell,24629,1::Armado}",
-  "fr": "{spell,24629,1::Armé}",
-  "pt": "{spell,24629,1::Armado}"
+  "de": "Bewaffnet",
+  "en": "Armed",
+  "es": "Armado",
+  "fr": "Armé",
+  "pt": "Armado"
  },
  "3361": {
-  "de": "{spell,24630,1::Unbewaffnet}",
-  "en": "{spell,24630,1::Disarmed}",
-  "es": "{spell,24630,1::Desarmado}",
-  "fr": "{spell,24630,1::Désarmé}",
-  "pt": "{spell,24630,1::Desarmado}"
+  "de": "Unbewaffnet",
+  "en": "Disarmed",
+  "es": "Desarmado",
+  "fr": "Désarmé",
+  "pt": "Desarmado"
  },
  "338": {
   "de": "Vewwiegelt",
@@ -1134,11 +1134,11 @@
   "pt": "Sermon de Grunob mark 2"
  },
  "3531": {
-  "de": "{spell,24037,1::Nüchtern}",
-  "en": "{spell,24037,1::Sober}",
-  "es": "{spell,24037,1::Sobrio}",
-  "fr": "{spell,24037,1::Sobre}",
-  "pt": "{spell,24037,1::Sóbrio}"
+  "de": "Nüchtern",
+  "en": "Sober",
+  "es": "Sobrio",
+  "fr": "Sobre",
+  "pt": "Sóbrio"
  },
  "3532": {
   "de": "Explosive Handfläche „Nüchtern“",
@@ -1449,11 +1449,11 @@
   "pt": "Jormun dommages Cercle"
  },
  "3932": {
-  "de": "{spell,29801,1::Flammenwurfspeer}",
-  "en": "{spell,29801,1::Incendiary Lance}",
-  "es": "{spell,29801,1::Lanza Incendiaria}",
-  "fr": "{spell,29801,1::Lance Incendiaire}",
-  "pt": "{spell,29801,1::Lança Incendiária}"
+  "de": "Flammenwurfspeer",
+  "en": "Incendiary Lance",
+  "es": "Lanza Incendiaria",
+  "fr": "Lance Incendiaire",
+  "pt": "Lança Incendiária"
  },
  "3933": {
   "de": "Flammenwurfspeer I",
@@ -1799,11 +1799,11 @@
   "pt": "Terra"
  },
  "498": {
-  "de": "{spell,24036,1::Betrunken}",
-  "en": "{spell,24036,1::Drunk}",
-  "es": "{spell,24036,1::Borracho}",
-  "fr": "{spell,24036,1::Saoul}",
-  "pt": "{spell,24036,1::Bêbado}"
+  "de": "Betrunken",
+  "en": "Drunk",
+  "es": "Borracho",
+  "fr": "Saoul",
+  "pt": "Bêbado"
  },
  "50": {
   "de": "Entschieden",
@@ -1848,11 +1848,11 @@
   "pt": "Micolobiossonado"
  },
  "513": {
-  "de": "{spell,23988,1::Tollwut}",
-  "en": "{spell,23988,1::Rage}",
-  "es": "{spell,23988,1::Rabia}",
-  "fr": "{spell,23988,1::Rage}",
-  "pt": "{spell,23988,1::Raiva}"
+  "de": "Tollwut",
+  "en": "Rage",
+  "es": "Rabia",
+  "fr": "Rage",
+  "pt": "Raiva"
  },
  "5139": {
   "de": "Transplantage Néfaste",
@@ -1862,11 +1862,11 @@
   "pt": "Transplantage Néfaste"
  },
  "514": {
-  "de": "{spell,23988,1::Wuut}",
-  "en": "{spell,23988,1::Raage}",
-  "es": "{spell,23988,1::Raabia}",
-  "fr": "{spell,23988,1::Raage}",
-  "pt": "{spell,23988,1::Raaiva}"
+  "de": "Wuut",
+  "en": "Raage",
+  "es": "Raabia",
+  "fr": "Raage",
+  "pt": "Raaiva"
  },
  "5153": {
   "de": "Racines du mal",
@@ -1988,11 +1988,11 @@
   "pt": "Bênção de Ugah"
  },
  "5398": {
-  "de": "{spell,29969,1::Wuddu}",
-  "en": "{spell,29969,1::Voodoo}",
-  "es": "{spell,29969,1::Vudú}",
-  "fr": "{spell,29969,1::Vaudou}",
-  "pt": "{spell,29969,1::Vodu}"
+  "de": "Wuddu",
+  "en": "Voodoo",
+  "es": "Vudú",
+  "fr": "Vaudou",
+  "pt": "Vodu"
  },
  "5402": {
   "de": "Brennende Disteln III",
@@ -2051,32 +2051,32 @@
   "pt": "Bwork Ar"
  },
  "5452": {
-  "de": "{spell,29679,1::Karo-Bube}",
-  "en": "{spell,29679,1::Jack of Diamonds}",
-  "es": "{spell,29679,1::Sota de Diamantes}",
-  "fr": "{spell,29679,1::Valet de Carreau}",
-  "pt": "{spell,29679,1::Valete de Ouros}"
+  "de": "Karo-Bube",
+  "en": "Jack of Diamonds",
+  "es": "Sota de Diamantes",
+  "fr": "Valet de Carreau",
+  "pt": "Valete de Ouros"
  },
  "5454": {
-  "de": "{spell,29700,1::Karo-Dame}",
-  "en": "{spell,29700,1::Queen of Diamonds}",
-  "es": "{spell,29700,1::Reina de Diamantes}",
-  "fr": "{spell,29700,1::Dame de Carreau}",
-  "pt": "{spell,29700,1::Dama de Ouros}"
+  "de": "Karo-Dame",
+  "en": "Queen of Diamonds",
+  "es": "Reina de Diamantes",
+  "fr": "Dame de Carreau",
+  "pt": "Dama de Ouros"
  },
  "5455": {
-  "de": "{spell,29701,1::Karo-König}",
-  "en": "{spell,29701,1::King of Diamonds}",
-  "es": "{spell,29701,1::Rey de Diamantes}",
-  "fr": "{spell,29701,1::Roi de Carreau}",
-  "pt": "{spell,29701,1::Rei de Ouros}"
+  "de": "Karo-König",
+  "en": "King of Diamonds",
+  "es": "Rey de Diamantes",
+  "fr": "Roi de Carreau",
+  "pt": "Rei de Ouros"
  },
  "5460": {
-  "de": "{spell,29702,1::Karo-Ass}",
-  "en": "{spell,29702,1::Ace of Diamonds}",
-  "es": "{spell,29702,1::As de Diamantes}",
-  "fr": "{spell,29702,1::As de Carreau}",
-  "pt": "{spell,29702,1::Ás de Ouros}"
+  "de": "Karo-Ass",
+  "en": "Ace of Diamonds",
+  "es": "As de Diamantes",
+  "fr": "As de Carreau",
+  "pt": "Ás de Ouros"
  },
  "5465": {
   "de": "Pik",
@@ -2114,67 +2114,67 @@
   "pt": "Para Cima"
  },
  "5480": {
-  "de": "{spell,29810,1::Bunter Royal Flush}",
-  "en": "{spell,29810,1::Royal Straight with All Suits}",
-  "es": "{spell,29810,1::Serie Real de Colores}",
-  "fr": "{spell,29810,1::Suite Royale Couleurs}",
-  "pt": "{spell,29810,1::Royal Flush Naipes}"
+  "de": "Bunter Royal Flush",
+  "en": "Royal Straight with All Suits",
+  "es": "Serie Real de Colores",
+  "fr": "Suite Royale Couleurs",
+  "pt": "Royal Flush Naipes"
  },
  "5481": {
-  "de": "{spell,29811,1::Pik-Royal Flush}",
-  "en": "{spell,29811,1::Royal Straight in Spades}",
-  "es": "{spell,29811,1::Serie Real de Picas}",
-  "fr": "{spell,29811,1::Suite Royale de Pique}",
-  "pt": "{spell,29811,1::Royal Flush de Espadas}"
+  "de": "Pik-Royal Flush",
+  "en": "Royal Straight in Spades",
+  "es": "Serie Real de Picas",
+  "fr": "Suite Royale de Pique",
+  "pt": "Royal Flush de Espadas"
  },
  "5482": {
-  "de": "{spell,29812,1::Kreuz-Royal Flush}",
-  "en": "{spell,29812,1::Royal Straight in Clubs}",
-  "es": "{spell,29812,1::Serie Real de Tréboles}",
-  "fr": "{spell,29812,1::Suite Royale de Trèfle}",
-  "pt": "{spell,29812,1::Royal Flush de Paus}"
+  "de": "Kreuz-Royal Flush",
+  "en": "Royal Straight in Clubs",
+  "es": "Serie Real de Tréboles",
+  "fr": "Suite Royale de Trèfle",
+  "pt": "Royal Flush de Paus"
  },
  "5483": {
-  "de": "{spell,29813,1::Herz-Royal Flush}",
-  "en": "{spell,29813,1::Royal Straight in Hearts}",
-  "es": "{spell,29813,1::Serie Real de Corazones}",
-  "fr": "{spell,29813,1::Suite Royale de Cœur}",
-  "pt": "{spell,29813,1::Royal Flush de Copas}"
+  "de": "Herz-Royal Flush",
+  "en": "Royal Straight in Hearts",
+  "es": "Serie Real de Corazones",
+  "fr": "Suite Royale de Cœur",
+  "pt": "Royal Flush de Copas"
  },
  "5484": {
-  "de": "{spell,29814,1::Karo-Royal Flush}",
-  "en": "{spell,29814,1::Royal Straight in Diamonds}",
-  "es": "{spell,29814,1::Serie Real de Diamantes}",
-  "fr": "{spell,29814,1::Suite Royale de Carreau}",
-  "pt": "{spell,29814,1::Royal Flush de Ouros}"
+  "de": "Karo-Royal Flush",
+  "en": "Royal Straight in Diamonds",
+  "es": "Serie Real de Diamantes",
+  "fr": "Suite Royale de Carreau",
+  "pt": "Royal Flush de Ouros"
  },
  "5485": {
-  "de": "{spell,29815,1::Buben-Vierling}",
-  "en": "{spell,29815,1::Four Jacks}",
-  "es": "{spell,29815,1::Póquer de Sotas}",
-  "fr": "{spell,29815,1::Carré de Valets}",
-  "pt": "{spell,29815,1::Quadra de Valetes}"
+  "de": "Buben-Vierling",
+  "en": "Four Jacks",
+  "es": "Póquer de Sotas",
+  "fr": "Carré de Valets",
+  "pt": "Quadra de Valetes"
  },
  "5486": {
-  "de": "{spell,29816,1::Damen-Vierling}",
-  "en": "{spell,29816,1::Four Queens}",
-  "es": "{spell,29816,1::Póquer de Damas}",
-  "fr": "{spell,29816,1::Carré de Dames}",
-  "pt": "{spell,29816,1::Quadra de Damas}"
+  "de": "Damen-Vierling",
+  "en": "Four Queens",
+  "es": "Póquer de Damas",
+  "fr": "Carré de Dames",
+  "pt": "Quadra de Damas"
  },
  "5487": {
-  "de": "{spell,29817,1::König-Vierling}",
-  "en": "{spell,29817,1::Four Kings}",
-  "es": "{spell,29817,1::Póquer de Reyes}",
-  "fr": "{spell,29817,1::Carré de Rois}",
-  "pt": "{spell,29817,1::Quadra de Reis}"
+  "de": "König-Vierling",
+  "en": "Four Kings",
+  "es": "Póquer de Reyes",
+  "fr": "Carré de Rois",
+  "pt": "Quadra de Reis"
  },
  "5488": {
-  "de": "{spell,29818,1::As-Vierling}",
-  "en": "{spell,29818,1::Four Aces}",
-  "es": "{spell,29818,1::Póquer de Ases}",
-  "fr": "{spell,29818,1::Carré d'As}",
-  "pt": "{spell,29818,1::Quadra de Ases}"
+  "de": "As-Vierling",
+  "en": "Four Aces",
+  "es": "Póquer de Ases",
+  "fr": "Carré d'As",
+  "pt": "Quadra de Ases"
  },
  "549": {
   "de": "Nach rechts",
@@ -2205,18 +2205,18 @@
   "pt": "Flecha Tirânica IV"
  },
  "5532": {
-  "de": "{spell,29978,1::Royal Flush}",
-  "en": "{spell,29978,1::Royal Straight}",
-  "es": "{spell,29978,1::Serie Real}",
-  "fr": "{spell,29978,1::Suite Royale}",
-  "pt": "{spell,29978,1::Royal Flush}"
+  "de": "Royal Flush",
+  "en": "Royal Straight",
+  "es": "Serie Real",
+  "fr": "Suite Royale",
+  "pt": "Royal Flush"
  },
  "5533": {
-  "de": "{spell,29979,1::Farben-Vierling}",
-  "en": "{spell,29979,1::Four Suits}",
-  "es": "{spell,29979,1::Póquer de Colores}",
-  "fr": "{spell,29979,1::Carré Couleurs}",
-  "pt": "{spell,29979,1::Quadra de Naipes}"
+  "de": "Farben-Vierling",
+  "en": "Four Suits",
+  "es": "Póquer de Colores",
+  "fr": "Carré Couleurs",
+  "pt": "Quadra de Naipes"
  },
  "5538": {
   "de": "Blendwerk (Luft) 2 AP",
@@ -2373,46 +2373,46 @@
   "pt": "Vermelho-Iriskrônia"
  },
  "5675": {
-  "de": "{spell,30054,1::Paare von Königen und Assen}",
-  "en": "{spell,30054,1::Pairs of Kings and Aces}",
-  "es": "{spell,30054,1::Parejas de Reyes y de Ases}",
-  "fr": "{spell,30054,1::Paires de Rois et d'As}",
-  "pt": "{spell,30054,1::Pares de Reis e Ases}"
+  "de": "Paare von Königen und Assen",
+  "en": "Pairs of Kings and Aces",
+  "es": "Parejas de Reyes y de Ases",
+  "fr": "Paires de Rois et d'As",
+  "pt": "Pares de Reis e Ases"
  },
  "5676": {
-  "de": "{spell,30055,1::Paare von Damen und Assen}",
-  "en": "{spell,30055,1::Pairs of Queens and Aces}",
-  "es": "{spell,30055,1::Parejas de Reinas y de Ases}",
-  "fr": "{spell,30055,1::Paires de Dames et d'As}",
-  "pt": "{spell,30055,1::Pares de Damas e Ases}"
+  "de": "Paare von Damen und Assen",
+  "en": "Pairs of Queens and Aces",
+  "es": "Parejas de Reinas y de Ases",
+  "fr": "Paires de Dames et d'As",
+  "pt": "Pares de Damas e Ases"
  },
  "5677": {
-  "de": "{spell,30056,1::Paare von Damen und Königen}",
-  "en": "{spell,30056,1::Pairs of Queens and Kings}",
-  "es": "{spell,30056,1::Parejas de Reinas y de Reyes}",
-  "fr": "{spell,30056,1::Paires de Dames et de Rois}",
-  "pt": "{spell,30056,1::Pares de Damas e Reis}"
+  "de": "Paare von Damen und Königen",
+  "en": "Pairs of Queens and Kings",
+  "es": "Parejas de Reinas y de Reyes",
+  "fr": "Paires de Dames et de Rois",
+  "pt": "Pares de Damas e Reis"
  },
  "5678": {
-  "de": "{spell,30057,1::Paare von Buben und Assen}",
-  "en": "{spell,30057,1::Pairs of Jacks and Aces}",
-  "es": "{spell,30057,1::Parejas de Sotas y de Ases}",
-  "fr": "{spell,30057,1::Paires de Valets et d'As}",
-  "pt": "{spell,30057,1::Pares de Valetes e Ases}"
+  "de": "Paare von Buben und Assen",
+  "en": "Pairs of Jacks and Aces",
+  "es": "Parejas de Sotas y de Ases",
+  "fr": "Paires de Valets et d'As",
+  "pt": "Pares de Valetes e Ases"
  },
  "5679": {
-  "de": "{spell,30058,1::Paare von Buben und Königen}",
-  "en": "{spell,30058,1::Pairs of Jacks and Kings}",
-  "es": "{spell,30058,1::Parejas de Sotas y de Reyes}",
-  "fr": "{spell,30058,1::Paires de Valets et de Rois}",
-  "pt": "{spell,30058,1::Pares de Valetes e Reis}"
+  "de": "Paare von Buben und Königen",
+  "en": "Pairs of Jacks and Kings",
+  "es": "Parejas de Sotas y de Reyes",
+  "fr": "Paires de Valets et de Rois",
+  "pt": "Pares de Valetes e Reis"
  },
  "5680": {
-  "de": "{spell,30059,1::Paare von Buben und Damen}",
-  "en": "{spell,30059,1::Pairs of Jacks and Queens}",
-  "es": "{spell,30059,1::Parejas de Sotas y de Reinas}",
-  "fr": "{spell,30059,1::Paires de Valets et de Dames}",
-  "pt": "{spell,30059,1::Pares de Valetes e Damas}"
+  "de": "Paare von Buben und Damen",
+  "en": "Pairs of Jacks and Queens",
+  "es": "Parejas de Sotas y de Reinas",
+  "fr": "Paires de Valets et de Dames",
+  "pt": "Pares de Valetes e Damas"
  },
  "5681": {
   "de": "Tisch I",
@@ -2471,32 +2471,32 @@
   "pt": "Flecha Fulminante"
  },
  "5706": {
-  "de": "{spell,30088,1::Dreier mit Assen}",
-  "en": "{spell,30088,1::Three Aces}",
-  "es": "{spell,30088,1::Trío de Ases}",
-  "fr": "{spell,30088,1::Brelan d'As}",
-  "pt": "{spell,30088,1::Trinca de Ases}"
+  "de": "Dreier mit Assen",
+  "en": "Three Aces",
+  "es": "Trío de Ases",
+  "fr": "Brelan d'As",
+  "pt": "Trinca de Ases"
  },
  "5707": {
-  "de": "{spell,30089,1::Dreier mit Königen}",
-  "en": "{spell,30089,1::Three Kings}",
-  "es": "{spell,30089,1::Trío de Reyes}",
-  "fr": "{spell,30089,1::Brelan de Rois}",
-  "pt": "{spell,30089,1::Trinca de Reis}"
+  "de": "Dreier mit Königen",
+  "en": "Three Kings",
+  "es": "Trío de Reyes",
+  "fr": "Brelan de Rois",
+  "pt": "Trinca de Reis"
  },
  "5708": {
-  "de": "{spell,30090,1::Dreier mit Damen}",
-  "en": "{spell,30090,1::Three Queens}",
-  "es": "{spell,30090,1::Trío de Reinas}",
-  "fr": "{spell,30090,1::Brelan de Dames}",
-  "pt": "{spell,30090,1::Trinca de Damas}"
+  "de": "Dreier mit Damen",
+  "en": "Three Queens",
+  "es": "Trío de Reinas",
+  "fr": "Brelan de Dames",
+  "pt": "Trinca de Damas"
  },
  "5709": {
-  "de": "{spell,30091,1::Dreier mit Buben}",
-  "en": "{spell,30091,1::Three Jacks}",
-  "es": "{spell,30091,1::Trío de Sotas}",
-  "fr": "{spell,30091,1::Brelan de Valets}",
-  "pt": "{spell,30091,1::Trinca de Valetes}"
+  "de": "Dreier mit Buben",
+  "en": "Three Jacks",
+  "es": "Trío de Sotas",
+  "fr": "Brelan de Valets",
+  "pt": "Trinca de Valetes"
  },
  "571": {
   "de": "Nekronyx",
@@ -2576,39 +2576,39 @@
   "pt": "Fenda Temporal"
  },
  "621": {
-  "de": "{spell,24150,1::Leid 6}",
-  "en": "{spell,24150,1::Suffering 6}",
-  "es": "{spell,24150,1::Sufrimiento 6}",
-  "fr": "{spell,24150,1::Souffrance 6}",
-  "pt": "{spell,24150,1::Sofrimento 6}"
+  "de": "Leid 6",
+  "en": "Suffering 6",
+  "es": "Sufrimiento 6",
+  "fr": "Souffrance 6",
+  "pt": "Sofrimento 6"
  },
  "622": {
-  "de": "{spell,24150,1::Leid 7}",
-  "en": "{spell,24150,1::Suffering 7}",
-  "es": "{spell,24150,1::Sufrimiento 7}",
-  "fr": "{spell,24150,1::Souffrance 7}",
-  "pt": "{spell,24150,1::Sofrimento 7}"
+  "de": "Leid 7",
+  "en": "Suffering 7",
+  "es": "Sufrimiento 7",
+  "fr": "Souffrance 7",
+  "pt": "Sofrimento 7"
  },
  "623": {
-  "de": "{spell,24150,1::Leid 8}",
-  "en": "{spell,24150,1::Suffering 8}",
-  "es": "{spell,24150,1::Sufrimiento 8}",
-  "fr": "{spell,24150,1::Souffrance 8}",
-  "pt": "{spell,24150,1::Sofrimento 8}"
+  "de": "Leid 8",
+  "en": "Suffering 8",
+  "es": "Sufrimiento 8",
+  "fr": "Souffrance 8",
+  "pt": "Sofrimento 8"
  },
  "624": {
-  "de": "{spell,24150,1::Leid 9}",
-  "en": "{spell,24150,1::Suffering 9}",
-  "es": "{spell,24150,1::Sufrimiento 9}",
-  "fr": "{spell,24150,1::Souffrance 9}",
-  "pt": "{spell,24150,1::Sofrimento 9}"
+  "de": "Leid 9",
+  "en": "Suffering 9",
+  "es": "Sufrimiento 9",
+  "fr": "Souffrance 9",
+  "pt": "Sofrimento 9"
  },
  "625": {
-  "de": "{spell,24150,1::Leid 10}",
-  "en": "{spell,24150,1::Suffering 10}",
-  "es": "{spell,24150,1::Sufrimiento 10}",
-  "fr": "{spell,24150,1::Souffrance 10}",
-  "pt": "{spell,24150,1::Sofrimento 10}"
+  "de": "Leid 10",
+  "en": "Suffering 10",
+  "es": "Sufrimiento 10",
+  "fr": "Souffrance 10",
+  "pt": "Sofrimento 10"
  },
  "662": {
   "de": "Verheerender Pfeil III",
@@ -2639,11 +2639,11 @@
   "pt": "Gravidade"
  },
  "707": {
-  "de": "{spell,24510,1::1 Telefrag verbraucht}",
-  "en": "{spell,24510,1::1 Telefrag consumed}",
-  "es": "{spell,24510,1::1 telefrag consumido}",
-  "fr": "{spell,24510,1::1 Téléfrag consommé}",
-  "pt": "{spell,24510,1::1 Telefrag consumido}"
+  "de": "1 Telefrag verbraucht",
+  "en": "1 Telefrag consumed",
+  "es": "1 telefrag consumido",
+  "fr": "1 Téléfrag consommé",
+  "pt": "1 Telefrag consumido"
  },
  "713": {
   "de": "Infiziert III",
@@ -2779,11 +2779,11 @@
   "pt": "Estado Genérico Chumbo Grosso 05"
  },
  "92": {
-  "de": "{spell,24182,1::Kaboom}",
-  "en": "{spell,24182,1::Kaboom}",
-  "es": "{spell,24182,1::Kabúm}",
-  "fr": "{spell,24182,1::Kaboom}",
-  "pt": "{spell,24182,1::Kaboom}"
+  "de": "Kaboom",
+  "en": "Kaboom",
+  "es": "Kabúm",
+  "fr": "Kaboom",
+  "pt": "Kaboom"
  },
  "920": {
   "de": "Generischer Zustand Schrotladung 06",

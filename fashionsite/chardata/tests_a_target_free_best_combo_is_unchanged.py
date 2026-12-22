@@ -15,7 +15,7 @@ from fashionistapulp.structure import get_structure, set_current_game_version
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta')
 
 FIELDS = {'ap_available', 'ap_given_back', 'ap_used', 'buff_note', 'can_push', 'casts', 'conditional',
-          'crit_failure_note', 'item_effects_note', 'later', 'later_total', 'melee_note',
+          'crit_failure_note', 'hand_note', 'item_effects_note', 'later', 'later_total', 'melee_note',
           'pushback', 'rank_note', 'reach', 'reach_note', 'start', 'target_states', 'total',
           'without_buffs_note'}
 

@@ -112,7 +112,7 @@ def _process_parameters(sets_params):
 
 def _buffs_by_char(builds, game_version):
     """Each compared build has its own class, so its own self-buffs."""
-    return {build.pk: compute_full_buff_stats(build.char, game_version)
+    return {build.pk: compute_full_buff_stats(build.char, game_version, build.solution.get_stats_total())
             for build in builds}
 
 
@@ -329,7 +329,8 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
                                           first_combo.get('rank_note'),
                                           melee_note,
                                           effects_note,
-                                          first_combo.get('crit_failure_note'))
+                                          first_combo.get('crit_failure_note'),
+                                          *dict.fromkeys(combo.get('hand_note') for combo in combos))
                         if part)
         if target is not None:
             note = ' '.join(part for part in (note,) + _target_notes(

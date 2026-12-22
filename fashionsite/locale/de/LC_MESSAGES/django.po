@@ -11715,6 +11715,10 @@ msgstr "Diese Werte stammen aus %(game)s, außer wo die Dateien der Beta sie än
 msgid "Your builds on %(game)s"
 msgstr "Deine Builds auf %(game)s"
 
+#, python-format
+msgid "Not counted, the cards in hand are random: %(spells)s."
+msgstr "Nicht mitgerechnet, die Karten auf der Hand sind zufällig: %(spells)s."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."
 

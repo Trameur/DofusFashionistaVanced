@@ -21,7 +21,7 @@ FIELDS = ('version', 'revision', 'verified_on_tag', 'enabled_stages', 'order', '
           'crit_flat_on_crit_only', 'pvp_lines', 'best_element_considers_target',
           'steal_heal_share', 'heal_stages', 'base_erosion_percent', 'shield_rules',
           'melee_rule', 'monster_keyword_meanings', 'sources')
-OPTIONAL_FIELDS = ('dealt_multipliers', 'melee_ranged_received', 'percent_cap')
+OPTIONAL_FIELDS = ('dealt_multipliers', 'melee_ranged_received', 'weapon_received', 'percent_cap')
 UNSOURCED_FIELDS = ('version', 'revision', 'verified_on_tag', 'enabled_stages',
                     'tolerance_per_hit', 'sources')
 DEALT_KINDS = ('spell_or_weapon', 'final_damage')
@@ -125,6 +125,10 @@ class RuleSet(object):
         """Where the target's received % melee or ranged sits in stage R, the dealt one following the spell or weapon %; None when the version counts neither."""
         return self._record.get('melee_ranged_received')
 
+    def weapon_received(self):
+        """Where the target's received % weapon sits in stage R, ahead of its melee or ranged one; None when the version does not count it."""
+        return self._record.get('weapon_received')
+
     def percent_cap(self, is_player):
         """The record's cap on the % resistance a hit meets, None when the record sets none."""
         cap = (self._record.get('percent_cap') or {}).get('player' if is_player else 'non_player')
@@ -195,6 +199,7 @@ def check_record(record):
         raise RecordError('PvP lines of their own stage need stage V')
     _check_dealt(record, stages)
     _check_melee_ranged(record, stages)
+    _check_weapon_received(record, stages)
     _check_percent_cap(record)
     for field in FIELDS + OPTIONAL_FIELDS:
         if field not in record or field in UNSOURCED_FIELDS or _is_unknown(record[field]):
@@ -228,6 +233,16 @@ def _check_melee_ranged(record, stages):
         raise RecordError('melee_ranged_received: %r' % place)
     if 'R' not in stages or record['melee_rule'] == UNKNOWN:
         raise RecordError('melee_ranged_received needs stage R and a melee_rule')
+
+
+def _check_weapon_received(record, stages):
+    place = record.get('weapon_received')
+    if place is None:
+        return
+    if place not in RECEIVED_PLACES:
+        raise RecordError('weapon_received: %r' % place)
+    if 'R' not in stages:
+        raise RecordError('weapon_received needs stage R')
 
 
 def _check_percent_cap(record):

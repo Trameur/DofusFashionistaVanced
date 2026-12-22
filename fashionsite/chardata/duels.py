@@ -74,7 +74,7 @@ def their_turn(char, solution, target, game_version, pushback=False):
             'turns': turns_field(combo['turns_to_take'], on_you=True),
             'casts': [{field: cast[field] for field in REVERSE_CAST_FIELDS}
                       for cast in combo['casts']],
-            'not_counted': combo['not_counted'],
+            'not_counted': combo['not_counted'] + [note for note in (combo.get('hand_note'),) if note],
             'saved': _saved(protected, combo['total'], combo.get('same_casts_on'))}
 
 

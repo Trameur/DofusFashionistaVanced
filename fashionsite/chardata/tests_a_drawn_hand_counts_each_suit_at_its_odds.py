@@ -177,7 +177,7 @@ class TheSpellTableListsEachSuitTests(_InEachVersion):
         if node is None:
             self.skipTest('node is not installed')
         with open(os.path.join(TEMPLATES, 'spells.html'), encoding='utf-8') as handle:
-            source = re.search(r'^[ ]*function getHits\b.*?(?=^[ ]*function appendDamageTakenRows\b)',
+            source = re.search(r'^[ ]*function membersOfFaces\b.*?(?=^[ ]*function appendDamageTakenRows\b)',
                                handle.read(), re.S | re.M).group(0)
         for version in self.each_version():
             digest = _create_spell_web_digest(self.bluff(version).spell, version, 200)

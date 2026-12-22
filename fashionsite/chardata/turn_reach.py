@@ -144,6 +144,13 @@ def received_at_reach(stats, target):
     return target.received[0 if reach == MELEE else 1]
 
 
+def weapon_resisted(target):
+    """The % a build target resists on a weapon hit, 0 when its version does not count it."""
+    if not target.received or load_rules(target.version).weapon_received() is None:
+        return 0
+    return target.received[2]
+
+
 def range_of(stats):
     """The range stat of a set of stats, 0 when it has none."""
     getter = getattr(stats, 'get', None)

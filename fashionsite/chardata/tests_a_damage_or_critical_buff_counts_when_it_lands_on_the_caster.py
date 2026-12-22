@@ -36,16 +36,19 @@ CASTER_BUFFS = {
 CASTER_BUFFS['beta'] = CASTER_BUFFS['dofus3']
 
 # Roulette, Wheel of Fortune and Short-Circuit buff allies or enemies, Heads or Tails only in
-# the tooltip, Yahtzee rolls its value; Piercing Shots, Vendetta, Telluric Blade, Turbine and
-# the Dofus 2 Plot give it to the targeted ally
+# the tooltip, Yahtzee rolls its value; Vendetta, Telluric Blade, Turbine and the Dofus 2 Plot
+# give it to the targeted ally
 ELSEWHERE = {
     'dofus3': (12840, 12863, 13872, 12841, 29680),
-    'dofus2': (12840, 12863, 13872, 12841, 29680, 13066, 23510, 13715, 13874, 14741),
+    'dofus2': (12840, 12863, 13872, 12841, 29680, 23510, 13715, 13874, 14741),
 }
 ELSEWHERE['beta'] = ELSEWHERE['dofus3']
 
 DIVINE_SWORD = 13110
+KRAPS = 12883
 POWERFUL_SHOTS = 32466
+PIERCING_SHOTS = 13066
+PIERCING_SHOTS_VARIANT = 13052
 
 _STATS = {'str': 100, 'int': 0, 'cha': 0, 'agi': 100, 'pow': 0, 'dam': 0, 'cridam': 0,
           'heals': 0, 'perspedam': 0, 'perweadam': 0, 'permedam': 0, 'perrandam': 0,
@@ -77,8 +80,9 @@ def _row(characteristic, mask='C', low=10, high=0, flags=79):
                                 'bonus_type': 1, 'description': {'en': label}}}
 
 
-def _buff_rows(*effects):
-    spell = {'ankama_id': 99001, 'levels': [{'effects': list(effects), 'critical_effects': []}]}
+def _buff_rows(*effects, reach=None):
+    spell = {'ankama_id': 99001, 'levels': [{'effects': list(effects), 'critical_effects': [],
+                                             'range': {'min': reach, 'max': 6}}]}
     return [(row['token'], row['normal'])
             for row in _generator()._extract_stat_buff_rows(spell, 1)]
 
@@ -102,6 +106,16 @@ class TheGeneratorReadsACasterDamageOrCriticalRowTests(SimpleTestCase):
             with self.subTest(mask=mask):
                 self.assertEqual([], _buff_rows(_row(DAMAGE, mask=mask)))
                 self.assertEqual([], _buff_rows(_row(CRITICAL, mask=mask)))
+
+    def test_a_row_for_any_fighter_is_a_buff_when_the_spell_can_target_its_caster(self):
+        for characteristic, token in ((DAMAGE, 'buff_dam'), (CRITICAL, 'buff_ch')):
+            row = _row(characteristic, mask='a,A')
+            with self.subTest(token=token):
+                self.assertEqual([(token, ['10'])], _buff_rows(row, reach=0))
+                self.assertEqual([], _buff_rows(row, reach=1))
+                self.assertEqual([], _buff_rows(dict(row, random=50.0), reach=0))
+                for mask in ('a', 'A', 'g,A', 'a,A,F5835', 'a,A,*E5488'):
+                    self.assertEqual([], _buff_rows(_row(characteristic, mask=mask), reach=0))
 
     def test_a_row_only_the_tooltip_shows_is_no_buff(self):
         self.assertTrue(_generator()._client_only(_row(CRITICAL, flags=95)))
@@ -157,6 +171,61 @@ class TheTurnCountsTheCasterBuffsTests(SimpleTestCase):
                 with self.subTest(version=version, grade=grade):
                     self.assertEqual(critical,
                                      Castable(spell, grade, crit=False).buff_deltas(1)['ch'])
+
+
+class Dofus2PiercingShotsTests(SimpleTestCase):
+
+    def test_it_gives_its_caster_the_damage_the_critical_rate_and_the_critical_damage(self):
+        ((spell,), (variant,)) = (_spells('dofus2', spell_id) for spell_id in (PIERCING_SHOTS, PIERCING_SHOTS_VARIANT))
+        self.assertEqual(['buff_dam', 'buff_ch', 'buff_cridam'], spell.effects.elements)
+        self.assertEqual([[60], [15], [30]], [_per_rank(spell.effects.non_crit_ranges, row) for row in range(3)])
+        self.assertEqual([[70], [17], [35]], [_per_rank(spell.effects.crit_ranges, row) for row in range(3)])
+        self.assertEqual((2, variant.name), spell.is_linked)
+        self.assertEqual((1, spell.name), variant.is_linked)
+
+    def test_the_hit_cast_after_it_gains_its_values(self):
+        _in_version(self, 'dofus2')
+        (spell,) = _spells('dofus2', PIERCING_SHOTS)
+        shots = Castable(spell, 0, crit=False)
+        self.assertEqual({'dam': 60, 'ch': 15, 'cridam': 30}, shots.buff_deltas(1))
+        (hit,) = _spells('dofus2', DIVINE_SWORD)
+        cast = Castable(hit, 0, crit=False)
+        ap = shots.cost + cast.cost
+        for stats, gained in ((dict(_STATS, ch=0), None), (dict(_STATS, ch=100), 90)):
+            alone, _order = best_turn(stats, [cast], cast.cost, game_version='dofus2', caster_level=200)
+            total, order = best_turn(stats, [shots, cast], ap, game_version='dofus2', caster_level=200)
+            with self.subTest(critical=stats['ch']):
+                self.assertEqual([spell.name, hit.name], [name for name, _damage in order])
+                if gained is None:
+                    self.assertGreater(total - alone, 60)
+                else:
+                    self.assertAlmostEqual(gained, total - alone)
+
+
+class ARolledCriticalDamageCountsAtItsMeanTests(SimpleTestCase):
+
+    def test_kraps_keeps_its_roll_and_gives_its_mean(self):
+        for version in MODERN + ('dofus2',):
+            (spell,) = _spells(version, KRAPS)
+            row = spell.effects.elements.index('buff_cridam')
+            with self.subTest(version=version):
+                self.assertEqual({(28, 30)}, {(rank.min_dam, rank.max_dam)
+                                              for rank in spell.effects.non_crit_ranges[row]})
+                self.assertEqual({34}, set(_per_rank(spell.effects.crit_ranges, row)))
+                self.assertEqual(29, Castable(spell, 0, crit=False).buff_deltas(1)['cridam'])
+
+    def test_it_raises_the_next_cast_by_its_mean_times_the_critical_chance(self):
+        for version in MODERN + ('dofus2',):
+            _in_version(self, version)
+            (spell,) = _spells(version, KRAPS)
+            cast = Castable(spell, 0, crit=False)
+            base = cast.crit_rate / 100.0
+            for critical, chance in ((0, base), (100, 1.0)):
+                _total, order = best_turn(dict(_STATS, ch=critical), [cast], 2 * cast.cost,
+                                          game_version=version, caster_level=200)
+                with self.subTest(version=version, critical=critical):
+                    self.assertEqual(2, len(order))
+                    self.assertAlmostEqual(29 * chance, order[1][1] - order[0][1])
 
 
 class TheSpellsPageNamesEveryBuffTests(SimpleTestCase):

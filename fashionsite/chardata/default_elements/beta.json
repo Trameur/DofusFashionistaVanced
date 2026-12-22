@@ -31,8 +31,8 @@
    "50": {"element": "int", "inputs": "fcae6f4c26a5", "turns": {"agi": 256.3, "cha": 229.6, "int": 263.9, "str": 260.0}},
    "100": {"element": "agi", "inputs": "f47fe2ddeef0", "turns": {"agi": 560.2, "cha": 513.8, "int": 531.8, "str": 529.5}},
    "150": {"element": "agi", "inputs": "67d5475d24d6", "turns": {"agi": 1011.1, "cha": 825.8, "int": 935.1, "str": 979.3}},
-   "180": {"element": "int", "inputs": "fbff243101d7", "turns": {"agi": 1289.4, "cha": 1278.2, "int": 1340.1, "str": 1335.1}},
-   "200": {"element": "str", "inputs": "42cb3ebaeedb", "turns": {"agi": 1793.4, "cha": 1713.1, "int": 1813.5, "str": 1848.7}}
+   "180": {"element": "int", "inputs": "96fb1ab47e3f", "turns": {"agi": 1289.4, "cha": 1296.3, "int": 1340.1, "str": 1335.1}},
+   "200": {"element": "str", "inputs": "41be2cd1270f", "turns": {"agi": 1793.4, "cha": 1735.8, "int": 1813.5, "str": 1848.7}}
   },
   "Eliotrope": {
    "20": {"element": "str", "inputs": "f4a1cf661da7", "turns": {"agi": 155.7, "cha": 156.9, "int": 155.7, "str": 166.1}},
@@ -77,10 +77,10 @@
   "Forgelance": {
    "20": {"element": "int", "inputs": "aa2502cbc9e1", "turns": {"agi": 162.6, "cha": 158.5, "int": 176.8, "str": 167.5}},
    "50": {"element": "str", "inputs": "c2c8a0dfafe5", "turns": {"agi": 247.9, "cha": 248.7, "int": 247.9, "str": 249.5}},
-   "100": {"element": "str", "inputs": "cb54e771d404", "turns": {"agi": 545.1, "cha": 542.0, "int": 538.0, "str": 557.1}},
-   "150": {"element": "cha", "inputs": "8102188c0983", "turns": {"agi": 1011.4, "cha": 1014.1, "int": 996.9, "str": 986.0}},
-   "180": {"element": "str", "inputs": "e5b9d1cab5e1", "turns": {"agi": 1379.2, "cha": 1355.2, "int": 1313.2, "str": 1414.1}},
-   "200": {"element": "str", "inputs": "6f56d247c9cd", "turns": {"agi": 1825.3, "cha": 1795.0, "int": 1863.5, "str": 1872.4}}
+   "100": {"element": "str", "inputs": "d16e227fc93f", "turns": {"agi": 545.1, "cha": 542.0, "int": 538.0, "str": 557.1}},
+   "150": {"element": "cha", "inputs": "5f7d98699e4e", "turns": {"agi": 1011.4, "cha": 1014.1, "int": 996.9, "str": 986.0}},
+   "180": {"element": "str", "inputs": "2d9e2ee201a9", "turns": {"agi": 1379.2, "cha": 1355.2, "int": 1313.2, "str": 1414.1}},
+   "200": {"element": "str", "inputs": "270b5bb1b6f3", "turns": {"agi": 1825.3, "cha": 1795.0, "int": 1863.5, "str": 1872.4}}
   },
   "Huppermage": {
    "20": {"element": "agi", "inputs": "b17ecbb53509", "turns": {"agi": 201.4, "cha": 195.4, "int": 184.0, "str": 194.9}},

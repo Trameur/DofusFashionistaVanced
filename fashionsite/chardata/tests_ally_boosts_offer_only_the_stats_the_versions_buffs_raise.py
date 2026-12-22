@@ -4,10 +4,12 @@ import json
 from unittest import mock
 
 from django.test import RequestFactory, SimpleTestCase
+from django.utils import translation
 
 from chardata import spell_combo, spells_view
 from chardata.spell_combo import (BOOST_LIMIT, DAMAGE_READ_STATS, Castable, boostable_stats,
                                   get_damage_spells_for_version, read_boosts)
+from fashionistapulp.structure import get_structure, set_current_game_version
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 
@@ -46,12 +48,42 @@ class TheOfferedStatsTests(SimpleTestCase):
 
     def test_the_offer_follows_the_version_and_is_not_one_list_for_all(self):
         offers = {version: boostable_stats(version) for version in VERSIONS}
-        self.assertIn('cridam', offers['touch'])
-        self.assertNotIn('cridam', offers['dofus3'])
+        for version in ('dofus3', 'beta', 'dofus2', 'touch'):
+            self.assertIn('cridam', offers[version])
         self.assertIn('final', offers['dofus3'])
         self.assertNotIn('final', offers['touch'])
         self.assertNotIn('cridam', offers['retro'])
         self.assertGreater(len({offers[version] for version in VERSIONS}), 2)
+
+
+class TheCriticalDamageBoostTests(SimpleTestCase):
+
+    def test_it_is_named_in_five_languages_and_kept_when_posted(self):
+        names = {'en': 'Critical Damage', 'fr': 'Dommages Critiques', 'es': 'Daños Críticos',
+                 'pt': 'Danos Críticos', 'de': 'Kritischer Schaden'}
+        for version in ('dofus3', 'beta', 'dofus2'):
+            for language, name in names.items():
+                with self.subTest(version=version, language=language), translation.override(language):
+                    self.assertEqual([name], [str(field['label']) for field in spells_view.boost_fields(version)
+                                              if field['stat'] == 'cridam'])
+            self.assertEqual({'cridam': 29}, read_boosts(version, {'cridam': 29}))
+
+    def test_a_ticked_kraps_is_not_given_again_by_its_cast(self):
+        self.addCleanup(set_current_game_version, 'dofus3')
+        for version in ('dofus3', 'beta', 'dofus2'):
+            set_current_game_version(version)
+            stats = {stat.key: 0 for stat in get_structure(version).get_stats_list()}
+            stats['ch'] = 100
+            kraps = next(spell for spell in spell_combo.castable_spells('Ecaflip', 200, version)
+                         if spell.spell_id == 12883)
+            ticked = spell_combo.buffs_in_force('Ecaflip', 200, version, {kraps.name: 'n1'}, stats=stats)
+            self.assertEqual({'cridam': 29}, {stat: value for stat, value in ticked.items() if value})
+            raised = dict(stats, cridam=stats['cridam'] + 29)
+            _total, order = spell_combo.best_turn(raised, [kraps], 2 * kraps.cost, standing={kraps.name: 1},
+                                                  game_version=version, caster_level=200)
+            with self.subTest(version=version):
+                self.assertEqual(2, len(order))
+                self.assertAlmostEqual(order[0][1], order[1][1])
 
 
 class AReadBoostTests(SimpleTestCase):

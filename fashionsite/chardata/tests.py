@@ -19999,11 +19999,11 @@ class SpellComboTests(SimpleTestCase):
                             'es': 'telefrag', 'pt': 'telefrag',
                             'de': 'telefra'},
             'telefrag_ends': {
-                'en': 'upon leaving the {spell,24510,1::telefrag',
-                'fr': "en sortie d'état {spell,24510,1::téléfrag",
-                'es': 'al salir del estado {spell,24510,1::telefrag',
-                'pt': 'na saída do estado {spell,24510,1::telefrag',
-                'de': 'am ende des zustands „{spell,24510,1::telefrag'},
+                'en': 'upon leaving the telefrag',
+                'fr': "en sortie d'état téléfrag",
+                'es': 'al salir del estado telefrag',
+                'pt': 'na saída do estado telefrag',
+                'de': 'am ende des zustands „telefrag'},
             'on_ally': {'en': 'on allies', 'fr': 'sur les alliés',
                         'es': 'en los aliados', 'pt': 'nos aliados',
                         'de': 'bei verbündeten'},
@@ -21082,7 +21082,7 @@ class SpellReferenceTests(TestCase):
                 for spell in bucket:
                     for label, _indexes in (
                             spell.get_effects_digest().aggregates or []):
-                        match = re.match(r'^State (.+)$', label or '')
+                        match = re.match(r'^State (.+?)(?: - .+)?$', label or '')
                         if not match:
                             continue
                         for part in match.group(1).split(','):

@@ -371,8 +371,8 @@ class TheLateAndWaitingRowsGetTheItemOnceTests(SimpleTestCase):
                 game_version='dofus3')
                 if name == noa.name and trigger == 'pushback')
 
-        self.assertAlmostEqual((26 + 29) / 2.0, waiting(None))
-        self.assertAlmostEqual((26 + 30 + 29 + 30) / 2.0, waiting(
+        self.assertAlmostEqual((28 + 31) / 2.0, waiting(None))
+        self.assertAlmostEqual((28 + 30 + 31 + 30) / 2.0, waiting(
             {NOA: [SpellModifier('damage', 30, 'Test')]}))
 
 

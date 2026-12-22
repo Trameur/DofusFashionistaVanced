@@ -19689,11 +19689,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Luftrune, verursacht Luftschaden und wirkt den Zustand „Luft“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Luftrune, verursacht Luftschaden und wirkt den Zustand „Luft“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar combinações elementares."
    },
    "id": 13669,
    "kind": {
@@ -19757,11 +19757,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Erdrune, verursacht Erdschaden und wirkt den Zustand „Erde“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de tierra, ocasiona daños de tierra y aplica el estado Tierra.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Erdrune, verursacht Erdschaden und wirkt den Zustand „Erde“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de tierra, ocasiona daños de tierra y aplica el estado Tierra.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar combinações elementares."
    },
    "id": 13668,
    "kind": {
@@ -19854,11 +19854,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Feuerrune, verursacht Feuerschaden und wirkt den Zustand „Feuer“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Fire rune, inflicts Fire damage, and applies the Fire state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de fuego, ocasiona daños de fuego y aplica el estado Fuego.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Feu, occasionne des dommages Feu et applique l'état Feu.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de fogo, inflige danos de fogo e aplica o estado Fogo.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Feuerrune, verursacht Feuerschaden und wirkt den Zustand „Feuer“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Fire rune, inflicts Fire damage, and applies the Fire state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de fuego, ocasiona daños de fuego y aplica el estado Fuego.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Feu, occasionne des dommages Feu et applique l'état Feu.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de fogo, inflige danos de fogo e aplica o estado Fogo.\n\nPode gerar combinações elementares."
    },
    "id": 13666,
    "kind": {
@@ -19922,11 +19922,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Wasserrune, verursacht Wasserschaden und wirkt den Zustand „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Water rune, inflicts Water damage, and applies the Water state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de agua, ocasiona daños de agua y aplica el estado Agua.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Eau, occasionne des dommages Eau et applique l'état Eau.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de água, inflige danos de água e aplica o estado Água.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Wasserrune, verursacht Wasserschaden und wirkt den Zustand „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Water rune, inflicts Water damage, and applies the Water state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de agua, ocasiona daños de agua y aplica el estado Agua.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Eau, occasionne des dommages Eau et applique l'état Eau.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de água, inflige danos de água e aplica o estado Água.\n\nPode gerar combinações elementares."
    },
    "id": 13667,
    "kind": {
@@ -19990,11 +19990,11 @@
     0
    ],
    "description": {
-    "de": "Aktiviert alle Runen des Zaubernden im Besitz eines Gegners:\n• Fügt Gegnern Schaden im Element der Rune zu.\n• Erhöht pro getroffenem Gegner die Eigenschaften des Zaubernden je nach Element der Rune.\n• Wirkt den Elementarzustand der Rune.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Triggers all of the caster's runes that are occupied by an enemy:\n• Inflicts damage on enemies in the rune's element.\n• Increases the caster's characteristics based on the rune's element for each enemy hit.\n• Applies the rune's elemental state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Activa todas las runas del lanzador ocupadas por un enemigo:\n• Ocasiona daños a los enemigos en el elemento de la runa.\n• Aumenta las características del lanzador según el elemento de la runa por enemigo alcanzado.\n• Aplica el estado elemental de la runa.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Déclenche toutes les runes du lanceur occupées par un ennemi :\n• Occasionne des dommages aux ennemis dans l'élément de la rune.\n• Augmente les caractéristiques du lanceur selon l'élément de la rune par ennemi touché.\n• Applique l'état élémentaire de la rune.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Aciona todas as runas do lançador ocupadas por um inimigo:\n• Inflige danos aos inimigos no elemento da runa.\n• Aumenta as características do lançador de acordo com o elemento da runa por inimigo afetado.\n• Aplica o estado elementar da runa.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Aktiviert alle Runen des Zaubernden im Besitz eines Gegners:\n• Fügt Gegnern Schaden im Element der Rune zu.\n• Erhöht pro getroffenem Gegner die Eigenschaften des Zaubernden je nach Element der Rune.\n• Wirkt den Elementarzustand der Rune.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Triggers all of the caster's runes that are occupied by an enemy:\n• Inflicts damage on enemies in the rune's element.\n• Increases the caster's characteristics based on the rune's element for each enemy hit.\n• Applies the rune's elemental state.\n\nCan generate elemental combinations.",
+    "es": "Activa todas las runas del lanzador ocupadas por un enemigo:\n• Ocasiona daños a los enemigos en el elemento de la runa.\n• Aumenta las características del lanzador según el elemento de la runa por enemigo alcanzado.\n• Aplica el estado elemental de la runa.\n\nPuede generar combinaciones elementales.",
+    "fr": "Déclenche toutes les runes du lanceur occupées par un ennemi :\n• Occasionne des dommages aux ennemis dans l'élément de la rune.\n• Augmente les caractéristiques du lanceur selon l'élément de la rune par ennemi touché.\n• Applique l'état élémentaire de la rune.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Aciona todas as runas do lançador ocupadas por um inimigo:\n• Inflige danos aos inimigos no elemento da runa.\n• Aumenta as características do lançador de acordo com o elemento da runa por inimigo afetado.\n• Aplica o estado elementar da runa.\n\nPode gerar combinações elementares."
    },
    "id": 13670,
    "kind": {
@@ -20149,11 +20149,11 @@
     25
    ],
    "description": {
-    "de": "Platziert Erdrunen, entzieht Lebenspunkte im Element Erde und wirkt den Zustand „Erde“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places Earth runes, steals HP in the Earth element, and applies the Earth state in an area of effect.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone runas de tierra, roba vida en el elemento tierra y aplica el estado Tierra en zona.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose des runes de Terre, vole de la vie dans l'élément Terre et applique l'état Terre en zone.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca runas de terra, rouba vida no elemento terra e aplica o estado Terra em zona.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert Erdrunen, entzieht Lebenspunkte im Element Erde und wirkt den Zustand „Erde“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places Earth runes, steals HP in the Earth element, and applies the Earth state in an area of effect.\n\nCan generate elemental combinations.",
+    "es": "Pone runas de tierra, roba vida en el elemento tierra y aplica el estado Tierra en zona.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose des runes de Terre, vole de la vie dans l'élément Terre et applique l'état Terre en zone.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca runas de terra, rouba vida no elemento terra e aplica o estado Terra em zona.\n\nPode gerar combinações elementares."
    },
    "id": 13674,
    "kind": {
@@ -20246,11 +20246,11 @@
     25
    ],
    "description": {
-    "de": "Platziert Luftrunen, entzieht Lebenspunkte im Element Luft und wirkt den Zustand „Luft“.\nHat keine Wirkung auf den Zaubernden.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places Air runes, steals HP in the Air element, and applies the Air state in an area of effect.\nDoes not affect the caster.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone runas de aire, roba vida en el elemento aire y aplica el estado Aire en zona.\nNo afecta al lanzador.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose des runes d'Air, vole de la vie dans l'élément Air et applique l'état Air en zone.\nN'affecte pas le lanceur.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca runas de ar, rouba vida no elemento ar e aplica o estado Ar em zona.\nNão afeta o lançador.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert Luftrunen, entzieht Lebenspunkte im Element Luft und wirkt den Zustand „Luft“.\nHat keine Wirkung auf den Zaubernden.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places Air runes, steals HP in the Air element, and applies the Air state in an area of effect.\nDoes not affect the caster.\n\nCan generate elemental combinations.",
+    "es": "Pone runas de aire, roba vida en el elemento aire y aplica el estado Aire en zona.\nNo afecta al lanzador.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose des runes d'Air, vole de la vie dans l'élément Air et applique l'état Air en zone.\nN'affecte pas le lanceur.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca runas de ar, rouba vida no elemento ar e aplica o estado Ar em zona.\nNão afeta o lançador.\n\nPode gerar combinações elementares."
    },
    "id": 13678,
    "kind": {
@@ -20431,11 +20431,11 @@
     25
    ],
    "description": {
-    "de": "Platziert Feuerrunen, entzieht Lebenspunkte im Element Feuer und wirkt den Zustand „Feuer“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places Fire runes, steals HP in the Fire element, and applies the Fire state in an area of effect.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone runas de fuego, roba vida en el elemento fuego y aplica el estado Fuego en zona.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose des runes de Feu, vole de la vie dans l'élément Feu et applique l'état Feu en zone.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca runas de fogo, rouba vida no elemento fogo e aplica o estado Fogo em zona.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert Feuerrunen, entzieht Lebenspunkte im Element Feuer und wirkt den Zustand „Feuer“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places Fire runes, steals HP in the Fire element, and applies the Fire state in an area of effect.\n\nCan generate elemental combinations.",
+    "es": "Pone runas de fuego, roba vida en el elemento fuego y aplica el estado Fuego en zona.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose des runes de Feu, vole de la vie dans l'élément Feu et applique l'état Feu en zone.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca runas de fogo, rouba vida no elemento fogo e aplica o estado Fogo em zona.\n\nPode gerar combinações elementares."
    },
    "id": 13680,
    "kind": {
@@ -20499,11 +20499,11 @@
     25
    ],
    "description": {
-    "de": "Platziert Wasserrunen, entzieht Lebenspunkte im Element Wasser und wirkt den Zustand „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places Water runes, steals HP in the Water element, and applies the Water state in an area of effect.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone runas de agua, roba vida en el elemento agua y aplica el estado Agua en zona.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose des runes d'Eau, vole de la vie dans l'élément Eau et applique l'état Eau en zone.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca runas de água, rouba vida no elemento água e aplica o estado Água em zona.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert Wasserrunen, entzieht Lebenspunkte im Element Wasser und wirkt den Zustand „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places Water runes, steals HP in the Water element, and applies the Water state in an area of effect.\n\nCan generate elemental combinations.",
+    "es": "Pone runas de agua, roba vida en el elemento agua y aplica el estado Agua en zona.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose des runes d'Eau, vole de la vie dans l'élément Eau et applique l'état Eau en zone.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca runas de água, rouba vida no elemento água e aplica o estado Água em zona.\n\nPode gerar combinações elementares."
    },
    "id": 13676,
    "kind": {
@@ -20625,11 +20625,11 @@
     3
    ],
    "description": {
-    "de": "Erhöht die Resistenzen des ausgewählten Verbündeten und versetzt ihn in den Zustand „Elementar-Schild“:\n• Falls das Ziel Schaden erleidet, wird die Resistenz gegen das Angriffselement verringert und der gegnerische Angreifer in den Zustand des Elements versetzt.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Increases the targeted ally's resistance and applies the Elemental Shield state on the ally:\n• If the target suffers damage, reduces the target's resistance in the element of the attack suffered and applies the state of that element to the enemy attacker.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Aumenta las resistencias del aliado objetivo y le aplica el estado Escudo Elemental:\n• Si el objetivo sufre daños, reduce las resistencias al elemento del ataque sufrido y aplica el estado de este elemento a su atacante enemigo.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Augmente les résistances de l'allié ciblé et lui applique l'état Bouclier Élémentaire :\n• Si la cible subit des dommages, réduit ses résistances à l'élément de l'attaque subie et applique l'état de cet élément sur son attaquant ennemi.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Aumenta as resistências do aliado visado e aplica o estado Escudo Elementar:\n• Se o alvo sofrer danos, reduz as resistências ao elemento do ataque sofrido e aplica o estado desse elemento ao atacante inimigo.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Erhöht die Resistenzen des ausgewählten Verbündeten und versetzt ihn in den Zustand „Elementar-Schild“:\n• Falls das Ziel Schaden erleidet, wird die Resistenz gegen das Angriffselement verringert und der gegnerische Angreifer in den Zustand des Elements versetzt.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Increases the targeted ally's resistance and applies the Elemental Shield state on the ally:\n• If the target suffers damage, reduces the target's resistance in the element of the attack suffered and applies the state of that element to the enemy attacker.\n\nCan generate elemental combinations.",
+    "es": "Aumenta las resistencias del aliado objetivo y le aplica el estado Escudo Elemental:\n• Si el objetivo sufre daños, reduce las resistencias al elemento del ataque sufrido y aplica el estado de este elemento a su atacante enemigo.\n\nPuede generar combinaciones elementales.",
+    "fr": "Augmente les résistances de l'allié ciblé et lui applique l'état Bouclier Élémentaire :\n• Si la cible subit des dommages, réduit ses résistances à l'élément de l'attaque subie et applique l'état de cet élément sur son attaquant ennemi.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Aumenta as resistências do aliado visado e aplica o estado Escudo Elementar:\n• Se o alvo sofrer danos, reduz as resistências ao elemento do ataque sofrido e aplica o estado desse elemento ao atacante inimigo.\n\nPode gerar combinações elementares."
    },
    "id": 13682,
    "kind": {
@@ -20683,11 +20683,11 @@
     15
    ],
    "description": {
-    "de": "Verringert die Wirkungsdauer beim Ziel, platziert eine Feuerrune, fügt Gegnern Feuerschaden zu und versetzt sie in die Zustände „Feuer“ und „Detonation“.\n\nDie Entzauberung ist nicht möglich, wenn sich das Ziel bereits im Zustand „Detonation“ befindet.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Reduces the duration of the target's effects, places a Fire rune, inflicts Fire damage on enemies, and applies the Fire state and the Deflagration state.\n\nThe unbewitchment cannot be applied if the target is already in the Deflagration state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Reduce la duración de los efectos del objetivo, pone una runa de fuego, ocasiona daños de fuego a los enemigos y aplica el estado Deflagración.\n\nEl desembrujo no se puede aplicar si el objetivo está ya bajo el estado Deflagración.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Réduit la durée des effets de la cible, pose une rune de Feu, occasionne des dommages Feu aux ennemis et applique l'état Feu et l'état Déflagration.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Déflagration.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Reduz a duração dos efeitos do alvo, coloca uma runa de fogo, inflige danos de fogo aos inimigos e aplica o estado Fogo e o estado Deflagração.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Deflagração.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Verringert die Wirkungsdauer beim Ziel, platziert eine Feuerrune, fügt Gegnern Feuerschaden zu und versetzt sie in die Zustände „Feuer“ und „Detonation“.\n\nDie Entzauberung ist nicht möglich, wenn sich das Ziel bereits im Zustand „Detonation“ befindet.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Reduces the duration of the target's effects, places a Fire rune, inflicts Fire damage on enemies, and applies the Fire state and the Deflagration state.\n\nThe unbewitchment cannot be applied if the target is already in the Deflagration state.\n\nCan generate elemental combinations.",
+    "es": "Reduce la duración de los efectos del objetivo, pone una runa de fuego, ocasiona daños de fuego a los enemigos y aplica el estado Deflagración.\n\nEl desembrujo no se puede aplicar si el objetivo está ya bajo el estado Deflagración.\n\nPuede generar combinaciones elementales.",
+    "fr": "Réduit la durée des effets de la cible, pose une rune de Feu, occasionne des dommages Feu aux ennemis et applique l'état Feu et l'état Déflagration.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Déflagration.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Reduz a duração dos efeitos do alvo, coloca uma runa de fogo, inflige danos de fogo aos inimigos e aplica o estado Fogo e o estado Deflagração.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Deflagração.\n\nPode gerar combinações elementares."
    },
    "id": 13681,
    "kind": {
@@ -20804,11 +20804,11 @@
     15
    ],
    "description": {
-    "de": "Zieht das Ziel heran, platziert eine Wasserrune, fügt Gegnern Wasserschaden zu und wirkt den Zustand „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Attracts the target, places a Water Rune, inflicts Water damage on enemies, and applies the Water state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Atrae al objetivo, pone una runa de agua, ocasiona daños de agua a los enemigos y aplica el estado Agua.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Attire la cible, pose une rune d'Eau, occasionne des dommages Eau aux ennemis et applique l'état Eau.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Atrai o alvo, coloca uma runa de água, inflige danos de água aos inimigos e aplica o estado Água.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Zieht das Ziel heran, platziert eine Wasserrune, fügt Gegnern Wasserschaden zu und wirkt den Zustand „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Attracts the target, places a Water Rune, inflicts Water damage on enemies, and applies the Water state.\n\nCan generate elemental combinations.",
+    "es": "Atrae al objetivo, pone una runa de agua, ocasiona daños de agua a los enemigos y aplica el estado Agua.\n\nPuede generar combinaciones elementales.",
+    "fr": "Attire la cible, pose une rune d'Eau, occasionne des dommages Eau aux ennemis et applique l'état Eau.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Atrai o alvo, coloca uma runa de água, inflige danos de água aos inimigos e aplica o estado Água.\n\nPode gerar combinações elementares."
    },
    "id": 13677,
    "kind": {
@@ -20924,11 +20924,11 @@
     1
    ],
    "description": {
-    "de": "Wirkt den Elementarzustand des anvisierten Gegners bei allen Gegnern in einem Umkreis von 3 Feldern um ihn herum.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Propagates the elemental state of the targeted enemy on all enemies in a 3-cell circle around the targeted enemy.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Propaga el estado elemental del enemigo objetivo a todos los enemigos en un círculo de 3 casillas alrededor de este.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Propage l'état élémentaire de l'ennemi ciblé sur tous les ennemis dans un cercle de 3 cases autour de lui.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Propaga o estado elementar do inimigo visado para todos os inimigos em um círculo de 3 células ao redor dele.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Wirkt den Elementarzustand des anvisierten Gegners bei allen Gegnern in einem Umkreis von 3 Feldern um ihn herum.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Propagates the elemental state of the targeted enemy on all enemies in a 3-cell circle around the targeted enemy.\n\nCan generate elemental combinations.",
+    "es": "Propaga el estado elemental del enemigo objetivo a todos los enemigos en un círculo de 3 casillas alrededor de este.\n\nPuede generar combinaciones elementales.",
+    "fr": "Propage l'état élémentaire de l'ennemi ciblé sur tous les ennemis dans un cercle de 3 cases autour de lui.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Propaga o estado elementar do inimigo visado para todos os inimigos em um círculo de 3 células ao redor dele.\n\nPode gerar combinações elementares."
    },
    "id": 13695,
    "kind": {
@@ -20998,11 +20998,11 @@
     15
    ],
    "description": {
-    "de": "Bei einem Verbündeten: Erhöht die Reichweite.\n\nBei einem Gegner: Verringert die Reichweite, platziert eine Luftrune, verursacht Luftschaden und wirkt den Zustand „Luft“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "On an ally: increases Range.\n\nOn an enemy: removes Range, places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "En un aliado: aumenta el alcance.\n\nEn un enemigo: retira alcance, pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Sur un allié : augmente la Portée.\n\nSur un ennemi : retire de la Portée, pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Em um aliado: aumenta o alcance.\n\nEm um inimigo: retira alcance, coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Bei einem Verbündeten: Erhöht die Reichweite.\n\nBei einem Gegner: Verringert die Reichweite, platziert eine Luftrune, verursacht Luftschaden und wirkt den Zustand „Luft“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "On an ally: increases Range.\n\nOn an enemy: removes Range, places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate elemental combinations.",
+    "es": "En un aliado: aumenta el alcance.\n\nEn un enemigo: retira alcance, pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar combinaciones elementales.",
+    "fr": "Sur un allié : augmente la Portée.\n\nSur un ennemi : retire de la Portée, pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Em um aliado: aumenta o alcance.\n\nEm um inimigo: retira alcance, coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar combinações elementares."
    },
    "id": 13679,
    "kind": {
@@ -21052,11 +21052,11 @@
     15
    ],
    "description": {
-    "de": "Stößt das Ziel zurück, platziert eine Erdrune, fügt Gegnern Erdschaden zu und wirkt den Zustand „Erde“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Repels the target, places an Earth rune, inflicts Earth damage on enemies, and applies the Earth state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Empuja al objetivo, pone una runa de tierra, ocasiona daños de tierra a los enemigos y aplica el estado Tierra.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Repousse la cible, pose une rune de Terre, occasionne des dommages Terre aux ennemis et applique l'état Terre.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Empurra o alvo, coloca uma runa de terra, inflige danos de terra aos inimigos e aplica o estado Terra.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Stößt das Ziel zurück, platziert eine Erdrune, fügt Gegnern Erdschaden zu und wirkt den Zustand „Erde“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Repels the target, places an Earth rune, inflicts Earth damage on enemies, and applies the Earth state.\n\nCan generate elemental combinations.",
+    "es": "Empuja al objetivo, pone una runa de tierra, ocasiona daños de tierra a los enemigos y aplica el estado Tierra.\n\nPuede generar combinaciones elementales.",
+    "fr": "Repousse la cible, pose une rune de Terre, occasionne des dommages Terre aux ennemis et applique l'état Terre.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Empurra o alvo, coloca uma runa de terra, inflige danos de terra aos inimigos e aplica o estado Terra.\n\nPode gerar combinações elementares."
    },
    "id": 13675,
    "kind": {
@@ -21252,11 +21252,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Wasserrune, verursacht Erd- und Wasserschaden und wirkt die Zustände „Erde“ und „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Water rune, inflicts Earth and Water damage, and applies the Earth and Water states.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de agua, ocasiona daños de tierra y agua y aplica los estados Tierra y Agua.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Eau, occasionne des dommages Terre et Eau et applique les états Terre et Eau.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de água, inflige danos de terra e água e aplica os estados Terra e Água.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Wasserrune, verursacht Erd- und Wasserschaden und wirkt die Zustände „Erde“ und „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Water rune, inflicts Earth and Water damage, and applies the Earth and Water states.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de agua, ocasiona daños de tierra y agua y aplica los estados Tierra y Agua.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Eau, occasionne des dommages Terre et Eau et applique les états Terre et Eau.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de água, inflige danos de terra e água e aplica os estados Terra e Água.\n\nPode gerar combinações elementares."
    },
    "id": 13709,
    "kind": {
@@ -21330,11 +21330,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Feuerrune, verursacht Wasser- und Feuerschaden und wirkt die Zustände „Wasser“ und „Feuer“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Fire rune, inflicts Water and Fire damage, and applies the Water and Fire states.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de fuego, ocasiona daños de agua y fuego y aplica los estados Agua y Fuego.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Feu, occasionne des dommages Eau et Feu et applique les états Eau et Feu.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de fogo, inflige danos de água e fogo e aplica os estados Água e Fogo.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Feuerrune, verursacht Wasser- und Feuerschaden und wirkt die Zustände „Wasser“ und „Feuer“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Fire rune, inflicts Water and Fire damage, and applies the Water and Fire states.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de fuego, ocasiona daños de agua y fuego y aplica los estados Agua y Fuego.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Feu, occasionne des dommages Eau et Feu et applique les états Eau et Feu.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de fogo, inflige danos de água e fogo e aplica os estados Água e Fogo.\n\nPode gerar combinações elementares."
    },
    "id": 13711,
    "kind": {
@@ -21388,11 +21388,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Erdrune, verursacht Luft- und Erdschaden und wirkt die Zustände „Luft“ und „Erde“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Earth rune, inflicts Air and Earth damage, and applies the Air and Earth states.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de tierra, ocasiona daños de aire y tierra y aplica los estados Aire y Tierra.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Terre, occasionne des dommages Air et Terre et applique les états Air et Terre.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de terra, inflige danos de ar e terra e aplica os estados Ar e Terra.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Erdrune, verursacht Luft- und Erdschaden und wirkt die Zustände „Luft“ und „Erde“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Earth rune, inflicts Air and Earth damage, and applies the Air and Earth states.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de tierra, ocasiona daños de aire y tierra y aplica los estados Aire y Tierra.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Terre, occasionne des dommages Air et Terre et applique les états Air et Terre.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de terra, inflige danos de ar e terra e aplica os estados Ar e Terra.\n\nPode gerar combinações elementares."
    },
    "id": 13708,
    "kind": {
@@ -21466,11 +21466,11 @@
     5
    ],
    "description": {
-    "de": "Platziert eine Luftrune, verursacht Feuer- und Luftschaden und wirkt die Zustände „Feuer“ und „Luft“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Air rune, inflicts Fire and Air damage, and applies the Fire and Air states.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de aire, ocasiona daños de fuego y aire y aplica los estados Fuego y Aire.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Air, occasionne des dommages Feu et Air et applique les états Feu et Air.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de ar, inflige danos de fogo e ar e aplica os estados Fogo e Ar.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Luftrune, verursacht Feuer- und Luftschaden und wirkt die Zustände „Feuer“ und „Luft“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Air rune, inflicts Fire and Air damage, and applies the Fire and Air states.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de aire, ocasiona daños de fuego y aire y aplica los estados Fuego y Aire.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Air, occasionne des dommages Feu et Air et applique les états Feu et Air.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de ar, inflige danos de fogo e ar e aplica os estados Fogo e Ar.\n\nPode gerar combinações elementares."
    },
    "id": 13712,
    "kind": {
@@ -21520,11 +21520,11 @@
     2
    ],
    "description": {
-    "de": "Löst die anvisierte Rune aus.\n\nFalls das Feld durch einen Gegner besetzt ist:\n• Fügt Gegnern Schaden im Element der Rune zu.\n• Erhöht die Eigenschaften des Zaubernden je nach Element der Rune.\n• Wirkt den Elementarzustand der Rune.\n\nBeschwört eine Elementar-Erscheinung und wirkt Bewegungseffekte, falls das Feld frei ist oder wird:\n• Erde: Stößt die Einheiten vom Zentrum in einem Umkreis von 3 Feldern um die Erscheinung zurück.\n• Feuer: Tauscht die Positionen des Zaubernden und der Erscheinung.\n• Wasser: Zieht die Einheiten zum Zentrum in einem Umkreis von 3 Feldern um die Erscheinung heran.\n• Luft: Teleportiert die Einheiten symmetrisch zur Erscheinung in einem Umkreis von 3 Feldern um sie herum.\n\nDie Erscheinung wird in der darauffolgenden Runde zerstört.\nBei ihrem Tod wirkt die Erscheinung im Umkreis von 3 Feldern um sie herum den Zustand ihres Elements.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Triggers the targeted rune.\n\nIf an enemy is on the cell:\n• Inflicts damage on enemies in the rune's element.\n• Increases the caster's characteristics based on the rune's element.\n• Applies the rune's elemental state.\n\nIf the cell is or becomes free, summons an Elemental Manifestation, applying the effects of the movement:\n• Earth: repels entities from the centre in a 3-cell circle around the Manifestation.\n• Fire: switches the positions of the caster and the Manifestation.\n• Water: attracts entities towards the centre in a 3-cell circle around the Manifestation.\n• Air: teleports entities symmetrically in relation to the Manifestation in a 3-cell circle around it.\n\nThe Manifestation is destroyed on the next turn.\nWhen it dies, the Manifestation applies its elemental state in a 3-cell circle around itself.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Activa la runa seleccionada.\n\nSi la casilla está ocupada por un enemigo:\n• Ocasiona daños a los enemigos en el elemento de la runa.\n• Aumenta las características del lanzador según el elemento de la runa.\n• Aplica el estado elemental de la runa.\n\nSi la casilla está o se queda vacía, invoca una Manifestación Elemental aplicando efectos de desplazamiento:\n• Tierra: empuja a las entidades desde el centro en un círculo de 3 casillas alrededor de la manifestación.\n• Fuego: intercambia las posiciones del lanzador y la manifestación.\n• Agua: atrae a las entidades hacia el centro en un círculo de 3 casillas alrededor de la manifestación.\n• Aire: teletransporta a las entidades simétricamente con respecto a la manifestación en un círculo de 3 casillas a su alrededor.\n\nLa manifestación es destruida en el siguiente turno.\nCuando muere, la manifestación aplica el estado de su elemento en un círculo de 3 casillas a su alrededor.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Déclenche la rune ciblée.\n\nSi la case est occupée par un ennemi :\n• Occasionne des dommages aux ennemis dans l'élément de la rune.\n• Augmente les caractéristiques du lanceur selon l'élément de la rune.\n• Applique l'état élémentaire de la rune.\n\nSi la case est ou devient libre, invoque une Manifestation Élémentaire en appliquant des effets de déplacement :\n• Terre : repousse les entités depuis le centre dans un cercle de 3 cases autour de la Manifestation.\n• Feu : échange les positions du lanceur et de la Manifestation.\n• Eau : attire les entités vers le centre dans un cercle de 3 cases autour de la Manifestation.\n• Air : téléporte les entités symétriquement par rapport à la Manifestation dans un cercle de 3 cases autour d'elle.\n\nLa Manifestation est détruite au prochain tour.\nÀ sa mort, la Manifestation applique l'état de son élément dans un cercle de 3 cases autour d'elle.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Aciona a runa visada.\n\nSe a célula estiver ocupada por um inimigo:\n• Inflige danos aos inimigos no elemento da runa.\n• Aumenta as características do lançador de acordo com o elemento da runa.\n• Aplica o estado elementar da runa.\n\nSe a célula estiver ou ficar livre, invoca uma Manifestação Elementar aplicando efeitos de deslocamento:\n• Terra: empurra as entidades a partir do centro em um círculo de 3 células ao redor da Manifestação.\n• Fogo: troca o lançador e a Manifestação de lugar.\n• Água: atrai as entidades para o centro em um círculo de 3 células ao redor da Manifestação.\n• Ar: teletransporta as entidades simetricamente em relação à Manifestação em um círculo de 3 células ao redor dela.\n\nA Manifestação é destruída no próximo turno.\nQuando morre, a Manifestação aplica o estado de seu elemento em um círculo de 3 células ao redor dela.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Löst die anvisierte Rune aus.\n\nFalls das Feld durch einen Gegner besetzt ist:\n• Fügt Gegnern Schaden im Element der Rune zu.\n• Erhöht die Eigenschaften des Zaubernden je nach Element der Rune.\n• Wirkt den Elementarzustand der Rune.\n\nBeschwört eine Elementar-Erscheinung und wirkt Bewegungseffekte, falls das Feld frei ist oder wird:\n• Erde: Stößt die Einheiten vom Zentrum in einem Umkreis von 3 Feldern um die Erscheinung zurück.\n• Feuer: Tauscht die Positionen des Zaubernden und der Erscheinung.\n• Wasser: Zieht die Einheiten zum Zentrum in einem Umkreis von 3 Feldern um die Erscheinung heran.\n• Luft: Teleportiert die Einheiten symmetrisch zur Erscheinung in einem Umkreis von 3 Feldern um sie herum.\n\nDie Erscheinung wird in der darauffolgenden Runde zerstört.\nBei ihrem Tod wirkt die Erscheinung im Umkreis von 3 Feldern um sie herum den Zustand ihres Elements.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Triggers the targeted rune.\n\nIf an enemy is on the cell:\n• Inflicts damage on enemies in the rune's element.\n• Increases the caster's characteristics based on the rune's element.\n• Applies the rune's elemental state.\n\nIf the cell is or becomes free, summons an Elemental Manifestation, applying the effects of the movement:\n• Earth: repels entities from the centre in a 3-cell circle around the Manifestation.\n• Fire: switches the positions of the caster and the Manifestation.\n• Water: attracts entities towards the centre in a 3-cell circle around the Manifestation.\n• Air: teleports entities symmetrically in relation to the Manifestation in a 3-cell circle around it.\n\nThe Manifestation is destroyed on the next turn.\nWhen it dies, the Manifestation applies its elemental state in a 3-cell circle around itself.\n\nCan generate elemental combinations.",
+    "es": "Activa la runa seleccionada.\n\nSi la casilla está ocupada por un enemigo:\n• Ocasiona daños a los enemigos en el elemento de la runa.\n• Aumenta las características del lanzador según el elemento de la runa.\n• Aplica el estado elemental de la runa.\n\nSi la casilla está o se queda vacía, invoca una Manifestación Elemental aplicando efectos de desplazamiento:\n• Tierra: empuja a las entidades desde el centro en un círculo de 3 casillas alrededor de la manifestación.\n• Fuego: intercambia las posiciones del lanzador y la manifestación.\n• Agua: atrae a las entidades hacia el centro en un círculo de 3 casillas alrededor de la manifestación.\n• Aire: teletransporta a las entidades simétricamente con respecto a la manifestación en un círculo de 3 casillas a su alrededor.\n\nLa manifestación es destruida en el siguiente turno.\nCuando muere, la manifestación aplica el estado de su elemento en un círculo de 3 casillas a su alrededor.\n\nPuede generar combinaciones elementales.",
+    "fr": "Déclenche la rune ciblée.\n\nSi la case est occupée par un ennemi :\n• Occasionne des dommages aux ennemis dans l'élément de la rune.\n• Augmente les caractéristiques du lanceur selon l'élément de la rune.\n• Applique l'état élémentaire de la rune.\n\nSi la case est ou devient libre, invoque une Manifestation Élémentaire en appliquant des effets de déplacement :\n• Terre : repousse les entités depuis le centre dans un cercle de 3 cases autour de la Manifestation.\n• Feu : échange les positions du lanceur et de la Manifestation.\n• Eau : attire les entités vers le centre dans un cercle de 3 cases autour de la Manifestation.\n• Air : téléporte les entités symétriquement par rapport à la Manifestation dans un cercle de 3 cases autour d'elle.\n\nLa Manifestation est détruite au prochain tour.\nÀ sa mort, la Manifestation applique l'état de son élément dans un cercle de 3 cases autour d'elle.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Aciona a runa visada.\n\nSe a célula estiver ocupada por um inimigo:\n• Inflige danos aos inimigos no elemento da runa.\n• Aumenta as características do lançador de acordo com o elemento da runa.\n• Aplica o estado elementar da runa.\n\nSe a célula estiver ou ficar livre, invoca uma Manifestação Elementar aplicando efeitos de deslocamento:\n• Terra: empurra as entidades a partir do centro em um círculo de 3 células ao redor da Manifestação.\n• Fogo: troca o lançador e a Manifestação de lugar.\n• Água: atrai as entidades para o centro em um círculo de 3 células ao redor da Manifestação.\n• Ar: teletransporta as entidades simetricamente em relação à Manifestação em um círculo de 3 células ao redor dela.\n\nA Manifestação é destruída no próximo turno.\nQuando morre, a Manifestação aplica o estado de seu elemento em um círculo de 3 células ao redor dela.\n\nPode gerar combinações elementares."
    },
    "id": 13710,
    "kind": {
@@ -21648,11 +21648,11 @@
     25
    ],
    "description": {
-    "de": "Platziert eine Wasserrune, verursacht Wasserschaden und versetzt in den Zustand „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Water rune, inflicts Water damage, and applies the Water state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de agua, ocasiona daños de agua y aplica el estado Agua.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Eau, occasionne des dommages Eau et applique l'état Eau.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de água, inflige danos de água e aplica o estado Água.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Wasserrune, verursacht Wasserschaden und versetzt in den Zustand „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Water rune, inflicts Water damage, and applies the Water state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de agua, ocasiona daños de agua y aplica el estado Agua.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Eau, occasionne des dommages Eau et applique l'état Eau.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de água, inflige danos de água e aplica o estado Água.\n\nPode gerar combinações elementares."
    },
    "id": 13717,
    "kind": {
@@ -21706,11 +21706,11 @@
     25
    ],
    "description": {
-    "de": "Platziert eine Erdrune, verursacht Erdschaden und versetzt in den Zustand „Erde“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de tierra, ocasiona daños de tierra y aplica el estado Tierra.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Erdrune, verursacht Erdschaden und versetzt in den Zustand „Erde“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de tierra, ocasiona daños de tierra y aplica el estado Tierra.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar combinações elementares."
    },
    "id": 13725,
    "kind": {
@@ -21824,11 +21824,11 @@
     25
    ],
    "description": {
-    "de": "Platziert eine Luftrune, verursacht Luftschaden und versetzt in den Zustand „Luft“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Luftrune, verursacht Luftschaden und versetzt in den Zustand „Luft“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places an Air rune, inflicts Air damage, and applies the Air state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de aire, ocasiona daños de aire y aplica el estado Aire.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune d'Air, occasionne des dommages Air et applique l'état Air.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de ar, inflige danos de ar e aplica o estado Ar.\n\nPode gerar combinações elementares."
    },
    "id": 13714,
    "kind": {
@@ -21872,11 +21872,11 @@
     25
    ],
    "description": {
-    "de": "Platziert eine Feuerrune, verursacht Feuerschaden und versetzt in den Zustand „Feuer“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Places a Fire rune, inflicts Fire damage, and applies the Fire state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Pone una runa de fuego, ocasiona daños de fuego y aplica el estado Fuego.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Pose une rune de Feu, occasionne des dommages Feu et applique l'état Feu.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Coloca uma runa de fogo, inflige danos de fogo e aplica o estado Fogo.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Platziert eine Feuerrune, verursacht Feuerschaden und versetzt in den Zustand „Feuer“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Places a Fire rune, inflicts Fire damage, and applies the Fire state.\n\nCan generate elemental combinations.",
+    "es": "Pone una runa de fuego, ocasiona daños de fuego y aplica el estado Fuego.\n\nPuede generar combinaciones elementales.",
+    "fr": "Pose une rune de Feu, occasionne des dommages Feu et applique l'état Feu.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Coloca uma runa de fogo, inflige danos de fogo e aplica o estado Fogo.\n\nPode gerar combinações elementares."
    },
    "id": 13718,
    "kind": {
@@ -22010,11 +22010,11 @@
     15
    ],
    "description": {
-    "de": "Entfernt den Zaubernden vom Ziel, platziert eine Luftrune, fügt Gegnern Luftschaden zu und wirkt den Zustand „Luft“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Moves the caster away from the target, places an Air rune, inflicts Air damage on enemies, and applies the Air state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Aleja al lanzador del objetivo, pone una runa de aire, ocasiona daños de aire a los enemigos y aplica el estado Aire.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Éloigne le lanceur de la cible, pose une rune d'Air, occasionne des dommages Air aux ennemis et applique l'état Air.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Afasta o lançador do alvo, coloca uma runa de ar, inflige danos de ar aos inimigos e aplica o estado Ar.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Entfernt den Zaubernden vom Ziel, platziert eine Luftrune, fügt Gegnern Luftschaden zu und wirkt den Zustand „Luft“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Moves the caster away from the target, places an Air rune, inflicts Air damage on enemies, and applies the Air state.\n\nCan generate elemental combinations.",
+    "es": "Aleja al lanzador del objetivo, pone una runa de aire, ocasiona daños de aire a los enemigos y aplica el estado Aire.\n\nPuede generar combinaciones elementales.",
+    "fr": "Éloigne le lanceur de la cible, pose une rune d'Air, occasionne des dommages Air aux ennemis et applique l'état Air.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Afasta o lançador do alvo, coloca uma runa de ar, inflige danos de ar aos inimigos e aplica o estado Ar.\n\nPode gerar combinações elementares."
    },
    "id": 13726,
    "kind": {
@@ -22100,11 +22100,11 @@
     15
    ],
    "description": {
-    "de": "Tauscht die Position mit dem Ziel, platziert eine Feuerrune, fügt Gegnern Feuerschaden zu und wirkt den Zustand „Feuer“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Switches positions with the target, places a Fire rune, inflicts Fire damage on enemies, and applies the Fire state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Intercambia la posición con el objetivo, pone una runa de fuego, ocasiona daños de fuego a los enemigos y aplica el estado Fuego.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Échange de position avec la cible, pose une rune de Feu, occasionne des dommages Feu aux ennemis et applique l'état Feu.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Troca de lugar com o alvo, coloca uma runa de fogo, inflige danos de fogo aos inimigos e aplica o estado Fogo.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Tauscht die Position mit dem Ziel, platziert eine Feuerrune, fügt Gegnern Feuerschaden zu und wirkt den Zustand „Feuer“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Switches positions with the target, places a Fire rune, inflicts Fire damage on enemies, and applies the Fire state.\n\nCan generate elemental combinations.",
+    "es": "Intercambia la posición con el objetivo, pone una runa de fuego, ocasiona daños de fuego a los enemigos y aplica el estado Fuego.\n\nPuede generar combinaciones elementales.",
+    "fr": "Échange de position avec la cible, pose une rune de Feu, occasionne des dommages Feu aux ennemis et applique l'état Feu.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Troca de lugar com o alvo, coloca uma runa de fogo, inflige danos de fogo aos inimigos e aplica o estado Fogo.\n\nPode gerar combinações elementares."
    },
    "id": 13723,
    "kind": {
@@ -22232,11 +22232,11 @@
     15
    ],
    "description": {
-    "de": "Bei einem Verbündeten: Erhöht die Chance auf kritische Treffer.\n\nBei einem Gegner: Verringert die Chance auf kritische Treffer, platziert eine Erdrune, verursacht Erdschaden und wendet den Zustand „Erde“ an.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "On an ally: increases Critical odds.\n\nOn an enemy: reduces Critical odds, places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "En un aliado: aumenta la probabilidad de crítico.\n\nEn un enemigo: reduce la probabilidad de crítico, pone una runa de tierra, causa daños de tierra y aplica el estado Tierra.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Sur un allié : augmente les chances de Critique.\n\nSur un ennemi : réduit les chances de Critique, pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Em um aliado: aumenta as chances de crítico.\n\nEm um inimigo: reduz as chances de crítico, coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Bei einem Verbündeten: Erhöht die Chance auf kritische Treffer.\n\nBei einem Gegner: Verringert die Chance auf kritische Treffer, platziert eine Erdrune, verursacht Erdschaden und wendet den Zustand „Erde“ an.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "On an ally: increases Critical odds.\n\nOn an enemy: reduces Critical odds, places an Earth rune, inflicts Earth damage, and applies the Earth state.\n\nCan generate elemental combinations.",
+    "es": "En un aliado: aumenta la probabilidad de crítico.\n\nEn un enemigo: reduce la probabilidad de crítico, pone una runa de tierra, causa daños de tierra y aplica el estado Tierra.\n\nPuede generar combinaciones elementales.",
+    "fr": "Sur un allié : augmente les chances de Critique.\n\nSur un ennemi : réduit les chances de Critique, pose une rune de Terre, occasionne des dommages Terre et applique l'état Terre.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Em um aliado: aumenta as chances de crítico.\n\nEm um inimigo: reduz as chances de crítico, coloca uma runa de terra, inflige danos de terra e aplica o estado Terra.\n\nPode gerar combinações elementares."
    },
    "id": 13715,
    "kind": {
@@ -22291,11 +22291,11 @@
     15
    ],
    "description": {
-    "de": "Bringt den Zaubernden näher an sein Ziel heran, platziert eine Wasserrune, fügt Gegnern Wasserschaden zu und wirkt den Zustand „Wasser“.\n\nKann {spell,23876,1::Elementar-Kombinationen} erzeugen.",
-    "en": "Moves the caster closer to the target, places a Water rune, inflicts Water damage on enemies, and applies the Water state.\n\nCan generate {spell,23876,1::elemental combinations}.",
-    "es": "Acerca el lanzador al objetivo, pone una runa de agua, ocasiona daños de agua a los enemigos y aplica el estado Agua.\n\nPuede generar {spell,23876,1::combinaciones elementales}.",
-    "fr": "Rapproche le lanceur de la cible, pose une rune d'Eau, occasionne des dommages Eau aux ennemis et applique l'état Eau.\n\nPeut générer des {spell,23876,1::combinaisons élémentaires}.",
-    "pt": "Aproxima o lançador do alvo, coloca uma runa de água, inflige danos de água aos inimigos e aplica o estado Água.\n\nPode gerar {spell,23876,1::combinações elementares}."
+    "de": "Bringt den Zaubernden näher an sein Ziel heran, platziert eine Wasserrune, fügt Gegnern Wasserschaden zu und wirkt den Zustand „Wasser“.\n\nKann Elementar-Kombinationen erzeugen.",
+    "en": "Moves the caster closer to the target, places a Water rune, inflicts Water damage on enemies, and applies the Water state.\n\nCan generate elemental combinations.",
+    "es": "Acerca el lanzador al objetivo, pone una runa de agua, ocasiona daños de agua a los enemigos y aplica el estado Agua.\n\nPuede generar combinaciones elementales.",
+    "fr": "Rapproche le lanceur de la cible, pose une rune d'Eau, occasionne des dommages Eau aux ennemis et applique l'état Eau.\n\nPeut générer des combinaisons élémentaires.",
+    "pt": "Aproxima o lançador do alvo, coloca uma runa de água, inflige danos de água aos inimigos e aplica o estado Água.\n\nPode gerar combinações elementares."
    },
    "id": 13721,
    "kind": {
@@ -22396,11 +22396,11 @@
     5
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Luft-, Erd-, Feuer- und Wasserschaden zu.\nDer Zauberschaden wird für jede durch den Zaubernden erzeugte Elementar-Kombination erhöht.\nNach dem Wirken des Zaubers werden die Effekte aufgehoben.\n\nZum Wirken muss mindestens eine {spell,23876,1::Elementar-Kombination} erzeugt werden.",
-    "en": "Inflicts Air, Earth, Fire and Water damage on enemies in an area of effect.\nThe spell's damage increases with each elemental combination generated by the caster.\nThe effects are removed after the spell has been used.\n\nRequires generating at least one {spell,23876,1::elemental combination} to be used.",
-    "es": "Ocasiona daños de aire, tierra, fuego y agua a los enemigos en zona.\nSe aumentan los daños del hechizo por cada combinación elemental generada por el lanzador.\nLos efectos se retiran después de usar el hechizo.\n\nPara usarse, requiere generar al menos una {spell,23876,1::combinación elemental}.",
-    "fr": "Occasionne des dommages Air, Terre, Feu et Eau aux ennemis en zone.\nLes dommages du sort sont augmentés pour chaque combinaison élémentaire générée par le lanceur.\nLes effets sont retirés après utilisation du sort.\n\nNécessite de générer au moins une {spell,23876,1::combinaisons élémentaires} pour être utilisé.",
-    "pt": "Inflige danos de ar, terra, fogo e água aos inimigos em zona.\nOs danos do feitiço aumentam para cada combinação elementar gerada pelo lançador.\nOs efeitos são retirados após a utilização do feitiço.\n\nPrecisa gerar ao menos uma {spell,23876,1::combinação elementar} para ser utilizado."
+    "de": "Fügt Gegnern im Wirkungsbereich Luft-, Erd-, Feuer- und Wasserschaden zu.\nDer Zauberschaden wird für jede durch den Zaubernden erzeugte Elementar-Kombination erhöht.\nNach dem Wirken des Zaubers werden die Effekte aufgehoben.\n\nZum Wirken muss mindestens eine Elementar-Kombination erzeugt werden.",
+    "en": "Inflicts Air, Earth, Fire and Water damage on enemies in an area of effect.\nThe spell's damage increases with each elemental combination generated by the caster.\nThe effects are removed after the spell has been used.\n\nRequires generating at least one elemental combination to be used.",
+    "es": "Ocasiona daños de aire, tierra, fuego y agua a los enemigos en zona.\nSe aumentan los daños del hechizo por cada combinación elemental generada por el lanzador.\nLos efectos se retiran después de usar el hechizo.\n\nPara usarse, requiere generar al menos una combinación elemental.",
+    "fr": "Occasionne des dommages Air, Terre, Feu et Eau aux ennemis en zone.\nLes dommages du sort sont augmentés pour chaque combinaison élémentaire générée par le lanceur.\nLes effets sont retirés après utilisation du sort.\n\nNécessite de générer au moins une combinaisons élémentaires pour être utilisé.",
+    "pt": "Inflige danos de ar, terra, fogo e água aos inimigos em zona.\nOs danos do feitiço aumentam para cada combinação elementar gerada pelo lançador.\nOs efeitos são retirados após a utilização do feitiço.\n\nPrecisa gerar ao menos uma combinação elementar para ser utilizado."
    },
    "id": 14342,
    "kind": {
@@ -34358,11 +34358,11 @@
     2
    ],
    "description": {
-    "de": "Beschwört im Wirkungsbereich mehrere Kleine {spell,12824,1::Bambusse}.\n\nDie Bambusse sterben zu Beginn der nächsten Runde des Beschwörers, sind aber unabhängig von der Höchstzahl seiner Beschwörungen.",
-    "en": "Summons multiple Little {spell,12824,1::Bamboos} in an area of effect.\n\nThe Bamboos dies at the start of the caster's next turn, and do not count towards the caster's maximum number of summons.",
-    "es": "Invoca varios pequeños {spell,12824,1::bambúes} en zona.\n\nLos bambúes mueren al principio del próximo turno del lanzador y son independientes de su número máximo de invocaciones.",
-    "fr": "Invoque plusieurs Petits {spell,12824,1::Bambous} en zone.\n\nLes Bambous meurent au début du prochain tour du lanceur, et sont indépendants de son nombre maximal d'invocations.",
-    "pt": "Invoca vários Pequenos {spell,12824,1::Bambus} em zona.\n\nOs Bambus morrem no início do próximo turno do lançador e não dependem do máximo de invocações dele."
+    "de": "Beschwört im Wirkungsbereich mehrere Kleine Bambusse.\n\nDie Bambusse sterben zu Beginn der nächsten Runde des Beschwörers, sind aber unabhängig von der Höchstzahl seiner Beschwörungen.",
+    "en": "Summons multiple Little Bamboos in an area of effect.\n\nThe Bamboos dies at the start of the caster's next turn, and do not count towards the caster's maximum number of summons.",
+    "es": "Invoca varios pequeños bambúes en zona.\n\nLos bambúes mueren al principio del próximo turno del lanzador y son independientes de su número máximo de invocaciones.",
+    "fr": "Invoque plusieurs Petits Bambous en zone.\n\nLes Bambous meurent au début du prochain tour du lanceur, et sont indépendants de son nombre maximal d'invocations.",
+    "pt": "Invoca vários Pequenos Bambus em zona.\n\nOs Bambus morrem no início do próximo turno do lançador e não dependem do máximo de invocações dele."
    },
    "id": 12785,
    "kind": {
@@ -44223,11 +44223,11 @@
     5
    ],
    "description": {
-    "de": "Verursacht Wasserschaden.\nWenn das Ziel ein Gegner ist, werden ihm ebenfalls AP entzogen.\nGegnern im Zustand „{spell,24510,1::Telefrag}“ werden zusätzliche AP entzogen.",
-    "en": "Inflicts Water damage.\nIf the target is an enemy, also reduces the target's AP.\nThe AP removal is greater on enemies in the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de agua.\nSi el objetivo es un enemigo, también le retira PA.\nLa retirada de PA es mayor en los enemigos que estén bajo el estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Eau.\nSi la cible est un ennemi, lui retire également des PA.\nLe retrait de PA est plus important sur les ennemis dans l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de água.\nSe o alvo for um inimigo, também retira PA dele.\nA retirada de PA é maior em um inimigo no estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht Wasserschaden.\nWenn das Ziel ein Gegner ist, werden ihm ebenfalls AP entzogen.\nGegnern im Zustand „Telefrag“ werden zusätzliche AP entzogen.",
+    "en": "Inflicts Water damage.\nIf the target is an enemy, also reduces the target's AP.\nThe AP removal is greater on enemies in the Telefrag state.",
+    "es": "Ocasiona daños de agua.\nSi el objetivo es un enemigo, también le retira PA.\nLa retirada de PA es mayor en los enemigos que estén bajo el estado Telefrag.",
+    "fr": "Occasionne des dommages Eau.\nSi la cible est un ennemi, lui retire également des PA.\nLe retrait de PA est plus important sur les ennemis dans l'état Téléfrag.",
+    "pt": "Inflige danos de água.\nSe o alvo for um inimigo, também retira PA dele.\nA retirada de PA é maior em um inimigo no estado Telefrag."
    },
    "id": 13242,
    "kind": {
@@ -44291,11 +44291,11 @@
     15
    ],
    "description": {
-    "de": "Verursacht Feuerschaden.\nWenn das Ziel ein Gegner ist, wird dieser zudem in den Zustand „Zeiger“ versetzt.\n• Verursacht Feuerschaden und entzieht den Zustand „Zeiger“ am Ende des Zustands „{spell,24510,1::Telefrag}“.",
-    "en": "Inflicts Fire damage.\nIf the target is an enemy, also applies the Hand state:\n• Inflicts Fire damage and removes the Hand state upon leaving the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de fuego.\nSi el objetivo es un enemigo, también le aplica el estado Aguja:\n• Ocasiona daños de fuego y retira el estado Aguja al salir del estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Feu.\nSi la cible est un ennemi, lui applique également l'état Aiguille :\n• Occasionne des dommages Feu et retire l'état Aiguille en sortie d'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de fogo.\nSe o alvo for um inimigo, aplica também o estado Ponteiro:\n• Inflige danos de fogo e retira o estado Ponteiro na saída do estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht Feuerschaden.\nWenn das Ziel ein Gegner ist, wird dieser zudem in den Zustand „Zeiger“ versetzt.\n• Verursacht Feuerschaden und entzieht den Zustand „Zeiger“ am Ende des Zustands „Telefrag“.",
+    "en": "Inflicts Fire damage.\nIf the target is an enemy, also applies the Hand state:\n• Inflicts Fire damage and removes the Hand state upon leaving the Telefrag state.",
+    "es": "Ocasiona daños de fuego.\nSi el objetivo es un enemigo, también le aplica el estado Aguja:\n• Ocasiona daños de fuego y retira el estado Aguja al salir del estado Telefrag.",
+    "fr": "Occasionne des dommages Feu.\nSi la cible est un ennemi, lui applique également l'état Aiguille :\n• Occasionne des dommages Feu et retire l'état Aiguille en sortie d'état Téléfrag.",
+    "pt": "Inflige danos de fogo.\nSe o alvo for um inimigo, aplica também o estado Ponteiro:\n• Inflige danos de fogo e retira o estado Ponteiro na saída do estado Telefrag."
    },
    "id": 13244,
    "kind": {
@@ -44359,11 +44359,11 @@
     15
    ],
    "description": {
-    "de": "Verursacht Luftschaden.\nBei Zielen im Zustand „{spell,24510,1::Telefrag}“ wird der Schaden erhöht.",
-    "en": "Inflicts Air damage.\nDamage is greater on targets in the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de aire.\nLos daños son mayores en los objetivos con el estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Air.\nLes dommages sont plus importants sur les cibles dans l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de ar.\nOs danos são maiores nos alvos no estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht Luftschaden.\nBei Zielen im Zustand „Telefrag“ wird der Schaden erhöht.",
+    "en": "Inflicts Air damage.\nDamage is greater on targets in the Telefrag state.",
+    "es": "Ocasiona daños de aire.\nLos daños son mayores en los objetivos con el estado Telefrag.",
+    "fr": "Occasionne des dommages Air.\nLes dommages sont plus importants sur les cibles dans l'état Téléfrag.",
+    "pt": "Inflige danos de ar.\nOs danos são maiores nos alvos no estado Telefrag."
    },
    "id": 13254,
    "kind": {
@@ -44427,11 +44427,11 @@
     15
    ],
    "description": {
-    "de": "Teleportiert das Ziel symmetrisch zum Zaubernden und fügt den Gegnern Erdschaden zu.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the target symmetrically in relation to the caster and inflicts Earth damage on enemies.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al objetivo simétricamente con respecto al lanzador y ocasiona daños de tierra a los enemigos.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte la cible symétriquement par rapport au lanceur et occasionne des dommages Terre aux ennemis.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o alvo simetricamente em relação ao lançador e inflige danos de terra aos inimigos.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert das Ziel symmetrisch zum Zaubernden und fügt den Gegnern Erdschaden zu.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the target symmetrically in relation to the caster and inflicts Earth damage on enemies.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al objetivo simétricamente con respecto al lanzador y ocasiona daños de tierra a los enemigos.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte la cible symétriquement par rapport au lanceur et occasionne des dommages Terre aux ennemis.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o alvo simetricamente em relação ao lançador e inflige danos de terra aos inimigos.\n\nPode gerar um Telefrag."
    },
    "id": 13252,
    "kind": {
@@ -44490,11 +44490,11 @@
     3
    ],
    "description": {
-    "de": "Teleportiert den Zaubernden symmetrisch zum Ziel.\n\nSetzt die Abklingzeit des Zaubers auf 0, wenn ein „Telefrag“ vom Zaubernden erzeugt oder verbraucht wird.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the caster symmetrically relative to the target.\n\nSets the spell's cooldown period to 0 when a Telefrag is generated or consumed by the caster.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al lanzador simétricamente con respecto al objetivo.\n\nFija en 0 el tiempo de espera del hechizo cuando el lanzador genera o consume un telefrag.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte le lanceur symétriquement par rapport à la cible.\n\nFixe le temps de relance du sort à 0 lorsqu'un Téléfrag est généré ou consommé par le lanceur.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo.\n\nFixa o intervalo de relançamento do feitiço em 0 quando um Telefrag é gerado ou consumido pelo lançador.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert den Zaubernden symmetrisch zum Ziel.\n\nSetzt die Abklingzeit des Zaubers auf 0, wenn ein „Telefrag“ vom Zaubernden erzeugt oder verbraucht wird.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the caster symmetrically relative to the target.\n\nSets the spell's cooldown period to 0 when a Telefrag is generated or consumed by the caster.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al lanzador simétricamente con respecto al objetivo.\n\nFija en 0 el tiempo de espera del hechizo cuando el lanzador genera o consume un telefrag.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte le lanceur symétriquement par rapport à la cible.\n\nFixe le temps de relance du sort à 0 lorsqu'un Téléfrag est généré ou consommé par le lanceur.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo.\n\nFixa o intervalo de relançamento do feitiço em 0 quando um Telefrag é gerado ou consumido pelo lançador.\n\nPode gerar um Telefrag."
    },
    "id": 13249,
    "initial_cooldown": [
@@ -44553,11 +44553,11 @@
     3
    ],
    "description": {
-    "de": "Teleportiert den ausgewählten Verbündeten am Ende seiner Runde an dessen Position zu Rundenbeginn.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the targeted ally to their starting position at the end of their turn.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al aliado objetivo a su posición de principio de turno al final de su turno.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte l'allié ciblé à sa position de début de tour à la fin de son tour.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o aliado visado para sua posição do início do turno no fim de seu turno.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert den ausgewählten Verbündeten am Ende seiner Runde an dessen Position zu Rundenbeginn.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the targeted ally to their starting position at the end of their turn.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al aliado objetivo a su posición de principio de turno al final de su turno.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte l'allié ciblé à sa position de début de tour à la fin de son tour.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o aliado visado para sua posição do início do turno no fim de seu turno.\n\nPode gerar um Telefrag."
    },
    "id": 13243,
    "initial_cooldown": [
@@ -44674,11 +44674,11 @@
     5
    ],
    "description": {
-    "de": "Fügt Gegnern Luftschaden zu und teleportiert das Ziel zu seiner vorherigen Position.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Inflicts Air damage on enemies and teleports the target to its previous position.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Ocasiona daños de aire a los enemigos y teletransporta al objetivo a su posición anterior.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Occasionne des dommages Air aux ennemis et téléporte la cible à sa position précédente.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de ar aos inimigos e teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Fügt Gegnern Luftschaden zu und teleportiert das Ziel zu seiner vorherigen Position.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Inflicts Air damage on enemies and teleports the target to its previous position.\n\nCan generate a Telefrag.",
+    "es": "Ocasiona daños de aire a los enemigos y teletransporta al objetivo a su posición anterior.\n\nPuede generar un telefrag.",
+    "fr": "Occasionne des dommages Air aux ennemis et téléporte la cible à sa position précédente.\n\nPeut générer un Téléfrag.",
+    "pt": "Inflige danos de ar aos inimigos e teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um Telefrag."
    },
    "id": 13245,
    "kind": {
@@ -44742,11 +44742,11 @@
     5
    ],
    "description": {
-    "de": "Verursacht Feuerschaden und entzieht den Gegnern AP.\n\nBei einem Ziel im Zustand „Telefrag“ wird Feuerschaden verursacht und Gegnern im Umkreis von 2 Feldern AP entzogen.\n\nVerbraucht den Zustand „{spell,24510,1::Telefrag}“ des Ziels.",
-    "en": "Inflicts Fire damage and removes AP from enemies.\n\nOn a target in the Telefrag state: inflicts Fire damage on and removes AP from enemies in a 2-cell circle.\n\nConsumes the target's {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de fuego y retira PA a los enemigos.\n\nEn un objetivo en el estado Telefrag: ocasiona daños de fuego y retira PA a los enemigos en un círculo de 2 casillas.\n\nConsume el estado {spell,24510,1::Telefrag} del objetivo.",
-    "fr": "Occasionne des dommages Feu et retire des PA aux ennemis.\n\nSur une cible dans l'état Téléfrag : occasionne des dommages Feu et retire des PA aux ennemis dans un cercle de 2 cases.\n\nConsomme l'état {spell,24510,1::Téléfrag} de la cible.",
-    "pt": "Inflige danos de fogo e retira PA dos inimigos.\n\nEm um alvo no estado Telefrag: inflige danos de fogo e retira PA dos inimigos em um círculo de 2 células.\n\nConsome o estado {spell,24510,1::Telefrag} do alvo."
+    "de": "Verursacht Feuerschaden und entzieht den Gegnern AP.\n\nBei einem Ziel im Zustand „Telefrag“ wird Feuerschaden verursacht und Gegnern im Umkreis von 2 Feldern AP entzogen.\n\nVerbraucht den Zustand „Telefrag“ des Ziels.",
+    "en": "Inflicts Fire damage and removes AP from enemies.\n\nOn a target in the Telefrag state: inflicts Fire damage on and removes AP from enemies in a 2-cell circle.\n\nConsumes the target's Telefrag state.",
+    "es": "Ocasiona daños de fuego y retira PA a los enemigos.\n\nEn un objetivo en el estado Telefrag: ocasiona daños de fuego y retira PA a los enemigos en un círculo de 2 casillas.\n\nConsume el estado Telefrag del objetivo.",
+    "fr": "Occasionne des dommages Feu et retire des PA aux ennemis.\n\nSur une cible dans l'état Téléfrag : occasionne des dommages Feu et retire des PA aux ennemis dans un cercle de 2 cases.\n\nConsomme l'état Téléfrag de la cible.",
+    "pt": "Inflige danos de fogo e retira PA dos inimigos.\n\nEm um alvo no estado Telefrag: inflige danos de fogo e retira PA dos inimigos em um círculo de 2 células.\n\nConsome o estado Telefrag do alvo."
    },
    "id": 13261,
    "kind": {
@@ -44810,11 +44810,11 @@
     15
    ],
    "description": {
-    "de": "Verursacht Wasserschaden bei Gegnern im Wirkungsbereich.\n\nBei Zielen im Zustand „Telefrag“ werden AP entzogen und im Wirkungsbereich Wasserschaden verursacht.\n\nVerbraucht die Zustände „{spell,24510,1::Telefrag}“ der Ziele.",
-    "en": "Inflicts Water damage on enemies in an area of effect.\n\nOn enemies in the Telefrag state: steals AP and inflicts Water damage in an area of effect.\n\nConsumes the targets' {spell,24510,1::Telefrag} states.",
-    "es": "Ocasiona daños de agua a los enemigos en zona.\n\nEn los enemigos en el estado Telefrag: roba PA y ocasiona daños de agua en zona.\n\nConsume los estados {spell,24510,1::Telefrag} de los objetivos.",
-    "fr": "Occasionne des dommages Eau aux ennemis en zone.\n\nSur des ennemis dans l'état Téléfrag : vole des PA et occasionne des dommages Eau en zone.\n\nConsomme les états {spell,24510,1::Téléfrag} des cibles.",
-    "pt": "Inflige danos de água aos inimigos em zona.\n\nEm inimigos no estado Telefrag: rouba PA e inflige danos de água em zona.\n\nConsome os estados {spell,24510,1::Telefrag} dos alvos."
+    "de": "Verursacht Wasserschaden bei Gegnern im Wirkungsbereich.\n\nBei Zielen im Zustand „Telefrag“ werden AP entzogen und im Wirkungsbereich Wasserschaden verursacht.\n\nVerbraucht die Zustände „Telefrag“ der Ziele.",
+    "en": "Inflicts Water damage on enemies in an area of effect.\n\nOn enemies in the Telefrag state: steals AP and inflicts Water damage in an area of effect.\n\nConsumes the targets' Telefrag states.",
+    "es": "Ocasiona daños de agua a los enemigos en zona.\n\nEn los enemigos en el estado Telefrag: roba PA y ocasiona daños de agua en zona.\n\nConsume los estados Telefrag de los objetivos.",
+    "fr": "Occasionne des dommages Eau aux ennemis en zone.\n\nSur des ennemis dans l'état Téléfrag : vole des PA et occasionne des dommages Eau en zone.\n\nConsomme les états Téléfrag des cibles.",
+    "pt": "Inflige danos de água aos inimigos em zona.\n\nEm inimigos no estado Telefrag: rouba PA e inflige danos de água em zona.\n\nConsome os estados Telefrag dos alvos."
    },
    "id": 13259,
    "kind": {
@@ -44931,11 +44931,11 @@
     25
    ],
    "description": {
-    "de": "Verursacht Feuerschaden bei Gegnern.\n\nZiele im Zustand „Telefrag“ im Wirkungsbereich werden symmetrisch zum Mittelpunkt teleportiert, Gegnern wird Feuerschaden zugefügt.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Inflicts Fire damage on enemies.\n\nOn targets in the Telefrag state in an area of effect: teleports targets symmetrically in relation to the centre and inflicts Fire damage on enemies.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Ocasiona daños de fuego a los enemigos.\n\nEn los objetivos en el estado Telefrag en zona: teletransporta a los objetivos simétricamente con respecto al centro y ocasiona daños de fuego a los enemigos.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Occasionne des dommages Feu aux ennemis.\n\nSur des cibles dans l'état Téléfrag en zone : téléporte les cibles symétriquement par rapport au centre et occasionne des dommages Feu aux ennemis.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de fogo aos inimigos.\n\nNos alvos no estado Telefrag em zona: teletransporta os alvos simetricamente em relação ao centro e inflige danos de fogo aos inimigos.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Verursacht Feuerschaden bei Gegnern.\n\nZiele im Zustand „Telefrag“ im Wirkungsbereich werden symmetrisch zum Mittelpunkt teleportiert, Gegnern wird Feuerschaden zugefügt.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Inflicts Fire damage on enemies.\n\nOn targets in the Telefrag state in an area of effect: teleports targets symmetrically in relation to the centre and inflicts Fire damage on enemies.\n\nCan generate a Telefrag.",
+    "es": "Ocasiona daños de fuego a los enemigos.\n\nEn los objetivos en el estado Telefrag en zona: teletransporta a los objetivos simétricamente con respecto al centro y ocasiona daños de fuego a los enemigos.\n\nPuede generar un telefrag.",
+    "fr": "Occasionne des dommages Feu aux ennemis.\n\nSur des cibles dans l'état Téléfrag en zone : téléporte les cibles symétriquement par rapport au centre et occasionne des dommages Feu aux ennemis.\n\nPeut générer un Téléfrag.",
+    "pt": "Inflige danos de fogo aos inimigos.\n\nNos alvos no estado Telefrag em zona: teletransporta os alvos simetricamente em relação ao centro e inflige danos de fogo aos inimigos.\n\nPode gerar um Telefrag."
    },
    "id": 13257,
    "kind": {
@@ -44994,11 +44994,11 @@
     2
    ],
    "description": {
-    "de": "Teleportiert alle an ihre vorherige Position.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports everyone to their previous positions.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta a todo el mundo a su posición anterior.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte tout le monde à sa position précédente.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta todo mundo para a posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert alle an ihre vorherige Position.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports everyone to their previous positions.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta a todo el mundo a su posición anterior.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte tout le monde à sa position précédente.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta todo mundo para a posição anterior.\n\nPode gerar um Telefrag."
    },
    "id": 13262,
    "kind": {
@@ -45047,11 +45047,11 @@
     25
    ],
    "description": {
-    "de": "Verursacht bei Gegnern Erdschaden.\n\nBei einem Ziel im Zustand „Telefrag“ wird die Wirkungsdauer der Effekte beim Ziel verringert, der Zustand „Motivationsmangel“ auferlegt und den Gegnern Erdschaden zugefügt.\n\nDie Entzauberung ist nicht möglich, wenn sich das Ziel bereits im Zustand „Motivationsmangel“ befindet.\n\nDer Zustand {spell,24510,1::„Telefrag“} wird verbraucht.",
-    "en": "Inflicts Earth damage on enemies.\n\nOn a target in the Telefrag state: reduces the duration of effects on the target, applies the Loss of Motivation state on the target, and inflicts Earth damage on enemies.\n\nThe unbewitchment cannot be applied if the target is already in the Loss of Motivation state.\n\nConsumes the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de tierra a los enemigos.\n\nEn un objetivo en el estado Telefrag: reduce la duración de los efectos sobre el objetivo, le aplica el estado Desmotivación y ocasiona daños de tierra a los enemigos.\n\nEl desembrujo no se puede aplicar si el objetivo está ya en el estado Desmotivación.\n\nConsume el estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Terre aux ennemis.\n\nSur une cible dans l'état Téléfrag : réduit la durée des effets sur la cible, lui applique l'état Démotivation et occasionne des dommages Terre aux ennemis.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Démotivation.\n\nConsomme l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de terra aos inimigos.\n\nEm um alvo no estado Telefrag: reduz a duração dos efeitos sobre o alvo, aplica nele o estado Desmotivação e inflige danos de terra aos inimigos.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Desmotivação.\n\nConsome o estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht bei Gegnern Erdschaden.\n\nBei einem Ziel im Zustand „Telefrag“ wird die Wirkungsdauer der Effekte beim Ziel verringert, der Zustand „Motivationsmangel“ auferlegt und den Gegnern Erdschaden zugefügt.\n\nDie Entzauberung ist nicht möglich, wenn sich das Ziel bereits im Zustand „Motivationsmangel“ befindet.\n\nDer Zustand „Telefrag“ wird verbraucht.",
+    "en": "Inflicts Earth damage on enemies.\n\nOn a target in the Telefrag state: reduces the duration of effects on the target, applies the Loss of Motivation state on the target, and inflicts Earth damage on enemies.\n\nThe unbewitchment cannot be applied if the target is already in the Loss of Motivation state.\n\nConsumes the Telefrag state.",
+    "es": "Ocasiona daños de tierra a los enemigos.\n\nEn un objetivo en el estado Telefrag: reduce la duración de los efectos sobre el objetivo, le aplica el estado Desmotivación y ocasiona daños de tierra a los enemigos.\n\nEl desembrujo no se puede aplicar si el objetivo está ya en el estado Desmotivación.\n\nConsume el estado Telefrag.",
+    "fr": "Occasionne des dommages Terre aux ennemis.\n\nSur une cible dans l'état Téléfrag : réduit la durée des effets sur la cible, lui applique l'état Démotivation et occasionne des dommages Terre aux ennemis.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Démotivation.\n\nConsomme l'état Téléfrag.",
+    "pt": "Inflige danos de terra aos inimigos.\n\nEm um alvo no estado Telefrag: reduz a duração dos efeitos sobre o alvo, aplica nele o estado Desmotivação e inflige danos de terra aos inimigos.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Desmotivação.\n\nConsome o estado Telefrag."
    },
    "id": 13248,
    "kind": {
@@ -45115,11 +45115,11 @@
     2
    ],
    "description": {
-    "de": "Auf „Komplize“ oder „Zifferblatt von Xélor“ des Zaubernden:\n• Wirkt den Zustand „Unverrückbar“.\n• Teleportiert die Einheiten symmetrisch zu ihnen in einem Umkreis von 4 Feldern um sie herum.\n• Setzt die Abklingzeit der Zauber „Komplize“ und „Zifferblatt von Xélor“ des Zaubernden auf 1 Runde.\n• Teleportiert diese Einheiten zu Beginn der Runde von „Komplize“ oder „Zifferblatt“ erneut.\n\nDie Teleportation hat keine Wirkung auf Synchro oder Zaubernden.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "On the caster's Accomplice or Xelor's Dial:\n• Applies the Unmovable state.\n• Teleports entities symmetrically in relation to them in a 4-cell circle around them.\n• Sets the cooldown period of the caster's Accomplice and Xelor's Dial spells to 1 turn.\n• At the start of the Accomplice's or Dial's turn, teleports these entities again.\n\nTeleportation does not affect a Synchro and the caster.\n\nThe effects cannot be unbewitched.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "En el cómplice o en la esfera de Xelor del lanzador:\n• Aplica el estado Indesplazable.\n• Teletransporta a las entidades simétricamente con respecto a sí mismas en un círculo de 4 casillas a su alrededor.\n• Fija el tiempo de espera de los hechizos Cómplice y Esfera de Xelor del lanzador en 1 turno.\n• Al principio del turno del cómplice o de la esfera, vuelve a teletransportar a estas entidades.\n\nLa teletransportación no afecta a la syncro ni al lanzador.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Sur le Complice ou le Cadran de Xélor du lanceur :\n• Applique l'état Indeplaçable.\n• Téléporte les entités symétriquement par rapport à eux dans un cercle de 4 cases autour d'eux.\n• Fixe le temps de relance des sorts Complice et Cadran de Xélor du lanceur à 1 tour.\n• Au début du tour du Complice ou du Cadran, téléporte de nouveau ces entités.\n\nLa téléportation n'affecte pas une Synchro et le lanceur.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "No Cúmplice ou no Quadrante de Xelor do lançador:\n• Aplica o estado Irremovível.\n• Teletransporta as entidades simetricamente em relação a eles em um círculo de 4 células ao redor deles.\n• Fixa o intervalo de relançamento dos feitiços Cúmplice e Quadrante de Xelor do lançador em 1 turno.\n• No início do turno do Cúmplice ou do Quadrante, teletransporta de novo essas entidades.\n\nO teletransporte não afeta uma Sincro nem o lançador.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Auf „Komplize“ oder „Zifferblatt von Xélor“ des Zaubernden:\n• Wirkt den Zustand „Unverrückbar“.\n• Teleportiert die Einheiten symmetrisch zu ihnen in einem Umkreis von 4 Feldern um sie herum.\n• Setzt die Abklingzeit der Zauber „Komplize“ und „Zifferblatt von Xélor“ des Zaubernden auf 1 Runde.\n• Teleportiert diese Einheiten zu Beginn der Runde von „Komplize“ oder „Zifferblatt“ erneut.\n\nDie Teleportation hat keine Wirkung auf Synchro oder Zaubernden.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand „Telefrag“ erzeugen.",
+    "en": "On the caster's Accomplice or Xelor's Dial:\n• Applies the Unmovable state.\n• Teleports entities symmetrically in relation to them in a 4-cell circle around them.\n• Sets the cooldown period of the caster's Accomplice and Xelor's Dial spells to 1 turn.\n• At the start of the Accomplice's or Dial's turn, teleports these entities again.\n\nTeleportation does not affect a Synchro and the caster.\n\nThe effects cannot be unbewitched.\n\nCan generate a Telefrag.",
+    "es": "En el cómplice o en la esfera de Xelor del lanzador:\n• Aplica el estado Indesplazable.\n• Teletransporta a las entidades simétricamente con respecto a sí mismas en un círculo de 4 casillas a su alrededor.\n• Fija el tiempo de espera de los hechizos Cómplice y Esfera de Xelor del lanzador en 1 turno.\n• Al principio del turno del cómplice o de la esfera, vuelve a teletransportar a estas entidades.\n\nLa teletransportación no afecta a la syncro ni al lanzador.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un telefrag.",
+    "fr": "Sur le Complice ou le Cadran de Xélor du lanceur :\n• Applique l'état Indeplaçable.\n• Téléporte les entités symétriquement par rapport à eux dans un cercle de 4 cases autour d'eux.\n• Fixe le temps de relance des sorts Complice et Cadran de Xélor du lanceur à 1 tour.\n• Au début du tour du Complice ou du Cadran, téléporte de nouveau ces entités.\n\nLa téléportation n'affecte pas une Synchro et le lanceur.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un Téléfrag.",
+    "pt": "No Cúmplice ou no Quadrante de Xelor do lançador:\n• Aplica o estado Irremovível.\n• Teletransporta as entidades simetricamente em relação a eles em um círculo de 4 células ao redor deles.\n• Fixa o intervalo de relançamento dos feitiços Cúmplice e Quadrante de Xelor do lançador em 1 turno.\n• No início do turno do Cúmplice ou do Quadrante, teletransporta de novo essas entidades.\n\nO teletransporte não afeta uma Sincro nem o lançador.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um Telefrag."
    },
    "id": 13250,
    "initial_cooldown": [
@@ -45178,11 +45178,11 @@
     3
    ],
    "description": {
-    "de": "Beschwört eine statische Synchro, die stirbt und dabei den Gegnern in einem Umkreis von 3 Feldern Luftschaden zufügt, wenn die Synchro in den Zustand „{spell,24510,1::Telefrag}“ versetzt wird. Der Schaden verringert sich nicht mit der Entfernung.\n\nSie wird geheilt, und der von ihr verursachte Endschaden wird bei jedem vom Zaubernden erzeugten „{spell,24510,1::Telefrag}“ erhöht.\nDiese Wirkung kann nur einmal pro Runde und einmal pro Zauber ausgelöst werden.\n\nDie Synchro ist gegen die Zauber „Mumifizierung“ und „Einbalsamieren“ immun und kann nicht mit dem Zauber „Zurückspulen“ aktiviert werden.\n\nJedes Team kann immer nur eine Synchro haben. Ist die Synchro noch aktiv und wird erneut beschworen, wird die alte zerstört und macht Platz für die neue.",
-    "en": "Summons a static Synchro that dies and inflicts Air damage on enemies in a 3-cell circle when it enters the {spell,24510,1::Telefrag} state. Damage does not decrease with distance.\n\nIt is healed and its final damage inflicted increases with each {spell,24510,1::Telefrag} generated by the caster.\nThis effect can only be triggered 1 time per turn and 1 time per spell.\n\nThe Synchro is immune to the Mummification and Embalming spells and cannot be activated with the Rewind spell.\n\nThere can only be one Synchro per team. If the Synchro is still on the field when summoned again, the old one is destroyed to make room for the new one.",
-    "es": "Invoca una syncro estática que muere ocasionando daños de aire a los enemigos en un círculo de 3 casillas cuando entra en el estado {spell,24510,1::Telefrag}. Los daños no disminuyen con la distancia.\n\nSe cura, y los daños finales que cause aumentan con cada {spell,24510,1::telefrag} generado por el lanzador.\nEste efecto solo puede activarse una vez por turno, y solo una vez por hechizo.\n\nLa syncro es inmune a los hechizos Momificación y Embalsamamiento, y no es posible activarla con el hechizo Rebobinamiento.\n\nSolo puede haber una syncro por equipo. Si la syncro está aún presente y vuelve a ser invocada, la anterior se destruye y se sustituye por la nueva.",
-    "fr": "Invoque une Synchro statique qui meurt en occasionnant des dommages Air aux ennemis dans un cercle de 3 cases lorsqu'elle entre dans l'état {spell,24510,1::Téléfrag}. Les dommages ne diminuent pas avec la distance.\n\nElle est soignée et ses dommages finaux occasionnés sont augmentés pour chaque {spell,24510,1::Téléfrag} qui est généré par le lanceur.\nCet effet ne peut être déclenché qu'une fois par tour, et qu'une fois par sort.\n\nLa Synchro est immunisée contre les sorts Momification et Embaumement, et ne peut pas s'activer avec le sort Rembobinage.\n\nIl ne peut y avoir qu'une seule Synchro par équipe. Si la Synchro est encore présente et que celle-ci est ré-invoquée, l'ancienne est détruite pour laisser place à la nouvelle.",
-    "pt": "Invoca uma Sincro estática que morre infligindo danos de ar aos inimigos em um círculo de 3 células quando ela entra no estado {spell,24510,1::Telefrag}. Os danos não diminuem com a distância.\n\nEla é curada e os danos finais infligidos são aumentados a cada {spell,24510,1::Telefrag} gerado pelo lançador.\nEsse efeito pode ser acionado somente uma vez por turno e por feitiço.\n\nA Sincro é imunizada contra os feitiços Mumificação e Embalsamamento e não pode ser ativada com o feitiço Rebobinando.\n\nSó pode haver uma Sincro por equipe. Se a Sincro ainda estiver presente e for invocada de novo, a antiga será destruída para dar lugar à nova."
+    "de": "Beschwört eine statische Synchro, die stirbt und dabei den Gegnern in einem Umkreis von 3 Feldern Luftschaden zufügt, wenn die Synchro in den Zustand „Telefrag“ versetzt wird. Der Schaden verringert sich nicht mit der Entfernung.\n\nSie wird geheilt, und der von ihr verursachte Endschaden wird bei jedem vom Zaubernden erzeugten „Telefrag“ erhöht.\nDiese Wirkung kann nur einmal pro Runde und einmal pro Zauber ausgelöst werden.\n\nDie Synchro ist gegen die Zauber „Mumifizierung“ und „Einbalsamieren“ immun und kann nicht mit dem Zauber „Zurückspulen“ aktiviert werden.\n\nJedes Team kann immer nur eine Synchro haben. Ist die Synchro noch aktiv und wird erneut beschworen, wird die alte zerstört und macht Platz für die neue.",
+    "en": "Summons a static Synchro that dies and inflicts Air damage on enemies in a 3-cell circle when it enters the Telefrag state. Damage does not decrease with distance.\n\nIt is healed and its final damage inflicted increases with each Telefrag generated by the caster.\nThis effect can only be triggered 1 time per turn and 1 time per spell.\n\nThe Synchro is immune to the Mummification and Embalming spells and cannot be activated with the Rewind spell.\n\nThere can only be one Synchro per team. If the Synchro is still on the field when summoned again, the old one is destroyed to make room for the new one.",
+    "es": "Invoca una syncro estática que muere ocasionando daños de aire a los enemigos en un círculo de 3 casillas cuando entra en el estado Telefrag. Los daños no disminuyen con la distancia.\n\nSe cura, y los daños finales que cause aumentan con cada telefrag generado por el lanzador.\nEste efecto solo puede activarse una vez por turno, y solo una vez por hechizo.\n\nLa syncro es inmune a los hechizos Momificación y Embalsamamiento, y no es posible activarla con el hechizo Rebobinamiento.\n\nSolo puede haber una syncro por equipo. Si la syncro está aún presente y vuelve a ser invocada, la anterior se destruye y se sustituye por la nueva.",
+    "fr": "Invoque une Synchro statique qui meurt en occasionnant des dommages Air aux ennemis dans un cercle de 3 cases lorsqu'elle entre dans l'état Téléfrag. Les dommages ne diminuent pas avec la distance.\n\nElle est soignée et ses dommages finaux occasionnés sont augmentés pour chaque Téléfrag qui est généré par le lanceur.\nCet effet ne peut être déclenché qu'une fois par tour, et qu'une fois par sort.\n\nLa Synchro est immunisée contre les sorts Momification et Embaumement, et ne peut pas s'activer avec le sort Rembobinage.\n\nIl ne peut y avoir qu'une seule Synchro par équipe. Si la Synchro est encore présente et que celle-ci est ré-invoquée, l'ancienne est détruite pour laisser place à la nouvelle.",
+    "pt": "Invoca uma Sincro estática que morre infligindo danos de ar aos inimigos em um círculo de 3 células quando ela entra no estado Telefrag. Os danos não diminuem com a distância.\n\nEla é curada e os danos finais infligidos são aumentados a cada Telefrag gerado pelo lançador.\nEsse efeito pode ser acionado somente uma vez por turno e por feitiço.\n\nA Sincro é imunizada contra os feitiços Mumificação e Embalsamamento e não pode ser ativada com o feitiço Rebobinando.\n\nSó pode haver uma Sincro por equipe. Se a Sincro ainda estiver presente e for invocada de novo, a antiga será destruída para dar lugar à nova."
    },
    "id": 13247,
    "kind": {
@@ -45288,11 +45288,11 @@
     1
    ],
    "description": {
-    "de": "Erhöht Ausweichen des anvisierten Verbündeten.\nTeleportiert das Ziel in der nächsten Runde an seine vorherige Position.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Increases the targeted ally's Dodge.\nTeleports the target back to its previous position on the following turn.\n\nThe effects cannot be unbewitched.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Aumenta la huida del aliado objetivo.\nTeletransporta al objetivo a su posición anterior en el siguiente turno.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Augmente la Fuite de l'allié ciblé.\nTéléporte la cible à sa position précédente au tour suivant.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Aumenta a fuga do aliado visado.\nTeletransporta o alvo de volta à sua posição anterior no turno seguinte.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Erhöht Ausweichen des anvisierten Verbündeten.\nTeleportiert das Ziel in der nächsten Runde an seine vorherige Position.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand „Telefrag“ erzeugen.",
+    "en": "Increases the targeted ally's Dodge.\nTeleports the target back to its previous position on the following turn.\n\nThe effects cannot be unbewitched.\n\nCan generate a Telefrag.",
+    "es": "Aumenta la huida del aliado objetivo.\nTeletransporta al objetivo a su posición anterior en el siguiente turno.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un telefrag.",
+    "fr": "Augmente la Fuite de l'allié ciblé.\nTéléporte la cible à sa position précédente au tour suivant.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un Téléfrag.",
+    "pt": "Aumenta a fuga do aliado visado.\nTeletransporta o alvo de volta à sua posição anterior no turno seguinte.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um Telefrag."
    },
    "id": 13251,
    "kind": {
@@ -45346,11 +45346,11 @@
     25
    ],
    "description": {
-    "de": "Entzieht Leben im Element Wasser.\n\nBei einem Gegner im Zustand „Telefrag“ werden Lebenspunkte im Element Wasser und AP (1 Mal kumulierbar) entzogen.\n\nDer Zaubernde erhält in der nächsten Runde 1 AP.\n\nDer Zustand {spell,24510,1::„Telefrag“} wird verbraucht.",
-    "en": "Steals HP in the Water element.\n\nOn an enemy in the Telefrag state: steals HP in the Water element and removes AP (stackable 1 time).\n\nGives the caster 1 AP on the following turn.\n\nConsumes the {spell,24510,1::Telefrag} state.",
-    "es": "Roba vida con el elemento agua.\n\nEn un enemigo bajo el estado Telefrag: roba vida con el elemento agua y retira PA (acumulable 1 vez).\n\nDa 1 PA al lanzador en el siguiente turno.\n\nConsume el estado {spell,24510,1::Telefrag}.",
-    "fr": "Vole de la vie dans l'élément Eau.\n\nSur un ennemi dans l'état Téléfrag : vole de la vie dans l'élément Eau et retire des PA (cumulable 1 fois).\n\nDonne 1 PA au lanceur au tour suivant.\n\nConsomme l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Rouba vida no elemento água.\n\nEm um inimigo no estado Telefrag: rouba vida no elemento água e retira PA (acumula 1 vez).\n\nDá 1 PA ao lançador no turno seguinte.\n\nConsome o estado {spell,24510,1::Telefrag}."
+    "de": "Entzieht Leben im Element Wasser.\n\nBei einem Gegner im Zustand „Telefrag“ werden Lebenspunkte im Element Wasser und AP (1 Mal kumulierbar) entzogen.\n\nDer Zaubernde erhält in der nächsten Runde 1 AP.\n\nDer Zustand „Telefrag“ wird verbraucht.",
+    "en": "Steals HP in the Water element.\n\nOn an enemy in the Telefrag state: steals HP in the Water element and removes AP (stackable 1 time).\n\nGives the caster 1 AP on the following turn.\n\nConsumes the Telefrag state.",
+    "es": "Roba vida con el elemento agua.\n\nEn un enemigo bajo el estado Telefrag: roba vida con el elemento agua y retira PA (acumulable 1 vez).\n\nDa 1 PA al lanzador en el siguiente turno.\n\nConsume el estado Telefrag.",
+    "fr": "Vole de la vie dans l'élément Eau.\n\nSur un ennemi dans l'état Téléfrag : vole de la vie dans l'élément Eau et retire des PA (cumulable 1 fois).\n\nDonne 1 PA au lanceur au tour suivant.\n\nConsomme l'état Téléfrag.",
+    "pt": "Rouba vida no elemento água.\n\nEm um inimigo no estado Telefrag: rouba vida no elemento água e retira PA (acumula 1 vez).\n\nDá 1 PA ao lançador no turno seguinte.\n\nConsome o estado Telefrag."
    },
    "id": 13256,
    "kind": {
@@ -45404,11 +45404,11 @@
     15
    ],
    "description": {
-    "de": "Fügt Gegnern im Wirkungsbereich Erdschaden zu.\nBei Zielen im Zustand „{spell,24510,1::Telefrag}“ wird der Schaden erhöht.\n\nVerbraucht die „{spell,24510,1::Telefrag}“-Zustände der Ziele.",
-    "en": "Inflicts Earth damage on enemies in an area of effect.\nDamage is greater on targets in the {spell,24510,1::Telefrag} state.\n\nConsumes the targets' {spell,24510,1::Telefrag} states.",
-    "es": "Ocasiona daños de tierra a los enemigos en zona.\nLos daños son mayores en los objetivos con el estado {spell,24510,1::Telefrag}.\n\nConsume los estados {spell,24510,1::Telefrag} de los objetivos.",
-    "fr": "Occasionne des dommages Terre aux ennemis en zone.\nLes dommages sont plus importants sur les cibles dans l'état {spell,24510,1::Téléfrag}.\n\nConsomme les états {spell,24510,1::Téléfrag} des cibles.",
-    "pt": "Inflige danos de terra aos inimigos em zona.\nOs danos são maiores nos alvos no estado {spell,24510,1::Telefrag}.\n\nConsome os estados {spell,24510,1::Telefrag} dos alvos."
+    "de": "Fügt Gegnern im Wirkungsbereich Erdschaden zu.\nBei Zielen im Zustand „Telefrag“ wird der Schaden erhöht.\n\nVerbraucht die „Telefrag“-Zustände der Ziele.",
+    "en": "Inflicts Earth damage on enemies in an area of effect.\nDamage is greater on targets in the Telefrag state.\n\nConsumes the targets' Telefrag states.",
+    "es": "Ocasiona daños de tierra a los enemigos en zona.\nLos daños son mayores en los objetivos con el estado Telefrag.\n\nConsume los estados Telefrag de los objetivos.",
+    "fr": "Occasionne des dommages Terre aux ennemis en zone.\nLes dommages sont plus importants sur les cibles dans l'état Téléfrag.\n\nConsomme les états Téléfrag des cibles.",
+    "pt": "Inflige danos de terra aos inimigos em zona.\nOs danos são maiores nos alvos no estado Telefrag.\n\nConsome os estados Telefrag dos alvos."
    },
    "id": 13253,
    "kind": {
@@ -45504,11 +45504,11 @@
     2
    ],
    "description": {
-    "de": "Platziert eine Monofeld-Falle, die die Einheiten symmetrisch zur Falle in einem Umkreis von 2 Feldern teleportiert.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Places a single-cell trap that teleports entities symmetrically in relation to the trap in a 2-cell circle.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Pone una trampa monocasilla que teletransporta a las entidades simétricamente con respecto a la trampa en un círculo de 2 casillas.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Pose un piège mono-cellule qui téléporte les entités symétriquement par rapport au piège dans un cercle de 2 cases.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Coloca uma armadilha de alvo único que teletransporta as entidades simetricamente em relação à armadilha em um círculo de 2 células.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Platziert eine Monofeld-Falle, die die Einheiten symmetrisch zur Falle in einem Umkreis von 2 Feldern teleportiert.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Places a single-cell trap that teleports entities symmetrically in relation to the trap in a 2-cell circle.\n\nCan generate a Telefrag.",
+    "es": "Pone una trampa monocasilla que teletransporta a las entidades simétricamente con respecto a la trampa en un círculo de 2 casillas.\n\nPuede generar un telefrag.",
+    "fr": "Pose un piège mono-cellule qui téléporte les entités symétriquement par rapport au piège dans un cercle de 2 cases.\n\nPeut générer un Téléfrag.",
+    "pt": "Coloca uma armadilha de alvo único que teletransporta as entidades simetricamente em relação à armadilha em um círculo de 2 células.\n\nPode gerar um Telefrag."
    },
    "id": 13296,
    "kind": {
@@ -45558,11 +45558,11 @@
     15
    ],
    "description": {
-    "de": "Fügt den Gegnern Erdschaden zu und teleportiert das Ziel auf seine vorherige Position.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Inflicts Earth damage on enemies and teleports the target to its previous position.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Ocasiona daños de tierra a los enemigos y teletransporta al objetivo a su posición anterior.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Occasionne des dommages Terre aux ennemis et téléporte la cible à sa position précédente.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de terra aos inimigos e teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Fügt den Gegnern Erdschaden zu und teleportiert das Ziel auf seine vorherige Position.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Inflicts Earth damage on enemies and teleports the target to its previous position.\n\nCan generate a Telefrag.",
+    "es": "Ocasiona daños de tierra a los enemigos y teletransporta al objetivo a su posición anterior.\n\nPuede generar un telefrag.",
+    "fr": "Occasionne des dommages Terre aux ennemis et téléporte la cible à sa position précédente.\n\nPeut générer un Téléfrag.",
+    "pt": "Inflige danos de terra aos inimigos e teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um Telefrag."
    },
    "id": 13281,
    "kind": {
@@ -45674,11 +45674,11 @@
     1
    ],
    "description": {
-    "de": "Verursacht Luftschaden bei Gegnern.\nPrallt auf den nächsten Gegner in einem Umkreis von 4 Feldern ab.\nKann auch von „Komplize“, „Zifferblatt von Xélor“ und von Verbündeten im Zustand „{spell,24510,1::Telefrag}“ abprallen, ohne Schaden zu verursachen.\n\nDer Schaden des Zaubers erhöht sich pro getroffenem Ziel im Zustand „Telefrag“.\n\nVerbraucht die „{spell,24510,1::Telefrag}“-Zustände der Ziele.",
-    "en": "Inflicts Air damage on enemies.\nRebounds on the nearest enemy in a 4-cell circle.\nCan also rebound on the Accomplice, Xelor's Dial and allies in the {spell,24510,1::Telefrag} state without inflicting damage on them.\n\nThe spell's damage increases with each target in the Telefrag state hit.\n\nConsumes the targets' {spell,24510,1::Telefrag} states.",
-    "es": "Ocasiona daños de aire a los enemigos.\nRebota sobre el enemigo más cercano en un círculo de 4 casillas.\nTambién puede rebotar sobre el cómplice, la esfera de xelor y los aliados en el estado {spell,24510,1::Telefrag} sin ocasionales daños.\n\nSe aumentan los daños del hechizo por cada objetivo alcanzado bajo el estado Telefrag.\n\nConsume los estados {spell,24510,1::Telefrag} de los objetivos.",
-    "fr": "Occasionne des dommages Air aux ennemis.\nRebondit sur l'ennemi le plus proche dans un cercle de 4 cases.\nPeut également rebondir sur le Complice, sur le Cadran de Xélor et sur les alliés dans l'état {spell,24510,1::Téléfrag} sans leur occasionner de dommages.\n\nLes dommages du sort sont augmentés pour chaque cible dans l'état Téléfrag touchée.\n\nConsomme les états {spell,24510,1::Téléfrag} des cibles.",
-    "pt": "Inflige danos de ar aos inimigos.\nRicocheteia no inimigo mais próximo em um círculo de 4 células.\nPode também ricochetear no Cúmplice, no Quadrante de Xelor e nos aliados no estado {spell,24510,1::Telefrag} sem lhes infligir danos.\n\nOs danos do feitiço aumentam a cada alvo no estado Telefrag atingido.\n\nConsome os estados {spell,24510,1::Telefrag} dos alvos."
+    "de": "Verursacht Luftschaden bei Gegnern.\nPrallt auf den nächsten Gegner in einem Umkreis von 4 Feldern ab.\nKann auch von „Komplize“, „Zifferblatt von Xélor“ und von Verbündeten im Zustand „Telefrag“ abprallen, ohne Schaden zu verursachen.\n\nDer Schaden des Zaubers erhöht sich pro getroffenem Ziel im Zustand „Telefrag“.\n\nVerbraucht die „Telefrag“-Zustände der Ziele.",
+    "en": "Inflicts Air damage on enemies.\nRebounds on the nearest enemy in a 4-cell circle.\nCan also rebound on the Accomplice, Xelor's Dial and allies in the Telefrag state without inflicting damage on them.\n\nThe spell's damage increases with each target in the Telefrag state hit.\n\nConsumes the targets' Telefrag states.",
+    "es": "Ocasiona daños de aire a los enemigos.\nRebota sobre el enemigo más cercano en un círculo de 4 casillas.\nTambién puede rebotar sobre el cómplice, la esfera de xelor y los aliados en el estado Telefrag sin ocasionales daños.\n\nSe aumentan los daños del hechizo por cada objetivo alcanzado bajo el estado Telefrag.\n\nConsume los estados Telefrag de los objetivos.",
+    "fr": "Occasionne des dommages Air aux ennemis.\nRebondit sur l'ennemi le plus proche dans un cercle de 4 cases.\nPeut également rebondir sur le Complice, sur le Cadran de Xélor et sur les alliés dans l'état Téléfrag sans leur occasionner de dommages.\n\nLes dommages du sort sont augmentés pour chaque cible dans l'état Téléfrag touchée.\n\nConsomme les états Téléfrag des cibles.",
+    "pt": "Inflige danos de ar aos inimigos.\nRicocheteia no inimigo mais próximo em um círculo de 4 células.\nPode também ricochetear no Cúmplice, no Quadrante de Xelor e nos aliados no estado Telefrag sem lhes infligir danos.\n\nOs danos do feitiço aumentam a cada alvo no estado Telefrag atingido.\n\nConsome os estados Telefrag dos alvos."
    },
    "id": 13284,
    "kind": {
@@ -45724,11 +45724,11 @@
     15
    ],
    "description": {
-    "de": "Teleportiert die Ziele symmetrisch zum Mittelpunkt und fügt den Gegnern im Wirkungsbereich Erdschaden zu.\nDer Schaden verringert sich nicht mit der Entfernung.\nHat keine Wirkung auf den Zaubernden.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports targets symmetrically in relation to the centre and inflicts Earth damage on enemies in an area of effect.\nDamage does not decrease with distance.\nDoes not affect the caster.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta a los objetivos simétricamente con respecto al centro y ocasiona daños de tierra a los enemigos en zona.\nLos daños no disminuyen con la distancia.\nNo afecta al lanzador.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte les cibles symétriquement par rapport au centre et occasionne des dommages Terre aux ennemis en zone.\nLes dommages ne diminuent pas avec la distance.\nN'affecte pas le lanceur.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta os alvos simetricamente em relação ao centro e inflige danos de terra aos inimigos em zona.\nOs danos não diminuem com a distância.\nNão afeta o lançador.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert die Ziele symmetrisch zum Mittelpunkt und fügt den Gegnern im Wirkungsbereich Erdschaden zu.\nDer Schaden verringert sich nicht mit der Entfernung.\nHat keine Wirkung auf den Zaubernden.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports targets symmetrically in relation to the centre and inflicts Earth damage on enemies in an area of effect.\nDamage does not decrease with distance.\nDoes not affect the caster.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta a los objetivos simétricamente con respecto al centro y ocasiona daños de tierra a los enemigos en zona.\nLos daños no disminuyen con la distancia.\nNo afecta al lanzador.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte les cibles symétriquement par rapport au centre et occasionne des dommages Terre aux ennemis en zone.\nLes dommages ne diminuent pas avec la distance.\nN'affecte pas le lanceur.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta os alvos simetricamente em relação ao centro e inflige danos de terra aos inimigos em zona.\nOs danos não diminuem com a distância.\nNão afeta o lançador.\n\nPode gerar um Telefrag."
    },
    "id": 13299,
    "kind": {
@@ -45774,11 +45774,11 @@
     1
    ],
    "description": {
-    "de": "Teleportiert das Ziel an seine vorhergehende Position.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the target to its previous position.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al objetivo a su posición anterior.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte la cible à sa position précédente.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert das Ziel an seine vorhergehende Position.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the target to its previous position.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al objetivo a su posición anterior.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte la cible à sa position précédente.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o alvo de volta à sua posição anterior.\n\nPode gerar um Telefrag."
    },
    "id": 13282,
    "kind": {
@@ -45828,11 +45828,11 @@
     2
    ],
    "description": {
-    "de": "Teleportiert den anvisierten Gegner auf seine Position zu Rundenbeginn.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the targeted enemy to its start-of-turn position.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al enemigo objetivo a su posición de principio de turno.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte l'ennemi ciblé à sa position de début de tour.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o inimigo visado à sua posição no início do turno.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert den anvisierten Gegner auf seine Position zu Rundenbeginn.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the targeted enemy to its start-of-turn position.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al enemigo objetivo a su posición de principio de turno.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte l'ennemi ciblé à sa position de début de tour.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o inimigo visado à sua posição no início do turno.\n\nPode gerar um Telefrag."
    },
    "id": 13285,
    "kind": {
@@ -45878,11 +45878,11 @@
     3
    ],
    "description": {
-    "de": "Beschwört ein Zifferblatt, das Gegnern im Zustand „{spell,24510,1::Telefrag}“ AP entzieht, und erhöht die AP von Verbündeten im Zustand „{spell,24510,1::Telefrag}“ im Wirkungsbereich.\nBei einer erneuten Beschwörung wird der AP-Bonus auf Verbündete, die ihn bereits hatten, erneut angewendet.\n\nJedes Team kann immer nur ein Zifferblatt von Xélor haben. Ist das Zifferblatt noch aktiv und wird erneut beschworen, wird das alte zerstört und durch das neue ersetzt.",
-    "en": "Summons a Dial that removes AP from enemies in the {spell,24510,1::Telefrag} state and increase the AP of allies in the {spell,24510,1::Telefrag} state in an area of effect.\nWhen it is summoned again, it reapplies the AP bonus to allies who already had it.\n\nThere can only be one Xelor's Dial per team. If the Dial is still on the field when summoned again, the old one is destroyed to make room for the new one.",
-    "es": "Invoca una esfera que retira PA a los enemigos que estén bajo el estado {spell,24510,1::Telefrag} y aumenta los PA de los aliados bajo el estado {spell,24510,1::Telefrag} en zona.\nCuando se vuelve a invocar, vuelve a aplicar el bonus de PA a los aliados que ya lo tenían.\n\nSolo puede haber una esfera de Xelor por equipo. Si la esfera está aún presente y vuelve a ser invocada, la anterior se destruye y se sustituye por la nueva.",
-    "fr": "Invoque un Cadran qui retire des PA aux ennemis dans l'état {spell,24510,1::Téléfrag} et augmente les PA des alliés dans l'état {spell,24510,1::Téléfrag} en zone.\nLorsqu'il est ré-invoqué, il ré-applique le bonus de PA aux alliés qui l'avaient déjà.\n\nIl ne peut y avoir qu'un seul Cadran de Xélor par équipe. Si le Cadran est encore présent et que celui-ci est ré-invoqué, l'ancien est détruit pour laisser place au nouveau.",
-    "pt": "Invoca um Quadrante que retira PA dos inimigos no estado {spell,24510,1::Telefrag} e aumenta os PA dos aliados no estado {spell,24510,1::Telefrag} em zona.\nQuando reinvocado, ele reaplica o bônus de PA aos aliados que já o tinham.\n\nSó pode haver um Quadrante de Xelor por equipe. Se o Quadrante ainda estiver presente e for invocado de novo, o antigo será destruído para dar lugar ao novo."
+    "de": "Beschwört ein Zifferblatt, das Gegnern im Zustand „Telefrag“ AP entzieht, und erhöht die AP von Verbündeten im Zustand „Telefrag“ im Wirkungsbereich.\nBei einer erneuten Beschwörung wird der AP-Bonus auf Verbündete, die ihn bereits hatten, erneut angewendet.\n\nJedes Team kann immer nur ein Zifferblatt von Xélor haben. Ist das Zifferblatt noch aktiv und wird erneut beschworen, wird das alte zerstört und durch das neue ersetzt.",
+    "en": "Summons a Dial that removes AP from enemies in the Telefrag state and increase the AP of allies in the Telefrag state in an area of effect.\nWhen it is summoned again, it reapplies the AP bonus to allies who already had it.\n\nThere can only be one Xelor's Dial per team. If the Dial is still on the field when summoned again, the old one is destroyed to make room for the new one.",
+    "es": "Invoca una esfera que retira PA a los enemigos que estén bajo el estado Telefrag y aumenta los PA de los aliados bajo el estado Telefrag en zona.\nCuando se vuelve a invocar, vuelve a aplicar el bonus de PA a los aliados que ya lo tenían.\n\nSolo puede haber una esfera de Xelor por equipo. Si la esfera está aún presente y vuelve a ser invocada, la anterior se destruye y se sustituye por la nueva.",
+    "fr": "Invoque un Cadran qui retire des PA aux ennemis dans l'état Téléfrag et augmente les PA des alliés dans l'état Téléfrag en zone.\nLorsqu'il est ré-invoqué, il ré-applique le bonus de PA aux alliés qui l'avaient déjà.\n\nIl ne peut y avoir qu'un seul Cadran de Xélor par équipe. Si le Cadran est encore présent et que celui-ci est ré-invoqué, l'ancien est détruit pour laisser place au nouveau.",
+    "pt": "Invoca um Quadrante que retira PA dos inimigos no estado Telefrag e aumenta os PA dos aliados no estado Telefrag em zona.\nQuando reinvocado, ele reaplica o bônus de PA aos aliados que já o tinham.\n\nSó pode haver um Quadrante de Xelor por equipe. Se o Quadrante ainda estiver presente e for invocado de novo, o antigo será destruído para dar lugar ao novo."
    },
    "id": 13258,
    "kind": {
@@ -45924,11 +45924,11 @@
     15
    ],
    "description": {
-    "de": "Teleportiert das Ziel im Zentrum symmetrisch zum Zaubernden und die Ziele im Außenbereich symmetrisch zum Zentrum und fügt Gegnern im Wirkungsbereich Feuerschaden zu.\nDer Schaden verringert sich nicht mit der Entfernung.\n\nKann den Zustand „{spell,24510,1::Telefrag}“ erzeugen.",
-    "en": "Teleports the target at the centre symmetrically in relation to the caster, teleports the targets at the ends symmetrically in relation to the centre, and inflicts Fire damage on enemies in an area of effect.\nDamage does not decrease with distance.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al objetivo del centro simétricamente con respecto al lanzador y a los de los extremos con respecto al centro y ocasiona daños de fuego a los enemigos.\nLos daños no disminuyen con la distancia.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte la cible au centre symétriquement par rapport au lanceur et celles aux extrémités par rapport au centre et occasionne des dommages Feu aux ennemis en zone.\nLes dommages ne diminuent pas avec la distance.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o alvo no centro simetricamente em relação ao lançador e os nas extremidades em relação ao centro e inflige danos de fogo aos inimigos em zona.\nOs danos não diminuem com a distância.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert das Ziel im Zentrum symmetrisch zum Zaubernden und die Ziele im Außenbereich symmetrisch zum Zentrum und fügt Gegnern im Wirkungsbereich Feuerschaden zu.\nDer Schaden verringert sich nicht mit der Entfernung.\n\nKann den Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the target at the centre symmetrically in relation to the caster, teleports the targets at the ends symmetrically in relation to the centre, and inflicts Fire damage on enemies in an area of effect.\nDamage does not decrease with distance.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al objetivo del centro simétricamente con respecto al lanzador y a los de los extremos con respecto al centro y ocasiona daños de fuego a los enemigos.\nLos daños no disminuyen con la distancia.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte la cible au centre symétriquement par rapport au lanceur et celles aux extrémités par rapport au centre et occasionne des dommages Feu aux ennemis en zone.\nLes dommages ne diminuent pas avec la distance.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o alvo no centro simetricamente em relação ao lançador e os nas extremidades em relação ao centro e inflige danos de fogo aos inimigos em zona.\nOs danos não diminuem com a distância.\n\nPode gerar um Telefrag."
    },
    "id": 13288,
    "kind": {
@@ -45980,11 +45980,11 @@
     15
    ],
    "description": {
-    "de": "Fügt den Gegnern Luftschaden zu und teleportiert die Ziele zur vorherigen Position im Wirkungsbereich.\nHat keine Wirkung auf den Zaubernden.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Inflicts Air damage on enemies and teleports targets to their previous positions in a area of effect.\nDoes not affect the caster.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Ocasiona daños de aire a los enemigos y teletransporta a los objetivos a su posición anterior en zona.\nNo afecta al lanzador.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Occasionne des dommages Air aux ennemis et téléporte les cibles à leur position précédente en zone.\nN'affecte pas le lanceur.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de ar aos inimigos e teletransporta os alvos às suas posições anteriores em zona.\nNão afeta o lançador.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Fügt den Gegnern Luftschaden zu und teleportiert die Ziele zur vorherigen Position im Wirkungsbereich.\nHat keine Wirkung auf den Zaubernden.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Inflicts Air damage on enemies and teleports targets to their previous positions in a area of effect.\nDoes not affect the caster.\n\nCan generate a Telefrag.",
+    "es": "Ocasiona daños de aire a los enemigos y teletransporta a los objetivos a su posición anterior en zona.\nNo afecta al lanzador.\n\nPuede generar un telefrag.",
+    "fr": "Occasionne des dommages Air aux ennemis et téléporte les cibles à leur position précédente en zone.\nN'affecte pas le lanceur.\n\nPeut générer un Téléfrag.",
+    "pt": "Inflige danos de ar aos inimigos e teletransporta os alvos às suas posições anteriores em zona.\nNão afeta o lançador.\n\nPode gerar um Telefrag."
    },
    "id": 13289,
    "kind": {
@@ -46025,11 +46025,11 @@
     25
    ],
    "description": {
-    "de": "Verursacht Wasserschaden und entzieht AP.\n\nBei einem Ziel im Zustand „{spell,24510,1::Telefrag}“: Reduziert die AP-Kosten des Zaubers, verursacht Wasserschaden und entzieht AP.",
-    "en": "Inflicts Water damage and removes AP.\n\nOn a target in the {spell,24510,1::Telefrag} state: reduces the spell's AP cost, inflicts Water damage and removes AP.",
-    "es": "Ocasiona daños de agua y retira PA.\n\nEn un objetivo en el estado {spell,24510,1::Telefrag}: reduce el coste en PA del hechizo, ocasiona daños de agua y retira PA.",
-    "fr": "Occasionne des dommages Eau et retire des PA.\n\nSur une cible dans l'état {spell,24510,1::Téléfrag} : réduit le coût en PA du sort, occasionne des dommages Eau et retire des PA.",
-    "pt": "Inflige danos de água e retira PA.\n\nEm um alvo no estado {spell,24510,1::Telefrag}: reduz o custo em PA do feitiço, inflige danos de água e retira PA."
+    "de": "Verursacht Wasserschaden und entzieht AP.\n\nBei einem Ziel im Zustand „Telefrag“: Reduziert die AP-Kosten des Zaubers, verursacht Wasserschaden und entzieht AP.",
+    "en": "Inflicts Water damage and removes AP.\n\nOn a target in the Telefrag state: reduces the spell's AP cost, inflicts Water damage and removes AP.",
+    "es": "Ocasiona daños de agua y retira PA.\n\nEn un objetivo en el estado Telefrag: reduce el coste en PA del hechizo, ocasiona daños de agua y retira PA.",
+    "fr": "Occasionne des dommages Eau et retire des PA.\n\nSur une cible dans l'état Téléfrag : réduit le coût en PA du sort, occasionne des dommages Eau et retire des PA.",
+    "pt": "Inflige danos de água e retira PA.\n\nEm um alvo no estado Telefrag: reduz o custo em PA do feitiço, inflige danos de água e retira PA."
    },
    "id": 13290,
    "kind": {
@@ -46115,11 +46115,11 @@
     15
    ],
    "description": {
-    "de": "Verursacht Feuerschaden bei Gegnern.\n\nBei einem Ziel im Zustand „{spell,24510,1::Telefrag}“: Reduziert die Wirkungsdauer der Effekte beim Ziel, versetzt es in den Zustand „Zeitenbann“ und fügt Gegnern Feuerschaden zu.\n\nDie Entzauberung ist nicht möglich, wenn das Ziel bereits im Zustand „Zeitenbann“ ist.\n\nDer Zustand „{spell,24510,1::Telefrag}“ wird verbraucht.",
-    "en": "Inflicts Fire damage on enemies.\n\nOn a target in the {spell,24510,1::Telefrag} state: reduces the duration of effects on the target, applies the Temporal Suspension state on the target, and inflicts Fire damage on enemies.\n\nThe unbewitchment cannot be applied if the target is already in the Temporal Suspension state.\n\nConsumes the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de fuego a los enemigos.\n\nEn un objetivo en el estado {spell,24510,1::Telefrag}: reduce la duración de los efectos en el objetivo, le aplica el estado Suspensión Temporal y ocasiona daños de fuego a los enemigos.\n\nEl desembrujo no se puede aplicar si el objetivo está ya en el estado Suspensión Temporal.\n\nConsume el estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Feu aux ennemis.\n\nSur une cible dans l'état {spell,24510,1::Téléfrag} : réduit la durée des effets sur la cible, lui applique l'état Suspension Temporelle et occasionne des dommages Feu aux ennemis.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Suspension Temporelle.\n\nConsomme l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de fogo aos inimigos.\n\nEm um alvo no estado {spell,24510,1::Telefrag}: reduz a duração dos efeitos sobre o alvo, aplica nele o estado Suspensão Temporal e inflige danos de fogo aos inimigos.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Suspensão Temporal.\n\nConsome o estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht Feuerschaden bei Gegnern.\n\nBei einem Ziel im Zustand „Telefrag“: Reduziert die Wirkungsdauer der Effekte beim Ziel, versetzt es in den Zustand „Zeitenbann“ und fügt Gegnern Feuerschaden zu.\n\nDie Entzauberung ist nicht möglich, wenn das Ziel bereits im Zustand „Zeitenbann“ ist.\n\nDer Zustand „Telefrag“ wird verbraucht.",
+    "en": "Inflicts Fire damage on enemies.\n\nOn a target in the Telefrag state: reduces the duration of effects on the target, applies the Temporal Suspension state on the target, and inflicts Fire damage on enemies.\n\nThe unbewitchment cannot be applied if the target is already in the Temporal Suspension state.\n\nConsumes the Telefrag state.",
+    "es": "Ocasiona daños de fuego a los enemigos.\n\nEn un objetivo en el estado Telefrag: reduce la duración de los efectos en el objetivo, le aplica el estado Suspensión Temporal y ocasiona daños de fuego a los enemigos.\n\nEl desembrujo no se puede aplicar si el objetivo está ya en el estado Suspensión Temporal.\n\nConsume el estado Telefrag.",
+    "fr": "Occasionne des dommages Feu aux ennemis.\n\nSur une cible dans l'état Téléfrag : réduit la durée des effets sur la cible, lui applique l'état Suspension Temporelle et occasionne des dommages Feu aux ennemis.\n\nLe désenvoûtement ne peut pas être appliqué si la cible est déjà dans l'état Suspension Temporelle.\n\nConsomme l'état Téléfrag.",
+    "pt": "Inflige danos de fogo aos inimigos.\n\nEm um alvo no estado Telefrag: reduz a duração dos efeitos sobre o alvo, aplica nele o estado Suspensão Temporal e inflige danos de fogo aos inimigos.\n\nO desencantamento não pode ser aplicado se o alvo já estiver no estado Suspensão Temporal.\n\nConsome o estado Telefrag."
    },
    "id": 13292,
    "kind": {
@@ -46163,11 +46163,11 @@
     3
    ],
    "description": {
-    "de": "Platziert zu Rundenbeginn eine Glyphe, die die Ziele auf ihre vorherige Position teleportiert.\nDie Einheiten in der Glyphe haben den Zustand „Unblockbar“.\n\nLöst die Glyphe aus, wenn der Zaubernde einen Zustand „Telefrag“ erzeugt.\n\nKann den Zustand „{spell,24510,1::Telefrag}“ erzeugen.",
-    "en": "Places a start-of-turn glyph that teleports targets to their previous positions.\nMakes entities present in the glyph Unlockable.\n\nTriggers the glyph if the caster generates a Telefrag.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Pone un glifo de inicio de turno que teletransporta a los objetivos a su posición anterior.\nHace que las entidades sobre el glifo tengan el estado No Placable.\n\nActiva el glifo si el lanzador genera un telefrag.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Pose un glyphe de début de tour qui téléporte les cibles à leur position précédente.\nRend les entités présentes dans le glyphe Intaclables.\n\nDéclenche le glyphe si le lanceur génère un Téléfrag.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Coloca um glifo no início de turno que teletransporta os alvos à sua posição anterior.\nTorna as entidades presentes no glifo Imbloqueáveis.\n\nAciona o glifo se o lançador gerar um Telefrag.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Platziert zu Rundenbeginn eine Glyphe, die die Ziele auf ihre vorherige Position teleportiert.\nDie Einheiten in der Glyphe haben den Zustand „Unblockbar“.\n\nLöst die Glyphe aus, wenn der Zaubernde einen Zustand „Telefrag“ erzeugt.\n\nKann den Zustand „Telefrag“ erzeugen.",
+    "en": "Places a start-of-turn glyph that teleports targets to their previous positions.\nMakes entities present in the glyph Unlockable.\n\nTriggers the glyph if the caster generates a Telefrag.\n\nCan generate a Telefrag.",
+    "es": "Pone un glifo de inicio de turno que teletransporta a los objetivos a su posición anterior.\nHace que las entidades sobre el glifo tengan el estado No Placable.\n\nActiva el glifo si el lanzador genera un telefrag.\n\nPuede generar un telefrag.",
+    "fr": "Pose un glyphe de début de tour qui téléporte les cibles à leur position précédente.\nRend les entités présentes dans le glyphe Intaclables.\n\nDéclenche le glyphe si le lanceur génère un Téléfrag.\n\nPeut générer un Téléfrag.",
+    "pt": "Coloca um glifo no início de turno que teletransporta os alvos à sua posição anterior.\nTorna as entidades presentes no glifo Imbloqueáveis.\n\nAciona o glifo se o lançador gerar um Telefrag.\n\nPode gerar um Telefrag."
    },
    "id": 13301,
    "kind": {
@@ -46205,11 +46205,11 @@
     5
    ],
    "description": {
-    "de": "Teleportiert den Zaubernden symmetrisch zum Ziel, verursacht Luftschaden bei Gegnern in einem Umkreis von 2 Feldern um den Zaubernden und teleportiert auf die vorherige Position.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Teleports the caster symmetrically in relation to the target, inflicts Air damage on enemies in a 2-cell circle around the caster, and teleports the caster to their previous position.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Teletransporta al lanzador simétricamente con respecto al objetivo, ocasiona daños de aire a los enemigos en un círculo de 2 casillas alrededor del lanzador y lo teletransporta a su posición anterior.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Téléporte le lanceur symétriquement par rapport à la cible, occasionne des dommages Air aux ennemis dans un cercle de 2 cases autour du lanceur et le téléporte à sa position précédente.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo, inflige danos de ar aos inimigos em um círculo de 2 células ao redor do lançador e teletransporta-o à sua posição anterior.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Teleportiert den Zaubernden symmetrisch zum Ziel, verursacht Luftschaden bei Gegnern in einem Umkreis von 2 Feldern um den Zaubernden und teleportiert auf die vorherige Position.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Teleports the caster symmetrically in relation to the target, inflicts Air damage on enemies in a 2-cell circle around the caster, and teleports the caster to their previous position.\n\nCan generate a Telefrag.",
+    "es": "Teletransporta al lanzador simétricamente con respecto al objetivo, ocasiona daños de aire a los enemigos en un círculo de 2 casillas alrededor del lanzador y lo teletransporta a su posición anterior.\n\nPuede generar un telefrag.",
+    "fr": "Téléporte le lanceur symétriquement par rapport à la cible, occasionne des dommages Air aux ennemis dans un cercle de 2 cases autour du lanceur et le téléporte à sa position précédente.\n\nPeut générer un Téléfrag.",
+    "pt": "Teletransporta o lançador de forma simétrica em relação ao alvo, inflige danos de ar aos inimigos em um círculo de 2 células ao redor do lançador e teletransporta-o à sua posição anterior.\n\nPode gerar um Telefrag."
    },
    "id": 13294,
    "initial_cooldown": [
@@ -46256,11 +46256,11 @@
     2
    ],
    "description": {
-    "de": "Platztausch mit „Komplize“ oder „Zifferblatt von Xélor“ des Zaubernden.\nAm Ende der Runde des Zaubernden wird der „Komplize“ oder das „Zifferblatt“ auf die vorherige Position teleportiert.\n\nVerhindert die Versetzung in den Zustand „{spell,24510,1::Telefrag}“ bei der Synchro in der laufenden Runde.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand „{spell,24510,1::Telefrag}“ erzeugen.",
-    "en": "Switches places with the caster's Accomplice or Xelor's Dial.\nAt the end of the caster's turn, teleports the Accomplice or Dial to its previous position.\n\nPrevents the {spell,24510,1::Telefrag} state from being applied on the Synchro for the current turn.\n\nThe effects cannot be unbewitched.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Intercambia posición con el cómplice o con la esfera de Xelor del lanzador.\nAl final del turno del lanzador, teletransporta al cómplice o a la esfera a su posición anterior.\n\nImpide que se aplique el estado {spell,24510,1::Telefrag} en la syncro durante el turno actual.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Échange de position avec la Complice ou le Cadran de Xélor du lanceur.\nÀ la fin du tour du lanceur, téléporte le Complice ou le Cadran à leur position précédente.\n\nEmpêche l'application de l'état {spell,24510,1::Téléfrag} sur la Synchro pour le tour en cours.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Troca de posição com o Cúmplice ou o Quadrante de Xelor do lançador.\nNo fim do turno do lançador, teletransporta o Cúmplice ou o Quadrante à sua posição anterior.\n\nImpede a aplicação do estado {spell,24510,1::Telefrag} na Sincro para o turno atual.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Platztausch mit „Komplize“ oder „Zifferblatt von Xélor“ des Zaubernden.\nAm Ende der Runde des Zaubernden wird der „Komplize“ oder das „Zifferblatt“ auf die vorherige Position teleportiert.\n\nVerhindert die Versetzung in den Zustand „Telefrag“ bei der Synchro in der laufenden Runde.\n\nDie Effekte können nicht mithilfe eines Zaubers aufgehoben werden.\n\nKann den Zustand „Telefrag“ erzeugen.",
+    "en": "Switches places with the caster's Accomplice or Xelor's Dial.\nAt the end of the caster's turn, teleports the Accomplice or Dial to its previous position.\n\nPrevents the Telefrag state from being applied on the Synchro for the current turn.\n\nThe effects cannot be unbewitched.\n\nCan generate a Telefrag.",
+    "es": "Intercambia posición con el cómplice o con la esfera de Xelor del lanzador.\nAl final del turno del lanzador, teletransporta al cómplice o a la esfera a su posición anterior.\n\nImpide que se aplique el estado Telefrag en la syncro durante el turno actual.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un telefrag.",
+    "fr": "Échange de position avec la Complice ou le Cadran de Xélor du lanceur.\nÀ la fin du tour du lanceur, téléporte le Complice ou le Cadran à leur position précédente.\n\nEmpêche l'application de l'état Téléfrag sur la Synchro pour le tour en cours.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un Téléfrag.",
+    "pt": "Troca de posição com o Cúmplice ou o Quadrante de Xelor do lançador.\nNo fim do turno do lançador, teletransporta o Cúmplice ou o Quadrante à sua posição anterior.\n\nImpede a aplicação do estado Telefrag na Sincro para o turno atual.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um Telefrag."
    },
    "id": 13295,
    "initial_cooldown": [
@@ -46346,11 +46346,11 @@
     3
    ],
    "description": {
-    "de": "Versetzt das Ziel in den Zustand „Schild auf Zeit“:\n• Teleportiert das Ziel und seinen Angreifer auf ihre vorherige Position, wenn es Schaden nimmt.\n\nDie Wirkung kann nicht mehr entzaubert werden.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Applies the Temporal Oop Shield state on the target:\n• Teleports the target and the target's attacker to their previous positions if it suffers damage.\n\nThe effects cannot be unbewitched.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Aplica el estado Escudo Temporal al objetivo:\n• Teletransporta al objetivo y a su atacante a su posición anterior si el objetivo sufre daños.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Applique l'état Bouclier Temporel sur la cible :\n• Téléporte la cible et son attaquant à leur position précédente si elle subit des dommages.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Aplica o estado Escudo Temporal no alvo:\n• Teletransporta o alvo e seu atacante de volta à posição anterior se o alvo sofrer danos.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Versetzt das Ziel in den Zustand „Schild auf Zeit“:\n• Teleportiert das Ziel und seinen Angreifer auf ihre vorherige Position, wenn es Schaden nimmt.\n\nDie Wirkung kann nicht mehr entzaubert werden.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Applies the Temporal Oop Shield state on the target:\n• Teleports the target and the target's attacker to their previous positions if it suffers damage.\n\nThe effects cannot be unbewitched.\n\nCan generate a Telefrag.",
+    "es": "Aplica el estado Escudo Temporal al objetivo:\n• Teletransporta al objetivo y a su atacante a su posición anterior si el objetivo sufre daños.\n\nLos efectos no se pueden desembrujar.\n\nPuede generar un telefrag.",
+    "fr": "Applique l'état Bouclier Temporel sur la cible :\n• Téléporte la cible et son attaquant à leur position précédente si elle subit des dommages.\n\nLes effets ne peuvent pas être désenvoûtés.\n\nPeut générer un Téléfrag.",
+    "pt": "Aplica o estado Escudo Temporal no alvo:\n• Teletransporta o alvo e seu atacante de volta à posição anterior se o alvo sofrer danos.\n\nOs efeitos não podem ser retirados.\n\nPode gerar um Telefrag."
    },
    "id": 13297,
    "kind": {
@@ -46388,11 +46388,11 @@
     1
    ],
    "description": {
-    "de": "Platziert eine Rune, die den Zaubernden teleportiert oder dazu führt, dass er zu Beginn seiner nächsten Runde den Platz mit der Einheit auf dem anvisierten Feld tauscht.\n\nKann einen Zustand {spell,24510,1::„Telefrag“} erzeugen.",
-    "en": "Places a rune that teleports the caster or switches their place with the entity on the targeted cell at the start of their next turn.\n\nCan generate a {spell,24510,1::Telefrag}.",
-    "es": "Pone una runa que teletransporta al lanzador o intercambia su posición con la entidad de la casilla objetivo al principio de su próximo turno.\n\nPuede generar un {spell,24510,1::telefrag}.",
-    "fr": "Pose une rune qui téléporte le lanceur ou échange sa position avec l'entité sur la case ciblée au début de son prochain tour.\n\nPeut générer un {spell,24510,1::Téléfrag}.",
-    "pt": "Coloca uma runa que teletransporta o lançador ou troca-o de posição com a entidade na célula visada no início do próximo turno dele.\n\nPode gerar um {spell,24510,1::Telefrag}."
+    "de": "Platziert eine Rune, die den Zaubernden teleportiert oder dazu führt, dass er zu Beginn seiner nächsten Runde den Platz mit der Einheit auf dem anvisierten Feld tauscht.\n\nKann einen Zustand „Telefrag“ erzeugen.",
+    "en": "Places a rune that teleports the caster or switches their place with the entity on the targeted cell at the start of their next turn.\n\nCan generate a Telefrag.",
+    "es": "Pone una runa que teletransporta al lanzador o intercambia su posición con la entidad de la casilla objetivo al principio de su próximo turno.\n\nPuede generar un telefrag.",
+    "fr": "Pose une rune qui téléporte le lanceur ou échange sa position avec l'entité sur la case ciblée au début de son prochain tour.\n\nPeut générer un Téléfrag.",
+    "pt": "Coloca uma runa que teletransporta o lançador ou troca-o de posição com a entidade na célula visada no início do próximo turno dele.\n\nPode gerar um Telefrag."
    },
    "id": 13293,
    "kind": {
@@ -46430,11 +46430,11 @@
     15
    ],
    "description": {
-    "de": "Verursacht Wasserschaden.\n\nBei einem Ziel im Zustand „Telefrag“ erhält der Zaubernden in der nächsten Runde 2 AP und verursacht Wasserschaden.\n\nDer Zustand {spell,24510,1::„Telefrag“} wird verbraucht.",
-    "en": "Inflicts Water damage.\n\nOn a target in the Telefrag state: gives the caster 2 AP on the following turn and inflicts Water damage.\n\nConsumes the {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de agua.\n\nEn un objetivo en el estado Telefrag: da 2 PA al lanzador en el siguiente turno y ocasiona daños de agua.\n\nConsume el estado {spell,24510,1::Telefrag}.",
-    "fr": "Occasionne des dommages Eau.\n\nSur une cible dans l'état Téléfrag : donne 2 PA au lanceur au tour suivant et occasionne des dommages Eau.\n\nConsomme l'état {spell,24510,1::Téléfrag}.",
-    "pt": "Inflige danos de água.\n\nEm um alvo no estado Telefrag: dá 2 PA ao lançador no turno seguinte e inflige danos de água.\n\nConsome o estado {spell,24510,1::Telefrag}."
+    "de": "Verursacht Wasserschaden.\n\nBei einem Ziel im Zustand „Telefrag“ erhält der Zaubernden in der nächsten Runde 2 AP und verursacht Wasserschaden.\n\nDer Zustand „Telefrag“ wird verbraucht.",
+    "en": "Inflicts Water damage.\n\nOn a target in the Telefrag state: gives the caster 2 AP on the following turn and inflicts Water damage.\n\nConsumes the Telefrag state.",
+    "es": "Ocasiona daños de agua.\n\nEn un objetivo en el estado Telefrag: da 2 PA al lanzador en el siguiente turno y ocasiona daños de agua.\n\nConsume el estado Telefrag.",
+    "fr": "Occasionne des dommages Eau.\n\nSur une cible dans l'état Téléfrag : donne 2 PA au lanceur au tour suivant et occasionne des dommages Eau.\n\nConsomme l'état Téléfrag.",
+    "pt": "Inflige danos de água.\n\nEm um alvo no estado Telefrag: dá 2 PA ao lançador no turno seguinte e inflige danos de água.\n\nConsome o estado Telefrag."
    },
    "id": 13298,
    "kind": {
@@ -46475,11 +46475,11 @@
     5
    ],
    "description": {
-    "de": "Verursacht Erdschaden bei Gegnern.\n\nBei einem Ziel im Zustand „Telefrag“ wird bei Gegnern Erdschaden im Umkreis von 2 Feldern verursacht.\n\nVerbraucht den Zustand „{spell,24510,1::Telefrag}“ des Ziels.",
-    "en": "Inflicts Earth damage on enemies.\n\nOn a target in the Telefrag state: inflicts Earth damage on enemies in a 2-cell circle.\n\nConsumes the target's {spell,24510,1::Telefrag} state.",
-    "es": "Ocasiona daños de tierra a los enemigos.\n\nEn un objetivo en el estado Telefrag: ocasiona daños de tierra a los enemigos en un círculo de 2 casillas.\n\nConsume el estado {spell,24510,1::Telefrag} del objetivo.",
-    "fr": "Occasionne des dommages Terre aux ennemis.\n\nSur une cible dans l'état Téléfrag : occasionne des dommages Terre aux ennemis dans un cercle de 2 cases.\n\nConsomme l'état {spell,24510,1::Téléfrag} de la cible.",
-    "pt": "Inflige danos de terra aos inimigos.\n\nEm um alvo no estado Telefrag: inflige danos de terra e retira PA dos inimigos em um círculo de 2 células.\n\nConsome o estado {spell,24510,1::Telefrag} do alvo."
+    "de": "Verursacht Erdschaden bei Gegnern.\n\nBei einem Ziel im Zustand „Telefrag“ wird bei Gegnern Erdschaden im Umkreis von 2 Feldern verursacht.\n\nVerbraucht den Zustand „Telefrag“ des Ziels.",
+    "en": "Inflicts Earth damage on enemies.\n\nOn a target in the Telefrag state: inflicts Earth damage on enemies in a 2-cell circle.\n\nConsumes the target's Telefrag state.",
+    "es": "Ocasiona daños de tierra a los enemigos.\n\nEn un objetivo en el estado Telefrag: ocasiona daños de tierra a los enemigos en un círculo de 2 casillas.\n\nConsume el estado Telefrag del objetivo.",
+    "fr": "Occasionne des dommages Terre aux ennemis.\n\nSur une cible dans l'état Téléfrag : occasionne des dommages Terre aux ennemis dans un cercle de 2 cases.\n\nConsomme l'état Téléfrag de la cible.",
+    "pt": "Inflige danos de terra aos inimigos.\n\nEm um alvo no estado Telefrag: inflige danos de terra e retira PA dos inimigos em um círculo de 2 células.\n\nConsome o estado Telefrag do alvo."
    },
    "id": 13286,
    "kind": {
@@ -46520,11 +46520,11 @@
     1
    ],
    "description": {
-    "de": "Versetzt das Ziel in den Zustand „{spell,24510,1::Telefrag}“.\n\nBei einem Verbündeten: Erhöht die Resistenz gegen AP-Entzug des Ziels und versetzt es in den Zustand „{spell,24510,1::Telefrag}“.\n\nEntzieht dem Zaubernden in der nächsten Runde 1 AP (nicht ausweichbar).",
-    "en": "Applies the {spell,24510,1::Telefrag} state on the target.\n\nOn an ally: increases the target's AP Parry and applies the {spell,24510,1::Telefrag} state on it.\n\nRemoves 1 unparryable AP from the caster on the following turn.",
-    "es": "Aplica el estado {spell,24510,1::Telefrag} al objetivo.\n\nEn un aliado: aumenta la esquiva de PA del objetivo y le aplica el estado {spell,24510,1::Telefrag}.\n\nRetira 1 PA no esquivable al lanzador en el siguiente turno.",
-    "fr": "Applique l'état {spell,24510,1::Téléfrag} sur la cible.\n\nSur un allié : augmente l'Esquive PA de la cible et lui applique l'état {spell,24510,1::Téléfrag}.\n\nRetire 1 PA non esquivable au lanceur au tour suivant.",
-    "pt": "Aplica o estado {spell,24510,1::Telefrag} no alvo.\n\nEm um aliado: aumenta a esquiva PA do alvo e aplica nele o estado {spell,24510,1::Telefrag}.\n\nRetira 1 PA não esquivável do lançador no turno seguinte."
+    "de": "Versetzt das Ziel in den Zustand „Telefrag“.\n\nBei einem Verbündeten: Erhöht die Resistenz gegen AP-Entzug des Ziels und versetzt es in den Zustand „Telefrag“.\n\nEntzieht dem Zaubernden in der nächsten Runde 1 AP (nicht ausweichbar).",
+    "en": "Applies the Telefrag state on the target.\n\nOn an ally: increases the target's AP Parry and applies the Telefrag state on it.\n\nRemoves 1 unparryable AP from the caster on the following turn.",
+    "es": "Aplica el estado Telefrag al objetivo.\n\nEn un aliado: aumenta la esquiva de PA del objetivo y le aplica el estado Telefrag.\n\nRetira 1 PA no esquivable al lanzador en el siguiente turno.",
+    "fr": "Applique l'état Téléfrag sur la cible.\n\nSur un allié : augmente l'Esquive PA de la cible et lui applique l'état Téléfrag.\n\nRetire 1 PA non esquivable au lanceur au tour suivant.",
+    "pt": "Aplica o estado Telefrag no alvo.\n\nEm um aliado: aumenta a esquiva PA do alvo e aplica nele o estado Telefrag.\n\nRetira 1 PA não esquivável do lançador no turno seguinte."
    },
    "id": 14651,
    "kind": {
@@ -46568,11 +46568,11 @@
     2
    ],
    "description": {
-    "de": "Fügt den Gegnern im Wirkungsbereich Luft-, Wasser-, Erd- und Feuerschaden zu.\n\nFür jeden Telefrag, der seit dem letzten Wirken verbraucht wurde, erhöht sich der Schaden.\nNach dem Wirken des Zaubers werden die Effekte aufgehoben.\n\nZum Wirken muss mindestens ein {spell,24510,1::„Telefrag“} konsumiert werden.",
-    "en": "Inflicts Air, Water, Earth and Fire damage on enemies in an area of effect.\n\nDamage is increased for each Telefrag consumed since it was last cast.\nThe effects are removed after the spell has been used.\n\nRequires consuming at least one {spell,24510,1::Telefrag} to be used.",
-    "es": "Ocasiona daños de aire, agua, tierra y fuego a los enemigos en zona.\n\nLos daños aumentan por cada telefrag consumido desde su último lanzamiento.\nLos efectos se retiran después de usar el hechizo.\n\nPara usarse, requiere consumir al menos un {spell,24510,1::telefrag}.",
-    "fr": "Occasionne des dommages Air, Eau, Terre et Feu aux ennemis en zone.\n\nLes dommages sont augmentés pour chaque Téléfrag consommé depuis son dernier lancer.\nLes effets sont retirés après utilisation du sort.\n\nNécessite de consommer au moins un {spell,24510,1::Téléfrag} pour être utilisé.",
-    "pt": "Inflige danos de ar, água, terra e fogo aos inimigos em zona.\n\nAumenta os danos a cada Telefrag consumido desde seu último lançamento.\nOs efeitos são retirados após a utilização do feitiço.\n\nPrecisa consumir ao menos um {spell,24510,1::Telefrag} para ser utilizado."
+    "de": "Fügt den Gegnern im Wirkungsbereich Luft-, Wasser-, Erd- und Feuerschaden zu.\n\nFür jeden Telefrag, der seit dem letzten Wirken verbraucht wurde, erhöht sich der Schaden.\nNach dem Wirken des Zaubers werden die Effekte aufgehoben.\n\nZum Wirken muss mindestens ein „Telefrag“ konsumiert werden.",
+    "en": "Inflicts Air, Water, Earth and Fire damage on enemies in an area of effect.\n\nDamage is increased for each Telefrag consumed since it was last cast.\nThe effects are removed after the spell has been used.\n\nRequires consuming at least one Telefrag to be used.",
+    "es": "Ocasiona daños de aire, agua, tierra y fuego a los enemigos en zona.\n\nLos daños aumentan por cada telefrag consumido desde su último lanzamiento.\nLos efectos se retiran después de usar el hechizo.\n\nPara usarse, requiere consumir al menos un telefrag.",
+    "fr": "Occasionne des dommages Air, Eau, Terre et Feu aux ennemis en zone.\n\nLes dommages sont augmentés pour chaque Téléfrag consommé depuis son dernier lancer.\nLes effets sont retirés après utilisation du sort.\n\nNécessite de consommer au moins un Téléfrag pour être utilisé.",
+    "pt": "Inflige danos de ar, água, terra e fogo aos inimigos em zona.\n\nAumenta os danos a cada Telefrag consumido desde seu último lançamento.\nOs efeitos são retirados após a utilização do feitiço.\n\nPrecisa consumir ao menos um Telefrag para ser utilizado."
    },
    "id": 13300,
    "kind": {

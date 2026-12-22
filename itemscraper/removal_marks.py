@@ -65,8 +65,12 @@ def _covers(zone: Mapping[str, Any], trap_zone: Mapping[str, Any]) -> bool:
     return _cells(trap_zone) <= _cells(zone)
 
 
-def _zone_of(situation: str) -> Dict[str, int]:
-    shape, size, inner = (int(part) for part in situation.split("|")[1].split(","))
+def _zone_of(situation: str) -> Optional[Dict[str, int]]:
+    """The zone a row was read with, None in Dofus 2 whose files give none."""
+    parts = situation.split("|")[1]
+    if not parts:
+        return None
+    shape, size, inner = (int(part) for part in parts.split(","))
     return {"shape": shape, "param1": size, "param2": inner}
 
 
@@ -83,8 +87,10 @@ def trap_hits(spell: Mapping[str, Any], rows: Sequence[int]) -> List[int]:
         laid = [effect.get("zone") or {} for level in spell["levels"] for effect in level.get("effects") or []
                 if effect.get("effect_id") == PLACES_A_TRAP and _value(effect) == block.get("spell_id")]
         mask = str(row.get("situation") or "").split("|")[0].split(",")
-        if ("I" in str(row.get("triggers") or "").split("|") and "A" in mask and laid
-                and all(_covers(_zone_of(row["situation"]), zone) for zone in laid)):
+        if not ("I" in str(row.get("triggers") or "").split("|") and "A" in mask and laid):
+            continue
+        reached = _zone_of(row["situation"])
+        if reached and all(_covers(reached, zone) for zone in laid):
             out.append(index)
     return out
 

@@ -1091,7 +1091,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                                       _combo.get('rank_note'),
                                       _combo.get('melee_note'),
                                       _combo.get('item_effects_note'),
-                                      _combo.get('crit_failure_note'))
+                                      _combo.get('crit_failure_note'),
+                                      _combo.get('hand_note'))
                     if part)
     except Exception:
         logger.exception('Failed to build the best turn (char %s)', char.id)
@@ -1217,7 +1218,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     # "With buffs" stat preview: the character's class self-buffs fully active.
     game_version = getattr(request, 'game_version', 'dofus3')
-    spell_buff_stats = compute_full_buff_stats(char, game_version)
+    worn = snapshot_solution if snapshot_solution is not None else current_solution()
+    spell_buff_stats = compute_full_buff_stats(char, game_version, worn.get_stats_total())
     params['spell_buff_stats_json'] = json.dumps(spell_buff_stats)
     params['has_spell_buffs'] = bool(spell_buff_stats)
 

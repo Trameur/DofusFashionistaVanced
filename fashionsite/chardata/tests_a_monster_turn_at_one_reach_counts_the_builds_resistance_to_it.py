@@ -165,7 +165,7 @@ class ThePanelTests(SimpleTestCase):
         both = self._notes(MELEE, bite, spit)
         self.assertIn(counted, both)
         self.assertIn(left, both)
-        self.assertIn('Not counted yet: % Weapon Resist 5.', both)
+        self.assertNotIn('% Weapon Resist', both)
         self.assertNotIn('Counted without', self._notes(MELEE, bite))
         alone = self._notes(MELEE, spit)
         self.assertIn(left, alone)
@@ -173,7 +173,7 @@ class ThePanelTests(SimpleTestCase):
 
     def test_a_mixed_turn_lists_both_as_not_counted_and_a_build_without_any_says_nothing(self):
         bite = spell([hit(CLOSE)], 'Bite', limit=1)
-        self.assertIn('Not counted yet: % Melee Resist 15, % Ranged Resist 20, % Weapon Resist 5.',
+        self.assertIn('Not counted yet: % Melee Resist 15, % Ranged Resist 20.',
                       self._notes(MIXED, bite))
         self.assertEqual([str(duels.STRONGEST_NOTE)], self._theirs(MELEE, bite, received=(0, 0, 0))['notes'])
 

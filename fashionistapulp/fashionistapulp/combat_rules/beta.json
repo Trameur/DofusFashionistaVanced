@@ -1,6 +1,6 @@
 {
   "version": "beta",
-  "revision": 6,
+  "revision": 7,
   "verified_on_tag": "3.8.8.17",
   "enabled_stages": [
     "F",
@@ -24,6 +24,7 @@
     "final_damage": "R"
   },
   "melee_ranged_received": "after_final_damage",
+  "weapon_received": "after_final_damage",
   "tolerance_per_hit": 1,
   "percent_at_or_above_100": "zero",
   "percent_below_0": "amplify",
@@ -71,7 +72,7 @@
     "R": [
       {
         "kind": "client_code",
-        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120 and 124/121; 150, 141/142 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120, 124/121, and 142 on a weapon hit; 150, 141 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-10"
       }
     ],
@@ -169,8 +170,20 @@
     "melee_ranged_received": [
       {
         "kind": "client_code",
-        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120 and 124/121; 150, 141/142 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120, 124/121, and 142 on a weapon hit; 150, 141 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
         "date": "2026-12-10"
+      }
+    ],
+    "weapon_received": [
+      {
+        "kind": "client_code",
+        "where": "Beta client 3.8.8.17 GameAssembly.dll (sha1 8187c141789a992dea3d0dc5a3373388e6387383, IL2CPP, Unity 6000.3.16f1, metadata v39, Cpp2IL 2022.1.0-pre-release.21 ISIL then capstone), the same instruction sequence as release 3.8.2.5 (beta at 0x18287F5E4-0x18287F667; the addresses below are the release's): ReceivedDamageUtils efx.xam: after P, each step is floor((float)(v * s * 0.01)) with each stat clamped at 0 or more; attacker dealt spell 123 or weapon 122, then melee 125 or ranged 120, then final damage 107, then 150 for one action type; target received spell 141 or weapon 142, then received melee 124 or ranged 121; then one final unnamed step. The site applies 123/122 and 107, and in a turn made at one reach 125/120, 124/121, and 142 on a weapon hit; 150, 141 and the unnamed final step are not applied (unsourced or not counted). Client damage preview (ReceivedDamageUtils.cs, DamageUtils.cs); that the server runs the same code is HYP",
+        "date": "2026-12-10"
+      },
+      {
+        "kind": "ankama_text",
+        "where": "itemscraper/raw/3.8.8.17/effects.json and en.json: effects 2810 and 2811, % Weapon Resistance, carry characteristic 142",
+        "date": "2026-12-22"
       }
     ]
   }

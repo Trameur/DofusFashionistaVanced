@@ -10679,6 +10679,10 @@ msgstr ""
 msgid "Your builds on %(game)s"
 msgstr ""
 
+#, python-format
+msgid "Not counted, the cards in hand are random: %(spells)s."
+msgstr ""
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "This game has no exos: they are left out."
 

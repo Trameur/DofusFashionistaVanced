@@ -39,6 +39,7 @@ from .game_versions import get_game_version
 from .item import Item
 from .passives import read_passive_sources
 from .set import Set
+from .spell_text import clean_text
 from .translation import NON_EN_LANGUAGES
 from .wakfu_db import (ITEM_PICTURE_TABLE, ITEM_RARITY_TABLE,
                        ITEM_TYPE_POSITION_TABLE, STAT_ELEMENT_COUNT_TABLE)
@@ -803,7 +804,7 @@ class Structure:
             assert type(tooltips) is dict
             item = self.get_item_by_id(item_id)
             if item is not None:
-                item.spell_tooltips[language] = tooltips
+                item.spell_tooltips[language] = {name: clean_text(text) for name, text in tooltips.items()}
 
     def read_item_flags_table(self):
         c = self.conn.cursor()

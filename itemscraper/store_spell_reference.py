@@ -59,8 +59,8 @@ CLASS_ID_TO_NAME = {
 }
 
 
-# Client markup: {{spell,id,rank::label}}, <sprite name="terre"> and Unity rich text
-_SPELL_REFERENCE = re.compile(r'\{\{\s*spell\s*,[^:}]*::(.*?)\}\}', re.S)
+# Client markup: {{spell,id,rank::label}} (one brace on Dofus 2), <sprite name="terre"> and Unity rich text
+_SPELL_REFERENCE = re.compile(r'\{\{?\s*spell\s*,[^:}]*::(.*?)\}\}?', re.S)
 _SPRITE = re.compile(r'<sprite[^>]*>')
 _RICH_TEXT = re.compile(r'</?(?:b|i|u|strong|em|color|size|font)\b[^>]*>', re.I)
 _SPACES = re.compile(r'[ \t]{2,}')

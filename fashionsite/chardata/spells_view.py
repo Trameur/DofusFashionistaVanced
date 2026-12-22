@@ -525,7 +525,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
-                                      levels).items():
+                                      levels, stats=solution.get_stats_total()).items():
         stats[stat] = stats.get(stat, 0) + delta
     for stat, delta in (boosts or {}).items():
         stats[stat] = stats.get(stat, 0) + delta
@@ -726,6 +726,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'item_effects_note': _item_effects_note([solution], game_version),
             'crit_failure_note': (str(_CRIT_FAILURE_NOTE)
                                   if main_game(game_version) == 'retro' else ''),
+            'hand_note': _hand_note(char, game_version, language),
             'later': late,
             'later_total': montre_differe,
             'pushback': bool(pushback),
@@ -1009,10 +1010,14 @@ def _target_fields(target, total, raw_total, reach_counted=False):
 
 
 def _build_uncounted(target, reach_counted=False):
-    """The '<label> <value>' lines of a build target no stage counts: received weapon %, melee and ranged % unless the turn is made at one reach, and PvP lines its version does not add."""
+    """The '<label> <value>' lines of a build target no stage counts: received melee and ranged % unless the turn is made at one reach, received weapon % and PvP lines when its version does not count them."""
+    from fashionistapulp.combat.rules import load_rules
+    counted = _RECEIVED_AT if reach_counted else ()
+    if load_rules(target.version).weapon_received() is not None:
+        counted += (_WEAPON_RECEIVED,)
     lines = ['%s %s' % (_TARGET_FIELD_LABELS[key], value)
              for key, value in zip(_RECEIVED_KEYS, target.received or ())
-             if value and not (reach_counted and key in _RECEIVED_AT)]
+             if value and key not in counted]
     if not target.counts_pvp():
         for keys, values in ((_PVP_PERCENT_KEYS, target.pvp_percent),
                              (_PVP_FLAT_KEYS, target.pvp_flat)):
@@ -1067,6 +1072,14 @@ def _melee_note(stats, target=None):
     if not any(stats.get(cle) for cle in _UNCOUNTED_STATS):
         return ''
     return str(_MELEE_NOTE) % {'melee': _REACH_STATS[MELEE], 'ranged': _REACH_STATS[RANGED]}
+
+
+def _hand_note(char, game_version, language):
+    """The sentence naming the spells of the class whose hits are those of the cards held, which no turn counts, or ''."""
+    names = [_localized_spell_name(spell.name, language, game_version, spell.spell_id)
+             for spell in get_damage_spells_for_version(game_version).get(char.char_class) or ()
+             if getattr(spell, 'held_hand', False) and char.level >= spell.level_req[0]]
+    return str(_HAND_NOTE) % {'spells': ', '.join(names)} if names else ''
 
 
 def _item_effects_note(solutions, game_version):
@@ -1439,6 +1452,8 @@ def _always_land_by_rank(spell, digest):
 
 def _scored_faces_by_rank(spell, digest):
     """{'non_crit': {rank: [[indices], ...]}, 'crit': {...}, 'draw': bool}, or None."""
+    if getattr(spell, 'held_hand', False):
+        return {'non_crit': {}, 'crit': {}, 'draw': False}
     if not digest.aggregates and not getattr(spell, 'conditional', None):
         return None
     from chardata.spell_combo import Castable
@@ -1918,7 +1933,7 @@ _PORTAL = 'Through a portal'
 _ATTACK_ELEMENT = 'Poison in the element of the attack'
 _STACK_LABEL = re.compile(r'^Stack (\d+)(?: - (.+))?$')
 _MP_LABEL = re.compile(r'^(\d+) MP used this turn$')
-_STATE_LABEL = re.compile(r'^State (!?\d+(?:,!?\d+)*)$')
+_STATE_LABEL = re.compile(r'^State (!?\d+(?:,!?\d+)*)(?: - (.+))?$')
 _COUNTER_LABEL = re.compile(r'^Counter (\d+)([=<>])(\d+)(?: - (.+))?$')
 # Faces of a hit split on the target, written by the generator's TARGET_CONDITIONS
 _WITH_SHIELD = 'Target with shield points'
@@ -1994,7 +2009,9 @@ def _localized_aggregate_label(label, game_version=None):
         return _('%(count)s MP used this turn') % {'count': match.group(1)}
     match = _STATE_LABEL.match(label)
     if match:
-        return _localized_state_label(match.group(1), game_version)
+        head = _localized_state_label(match.group(1), game_version)
+        rest = _localized_aggregate_label(match.group(2), game_version) if match.group(2) else ''
+        return ' - '.join(str(part) for part in (head, rest) if part)
     match = _COUNTER_LABEL.match(label)
     if match:
         counter, sign, value, rest = match.groups()
@@ -2101,6 +2118,8 @@ _MISSING_NOTE = _lazy('Missing from the game files for this grade: %(values)s.')
 
 _SUMMONS_NOTE = _lazy('Summons are not counted: they act on their own turn.')
 
+_HAND_NOTE = _lazy('Not counted, the cards in hand are random: %(spells)s.')
+
 _RETRO_ROLLS_NOTE = _lazy('On Dofus Retro, a roll is a sum of dice; against the target, '
                           'every value between its two ends counts as equally likely.')
 
@@ -2134,7 +2153,8 @@ _TARGET_FIELD_LABELS = {
 }
 
 _RECEIVED_AT = ('respermee', 'resperran')
-_RECEIVED_KEYS = _RECEIVED_AT + ('resperwea',)
+_WEAPON_RECEIVED = 'resperwea'
+_RECEIVED_KEYS = _RECEIVED_AT + (_WEAPON_RECEIVED,)
 _PVP_PERCENT_KEYS = ('pvpearthresper', 'pvpfireresper', 'pvpwaterresper', 'pvpairresper',
                      'pvpneutresper')
 _PVP_FLAT_KEYS = ('pvpearthres', 'pvpfireres', 'pvpwaterres', 'pvpairres', 'pvpneutres')
@@ -2306,13 +2326,30 @@ def _one_lands_kind(label):
     match = PLACED_LABEL.match(label or '')
     if match:
         label = match.group(2) or ''
+    match = _STATE_LABEL.match(label or '')
+    if match and match.group(2):
+        label = match.group(2)
     return _ONE_LANDS.get(label)
+
+
+def _held_hand_runs(aggregates):
+    """The element faces of the hits a held hand lands: each its label's group and the unnamed ones after it."""
+    runs = []
+    for label, indices in aggregates:
+        match = _STATE_LABEL.match(label or '')
+        if match and match.group(2) in _ONE_LANDS:
+            runs.append([(label, indices)])
+        elif label:
+            runs.append([])
+        elif runs and runs[-1]:
+            runs[-1].append((label, indices))
+    return [run for run in runs if run]
 
 
 def _merge_faces_of_one_hit(aggregates, rows):
     """Merge the per-element faces of one hit into a single group."""
     from chardata.spell_combo import element_runs
-    runs = element_runs(aggregates, rows)
+    runs = element_runs(aggregates, rows) + _held_hand_runs(aggregates)
     head_of, merged_head = {}, {}
     for run in runs:
         kind = next((_one_lands_kind(label) for label, _indices in run
