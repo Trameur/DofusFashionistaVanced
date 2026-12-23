@@ -1,12 +1,13 @@
 {% extends "chardata/base.html" %}
+{% load capture head_title %}
 {% load version_url %}
 {% load i18n %}
 {% load ads %}
 {% load static_s3 %}
 
-{% block title %}{{ mt.monsters_label }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} - {{ t.title }} - {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% capture as subject %}{{ mt.monsters_label }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if monsters_page.number > 1 %} - {% trans "Page" %} {{ monsters_page.number }}{% endif %}{% endcapture %}{% head_title subject t.title %}{% endblock %}
 
-{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% blocktrans %}Browse Dofus monsters, their drops and the resources or items they provide for each game version.{% endblocktrans %}{% endblock %}
+{% block meta_description %}{% if monsters_page.number > 1 %}{% trans "Page" %} {{ monsters_page.number }}. {% endif %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% blocktrans %}Browse Dofus monsters, their drops and the resources or items they provide for each game version.{% endblocktrans %}{% endblock %}
 
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 
@@ -147,7 +148,7 @@ html.fm-dark .encyclopedia-monster-card a.encyclopedia-monsters-weakness { color
     {% if monsters_page.has_other_pages %}
     <div class="encyclopedia-pagination">
         {% if monsters_page.has_previous %}
-        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ monsters_page.previous_page_number }}">&lt;</a>
+        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ monsters_page.previous_page_number }}" aria-label="{% trans "Previous" %}">&lt;</a>
         {% endif %}
         {% for page_num in page_links %}
             {% if not page_num %}
@@ -159,7 +160,7 @@ html.fm-dark .encyclopedia-monster-card a.encyclopedia-monsters-weakness { color
             {% endif %}
         {% endfor %}
         {% if monsters_page.has_next %}
-        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ monsters_page.next_page_number }}">&gt;</a>
+        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ monsters_page.next_page_number }}" aria-label="{% trans "Next" %}">&gt;</a>
         {% endif %}
     </div>
     {% endif %}

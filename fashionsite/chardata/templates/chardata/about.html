@@ -5,6 +5,7 @@
 {% load version_url %}
 
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "About" %}{% endblock %}
+{% block meta_description %}{% trans "What The Dofus Fashionista is, how it works out a set from your class, level and goals, where the site comes from, and its public API." %}{% endblock %}
 {# Version-prefixed copies (/beta/about/ etc.) are duplicates -> canonical to the global page. #}
 {% block canonical %}<link rel="canonical" href="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}
 {% block og_url %}<meta property="og:url" content="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}

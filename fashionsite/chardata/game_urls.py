@@ -37,6 +37,8 @@ urlpatterns = [
     re_path(r'^sharedbuilds/$', shared_builds_view.shared_builds, name='shared_builds'),
     re_path(r'^sharedbuilds/(?P<class_slug>[a-z]+)/$',
             shared_builds_view.shared_builds_for_class, name='shared_builds_class'),
+    re_path(r'^sharedbuilds/(?P<class_slug>[a-z]+)/level-(?P<level_range>\d+(?:-\d+)?)/$',
+            shared_builds_view.shared_builds_for_class, name='shared_builds_class_level'),
     re_path(r'^user/(?P<alias>[^/]+)/$', profile_view.user_profile, name='user_profile'),
     re_path(r'^follow/(?P<user_id>\d+)/$', profile_view.follow_user, name='follow_user'),
     re_path(r'^unfollow/(?P<user_id>\d+)/$', profile_view.unfollow_user, name='unfollow_user'),
@@ -220,6 +222,7 @@ urlpatterns = [
 if settings.EXPERIMENTS.get('COMPARE_SETS'):
     urlpatterns += [
         re_path(r'^compare_sets/(?P<sets_params>.+)', compare_sets_view.compare_sets, name='compare_sets'),
+        re_path(r'^compare_turns/(?P<sets_params>.+)', compare_sets_view.compare_turns, name='compare_turns'),
         re_path(r'^choose_compare_sets/$', compare_sets_view.choose_compare_sets, name='choose_compare_sets'),
         re_path(r'^choose_compare_sets_post/$', compare_sets_view.choose_compare_sets_post, name='choose_compare_sets_post'),
         re_path(r'^get_compare_sharing_link/(?P<sets_params>.+)', compare_sets_view.get_sharing_link, name='get_compare_sharing_link'),

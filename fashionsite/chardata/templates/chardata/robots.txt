@@ -107,6 +107,13 @@ Disallow: /*/setup/
 
 Disallow: /understandbuild/
 
+# Quick start and smithmagic opened on one item or set: one address per page of
+# the encyclopedia and per build, all with the canonical of the bare page.
+Disallow: /quickstart/?
+Disallow: /*/quickstart/?
+Disallow: /forgemagie/?
+Disallow: /*/forgemagie/?
+
 # A different build every time it is asked, so there is nothing here to index
 # and nothing stable to come back to. It is not a discovery path either: the
 # 1 980 shared builds are submitted by name in sitemap-pages.xml, each with its
@@ -205,6 +212,8 @@ Disallow: /get_item_stats_compare/
 Disallow: /*/get_item_stats_compare/
 Disallow: /getsharinglink/
 Disallow: /*/getsharinglink/
+Disallow: /compare_turns/
+Disallow: /*/compare_turns/
 Disallow: /get_compare_sharing_link/
 Disallow: /*/get_compare_sharing_link/
 Disallow: /hidesharinglink/

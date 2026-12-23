@@ -147,6 +147,8 @@ class TheSitemapAndTheHeadFollowTheCanonicalTests(TestCase):
                 alternates = {language: SITE_URL + _guide_url(canonical, slug)
                               for language, slug in alternate_slugs(key).items()}
                 alternates['x-default'] = alternates['en']
+                if canonical != version:
+                    alternates = {}
                 for language in ('en', 'pt'):
                     slug = slug_for(key, language)
                     path = _guide_url(version, slug)
@@ -170,7 +172,7 @@ class TheSitemapAndTheHeadFollowTheCanonicalTests(TestCase):
             links.feed(self.client.get(path).content.decode('utf-8'))
             with self.subTest(path=path):
                 self.assertEqual([SITE_URL + canonical], links.canonical)
-                self.assertTrue(links.alternates)
+                self.assertEqual(path == canonical, bool(links.alternates))
                 prefix = SITE_URL + canonical.split('/guides/')[0] + '/guides/'
                 for href in links.alternates.values():
                     self.assertTrue(href.startswith(prefix), href)
@@ -218,6 +220,7 @@ class EachSelfCanonicalPageHasItsOwnHeadTests(TestCase):
                                      head_title_and_desc(slug, language, 'dofus3'))
 
     def test_the_served_head_is_the_one_that_names_its_version(self):
+        brands = ('', ' · The Dofus Fashionista', ' · Dofus Fashionista')
         from chardata.guides_content import _version_name, head_title_and_desc, slug_for
         from chardata.guides_view import _guide_url
         for key, version in (('dofus-and-trophies', 'dofus2'), ('dofus-and-trophies', 'touch'),
@@ -228,7 +231,7 @@ class EachSelfCanonicalPageHasItsOwnHeadTests(TestCase):
                 head.feed(self.client.get(_guide_url(version, slug_for(key, language)))
                           .content.decode('utf-8'))
                 with self.subTest(key=key, version=version, language=language):
-                    self.assertEqual(title, head.title.rsplit(' · ', 1)[0])
+                    self.assertIn(head.title.strip(), [title + brand for brand in brands])
                     self.assertEqual(title, head.meta['og:title'])
                     self.assertEqual(desc, head.meta['description'])
                     self.assertEqual(desc, head.meta['og:description'])

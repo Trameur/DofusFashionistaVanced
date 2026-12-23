@@ -13,5 +13,5 @@ def readable_version_count():
 
 
 @register.simple_tag
-def readable_version_names(short=False, conjunction='and', native=False):
-    return readable_versions.version_names(short=short, conjunction=conjunction, native=native)
+def readable_version_names(short=False, conjunction='and'):
+    return readable_versions.version_names(short=short, conjunction=conjunction)

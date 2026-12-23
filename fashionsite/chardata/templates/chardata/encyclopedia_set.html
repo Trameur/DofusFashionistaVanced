@@ -1,10 +1,11 @@
 {% extends "chardata/base.html" %}
+{% load capture head_title localized_class %}
 {% load version_url %}
 {% load static_s3 %}
 {% load i18n %}
 {% load ads %}
 
-{% block title %}{{ set_name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} - {{ t.set_label }} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% capture as subject %}{{ set_name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endcapture %}{% head_title subject level_title_detail %}{% endblock %}
 
 {% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if seo_description %}{{ seo_description }}{% else %}{% blocktrans with set_name=set_name %}{{ set_name }}: all the items in this Dofus set and the panoply bonuses per number of pieces. Build and optimize this set with the Dofus Fashionista.{% endblocktrans %}{% endif %}{% endblock %}
 
@@ -13,8 +14,8 @@
 
 {# Set-specific social preview (set name + first item icon) instead of the generic card. #}
 {% block og_meta %}
-    <meta property="og:title" content="{{ set_name }} · {{ t.set_label }} · {{ t.title }}">
-    <meta property="og:description" content="{% blocktrans with set_name=set_name %}{{ set_name }}: all the items in this Dofus set and the panoply bonuses per number of pieces. Build and optimize this set with the Dofus Fashionista.{% endblocktrans %}">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ canonical_url }}">
     {% if set_items %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ set_items.0.image_url }}">{% endif %}
@@ -166,6 +167,19 @@ html.fm-dark .encyclopedia-set-caps span { color: #f0837a; }
                 {% endif %}
             </div>
             {% endfor %}
+        </div>
+        {% endif %}
+        {% if builds_using %}
+        <div class="encyclopedia-section">
+            <b>{{ builds_using_label }}</b>
+            <ul class="encyclopedia-list">
+                {% for build in builds_using %}
+                <li>
+                    <a href="{{ build.url }}">{{ build.name }}</a>
+                    <span class="item-level">{{ build.char_class|localized_class }} {{ t.item_level }} {{ build.level }}</span>
+                </li>
+                {% endfor %}
+            </ul>
         </div>
         {% endif %}
         {% ad_unit 'encyclopedia_inline' %}

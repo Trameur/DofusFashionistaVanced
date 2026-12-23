@@ -1,18 +1,19 @@
 {% extends "chardata/base.html" %}
+{% load capture head_title %}
 {% load version_url %}
 {% load static_s3 %}
 {% load i18n %}
 {% load ads %}
 
-{% block title %}{{ monster.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} - {% if level_span %}{{ mt.level_label }} {{ level_span }} - {% endif %}{{ mt.monster_kind_label }} - {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% capture as subject %}{{ monster.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endcapture %}{% head_title subject level_title_detail mt.monster_kind_label %}{% endblock %}
 
-{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if level_span %}{{ mt.level_label }} {{ level_span }}. {% endif %}{% if weakness_element_name %}{{ mt.weakness_label }}: {{ weakness_element_name }}. {% endif %}{% if spells %}{% blocktrans with monster_name=monster.name %}Dofus monster page for {{ monster_name }}: the spells it casts, the resources and items it drops, and their drop rates for this game version.{% endblocktrans %}{% else %}{% blocktrans with monster_name=monster.name %}Dofus monster drops for {{ monster_name }}: resources, items and drop rates for this game version.{% endblocktrans %}{% endif %}{% endblock %}
+{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{{ seo_description }}{% endblock %}
 
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 
 {% block og_meta %}
-    <meta property="og:title" content="{{ monster.name }} - {{ mt.monster_kind_label }}">
-    <meta property="og:description" content="{% if spells %}{% blocktrans with monster_name=monster.name %}Dofus monster page for {{ monster_name }}: the spells it casts, the resources and items it drops, and their drop rates for this game version.{% endblocktrans %}{% else %}{% blocktrans with monster_name=monster.name %}Dofus monster drops for {{ monster_name }}: resources, items and drop rates for this game version.{% endblocktrans %}{% endif %}">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ canonical_url }}">
     {% if monster.image_url %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ monster.image_url }}">{% endif %}
@@ -67,8 +68,17 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
 .monster-hits { border-collapse: collapse; table-layout: fixed; width: 100%; max-width: 24em; font-size: 0.95em; font-variant-numeric: tabular-nums; }
 .monster-hits th, .monster-hits td { padding: 2px 0 2px 6px; text-align: right; }
 .monster-hits th[scope="col"] { font-weight: 400; font-size: 0.9em; opacity: 0.75; }
+.monster-hits .monster-hit-grade { white-space: nowrap; }
 .monster-hits th[scope="row"] { width: 40%; padding-left: 0; font-weight: 400; text-align: left; }
-.monster-hits td:first-child { width: 40%; }{% endif %}
+.monster-hits td:first-child { width: 40%; }
+.monster-hits td { white-space: nowrap; }
+@media (max-width: 359px) {
+    .monster-spells-list { padding-left: 16px; }
+}
+@media (max-width: 429px) {
+    .monster-hits { table-layout: auto; }
+    .monster-hits th[scope="row"], .monster-hits td:first-child { width: auto; }
+}{% endif %}
 .monster-spells-list .spell-tip-grades { display: block; font-size: 0.9em; opacity: 0.7; }
 .encyclopedia-drops-more { margin-top: 6px; }
 .encyclopedia-drops-more > summary { cursor: pointer; padding-left: 20px; font-size: 0.95em; opacity: 0.85; }
@@ -99,7 +109,8 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
     <div class="encyclopedia-monster-card brown-box">
         <h1 class="encyclopedia-monster-name">{% if monster.image_url %}<img class="monster-portrait" src="{{ monster.image_url }}" alt="" width="48" height="48" decoding="async" onerror="this.style.display='none'">{% endif %}{{ monster.name }}</h1>
         <div class="encyclopedia-monster-meta">{{ mt.monster_kind_label }}</div>
-        {% if weakness_element_name %}<div class="encyclopedia-monster-meta"><b>{{ mt.weakness_label }}:</b> {{ weakness_element_name }}</div>{% endif %}
+        {% if weakness_element_name %}<div class="encyclopedia-monster-meta"><b>{{ mt.weakness_label }}:</b> {{ weakness_element_name }}</div>
+        <div class="encyclopedia-monster-meta"><a href="{% guide_url 'monster-weaknesses' %}">{{ mt.weakness_guide_link }}</a></div>{% endif %}
         <div class="monster-drop-summary">
             {% if resource_drops %}
             <a class="monster-drop-summary-link" href="#resource-drops">
@@ -240,7 +251,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
             <ul class="encyclopedia-list">
                 {% for drop in resource_drops|slice:":20" %}
                 <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}
-                    <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}</li>
+                    <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}</li>
                 {% endfor %}
             </ul>
             {% if resource_drops|length > 20 %}
@@ -249,7 +260,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                 <ul class="encyclopedia-list">
                     {% for drop in resource_drops|slice:"20:" %}
                     <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}
-                        <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}</li>
+                        <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}</li>
                     {% endfor %}
                 </ul>
             </details>
@@ -266,7 +277,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                 <li class="drop-item">
                     <img class="drop-icon" src="{{ drop.image_url }}" alt="" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                     <span>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}
-                    <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}
+                    <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}
                     <span class="drop-meta">{{ drop.type_name }} | {{ t.item_level }} {{ drop.level }}</span></span>
                 </li>
                 {% endfor %}
@@ -279,7 +290,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                     <li class="drop-item">
                         <img class="drop-icon" src="{{ drop.image_url }}" alt="" width="32" height="32" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                         <span>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}
-                        <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}
+                        <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text mt.drop_conditions_label %}</span>{% endif %}
                         <span class="drop-meta">{{ drop.type_name }} | {{ t.item_level }} {{ drop.level }}</span></span>
                     </li>
                     {% endfor %}

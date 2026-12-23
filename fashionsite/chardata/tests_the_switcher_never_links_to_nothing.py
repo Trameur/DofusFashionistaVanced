@@ -80,6 +80,19 @@ class TheSwitcherNeverLinksToNothing(SimpleTestCase):
         self.assertEqual(hrefs['dofus3'], '/')
         self.assertEqual(hrefs['touch'], '/touch/')
 
+    def test_a_comparison_of_shared_or_saved_builds_goes_home(self):
+        for path in ('/compare_sets/sAbCdEf_/sGhIjKl_/', '/compare_sets/g12/g13/',
+                     '/fr/retro/compare_sets/sAbCdEf_/sGhIjKl_/'):
+            with self.subTest(path=path):
+                language = '/fr' if path.startswith('/fr') else ''
+                hrefs = _render(_context(_Req(path)))
+                self.assertEqual(hrefs['dofus3'], language + '/')
+                self.assertEqual(hrefs['touch'], language + '/touch/')
+
+    def test_the_page_that_picks_builds_to_compare_keeps_its_path(self):
+        hrefs = _render(_context(_Req('/choose_compare_sets/')))
+        self.assertEqual(hrefs['touch'], '/touch/choose_compare_sets/')
+
     def test_the_tag_distinguishes_present_from_absent(self):
         """Control: the same page with and without the link must differ, or
         the assertions above would pass on a tag that always returns the hub."""

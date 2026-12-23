@@ -1,12 +1,13 @@
 {% extends "chardata/base.html" %}
+{% load capture head_title %}
 {% load version_url %}
 {% load i18n %}
 {% load ads %}
 {% load static_s3 %}
 
-{% block title %}{% trans "Sets" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} - {{ t.title }} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% capture as subject %}{% trans "Sets" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if sets_page.number > 1 %} - {% trans "Page" %} {{ sets_page.number }}{% endif %}{% endcapture %}{% head_title subject t.title %}{% endblock %}
 
-{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% trans "Browse every Dofus set (panoply) and its bonuses. Find a set by its name or one of its items and build it with the Dofus Fashionista." %}{% endblock %}
+{% block meta_description %}{% if sets_page.number > 1 %}{% trans "Page" %} {{ sets_page.number }}. {% endif %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% trans "Browse every Dofus set (panoply) and its bonuses. Find a set by its name or one of its items and build it with the Dofus Fashionista." %}{% endblock %}
 
 {# Version-prefixed set lists are canonical because each game version has distinct set data. #}
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
@@ -86,7 +87,7 @@
     {% if sets_page.has_other_pages %}
     <div class="encyclopedia-pagination">
         {% if sets_page.has_previous %}
-        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ sets_page.previous_page_number }}">&lt;</a>
+        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ sets_page.previous_page_number }}" aria-label="{% trans "Previous" %}">&lt;</a>
         {% endif %}
         {% for page_num in page_links %}
             {% if not page_num %}
@@ -98,7 +99,7 @@
             {% endif %}
         {% endfor %}
         {% if sets_page.has_next %}
-        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ sets_page.next_page_number }}">&gt;</a>
+        <a class="encyclopedia-page-link" href="?{{ page_query_prefix }}page={{ sets_page.next_page_number }}" aria-label="{% trans "Next" %}">&gt;</a>
         {% endif %}
     </div>
     {% endif %}

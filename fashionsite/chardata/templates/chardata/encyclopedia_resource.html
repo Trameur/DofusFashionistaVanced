@@ -1,18 +1,19 @@
 {% extends "chardata/base.html" %}
+{% load capture head_title %}
 {% load version_url %}
 {% load static_s3 %}
 {% load i18n %}
 {% load ads %}
 
-{% block title %}{{ resource.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} - {{ resource.kind_label }} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% capture as subject %}{{ resource.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endcapture %}{% head_title subject resource.kind_label %}{% endblock %}
 
 {% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if seo_description %}{{ seo_description }}{% else %}{% blocktrans with resource_name=resource.name %}Which Dofus items are crafted with {{ resource_name }}. Find every item that uses this ingredient and optimize your build with the Dofus Fashionista.{% endblocktrans %}{% endif %}{% endblock %}
 
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 
 {% block og_meta %}
-    <meta property="og:title" content="{{ resource.name }} · {{ resource.kind_label }}">
-    <meta property="og:description" content="{% blocktrans with resource_name=resource.name %}Which Dofus items are crafted with {{ resource_name }}. Find every item that uses this ingredient and optimize your build with the Dofus Fashionista.{% endblocktrans %}">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ canonical_url }}">
     {% if resource_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ resource_image }}">{% endif %}
@@ -80,7 +81,7 @@
             {% include "chardata/borrowed_note.html" with kind="drops" %}
             <ul class="encyclopedia-list">
                 {% for drop in drops|slice:":12" %}
-                <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}{% if drop.level %} <span class="drop-level">{{ drop.level }}</span>{% endif %} <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text drop_conditions_label %}</span>{% endif %}</li>
+                <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}{% if drop.level %} <span class="drop-level">{{ drop.level }}</span>{% endif %} <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text drop_conditions_label %}</span>{% endif %}</li>
                 {% endfor %}
             </ul>
             {% if drops|length > 12 %}
@@ -88,7 +89,7 @@
                 <summary>{{ t.show_more_drops_label }} ({{ drops|length|add:"-12" }})</summary>
                 <ul class="encyclopedia-list">
                     {% for drop in drops|slice:"12:" %}
-                    <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}{% if drop.level %} <span class="drop-level">{{ drop.level }}</span>{% endif %} <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; 0.01%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text drop_conditions_label %}</span>{% endif %}</li>
+                    <li>{% if drop.url %}<a href="{{ drop.url }}">{{ drop.name }}</a>{% else %}{{ drop.name }}{% endif %}{% if drop.level %} <span class="drop-level">{{ drop.level }}</span>{% endif %} <span class="drop-rate">{% if drop.rate < 0.01 %}&lt; {{ 0.01|floatformat:2 }}%{% else %}{{ drop.rate|floatformat:2 }}%{% endif %}</span>{% if drop.has_conditions %} <span class="drop-conditions">{% firstof drop.conditions_text drop_conditions_label %}</span>{% endif %}</li>
                     {% endfor %}
                 </ul>
             </details>

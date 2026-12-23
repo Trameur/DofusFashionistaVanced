@@ -75,7 +75,7 @@ class ThePagesSayWhatTheRegistrySaysTests(TestCase):
     def _check_home(self, language):
         html = _home(self.client, language)
         self.assertIn(readable_versions.version_names(language), html, language)
-        self.assertIn('(%s)' % readable_versions.version_names(language, native=True), html, language)
+        self.assertIn('(%s)' % readable_versions.version_names(language), html, language)
         self.assertIn(' %s ' % readable_versions.count_word(language), html, language)
         return html
 
@@ -97,7 +97,7 @@ class ThePagesSayWhatTheRegistrySaysTests(TestCase):
             faq = self.client.get(prefix + '/faq/').content.decode('utf-8')
             self.assertIn(readable_versions.version_names(language, short=True, conjunction='or'), faq, language)
             guides = self.client.get(prefix + '/guides/').content.decode('utf-8')
-            self.assertIn(readable_versions.version_names(language, short=True, native=True), guides, language)
+            self.assertIn(readable_versions.version_names(language, short=True), guides, language)
 
 
 class TheGuidesSayWhatTheRegistrySaysTests(SimpleTestCase):
@@ -117,7 +117,7 @@ class TheGuidesSayWhatTheRegistrySaysTests(SimpleTestCase):
 
     def test_the_title_lists_the_readable_versions(self):
         for language in LANGUAGES:
-            plain = readable_versions.version_names(language, short=True, conjunction='', native=True)
+            plain = readable_versions.version_names(language, short=True, conjunction='')
             self.assertTrue(self._guide(language)['title'].startswith(plain), language)
 
     def test_the_lead_counts_them(self):

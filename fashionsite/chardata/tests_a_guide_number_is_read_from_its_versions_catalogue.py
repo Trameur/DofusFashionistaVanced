@@ -105,12 +105,10 @@ class TheCountsAreTheDatabasesOwnTests(SimpleTestCase):
     def test_the_version_is_named_as_readers_know_it(self):
         expected = {'dofus3': 'Dofus 3', 'beta': 'Dofus 3 Beta', 'dofus2': 'Dofus 2',
                     'touch': 'Dofus Touch', 'retro': 'Dofus Retro'}
-        french = dict(expected, beta='Dofus 3 Bêta', retro='Dofus Rétro')
         for version in expected:
             for language in LANGUAGES:
-                name = (french if language == 'fr' else expected)[version]
                 with self.subTest(version=version, language=language):
-                    self.assertEqual(name, _render('[[version]]', version, language))
+                    self.assertEqual(expected[version], _render('[[version]]', version, language))
 
     def test_a_token_can_name_another_version(self):
         for version in MODERN:

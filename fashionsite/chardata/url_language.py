@@ -17,6 +17,7 @@
 """Page language from the URL slug or prefix instead of Accept-Language."""
 
 import re
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.http import HttpResponsePermanentRedirect
@@ -38,8 +39,8 @@ _VARIANT_NUMBER = re.compile(r'-\d+$')
 KEEP_LANGUAGE_PARAM = 'keeplang'
 
 
-def language_from_slug(candidate_names, slug, normalise):
-    """Language whose slug matches the URL one, or None if nothing matches."""
+def language_from_slug(candidate_names, slug, normalise, preferred=None):
+    """Language whose slug matches the URL one, the preferred one on a tie, or None if nothing matches."""
     target = normalise(slug)
     if not target:
         return None
@@ -50,6 +51,8 @@ def language_from_slug(candidate_names, slug, normalise):
         return None
     if len(matches) == 1:
         return matches[0]
+    if preferred in matches:
+        return preferred
 
     for lang in _TIE_BREAK_ORDER:
         if lang in matches:
@@ -57,8 +60,8 @@ def language_from_slug(candidate_names, slug, normalise):
     return matches[0]
 
 
-def language_from_stale_slug(slug, normalise, *candidate_names):
-    """Language of a current or outdated slug, or None if none matches."""
+def language_from_stale_slug(slug, normalise, *candidate_names, preferred=None):
+    """Language of a current or outdated slug, the preferred one on a tie, or None if none matches."""
     current = normalise(slug or '')
     forms = [current]
     without_number = _VARIANT_NUMBER.sub('', current)
@@ -66,7 +69,7 @@ def language_from_stale_slug(slug, normalise, *candidate_names):
         forms.append(without_number)
     for form in forms:
         for names in candidate_names:
-            language = language_from_slug(names, form, normalise)
+            language = language_from_slug(names, form, normalise, preferred)
             if language is not None:
                 return language
     return None
@@ -139,6 +142,20 @@ def explicit_user_language(request):
 
     lang = alias.language.split('-')[0]
     return lang if lang in SUPPORTED_LANGUAGES else None
+
+
+def language_of_the_page_left(request):
+    """Language prefix of the page of this site the link was followed from, else None."""
+    referer = request.META.get('HTTP_REFERER') or ''
+    if not referer or not url_has_allowed_host_and_scheme(
+            referer, allowed_hosts={request.get_host()}):
+        return None
+    return translation.get_language_from_path(urlsplit(referer).path)
+
+
+def reader_language(request, negotiated):
+    """Language to show a name several languages share: the page left, the account, else the negotiated one."""
+    return language_of_the_page_left(request) or explicit_user_language(request) or negotiated
 
 
 def redirect_target_for_user(request, url_language, alternates):

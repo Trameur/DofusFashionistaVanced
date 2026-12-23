@@ -254,4 +254,18 @@ GUIDE_SLUGS = {
         'pt': 'placagem-e-fuga',
         'de': 'fesseln-und-ausweichen',
     },
+    'which-element-for-my-class': {
+        'en': 'which-element-for-my-class',
+        'fr': 'quel-element-pour-ma-classe',
+        'es': 'que-elemento-para-mi-clase',
+        'pt': 'qual-elemento-para-a-minha-classe',
+        'de': 'welches-element-fuer-meine-klasse',
+    },
+    'what-to-wear-at-each-level': {
+        'en': 'what-to-wear-at-each-level',
+        'fr': 'quel-stuff-a-chaque-niveau',
+        'es': 'que-equipo-llevar-en-cada-nivel',
+        'pt': 'o-que-usar-em-cada-nivel',
+        'de': 'ausruestung-nach-stufe',
+    },
 }

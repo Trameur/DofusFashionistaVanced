@@ -9,6 +9,7 @@ from chardata.url_language import SITE_URL, canonical_the_page_will_render, is_r
 COPIED_ROUTES = frozenset(('encyclopedia_set', 'encyclopedia_resource', 'encyclopedia_monster'))
 ENTITY_ROUTES = COPIED_ROUTES | {'encyclopedia_item'}
 CLASS_ROUTE = 'shared_builds_class'
+CLASS_LEVEL_ROUTE = 'shared_builds_class_level'
 
 
 def _version_root(game_version):
@@ -52,6 +53,11 @@ def point_search_engines_at_live(request, params):
         from chardata.shared_builds_view import indexable_class_slugs
         url = (_live_hub_url(canonical, beta, live)
                if match.kwargs.get('class_slug') in indexable_class_slugs(live) else None)
+    elif match.url_name == CLASS_LEVEL_ROUTE:
+        from chardata.shared_builds_view import indexable_level_pages
+        page = (match.kwargs.get('class_slug'), match.kwargs.get('level_range'))
+        url = (_live_hub_url(canonical, beta, live)
+               if page in indexable_level_pages(live) else None)
     elif match.kwargs:
         # A build, a player: this page exists nowhere else
         return

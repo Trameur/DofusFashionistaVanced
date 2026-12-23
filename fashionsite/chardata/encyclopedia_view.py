@@ -6,8 +6,10 @@ import sqlite3
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.conf import settings
+from django.db.models import Count, Max
 from django.shortcuts import redirect
-from django.utils.translation import get_language, gettext as _
+from django.utils.formats import number_format
+from django.utils.translation import get_language, gettext as _, ngettext
 from django.utils import translation
 
 from chardata.context_processors import ACTIVE_GAME_VERSIONS, listed_game_versions
@@ -33,6 +35,7 @@ from fashionistapulp.translation import SUPPORTED_LANGUAGES, get_supported_langu
 
 from chardata.url_language import (build_alternate_urls,
                                    language_from_stale_slug,
+                                   reader_language,
                                    mark_varies_on_cookie,
                                    redirect_target_for_user,
                                    redirect_to_own_address)
@@ -87,6 +90,7 @@ LOCALIZED_UI = {
         'show_more_drops_label': 'Show more',
         'similar_items_label': 'Other items of this type and level',
         'builds_using_label': 'Builds wearing this item',
+        'builds_using_set_label': 'Builds wearing this set',
         'build_around_label': 'Build a set around this item',
         'build_around_set_label': 'Build around this set',
         'craft_job_label': 'Crafted by',
@@ -113,7 +117,7 @@ LOCALIZED_UI = {
         'missing_retired_set_message': '%(name)s has been removed from %(game)s and no longer exists in the game. Its items may still exist, but without a set bonus.',
         'missing_sets_link': 'See the %(game)s sets',
         'missing_resource_message': 'The resource %(name)s does not exist in the %(version)s encyclopedia. Each Dofus version has its own resources, drops and data.',
-        'missing_back_to_encyclopedia': 'Back to this version encyclopedia',
+        'missing_back_to_encyclopedia': 'Back to this version\'s encyclopedia',
         'missing_available_in': 'It exists in:',
         'also_in_label': 'Also in',
     },
@@ -159,6 +163,7 @@ LOCALIZED_UI = {
         'show_more_drops_label': 'Voir plus',
         'similar_items_label': 'Autres objets du même type et niveau',
         'builds_using_label': 'Builds qui portent cet objet',
+        'builds_using_set_label': 'Builds qui portent cette panoplie',
         'build_around_label': 'Construire un build autour de cet objet',
         'build_around_set_label': 'Construire un build autour de cette panoplie',
         'craft_job_label': 'Fabriqué par',
@@ -198,26 +203,26 @@ LOCALIZED_UI = {
         'all_types': 'Todos los tipos',
         'min_level': 'Nivel mín',
         'max_level': 'Nivel máx',
-        'stat_filters': 'Filtros de estadísticas (valor mínimo)',
-        'stat_label': 'Estadística',
+        'stat_filters': 'Filtros de características (valor mínimo)',
+        'stat_label': 'Característica',
         'min_value_label': 'Valor mín',
-        'add_stat_filter': 'Agregar filtro',
+        'add_stat_filter': 'Añadir filtro',
         'remove_stat_filter': 'Eliminar',
-        'order_stats': 'Ordenar por estadísticas',
+        'order_stats': 'Ordenar por características',
         'order_direction_label': 'Dirección',
         'direction_desc': 'Descendente',
         'direction_asc': 'Ascendente',
-        'add_order_stat': 'Agregar criterio de orden',
+        'add_order_stat': 'Añadir criterio de orden',
         'apply_filters': 'Aplicar filtros',
         'clear_filters': 'Limpiar',
         'results': 'Resultados',
         'resources_label': 'Recursos',
         'no_results': 'No hay objetos con esos filtros.',
-        'item_level': 'Nv.',
+        'item_level': 'Niv.',
         'open_item': 'Abrir detalles del objeto',
         'details_title': 'Detalles del objeto',
         'set_label': 'Set',
-        'stats_label': 'Estadísticas',
+        'stats_label': 'Características',
         'conditions_label': 'Condiciones',
         'or_label': 'O',
         'and_label': 'Y',
@@ -231,13 +236,14 @@ LOCALIZED_UI = {
         'show_more_drops_label': 'Ver más',
         'similar_items_label': 'Otros objetos del mismo tipo y nivel',
         'builds_using_label': 'Builds que llevan este objeto',
+        'builds_using_set_label': 'Builds que llevan este set',
         'build_around_label': 'Construir un build en torno a este objeto',
-        'build_around_set_label': 'Construir un build en torno a este conjunto',
+        'build_around_set_label': 'Construir un build en torno a este set',
         'craft_job_label': 'Fabricado por',
         'no_recipe': 'No hay receta disponible.',
         'recipe_unknown_ingredient': 'Ingrediente desconocido',
         'item_not_found': 'Objeto no encontrado en la enciclopedia.',
-        'pet_feedable_label': 'Bonificaciones posibles (según la comida)',
+        'pet_feedable_label': 'Bonus posibles (según la comida)',
         'resource_kind_label': 'Recurso',
         'ingredient_kind_label': 'Ingrediente',
         'used_to_craft_label': 'Se usa para fabricar',
@@ -251,11 +257,11 @@ LOCALIZED_UI = {
         'missing_resource_title': 'Recurso no disponible en esta versión',
         'missing_item_message': 'El objeto %(name)s no existe en la enciclopedia de %(version)s. Cada versión de Dofus tiene sus propios objetos, drops y datos.',
         'missing_monster_message': 'El monstruo %(name)s no existe en la enciclopedia de %(version)s. Cada versión de Dofus tiene sus propios monstruos, drops y datos.',
-        'missing_set_title': 'Conjunto no disponible en esta versión',
-        'missing_set_message': 'El conjunto %(name)s no existe en la enciclopedia %(version)s. Cada versión de Dofus tiene sus propios conjuntos, objetos y bonus.',
-        'missing_retired_set_title': 'Conjunto retirado del juego',
-        'missing_retired_set_message': '%(name)s se ha retirado de %(game)s y ya no existe en el juego. Puede que sus objetos sigan existiendo, pero sin bonus de conjunto.',
-        'missing_sets_link': 'Ver los conjuntos de %(game)s',
+        'missing_set_title': 'Set no disponible en esta versión',
+        'missing_set_message': 'El set %(name)s no existe en la enciclopedia de %(version)s. Cada versión de Dofus tiene sus propios sets, objetos y bonus.',
+        'missing_retired_set_title': 'Set retirado del juego',
+        'missing_retired_set_message': '%(name)s se ha retirado de %(game)s y ya no existe en el juego. Puede que sus objetos sigan existiendo, pero sin bonus de set.',
+        'missing_sets_link': 'Ver los sets de %(game)s',
         'missing_resource_message': 'El recurso %(name)s no existe en la enciclopedia de %(version)s. Cada versión de Dofus tiene sus propios recursos, drops y datos.',
         'missing_back_to_encyclopedia': 'Volver a la enciclopedia de esta versión',
         'missing_available_in': 'Existe en:',
@@ -303,6 +309,7 @@ LOCALIZED_UI = {
         'show_more_drops_label': 'Ver mais',
         'similar_items_label': 'Outros itens do mesmo tipo e nível',
         'builds_using_label': 'Builds que usam este item',
+        'builds_using_set_label': 'Builds que usam este conjunto',
         'build_around_label': 'Montar um build em torno deste item',
         'build_around_set_label': 'Montar um build em torno deste conjunto',
         'craft_job_label': 'Fabricado por',
@@ -324,7 +331,7 @@ LOCALIZED_UI = {
         'missing_item_message': 'O item %(name)s não existe na enciclopédia de %(version)s. Cada versão de Dofus tem seus próprios itens, drops e dados.',
         'missing_monster_message': 'O monstro %(name)s não existe na enciclopédia de %(version)s. Cada versão de Dofus tem seus próprios monstros, drops e dados.',
         'missing_set_title': 'Conjunto indisponível nesta versão',
-        'missing_set_message': 'O conjunto %(name)s não existe na enciclopédia %(version)s. Cada versão de Dofus tem os seus próprios conjuntos, itens e bónus.',
+        'missing_set_message': 'O conjunto %(name)s não existe na enciclopédia %(version)s. Cada versão de Dofus tem os seus próprios conjuntos, itens e bônus.',
         'missing_retired_set_title': 'Conjunto removido do jogo',
         'missing_retired_set_message': '%(name)s foi removido de %(game)s e não existe mais no jogo. Seus itens ainda podem existir, mas sem bônus de conjunto.',
         'missing_sets_link': 'Ver os conjuntos de %(game)s',
@@ -340,11 +347,11 @@ LOCALIZED_UI = {
         'search_placeholder': 'Gegenstandsname (Beispiel: Gelano)',
         'type_label': 'Typ',
         'all_types': 'Alle Typen',
-        'min_level': 'Min Stufe',
-        'max_level': 'Max Stufe',
-        'stat_filters': 'Stat-Filter (Mindestwert)',
-        'stat_label': 'Stat',
-        'min_value_label': 'Min Wert',
+        'min_level': 'Mindeststufe',
+        'max_level': 'Höchststufe',
+        'stat_filters': 'Wertefilter (Mindestwert)',
+        'stat_label': 'Wert',
+        'min_value_label': 'Mindestwert',
         'add_stat_filter': 'Filter hinzufügen',
         'remove_stat_filter': 'Entfernen',
         'order_stats': 'Nach Werten sortieren',
@@ -375,6 +382,7 @@ LOCALIZED_UI = {
         'show_more_drops_label': 'Mehr anzeigen',
         'similar_items_label': 'Andere Gegenstände dieser Art und Stufe',
         'builds_using_label': 'Builds mit diesem Gegenstand',
+        'builds_using_set_label': 'Builds mit diesem Set',
         'build_around_label': 'Einen Build um diesen Gegenstand herum bauen',
         'build_around_set_label': 'Einen Build um dieses Set herum bauen',
         'craft_job_label': 'Hergestellt von',
@@ -675,7 +683,7 @@ def _get_set_items(structure, item_set, language, game_version):
     cards = []
     seen = set()
     matched_items = []
-    for item_id in getattr(item_set, 'items', None) or []:
+    for item_id in structure.get_available_set_items(item_set):
         item = structure.get_item_by_id(item_id)
         if item is None or not getattr(item, 'ankama_id', None):
             continue
@@ -689,6 +697,7 @@ def _get_set_items(structure, item_set, language, game_version):
         type_name = structure.get_type_name_by_id(item.type)
         display_name = _get_display_name_for_group(structure, [item], language)
         cards.append({
+            'ankama_id': item.ankama_id,
             'name': display_name,
             'level': item.level,
             'type_name': _localized_label(type_name, language),
@@ -701,18 +710,22 @@ def _get_set_items(structure, item_set, language, game_version):
     return cards
 
 
+def json_for_ld(data):
+    # Rendered |safe inside a <script>: escape what could close the tag
+    payload = json.dumps(data, ensure_ascii=False)
+    return payload.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+
+
 def _breadcrumb_jsonld(crumbs):
     """schema.org BreadcrumbList as JSON. crumbs: [(name, absolute_url)]."""
-    payload = json.dumps({
+    return json_for_ld({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': name, 'item': url}
             for i, (name, url) in enumerate(crumbs)
         ],
-    }, ensure_ascii=False)
-    # Rendered |safe inside a <script>: escape what could close the tag
-    return payload.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+    })
 
 
 def _absolute_versioned_url(path, game_version='dofus3', language=None):
@@ -886,6 +899,17 @@ def _get_light_index(structure, language):
 SIMILAR_ITEMS_SHOWN = 6
 
 
+def _item_title_detail(item):
+    if not (item.get('type_name') and item.get('level')):
+        return ''
+    return _('%(type)s, level %(level)s') % {'type': item['type_name'], 'level': item['level']}
+
+
+def _level_title_detail(rows):
+    span = _grade_level_span(rows or [])
+    return '%s %s' % (_monster_ui_text()['level_label'], span) if span else ''
+
+
 def _set_seo_description(set_name, set_items, set_bonuses):
     """Meta description of a set page: pieces, levels and full set bonus."""
     morceaux = []
@@ -927,13 +951,38 @@ def _resource_seo_description(resource_name, kind_label, used_in):
     """Meta description of a resource page: how many recipes use it."""
     if not used_in:
         return ''
-    return _('%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes.') % {
+    return ngettext('%(name)s: a Dofus %(kind)s used in %(count)s crafting recipe.',
+                    '%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes.',
+                    len(used_in)) % {
         'name': resource_name, 'kind': (kind_label or '').lower() or 'resource',
         'count': len(used_in)}
 
 
 # Roughly where a search engine cuts the snippet
 DESCRIPTION_BUDGET = 155
+MONSTER_DESCRIPTION_BUDGET = 142
+
+
+def _monster_seo_description(name, grades, weakness, drops, spells):
+    """Meta description of a monster page: level, weakness, then the drops and the rest that fit."""
+    span = _grade_level_span(grades)
+    text = (_('%(name)s: Dofus monster, level %(level)s.') % {'name': name, 'level': span} if span
+            else _('%(name)s: Dofus monster.') % {'name': name})
+    if weakness:
+        text += ' ' + _('Weakness: %(element)s.') % {'element': weakness}
+    names = list(dict.fromkeys(drop['name'] for drop in drops))[:4]
+    while names:
+        longer = text + ' ' + _('Drops: %(drops)s.') % {'drops': ', '.join(names)}
+        if len(longer) <= MONSTER_DESCRIPTION_BUDGET:
+            text = longer
+            break
+        names.pop()
+    for shown, sentence in ((spells, _('See the spells it casts.')),
+                            (grades and drops, _('Its resistances and drop rates.'))):
+        longer = text + ' ' + sentence
+        if shown and len(longer) <= MONSTER_DESCRIPTION_BUDGET:
+            text = longer
+    return text
 
 
 def _item_seo_description(item, item_set_name, stat_lines, popularity):
@@ -976,6 +1025,11 @@ def _item_seo_description(item, item_set_name, stat_lines, popularity):
         fortes.pop()
 
 
+def _written_share(part):
+    # number_format cuts the digits it does not show
+    return '%s %%' % number_format('%.1f' % part, 1)
+
+
 def _get_popularity(ankama_id, game_version):
     """Builds wearing this item and share of those that could, or None."""
     from chardata.models import ItemPopularity
@@ -989,7 +1043,7 @@ def _get_popularity(ankama_id, game_version):
     part = ligne.share
     return {
         'builds': ligne.builds,
-        'share': None if part is None else '%.1f %%' % part,
+        'share': None if part is None else _written_share(part),
     }
 
 
@@ -1011,16 +1065,42 @@ def _get_builds_using(ankama_id, game_version, limit=6):
         build = ligne.char
         if build is None or build.deleted or not build.link_shared:
             continue
-        builds.append({
-            'url': shared_build_path(build),
-            'name': build.char_name or build.name,
-            'char_class': build.char_class,
-            'level': build.level,
-            'views': build.view_count,
-        })
+        builds.append(_build_link(build))
         if len(builds) >= limit:
             break
     return builds
+
+
+def _build_link(build):
+    return {
+        'url': shared_build_path(build),
+        'name': build.char_name or build.name,
+        'char_class': build.char_class,
+        'level': build.level,
+        'views': build.view_count,
+    }
+
+
+SET_PIECES_WORN = 2
+
+
+def _get_builds_using_set(ankama_ids, game_version, limit=6):
+    """Shared builds wearing at least two pieces of a set, most pieces first, then most viewed."""
+    from chardata.models import Char, ItemInSharedBuild
+    try:
+        ranked = list(ItemInSharedBuild.objects
+                      .filter(ankama_id__in=ankama_ids, game_version=game_version,
+                              char__deleted=False, char__link_shared=True)
+                      .values('char_id')
+                      .annotate(pieces=Count('id'), views=Max('char__view_count'))
+                      .filter(pieces__gte=SET_PIECES_WORN)
+                      .order_by('-pieces', '-views', '-char_id')
+                      .values_list('char_id', flat=True)[:limit])
+        builds = Char.objects.in_bulk(ranked)
+    except Exception:
+        # Optional block, never break the page
+        return []
+    return [_build_link(builds[char_id]) for char_id in ranked if char_id in builds]
 
 
 # Stats a build is built around: similar items must grant them too
@@ -1350,7 +1430,8 @@ def _versions_carrying(kind, current_version, language, slug=None,
                 structure = get_structure(game_version)
                 for item in structure.get_concatenated_items_lists():
                     item_type = (item.ankama_type or '').strip().lower()
-                    if item.ankama_id == ankama_id and item_type in target_types:
+                    if (item.ankama_id == ankama_id and item_type in target_types
+                            and not item.removed):
                         nom = structure.get_item_name_in_language(item, language)
                         candidates.append((game_version, item.name, {
                             'label': label,
@@ -1386,7 +1467,7 @@ def _versions_carrying(kind, current_version, language, slug=None,
             elif kind == 'set' and set_id:
                 structure = get_structure(game_version)
                 item_set = structure.sets_dict.get(set_id)
-                if item_set is None or not getattr(item_set, 'items', None):
+                if item_set is None or not structure.get_available_set_items(item_set):
                     continue
                 en = item_set.localized_names.get('en') or item_set.name
                 nom = item_set.localized_names.get(language) or en
@@ -1420,7 +1501,7 @@ def _encyclopedia_missing_response(request, kind, requested_name,
     canonical_url = _absolute_versioned_url('/encyclopedia/', game_version)
     # No leaf: the missing page has no url of its own
     breadcrumb_jsonld = _breadcrumb_jsonld([
-        ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+        ('Dofus Fashionista', _absolute_versioned_url('/')),
         (t.get('title') or 'Encyclopedia', canonical_url),
     ])
     response = set_response(
@@ -1510,6 +1591,7 @@ def _recipe_lookups(cursor, recipe_rows, language, has_recipe_names_table):
             """
             SELECT ankama_id, ankama_type, id, name, dofustouch FROM items
             WHERE ankama_id IN (%s) AND ankama_type IN (%s)
+              AND COALESCE(removed, 0) = 0
             ORDER BY dofustouch ASC
             """ % (holes, types), ids + list(RECIPE_LOCAL_TYPES)).fetchall()
         for row in rows:
@@ -1613,7 +1695,8 @@ def _version_item_keys(game_version):
         conn = sqlite3.connect(get_items_db_path(game_version))
         for ankama_type, ankama_id, name in conn.execute(
                 "SELECT ankama_type, ankama_id, name FROM items "
-                "WHERE ankama_id IS NOT NULL AND ankama_type IS NOT NULL"):
+                "WHERE ankama_id IS NOT NULL AND ankama_type IS NOT NULL "
+                "AND COALESCE(removed, 0) = 0"):
             keys[(ankama_type, ankama_id)] = name
     except sqlite3.Error:
         keys = {}
@@ -1646,13 +1729,15 @@ def _item_groups(structure):
 
 
 def _item_page_link(game_version, ankama_type, ankama_id, name, language):
-    """Address of an item page as that page names itself in `language`."""
+    """Address of an item page as that page names itself in `language`, None for a removed item."""
     if not ankama_type or not ankama_id:
         return None
     structure = get_structure(game_version)
     group_key = ('ankama', ankama_type.strip().lower(), int(ankama_id))
     variants = _item_groups(structure).get(group_key)
     if variants:
+        if all(variant.removed for variant in variants):
+            return None
         name = _get_display_name_for_group(structure, variants, language) or name
     with translation.override(language):
         return get_item_link(ankama_type, ankama_id, name,
@@ -1754,7 +1839,7 @@ def _other_versions_with_resource(current_version, subtype, ankama_id, name,
 def _set_item_ankama_ids(structure, item_set):
     """Ankama ids of a set's items."""
     ids = set()
-    for item_id in getattr(item_set, 'items', None) or ():
+    for item_id in structure.get_available_set_items(item_set):
         item = structure.get_item_by_id(item_id)
         ankama_id = getattr(item, 'ankama_id', None)
         if ankama_id:
@@ -1777,7 +1862,7 @@ def _other_versions_with_set(current_version, set_id, language):
             continue
         other_structure = get_structure(game_version)
         item_set = other_structure.sets_dict.get(set_id)
-        if item_set is None or not getattr(item_set, 'items', None):
+        if item_set is None or not other_structure.get_available_set_items(item_set):
             continue
         other_en = _normalized_text(
             item_set.localized_names.get('en') or item_set.name or '')
@@ -1995,6 +2080,7 @@ def _get_item_extra_info(representative_item, language, t, game_version='dofus3'
                     LEFT JOIN item_types it ON it.id = i.type
                     WHERE r.ingredient_ankama_id = ?
                       AND r.ingredient_subtype IN (%s)
+                      AND COALESCE(i.removed, 0) = 0
                     ORDER BY i.level DESC, localized_name ASC
                     """ % placeholders,
                     (language, representative_item.ankama_id) + tuple(ingredient_subtypes))
@@ -2086,6 +2172,7 @@ def _get_item_extra_info(representative_item, language, t, game_version='dofus3'
 
 
 MAX_ORDER_ROWS = 12
+MAX_STAT_ROWS = 12
 
 
 def encyclopedia(request):
@@ -2110,12 +2197,13 @@ def encyclopedia(request):
     if not stat_keys and not stat_mins:
         # Backward compatibility with earlier indexed query params.
         idx = 1
-        while ('stat%d' % idx) in request.GET or ('stat%d_min' % idx) in request.GET:
+        while idx <= MAX_STAT_ROWS and (('stat%d' % idx) in request.GET
+                                        or ('stat%d_min' % idx) in request.GET):
             stat_keys.append(request.GET.get('stat%d' % idx, ''))
             stat_mins.append(request.GET.get('stat%d_min' % idx, ''))
             idx += 1
 
-    row_count = max(len(stat_keys), len(stat_mins), 1)
+    row_count = min(max(len(stat_keys), len(stat_mins), 1), MAX_STAT_ROWS)
     for idx in range(row_count):
         stat_key = (stat_keys[idx] if idx < len(stat_keys) else '').strip()
         stat_min_raw = (stat_mins[idx] if idx < len(stat_mins) else '').strip()
@@ -2161,7 +2249,7 @@ def encyclopedia(request):
             order_keys = [legacy_order_key]
             order_dirs = [legacy_order_dir]
 
-    order_row_count = max(len(order_keys), len(order_dirs), 1)
+    order_row_count = min(max(len(order_keys), len(order_dirs), 1), MAX_ORDER_ROWS)
     for idx in range(order_row_count):
         order_key = (order_keys[idx] if idx < len(order_keys) else '').strip()
         order_dir = (order_dirs[idx] if idx < len(order_dirs) else '').strip().lower()
@@ -2305,7 +2393,7 @@ def encyclopedia(request):
             'canonical_url': _paginated_canonical(
                 request, '/encyclopedia/', game_version, page_obj),
             'breadcrumb_jsonld': _breadcrumb_jsonld([
-                ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+                ('Dofus Fashionista', _absolute_versioned_url('/')),
                 (t.get('title') or 'Encyclopedia',
                  _paginated_canonical(request, '/encyclopedia/', game_version,
                                       page_obj)),
@@ -2344,7 +2432,7 @@ def encyclopedia_set(request, set_id, slug=None):
     item_set = None
     if set_id is not None:
         item_set = structure.sets_dict.get(set_id) or structure.dt_sets_dict.get(set_id)
-    if item_set is None:
+    if item_set is None or structure.is_hidden_set(item_set):
         game_version = getattr(request, 'game_version', 'dofus3')
         retired_name = retired_set_name(game_version, set_id, language)
         if retired_name is not None:
@@ -2360,7 +2448,8 @@ def encyclopedia_set(request, set_id, slug=None):
 
     # The slug names the language
     url_language = language_from_stale_slug(slug, _normalized_slug,
-                                            item_set.localized_names)
+                                            item_set.localized_names,
+                                            preferred=reader_language(request, language))
     guessed_language = url_language is None
     if url_language is None:
         url_language = language
@@ -2387,8 +2476,9 @@ def encyclopedia_set(request, set_id, slug=None):
         return mark_varies_on_cookie(redirect(redirect_to))
     encyclopedia_url = _absolute_versioned_url('/encyclopedia/', game_version)
     breadcrumb_jsonld = _breadcrumb_jsonld([
-        ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+        ('Dofus Fashionista', _absolute_versioned_url('/')),
         (t.get('title') or 'Encyclopedia', encyclopedia_url),
+        (str(_('All sets')), _absolute_versioned_url('/encyclopedia/sets/', game_version)),
         (set_name, canonical_url),
     ])
 
@@ -2412,6 +2502,10 @@ def encyclopedia_set(request, set_id, slug=None):
             'set_bonuses': _set_bonuses,
             'workshop_add_set_url': version_reverse(
                 request, 'workshop_add_set', set_id=item_set.id),
+            'level_title_detail': _level_title_detail(_set_items),
+            'builds_using': _get_builds_using_set(
+                [card['ankama_id'] for card in _set_items], game_version),
+            'builds_using_label': t['builds_using_set_label'],
             'seo_description': _set_seo_description(
                 set_name, _set_items, _set_bonuses),
             'other_versions': _other_versions_with_set(game_version, set_id, language),
@@ -2459,8 +2553,8 @@ def encyclopedia_most_used(request):
         if not type_name:
             continue
         nom = structure.get_item_name_in_language(item, language) or item.name
-        lien = get_item_link(item.ankama_type, item.ankama_id, nom,
-                             game_version=game_version)
+        lien = _item_page_link(game_version, item.ankama_type, item.ankama_id,
+                               nom, language)
         if not lien:
             continue
         par_slot.setdefault(type_name, []).append({
@@ -2468,7 +2562,8 @@ def encyclopedia_most_used(request):
             'level': item.level,
             'url': lien,
             'image_url': static(get_image_url(type_name, item.name, game_version)),
-            'share': '%.1f %%' % part,
+            'part': round(part, 1),
+            'share': _written_share(part),
             'builds': ligne.builds,
         })
 
@@ -2479,10 +2574,9 @@ def encyclopedia_most_used(request):
         objets = par_slot.get(type_name)
         if not objets:
             continue
-        objets.sort(key=lambda o: -float(o['share'].replace(' %', '')))
+        objets.sort(key=lambda o: -o['part'])
         premier = objets[0]
-        if tete is None or (float(premier['share'].replace(' %', ''))
-                            > float(tete['share'].replace(' %', ''))):
+        if tete is None or premier['part'] > tete['part']:
             tete = premier
         slots.append({
             'label': _localized_label(type_name, language),
@@ -2503,7 +2597,7 @@ def encyclopedia_most_used(request):
             'headline': tete,
             'canonical_url': 'https://dofusfashionista.gg%s' % request.path,
             'breadcrumb_jsonld': _breadcrumb_jsonld([
-                ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+                ('Dofus Fashionista', _absolute_versioned_url('/')),
                 (t_ui.get('title') or 'Encyclopedia',
                  _absolute_versioned_url('/encyclopedia/', 'dofus3')),
                 (str(_('The Most Used Dofus Items in Calculated Builds')),
@@ -2529,7 +2623,8 @@ def encyclopedia_sets(request):
 
     sets = []
     for set_id, item_set in structure.sets_dict.items():
-        if not getattr(item_set, 'items', None):
+        pieces = structure.get_available_set_items(item_set)
+        if not pieces:
             continue
         name = (item_set.localized_names.get(language)
                 or item_set.localized_names.get('en') or item_set.name)
@@ -2539,7 +2634,7 @@ def encyclopedia_sets(request):
         item_names = []
         levels = []
         seen_item_keys = set()
-        for item_id in item_set.items:
+        for item_id in pieces:
             item = structure.get_item_by_id(item_id)
             if item is None:
                 continue
@@ -2624,7 +2719,7 @@ def encyclopedia_sets(request):
             't': t,
             'canonical_url': sets_canonical,
             'breadcrumb_jsonld': _breadcrumb_jsonld([
-                ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+                ('Dofus Fashionista', _absolute_versioned_url('/')),
                 (t.get('title') or 'Encyclopedia',
                  _absolute_versioned_url(
                      '/encyclopedia/',
@@ -2696,7 +2791,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
                 ambiguous_slug = len({_get_item_group_key(item) for item
                                       in live_matches or slug_matches}) > 1
 
-    if matched_item is None:
+    if matched_item is None or matched_item.removed:
         requested_name = _resolve_missing_item_name(
             ankama_type, target_ankama_id, slug, language, game_version)
         return _encyclopedia_missing_response(
@@ -2731,7 +2826,8 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
     ]
     url_language = language_from_stale_slug(
         slug, _normalized_slug, display_names_by_language,
-        item_names_by_language, *variant_names_by_language)
+        item_names_by_language, *variant_names_by_language,
+        preferred=reader_language(request, language))
     guessed_language = url_language is None
     if url_language is None:
         # Unknown slug: keep the negotiated language
@@ -2822,11 +2918,11 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
                                    game_version=canonical_version)
     canonical_url = 'https://dofusfashionista.gg' + (canonical_path or '/encyclopedia/')
 
-    # hreflang urls, get_item_link reads get_language() for the category segment
+    # get_item_link reads get_language() for the category segment
     alternate_urls = build_alternate_urls(
         lambda name: get_item_link(representative_item.ankama_type,
                                    representative_item.ankama_id, name,
-                                   game_version=canonical_version),
+                                   game_version=game_version),
         {lang: structure.get_item_name_in_language(representative_item, lang)
          for lang in SUPPORTED_LANGUAGES},
         'https://dofusfashionista.gg', _normalized_slug)
@@ -2838,7 +2934,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
 
     encyclopedia_url = _absolute_versioned_url('/encyclopedia/', game_version)
     breadcrumb_jsonld = _breadcrumb_jsonld([
-        ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+        ('Dofus Fashionista', _absolute_versioned_url('/')),
         (t.get('title') or 'Encyclopedia', encyclopedia_url),
         (localized_name, canonical_url),
     ])
@@ -2854,7 +2950,10 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         'ankama_type': representative_item.ankama_type,
         'image_url': static(get_image_url(
             type_name, representative_item.name, game_version)),
-        'can_build_around': a_new_build_can_wear(representative_item),
+        # The link carries the bare id, which means the equipment when a mount shares it
+        'can_build_around': (a_new_build_can_wear(representative_item)
+                             and getattr(structure.get_item_by_ankama_id(representative_item.ankama_id),
+                                         'ankama_type', None) == representative_item.ankama_type),
     }
     _popularite = _get_popularity(representative_item.ankama_id, game_version)
 
@@ -2868,6 +2967,8 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
             'drop_conditions_label': _monster_ui_text()['drop_conditions_label'],
             'canonical_url': canonical_url,
             'alternate_urls': alternate_urls,
+            # A page canonical elsewhere belongs to no hreflang group
+            'hreflang_urls': alternate_urls if canonical_version == game_version else {},
             'breadcrumb_jsonld': breadcrumb_jsonld,
             'item': _item_contexte,
             'item_set_name': item_set.localized_names.get(language) if item_set else None,
@@ -2901,6 +3002,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
                                               game_version),
             'builds_using_label': t['builds_using_label'],
             'item_popularity': _popularite,
+            'item_title_detail': _item_title_detail(_item_contexte),
             'seo_description': _item_seo_description(
                 _item_contexte, item_set.localized_names.get(language)
                 if item_set else None, stat_lines, _popularite),
@@ -2975,12 +3077,12 @@ MONSTER_UI = {
         'summoner_hp_hint': "Un pourcentage dans la colonne PV est une part des PV de base de l'invocateur.",
         'summoner_share_hint': 'En combat, cette invocation reçoit aussi cette part des caractéristiques de son invocateur :',
         'weakness_label': 'Faiblesse',
-        'weakness_filter_all': 'Toutes faiblesses',
+        'weakness_filter_all': 'Toutes les faiblesses',
         'weakness_filter_link_title': 'Voir les monstres avec cette faiblesse',
         'weakness_guide_prompt': "Pas sûr de l'élément à taper ?",
         'weakness_guide_link': 'Lis le guide des faiblesses des monstres',
         'drop_conditions_label': 'sous conditions',
-        'drop_conditions_player_level': 'niveau joueur',
+        'drop_conditions_player_level': 'niveau du joueur',
         'grade_label': 'Grade',
         'level_label': 'Niveau',
         'hp_label': 'PV',
@@ -3100,8 +3202,8 @@ MONSTER_UI = {
         'grade_label': 'Grau',
         'level_label': 'Nível',
         'hp_label': 'PV',
-        'try_build_label': 'Testar minha build contra este grau',
-        'my_build_label': 'Minha build',
+        'try_build_label': 'Testar meu build contra este grau',
+        'my_build_label': 'Meu build',
         'ap_label': 'PA',
         'mp_label': 'PM',
         'earth_label': 'Terra',
@@ -3144,7 +3246,7 @@ MONSTER_UI = {
     'de': {
         'monsters_label': 'Monster',
         'monster_kind_label': 'Monster',
-        'stats_section_label': 'Werte pro Stufe',
+        'stats_section_label': 'Werte pro Grad',
         'weakest_hint': 'Grün markiert das schwächste Element (höchster Schaden).',
         'summoner_hp_hint': 'Ein Prozentwert in der LP-Spalte ist ein Anteil der Basis-LP des Beschwörers.',
         'summoner_share_hint': 'Im Kampf erhält diese Beschwörung zusätzlich diesen Anteil der Eigenschaftswerte ihres Beschwörers:',
@@ -3469,7 +3571,7 @@ def _get_monster_drop_previews(cursor, monster_ids, language, game_version, limi
                    i.ankama_id, i.ankama_type
             FROM item_drops d
             JOIN items i ON i.id = d.item
-            WHERE d.monster_ankama_id IN (%s)
+            WHERE d.monster_ankama_id IN (%s) AND COALESCE(i.removed, 0) = 0
             """ % (item_name_sql, placeholders),
             item_params)
         for monster_id, name, rate, ankama_id, ankama_type in cursor.fetchall():
@@ -3531,9 +3633,12 @@ def _build_monster_core(game_version):
         item_aliases = defaultdict(set)
         if _db_table_exists(cursor, 'item_drops'):
             item_names = defaultdict(set)
+            hidden = set()
             if _db_table_exists(cursor, 'items'):
-                cursor.execute('SELECT id, name FROM items')
-                for item_id, name in cursor.fetchall():
+                cursor.execute('SELECT id, name, removed FROM items')
+                for item_id, name, removed in cursor.fetchall():
+                    if removed:
+                        hidden.add(item_id)
                     if name:
                         item_names[item_id].add(norm(name))
             if _db_table_exists(cursor, 'item_names'):
@@ -3543,6 +3648,8 @@ def _build_monster_core(game_version):
                         item_names[item_id].add(norm(name))
             cursor.execute('SELECT item, monster_ankama_id FROM item_drops')
             for item_id, monster_id in cursor.fetchall():
+                if item_id in hidden:
+                    continue
                 item_counts[monster_id] += 1
                 item_aliases[monster_id].update(item_names.get(item_id, ()))
 
@@ -3835,7 +3942,7 @@ def encyclopedia_monsters(request):
             'mt': mt,
             'canonical_url': monsters_canonical,
             'breadcrumb_jsonld': _breadcrumb_jsonld([
-                ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+                ('Dofus Fashionista', _absolute_versioned_url('/')),
                 (t.get('title') or 'Encyclopedia',
                  _absolute_versioned_url('/encyclopedia/', game_version)),
                 (mt['monsters_label'], monsters_canonical),
@@ -4061,7 +4168,8 @@ def encyclopedia_monster(request, monster_id, slug=None):
         monster_names_by_language = _get_monster_names_by_language(
             cursor, target_monster_id)
         url_language = language_from_stale_slug(slug, _normalized_slug,
-                                                monster_names_by_language)
+                                                monster_names_by_language,
+                                                preferred=reader_language(request, language))
         guessed_language = url_language is None
         if url_language is None:
             url_language = language
@@ -4185,7 +4293,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
                 FROM item_drops d
                 JOIN items i ON i.id = d.item
                 LEFT JOIN item_types it ON it.id = i.type
-                WHERE d.monster_ankama_id = ?
+                WHERE d.monster_ankama_id = ? AND COALESCE(i.removed, 0) = 0
                 ORDER BY d.rate DESC, localized_name ASC
                 """,
                 (language, target_monster_id))
@@ -4234,7 +4342,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
     encyclopedia_url = _absolute_versioned_url('/encyclopedia/', game_version)
     monsters_url = _absolute_versioned_url('/encyclopedia/monsters/', game_version)
     breadcrumb_jsonld = _breadcrumb_jsonld([
-        ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+        ('Dofus Fashionista', _absolute_versioned_url('/')),
         (t.get('title') or 'Encyclopedia', encyclopedia_url),
         (mt.get('monsters_label') or 'Monsters', monsters_url),
         (monster_name, canonical_url),
@@ -4273,7 +4381,10 @@ def encyclopedia_monster(request, monster_id, slug=None):
             'resistance_rows': [{'grade': g['grade'], 'values': [g[key] for key in resistance_columns]}
                                 for g in grades] if resistance_columns else [],
             'weakness_element_name': weakness_element_name,
+            'seo_description': _monster_seo_description(
+                monster_name, grades, weakness_element_name, item_drops + resource_drops, spells),
             'level_span': _grade_level_span(grades),
+            'level_title_detail': _level_title_detail(grades),
             'subareas': subareas,
             'spells': spells,
             'has_spell_damage': any(spell.get('hits') for spell in spells),
@@ -4329,7 +4440,8 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
             resource_names_by_language = _get_resource_names_by_language(
                 cursor, target_ankama_id, subtype)
             slug_language = language_from_stale_slug(
-                slug, _normalized_slug, resource_names_by_language)
+                slug, _normalized_slug, resource_names_by_language,
+                preferred=reader_language(request, language))
             guessed_language = slug_language is None
             if slug_language is not None and slug_language != language:
                 translation.activate(slug_language)
@@ -4362,6 +4474,7 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
                 JOIN items i ON i.id = r.item
                 LEFT JOIN item_types it ON it.id = i.type
                 WHERE r.ingredient_ankama_id = ? AND r.ingredient_subtype = ?
+                  AND COALESCE(i.removed, 0) = 0
                 ORDER BY i.level DESC, localized_name ASC
                 """,
                 (language, target_ankama_id, subtype))
@@ -4442,7 +4555,7 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
         return mark_varies_on_cookie(redirect(redirect_to))
     encyclopedia_url = _absolute_versioned_url('/encyclopedia/', game_version)
     breadcrumb_jsonld = _breadcrumb_jsonld([
-        ('Dofus Fashionista', 'https://dofusfashionista.gg/'),
+        ('Dofus Fashionista', _absolute_versioned_url('/')),
         (t.get('title') or 'Encyclopedia', encyclopedia_url),
         (resource_name, canonical_url),
     ])

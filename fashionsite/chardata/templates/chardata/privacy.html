@@ -63,6 +63,9 @@
     {% if build_sites.dofuscreator %}
     <li>{% blocktrans %}<b>DofusCreator.</b> When you paste a link to a public DofusCreator project, our server fetches that page from dofuscreator.com. The call leaves from our address and not from yours, carries nothing that names you, and only reads.{% endblocktrans %}</li>
     {% endif %}
+    {% if build_sites.dofusdb %}
+    <li>{% blocktrans %}<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads.{% endblocktrans %}</li>
+    {% endif %}
     <li>{% blocktrans %}<b>Hosting and infrastructure.</b> The site is hosted on a dedicated server and served through a content-delivery network that processes requests on our behalf.{% endblocktrans %}</li>
 </ul>
 

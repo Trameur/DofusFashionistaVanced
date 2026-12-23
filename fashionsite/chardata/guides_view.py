@@ -12,6 +12,9 @@ from django.utils.translation import get_language
 from chardata.util import set_response
 from chardata import guides_content
 from chardata.encyclopedia_view import _absolute_versioned_url
+from chardata.guide_level_text import worn_words
+from chardata.shared_builds_view import class_galleries, level_galleries
+from chardata.worn_gear import most_worn_by_range
 from fashionistapulp.game_versions import prefixed_reader_versions
 
 from chardata.url_language import split_language_prefix
@@ -49,6 +52,8 @@ def _guide_url(version, slug):
         return reverse('guide', args=[slug])
 
 
+CLASS_GUIDES = ('choosing-your-class', 'which-element-for-my-class')
+LEVEL_GUIDE = 'what-to-wear-at-each-level'
 MIN_SPLIT_LENGTH = 2400
 MIN_SPLIT_SECTIONS = 4
 
@@ -102,19 +107,13 @@ def guide(request, slug, char_id=0):
     canonical_version = guides_content.guide_canonical_version(key, game_version)
     canonical_url = SITE_URL + _guide_url(
         canonical_version, data['slug'])
+    # The language flags and the redirect keep the reader's version
     alternate_urls = {
-        language: SITE_URL + _guide_url(
-            canonical_version, other_slug)
-        for language, other_slug in data['alternates'].items()
-    }
-
-    # The language redirect keeps the reader's version
-    redirect_alternates = {
         language: SITE_URL + _guide_url(game_version, other_slug)
         for language, other_slug in data['alternates'].items()
     }
     redirect_to = redirect_target_for_user(request, url_language,
-                                           redirect_alternates)
+                                           alternate_urls)
     if redirect_to:
         return mark_varies_on_cookie(redirect(redirect_to))
 
@@ -122,6 +121,9 @@ def guide(request, slug, char_id=0):
         add_version_prefix(data.get('body'), game_version))
     head_title, head_desc = guides_content.head_title_and_desc(
         data['key'], url_language, game_version, canonical_version)
+    worn_ranges = (most_worn_by_range(game_version, url_language)
+                   if data['key'] == LEVEL_GUIDE else [])
+    worn_title, worn_note = worn_words(url_language)
     return set_response(
         request,
         'chardata/guide.html',
@@ -134,7 +136,18 @@ def guide(request, slug, char_id=0):
          'guide_body_top': body_top,
          'guide_body_rest': body_rest,
          'canonical_url': canonical_url,
+         'home_url': _absolute_versioned_url('/'),
+         'hub_url': _absolute_versioned_url('/guides/', canonical_version),
+         'class_galleries': (class_galleries(game_version)
+                             if data['key'] in CLASS_GUIDES else []),
+         'level_galleries': (level_galleries(game_version)
+                             if data['key'] == LEVEL_GUIDE else []),
+         'worn_ranges': worn_ranges,
+         'worn_title': worn_title,
+         'worn_note': worn_note,
          'alternate_urls': alternate_urls,
+         # A page canonical elsewhere belongs to no hreflang group
+         'hreflang_urls': alternate_urls if canonical_version == game_version else {},
          'other_guides': [g for g in guides_content.list_guides(
                               url_language, game_version)
                           if g['key'] != key]})
