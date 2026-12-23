@@ -19,6 +19,7 @@
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
+from django.utils.translation import get_language
 from django.views.decorators.http import require_http_methods, require_POST
 import json
 import pickle
@@ -26,14 +27,16 @@ import pickle
 from chardata.aim_choice import without_aim
 from chardata.anon_projects import forget_anon_char, remember_anon_char
 from chardata.build_card import forget_cards
+from chardata.build_name import COPY_SUFFIXES
 from chardata.char_blobs import read_char_blob
 from chardata.create_project_view import project_cap_reached
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
+from chardata.guest_replace import guest_replace_asked
 from chardata.models import CharBaseStats, Char
 from chardata.rate_limit import hits, note_hit
 from chardata.solution_view import shared_build_path
-from chardata.util import get_char_or_raise, HttpResponseText, version_reverse
+from chardata.util import get_char_or_raise, HttpResponseText, safe_int, version_reverse
 from chardata.version_copy import (copy_build, copy_publishes,
                                    guest_holds_a_build_there, version_path)
 from fashionistapulp.game_versions import sibling_versions
@@ -50,10 +53,12 @@ def delete_projects(request):
         return HttpResponseText('error')
     try:
         projects = json.loads(projects_json)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         return HttpResponseText('error')
-    for proj_id in projects:
-        char = get_char_or_raise(request, proj_id) 
+    if not isinstance(projects, list):
+        return HttpResponseText('error')
+    for proj_id in dict.fromkeys(safe_int(project) for project in projects):
+        char = get_char_or_raise(request, proj_id)
         char.deleted = True
         char.save()
         forget_anon_char(request, char.pk)
@@ -89,9 +94,9 @@ def duplicate_my_project(request, char_id):
     # nothing checked the owner. A stranger's build is duplicate_someones_
     # project's business, and only when it is shared by link.
     get_char_or_raise(request, char_id)
-    worked = _unchecked_duplicate_project(request, char_id)
-    if worked:
-        return HttpResponseRedirect(version_reverse(request, 'load_projects'))
+    copy = _unchecked_duplicate_project(request, char_id)
+    if copy:
+        return HttpResponseRedirect(version_reverse(request, 'load_a_project', copy.id))
     else:
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
                                                     'too_many'))
@@ -130,12 +135,15 @@ def duplicate_someones_project(request, encoded_char_id):
     if signed_out and _guest_copy_limit_reached(request):
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
                                                     'copy_limit'))
+    asked = guest_replace_asked(request, char.game_version)
+    if asked is not None:
+        return asked
 
-    worked = _unchecked_duplicate_project(request, char_id)
-    if worked:
+    copy = _unchecked_duplicate_project(request, char_id)
+    if copy:
         if signed_out:
             _note_guest_copy(request)
-        return HttpResponseRedirect(version_reverse(request, 'load_projects'))
+        return HttpResponseRedirect(version_reverse(request, 'load_a_project', copy.id))
     else:
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
                                                     'too_many'))
@@ -154,14 +162,14 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
     if not signed_out:
         # The project cap is per game version.
         if project_cap_reached(request.user, char_to_copy.game_version):
-            return False
+            return None
     
     # Refetched: the copy is made by clearing the pk of this instance.
     char_to_duplicate = get_object_or_404(Char, pk=proj_id_to_copy)
     new_char = char_to_duplicate;
     new_char.owner = None if signed_out else request.user
     new_char.pk = None;
-    suffix = ' copy'
+    suffix = COPY_SUFFIXES.get((get_language() or 'en')[:2], COPY_SUFFIXES['en'])
     name_limit = Char._meta.get_field('name').max_length
     new_char.name = char_to_duplicate.name[:name_limit - len(suffix)] + suffix
     new_char.link_shared = False
@@ -182,7 +190,7 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
     if signed_out:
         remember_anon_char(request, new_char)
     
-    return True
+    return new_char
 
 
 def _copy_to_version(request, char, guest_capped=False):

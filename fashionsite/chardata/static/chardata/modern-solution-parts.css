@@ -186,6 +186,7 @@ html.fm-modern .fm-buildbar .fm-buildbar-in .fm-buildbar-end a.rerun-button.menu
   background:var(--fm-gold) !important; border:0 !important; color:var(--fm-on-gold) !important;
 }
 html.fm-modern .fm-buildbar .fm-buildbar-in .fm-buildbar-end a.rerun-button.menu_link:hover{ background:var(--fm-gold-hover) !important; }
+html.fm-modern .fm-buildbar .fm-buildbar-end a.rerun-button.menu_link img.button-img{ filter:brightness(0); }
 
 /* Stuff card footer */
 html.fm-modern .solution-item-summary > div[align="center"]{ text-align:left; }
@@ -354,6 +355,9 @@ html.fm-modern :is(.fm-sol-crit-actions,.fm-sol-turn) .button-generic.fm-btn-sm{
 }
 @media (max-width:520px){
   html.fm-modern .fm-sol-nums{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:389px){
+  html.fm-modern .fm-sol-nums .fm-sol-num-v{ font-size:24px; }
 }
 @media (max-width:759px){
   @container fm-items (max-width:229px){

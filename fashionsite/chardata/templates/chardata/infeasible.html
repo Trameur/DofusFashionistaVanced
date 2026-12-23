@@ -30,7 +30,7 @@
                 {% elif cause == 'time' and seconds is not None %}
                 <p class="infeasible-cause">{% blocktrans %}The solver ran out of time after {{ seconds }} seconds without finding a set. That does not prove that none exists.{% endblocktrans %}</p>
                 {% endif %}
-                {% if cause == 'time' %}
+                {% if cause != 'proof' %}
                 <form method="post" action="{{ again_url }}" class="infeasible-again" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
                     {% csrf_token %}
                     <p class="infeasible-cause"><button type="submit" class="button-generic">{% trans "Search again" %}</button> {% blocktrans with seconds=again_seconds %}The search starts over on another path, for up to {{ seconds }} seconds.{% endblocktrans %}</p>
@@ -104,7 +104,12 @@
                     <div class="solver-why-title">{% trans "Your locked items" %}</div>
                     <p class="solver-why-line">{% trans "Even without any minimum, no set can be built around these locked items with your options and forbidden items:" %}</p>
                     {% for note in lock_notes %}
-                    <p class="solver-why-line infeasible-lock"><img src="{{ note.image_url }}" alt=""> <b>{{ note.name }}</b>{% if note.reasons %} {{ note.reasons }}{% endif %}{% if note.conditions %}<br>{% blocktrans with conditions=note.conditions %}Conditions: {{ conditions }}{% endblocktrans %}{% endif %}</p>
+                    <form method="post" action="{{ again_url }}" class="infeasible-lock" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                        {% csrf_token %}
+                        <img src="{{ note.image_url }}" alt="">
+                        <span class="solver-why-line"><b>{{ note.name }}</b>{% if note.reasons %} {{ note.reasons }}{% endif %}{% if note.conditions %}<br>{% blocktrans with conditions=note.conditions %}Conditions: {{ conditions }}{% endblocktrans %}{% endif %}</span>
+                        <button type="submit" name="unlock" value="{{ note.slot }}" class="button-generic fm-btn-sm">{% trans "Unlock and search again" %}</button>
+                    </form>
                     {% endfor %}
                     {% else %}
                     <p class="solver-why-line">{% trans "Even without any minimum, no set can be built with your options and forbidden items." %}</p>

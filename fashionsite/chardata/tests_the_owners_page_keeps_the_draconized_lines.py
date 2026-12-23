@@ -108,6 +108,7 @@ class TheOwnersPageKeepsTheDraconizedLinesTests(BetaModelTestCase):
             'var present = %s;' % json.dumps(present),
             'var itemIds = %s;' % json.dumps({'hat': self.hat.id, 'cloak': self.cloak.id}),
             'var statOverrides = %s;' % json.dumps(overrides),
+            'var rollLimits = {};',
             _PAGE_STUB, _page_functions(),
             'rebuildOverriddenItems();',
             'posts.forEach(function(done) { done({stats: []}); });',

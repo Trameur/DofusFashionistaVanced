@@ -215,6 +215,9 @@ def _exclusions_the_page_draws(char, language, forbiddable_id, all_items):
     entries, seen = [], set()
     for entry in get_all_exclusions_with_names(char, language):
         item_id = forbiddable_id(int(entry['id']))
+        item = get_structure().get_item_by_id(item_id)
+        if item is not None and item.removed:
+            continue
         if item_id not in seen:
             seen.add(item_id)
             entries.append(dict(entry, id=item_id, type=all_items.get(item_id)))
@@ -329,11 +332,13 @@ def exclusions_post(request, char_id):
     structure = get_structure()
     all_items = structure.get_all_unique_items_ids_with_type()
     forbiddable_id = _forbiddable_id_for(structure)
-    kept_unseen = [item_id for item_id in get_all_exclusions_ids(char)
-                   if forbiddable_id(item_id) not in all_items
-                   and item_id not in actual_exclusions]
-    saved = actual_exclusions + kept_unseen
-    if set(saved) != set(get_all_exclusions_ids(char)):
+    stored = dict.fromkeys(get_all_exclusions_ids(char))
+    posted = dict.fromkeys(item_id for item_id in actual_exclusions
+                           if forbiddable_id(item_id) in all_items or item_id in stored)
+    kept_unseen = [item_id for item_id in stored
+                   if forbiddable_id(item_id) not in all_items and item_id not in posted]
+    saved = list(posted) + kept_unseen
+    if set(saved) != set(stored):
         set_exclusions_list_and_check_inclusions(char, saved)
     if resources is not None:
         resource_ban.set_banned_resource_keys(

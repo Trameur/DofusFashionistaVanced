@@ -22,6 +22,7 @@ class ANamelessSubmitOpensTheDetailsPageTests(TestCase):
         fields = [(key, value) for key, value in door_fields(
             door, sorted(classes_of(version))[0], 200, one_element_box(version))
             if key != door] + list(extra)
+        self.client.cookies.clear()
         response = self.client.post(_version_path(version, '/createproject/'), dict(fields))
         self.assertEqual(302, response.status_code)
         return Char.objects.order_by('-id').first(), response

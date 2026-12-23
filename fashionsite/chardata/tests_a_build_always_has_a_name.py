@@ -15,7 +15,8 @@ class WhatCountsAsNoNameAtAllTests(SimpleTestCase):
 
     # The forms the creation page fabricates on its own
     FABRIQUES = (' 199', ' 160', ' 60', ' 80', ' 150', 'NoName', '', '   ',
-                 ' 199 copy', ' 80 copy copy')
+                 ' 199 copy', ' 80 copy copy', ' 200 copie', ' 200 copia',
+                 ' 200 cópia', ' 200 Kopie', ' 200 copy copie')
 
     # Names someone typed, read in the same column
     TAPES = ('200 sadi 200', '117', '2', ' 110cha int handmade',

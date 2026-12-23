@@ -11,17 +11,18 @@
 
 {% block title %}{% if link_shared %}{{ seo_class }}{% if seo_build %} {{ seo_build }}{% endif %} {{ char.level }} - Dofus{% if current_game_version_seo %} {{ current_game_version_seo }}{% endif %} - {% trans "The Dofus Fashionista" %}{% else %}{% trans "The Dofus Fashionista" %}: {% trans "Outfit Suggestion" %}{% endif %}{% endblock %}
 
-{% block meta_description %}{% if link_shared %}{{ seo_class }}{% if seo_build %} {{ seo_build }}{% endif %} {% trans "level" %} {{ char.level }} {% trans "build optimized on Dofus Fashionista" %}.{% else %}{% blocktrans %}Get Dofus sets created automatically, based on your specific needs.{% endblocktrans %}{% endif %}{% endblock %}
+{% block meta_description %}{% if link_shared and og_description %}{{ og_description }}{% elif link_shared %}{{ seo_class }}{% if seo_build %} {{ seo_build }}{% endif %} {% trans "level" %} {{ char.level }} {% trans "build optimized on Dofus Fashionista" %}.{% else %}{% blocktrans %}Get Dofus sets created automatically, based on your specific needs.{% endblocktrans %}{% endif %}{% endblock %}
 
 {% block canonical %}<link rel="canonical" href="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}
 
-{% block structured_data %}{% if breadcrumb_jsonld %}<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>{% endif %}{% endblock %}
+{% block structured_data %}{% if breadcrumb_jsonld %}<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>{% endif %}{% if build_jsonld %}<script type="application/ld+json">{{ build_jsonld|safe }}</script>{% endif %}{% endblock %}
 
 {% block preload %}{% for asset in character_preloads %}
 <link rel="preload" href="{{ asset.url }}" as="{{ asset.kind }}"{% if asset.kind == 'fetch' %} crossorigin{% endif %}>{% endfor %}
 {% endblock %}
 
 {% block og_meta %}
+    <meta property="og:url" content="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">
 {% if link_shared %}
     <meta property="og:title" content="{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %} · {{ char.char_class|localized_class }} {% trans 'lvl' %} {{ char.level }}">
     <meta property="og:description" content="{% if og_description %}{{ og_description }}{% else %}{{ char.char_class|localized_class }} {% trans 'build optimized on Dofus Fashionista. Like it, comment it, copy it.' %}{% endif %}">
@@ -58,7 +59,7 @@
     <link rel="stylesheet" type="text/css" href="{% static 'chardata/modern-solution-parts.css' %}">
     <header class="fm-sol-head" id="fm-sol-head">
         <div class="fm-sol-who">
-            <div class="fm-sol-coin" aria-hidden="true">{% if class_avatar %}<img src="{{ class_avatar }}" alt="">{% endif %}</div>
+            <div class="fm-sol-coin" aria-hidden="true">{% if class_avatar %}<img src="{{ class_avatar }}" alt="" loading="lazy" decoding="async">{% endif %}</div>
             <div class="fm-sol-who-text">
                 <h1 class="fm-sol-title">{{ char.char_class|localized_class }} {% trans "level" %} {{ char.level }}</h1>
                 <div class="fm-sol-sub">
@@ -74,10 +75,10 @@
             {% if best_turn %}
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
-            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/AP.png' %}" alt="">{% trans "AP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="ap"></span></div>
-            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/MP.png' %}" alt="">{% trans "MP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="mp"></span></div>
-            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/Range.png' %}" alt="">{% trans "Range" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="range"></span></div>
-            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/Health_Points.png' %}" alt="">{% trans "HP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="hp"></span></div>
+            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/AP.png' %}" alt="">{% trans "AP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="ap">{{ shown_totals.ap }}</span></div>
+            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/MP.png' %}" alt="">{% trans "MP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="mp">{{ shown_totals.mp }}</span></div>
+            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/Range.png' %}" alt="">{% trans "Range" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="range">{{ shown_totals.range }}</span></div>
+            <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/Health_Points.png' %}" alt="">{% trans "HP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="hp">{{ shown_totals.hp }}</span></div>
         </div>
         <div class="fm-sol-actions" id="fm-sol-actions"></div>
     </header>
@@ -294,15 +295,15 @@
             <button id="compare_set_button_list" type="button" class="button-generic" style="margin-right: 5px;" onclick="window.location.href='{% game_url 'load_projects' %}?compare={{ char_id }}'">{% trans "Compare with my other sets" %}</button>
         </div>
         <div style="display: inline-block;">
-            <button id="link_sharing_button" class="button-generic"></button>
+            <button id="link_sharing_button" class="button-generic">{% if link_shared %}{% trans "Unshare" %}{% else %}{% trans "Get link to share" %}{% endif %}</button>
         </div>
         <div style="display: inline-block;">
-            <input type="text" id="link_sharing_url_text" value="" style="width: 350px; " class='pretty-input' readonly />
+            <input type="text" id="link_sharing_url_text" aria-label="{% trans "Get link to share" %}" value="{% if link_shared %}{{ initial_link }}{% endif %}" style="width: 350px;{% if not link_shared %} display: none;{% endif %}" class='pretty-input' readonly />
         </div>
         {% if gallery_refusal %}
         <div><span id="gallery_refusal" class="small-explain">{{ gallery_refusal }}</span></div>
         {% else %}
-        <div><span id="link_sharing_state" class="small-explain"></span></div>
+        <div><span id="link_sharing_state" class="small-explain">{% if link_shared %}{% trans "Visible to everyone: this build is in the gallery and anyone with the link can open it." %}{% elif publishes_later %}{% trans "Private for now: this build becomes public the first time you change its gear or search again." %}{% else %}{% trans "Private: only you can open this build." %}{% endif %}</span>{% if publishes_later %} <button type="button" id="keep_private_button" class="button-thin">{% trans "Keep it private" %}</button>{% endif %}</div>
         {% endif %}
     </div>
     <br>
@@ -361,6 +362,19 @@
     {% endif %}
     {% endif %}
 
+    <script>
+    function fmSolActions(){
+        var q=function(s){return document.querySelector(s);},acts=q('#fm-sol-actions');
+        if(!acts||!document.documentElement.classList.contains('fm-modern'))return;
+        ['.proj-info-side','.fm-sol-actions-row','.fm-sol-rerun-row .rerun-button'].forEach(function(sel){
+            var node=q(sel);if(node)acts.appendChild(node);
+        });
+        ['#link_sharing_url_text','#gallery_refusal','#link_sharing_state'].forEach(function(sel){
+            var node=q(sel);if(node&&acts.contains(node))acts.appendChild(node.parentNode);
+        });
+    }
+    fmSolActions();
+    </script>
 
     {% ad_unit 'solution' %}
 
@@ -413,6 +427,8 @@
     {% if aimed_fight %}
     {% if encoded_char_id %}{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id as aim_spells_url %}{% else %}{% game_url 'spells' char_id as aim_spells_url %}{% endif %}
     {% include "chardata/aimed_fight.html" with fight=aimed_fight spells_url=aim_spells_url %}
+    {% elif not aimed_fight_known %}
+    <div class="solution-history-notice solution-aim-note"><div><strong>{% trans "Monster to fight" %}</strong><br>{{ turn_unfinished }} <a href="{{ request.get_full_path }}" rel="nofollow">{% trans "Try again" %}</a></div></div>
     {% elif ignored_aim.note %}
     <div class="solution-history-notice solution-aim-note"><div><strong>{{ ignored_aim.label|default:_("Monster to fight") }}</strong><br>{{ ignored_aim.note }}</div></div>
     {% endif %}
@@ -446,7 +462,7 @@
                 </div>
                 <div class="solution-history-preview">
                     {% for item in generation.preview_items %}
-                    <img src="{{ item.image_url }}" alt="{{ item.name }}" title="{{ item.name }}">
+                    <img src="{{ item.image_url }}" alt="{{ item.name }}" title="{{ item.name }}" loading="lazy" decoding="async">
                     {% endfor %}
                 </div>
                 <div class="solution-history-actions">
@@ -682,6 +698,15 @@
                     </div>
                 </td>
             </tr>
+            {% elif not best_turn_known %}
+            <tr class="solution-best-turn-row">
+                <td colspan="4">
+                    <div class="solution-build-score">
+                        <span class="solution-build-score-label">{% trans "Best turn" %}</span>
+                        <span>{{ turn_unfinished }} <a href="{{ request.get_full_path }}" rel="nofollow">{% trans "Try again" %}</a></span>
+                    </div>
+                </td>
+            </tr>
             {% endif %}
             {% if has_build_score %}
             <tr class="solution-build-score-row">
@@ -867,6 +892,12 @@
         {% if best_turn_note %}<p class="fm-sol-note">{{ best_turn_note }}</p>{% endif %}
         <a class="button-generic fm-btn-sm fm-sol-turn-link" href="{% if encoded_char_id %}{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}{% else %}{% game_url 'spells' char_id %}{% endif %}">{% trans "All spells and their damage" %}</a>
     </section>
+    {% elif not best_turn_known %}
+    <section class="fm-sol-turn fm-card" aria-labelledby="fm-sol-turn-title">
+        <h2 class="fm-sol-card-title" id="fm-sol-turn-title">{% trans "Best turn" %}</h2>
+        <p class="fm-sol-note">{{ turn_unfinished }}</p>
+        <a class="button-generic fm-btn-sm fm-sol-turn-link" href="{{ request.get_full_path }}" rel="nofollow">{% trans "Try again" %}</a>
+    </section>
     {% endif %}
 
     {% if solver_constraints or solver_closest.advanced_missed or solver_maximums or solver_priorities %}
@@ -913,7 +944,7 @@
     (function(){
         if(!document.documentElement.classList.contains('fm-modern'))return;
         var q=function(s){return document.querySelector(s);};
-        var row=q('.solution-table tr'),why=q('.fm-sol-why'),acts=q('#fm-sol-actions');
+        var row=q('.solution-table tr'),why=q('.fm-sol-why');
         ['.fm-sol-turn','.fm-sol-crit'].forEach(function(sel){var card=q(sel);if(row&&card)row.appendChild(card);});
         if(row&&why)row.appendChild(why);
         var figure=q('.fm-sol-figure'),stage=q('.fm-sol-stage');
@@ -995,14 +1026,7 @@
         window.addEventListener('load',refit);
         document.addEventListener('click',function(){setTimeout(function(){if(document.querySelector('.solution-item-section[data-fm-stale]'))refit();},450);});
         if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
-        if(acts){
-            ['.proj-info-side','.fm-sol-actions-row','.fm-sol-rerun-row .rerun-button'].forEach(function(sel){
-                var node=q(sel);if(node)acts.appendChild(node);
-            });
-            ['#link_sharing_url_text','#gallery_refusal','#link_sharing_state'].forEach(function(sel){
-                var node=q(sel);if(node&&acts.contains(node))acts.appendChild(node.parentNode);
-            });
-        }
+        fmSolActions();
     })();
     </script>
 
@@ -1038,7 +1062,7 @@
 
     {% if link_shared %}
     <div id="comments_section" class="comments-section fm-card">
-        <h3 class="comments-title">{% trans "Comments" %} (<span id="comments_count">{{ comments|length }}</span>)</h3>
+        <h3 class="comments-title" aria-level="2">{% trans "Comments" %} (<span id="comments_count">{{ comments|length }}</span>)</h3>
 
         {% if user.is_authenticated %}
         <form id="comment_form" class="comment-form" onsubmit="return postComment(event);">
@@ -1079,6 +1103,10 @@
         <p id="comments_empty" class="comment-empty"{% if comments %} style="display:none;"{% endif %}>
             {% trans "No comments yet." %}
         </p>
+        {% if class_gallery %}
+        <p><a class="build-tag-pill" href="{% game_url 'shared_builds_class' class_gallery.slug %}"
+              style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;">{{ class_gallery.title }}</a></p>
+        {% endif %}
     </div>
 
     <div id="report_modal" class="report-modal" style="display:none;">
@@ -1122,7 +1150,6 @@
         </a>
         {% endif %}
     </p>
-{% include "chardata/jqueryui.html" %}
     <script>
         var statFilterOptions = {{ stat_filter_options_json | safe }};
         var apiBase = '{{ api_base }}';
@@ -1213,7 +1240,7 @@
                                    return;
                                }
                                build(nextLook);
-                           }).always(function () { toggle.disabled = false; });
+                           }).fail(sayNotSaved).always(function () { toggle.disabled = false; });
                 });
             }
 
@@ -1238,7 +1265,7 @@
                                    }).join('');
                                }
                            }
-                       });
+                       }).fail(sayNotSaved);
             }
 
             function currentColors() {
@@ -1268,17 +1295,27 @@
             }
             for (var j = 0; j < boxes.length; j++) {
                 boxes[j].addEventListener('change', function () {
+                    var changed = this;
                     // Ticked means shown, so what travels is the unticked rest.
                     var hidden = Array.prototype.filter.call(boxes, function (box) {
                         return !box.checked;
                     }).map(function (box) { return box.dataset.slot; });
                     $.post(apiBase + '/setcharhidden/{{char.id}}/', {hidden: hidden.join(',')},
-                           function (nextLook) { build(nextLook); });
+                           function (nextLook) { build(nextLook); }).fail(function(xhr) {
+                        changed.checked = !changed.checked;
+                        sayNotSaved(xhr);
+                    });
                 });
             }
         }());
     </script>
     {% endif %}
+    <div class="solution-not-saved brown-box" id="solution-not-saved" role="alert" hidden>
+        {% trans "Could not save" %}
+        <span id="solution-not-saved-why"></span>
+        <a id="solution-not-saved-login" href="{% game_url 'login_page' %}" target="_blank" rel="noopener" hidden>{% trans "Log in" %}</a>
+        <button type="button" class="button-thin" id="solution-not-saved-retry" hidden>{% trans "Try again" %}</button>
+    </div>
     <script>
         $.ajaxSetup({
           data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
@@ -1506,14 +1543,70 @@
             });
         }
 
+        var rollLimits = {};
+
+        function rollRefused(itemId, statId, value, name) {
+            var known = rollLimits[String(itemId)] || {};
+            var most = (known.limits || {})[String(statId)];
+            if (most === undefined || value <= most) return false;
+            sayNotSaved({responseJSON: {message: known.limit_text.replace('{name}', name).replace('{max}', most)}});
+            return true;
+        }
+
+        var overridesToSend = {};
+        var lastOverride = {};
+        var notSavedTimer = null;
+
+        // Without overrides left to send, the page has already put the control back.
+        function sayNotSaved(answer) {
+            var box = document.getElementById('solution-not-saved');
+            var reason = (answer && answer.responseJSON) || {};
+            document.getElementById('solution-not-saved-why').textContent = reason.message || '';
+            document.getElementById('solution-not-saved-login').hidden = !reason.login;
+            var kept = Object.keys(overridesToSend).length > 0;
+            clearTimeout(notSavedTimer);
+            document.getElementById('solution-not-saved-retry').hidden = !kept;
+            box.hidden = false;
+            if (!kept && !reason.login) {
+                notSavedTimer = setTimeout(function() { box.hidden = true; }, 6000);
+            }
+        }
+
+        function saveOverride(posted, done) {
+            var key = posted.item_id + ':' + posted.stat_id;
+            delete overridesToSend[key];
+            lastOverride[key] = posted;
+            $.post(apiBase + "/setitemstatoverride/{{char_id}}/", posted, done).done(function() {
+                if (!Object.keys(overridesToSend).length) {
+                    document.getElementById('solution-not-saved').hidden = true;
+                }
+            }).fail(function(xhr) {
+                if (lastOverride[key] !== posted) return;
+                overridesToSend[key] = [posted, done];
+                sayNotSaved(xhr);
+            });
+        }
+
+        $(document).on('click', '#solution-not-saved-retry', function() {
+            var waiting = overridesToSend;
+            overridesToSend = {};
+            Object.keys(waiting).forEach(function(key) {
+                saveOverride(waiting[key][0], waiting[key][1]);
+            });
+        });
+
         var link = {% if link_shared %}"{{initial_link}}"{% else %}null{% endif %};
         var sharing = {% if link_shared %}true{% else %}false{% endif %};
         {% trans "Visible to everyone: this build is in the gallery and anyone with the link can open it." as msg_build_shared %}
         {% trans "Private: only you can open this build." as msg_build_private %}
+        {% trans "Private for now: this build becomes public the first time you change its gear or search again." as msg_build_pending %}
+        var publishesLater = {% if publishes_later %}true{% else %}false{% endif %};
+        var MSG_PENDING = '{{ msg_build_pending|escapejs }}';
         var MSG_SHARED = '{{ msg_build_shared|escapejs }}';
         var MSG_PRIVATE = '{{ msg_build_private|escapejs }}';
         function sayLinkSharingState() {
-            $("#link_sharing_state").text(sharing ? MSG_SHARED : MSG_PRIVATE);
+            $("#link_sharing_state").text(sharing ? MSG_SHARED : publishesLater ? MSG_PENDING : MSG_PRIVATE);
+            $("#keep_private_button").css("visibility", !sharing && publishesLater ? "" : "hidden");
         }
 
         function initLinkSharing() {
@@ -1530,23 +1623,43 @@
         }
 
         function updateLinkSharing() {
+            var waited = publishesLater;
+            var sharingNotSaved = function(xhr) {
+                publishesLater = waited;
+                sharing = !sharing;
+                initLinkSharing();
+                sayNotSaved(xhr);
+            };
+            publishesLater = false;
             sayLinkSharingState();
             if (sharing) {
                 $.post(apiBase + '/getsharinglink/{{char_id}}/',
                        {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(data) {
                     $("#link_sharing_button").html('{% trans "Unshare" %}');
                     $("#link_sharing_url_text").show();
+                    link = data;
                     $("#link_sharing_url_text").val(data);
                     $("#link_sharing_url_text").select();
-                });
+                }).fail(sharingNotSaved);
             } else {
                 $("#link_sharing_button").html('{% trans "Get link to share" %}');
                 $("#link_sharing_url_text").hide();
                 $("#link_sharing_url_text").val("");
                 $.post(apiBase + '/hidesharinglink/{{char_id}}/',
-                       {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(data) {
-                });
+                       {csrfmiddlewaretoken: '{{ csrf_token }}'}).fail(sharingNotSaved);
             }
+        }
+
+        function keepPrivate() {
+            publishesLater = false;
+            sayLinkSharingState();
+            $("#link_sharing_button").focus();
+            $.post(apiBase + '/hidesharinglink/{{char_id}}/',
+                   {csrfmiddlewaretoken: '{{ csrf_token }}'}).fail(function(xhr) {
+                publishesLater = !sharing;
+                sayLinkSharingState();
+                sayNotSaved(xhr);
+            });
         }
 
         function toggleLinkSharing() {
@@ -1563,14 +1676,14 @@
                    posted,
                    function(data) {
                        location.reload();
-                   });
+                   }).fail(sayNotSaved);
         }
         function removeItem(slot, char_id) {
             $.post(apiBase + "/remove/" + char_id + "/",
                    {slot: slot},
                    function(data) {
                        location.reload();
-                   });
+                   }).fail(sayNotSaved);
         }
 
         var itemIsLocked = {{item_is_locked | safe}}
@@ -1705,8 +1818,7 @@
                     return function() {
                         var sidStr = String(capturedStat.stat_id);
                         var delPrevOverride = (statOverrides[String(itemId)] || {})[sidStr];
-                        $.post(apiBase + "/setitemstatoverride/{{char_id}}/",
-                            {item_id: itemId, stat_id: capturedStat.stat_id, value: ''}, function() {});
+                        saveOverride({item_id: itemId, stat_id: capturedStat.stat_id, value: ''});
                         if (statOverrides[String(itemId)]) delete statOverrides[String(itemId)][sidStr];
                         if (trueExoOverrides[String(itemId)]) delete trueExoOverrides[String(itemId)][sidStr];
                         var delGearKey = statIdToKey[sidStr];
@@ -1740,7 +1852,7 @@
                     };
                 })(stat));
 
-                input.on('change', (function(capturedStatId, capturedOriginalValue, capturedIsAdded) {
+                input.on('change', (function(capturedStatId, capturedOriginalValue, capturedIsAdded, capturedName) {
                     return function() {
                         var inp = $(this);
                         var fb = inp.siblings('.save-feedback');
@@ -1758,14 +1870,18 @@
                             newVal = String(exoMaxVal);
                             inp.val(exoMaxVal);
                         }
+                        if (newVal !== '' && parseInt(newVal) !== prevOverride
+                                && rollRefused(itemId, capturedStatId, parseInt(newVal), capturedName)) {
+                            inp.val(prevOverride !== undefined ? prevOverride : capturedOriginalValue);
+                            return;
+                        }
                         if (capturedIsAdded && (newVal === '' || parseInt(newVal) === 0)) {
                             if (gearKey && !isExoStat) {
                                 var oldContrib = prevOverride !== undefined ? prevOverride : 0;
                                 if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] -= oldContrib;
                                 if (stats_total[gearKey] !== undefined) stats_total[gearKey] -= oldContrib;
                             }
-                            $.post(apiBase + "/setitemstatoverride/{{char_id}}/",
-                                {item_id: itemId, stat_id: capturedStatId, value: ''}, function() {});
+                            saveOverride({item_id: itemId, stat_id: capturedStatId, value: ''});
                             if (statOverrides[String(itemId)]) delete statOverrides[String(itemId)][String(capturedStatId)];
                             if (trueExoOverrides[String(itemId)]) delete trueExoOverrides[String(itemId)][String(capturedStatId)];
                             for (var i = itemStats.length - 1; i >= 0; i--) {
@@ -1839,11 +1955,10 @@
                             }
                         }
                         update_stats();
-                        $.post(apiBase + "/setitemstatoverride/{{char_id}}/",
-                            {item_id: itemId, stat_id: capturedStatId, value: newVal},
+                        saveOverride({item_id: itemId, stat_id: capturedStatId, value: newVal},
                             function(answer) { if (answer === 'ok') fb.stop(true).show().delay(1200).fadeOut(400); });
                     };
-                })(stat.stat_id, stat.value, stat.isAdded));
+                })(stat.stat_id, stat.value, stat.isAdded, stat.name));
 
                 row.append(input).append(nameSpan).append(feedback).append(delBtn);
                 statLines.append(row);
@@ -1881,6 +1996,7 @@
                         return false;
                     }
                 });
+                if (rollRefused(itemId, newStatId, newVal, statName)) return;
                 if (!statOverrides[String(itemId)]) statOverrides[String(itemId)] = {};
                 statOverrides[String(itemId)][String(newStatId)] = newVal;
                 if (exoStatIds[String(newStatId)] && newVal > 0) {
@@ -1893,8 +2009,7 @@
                         if (stats_total[addGearKey] !== undefined) stats_total[addGearKey] += newVal;
                     }
                 }
-                $.post(apiBase + "/setitemstatoverride/{{char_id}}/",
-                    {item_id: itemId, stat_id: newStatId, value: newVal},
+                saveOverride({item_id: itemId, stat_id: newStatId, value: newVal},
                     function(answer) {
                         if (answer !== 'ok') return;
                         addFeedback.stop(true).show().delay(1200).fadeOut(400);
@@ -1939,12 +2054,16 @@
                     postData.new_folder_name = '{% trans "Inventory" %}';
                 }
                 $.post(apiBase + "/inventory/add/", postData, function(resp) {
+                    if (!resp || !resp.ok) {
+                        sayNotSaved();
+                        return;
+                    }
                     invFeedback.stop(true).show().delay(1200).fadeOut(400);
                     if (resp && resp.folder_id && !invSelect.find('option').length) {
                         invSelect.append($("<option>").val(resp.folder_id).text('{% trans "Inventory" %}'));
                         invSelect.show();
                     }
-                });
+                }).fail(sayNotSaved);
             });
             invRow.append(invSelect).append(invBtn).append(invFeedback);
             statLines.append(invRow);
@@ -2052,6 +2171,7 @@
                 if (!slot) return;
                 var itemId = parseInt(itemIdStr);
                 $.post(apiBase + "/getitemdetails/", {item: itemId}, function(data) {
+                    rollLimits[String(itemId)] = data;
                     var itemStats = data.stats || [];
                     var knownIds = {};
                     var baseStatValues = {};
@@ -2115,6 +2235,7 @@
                 e.preventDefault();
                 toggleLinkSharing();
             });
+            $("#keep_private_button").click(keepPrivate);
             $("#link_sharing_url_text").click(function(e) {
                 this.select();
             });
@@ -2160,6 +2281,9 @@
                         itemIsForbidden[key] = wasForbidden;
                         updateLockButtonState(lockButton, key);
                         updateForbidButtonState(forbidButton, key);
+                        if (xhr.status !== 400) {
+                            sayNotSaved(xhr);
+                        }
                         if (xhr.status === 400 && (xhr.getResponseHeader("Content-Type") || "").indexOf("text/plain") === 0) {
                             $("<div class='solution-negative-stat-text lock-refused-note' role='alert'></div>")
                                 .text(xhr.responseText)
@@ -2178,6 +2302,8 @@
 
                 forbidButton.click(function(e) {
                     e.stopPropagation();
+                    var wasLocked = itemIsLocked[key];
+                    var wasForbidden = itemIsForbidden[key];
                     itemIsForbidden[key] = !itemIsForbidden[key];
                     if (itemIsForbidden[key]) {
                         itemIsLocked[key] = false;
@@ -2185,9 +2311,13 @@
                     } 
                     updateForbidButtonState(forbidButton, key);
                     $.post(apiBase + "/setitemforbidden/{{char_id}}/",
-                           {slot: key.toString(), equip: itemNames[key], item_id: itemIds[key], forbidden: itemIsForbidden[key]},
-                           function(data) {
-                           });
+                           {slot: key.toString(), equip: itemNames[key], item_id: itemIds[key], forbidden: itemIsForbidden[key]}).fail(function(xhr) {
+                        itemIsLocked[key] = wasLocked;
+                        itemIsForbidden[key] = wasForbidden;
+                        updateLockButtonState(lockButton, key);
+                        updateForbidButtonState(forbidButton, key);
+                        sayNotSaved(xhr);
+                    });
                 });
                 updateForbidButtonState(forbidButton, key);
             });
@@ -2240,6 +2370,7 @@
                                 btn.text('{% trans "Customize stats" %}').attr('title','{% trans "Customize stats" %}').removeClass('fm-editing');
                             } else {
                                 $.post(apiBase + "/getitemdetails/", {item: capturedItemId}, function(data) {
+                                    rollLimits[String(capturedItemId)] = data;
                                     var itemStats = data.stats || [];
                                     var knownIds = {};
                                     $.each(itemStats, function(_, s) { knownIds[String(s.stat_id)] = true; });
@@ -2287,8 +2418,11 @@
                     itemIsEmptyLocked[key] = !itemIsEmptyLocked[key];
                     updateLockEmptyState(lockEmptyButton);
                     $.post(apiBase + "/setslotlockempty/{{char_id}}/",
-                           {slot: key.toString(), locked: itemIsEmptyLocked[key]},
-                           function(data) {});
+                           {slot: key.toString(), locked: itemIsEmptyLocked[key]}).fail(function(xhr) {
+                        itemIsEmptyLocked[key] = !itemIsEmptyLocked[key];
+                        updateLockEmptyState(lockEmptyButton);
+                        sayNotSaved(xhr);
+                    });
                 });
                 updateLockEmptyState(lockEmptyButton);
             });
@@ -2302,8 +2436,11 @@
                 selects.prop('disabled', true);
                 $.post(apiBase + "/setweaponforge/{{char_id}}/", choice, function() {
                     location.reload();
-                }).fail(function() {
-                    selects.prop('disabled', false);
+                }).fail(function(xhr) {
+                    selects.prop('disabled', false).each(function() {
+                        $(this).find('option').prop('selected', function() { return this.defaultSelected; });
+                    });
+                    sayNotSaved(xhr);
                 });
             });
 
@@ -2318,10 +2455,11 @@
                 box.find('.solution-additions-select').prop('disabled', true);
                 $.post(apiBase + "/setpieceadditions/{{char_id}}/", posted, function() {
                     location.reload();
-                }).fail(function() {
+                }).fail(function(xhr) {
                     select.val(String(select.data('kept')));
                     showAddition(select);
                     box.find('.solution-additions-select').prop('disabled', !itemIsLocked[box.data('slot')]);
+                    sayNotSaved(xhr);
                 });
             });
             $(".solution-additions-bar").change(function() {
@@ -2330,8 +2468,9 @@
                 var barred = box.prop('checked');
                 $.post(apiBase + "/setpieceadditions/{{char_id}}/",
                        {item_id: card.data('item'), bar: box.data('bar'), barred: barred},
-                       function() {}).fail(function() {
+                       function() {}).fail(function(xhr) {
                     box.prop('checked', !barred);
+                    sayNotSaved(xhr);
                 });
             });
 
@@ -2568,7 +2707,7 @@
                        if (resp.success) {
                            $('.build-tag-chip[data-tag-id="' + id + '"]').remove();
                        }
-                   });
+                   }).fail(sayNotSaved);
         });
 
         (function() {

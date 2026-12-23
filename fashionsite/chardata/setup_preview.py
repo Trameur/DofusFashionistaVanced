@@ -14,8 +14,8 @@ from chardata.data_versions import current_data_version
 from chardata.models import Char
 from chardata.presets import (DEFAULT_PLAY_MODE, DEFAULT_PRIORITY, GUARD_KIND, PRIORITY_BY_KEY,
                               play_modes, recomputed_setup, setup_boxes, solved_aspects,
-                              with_mode_boxes, within_focus_limit)
-from chardata.smart_build import (ALL_ASPECTS, get_standard_weights, inert_aspects,
+                              stored_choices, with_mode_boxes, within_focus_limit)
+from chardata.smart_build import (ALL_ASPECTS, get_char_aspects, get_standard_weights, inert_aspects,
                                   level_minimums)
 from chardata.temporix_mode import char_uses_temporix
 from chardata.util import get_char_or_raise
@@ -85,11 +85,24 @@ def build_preview_state(char, char_class, level, aspects, priority=DEFAULT_PRIOR
         return dict(page_state(probe), caps=_caps(probe))
 
 
+def as_the_preset(char):
+    """'all' when a recompute gives the stored weights and minimums today, 'weights' when the build has the weights and no minimum at all, else ''."""
+    preset = build_preview_state(char, char.char_class, char.level, frozenset(get_char_aspects(char)),
+                                 *stored_choices(char))
+    with _in_version(char.game_version or 'dofus3'):
+        stored = page_state(char)
+    if stored['weights'] != preset['weights']:
+        return ''
+    if stored['minimums'] == preset['minimums']:
+        return 'all'
+    return '' if any(value != '' for value in stored['minimums'].values()) else 'weights'
+
+
 def edit_panel_context(char):
     """The weights and minimums block of the build details page, editable, with the maximums."""
     context = block_context(char)
     context['wm_state'] = dict(context['wm_state'], caps=_caps(char))
-    context.update(wm_setup=True, wm_edit=True,
+    context.update(wm_setup=True, wm_edit=True, wm_as_preset=as_the_preset(char),
                    temporix_switch=version_has_temporix(char.game_version or 'dofus3'))
     return context
 

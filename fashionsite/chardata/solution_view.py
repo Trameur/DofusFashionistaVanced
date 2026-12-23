@@ -15,6 +15,7 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.http import Http404, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
+from django.template.defaultfilters import floatformat
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
@@ -46,7 +47,7 @@ from chardata.character_assets import asset_formats, asset_token, preload_links
 from chardata.char_blobs import read_char_blob
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
-from chardata import piece_additions
+from chardata import piece_additions, text_build_extras
 from chardata.encoded_char_id import encode_char_id
 from chardata.fashion_action import (continuation_input, fashion, get_options, search_gap,
                                      searched_seconds)
@@ -63,6 +64,7 @@ from chardata.supporters import shows_badge
 from chardata.data_versions import build_patch_info
 from chardata.model_wrappers import WrappedChar
 from chardata.models import Char, BuildVote, SolutionGeneration
+from chardata.page_turn import TURN_UNFINISHED, turn_of_page
 from chardata.transcendence_result import theoretical_build
 from chardata.turn_reach import reach_label
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
@@ -76,7 +78,8 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SECONDS
 from chardata.stats_weights import get_stats_weights
 from chardata.solution_history import (get_generation_preview_items, get_generation_solution,
-                                       recent_generations, restore_generation_points)
+                                       keep_worn_set, recent_generations,
+                                       restore_generation_points)
 from chardata.solution_scores import (project_build_score, score_breakdown,
                                       score_difference)
 from chardata.spell_buffs import compute_full_buff_stats
@@ -85,13 +88,13 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from chardata.solution_result import SolutionResult
 from chardata import build_sites, dofusbook_export
-from chardata.util import set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
+from chardata.util import char_belongs_to_user, set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
     HttpResponseText, HttpResponseJson, get_base_stats_by_attr, \
     version_reverse, get_stats_and_scrolled, remove_cache_for_char, posted_gender
 from fashionistapulp.dofus_constants import (percent_resist_cap, STAT_ORDER, STATS_NAMES,
                                              TYPE_NAME_TO_SLOT,
                                              TYPE_NAME_TO_SLOT_NUMBER,
-                                             max_scroll_for_version, slots_for)
+                                             slots_for)
 from fashionistapulp.game_versions import get_game_version
 from fashionistapulp.model import MAXIMUM_TRUNCATE
 
@@ -350,8 +353,8 @@ def _undrawn_pieces(look):
             if slot in _PIECE_LABELS]
 
 
-def _build_check(char, solution):
-    """Equipped count and the slots whose item is clearly outscored."""
+def _build_check(char, solution, proven_best=False):
+    """Equipped count and the slots whose item is clearly outscored, none when the whole set is proven best."""
     structure = get_structure()
     try:
         weights = pickle.loads(char.stats_weight) if char.stats_weight else None
@@ -379,7 +382,7 @@ def _build_check(char, solution):
     above_level = pieces_above_the_character_level(char, solution)
 
     suggestions = []
-    if weights and char_level:
+    if weights and char_level and not proven_best:
         rates_by_type = {}  # type_name -> sorted candidate scores (desc)
         for slot, result_item, structure_item in equipped_entries:
             if slot not in _CHECKED_SLOTS:
@@ -462,6 +465,17 @@ def _share_roll_lines(structure, rolls, lexicon):
     return lines
 
 
+def _share_lines_beside(char, slot, item, solution):
+    """The weapon element, the rune and the placed exo of a piece, indented under it."""
+    try:
+        found = text_build_extras.weapon_lines(char) if slot == 'Weapon' else []
+        found += text_build_extras.piece_lines(item, getattr(solution, 'exos_are_placed', False))
+    except Exception:
+        logger.exception('Failed to write the runes for share text (char %s)', char.id)
+        return []
+    return ['  ' + line for line in found]
+
+
 def _share_exo_line(char, solution=None):
     """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's; where the solve placed each exo on a piece, the exos it placed."""
     from chardata.options import get_options as char_options, initial_exo_options
@@ -522,6 +536,7 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
                                    or lexicons.get('en') or {})
                     lines += _share_roll_lines(get_structure(), rolls[item.id],
                                                lexicon)
+                lines += _share_lines_beside(char, slot, item, solution)
     try:
         stats = solution.get_stats_total()
         chips = []
@@ -543,12 +558,9 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
                   for nom, _cle in STATS_NAMES if spent.get(nom)]
         if points:
             lines.append('%s: %s' % (_('Points'), ' / '.join(points)))
-        # New builds are fully scrolled: only print scrolls that differ, all six
-        plein = max_scroll_for_version(char.game_version, char.level)
-        if any(scrolled.get(nom, 0) != plein for nom, _cle in STATS_NAMES):
-            lines.append('%s: %s' % (_('Scrolls'), ' / '.join(
-                '%s %d' % (localized_stat_name(nom), scrolled.get(nom, 0))
-                for nom, _cle in STATS_NAMES)))
+        lines.append('%s: %s' % (_('Scrolls'), ' / '.join(
+            '%s %d' % (localized_stat_name(nom), scrolled.get(nom, 0))
+            for nom, _cle in STATS_NAMES)))
     except Exception:
         logger.exception('Failed to build base stats for share text (char %s)',
                          char.id)
@@ -556,6 +568,8 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
         exo_line = _share_exo_line(char, solution)
         if exo_line:
             lines.append(exo_line)
+        lines += [line for line in (text_build_extras.sex_line(char), text_build_extras.temporix_line(char))
+                  if line]
     except Exception:
         logger.exception('Failed to build the exo line for share text (char %s)',
                          char.id)
@@ -915,6 +929,7 @@ def restore_generation(request, char_id, generation_id):
     if get_generation_solution(char, generation) is None:
         raise Http404
     with transaction.atomic():
+        keep_worn_set(char, generation.pk)
         restore_generation_points(char, generation)
         char.minimal_solution = generation.minimal_solution
         char.solved_version = generation.data_version
@@ -1019,6 +1034,9 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     character_look = get_character_look(
         char, snapshot_solution if snapshot_solution is not None else current_solution(),
         getattr(request, 'game_version', 'dofus3'))
+    from chardata.shared_builds_view import class_gallery
+    build_class_gallery = (class_gallery(char.game_version, char.char_class)
+                           if char.link_shared else None)
     seo_class = str(LOCALIZED_CHARACTER_CLASSES.get(char.char_class, char.char_class or ''))
     seo_build = WrappedChar(char).build_string() if char.char_build else ''
 
@@ -1040,7 +1058,10 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 except Exception:
                     logger.exception('Failed to build the og description '
                                      '(char %s)', char.id)
-            build_check = _build_check(char, _sol_for_text)
+            build_check = _build_check(
+                char, _sol_for_text,
+                proven_best=bool(solver_proven and not solver_closest
+                                 and not solver_aim.get('kept')))
             build_score = project_build_score(char, _sol_for_text, stored_only=is_guest)
     except Exception:
         share_text = ''
@@ -1048,11 +1069,14 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         build_check = None
         build_score = None
 
+    own_build = not is_guest or char_belongs_to_user(request, char)
     aimed_fight = None
+    aimed_fight_known = True
     ignored_aim = None
     try:
-        aimed_fight = aim_report(char, solved_minimal, snapshot_solution if snapshot_solution is not None
-                                 else current_solution())
+        _sol_for_aim = snapshot_solution if snapshot_solution is not None else current_solution()
+        aimed_fight, aimed_fight_known = turn_of_page(
+            request, lambda: aim_report(char, solved_minimal, _sol_for_aim), own_build)
         if not is_guest and not is_generation_snapshot:
             ignored_aim = aim_state(char)
     except Exception:
@@ -1060,6 +1084,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     # Best turn
     best_turn = None
+    best_turn_known = True
     best_turn_later = 0
     best_turn_note = ''
     best_turn_casts = []
@@ -1073,9 +1098,11 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         _sol_for_turn = (snapshot_solution if snapshot_solution is not None
                          else current_solution())
         if _sol_for_turn is not None:
-            _combo = _best_combo(char, _sol_for_turn,
-                                 getattr(request, 'game_version', 'dofus3'),
-                                 note_without_buffs=False)
+            _combo, best_turn_known = turn_of_page(
+                request,
+                lambda: _best_combo(char, _sol_for_turn, getattr(request, 'game_version', 'dofus3'),
+                                    note_without_buffs=False),
+                own_build)
             best_turn = _combo['total'] if _combo else None
             if _combo:
                 best_turn_later = _combo.get('later_total') or 0
@@ -1086,7 +1113,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 best_turn_reach = reach_label(_combo.get('reach'))
                 # Same notes as the spell and compare pages
                 best_turn_note = ' '.join(
-                    part for part in (_combo.get('reach_note'),
+                    part for part in (_combo.get('unfinished_note'),
+                                      _combo.get('reach_note'),
                                       _combo.get('buff_note'),
                                       _combo.get('rank_note'),
                                       _combo.get('melee_note'),
@@ -1107,6 +1135,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     params = {'char_id': char_id,
               'best_turn': best_turn,
+              'best_turn_known': best_turn_known,
+              'turn_unfinished': TURN_UNFINISHED,
               'best_turn_later': best_turn_later,
               'best_turn_note': best_turn_note,
               'best_turn_casts': best_turn_casts,
@@ -1128,6 +1158,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'swap_account_json': json.dumps(swap_account(request)),
               'encoded_char_id': encoded_char_id,
               'link_shared': char.link_shared,
+              'publishes_later': char.auto_publish and not char.link_shared,
               # Why the gallery hides this build, if it does
               'gallery_refusal': gallery_refusal_sentence(char),
               'owner_alias': owner_alias,
@@ -1147,11 +1178,15 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'hreflang_urls': {},
               # Same guard as canonical_path
               'breadcrumb_jsonld': _shared_build_breadcrumb(
-                  char, seo_class, seo_build) if char.link_shared else '',
+                  char, seo_class, seo_build, build_class_gallery) if char.link_shared else '',
+              'build_jsonld': _shared_build_jsonld(
+                  char, seo_class, seo_build, og_description,
+                  _sol_for_text) if char.link_shared else '',
               'preview_box': preview_box_for(request.user) if character_look else None,
               'preview_boxes': json.dumps({percent: preview_box(percent)
                                            for percent in PREVIEW_SIZES}),
               'seo_class': seo_class,
+              'class_gallery': build_class_gallery,
               'seo_build': seo_build,
               'share_text': share_text,
               'og_description': og_description,
@@ -1182,6 +1217,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'solver_proven': solver_proven,
               'solver_aimed': bool(solver_aim.get('kept')),
               'aimed_fight': aimed_fight,
+              'aimed_fight_known': aimed_fight_known,
               'ignored_aim': ignored_aim,
               'solver_closest': solver_closest,
               'solver_counted': _counted_beyond_the_weights(solved_blob),
@@ -1234,6 +1270,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     params.update(solution_params)
     params['build_patch'] = build_patch_info(char, generation)
     params['max_stat_value'] = MAX_STAT_VALUE
+    if is_guest:
+        params['shown_totals'], params['shown_base'] = _shown_figures(worn, params)
 
     if not is_guest:
         from chardata.inventory_solver import get_effective_stat_overrides
@@ -1313,7 +1351,7 @@ def solution_linked(request, char_name, encoded_char_id):
 RESERVED_PATH_WORDS = frozenset((
     'account_deletion', 'addtag', 'best_defense', 'best_defense_linked', 'build_targets', 'change_password', 'check_username',
     'check_your_email',
-    'choose_item', 'choose_set', 'confirm_account_deletion', 'confirm_email',
+    'choose_item', 'choose_set', 'compare_turns', 'confirm_account_deletion', 'confirm_email',
     'confirm_email_change',
     'copysharedtoversion',
     'copytoversion', 'createproject',
@@ -1355,19 +1393,74 @@ def _shared_build_slug(char):
     return _off_the_robots_rules(slug or 'shared')
 
 
-def _shared_build_breadcrumb(char, seo_class, seo_build):
-    """Breadcrumb JSON-LD of a shared build: site, community list, build."""
+def _shared_build_breadcrumb(char, seo_class, seo_build, class_gallery=None):
+    """Breadcrumb JSON-LD of a shared build: site, community list, class page when indexed, build."""
     from chardata.encyclopedia_view import _breadcrumb_jsonld
     prefix = ('' if char.game_version in (None, '', 'dofus3')
               else '/' + char.game_version)
     leaf = ' '.join(part for part in (seo_class, seo_build,
                                       str(char.level or '')) if part)
-    return _breadcrumb_jsonld([
-        ('Dofus Fashionista', SITE_URL + '/'),
-        (str(_('Community Dofus Builds')),
-         '%s%s/sharedbuilds/' % (SITE_URL, prefix)),
-        (leaf, SITE_URL + shared_build_path(char)),
-    ])
+    gallery_url = '%s%s/sharedbuilds/' % (SITE_URL, prefix)
+    crumbs = [('Dofus Fashionista', SITE_URL + '/'),
+              (str(_('Community Dofus Builds')), gallery_url)]
+    if class_gallery:
+        crumbs.append((class_gallery['title'],
+                       '%s%s/' % (gallery_url, class_gallery['slug'])))
+    crumbs.append((leaf, SITE_URL + shared_build_path(char)))
+    return _breadcrumb_jsonld(crumbs)
+
+
+def _shared_build_jsonld(char, seo_class, seo_build, description, solution):
+    """The build as structured data: what it is, for which game, and every piece worn."""
+    from chardata.encyclopedia_view import json_for_ld
+    from chardata.official_site import get_item_link
+    version = char.game_version or 'dofus3'
+    label = get_game_version(version).label
+    pieces = []
+    for slot in _SHARE_SLOT_ORDER:
+        for item in (solution.items.get(slot, []) if solution is not None else []):
+            name = getattr(item, 'name', None)
+            if not (getattr(item, 'item_added', False) and name and name != 'NoItem'):
+                continue
+            name = getattr(item, 'localized_name', None) or name
+            piece = {'@type': 'ListItem', 'position': len(pieces) + 1, 'name': name}
+            link = get_item_link(getattr(item, 'ankama_type', None),
+                                 getattr(item, 'ankama_id', None), name, version)
+            if link:
+                piece['url'] = SITE_URL + link
+            pieces.append(piece)
+    payload = {
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        'name': char.char_name or ' '.join(
+            part for part in (seo_class, seo_build, str(char.level or '')) if part),
+        'description': description,
+        'url': SITE_URL + shared_build_path(char),
+        'inLanguage': get_supported_language(),
+        'about': {'@type': 'VideoGame',
+                  'name': label if label.startswith('Dofus') else 'Dofus ' + label},
+    }
+    if char.solved_time:
+        payload['dateModified'] = char.solved_time.isoformat()
+    if pieces:
+        payload['mainEntity'] = {'@type': 'ItemList', 'numberOfItems': len(pieces),
+                                 'itemListElement': pieces}
+    return json_for_ld(payload)
+
+
+def _shown_figures(solution, params):
+    """(totals, base points) written as the page's script writes them, for readers that run no script."""
+    exos = json.loads(params['exo_points_json'])
+    if exos is None:
+        options = json.loads(params['options_json'])
+        exos = {key: 1 for key in ('ap', 'mp', 'range')
+                if options.get(key + '_exo') is True}
+    totals = {}
+    for key, value in solution.get_stats_total().items():
+        exo = exos.get(key) or 0
+        totals[key] = floatformat(value - exo, '0g') + ('+%d' % exo if exo else '')
+    return totals, {key: floatformat(value, '0g')
+                    for key, value in solution.get_stats_base().items()}
 
 
 def shared_build_path(char):

@@ -102,7 +102,14 @@ function savePopupSwapFlag(key, checked) {
     if (!popupSwapAccount || !popupSwapAccount.url) {
         return;
     }
-    $.ajax({url: popupSwapAccount.url, type: 'POST', data: {key: key, on: checked ? 'true' : 'false'}});
+    $('#popup-not-saved').remove();
+    $.ajax({
+        url: popupSwapAccount.url, type: 'POST', data: {key: key, on: checked ? 'true' : 'false'}
+    }).fail(function() {
+        var box = $('<div class="solution-not-saved brown-box" id="popup-not-saved" role="alert"></div>')
+            .text(gettext('The changes could not be saved. Try again.')).appendTo('body');
+        setTimeout(function() { box.remove(); }, 6000);
+    });
 }
 
 function popupSetBonusBoxShown(slot, orderByStat) {
@@ -476,6 +483,17 @@ function radioWeaponStatsClick(hits, stats, key, page, itemNames, char_id, thisI
 
 
 
+function sayListNotLoaded(xhr, retry) {
+    pageFocusPending = false;
+    var reason = (xhr.responseJSON || {}).message || gettext('The item list could not be loaded. Try again in a moment.');
+    var again = $('<button type="button" class="button-generic"></button>').text(gettext('Try again')).click(function() {
+        $('.items-to-add').empty().append($('<div class="loading-exchange-item-div"></div>').text(gettext('Loading')));
+        retry();
+    });
+    $('.items-to-add').empty().append(
+        $('<div class="items-not-loaded" role="alert"></div>').append($('<p></p>').text(reason), again));
+}
+
 function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat = true) {
     var statFiltersPayload = JSON.stringify(getStatFiltersPayload());
     if (itemNames) {
@@ -494,8 +512,10 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                             header.click();
                         }
                     });
-               }).fail(function() {
-                   pageFocusPending = false;
+               }).fail(function(xhr) {
+                   sayListNotLoaded(xhr, function() {
+                       populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
+                   });
                });
     } else {
         var addQuery = {slot: key.toString(), page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter};
@@ -520,8 +540,10 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                             header.click();
                         }
                     });
-               }).fail(function() {
-                   pageFocusPending = false;
+               }).fail(function(xhr) {
+                   sayListNotLoaded(xhr, function() {
+                       populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
+                   });
                });
     }
 }
@@ -726,21 +748,6 @@ function createComparison(differences, item){
     return comparison;
 }
 
-function describeItemSource(item) {
-    var parts = [];
-    if (item.craftable) {
-        parts.push(gettext('Craftable'));
-    }
-    if (item.best_drop_rate) {
-        var rate = item.best_drop_rate < 0.01
-            ? '< 0.01%'
-            : Number(item.best_drop_rate).toLocaleString(undefined,
-                  {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%';
-        parts.push(interpolate(gettext('Drop rate: %(rate)s'), {rate: rate}, true));
-    }
-    return parts.join(' · ');
-}
-
 function populateItems(items, violations, char_id, searchTerm, slot, differences, callBack, showComparison, weaponInfo) {
     var container = $(".items-to-add");
     container.empty();
@@ -763,9 +770,8 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
         if (item.dracorune_label) {
             headerString += '<br>' + $('<span class="item-set-name"></span>').text(item.dracorune_label).prop('outerHTML');
         }
-        var sourceLine = describeItemSource(item);
-        if (sourceLine) {
-            headerString += '<br><span class="item-source-line">' + sourceLine + '</span>';
+        if (item.acquisition_text) {
+            headerString += '<br>' + $('<span class="item-source-line"></span>').text(item.acquisition_text).prop('outerHTML');
         }
         var violationsString = setItemViolations(item, violations, char_id);
         var violationsAreFatal = checkIfViolationsAreFatal(item, violations, char_id);
@@ -837,6 +843,9 @@ function createWeaponHitDescription(weaponInfo, item){
     var rating = info.rating.toFixed(1);
     if (rating < 0) {
         rating = 0 - rating;
+    }
+    if ((document.documentElement.lang || 'en').indexOf('en') !== 0) {
+        rating = String(rating).replace('.', ',');
     }
     string += ' <b>' + rating + '</b>.';
     string += '<br>';

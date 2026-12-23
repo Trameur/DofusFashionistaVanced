@@ -188,7 +188,11 @@
     font-size: 1em;
     line-height: 1;
 }
-.build-tag-remove:hover {
+html.fm-light .build-tag-remove {
+    opacity: 0.85;
+}
+.build-tag-remove:hover,
+html.fm-light .build-tag-remove:hover {
     opacity: 1;
 }
 .build-tag-add input {
@@ -198,7 +202,9 @@
     padding: 1px 6px;
     font-size: 0.8em;
     border-radius: 10px;
-    width: 100px;
+    width: 13em;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .comments-section {
@@ -252,7 +258,11 @@
     opacity: 0.75;
     margin-bottom: 4px;
 }
+html.fm-light .comment-meta {
+    opacity: 1;
+}
 .comment-author {
+    overflow-wrap: anywhere;
     font-weight: bold;
     margin-right: 6px;
     color: inherit;
@@ -267,7 +277,7 @@
 .comment-delete,
 .comment-report {
     font-size: 0.85em;
-    opacity: 0.6;
+    opacity: 0.9;
     text-decoration: none;
     margin-left: 6px;
 }

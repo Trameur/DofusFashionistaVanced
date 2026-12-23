@@ -45,7 +45,7 @@
     color: #FFFFFF;
 }
 .solution-negative-stat-text {
-    color: #ff5e5e;
+    color: #ff7070;
 }
 .solution-item-hr {
     background: #AAA;
@@ -94,7 +94,7 @@
     color: #f4a6a6;
 }
 .solution-item-violates {
-    color: #ff5e5e;
+    color: #ff7070;
 }
 html:not(.fm-modern, .fm-enhanced) .solution-weapon-forge {
     color: #FFF;

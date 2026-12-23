@@ -8,20 +8,24 @@ from django.db import transaction
 from django.urls import NoReverseMatch, reverse
 
 from chardata.anon_projects import get_anon_char_id, remember_anon_char
-from chardata import piece_additions
+from chardata import dracorune_locks, piece_additions
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import listed_versions
 from chardata.fight_value import AIM_OPTION
+from chardata.forgemagie_transcendance import rune_name
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from fashionistapulp.game_versions import (DEFAULT_VERSION, get_game_version,
                                            sibling_versions)
+from fashionistapulp.model import (ADDITION_BANS, TRANSCENDENCE_LOCKS,
+                                   readable_transcendence_runes)
 from fashionistapulp.modelresult import ModelResultMinimal, get_item_in_slot
 from fashionistapulp.structure import (get_current_game_version, get_structure,
                                        set_current_game_version)
 
 SESSION_KEY = 'version_copies'
 _REPORTS_KEPT = 5
+_RUNE_MARK = 'rune:'
 _OPTIONS_OF_THE_SOURCE = ('inventory_folder', 'inventory_mode', 'dracorune_locks', AIM_OPTION)
 
 
@@ -191,6 +195,57 @@ def _without_source_options(options):
             if key not in _OPTIONS_OF_THE_SOURCE and key not in piece_additions.KEYS}
 
 
+def translated_options(pieces, options, inclusions, target_version):
+    """The options with the locks and bars of runes and exos the target can read."""
+    if not isinstance(options, dict):
+        return options
+    kept = _without_source_options(options)
+    additions = {key: options[key] for key in piece_additions.KEYS if options.get(key)}
+    bans = additions.get(ADDITION_BANS)
+    if isinstance(bans, dict):
+        additions[ADDITION_BANS] = {pieces.item_id(item_id): kinds
+                                    for item_id, kinds in bans.items()}
+    kept.update(piece_additions.model_options(additions, inclusions, target_version))
+    runes = dracorune_locks.valid_locks(
+        options.get(dracorune_locks.KEY), inclusions, target_version)
+    if runes:
+        kept[dracorune_locks.KEY] = runes
+    return kept
+
+
+def _on_the_same_piece(pieces, placed, item_per_slot):
+    """{slot: (target id, value)} of what the source set puts on a piece the copy still wears there."""
+    kept = {}
+    for slot, entry in (placed if isinstance(placed, dict) else {}).items():
+        found = pieces.item_id(entry[0], slot)
+        if found is not None and item_per_slot.get(slot) == found:
+            kept[slot] = (found, entry[1])
+    return kept
+
+
+def _carry_additions(pieces, minimal, fresh):
+    """Puts the runes and exos of the source set on the pieces the copy wears."""
+    for field in ('dracorunes', 'transcendences'):
+        kept = _on_the_same_piece(pieces, getattr(minimal, field, None), fresh.item_per_slot)
+        if kept:
+            setattr(fresh, field, kept)
+    placed = getattr(minimal, 'placed_exos', None)
+    if placed is not None:
+        fresh.placed_exos = _on_the_same_piece(pieces, placed, fresh.item_per_slot)
+    fresh.exo_assumed = getattr(minimal, 'exo_assumed', None)
+    fresh.exo_option_tops_owned = getattr(minimal, 'exo_option_tops_owned', False)
+
+
+def runes_left_out(minimal, options, target_version):
+    """[(slot, rune id)] of the transcendence runes the target does not have."""
+    known = {rune['id'] for rune in readable_transcendence_runes(target_version)}
+    held = [(slot, entry[1]) for slot, entry
+            in (getattr(minimal, 'transcendences', None) or {}).items()]
+    locked = (options if isinstance(options, dict) else {}).get(TRANSCENDENCE_LOCKS) or {}
+    return [(slot, rune_id) for slot, rune_id in _dedupe(held + list(locked.items()))
+            if rune_id not in known]
+
+
 def _default_exclusion_ankama_ids(game_version):
     from chardata.lock_forbid import (DEFAULT_EXCLUSION_ANKAMA_IDS,
                                       DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION)
@@ -269,14 +324,16 @@ def copy_build(request, source, target_version):
         pieces, read_char_blob(stored.stat_overrides, {}, 'stat_overrides', stored))
     empty_slots = [slot for slot in read_char_blob(
         stored.empty_slots, [], 'empty_slots', stored) if slot in target_slots]
-    options = _without_source_options(
-        read_char_blob(stored.options, {}, 'options', stored))
+    source_options = read_char_blob(stored.options, {}, 'options', stored)
+    options = translated_options(pieces, source_options, inclusions, target_version)
+    missing += [(slot, _RUNE_MARK + str(rune_id)) for slot, rune_id
+                in runes_left_out(minimal, source_options, target_version)]
 
     with transaction.atomic():
         new_char = _save_the_copy(request, stored, target_version, inclusions,
                                   exclusions, overrides, empty_slots, options)
         if item_per_slot is not None:
-            _store_the_set(new_char, minimal, item_per_slot)
+            _store_the_set(new_char, minimal, item_per_slot, pieces, inclusions)
 
     if signed_out:
         remember_anon_char(request, new_char)
@@ -327,13 +384,15 @@ def _save_the_copy(request, stored, target_version, inclusions, exclusions,
     return new_char
 
 
-def _store_the_set(char, minimal, item_per_slot):
+def _store_the_set(char, minimal, item_per_slot, pieces, inclusions):
     """The set read again from the target's catalogue and stored as an equip stores it."""
     from chardata.solution import get_solution_from_minimal, set_solution
     entry = copy.deepcopy(getattr(minimal, 'input', None) or {})
     if isinstance(entry, dict) and 'options' in entry:
-        entry['options'] = _without_source_options(entry['options'])
+        entry['options'] = translated_options(
+            pieces, entry['options'], inclusions, char.game_version)
     fresh = ModelResultMinimal(item_per_slot, entry, None)
+    _carry_additions(pieces, minimal, fresh)
     publish_later = char.auto_publish
     char.auto_publish = False
     with in_version(char.game_version):
@@ -381,11 +440,16 @@ def missing_labels(source_version, missing, language=None):
         structure = get_structure(source_version)
     except Exception:
         structure = None
+    rune_names = {_RUNE_MARK + str(rune['id']): rune_name(rune, language)
+                  for rune in readable_transcendence_runes(source_version)}
     labels = []
     for slot, item_id in missing:
-        item = get_item_in_slot(structure, item_id, slot) if structure else None
-        name = (structure.get_item_name_in_language(item, language) or item.name
-                if item is not None else str(item_id))
+        if item_id in rune_names:
+            name = rune_names[item_id]
+        else:
+            item = get_item_in_slot(structure, item_id, slot) if structure else None
+            name = (structure.get_item_name_in_language(item, language) or item.name
+                    if item is not None else str(item_id))
         kind = SLOT_NAME_TO_TYPE.get(slot)
         label = (gettext(kind) if kind else slot, name)
         if label not in labels:
@@ -443,10 +507,10 @@ def link_build_in(build, target_version, language=None):
                       in (build.get('rolls') or {}).items() if item_id in ids}
     moved['fm_unmapped'] = [(ids[item_id], code, value) for item_id, code, value
                             in build.get('fm_unmapped') or [] if item_id in ids]
-    for key in ('dracorunes', 'dracorunes_unread'):
+    for key in ('dracorunes', 'transcendences', 'placed_exos', 'dracorunes_unread'):
         if key in build:
             moved[key] = ([(ids[entry[0]], entry[1]) for entry in build[key]
-                           if entry[0] in ids] if key == 'dracorunes'
+                           if entry[0] in ids] if key != 'dracorunes_unread'
                           else [ids[item_id] for item_id in build[key]
                                 if item_id in ids])
     if 'dracorune_rolls' in build:

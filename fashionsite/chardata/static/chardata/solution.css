@@ -767,6 +767,11 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     float: right;
 }
 
+.items-not-loaded {
+    padding: 24px 0;
+    text-align: center;
+}
+
 .loading-exchange-item-div {
     width:100%;
     text-align: center;
@@ -932,4 +937,30 @@ html.fm-enhanced #popUpDiv .select-button-div button:disabled {
 .score-tip .score-tip-panel .stat-tip-row > :last-child {
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+.solution-not-saved.brown-box {
+    position: fixed !important;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9003;
+    width: fit-content;
+    max-width: 520px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #c62828;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    font-weight: 700;
+}
+.solution-not-saved[hidden], .solution-not-saved [hidden] {
+    display: none;
+}
+.solution-not-saved .button-thin:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 16px;
 }

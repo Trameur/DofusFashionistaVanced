@@ -12,11 +12,13 @@ import pickle
 from django.http import HttpResponseRedirect
 from django.utils.translation import gettext as _
 
+from chardata.build_name import quick_start_name
 from chardata.create_project_view import (guest_create_refused,
                                           is_anon_cant_create,
                                           note_guest_create,
                                           project_cap_refused,
                                           wants_to_publish)
+from chardata.guest_replace import guest_replace_asked
 from chardata.lock_forbid import get_default_exclusions, set_exclusions_list_and_check_inclusions
 from chardata.anon_projects import remember_anon_char
 from chardata.models import Char, CharBaseStats
@@ -221,6 +223,7 @@ def coaching(request):
                              'play_styles': play_styles(game_version),
                              'element_choices': element_choices(),
                              'error': error,
+                             'publish_default': wants_to_publish(request),
                              'login_problem': is_anon_cant_create(request)})
     if error is not None:
         response.status_code = 400
@@ -236,9 +239,9 @@ def _posted_level(form, level_options, selected_level):
 
 
 def create_build(request, char_class, char_level, aspects, game_version, name=None,
-                 gender=0):
+                 gender=0, private=False):
     """Create a fully configured Char + base stats. `aspects` is a set of
-    smart_build aspect keys."""
+    smart_build aspect keys. A private build stays so whatever the account says."""
     char_class = version_class(char_class, game_version)
 
     char_level = max(1, min(int(char_level), 230))
@@ -246,9 +249,7 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     char = Char()
     if not request.user.is_anonymous:
         char.owner = request.user
-    char.name = name or (_('Quick Start %(cls)s lvl %(lvl)s')
-                         % {'cls': LOCALIZED_CHARACTER_CLASSES.get(char_class, char_class),
-                            'lvl': char_level})
+    char.name = name or quick_start_name(char_class, char_level)
     char.char_name = ''
     char.gender = gender
     char.char_class = char_class
@@ -261,7 +262,7 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     # Same default as the creation page: published once it is dressed, for a
     # logged in author only. This path has no form of its own (quick start,
     # and the build import), so it takes the account's setting.
-    char.auto_publish = wants_to_publish(request)
+    char.auto_publish = not private and wants_to_publish(request)
     char.game_version = game_version
 
     char.minimum_stats = pickle.dumps(level_minimums(char, aspects))
@@ -294,7 +295,8 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
 
 
 def _create_from_coaching(request, game_version, element):
-    refused = guest_create_refused(request) or project_cap_refused(request, game_version)
+    refused = (guest_create_refused(request) or project_cap_refused(request, game_version)
+               or guest_replace_asked(request, game_version))
     if refused is not None:
         return refused
 

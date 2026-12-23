@@ -21,14 +21,18 @@ from chardata.translation_util import localized_stat_name, singular_stat_label
 from chardata.dracorune_locks import lock_rune, locked_runes, rune_slots
 from chardata.piece_additions import locked_additions
 from chardata.fashionista_build import MAX_STAT_VALUE
+from chardata.inventory_view import refused_roll_template, refused_rolls_text
 from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
     set_inclusions_dict_and_check_exclusions,
     get_stat_overrides, set_item_stat_override, remove_item_stat_override)
+from chardata.roll_limits import rolls_out_of_reach, smithmagic_limits
 from chardata.wear_conditions import (not_locked_text,
                                       reasons_the_build_cannot_wear,
-                                      still_locked_text)
+                                      retired_lock_text,
+                                      still_locked_text, unlocked_text)
 from chardata.util import (get_char_or_raise, HttpResponseJson, HttpResponseText,
                            redirect_to_build_section)
+from django.http import JsonResponse
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from fashionistapulp.structure import get_structure
 from chardata.image_store import get_image_url
@@ -72,6 +76,9 @@ def get_item_details(request):
                 'value': value,
                 'icon_url': static(icon_path) if icon_path else None,
             })
+        most = smithmagic_limits(structure, item, [stat.key for stat in structure.get_stats_list()])
+        info['limits'] = {str(structure.get_stat_by_key(key).id): limit for key, limit in most.items()}
+        info['limit_text'] = refused_roll_template()
 
     json_response = jsonpickle.encode(info, unpicklable=False)
 
@@ -85,7 +92,7 @@ def _posted_id(value):
 
 
 def _lock_notes(char, structure, stored, posted=None):
-    """{slot: {text, locked}} for a stored lock the build cannot wear and a posted one left out."""
+    """{slot: {text, locked}} for a stored lock the build cannot wear or the game removed, and a posted one left out."""
     notes = {}
     locked = {slot: item_id for slot, item_id in stored.items() if item_id != ''}
     wanted = {slot: _posted_id(value) for slot, value in (posted or {}).items()}
@@ -94,15 +101,28 @@ def _lock_notes(char, structure, stored, posted=None):
         item = structure.get_item_by_id(item_id) if item_id else None
         if item is None:
             continue
+        kept = locked.get(slot) == item_id
+        if kept and item.removed:
+            notes[slot] = {'text': retired_lock_text(), 'locked': True}
+            continue
         beside = {other for other_slot, other in locked.items() if other_slot != slot}
         reasons = reasons_the_build_cannot_wear(char, item, beside)
         if not reasons:
             continue
-        kept = locked.get(slot) == item_id
         notes[slot] = {'text': (still_locked_text(reasons) if kept
                                 else not_locked_text(reasons)),
                        'locked': kept}
     return notes
+
+
+def unlocked_notes(char, unlocked):
+    """The notes of the slots a new level or class emptied, for {slot: item}."""
+    structure = get_structure()
+    stored = get_inclusions_dict(char)
+    return {slot: {'text': unlocked_text(_piece(structure, item)['name'],
+                                         reasons_the_build_cannot_wear(char, item)),
+                   'locked': False}
+            for slot, item in unlocked.items() if stored.get(slot, '') == ''}
 
 
 def store_locks(char, wanted):
@@ -146,37 +166,44 @@ def inclusions_post(request, char_id):
 
 
 def store_stat_override(char, item_id, stat_id, value):
-    """Sets or ('' or None) removes one customized stat of a piece; False when the input is refused."""
+    """Sets or ('' or None) removes one customized stat of a piece. None once stored, else why it is refused, '' for an input that cannot be read."""
     if item_id is None or stat_id is None:
-        return False
+        return ''
     try:
         item_id = int(item_id)
         stat_id = int(stat_id)
         override = None if value is None or value == '' else int(value)
     except ValueError:
-        return False
+        return ''
 
     if override is not None and abs(override) > MAX_STAT_VALUE:
-        return False
-    structure = get_structure()
-    if override is not None and (structure.get_item_by_id(item_id) is None
-                                 or structure.get_stat_by_id(stat_id) is None):
-        return False
+        return ''
+    if override is not None:
+        structure = get_structure()
+        item, stat = structure.get_item_by_id(item_id), structure.get_stat_by_id(stat_id)
+        if item is None or stat is None:
+            return ''
+        saved = get_stat_overrides(char).get(item_id, {}).get(stat_id)
+        out_of_reach = rolls_out_of_reach(structure, item, {stat.key: override}, {stat.key: saved})
+        if out_of_reach:
+            return refused_rolls_text(structure, out_of_reach)
 
     if override is None:
         remove_item_stat_override(char, item_id, stat_id)
     else:
         set_item_stat_override(char, item_id, stat_id, override)
-    return True
+    return None
 
 
 @require_POST
 def set_item_stat_override_view(request, char_id):
     char = get_char_or_raise(request, char_id)
 
-    stored = store_stat_override(char, request.POST.get('item_id', None),
-                                 request.POST.get('stat_id', None), request.POST.get('value', None))
-    return HttpResponseText('ok' if stored else 'error')
+    refused = store_stat_override(char, request.POST.get('item_id', None),
+                                  request.POST.get('stat_id', None), request.POST.get('value', None))
+    if refused:
+        return JsonResponse({'ok': False, 'message': refused}, status=400)
+    return HttpResponseText('ok' if refused is None else 'error')
 
 
 LOCK_GROUP_FIELD = 'setup_locks'
@@ -199,11 +226,16 @@ def apply_edit_lock_group(char, post):
             _stored, notes, lifted = store_locks(char, wanted)
             _lock_runes(char, posted, before)
             answer = {'notes': notes, 'lifted': _lifted_text(lifted)}
+    refused = []
     if 'overrides' in groups:
         for line in post.getlist(OVERRIDE_FIELD):
             parts = line.split(':')
             if len(parts) == 3:
-                store_stat_override(char, *parts)
+                refused.append(store_stat_override(char, *parts))
+    refused = [text for text in refused if text]
+    if refused:
+        answer = answer or {}
+        answer['lifted'] = ' '.join(filter(None, [answer.get('lifted')] + refused))
     return answer
 
 

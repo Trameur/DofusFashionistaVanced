@@ -16,7 +16,7 @@
 
 import logging
 import pickle
-from django.http import HttpResponseBadRequest, HttpResponseRedirect
+from django.http import HttpResponseRedirect
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.html import strip_tags
@@ -32,13 +32,15 @@ from chardata.base_stats_view import (apply_edit_base_stats_group, base_stats_se
                                       section_state, section_whole, store_base_stats,
                                       typed_at_creation)
 from chardata.exclusions_view import apply_edit_forbid_group, forbid_section, forbid_section_state
-from chardata.inclusions_view import apply_edit_lock_group, lock_section, lock_section_state
+from chardata.inclusions_view import (apply_edit_lock_group, lock_section, lock_section_state,
+    unlocked_notes)
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
 from chardata.context_processors import listed_game_versions
 from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
                                     get_anon_char_ids, remember_anon_char)
-from chardata.build_name import cleaned_at_creation
+from chardata.build_name import cleaned_at_creation, named_by_the_site
+from chardata.guest_replace import guest_replace_asked
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.search_effort import effort_context
@@ -156,6 +158,7 @@ def setup(request, char_id=0):
     kept_keys = set(filter_classes_for_version(class_to_name.values(), game_version))
     classes = [name for name, key in class_to_name.items() if key in kept_keys]
     from chardata.home_view import quick_start_classes
+    from chardata.shared_builds_view import class_galleries
 
     # Item from an encyclopedia page to build around, checked against the catalogue
     lock_item = _wanted_item(request, game_version)
@@ -178,6 +181,7 @@ def setup(request, char_id=0):
                         'chardata/projdetails.html',
                         {'classes': sorted(classes),
                          'class_tiles': quick_start_classes(game_version) if is_new_char else [],
+                         'class_galleries': class_galleries(game_version) if is_new_char else [],
                          'lock_item': lock_item,
                          'free_versions': _free_versions_for_anon(request),
                          'class_to_name': class_to_name,
@@ -272,7 +276,7 @@ def save_project(request, char_id=0):
         _save_state_to_char(state, char)
         if 'gender' in request.POST:
             char.gender = posted_gender(request.POST.get('gender'))
-        remove_invalid_inclusions(char, state['char_level'], char.char_class)
+        unlocked = remove_invalid_inclusions(char, state['char_level'], char.char_class)
 
         recompute = request.POST.get('reapply') == 'reapply'
         keep = not recompute and request.POST.get('keep_choices') == '1'
@@ -302,6 +306,8 @@ def save_project(request, char_id=0):
     state = _get_state_from_char(char, request)
     if locked:
         state['locks'].update(locked)
+    if unlocked:
+        state['locks']['notes'] = {**unlocked_notes(char, unlocked), **state['locks']['notes']}
     state['forbids']['notes'] = forbid_notes
     return JsonResponse(state)
 
@@ -337,7 +343,7 @@ def wants_to_publish(request):
     # An unticked box sends nothing; the hidden publish_choice says the box was there
     if 'publish_choice' in request.POST:
         return bool(request.POST.get('publish'))
-    # No box on this page (quick start, import, a copy of someone else's build)
+    # No box was shown (a copy of someone else's build)
     return user_preferences.get(request.user, user_preferences.PUBLISH_NEW_BUILDS)
 
 
@@ -349,10 +355,12 @@ def _too_many_focus_boxes():
 def create_project(request):
     state = _get_state_from_post(request, getattr(request, 'game_version', 'dofus3'))
     if not within_focus_limit(state['char_build_aspects_set']):
-        return HttpResponseBadRequest(_too_many_focus_boxes())
+        from chardata.views import not_understood
+        return not_understood(request, reason=_too_many_focus_boxes())
 
     refused = (guest_create_refused(request)
-               or project_cap_refused(request, getattr(request, 'game_version', 'dofus3')))
+               or project_cap_refused(request, getattr(request, 'game_version', 'dofus3'))
+               or guest_replace_asked(request, getattr(request, 'game_version', 'dofus3')))
     if refused is not None:
         return refused
 
@@ -483,6 +491,7 @@ def _get_state_from_char(char, request=None):
     if aim_offered(char.game_version):
         state['aim'] = aim_state(char)
     if char.pk:
+        state['named_by_us'] = named_by_the_site(char)
         state['more'] = edit_options_state(char)
         state['weights'] = dict(page_state(char), caps=_caps(char))
         state['base'] = section_state(char)
@@ -534,9 +543,12 @@ def _get_aspect_checklist(aspect_list):
     aspect_checklist = {aspect: aspect in aspect_list for aspect in ALL_ASPECTS}
     return aspect_checklist
 
+BUILD_LINE_LIMIT = 500
+
+
 @require_POST
 def understand_build_post(request):
-    build_line = request.POST.get('build_line', '')
+    build_line = request.POST.get('build_line', '')[:BUILD_LINE_LIMIT]
     aspects = parse_aspects(build_line)
     
     return JsonResponse(_get_aspect_checklist(aspects))

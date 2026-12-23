@@ -288,6 +288,11 @@ html.fm-light:not(.fm-modern, .fm-enhanced) .setup-preview button.button-thin-fo
     border: 1px solid #3d200d;
 }
 
+html.fm-light:not(.fm-modern, .fm-enhanced) .setup-preview .wm-max-section button.button-thin-foreground {
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
 html.fm-modern .setup-doors input.setup-primary, html.fm-enhanced .setup-doors input.setup-primary {
     padding: 11px 26px !important;
     font-size: 16px;
@@ -978,6 +983,11 @@ html.fm-modern .setup-draft {
     z-index: 5;
     padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px));
     border-radius: 7px 7px 0 0;
+}
+
+.setup-unsaved {
+    margin: 6px 0 0;
+    font-size: 12px;
 }
 
 html.fm-modern .setup-savebar {

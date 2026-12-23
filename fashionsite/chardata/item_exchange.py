@@ -38,7 +38,7 @@ from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.own_value import swap_values, weights_input
 from chardata.solution import get_solution, set_solution
 from chardata.image_store import get_image_url
-from chardata.item_sources import attach_acquisition, get_source_ankama_ids
+from chardata.item_sources import attach_acquisition, get_source_ankama_ids, source_id
 from chardata.solution_result import evolve_result_item, AttributeLine
 from chardata.spell_combo import crit_chance
 from static_s3.templatetags.static_s3 import static
@@ -124,6 +124,13 @@ def _without_temporix_only(char, structure, items):
     return [item for item in items if item.id not in banned] if banned else items
 
 
+SEARCH_TERM_LIMIT = 100
+
+
+def _asked_term(request):
+    return (request.POST.get('search_term') or '')[:SEARCH_TERM_LIMIT]
+
+
 def _parse_stat_filters(request):
     raw_filters = request.POST.get('stat_filters_json', None)
     if raw_filters is None:
@@ -134,7 +141,7 @@ def _parse_stat_filters(request):
         return []
 
     valid_stat_keys = {stat.key for stat in get_structure().get_stats_list()}
-    filters = []
+    highest = {}
     for row in parsed if isinstance(parsed, list) else []:
         if not isinstance(row, dict):
             continue
@@ -146,8 +153,8 @@ def _parse_stat_filters(request):
             min_value = int(min_raw)
         except (TypeError, ValueError):
             continue
-        filters.append({'key': stat_key, 'min': min_value})
-    return filters
+        highest[stat_key] = max(min_value, highest.get(stat_key, min_value))
+    return [{'key': stat_key, 'min': highest[stat_key]} for stat_key in sorted(highest)]
 
 
 def _get_item_stats_by_key(item):
@@ -250,6 +257,40 @@ class DracoruneCopy:
         if name in ('item', 'dracorune_key') or name.startswith('__'):
             raise AttributeError(name)
         return getattr(self.item, name)
+
+
+PICKER_LIST_SECONDS = 300
+
+
+def _keep_list(cache_key, items):
+    """Keeps an ordered item list as ids: the items themselves weigh hundreds of KB a list."""
+    grouped = get_structure().or_items
+    cache.set(cache_key, [(item.id, item.name if item.name in grouped else None,
+                           item.dracorune_key if isinstance(item, DracoruneCopy) else None)
+                          for item in items], PICKER_LIST_SECONDS)
+
+
+def _group_of(structure, item, name):
+    """The entry the lists hold for the pieces that share this name, one of which is item."""
+    entries = structure.get_unique_items_by_type_and_level(
+        structure.get_type_name_by_id(item.type), max(structure.types))
+    return next((entry for entry in entries if entry.name == name), None)
+
+
+def _kept_list(cache_key, structure):
+    """The list _keep_list kept, None without one."""
+    rows = cache.get(cache_key)
+    if rows is None:
+        return None
+    items = []
+    for item_id, group, dracorune_key in rows:
+        item = structure.get_item_by_id(item_id)
+        if group is not None and item is not None:
+            item = _group_of(structure, item, group)
+        if item is None:
+            return None
+        items.append(DracoruneCopy(item, dracorune_key) if dracorune_key else item)
+    return items
 
 
 _ITEM_VARIANTS = {}
@@ -395,7 +436,7 @@ def _apply_source_filter(items, wanted):
         name = getattr(item, 'or_name', None) or item.name
         if name in structure.or_items:
             source_item = structure.get_or_item_by_name(name)[0]
-        if getattr(source_item, 'ankama_id', None) in allowed:
+        if source_id(source_item) in allowed:
             kept.append(item)
     return kept
 
@@ -484,7 +525,7 @@ def get_items_of_type(request, char_id):
     char = get_char_or_raise(request, char_id)
 
     page = safe_int(request.POST.get('page'), 1)
-    search_term = request.POST.get('search_term', None)
+    search_term = _asked_term(request)
     slot = request.POST.get('slot', None)
     stat_filters = _parse_stat_filters(request)
 
@@ -497,11 +538,10 @@ def get_items_of_type(request, char_id):
     cache_key = get_picker_cache_key(
         char, structure.get_type_id_by_name(itype), search_term, 'add',
         jsonpickle.encode(stat_filters, unpicklable=False), runes is not None)
-    items = cache.get(cache_key)
-    
-    if items == None:
+    items = _kept_list(cache_key, structure)
+    if items is None:
         items = _order_items(itype, char, search_term, stat_filters, runes)
-    cache.set(cache_key, items, 300)
+    _keep_list(cache_key, items)
 
     owned_ids = _owned_item_ids(request, char)
     inventory_only = (request.POST.get('inventory_only') == 'true'
@@ -566,8 +606,8 @@ def get_items_to_exchange(request, char_id):
 
     slot = request.POST.get('slot', None)
     page = safe_int(request.POST.get('page', 1), 1)
-    search_term = request.POST.get('search_term', None)
-    order_by_stats = request.POST.get('order_by_stat', True)
+    search_term = _asked_term(request)
+    order_by_stats = 'false' if request.POST.get('order_by_stat') == 'false' else 'true'
     stat_filters = _parse_stat_filters(request)
 
     if slot not in slots_for(char.game_version) or page < 0:
@@ -586,9 +626,9 @@ def get_items_to_exchange(request, char_id):
         char, item_type, search_term, order_by_stats,
         jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
         set_bonuses, (slot, effective_overrides) if on_the_set else None)
-    items_to_exchange = cache.get(cache_key)
-    
-    if items_to_exchange == None:
+    items_to_exchange = _kept_list(cache_key, structure)
+
+    if items_to_exchange is None:
         if by_hits:
             items_to_exchange = _order_by_hits(structure.get_type_name_by_id(item_type), char,
                                                                                              search_term, stat_filters)
@@ -598,7 +638,7 @@ def get_items_to_exchange(request, char_id):
                                              _set_context(char, slot) if set_bonuses else None,
                                              _set_value(char, slot, set_bonuses, effective_overrides)
                                              if on_the_set else None)
-    cache.set(cache_key, items_to_exchange, 300)
+    _keep_list(cache_key, items_to_exchange)
 
     owned_ids = _owned_item_ids(request, char)
     inventory_only = (request.POST.get('inventory_only') == 'true'

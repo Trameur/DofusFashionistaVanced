@@ -77,7 +77,8 @@ def get_solution(char):
 def gap_percent(gap):
     """A relative gap as the percent the page writes, whole when it is."""
     percent = round(gap * 100, 6)
-    return number_format(percent, 0 if percent == int(percent) else 1)
+    # number_format cuts the digits it does not show
+    return number_format('%.1f' % percent, 1) if percent != int(percent) else number_format(percent, 0)
 
 
 def get_solver_facts(minimal_solution_blob):

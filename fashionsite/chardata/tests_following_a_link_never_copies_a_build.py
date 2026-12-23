@@ -101,6 +101,9 @@ class _Copies(TestCase):
         return '%s/duplicatesomeonesproject/%s/' % (_the_prefix(version),
                                                     encode_char_id(char.id))
 
+    def _assert_opens_the_copy(self, response):
+        self.assertEqual('/loadproject/%d/' % Char.objects.latest('id').id, response['Location'])
+
     def _written(self):
         return (Char.objects.count(), CharBaseStats.objects.count(),
                 RateCounter.objects.count())
@@ -157,7 +160,7 @@ class AGetOrAHeadOnTheCopyLinkWritesNothingTests(_Copies):
             self.client.head(self._copy_path(), REMOTE_ADDR='203.0.113.40')
         self.assertEqual(0, RateCounter.objects.count())
         response = self.client.post(self._copy_path(), REMOTE_ADDR='203.0.113.40')
-        self.assertEqual('/loadprojects/', response['Location'])
+        self._assert_opens_the_copy(response)
 
     def test_a_get_on_an_unshared_deleted_or_made_up_build_is_refused(self):
         unshared = _a_build(self.owner, shared=False, name='Private')
@@ -190,7 +193,7 @@ class OnlyAPostWithItsTokenCopiesTests(_Copies):
             form['attrs']['action'],
             {'csrfmiddlewaretoken': form['inputs']['csrfmiddlewaretoken']})
         self.assertEqual(302, response.status_code)
-        self.assertEqual('/loadprojects/', response['Location'])
+        self._assert_opens_the_copy(response)
         self.assertEqual(copies_before + 1, Char.objects.count())
         copy = Char.objects.order_by('-id').first()
         self.assertNotEqual(self.char.id, copy.id)
@@ -211,7 +214,7 @@ class OnlyAPostWithItsTokenCopiesTests(_Copies):
         build = _a_build(self.owner, 'dofus2', name='Older')
         before = Char.objects.count()
         response = self.client.post(self._copy_path(build, 'dofus2'))
-        self.assertEqual('/dofus2/loadprojects/', response['Location'])
+        self.assertEqual('/dofus2/loadproject/%d/' % Char.objects.latest('id').id, response['Location'])
         self.assertEqual(before + 1, Char.objects.count())
         self.assertEqual('dofus2', Char.objects.order_by('-id').first().game_version)
 
@@ -236,7 +239,7 @@ class OnlyAPostWithItsTokenCopiesTests(_Copies):
         response = self.guest.post(
             form['attrs']['action'],
             {'csrfmiddlewaretoken': form['inputs']['csrfmiddlewaretoken']})
-        self.assertEqual('/loadprojects/', response['Location'])
+        self._assert_opens_the_copy(response)
         copy = Char.objects.order_by('-id').first()
         self.assertEqual(reader, copy.owner)
         self.assertEqual(2, Char.objects.count())
@@ -262,12 +265,13 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
     ADDRESS = '203.0.113.9'
 
     def _post(self, address=None, client=None):
-        return (client or self.client).post(self._copy_path(),
-                                            REMOTE_ADDR=address or self.ADDRESS)
+        client = client or self.client
+        client.cookies.clear()
+        return client.post(self._copy_path(), REMOTE_ADDR=address or self.ADDRESS)
 
     def test_the_eleventh_copy_from_one_address_within_the_hour_writes_nothing(self):
         for _ in range(GUEST_COPIES_PER_IP):
-            self.assertEqual('/loadprojects/', self._post()['Location'])
+            self._assert_opens_the_copy(self._post())
         before = self._written()
         response = self._post()
         self.assertEqual(302, response.status_code)
@@ -277,14 +281,14 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
     def test_another_address_is_not_held_by_the_first_ones_cap(self):
         for _ in range(GUEST_COPIES_PER_IP):
             self._post()
-        self.assertEqual('/loadprojects/',
-                         self._post('203.0.113.10', Client())['Location'])
+        self._assert_opens_the_copy(self._post('203.0.113.10', Client()))
 
     def test_a_forged_forwarded_for_header_does_not_open_a_fresh_bucket(self):
         for number in range(GUEST_COPIES_PER_IP):
+            self.client.cookies.clear()
             response = self.client.post(self._copy_path(), REMOTE_ADDR=self.ADDRESS,
                                         HTTP_X_FORWARDED_FOR='198.51.100.%d' % number)
-            self.assertEqual('/loadprojects/', response['Location'])
+            self._assert_opens_the_copy(response)
         before = self._written()
         response = self.client.post(self._copy_path(), REMOTE_ADDR=self.ADDRESS,
                                     HTTP_X_FORWARDED_FOR='198.51.100.200')
@@ -294,17 +298,19 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
     def test_the_address_cloudflare_vouches_for_is_the_one_counted(self):
         proxy = '172.18.0.3'
         for number in range(GUEST_COPIES_PER_IP):
+            self.client.cookies.clear()
             response = self.client.post(self._copy_path(), REMOTE_ADDR=proxy,
                                         HTTP_CF_CONNECTING_IP=self.ADDRESS,
                                         HTTP_X_FORWARDED_FOR='198.51.100.%d' % number)
-            self.assertEqual('/loadprojects/', response['Location'])
+            self._assert_opens_the_copy(response)
         response = self.client.post(self._copy_path(), REMOTE_ADDR=proxy,
                                     HTTP_CF_CONNECTING_IP=self.ADDRESS,
                                     HTTP_X_FORWARDED_FOR='198.51.100.200')
         self.assertEqual('/loadprojectserror/copy_limit/', response['Location'])
+        self.client.cookies.clear()
         other = self.client.post(self._copy_path(), REMOTE_ADDR=proxy,
                                  HTTP_CF_CONNECTING_IP='203.0.113.77')
-        self.assertEqual('/loadprojects/', other['Location'])
+        self._assert_opens_the_copy(other)
 
     def test_the_cap_is_a_ceiling_on_copies_made_not_on_tries(self):
         self._seed('guest-copy-ip:%s' % self.ADDRESS, GUEST_COPIES_PER_IP)
@@ -321,7 +327,7 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
 
     def test_the_cap_across_all_addresses_stops_a_fresh_address(self):
         self._seed('guest-copy-all', GUEST_COPIES_ALL - 1)
-        self.assertEqual('/loadprojects/', self._post('203.0.113.20', Client())['Location'])
+        self._assert_opens_the_copy(self._post('203.0.113.20', Client()))
         before = self._written()
         response = self._post('203.0.113.21', Client())
         self.assertEqual('/loadprojectserror/copy_limit/', response['Location'])
@@ -330,7 +336,8 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
     def test_a_window_that_has_run_out_starts_again(self):
         self._seed('guest-copy-ip:%s' % self.ADDRESS, GUEST_COPIES_PER_IP,
                    age=GUEST_COPY_WINDOW + 5)
-        self.assertEqual('/loadprojects/', self._post()['Location'])
+        response = self._post()
+        self._assert_opens_the_copy(response)
         self.assertEqual(1, hits('guest-copy-ip:%s' % self.ADDRESS, GUEST_COPY_WINDOW))
 
     def test_a_signed_in_user_is_not_stopped_by_the_guest_caps(self):
@@ -338,8 +345,8 @@ class AGuestCannotCopyWithoutEndTests(_Copies):
         self._seed('guest-copy-all', GUEST_COPIES_ALL)
         reader = User.objects.create_user('reader', 'r@x.test', 'pw-42-solid')
         self.client.force_login(reader)
-        response = self._post()
-        self.assertEqual('/loadprojects/', response['Location'])
+        response = self.client.post(self._copy_path(), REMOTE_ADDR=self.ADDRESS)
+        self._assert_opens_the_copy(response)
         self.assertEqual(reader, Char.objects.order_by('-id').first().owner)
         self.assertEqual(GUEST_COPIES_PER_IP,
                          hits('guest-copy-ip:%s' % self.ADDRESS, GUEST_COPY_WINDOW))
@@ -428,7 +435,7 @@ class TheSharedPageCopiesWithAPostTests(_Copies):
             response = guest.post(
                 form['attrs']['action'],
                 {'csrfmiddlewaretoken': form['inputs']['csrfmiddlewaretoken']})
-            self.assertEqual('/loadprojects/', response['Location'], index)
+            self._assert_opens_the_copy(response)
             self.assertEqual(before + 1, Char.objects.count(), index)
 
 class AGuestCopyToAnotherVersionIsCappedTooTests(_Copies):

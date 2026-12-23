@@ -175,8 +175,10 @@ class SolutionResult:
                 
         # TODO: Grafting this attribute is a hack.
         for result_set in r.sets:
-            result_set.url = get_set_link(result_set.id, result_set.localized_name,
-                                          game_version=get_current_game_version())
+            own_set = get_structure().get_set_by_id(result_set.id)
+            result_set.url = (None if own_set is not None and get_structure().is_hidden_set(own_set)
+                              else get_set_link(result_set.id, result_set.localized_name,
+                                                game_version=get_current_game_version()))
             stats_from_result_set = sorted(iter(result_set.get_bonus().items()),
                                            key=lambda x: STAT_ORDER[x[0]])
 

@@ -43,6 +43,11 @@ class ADoorWithoutABoxReadsTheSettingTests(_Publishing):
         self.assertTrue(create_build(self.request(self.public), 'Iop', 200, {'str'}, 'dofus3')
                         .auto_publish)
 
+    def test_a_build_asked_private_stays_private_whatever_the_account_says(self):
+        set_current_game_version('dofus3')
+        self.assertFalse(create_build(self.request(self.public), 'Iop', 200, {'str'}, 'dofus3',
+                                      private=True).auto_publish)
+
     def test_a_copy_of_someone_elses_build_follows_the_account(self):
         theirs = a_build(self.public, shared=True)
         self.assertFalse(copy_publishes(self.request(self.private), theirs))

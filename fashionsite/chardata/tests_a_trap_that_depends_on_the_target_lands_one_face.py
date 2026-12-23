@@ -329,7 +329,9 @@ var rows = (spell.non_crit_dams[level] || []).map(function (hit) {
 console.log(JSON.stringify({
   names: compareSpellDigests.map(function (digest) { return digest.canonical; }),
   scored: spell.scored,
-  shown: summarizeCompareSpell(spell, stats, charLevel).normalAvg,
+  shown: WAITS.map(function (wait) {
+    return summarizeCompareSpell(spell, stats, charLevel, 0, wait === null ? '' : spell.waits[wait]).normalAvg;
+  }),
   rows: rows
 }));
 """
@@ -365,7 +367,7 @@ class TheSetCompareSumsOneFaceTests(TestCase):
             owner=owner, link_shared=True, game_version=version)
 
     def _compare(self, version, char_class, spell_name):
-        """The compare page's own script run under node on one spell."""
+        """The compare page's own script run under node on one spell, 'shown' being the value of each row the page has for it."""
         node = shutil.which('node')
         if node is None:
             self.skipTest('node is not installed')
@@ -385,7 +387,10 @@ class TheSetCompareSumsOneFaceTests(TestCase):
                                                page.content.decode('utf-8'), re.S | re.I)
                    if 'var compareSpellDigests' in body]
         self.assertEqual(1, len(scripts))
-        driver = _COMPARE_DRIVER.replace('STATS', json.dumps(_COMPARE_STATS))
+        rows = re.findall(r'<tr\b[^>]*data-spell-key="spell_\d+"[^>]*>', page.content.decode('utf-8'))
+        waits = [int(wait.group(1)) if wait else None
+                 for wait in (re.search(r'data-spell-wait="(\d+)"', row) for row in rows)]
+        driver = _COMPARE_DRIVER.replace('STATS', json.dumps(_COMPARE_STATS)).replace('WAITS', json.dumps(waits))
         with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8',
                                          delete=False) as handle:
             handle.write('var source = %s;\n%s' % (json.dumps(scripts[0]), driver))
@@ -405,33 +410,33 @@ class TheSetCompareSumsOneFaceTests(TestCase):
         self.assertEqual({'non_crit': {'0': [[0]], '1': [[0]]}, 'crit': {}, 'draw': False},
                          result['scored'])
         rows = result['rows']
-        self.assertEqual(_js_round(_face_value(rows, [0])), result['shown'])
-        self.assertNotEqual(_js_round(_face_value(rows, [0, 1])), result['shown'])
+        self.assertEqual([_js_round(_face_value(rows, [0]))], result['shown'])
+        self.assertNotEqual([_js_round(_face_value(rows, [0, 1]))], result['shown'])
 
     def test_a_best_element_trap_shows_its_highest_face(self):
         result = self._compare('dofus3', 'Cra', 'Vendetta')
         faces = [_face_value(result['rows'], [index]) for index in range(4)]
-        self.assertEqual(_js_round(max(faces)), result['shown'])
-        self.assertNotEqual(_js_round(sum(faces) / len(faces)), result['shown'])
+        self.assertEqual([_js_round(max(faces))], result['shown'])
+        self.assertNotEqual([_js_round(sum(faces) / len(faces))], result['shown'])
 
     def test_a_hit_the_game_draws_shows_the_mean_of_its_faces(self):
         result = self._compare('retro', 'Ecaflip', 'Bluff')
         faces = [_face_value(result['rows'], [0]), _face_value(result['rows'], [1])]
-        self.assertEqual(_js_round(sum(faces) / len(faces)), result['shown'])
-        self.assertNotEqual(_js_round(max(faces)), result['shown'])
+        self.assertEqual([_js_round(sum(faces) / len(faces))], result['shown'])
+        self.assertNotEqual([_js_round(max(faces))], result['shown'])
 
     def test_a_drawn_hand_shows_what_the_turn_counts(self):
         from chardata.spell_combo import castable_spells, row_value
         from fashionistapulp.structure import get_structure
-        shown = self._compare('dofus3', 'Ecaflip', 'Bluff')['shown']
+        shown, = self._compare('dofus3', 'Ecaflip', 'Bluff')['shown']
         stats = dict({stat.key: 0 for stat in get_structure('dofus3').get_stats_list()},
                      **_COMPARE_STATS)
         rows = next(spell.plain_alternatives[0] for spell in castable_spells('Ecaflip', 200, 'dofus3')
                     if spell.name == 'Bluff')
         self.assertAlmostEqual(row_value(rows, stats, False, True, 1.0), shown, delta=0.51)
 
-    def test_a_glyph_waiting_beside_a_direct_hit_adds_to_it(self):
+    def test_a_glyph_waiting_beside_a_direct_hit_is_counted_once_on_a_row_of_its_own(self):
         result = self._compare('dofus3', 'Feca', 'Pastureland')
         rows = result['rows']
-        self.assertEqual(_js_round(_face_value(rows, [0, 2])), result['shown'])
-        self.assertNotEqual(_js_round(_face_value(rows, [0])), result['shown'])
+        self.assertEqual([_js_round(_face_value(rows, [0])), _js_round(_face_value(rows, [2]))],
+                         result['shown'])

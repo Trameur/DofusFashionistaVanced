@@ -38,7 +38,7 @@ from chardata.dracorune_locks import KEY as LOCKS_KEY, valid_locks
 from chardata import piece_additions
 from chardata.fight_value import ROUNDS, aimed_input, best_fight, read_aim
 from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
-                                  get_empty_slots)
+                                  get_empty_slots, set_item_included)
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides)
 from chardata.min_stats import get_min_stats_digested, solver_maximums
@@ -55,7 +55,7 @@ from chardata.presets import (WEIGHTS_ONLY_OPTION, balanced_weights, counts_dama
 from chardata.smart_build import get_char_aspects
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
-from chardata.solution_history import record_solution_generation
+from chardata.solution_history import keep_worn_set, record_solution_generation
 from chardata.solution_memory import DatabaseSolutionMemory, _beats
 from chardata.solution_scores import store_weapon_hits
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
@@ -564,6 +564,7 @@ def _to_the_set(request, char, spells=False):
 def _store_set(char, stats, result):
     try:
         with transaction.atomic():
+            keep_worn_set(char)
             if char.allow_points_distribution:
                 set_stats(char, stats)
             char.solved_version = (getattr(result, 'data_version', '')
@@ -1088,9 +1089,15 @@ def keep_closest_set(request, char_id):
 
 @require_POST
 def search_again(request, char_id):
-    """Solves the build again on another search path."""
+    """Solves the build again: without the lock of the posted slot, else on another search path."""
     from chardata.closest_set import read_failure
     char = get_char_or_raise(request, char_id)
+    slot = request.POST.get('unlock')
+    if slot:
+        locked = get_inclusions_dict(char).get(slot)
+        if locked:
+            set_item_included(char, locked, slot, False)
+        return fashion(request, char_id)
     previous = read_failure(request, char) or {}
     return fashion(request, char_id, seed=previous.get('attempt', 0) + 1)
 

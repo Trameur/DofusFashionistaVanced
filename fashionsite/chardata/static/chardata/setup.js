@@ -365,11 +365,22 @@ function setupBlockCounts(current, maximums, defaults) {
     return counts;
 }
 
-function setupEditGateStep(answered, query, same) {
+function setupWithoutMinimums(state) {
+    var kept = {};
+    for (var key in state) {
+        if (Object.prototype.hasOwnProperty.call(state, key)) {
+            kept[key] = state[key];
+        }
+    }
+    kept.minimums = {};
+    return kept;
+}
+
+function setupEditGateStep(answered, query, same, untouched) {
     if (query === answered || same) {
         return {ask: false, answered: query};
     }
-    return {ask: true, answered: answered};
+    return {ask: !untouched, answered: answered};
 }
 
 function setupWriteLive(node, text) {
@@ -503,7 +514,7 @@ function setupPreviewLoop(env) {
             controller = null;
             requestedQuery = null;
             shownQuery = null;
-            env.failed();
+            env.failed(error);
         });
     }
 
@@ -1852,6 +1863,10 @@ $(document).ready(function() {
     var stored = JSON.parse(document.getElementById('wm-state').textContent);
     var api = wmInit('', {form: '#main_form', mode: 'edit', changed: edited});
     var baseline = setupBlockRows($block);
+    var storedAsPreset = !!$panel.attr('data-as-preset');
+    var storedWithoutMinimums = $panel.attr('data-as-preset') === 'weights';
+    var withoutMinimums = storedWithoutMinimums;
+    var presetRows = storedAsPreset ? baseline : null;
     var storedMaximums = stored.maximums || [];
     var recompute = false;
     var answered = null;
@@ -1863,6 +1878,7 @@ $(document).ready(function() {
     var timer = null;
     var failedQuery = null;
     var pendingSave = null;
+    var $unsaved = $('<p class="setup-unsaved" role="alert" hidden></p>').appendTo('#save-mode');
     var saveButton = 'button-save';
 
     function setDefaults(weights) {
@@ -1938,6 +1954,11 @@ $(document).ready(function() {
         return setupTouchedFields(setupEdits(setupStateRows(state, current), current)).length === 0;
     }
 
+    function untouched() {
+        return presetRows !== null
+            && setupTouchedFields(setupEdits(presetRows, setupBlockRows($block))).length === 0;
+    }
+
     function decide(key) {
         var state = previews[key];
         if (!state || key !== query()) {
@@ -1947,7 +1968,18 @@ $(document).ready(function() {
         if (state.weights) {
             setDefaults(state.weights);
         }
-        var step = setupEditGateStep(answered, key, key !== answered && sameAsShown(state));
+        var asPreset = untouched();
+        if (asPreset && withoutMinimums) {
+            state = setupWithoutMinimums(state);
+        }
+        var step = setupEditGateStep(answered, key, key !== answered && sameAsShown(state), asPreset);
+        if (!step.ask && step.answered !== key) {
+            held = state;
+            heldQuery = key;
+            recomputeNow();
+            releaseSave(false);
+            return;
+        }
         answered = step.answered;
         held = step.ask ? state : null;
         heldQuery = step.ask ? key : null;
@@ -1963,23 +1995,33 @@ $(document).ready(function() {
             if (signal) {
                 options.signal = signal;
             }
-            return window.fetch(url + '?' + key, options).then(function(response) {
+            var late = new Promise(function(resolve, reject) {
+                window.setTimeout(function() { reject(new Error('timeout')); }, 20000);
+            });
+            return Promise.race([window.fetch(url + '?' + key, options).then(function(response) {
                 if (!response.ok) {
-                    throw new Error('status ' + response.status);
+                    var problem = new Error('status ' + response.status);
+                    problem.refused = response.status === 400;
+                    throw problem;
                 }
                 return response.json();
-            });
+            }), late]);
         },
         show: function(state, key) {
             previews[key] = state;
             decide(key);
         },
         settled: function() { decide(query()); },
-        failed: function() {
-            failedQuery = query();
+        failed: function(error) {
+            var refused = !!error && error.refused === true;
+            var asked = pendingSave !== null && !refused;
+            failedQuery = refused ? query() : null;
             held = null;
             ask(false);
-            releaseSave(false);
+            releaseSave(asked);
+            if (asked) {
+                $unsaved.text(gettext('The changes could not be saved. Try again.')).prop('hidden', false);
+            }
         }
     });
 
@@ -2004,6 +2046,7 @@ $(document).ready(function() {
 
     function keepEdits() {
         held = null;
+        presetRows = null;
         answered = heldQuery;
         ask(false);
         setupWriteLive($changes, '');
@@ -2020,7 +2063,8 @@ $(document).ready(function() {
         answered = heldQuery;
         recompute = true;
         api.applyState($.extend({}, state, {maximums: maximums}));
-        var changes = setupPreviewChanges(before, setupBlockRows($block));
+        presetRows = setupBlockRows($block);
+        var changes = setupPreviewChanges(before, presetRows);
         var names = [];
         $block.find('.wm-row').each(function() {
             if (changes[$(this).attr('data-key')] && !$(this).hasClass('wm-aggregate')) {
@@ -2062,6 +2106,7 @@ $(document).ready(function() {
 
     window.setupWeightsRecomputes = recomputes;
     window.setupWeightsSending = function() {
+        $unsaved.prop('hidden', true);
         if (held !== null) {
             $details.prop('open', true);
             $('#setup-preview-keep-yes').trigger('focus');
@@ -2096,6 +2141,11 @@ $(document).ready(function() {
         return true;
     };
     window.setupWeightsRestore = function(saved, afterSave) {
+        if (afterSave) {
+            storedAsPreset = untouched();
+            storedWithoutMinimums = withoutMinimums;
+        }
+        withoutMinimums = storedWithoutMinimums;
         var editedMeanwhile = afterSave && sent !== null
             && sent !== JSON.stringify([setupBlockRows($block), setupBlockMaximums($block)]);
         sent = null;
@@ -2106,6 +2156,7 @@ $(document).ready(function() {
             api.applyState(saved);
             baseline = setupBlockRows($block);
         }
+        presetRows = storedAsPreset ? baseline : null;
         $(resetField()).val('0');
         storedMaximums = saved.maximums || [];
         recompute = false;
@@ -2125,7 +2176,10 @@ $(document).ready(function() {
     };
 
     $keep.on('click', '#setup-preview-keep-yes', keepEdits);
-    $keep.on('click', '#setup-preview-keep-no', recomputeNow);
+    $keep.on('click', '#setup-preview-keep-no', function() {
+        withoutMinimums = false;
+        recomputeNow();
+    });
     $block.on('change input', '.wm-input', edited);
     $form.on('change input', schedule);
     document.addEventListener('click', function(event) {
@@ -3310,10 +3364,10 @@ $(document).ready(function() {
         }
     }
 
-    function renderOverrides(slot, itemId, stats) {
+    function renderOverrides(slot, itemId, info) {
         var panel = byId('stat-override-section-' + slot);
         panel.empty();
-        $.each(stats || [], function(i, stat) {
+        $.each(info.stats || [], function(i, stat) {
             var row = $("<label class='lock-override-row'></label>");
             var name = $("<span class='lock-override-name'></span>").text(stat.name);
             var input = $("<input type='number' class='lock-override-input white-pretty-input'>");
@@ -3330,6 +3384,15 @@ $(document).ready(function() {
                 if (text !== '' && (isNaN(number) || Math.abs(number) > data.max_stat_value)) {
                     var kept = section.overrideOf(itemId, stat.stat_id);
                     input.val(kept !== undefined ? kept : stat.value);
+                    return;
+                }
+                var most = (info.limits || {})[String(stat.stat_id)];
+                var refused = text !== '' && most !== undefined && number > most
+                    && number !== section.overrideOf(itemId, stat.stat_id);
+                byId('locks-lifted').text(refused ? info.limit_text.replace('{name}', stat.name).replace('{max}', most) : '')
+                    .prop('hidden', !refused);
+                if (refused) {
+                    refresh();
                     return;
                 }
                 var cleared = text === '' || number === stat.value;
@@ -3374,7 +3437,7 @@ $(document).ready(function() {
             }
             $.post(detailsUrl, {item: piece.id}, function(info) {
                 if (section.piece(slot) && String(section.piece(slot).id) === String(piece.id)) {
-                    renderOverrides(slot, piece.id, info.stats);
+                    renderOverrides(slot, piece.id, info);
                     panel.data('item', piece.id).show();
                 }
             });
@@ -3420,6 +3483,7 @@ $(document).ready(function() {
         section.restore(saved, afterSave);
         if (afterSave && lockRefused(saved)) {
             root.open = true;
+            root.scrollIntoView({block: 'start'});
         }
     };
     window.setupLocksRefused = function(state) {

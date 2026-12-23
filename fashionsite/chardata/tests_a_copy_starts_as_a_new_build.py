@@ -56,6 +56,11 @@ class ACopyInTheSameVersionStartsAsANewBuildTests(_Copies):
         self._duplicate_mine(original)
         self.assertEqual(0, self._the_copy(original).view_count)
 
+    def test_the_copy_opens_as_soon_as_it_is_made(self):
+        original = _a_build(self.owner, auto_publish=True)
+        response = self._duplicate_mine(original)
+        self.assertEqual('/loadproject/%d/' % self._the_copy(original).id, response['Location'])
+
     def test_my_copy_of_a_build_i_kept_private_stays_private(self):
         original = _a_build(self.owner, auto_publish=False, shared=False)
         self._duplicate_mine(original)

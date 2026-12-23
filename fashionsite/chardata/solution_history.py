@@ -9,6 +9,7 @@ import pickle
 
 from django.db import transaction
 
+from chardata.char_blobs import read_char_blob
 from chardata.image_store import get_image_url
 from chardata.models import Char, SolutionGeneration
 from chardata.solution import get_solution_from_blob
@@ -38,8 +39,8 @@ def recent_generations(char):
                 [:MAX_GENERATIONS_PER_CHAR + MAX_KEPT_GENERATIONS])
 
 
-def _prune_generations(char):
-    old_ids = list(_generations(char).filter(kept=False)
+def _prune_generations(char, spare=None):
+    old_ids = list(_generations(char).filter(kept=False).exclude(pk=spare)
                    .order_by('-created_time', '-id')
                    .values_list('id', flat=True)[MAX_GENERATIONS_PER_CHAR:])
     if old_ids:
@@ -66,13 +67,13 @@ def rename_generation(char, generation, name):
     return name
 
 
-def record_solution_generation(char, minimal_solution):
+def record_solution_generation(char, minimal_solution, spare=None):
     if minimal_solution is None:
         return None
     blob = _to_blob(minimal_solution)
     latest = _generations(char).order_by('-created_time', '-id').first()
     if latest is not None and bytes(latest.minimal_solution) == blob:
-        _prune_generations(char)
+        _prune_generations(char, spare)
         return latest
     generation = SolutionGeneration.objects.create(
         char=char,
@@ -80,8 +81,23 @@ def record_solution_generation(char, minimal_solution):
         minimal_solution=blob,
         data_version=char.solved_version,
     )
-    _prune_generations(char)
+    _prune_generations(char, spare)
     return generation
+
+
+def _worn(blob):
+    minimal = read_char_blob(blob, None, 'minimal_solution')
+    items = getattr(minimal, 'item_per_slot', None) or {}
+    return ({slot: item for slot, item in items.items() if item is not None},
+            getattr(minimal, 'stats', None) or {})
+
+
+def keep_worn_set(char, spare=None):
+    """Adds the set the build wears to its history when no saved solution is that set, as after a change by hand or an import."""
+    worn = _worn(char.minimal_solution)
+    if worn[0] and all(_worn(blob) != worn for blob
+                       in _generations(char).values_list('minimal_solution', flat=True)):
+        record_solution_generation(char, bytes(char.minimal_solution), spare)
 
 
 def get_generation_solution(char, generation):

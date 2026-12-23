@@ -165,8 +165,7 @@ def _cached_available_options(s):
             has_trophy = True
         if shield_type is not None and it.type == shield_type:
             has_shield = True
-        # The slot, not the name alone: Dofus 2 has a Rhineetle Helmet and no
-        # Rhineetle to ride, and it was offering the mount because of the hat.
+        # The slot, not the name alone: a Rhineetle Helmet is no mount
         if it.name and s.get_type_name_by_id(it.type) == 'Pet':
             for token in mounts:
                 if not mounts[token] and token in it.name:

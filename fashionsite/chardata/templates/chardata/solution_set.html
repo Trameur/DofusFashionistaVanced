@@ -17,7 +17,7 @@
             {% for item_file, part in set_result.parts.items %}
                 {% with name=part.0 type=part.1 used_in_set=part.2 %}
             <div class="solution-set-icon-container{% if not used_in_set %} grayed-out{% endif %}">
-                <img alt="" src="{% static item_file %}" class="solution-set-icon" title="{{name}} ({{type}})">
+                <img alt="" src="{% static item_file %}" class="solution-set-icon" loading="lazy" decoding="async" title="{{name}} ({{type}})">
             </div>
                 {% endwith %}
             {% endfor %}
@@ -27,7 +27,7 @@
         {% for line in set_result.stats_lines %}
             <span class="solution-inline-stat-line {% if '#r' in line.formatting %}solution-negative-stat-text{% endif %}">
                 {% if line.icon_url %}
-                    <img class="solution-inline-stat-icon" src="{{ line.icon_url }}" alt="" width="15" height="15" style="width:15px;height:15px;max-width:15px;max-height:15px;vertical-align:middle;">
+                    <img class="solution-inline-stat-icon" loading="lazy" decoding="async" src="{{ line.icon_url }}" alt="" width="15" height="15" style="width:15px;height:15px;max-width:15px;max-height:15px;vertical-align:middle;">
                 {% endif %}
                 <span>{% if line.icon_url %}&nbsp;{% endif %}{{line.text}}</span>
             </span>

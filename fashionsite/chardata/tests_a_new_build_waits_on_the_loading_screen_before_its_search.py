@@ -45,6 +45,7 @@ class ANewBuildWaitsOnTheLoadingScreenTests(TestCase):
     def test_the_quick_start_and_the_phrase_doors_open_it_too(self):
         for path, form in (('/quickstart/', QUICKSTART), ('/smartbuild/', SMARTBUILD)):
             with self.subTest(path=path):
+                self.client.cookies.clear()
                 response = self.client.post(path, form, HTTP_ACCEPT_LANGUAGE='en')
                 char = Char.objects.order_by('-id').first()
                 self.assertEqual('/tailoring/%d/' % char.pk, response['Location'])

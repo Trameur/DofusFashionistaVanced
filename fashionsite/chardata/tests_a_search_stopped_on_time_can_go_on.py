@@ -383,10 +383,10 @@ class TheBuildPageOffersToSearchOnTests(_FlowMixin, TestCase):
     def test_the_sentence_speaks_the_page_language(self):
         char = self.build()
         self.solve(char, _outcome(self.hat, 1000.0, 1004.0))
-        expected = {'fr': ('Set presque optimal : il en existe peut-être un meilleur, mais de '
+        expected = {'fr': ('Équipement presque optimal : il en existe peut-être un meilleur, mais de '
                            '0,4 % au plus selon tes critères.', 'Continuer la recherche',
-                           'La recherche repart de ce set pour 90 secondes de plus au maximum'),
-                    'es': ('Conjunto casi óptimo: puede que exista uno mejor, pero como mucho '
+                           'La recherche repart de cet équipement pour 90 secondes de plus au maximum'),
+                    'es': ('Set casi óptimo: puede que exista uno mejor, pero como mucho '
                            'un 0,4% mejor según tus criterios.', 'Seguir buscando',
                            'durante 90 segundos más como máximo'),
                     'pt': ('Conjunto quase ótimo: pode existir um melhor, mas no máximo 0,4% '
@@ -407,9 +407,9 @@ class TheBuildPageOffersToSearchOnTests(_FlowMixin, TestCase):
     def test_the_wide_gap_speaks_the_page_language(self):
         char = self.build()
         self.solve(char, _outcome(self.hat, 1000.0, 1200.0))
-        expected = {'fr': 'Il existe peut-être un meilleur set, mais de 20 % au plus selon tes '
+        expected = {'fr': 'Il existe peut-être un meilleur équipement, mais de 20 % au plus selon tes '
                           'critères.',
-                    'es': 'Puede que exista un conjunto mejor, pero como mucho un 20% mejor según '
+                    'es': 'Puede que exista un set mejor, pero como mucho un 20% mejor según '
                           'tus criterios.',
                     'pt': 'Pode existir um conjunto melhor, mas no máximo 20% melhor segundo os '
                           'seus critérios.',

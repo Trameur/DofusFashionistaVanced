@@ -50,7 +50,7 @@
                 </tr>
                 {% for wrapped_char in chars %}
                     <tr class="load-project-line">
-                      <td class="load-project-cell checkbox-cell" align="center"><div style="width: 20px"><input type="checkbox" name={{wrapped_char.char.id}} value={{wrapped_char.char.id}} class="project-checkbox{% if wrapped_char.char.minimal_solution %} has-solution{% endif %}"{% if compare_preselect and wrapped_char.char.id|stringformat:'s' == compare_preselect %} checked{% endif %}></div></td>
+                      <td class="load-project-cell checkbox-cell" align="center"><div style="width: 20px"><input type="checkbox" aria-label="{{ wrapped_char.char.name }}" name={{wrapped_char.char.id}} value={{wrapped_char.char.id}} class="project-checkbox{% if wrapped_char.char.minimal_solution %} has-solution{% endif %}"{% if compare_preselect and wrapped_char.char.id|stringformat:'s' == compare_preselect %} checked{% endif %}></div></td>
                       <td><div style="width: 24px">{% if wrapped_char.char.minimal_solution %}<img alt="" class="button-img needle-img" title="{% trans "This build already has a solution." %}">{% endif %}</div></td>
                       <td class="load-project-cell"><div style="width: 180px"><a href="{% game_url 'load_a_project' wrapped_char.char.id %}">{{wrapped_char.char.name}}</a></div></td>
                       <td class="load-project-cell"><div style="width: 150px" class='big-text'>{{wrapped_char.char.char_name}}</div></td>
@@ -82,7 +82,7 @@
                     </tr>
                 {% endfor %}
             </table> 
-            <span id='login-error' class='error-message'></span>
+            <span id='login-error' class='error-message' role='status'></span>
             <br>
           {% if compare_preselect and experiments.COMPARE_SETS %}
           <p class="text" id="compare-hint" align="center" style="margin: 6px 0;">{% trans "Tick the sets you want to compare (2 to 4), then click Compare." %}</p>
@@ -103,6 +103,10 @@
             <div align="center" class='text'>
             {% game_url 'setup' as create_project_link %}
             {% blocktrans %}You don't have any builds yet. Create one <a href="{{ create_project_link }}">here</a>.{% endblocktrans %}
+            {% if not user.is_authenticated %}
+            {% game_url 'login_page' as login_link %}
+            <p>{% blocktrans %}If you have an account, <a href="{{ login_link }}">log in</a> to find its builds.{% endblocktrans %}</p>
+            {% endif %}
             </div>
        {% endif %}
    {% else %}
@@ -143,6 +147,10 @@ function confirmDelete() {
     }
 }
 
+function sayNotSaved() {
+    $("#login-error").text("{% trans 'An error has occurred' %}");
+}
+
 function deleteProj() {
     var checkboxesList = new Array();
     $(".project-checkbox:checkbox:checked").each(function(){
@@ -152,7 +160,7 @@ function deleteProj() {
            {projects: JSON.stringify(checkboxesList)},
            function (data) {
                 location.reload();
-           });
+           }).fail(sayNotSaved);
 }
 
 function duplicateProj() {
@@ -172,7 +180,7 @@ function duplicateProj() {
                 } else if (data === 'error') {
                     $("#login-error").text("{% trans 'An error has occurred' %}");
                 }
-           });
+           }).fail(sayNotSaved);
 }
 
 {% if experiments.COMPARE_SETS %}
@@ -270,6 +278,7 @@ $(document).ready(function() {
                             ? '{{ msg_make_private|escapejs }}'
                             : '{{ msg_publish|escapejs }}';
                     })
+                    .fail(sayNotSaved)
                     .always(function () { bouton.disabled = false; });
             });
         });

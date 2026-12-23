@@ -3,8 +3,8 @@
 {% load static_s3 %}
 {% load version_url %}
 
-{% block title %}{% trans "Build a Dofus Set in 3 Clicks" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
-{% block meta_description %}{% trans "Answer a few quick questions about your Dofus character (class, level, element and playstyle) and get a ready-to-use set in under a minute." %}{% endblock %}
+{% block title %}{% trans "Build a Dofus Set in 3 Clicks" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% trans "Answer a few quick questions about your Dofus character (class, level, element and playstyle) and get a ready-to-use set in under a minute." %}{% endblock %}
 
 {% block css %}
     <link rel="stylesheet" type="text/css" href="{% static 'chardata/forms.css' %}">
@@ -64,8 +64,9 @@
 
         {% if login_problem %}
         <p class="coaching-login-warn">
-            {% trans "You need to be logged in to save this build to your account." %}
-            <a href="{% url 'login_page' %}">{% trans "Log in" %}</a>
+            {% game_url 'login_page' as login_link %}
+            {% game_url 'load_projects' as load_proj_link %}
+            {% blocktrans with version=current_game_version_label %} You already have a build on {{ version }}, and you can find it <a href="{{load_proj_link}}">here</a>. <a href="{{login_link}}">Log in</a> to keep several builds per version. {% endblocktrans %}
         </p>
         {% endif %}
 
@@ -117,6 +118,7 @@
                 </select>
             </label>
 
+            {% include "chardata/publish_choice.html" %}
             <div class="coaching-actions">
                 <button type="submit" class="button-generic">
                     {% trans "Optimize my build" %}

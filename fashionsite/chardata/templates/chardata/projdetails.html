@@ -7,7 +7,7 @@
 
 {# Keyword first, Google truncates the title #}
 {% block title %}{% trans "Dofus Set Builder" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} · {% trans "The Dofus Fashionista" %}{% endblock %}
-{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% blocktrans %}Tell the optimizer your class, your level and what you want from your set. It picks the gear for you, on every version of Dofus. No account needed to try.{% endblocktrans %}{% endblock %}
+{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% blocktrans %}Tell the optimizer your class, your level and your goals. It picks the gear for you, on every version of Dofus. No account needed to try.{% endblocktrans %}{% endblock %}
 
 {% block modern_page_css %}{{ block.super }}{% if is_new_char and can_create %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-setup.css" %}">{% endif %}{% endblock %}
 
@@ -184,7 +184,7 @@
             <br>
             </div>
             {% if wm_edit %}
-            <section id="setup-preview" class="setup-preview setup-weights fm-setup-card" aria-labelledby="setup-preview-title" data-edit="true" data-preview-url="{% game_url 'build_setup_preview' char_id %}">
+            <section id="setup-preview" class="setup-preview setup-weights fm-setup-card" aria-labelledby="setup-preview-title" data-edit="true"{% if wm_as_preset %} data-as-preset="{{ wm_as_preset }}"{% endif %} data-preview-url="{% game_url 'build_setup_preview' char_id %}">
                 <details id="setup-preview-details">
                     <summary class="setup-preview-summary big-text"><span id="setup-preview-title">{% trans "Weights and Minimums" %}</span><span id="setup-preview-badge" class="setup-badge" hidden></span></summary>
                     <div id="setup-preview-body" class="setup-preview-body">
@@ -338,6 +338,7 @@
     {% endif %}
 </div>
 
+{% include "chardata/class_galleries.html" %}
 <script src="{% static "chardata/stateengine.js" %}"></script>
 {% if locks %}<script src="{% static "chardata/solution_popup.js" %}"></script>{% endif %}
 {% if turn_choice %}<script src="{% static "chardata/options.js" %}"></script>{% endif %}
@@ -482,11 +483,14 @@ function showSavedState(state) {
     showSavedOptions(state, true);
 }
 
+var ourProjectName = null;
+
 function init(state) {
     $("#input-proj-name").val(state["proj_name"]);
     $("#input-char-name").val(state["char_name"]);
     $("#input-char-level").val(state["char_level"]);
     $("#select-char-class").val(state["char_class"]);
+    ourProjectName = isNewChar || state["named_by_us"] ? $("#input-proj-name").val() : null;
     $("input[name='char_gender']").filter(function() {
         return this.value === String(state["gender"]);
     }).prop('checked', true);
@@ -850,15 +854,18 @@ $(document).ready(function() {
         var debut = (perso.trim() || classe.trim());
         return (debut + " " + $("#input-char-level").val()).trim();
     }
-    $("#input-char-name").change(function() {
-        $("#input-proj-name").val(proposedProjectName()).change();
-    });
-    $("#input-char-level").change(function() {
-        $("#input-proj-name").val(proposedProjectName()).change();
-    });
+    function proposeProjectName() {
+        var name = $("#input-proj-name").val();
+        if ($.trim(name) === "" || name === ourProjectName) {
+            ourProjectName = proposedProjectName();
+            $("#input-proj-name").val(ourProjectName).change();
+        }
+    }
+    $("#input-char-name").change(proposeProjectName);
+    $("#input-char-level").change(proposeProjectName);
     $("#select-char-class").change(function() {
         if (!$("#input-char-name").val()) {
-            $("#input-proj-name").val(proposedProjectName()).change();
+            proposeProjectName();
         }
     });
     $("#input-proj-name").change(function() {

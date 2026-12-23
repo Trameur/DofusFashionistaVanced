@@ -1,5 +1,6 @@
 {% load static_s3 %}
 {% load chardata_stat_icons %}
+{% load get_item %}
 {% stat_icon_path stat_key as resolved_icon %}
 <tr class="solution-stat-summary-line{% if tape %} fm-stat-res{% endif %}">
     <td class="solution-stat-summary-icon-cell {% if is_last %}bottom-left-cell{% endif %}">
@@ -14,7 +15,7 @@
     <td>
         <span class="solution-stat-summary-name" data-stat-key="{{stat_key}}" data-stat-name="{{stat_name}}">{{stat_name}}</span>
     </td>
-    <td name="stat_value_base_{{stat_key}}" class="solution-stat-summary-value-cell">
+    <td name="stat_value_base_{{stat_key}}" class="solution-stat-summary-value-cell">{% if shown_base %}{{ shown_base|get_item:stat_key|default_if_none:"" }}{% endif %}
     </td>
     {% else %}
     <td colspan="2">
@@ -22,6 +23,6 @@
     </td>
     {% endif %}
     {% if tape %}<td class="fm-stat-tape"><span class="fm-tape" aria-hidden="true"><i></i></span></td>{% endif %}
-    <td name="stat_value_{{stat_key}}" class="solution-stat-summary-value-cell {% if is_last %}bottom-right-cell{% endif %}">
+    <td name="stat_value_{{stat_key}}" class="solution-stat-summary-value-cell {% if is_last %}bottom-right-cell{% endif %}">{% if shown_totals %}{{ shown_totals|get_item:stat_key|default_if_none:"" }}{% endif %}
     </td>
 </tr>

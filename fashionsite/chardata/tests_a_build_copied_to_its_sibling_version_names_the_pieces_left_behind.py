@@ -489,7 +489,7 @@ class ACopyWritesTheTargetsOwnIdsTests(_Builds):
         stored_sets = []
         with mock.patch('chardata.version_copy.get_structure', renumbered_beta(self.SHIFT)), \
                 mock.patch('chardata.version_copy._store_the_set',
-                           lambda char, minimal, item_per_slot: stored_sets.append(item_per_slot)):
+                           lambda char, minimal, item_per_slot, *_: stored_sets.append(item_per_slot)):
             self.assertEqual(302, self._copy(char, 'beta').status_code)
         copy = self._newest('beta')
         self.assertEqual(1, len(stored_sets))
