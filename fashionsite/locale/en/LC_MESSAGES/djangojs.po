@@ -457,6 +457,8 @@ msgstr[1] ""
 msgid "You can forbid at most %(count)s resources."
 msgstr ""
 
+#: chardata/static/chardata/setup.js
+#: chardata/static/chardata/solution_popup.js
 #: chardata/static/chardata/stateengine.js
 msgid "The changes could not be saved. Try again."
 msgstr ""
@@ -904,4 +906,10 @@ msgstr ""
 #: fashionsite/chardata/static/chardata/login.js
 #, python-format
 msgid "Your password must have at least %(count)s characters."
+msgstr ""
+
+msgid "The item list could not be loaded. Try again in a moment."
+msgstr ""
+
+msgid "Try again"
 msgstr ""

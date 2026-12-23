@@ -472,6 +472,8 @@ msgstr[1] "%(count)s itens proibidos"
 msgid "You can forbid at most %(count)s resources."
 msgstr "Você pode proibir no máximo %(count)s recursos."
 
+#: chardata/static/chardata/setup.js
+#: chardata/static/chardata/solution_popup.js
 #: chardata/static/chardata/stateengine.js
 msgid "The changes could not be saved. Try again."
 msgstr "Não foi possível salvar as alterações. Tente de novo."
@@ -890,3 +892,9 @@ msgstr "O seu navegador não permitiu que esta página excluísse o ajuste."
 #, python-format
 msgid "Your password must have at least %(count)s characters."
 msgstr "Sua senha deve ter pelo menos %(count)s caracteres."
+
+msgid "The item list could not be loaded. Try again in a moment."
+msgstr "Não foi possível carregar a lista de itens. Tente de novo em instantes."
+
+msgid "Try again"
+msgstr "Tentar novamente"

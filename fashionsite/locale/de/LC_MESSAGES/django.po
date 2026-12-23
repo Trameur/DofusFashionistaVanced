@@ -562,11 +562,11 @@ msgstr ": + Grundschaden"
 
 #: .\chardata\dynamic_translations.py:50
 msgid ": + cast(s) per target"
-msgstr ": + Wirkung(en) pro Ziel"
+msgstr ": + Zauber pro Ziel"
 
 #: .\chardata\dynamic_translations.py:51
 msgid ": + cast(s) per turn"
-msgstr ": + Wirkung(en) pro Runde"
+msgstr ": + Zauber pro Runde"
 
 #: .\chardata\dynamic_translations.py:52
 msgid ": +% Critical"
@@ -1282,7 +1282,7 @@ msgstr "Herstellbar"
 #: .\chardata\item_sources.py:122
 #, python-format
 msgid "Drop rate: %(rate)s"
-msgstr "Droprate: %(rate)s"
+msgstr "Drop-Rate: %(rate)s"
 
 #: .\chardata\item_sources.py:134
 #, python-format
@@ -1393,7 +1393,7 @@ msgstr "%(cls)s %(style)s Stufe %(lvl)s"
 
 #: .\chardata\options.py:31
 msgid "Cawwot"
-msgstr "Kawotte"
+msgstr "Kawott"
 
 #: .\chardata\options.py:32
 msgid "Grofus"
@@ -1413,7 +1413,7 @@ msgstr "Dolmanax"
 
 #: .\chardata\options.py:36
 msgid "Watchers"
-msgstr "Beobachter"
+msgstr "Dofus der Wachenden"
 
 #: .\chardata\options.py:37
 msgid "Kaliptus"
@@ -1441,7 +1441,7 @@ msgstr "Türkis"
 
 #: .\chardata\options.py:43
 msgid "Cloudy"
-msgstr "Wolkig"
+msgstr "Nebel"
 
 #: .\chardata\options.py:44
 msgid "Ivory"
@@ -1453,7 +1453,7 @@ msgstr "Eis"
 
 #: .\chardata\options.py:46
 msgid "Abyssal"
-msgstr "Abgründig"
+msgstr "Tiefsee"
 
 #: .\chardata\options.py:47
 msgid "Lavasmith"
@@ -1461,7 +1461,7 @@ msgstr "Lavaschmied"
 
 #: .\chardata\options.py:48
 msgid "Black Spotted"
-msgstr "Schwarz gefleckt"
+msgstr "Scheckig"
 
 #: .\chardata\options.py:49
 msgid "Ebony"
@@ -1473,7 +1473,7 @@ msgstr "Silber"
 
 #: .\chardata\options.py:51
 msgid "Sparkling Silver"
-msgstr "Funkelndes Silber"
+msgstr "Glänzender Silberdofus"
 
 #: .\chardata\options.py:52
 msgid "Cocoa"
@@ -1493,7 +1493,7 @@ msgstr "Alptraum"
 
 #: .\chardata\options.py:56
 msgid "Sylvan"
-msgstr "Sylvan"
+msgstr "Wald-Dofus"
 
 #: .\chardata\profile_view.py:123
 msgid "You cannot follow yourself"
@@ -1549,11 +1549,11 @@ msgstr "BP-Entzug"
 
 #: .\chardata\smart_build.py:90
 msgid "Group PVP"
-msgstr "Gruppen-PVP"
+msgstr "Gruppen-PvP"
 
 #: .\chardata\smart_build.py:91
 msgid "Duel PVP"
-msgstr "Duell PVP"
+msgstr "Duell-PvP"
 
 #: .\chardata\smart_build.py:92
 msgid "Traps"
@@ -1847,7 +1847,7 @@ msgstr "Info"
 
 #: .\chardata\templates\chardata\about.html:22
 msgid "The Dofus Fashionista is a fan site about <a href='https://www.dofus.com'>Dofus</a>. It uses <a href='https://en.wikipedia.org/wiki/Integer_programming'>mathematical programming</a> to come up with set suggestions that conform to requirements (e.g. 12 AP, 6 MP with as much Intelligence as possible) the player provides."
-msgstr "Die Dofus Fashionista ist eine Fanseite rund um <a href='https://www.dofus.com'>Dofus</a>. Sie nutzt <a href='https://en.wikipedia.org/wiki/Integer_programming'>mathematische Optimierung</a>, um Set-Vorschläge zu erstellen, die den Vorgaben des Spielers entsprechen (z. B. 12 AP, 6 BP bei möglichst viel Intelligenz)."
+msgstr "Der Dofus Fashionista ist eine Fanseite rund um <a href='https://www.dofus.com'>Dofus</a>. Er nutzt <a href='https://en.wikipedia.org/wiki/Integer_programming'>mathematische Optimierung</a>, um Set-Vorschläge zu erstellen, die den Vorgaben des Spielers entsprechen (z. B. 12 AP, 6 BP bei möglichst viel Intelligenz)."
 
 #: .\chardata\templates\chardata\about.html:23
 msgid ""
@@ -1855,10 +1855,10 @@ msgid ""
 "is about by reading the build type and class specified. It then creates an "
 "initial configuration for the first run."
 msgstr ""
-"Wenn ein neuer Build erstellt wird, versucht der Assistent "
-"herauszufinden, worum es bei der Figur geht, indem er den angegebenen "
-"Build-Typ und die Klasse liest. Anschließend erstellt er eine "
-"Anfangskonfiguration für den ersten Lauf."
+"Wenn ein neuer Build erstellt wird, versucht der Assistent herauszufinden, "
+"worum es bei dem Charakter geht, indem er den angegebenen Build-Typ und die "
+"Klasse liest. Anschließend erstellt er eine Anfangskonfiguration für den "
+"ersten Lauf."
 
 #: .\chardata\templates\chardata\about.html:24
 msgid ""
@@ -1870,8 +1870,8 @@ msgstr ""
 "Der Outfit-Vorschlag entspricht möglicherweise nicht deinen Vorstellungen. "
 "Beispielsweise sind die LP trotz guter Flinkheit zu niedrig. Du kannst "
 "Anpassungen vornehmen, indem du zum Assistenten zurückkehrst und mit den "
-"Schiebereglern herumspielst, oder indem du direkt mit dem Wert "
-"experimentierst, der den einzelnen Statistiken zugewiesen wird."
+"Schiebereglern herumspielst, oder indem du direkt mit dem Gewicht "
+"experimentierst, das den einzelnen Werten zugewiesen wird."
 
 #: .\chardata\templates\chardata\about.html:25
 msgid ""
@@ -1884,7 +1884,8 @@ msgstr ""
 #: .\chardata\templates\chardata\about.html:29
 #: .\chardata\templates\chardata\license.html:21
 msgid "The Dofus Fashionista is open source software. The code can be found in"
-msgstr "Die Dofus Fashionista ist Open-Source-Software. Den Code findest du in"
+msgstr ""
+"Der Dofus Fashionista ist Open-Source-Software. Den Code findest du in"
 
 #: .\chardata\templates\chardata\about.html:30
 #, python-format
@@ -2391,7 +2392,7 @@ msgid ""
 "Monsters now have their artwork on Dofus 3, the beta and Dofus Touch, each "
 "from its own game files."
 msgstr ""
-"Monster haben jetzt ihr Artwork auf Dofus 3, der Beta und Dofus Touch, jedes "
+"Monster haben jetzt ihr Artwork in Dofus 3, der Beta und Dofus Touch, jedes "
 "aus den Dateien seines eigenen Spiels."
 
 #: .\chardata\templates\chardata\changelog_content.html:20
@@ -2501,7 +2502,7 @@ msgid ""
 "spell selectors, so you can quickly see which build hits harder."
 msgstr ""
 "Der Set-Vergleich zeigt jetzt Schadensvorschauen für Zauber und Waffen, mit "
-"Klassen- und Zauberauswahl, damit du schnell siehst, welches Build härter "
+"Klassen- und Zauberauswahl, damit du schnell siehst, welcher Build härter "
 "trifft."
 
 #: .\chardata\templates\chardata\changelog_content.html:110
@@ -2580,7 +2581,7 @@ msgid ""
 "A new Guides section with hand-written articles: first build, stats and "
 "weights, game modes, reading items, comparing builds and more"
 msgstr ""
-"Eine neue Guides-Sektion mit von Hand geschriebenen Artikeln: erstes Build, "
+"Eine neue Guides-Sektion mit von Hand geschriebenen Artikeln: erster Build, "
 "Werte und Gewichte, Spielmodi, Items lesen, Builds vergleichen und mehr"
 
 #: .\chardata\templates\chardata\changelog_content.html:151
@@ -2711,7 +2712,7 @@ msgstr ""
 
 #: .\chardata\templates\chardata\changelog_content.html:232
 msgid "Dofus 3.6 update"
-msgstr "Dofus 3.6 Update"
+msgstr "Dofus-3.6-Update"
 
 #: .\chardata\templates\chardata\changelog_content.html:234
 msgid "Updated to Dofus 3.6 items, sets, recipes and spells (3.6.2.1)"
@@ -3111,8 +3112,8 @@ msgstr "Bestes Element, BP-Kosten und Grundschaden pro Zauber angezeigt"
 msgid ""
 "Spell simulator extended: heals, steals, stacks, power buffs, and glyphes"
 msgstr ""
-"Zaubersimulator erweitert: Heilungen, Stehlen, Stacks, Stärkungsbuffs und "
-"Glyphen"
+"Zaubersimulator erweitert: Heilungen, Stehlen, Stacks, Schlagkraft-Buffs und"
+" Glyphen"
 
 #: .\chardata\templates\chardata\changelog_content.html:442
 #: .\chardata\templates\chardata\user_profile.html:120
@@ -3155,7 +3156,7 @@ msgstr "Oktober 2025"
 
 #: .\chardata\templates\chardata\changelog_content.html:457
 msgid "Dofus 3.3 update"
-msgstr "Dofus 3.3 Update"
+msgstr "Dofus-3.3-Update"
 
 #: .\chardata\templates\chardata\changelog_content.html:459
 msgid "Updated to Dofus 3.3 with new items and icons"
@@ -3261,7 +3262,7 @@ msgstr "Maximum aus Punkten"
 msgid ""
 "Optional: the most each characteristic may gain from the distributed "
 "points, scrolls apart. Empty means no maximum."
-msgstr "Optional: der höchste Wert, den jedes Merkmal durch die verteilten Punkte gewinnen darf, ohne Schriftrollen. Leer bedeutet kein Maximum."
+msgstr "Optional: der höchste Wert, den jede Eigenschaft durch die verteilten Punkte gewinnen darf, ohne Schriftrollen. Leer bedeutet kein Maximum."
 
 #: .\chardata\templates\chardata\chardata.html:20
 msgid ""
@@ -3319,11 +3320,13 @@ msgstr ""
 #: .\chardata\templates\chardata\chardata.html:312
 #, python-format
 msgid "Scrolled stats must be between 0 and %%max%%."
-msgstr "Die gescrollten Statistiken müssen zwischen 0 und %%max%% liegen."
+msgstr ""
+"Die durch Schriftrollen erhöhten Werte müssen zwischen 0 und %%max%% liegen."
 
 #: .\chardata\templates\chardata\chardata.html:308
 msgid "Scrolled stats must be between 0 and %max%."
-msgstr "Die gescrollten Statistiken müssen zwischen 0 und %max% liegen."
+msgstr ""
+"Die durch Schriftrollen erhöhten Werte müssen zwischen 0 und %max% liegen."
 
 #: .\chardata\templates\chardata\check_your_email.html:7
 #: .\chardata\templates\chardata\check_your_email.html:14
@@ -3337,7 +3340,7 @@ msgid ""
 "and then <a href='%(login_link)s'>login</a>."
 msgstr ""
 "Wir haben dir eine Bestätigungs-E-Mail gesendet. Bitte klicke auf den Link "
-"in der E-Mail und dann <a href='%(login_link)s'>Anmelden</a>."
+"in der E-Mail und <a href='%(login_link)s'>melde dich dann an</a>."
 
 #: .\chardata\templates\chardata\choose_compare_sets.html:8
 #: .\chardata\templates\chardata\choose_compare_sets.html:79
@@ -3349,15 +3352,14 @@ msgid ""
 "Compare Dofus builds side by side, stat by stat. Paste share links or add "
 "builds as you browse, and see exactly what you gain and lose."
 msgstr ""
-"Vergleiche Dofus-Builds nebeneinander, Wert für Wert. Füge Teil-Links ein "
-"oder sammle Builds beim Stöbern und sieh genau, was du gewinnst und "
+"Vergleiche Dofus-Builds nebeneinander, Wert für Wert. Füge Freigabelinks ein"
+" oder sammle Builds beim Stöbern und sieh genau, was du gewinnst und "
 "verlierst."
 
 #: .\chardata\templates\chardata\choose_compare_sets.html:88
 msgid "Select 2 to 4 builds below, or paste solution/share links manually."
 msgstr ""
-"Wähle unten 2 bis 4 Builds aus oder füge Lösungs-/Teilen-Links manuell "
-"ein."
+"Wähle unten 2 bis 4 Builds aus oder füge Lösungs-/Freigabelinks manuell ein."
 
 #: .\chardata\templates\chardata\choose_compare_sets.html:100
 #: .\chardata\templates\chardata\solution.html:10
@@ -3541,7 +3543,7 @@ msgstr "E-Mail"
 
 #: .\chardata\templates\chardata\contacts.html:73
 msgid "Subject"
-msgstr "Thema"
+msgstr "Betreff"
 
 #: .\chardata\templates\chardata\contacts.html:83
 msgid "Message"
@@ -3605,12 +3607,8 @@ msgstr ""
 "Du kannst diese Benachrichtigungen in deinen Kontoeinstellungen deaktivieren."
 
 #: .\chardata\templates\chardata\encyclopedia.html:8
-msgid ""
-"Browse the full Dofus encyclopedia: items, sets, monsters, drops, stats, "
-"effects, equip conditions and recipes for each game version."
-msgstr ""
-"Durchstöbere die komplette Dofus-Enzyklopädie: Items, Sets, Monster, Drops, "
-"Werte, Effekte, Ausrüstungsbedingungen und Rezepte für jede Version."
+msgid "Browse the full Dofus encyclopedia: items, sets, monsters, drops, stats, effects, equip conditions and recipes for each game version."
+msgstr "Durchstöbere die komplette Dofus-Enzyklopädie: Items, Sets, Monster, Drops, Werte, Effekte, Ausrüstungsbedingungen und Rezepte."
 
 #: .\chardata\templates\chardata\encyclopedia.html:23
 msgid "Browse sets (panoplies)"
@@ -3642,28 +3640,7 @@ msgstr "Set-Boni"
 #: .\chardata\templates\chardata\encyclopedia_set.html:106
 #: .\chardata\templates\chardata\solution_set.html:8
 msgid "pieces"
-msgstr "Stücke"
-
-#: .\chardata\templates\chardata\encyclopedia_monster.html:8
-#: .\chardata\templates\chardata\encyclopedia_monster.html:14
-#, python-format
-msgid ""
-"Dofus monster page for %(monster_name)s: the spells it casts, the resources "
-"and items it drops, and their drop rates for this game version."
-msgstr ""
-"Monsterseite für %(monster_name)s in Dofus: die Zauber, die es wirkt, die "
-"Ressourcen und Gegenstände, die es fallen lässt, und deren Dropraten für "
-"diese Spielversion."
-
-#: .\chardata\templates\chardata\encyclopedia_monster.html:8
-#: .\chardata\templates\chardata\encyclopedia_monster.html:14
-#, python-format
-msgid ""
-"Dofus monster drops for %(monster_name)s: resources, items and drop rates "
-"for this game version."
-msgstr ""
-"Dofus-Drops des Monsters %(monster_name)s: Ressourcen, Gegenstände und Drop-"
-"Raten für diese Spielversion."
+msgstr "Teile"
 
 #: .\chardata\templates\chardata\encyclopedia_monsters.html:7
 msgid ""
@@ -3680,8 +3657,8 @@ msgid ""
 "Which Dofus items are crafted with %(resource_name)s. Find every item that "
 "uses this ingredient and optimize your build with the Dofus Fashionista."
 msgstr ""
-"Welche Dofus-Items werden mit %(resource_name)s hergestellt. Finde jedes "
-"Item, das diese Zutat nutzt, und optimiere deinen Build mit dem Dofus "
+"Dofus-Items, die mit %(resource_name)s hergestellt werden. Finde jedes Item,"
+" das diese Zutat nutzt, und optimiere deinen Build mit dem Dofus "
 "Fashionista."
 
 #: .\chardata\templates\chardata\encyclopedia_set.html:8
@@ -3710,12 +3687,8 @@ msgid "Sets"
 msgstr "Sets"
 
 #: .\chardata\templates\chardata\encyclopedia_sets.html:7
-msgid ""
-"Browse every Dofus set (panoply) and its bonuses. Find a set by its name or "
-"one of its items and build it with the Dofus Fashionista."
-msgstr ""
-"Durchstöbere alle Dofus-Sets (Panoplien) und ihre Boni. Finde ein Set über "
-"seinen Namen oder eines seiner Items und baue es mit dem Dofus Fashionista."
+msgid "Browse every Dofus set (panoply) and its bonuses. Find a set by its name or one of its items and build it with the Dofus Fashionista."
+msgstr "Alle Dofus-Sets und ihre Boni. Finde ein Set über seinen Namen oder eines seiner Items und baue es mit Dofus Fashionista."
 
 #: .\chardata\templates\chardata\encyclopedia_sets.html:51
 msgid "Search a set or item"
@@ -3862,7 +3835,7 @@ msgid ""
 "What are the numbers by the sliders? And why does each slider have a "
 "different range?"
 msgstr ""
-"Wie lauten die Zahlen auf den Schiebereglern? Und warum hat jeder "
+"Was bedeuten die Zahlen neben den Schiebereglern? Und warum hat jeder "
 "Schieberegler einen anderen Bereich?"
 
 #: .\chardata\templates\chardata\faq.html:37
@@ -3895,11 +3868,11 @@ msgstr "Gegenstand B"
 
 #: .\chardata\templates\chardata\faq.html:59
 msgid "If you say each intelligence is worth 10 points and each initiative is worth 10 points, equipment A will have a score of 2100 points, while equipment B will have a score of 1400 points, and the program will choose Item A."
-msgstr "Wenn du sagst, dass jede Intelligenz 10 Punkte und jede Initiative 10 Punkte wert ist, hat Ausrüstung A eine Punktzahl von 2100 Punkten, während Ausrüstung B eine Punktzahl von 1400 Punkten hat, und das Programm wählt Ausrüstung A aus."
+msgstr "Wenn du sagst, dass jeder Punkt Intelligenz 10 Punkte und jeder Punkt Initiative 10 Punkte wert ist, hat Ausrüstung A eine Punktzahl von 2100 Punkten, während Ausrüstung B eine Punktzahl von 1400 Punkten hat, und das Programm wählt Ausrüstung A aus."
 
 #: .\chardata\templates\chardata\faq.html:66
 msgid "If you say each intelligence is worth 10 points and each initiative is worth 1 point, equipment A will have a score of 300 points, while equipment B will have a score of 500 points, and the program will choose Item B."
-msgstr "Wenn du sagst, dass jede Intelligenz 10 Punkte und jede Initiative 1 Punkt wert ist, erhält Ausrüstung A eine Punktzahl von 300 Punkten, während Ausrüstung B eine Punktzahl von 500 Punkten hat und das Programm Ausrüstung B auswählt."
+msgstr "Wenn du sagst, dass jeder Punkt Intelligenz 10 Punkte und jeder Punkt Initiative 1 Punkt wert ist, erhält Ausrüstung A eine Punktzahl von 300 Punkten, während Ausrüstung B eine Punktzahl von 500 Punkten hat und das Programm Ausrüstung B auswählt."
 
 #: .\chardata\templates\chardata\faq.html:68
 msgid "That is our way of telling the program what to optimize. The range of each slider is the one that works best for each attribute, based on our experience. If you wish to use values outside of it, open the Weights and Minimums page from the sidebar and type them in."
@@ -3936,16 +3909,16 @@ msgid ""
 "I need a PVM set, but I only see PVP options. Is there a way to build a PVM "
 "set?"
 msgstr ""
-"Ich benötige ein PVM-Set, sehe aber nur PVP-Optionen. Gibt es eine "
-"Möglichkeit, ein PVM-Set zu erstellen?"
+"Ich benötige ein PvM-Set, sehe aber nur PvP-Optionen. Gibt es eine "
+"Möglichkeit, ein PvM-Set zu erstellen?"
 
 #: .\chardata\templates\chardata\faq.html:74
 msgid ""
 "We assume that, if you don’t check either of the PVP options, the set you "
 "are building is a PVM set."
 msgstr ""
-"Wir gehen davon aus, dass es sich bei dem von dir erstellten Set um ein PVM-"
-"Set handelt, wenn du keine der PVP-Optionen aktivierst."
+"Wir gehen davon aus, dass es sich bei dem von dir erstellten Set um ein PvM-"
+"Set handelt, wenn du keine der PvP-Optionen aktivierst."
 
 #: .\chardata\templates\chardata\faq.html:77
 msgid "How does the site choose a weapon?"
@@ -3963,10 +3936,10 @@ msgstr ""
 "Wenn du eine Waffe nicht sperrst, ignoriert die Website den Waffenschaden "
 "und behandelt sie wie jeden anderen Gegenstand, sodass du nicht immer eine "
 "Option erhältst, die gut trifft. Normalerweise erhältst du eine Waffe mit "
-"guten Eigenschaften für deinen Build, die dazu neigen, das von dir gewählte "
-"Element zu treffen. Es ist üblich, AP-Waffen zu bekommen, mit denen man "
-"nicht wirklich zuschlagen kann. Verbiete sie und lass die Suche erneut "
-"laufen, um die nächstbessere Option zu sehen."
+"guten Werten für deinen Build, die meist auch im gewählten Element "
+"zuschlägt. Oft bekommst du AP-Waffen, die nicht wirklich zum Zuschlagen "
+"gedacht sind. Verbiete sie und lass die Suche erneut laufen, um die "
+"nächstbessere Option zu sehen."
 
 #: .\chardata\templates\chardata\faq.html:82
 msgid "Why can I focus on vitality and resists? Doesn't every char need them?"
@@ -3985,13 +3958,13 @@ msgid ""
 "on the focus you chose."
 msgstr ""
 "Diese Optionen gibt es für Charaktere, die besonders hohe Vitalität (oder "
-"Resistenzen) benötigen. Beispielsweise wünschen sich Sacrieurs, Maskerador "
+"Resistenzen) benötigen. Beispielsweise wünschen sich Sacrieurs, Maskeradore "
 "und Steamer möglicherweise viel Vitalität und kümmern sich nicht viel um ihr"
 " Hauptelement. Andere, wie Osamodas, brauchen möglicherweise einen Vit/Res-"
-"Build mit ein wenig Intelligenz, und deshalb erklären sie, dass ihnen die "
+"Build mit ein wenig Intelligenz, und so geben sie an, dass ihnen die "
 "Verteidigung wichtiger ist. Wenn du ein Fokusfeld markierst, tauschst du "
-"Punkte in deinem Hauptelement (und anderen Statistiken) gegen eine "
-"Steigerung des von dir gewählten Fokus ein."
+"Punkte in deinem Hauptelement (und anderen Werten) gegen eine Steigerung des"
+" von dir gewählten Fokus ein."
 
 #: .\chardata\templates\chardata\faq.html:84
 msgid ""
@@ -4034,7 +4007,7 @@ msgid ""
 "Plan your Dofus forgemagie (maging) runs: the Fashionista's simulator "
 "estimates rune throws, success odds and the best path to your target stats."
 msgstr ""
-"Plane deine Dofus-Schmiedmagie: Der Simulator der Fashionista schätzt "
+"Plane deine Dofus-Schmiedmagie: Der Simulator des Dofus Fashionista schätzt "
 "Runenwürfe, Erfolgschancen und den besten Weg zu deinen Zielwerten."
 
 #: .\chardata\templates\chardata\guide.html:71
@@ -4053,8 +4026,8 @@ msgstr "Dofus-Build-Guides & Tipps"
 
 #: .\chardata\templates\chardata\guides.html:7
 #, python-format
-msgid "Plain-language guides to building characters in Dofus: how to make your first set, how the optimizer works, what every stat is worth, and the differences between %(version_names)s."
-msgstr "Verständliche Guides zum Bauen von Charakteren in Dofus: wie du dein erstes Set machst, wie der Optimierer arbeitet, was jeder Wert wert ist, und die Unterschiede zwischen %(version_names)s."
+msgid "Dofus build guides: your first set, the optimizer, what each stat is worth and how %(version_names)s differ."
+msgstr "Guides zu Dofus-Builds: erstes Set, Optimierer, was jeder Wert bringt und die Unterschiede zwischen %(version_names)s."
 
 #: .\chardata\templates\chardata\guides.html:34
 msgid ""
@@ -4062,9 +4035,9 @@ msgid ""
 "out of your Dofus characters. No fluff, just the stuff that actually changes "
 "your build."
 msgstr ""
-"Kurze, ehrliche Guides, um das Maximum aus der Fashionista (und aus deinen "
-"Dofus-Charakteren) herauszuholen. Kein Füllmaterial, nur das, was dein Build "
-"wirklich verändert."
+"Kurze, ehrliche Guides, um das Maximum aus dem Dofus Fashionista (und aus "
+"deinen Dofus-Charakteren) herauszuholen. Kein Füllmaterial, nur das, was "
+"deinen Build wirklich verändert."
 
 #: .\chardata\templates\chardata\guides.html:48
 msgid "Done reading?"
@@ -4086,7 +4059,7 @@ msgid ""
 "you want. It builds your best set automatically. For beginners and min-"
 "maxers alike."
 msgstr ""
-"Kostenloses Dofus %(version)s Theorycraft-Tool: Gib Klasse, Level und Ziele "
+"Kostenloses Dofus %(version)s Theorycraft-Tool: Gib Klasse, Stufe und Ziele "
 "an, und es baut automatisch dein bestes Set. Für Einsteiger und Min-Maxer "
 "gleichermaßen."
 
@@ -4095,8 +4068,9 @@ msgid ""
 "Free Dofus theorycraft tool. Tell it your class, level and what you want. It "
 "builds your best set automatically. For beginners and min-maxers alike."
 msgstr ""
-"Kostenloses Dofus Theorycraft-Tool: Gib Klasse, Level und Ziele an, und es "
-"baut automatisch dein bestes Set. Für Einsteiger und Min-Maxer gleichermaßen."
+"Kostenloses Dofus-Theorycraft-Tool: Gib Klasse, Stufe und Ziele an, und es "
+"baut automatisch dein bestes Set. Für Einsteiger und Min-Maxer "
+"gleichermaßen."
 
 #: .\chardata\templates\chardata\home.html:42
 msgid "Dofus theorycraft for everyone"
@@ -4104,7 +4078,7 @@ msgstr "Dofus-Theorycraft für alle"
 
 #: .\chardata\templates\chardata\home.html:45
 msgid "Dofus Fashionista is a free theorycrafting tool. Tell it your class, level and what you want, and it works out the best set it can find, usually in a few seconds. No spreadsheets, no three-hour item hunts. It's beginner-friendly, but also a serious optimizer: fine-tune every stat, compare builds, and min-max across all five versions of the game: Dofus 3, Dofus 3 Beta, Dofus 2, Dofus Retro and Dofus Touch. Save your characters, share your builds, and become a better theorycrafter, fast."
-msgstr "Dofus Fashionista ist ein kostenloses Theorycraft-Werkzeug. Nenne deine Klasse, dein Level und was du suchst, und es ermittelt das beste Set, das es finden kann, meist in wenigen Sekunden. Keine Tabellen, keine drei Stunden Item-Suche. Einsteigerfreundlich, aber auch ein ernst gemeinter Optimierer: jeden Wert feinjustieren, Builds vergleichen und in allen fünf Spielversionen min-maxen: Dofus 3, Dofus 3 Beta, Dofus 2, Dofus Retro und Dofus Touch. Speichere deine Charaktere, teile deine Builds und werde schnell ein besserer Theorycrafter."
+msgstr "Dofus Fashionista ist ein kostenloses Theorycraft-Werkzeug. Nenne deine Klasse, deine Stufe und was du suchst, und es ermittelt das beste Set, das es finden kann, meist in wenigen Sekunden. Keine Tabellen, keine drei Stunden Item-Suche. Einsteigerfreundlich, aber auch ein ernst gemeinter Optimierer: jeden Wert feinjustieren, Builds vergleichen und in allen fünf Spielversionen min-maxen: Dofus 3, Dofus 3 Beta, Dofus 2, Dofus Retro und Dofus Touch. Speichere deine Charaktere, teile deine Builds und werde schnell ein besserer Theorycrafter."
 
 #: .\chardata\templates\chardata\home.html:77
 msgid "New to Dofus Fashionista?"
@@ -4147,7 +4121,7 @@ msgstr "Alle geteilten Builds ansehen →"
 
 #: .\chardata\templates\chardata\home.html:159
 msgid "What is the Dofus Fashionista?"
-msgstr "Was ist die Dofus Fashionista?"
+msgstr "Was ist der Dofus Fashionista?"
 
 #: .\chardata\templates\chardata\home.html:160
 msgid "It's a free, automatic equipment optimizer for Dofus. Instead of dragging items into a spreadsheet and adding up the numbers yourself, you tell it your class, your level and what you actually care about (damage, AP and MP, survivability), and a mathematical solver works out the best legal set it can find. No login required to try it."
@@ -4155,7 +4129,7 @@ msgstr "Es ist ein kostenloser, automatischer Ausrüstungsoptimierer für Dofus.
 
 #: .\chardata\templates\chardata\home.html:162
 msgid "Pick your class, level and Dofus version."
-msgstr "Wähl deine Klasse, dein Level und deine Dofus-Version."
+msgstr "Wähl deine Klasse, deine Stufe und deine Dofus-Version."
 
 #: .\chardata\templates\chardata\home.html:163
 msgid "Set what matters to you with simple sliders."
@@ -4168,7 +4142,7 @@ msgstr "Hol dir ein optimiertes Set, dann pass es an, speichere und teile es."
 #: .\chardata\templates\chardata\home.html:166
 #, python-format
 msgid "It covers %(count_word)s versions of the game (%(names)s), each with its own item data, and it's kept up to date with the latest patch."
-msgstr "Sie deckt %(count_word)s Versionen des Spiels ab (%(names)s), jede mit eigenen Item-Daten, und sie wird mit dem neuesten Patch aktuell gehalten."
+msgstr "Er deckt %(count_word)s Versionen des Spiels ab (%(names)s), jede mit eigenen Item-Daten, und er wird mit dem neuesten Patch aktuell gehalten."
 
 #: .\chardata\templates\chardata\home.html:167
 msgid "Brand new to it?"
@@ -4176,11 +4150,11 @@ msgstr "Ganz neu dabei?"
 
 #: .\chardata\templates\chardata\home.html:167
 msgid "or just dive in and make a build."
-msgstr "oder leg einfach los und bau ein Build."
+msgstr "oder leg einfach los und bau einen Build."
 
 #: .\chardata\templates\chardata\inclusions.html:20
 msgid "If you have any items that <b>must</b> be on the final set, lock them in here:"
-msgstr "Wenn du Gegenstände hast, die <b>im endgültigen Set enthalten sein müssen</b>, sperre sie hier ein:"
+msgstr "Wenn du Gegenstände hast, die <b>im endgültigen Set enthalten sein müssen</b>, sperre sie hier:"
 
 #: .\chardata\templates\chardata\inclusions.html:21
 msgid ""
@@ -4228,7 +4202,7 @@ msgid ""
 "their <a href=%(weights_link)s>weights</a> instead"
 msgstr ""
 "Entferne oder senke die <a href=%(mins_link)s>Mindesteigenschaften</a> und "
-"erhöhe stattdessen deren <a href=%(weights_link)s>Gewichtungen</a>"
+"erhöhe stattdessen deren <a href=%(weights_link)s>Gewichte</a>"
 
 #: .\chardata\templates\chardata\infeasible.html:26
 #, python-format
@@ -4243,7 +4217,7 @@ msgstr "<a href=%(lock_link)s>Entsperre</a> einige Gegenstände"
 #: .\chardata\templates\chardata\infeasible.html:28
 #, python-format
 msgid "Allow <a href=%(exo_link)s>exo mages</a>"
-msgstr "Erlaube <a href=%(exo_link)s>Exo-Magier</a>"
+msgstr "Erlaube <a href=%(exo_link)s>Exos</a>"
 
 #: .\chardata\templates\chardata\infeasible.html:29
 msgid ""
@@ -4302,6 +4276,38 @@ msgstr "Spanisch"
 msgid "German"
 msgstr "Deutsch"
 
+#: chardata/templates/chardata/about.html
+msgid ""
+"What The Dofus Fashionista is, how it works out a set from your class, "
+"level and goals, where the site comes from, and its public API."
+msgstr ""
+"Was Dofus Fashionista ist, wie die Seite aus Klasse, Stufe und Zielen ein "
+"Set berechnet, woher sie kommt und welche öffentliche API sie bietet."
+
+#: chardata/templates/chardata/contacts.html
+msgid ""
+"Report a problem, suggest a feature or ask a question about The Dofus "
+"Fashionista, with a message or on Discord."
+msgstr ""
+"Melde ein Problem, schlage eine Funktion vor oder stelle eine Frage zu "
+"Dofus Fashionista, per Nachricht oder auf Discord."
+
+#: chardata/templates/chardata/support.html
+msgid ""
+"The Dofus Fashionista is free. You can help by sharing your builds, "
+"commenting on others, reporting bugs or making a donation."
+msgstr ""
+"Dofus Fashionista ist kostenlos. Du kannst helfen: teile deine Builds, "
+"kommentiere andere, melde Fehler oder spende."
+
+#: chardata/templates/chardata/license.html
+msgid ""
+"The open source code of The Dofus Fashionista, who owns the game images it "
+"shows, and the software the site is built with."
+msgstr ""
+"Der offene Quellcode von Dofus Fashionista, wem die gezeigten Spielbilder "
+"gehören und mit welcher Software die Seite läuft."
+
 #: .\chardata\templates\chardata\license.html:6
 #: .\chardata\templates\chardata\license.html:14
 msgid "License & Copyright Information"
@@ -4346,10 +4352,10 @@ msgid ""
 "that the Dofus Fashionista does not store your password. However, the Dofus "
 "Fashionista does store your email address and your Google ID."
 msgstr ""
-"Die Dofus Fashionista verwendet Google OAuth zur Authentifizierung von "
-"Benutzern. Das bedeutet, dass Dofus Fashionista dein Passwort nicht "
-"speichert. Allerdings speichert Dofus Fashionista deine E-Mail-Adresse und "
-"deine Google-ID."
+"Der Dofus Fashionista verwendet Google OAuth zur Authentifizierung von "
+"Benutzern. Das bedeutet, dass der Dofus Fashionista dein Passwort nicht "
+"speichert. Allerdings speichert der Dofus Fashionista deine E-Mail-Adresse "
+"und deine Google-ID."
 
 #: .\chardata\templates\chardata\license.html:62
 msgid ""
@@ -4357,10 +4363,10 @@ msgid ""
 "Fashionista. You can create an account with a username and password. The "
 "Dofus Fashionista stores your password in an encrypted form."
 msgstr ""
-"Wenn du Google OAuth lieber nicht verwenden möchtest, kannst du trotzdem "
-"Dofus Fashionista verwenden. Du kannst ein Konto mit einem Benutzernamen und"
-" einem Passwort erstellen. Die Dofus Fashionista speichert dein Passwort in "
-"verschlüsselter Form."
+"Wenn du Google OAuth lieber nicht verwenden möchtest, kannst du trotzdem den"
+" Dofus Fashionista verwenden. Du kannst ein Konto mit einem Benutzernamen "
+"und einem Passwort erstellen. Der Dofus Fashionista speichert dein Passwort "
+"in verschlüsselter Form."
 
 #: .\chardata\templates\chardata\license.html:63
 msgid ""
@@ -4368,7 +4374,7 @@ msgid ""
 "information is used to provide the services of the Dofus Fashionista."
 msgstr ""
 "Der Dofus Fashionista speichert auch die von dir erstellten Charaktere. "
-"Diese Informationen werden zur Bereitstellung der Dienste von Dofus "
+"Diese Informationen werden zur Bereitstellung der Dienste des Dofus "
 "Fashionista verwendet."
 
 #: .\chardata\templates\chardata\license.html:64
@@ -4485,7 +4491,7 @@ msgid ""
 "You can change your alias, email and password <a "
 "href='%(manage_account_url)s'>here</a>."
 msgstr ""
-"Du kannst deinen Alias, deine E-Mail-Adresse und dein Passwort <a "
+"Du kannst dein Pseudonym, deine E-Mail-Adresse und dein Passwort <a "
 "href='%(manage_account_url)s'>hier</a> ändern."
 
 #: .\chardata\templates\chardata\login.html:37
@@ -4675,7 +4681,7 @@ msgstr ""
 #: .\chardata\templates\chardata\options.html:29
 #: .\chardata\templates\chardata\wizard_options.html:11
 msgid "Allow AP Exo"
-msgstr "AP Exo zulassen"
+msgstr "AP-Exo zulassen"
 
 #: .\chardata\templates\chardata\options.html:30
 #: .\chardata\templates\chardata\options.html:46
@@ -4702,7 +4708,7 @@ msgstr "Reichweiten-Exo zulassen"
 #: .\chardata\templates\chardata\options.html:61
 #: .\chardata\templates\chardata\wizard_options.html:18
 msgid "Allow MP Exo"
-msgstr "BP Exo zulassen"
+msgstr "BP-Exo zulassen"
 
 #: .\chardata\templates\chardata\options.html:63
 #: .\chardata\templates\chardata\wizard_options.html:20
@@ -4783,7 +4789,7 @@ msgstr "Gültig vom %(start)s bis %(end)s"
 
 #: .\chardata\templates\chardata\options.html
 msgid "For the TemporiX servers: shiny hats, capes, amulets, rings, belts, boots and Dofus that monsters drop (each value times 1.5, rounded up, maluses included), the Shield of Infinity at rank 1000, and no AP, MP, Range or summon limit. Forbid the pieces you do not have, as on any build."
-msgstr "Für die TemporiX-Server: glänzende Hüte, Umhänge, Amulette, Ringe, Gürtel, Stiefel und Dofus, die Monster fallen lassen (jeder Wert mal 1,5, aufgerundet, Mali eingeschlossen), der Bouclier de l'infini auf Rang 1000 und keine Grenze für AP, BP, Reichweite oder Beschwörungen. Verbiete die Teile, die du nicht hast, wie bei jedem Build."
+msgstr "Für die TemporiX-Server: glänzende Hüte, Umhänge, Amulette, Ringe, Gürtel, Stiefel und Dofus, die Monster fallen lassen (jeder Wert mal 1,5, aufgerundet, Mali eingeschlossen), der Shield of Infinity auf Rang 1000 und keine Grenze für AP, BP, Reichweite oder Beschwörungen. Verbiete die Teile, die du nicht hast, wie bei jedem Build."
 
 #: .\chardata\templates\chardata\solution_item.html
 msgctxt "smithmagic mark on an item"
@@ -4832,7 +4838,7 @@ msgstr "Dofus Touch"
 
 #: .\chardata\templates\chardata\changelog_content.html
 msgid "A Dofus Touch build can be solved for the TemporiX servers: one box in its options switches on shiny hats, capes, amulets, rings, belts, boots and Dofus, the Shield of Infinity at rank 1000, and no AP, MP, Range or summon limit."
-msgstr "Ein Dofus-Touch-Build lässt sich für die TemporiX-Server berechnen: ein Kästchen in seinen Optionen aktiviert glänzende Hüte, Umhänge, Amulette, Ringe, Gürtel, Stiefel und Dofus, den Bouclier de l'infini auf Rang 1000 und keine Grenze für AP, BP, Reichweite oder Beschwörungen."
+msgstr "Ein Dofus-Touch-Build lässt sich für die TemporiX-Server berechnen: ein Kästchen in seinen Optionen aktiviert glänzende Hüte, Umhänge, Amulette, Ringe, Gürtel, Stiefel und Dofus, den Shield of Infinity auf Rang 1000 und keine Grenze für AP, BP, Reichweite oder Beschwörungen."
 
 #: .\chardata\templates\chardata\password_reset_form.html:7
 #: .\chardata\templates\chardata\password_reset_form.html:14
@@ -4885,7 +4891,7 @@ msgstr "Zuletzt aktualisiert: Dezember 2026"
 
 #: .\chardata\templates\chardata\privacy.html:23
 msgid "The Dofus Fashionista (\"we\", \"the site\") is a free, open-source fan site that automatically optimizes equipment sets for the game Dofus. This page explains what data we collect, why, and the choices you have. We are not affiliated with Ankama Games."
-msgstr "Die Dofus Fashionista (\"wir\", \"die Website\") ist eine kostenlose Open-Source-Fanseite, die Ausrüstungssets für das Spiel Dofus automatisch optimiert. Diese Seite erklärt, welche Daten wir erheben, warum, und welche Wahl Sie haben. Wir sind nicht mit Ankama Games verbunden."
+msgstr "Der Dofus Fashionista (\"wir\", \"die Website\") ist eine kostenlose Open-Source-Fanseite, die Ausrüstungssets für das Spiel Dofus automatisch optimiert. Diese Seite erklärt, welche Daten wir erheben, warum, und welche Wahl Sie haben. Wir sind nicht mit Ankama Games verbunden."
 
 #: .\chardata\templates\chardata\privacy.html:25
 msgid "Information we collect"
@@ -5349,7 +5355,7 @@ msgstr ""
 
 #: .\chardata\templates\chardata\projdetails.html:106
 msgid "You can still start one on another version:"
-msgstr "Du kannst trotzdem eins in einer anderen Version anfangen:"
+msgstr "Du kannst trotzdem einen in einer anderen Version anfangen:"
 
 #: .\chardata\templates\chardata\projdetails.html:115
 #, python-format
@@ -5381,9 +5387,9 @@ msgid ""
 "PVPers should check this. Increases importance of AP/MP resists, critical "
 "resist and initiative. Decreases importance of prospecting to 0."
 msgstr ""
-"PVPers sollten dies ankreuzen. Erhöht die Bedeutung von AP/BP-Resistenzen, "
-"Resistenz gegen kritische Treffer und Initiative. Verringert die Bedeutung "
-"der Prospektion auf 0."
+"PvP-Spieler sollten dies ankreuzen. Erhöht die Bedeutung von AP/BP-"
+"Resistenzen, Resistenz gegen kritische Treffer und Initiative. Verringert "
+"die Bedeutung der Prospektion auf 0."
 
 #: .\chardata\templates\chardata\projdetails.html:139
 msgid ""
@@ -5443,9 +5449,9 @@ msgid ""
 msgstr ""
 "Heiler, die +Heilungen gegenüber Intelligenz für Zauber/Waffen mit niedriger"
 " Basisheilung bevorzugen. Enis sollten dies beispielsweise ankreuzen, wenn "
-"sie beabsichtigen, hauptsächlich mit heilenden Worten und revitalisierenden "
-"Worten zu heilen und nicht mit Worten der Aufopferung und Worten des "
-"Altruismus."
+"sie beabsichtigen, hauptsächlich mit „Pflegendes Wort“ und „Wort der "
+"Stärkung“ statt mit „Wort des Opferns“ und „Wort der Nächstenliebe“ zu "
+"heilen."
 
 #: .\chardata\templates\chardata\projdetails.html:146
 msgid ""
@@ -5482,8 +5488,8 @@ msgid ""
 "Check this to get a prospecting set, with mediocre stats but high "
 "prospecting."
 msgstr ""
-"Aktiviere dies, um ein Prospektionsset mit mittelmäßigen Statistiken, aber "
-"hoher Prospektionsquote zu erhalten."
+"Aktiviere dies, um ein Prospektionsset mit mittelmäßigen Werten, aber hoher "
+"Prospektion zu erhalten."
 
 #: .\chardata\templates\chardata\projdetails.html:150
 msgid ""
@@ -5561,13 +5567,8 @@ msgstr ""
 "werden."
 
 #: .\chardata\templates\chardata\shared_builds.html:9
-msgid ""
-"Browse community Dofus builds shared by players: optimized equipment sets by "
-"class and level, with full stats. Find inspiration and build your own."
-msgstr ""
-"Durchstöbere die von der Community geteilten Dofus-Builds: optimierte "
-"Ausrüstungs-Sets nach Klasse und Stufe, mit allen Werten. Finde Inspiration "
-"und erstelle deinen eigenen."
+msgid "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own."
+msgstr "Durchstöbere die Dofus-Builds der Community nach Klasse und Stufe, mit allen Werten. Finde Inspiration und erstelle deinen eigenen."
 
 #: .\chardata\templates\chardata\shared_builds.html:22
 msgid ""
@@ -5632,15 +5633,15 @@ msgstr "Sortieren nach"
 
 #: .\chardata\templates\chardata\shared_builds.html:101
 msgid "Recently Created"
-msgstr "Kürzlich Erstellt"
+msgstr "Kürzlich erstellt"
 
 #: .\chardata\templates\chardata\shared_builds.html:104
 msgid "Recently Modified"
-msgstr "Kürzlich Geändert"
+msgstr "Kürzlich geändert"
 
 #: .\chardata\templates\chardata\shared_builds.html:107
 msgid "Most Viewed"
-msgstr "Meist Angesehen"
+msgstr "Meist angesehen"
 
 #: .\chardata\templates\chardata\shared_builds.html:110
 msgid "Most Liked"
@@ -5680,11 +5681,11 @@ msgstr "Ungültige oder veraltete Builds ausblenden"
 
 #: .\chardata\templates\chardata\shared_builds.html:146
 msgid "Apply Filters"
-msgstr "Filter Anwenden"
+msgstr "Filter anwenden"
 
 #: .\chardata\templates\chardata\shared_builds.html:148
 msgid "Clear Filters"
-msgstr "Filter Löschen"
+msgstr "Filter löschen"
 
 #: .\chardata\templates\chardata\shared_builds.html:156
 #, python-format
@@ -5717,7 +5718,7 @@ msgstr "Bedingungen nicht erfüllt"
 
 #: .\chardata\templates\chardata\shared_builds.html:250
 msgid "Views"
-msgstr "Ansichten"
+msgstr "Aufrufe"
 
 #: .\chardata\templates\chardata\shared_builds.html:263
 #: .\chardata\templates\chardata\solution.html:581
@@ -5764,6 +5765,14 @@ msgstr "Weiter"
 msgid "Last"
 msgstr "Letzte"
 
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared, so there may be more builds than the ones listed. Reload the page in a moment to see them."
+msgstr "Dieser Filter wird noch vorbereitet, daher kann es mehr Builds geben als hier aufgeführt. Lade die Seite gleich neu, um sie zu sehen."
+
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared. Reload the page in a moment to see its builds."
+msgstr "Dieser Filter wird noch vorbereitet. Lade die Seite gleich neu, um seine Builds zu sehen."
+
 #: .\chardata\templates\chardata\shared_builds.html:330
 msgid ""
 "No shared builds found matching your criteria. Try adjusting your filters."
@@ -5800,7 +5809,7 @@ msgstr "geteilte Builds"
 
 #: .\chardata\templates\chardata\smart_build.html:7
 msgid "Describe your Dofus build in plain words (like an agility Sram level 200 for PvP), and get a full optimized set in seconds with the Fashionista’s smart build."
-msgstr "Beschreib dein Dofus-Build in Worten (etwa einen Agi-Sram Level 200 für PvP), und erhalte in Sekunden ein komplettes, optimiertes Set mit dem Smart Build der Fashionista."
+msgstr "Beschreib deinen Dofus-Build in Worten (etwa einen Agi-Sram Stufe 200 für PvP), und erhalte in Sekunden ein komplettes, optimiertes Set mit dem Smart Build des Dofus Fashionista."
 
 #: .\chardata\templates\chardata\smart_build.html:44
 msgid ""
@@ -5808,8 +5817,8 @@ msgid ""
 "and we'll build it. Works in English, French, Spanish, Portuguese and German."
 msgstr ""
 "Beschreibe deinen Charakter mit einfachen Worten (Klasse, Stufe, Element, "
-"Spielstil), und wir erstellen ihn. Funktioniert auf Englisch, Französisch, "
-"Spanisch, Portugiesisch und Deutsch."
+"Spielstil), und wir stellen den Build zusammen. Funktioniert auf Englisch, "
+"Französisch, Spanisch, Portugiesisch und Deutsch."
 
 #: .\chardata\templates\chardata\smart_build.html:53
 msgid "Log in to save this build to your account."
@@ -6452,7 +6461,7 @@ msgstr "Sperren"
 
 #: .\chardata\templates\chardata\solution_item.html:29
 msgid "Switch"
-msgstr "Wechseln"
+msgstr "Tauschen"
 
 #: .\chardata\templates\chardata\solution_item.html:32
 msgid "Add"
@@ -6536,11 +6545,11 @@ msgstr "Eine Runde auf ein Ziel: durchschnittlicher Schaden, eigene Buffs und kr
 
 #: .\chardata\templates\chardata\spells.html:57
 msgid "Fully Buff"
-msgstr "Volle Buffs"
+msgstr "Alle Buffs"
 
 #: .\chardata\templates\chardata\spells.html:58
 msgid "Clean Buffs"
-msgstr "Saubere Buffs"
+msgstr "Buffs entfernen"
 
 #: .\chardata\templates\chardata\spells.html:68
 msgid "Agi"
@@ -6548,7 +6557,7 @@ msgstr "Agi"
 
 #: .\chardata\templates\chardata\spells.html:72
 msgid "Cha"
-msgstr "Cha"
+msgstr "Glü"
 
 #: .\chardata\templates\chardata\spells.html:76
 msgid "Int"
@@ -6811,11 +6820,11 @@ msgstr "Design"
 
 #: .\chardata\templates\chardata\theme-selector.html:7
 msgid "Light Theme"
-msgstr "Helles Design"
+msgstr "Hell"
 
 #: .\chardata\templates\chardata\theme-selector.html:8
 msgid "Dark Theme"
-msgstr "Dunkles Design"
+msgstr "Dunkel"
 
 #: .\chardata\templates\chardata\theme-selector.html:9
 msgid "Auto"
@@ -6896,7 +6905,7 @@ msgstr "Dofus, Prysmaradit und Trophäen"
 
 #: .\chardata\templates\chardata\wizard_options.html:70
 msgid "Check the dofuses we are allowed to use"
-msgstr "Prüfe, welche Dofus wir verwenden dürfen"
+msgstr "Kreuze die Dofus an, die wir verwenden dürfen"
 
 #: .\chardata\templates\chardata\wizard_scrolling.html:4
 msgid "Scrolling"
@@ -6925,13 +6934,13 @@ msgid ""
 "href=\"%(base_stats_url)s\" target=\"_blank\">Base Characteristics</a></i> "
 "page, under <i>More</i>"
 msgstr ""
-"Wenn du deine Basisstatistiken selbst festlegen möchtest, kannst du dies auf"
-" der Seite <i><a href=\"%(base_stats_url)s\" "
+"Wenn du deine Basiseigenschaften selbst festlegen möchtest, kannst du dies "
+"auf der Seite <i><a href=\"%(base_stats_url)s\" "
 "target=\"_blank\">Basiseigenschaften</a></i> unter <i>Mehr</i> tun"
 
 #: .\chardata\templates\chardata\wizard_sliders.html:3
 msgid "Fine tune stat weights"
-msgstr "Feinabstimmung der Statistikgewichte"
+msgstr "Feinabstimmung der Gewichte"
 
 #: .\chardata\templates\chardata\wizard_sliders.html:5
 msgid ""
@@ -6941,8 +6950,8 @@ msgid ""
 msgstr ""
 "Die Schieberegler unten sind entsprechend deiner Klasse und deinem Build "
 "voreingestellt. Sie können verwendet werden, um ein Set genau auf deine "
-"speziellen Bedürfnisse abzustimmen. Das Erhöhen eines Statistikgewichts "
-"bedeutet, dass es steigt, die anderen jedoch sinken."
+"speziellen Bedürfnisse abzustimmen. Erhöhst du ein Gewicht, steigt dieser "
+"Wert, die anderen sinken dafür."
 
 #: .\chardata\templates\chardata\wizard_sliders.html:18
 msgid "Reset to default"
@@ -7088,6 +7097,22 @@ msgstr "Gespeichert"
 #: .\chardata\templates\chardata\workshop.html:116
 msgid "Could not save"
 msgstr "Speichern fehlgeschlagen"
+
+#: chardata/templates/chardata/workshop.html
+msgid "Not saved: {names}"
+msgstr "Nicht gespeichert: {names}"
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site did not answer correctly."
+msgstr "Die Website hat nicht richtig geantwortet."
+
+#: chardata/templates/chardata/workshop.html
+msgid "Your session has ended. Log in again, then try again."
+msgstr "Deine Sitzung ist abgelaufen. Melde dich neu an und versuche es dann erneut."
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site refused this change."
+msgstr "Die Website hat diese Änderung abgelehnt."
 
 #: .\chardata\templates\chardata\workshop.html:117
 msgid "Still missing: {count}"
@@ -7417,7 +7442,7 @@ msgstr "Bestes Element"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr "Projekt"
+msgstr "Build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -8157,7 +8182,7 @@ msgstr "Diese Runde nimmt mehr als alle deine LP"
 
 #: chardata/duels.py
 msgid "The game files do not give this monster's Power or damage bonuses, so its turn on you is not shown."
-msgstr "Die Spieldateien nennen weder die Kraft noch die Schadensboni dieses Monsters, daher wird seine Runde gegen dich nicht angezeigt."
+msgstr "Die Spieldateien nennen weder die Schlagkraft noch die Schadensboni dieses Monsters, daher wird seine Runde gegen dich nicht angezeigt."
 
 #: chardata/duels.py
 msgid "No spell of this grade hits you directly."
@@ -8373,7 +8398,7 @@ msgstr "Buffs von Verbündeten"
 
 #: chardata/templates/chardata/spells.html
 msgid "Stat points an ally adds to your turn, counted like a ticked buff."
-msgstr "Statuspunkte, die ein Verbündeter deinem Zug hinzufügt, gezählt wie ein angehakter Buff."
+msgstr "Wertepunkte, die ein Verbündeter deiner Runde hinzufügt, gezählt wie ein angehakter Buff."
 
 #: chardata/templates/chardata/spells.html
 #, python-format
@@ -8488,8 +8513,8 @@ msgid "Dofus Set Builder"
 msgstr "Dofus Set-Baukasten"
 
 #: .\chardata\templates\chardata\projdetails.html
-msgid "Tell the optimizer your class, your level and what you want from your set. It picks the gear for you, on every version of Dofus. No account needed to try."
-msgstr "Nenne dem Optimierer deine Klasse, deine Stufe und was dein Set können soll. Er wählt die Ausrüstung für dich, in jeder Dofus-Version. Zum Ausprobieren ist kein Konto nötig."
+msgid "Tell the optimizer your class, your level and your goals. It picks the gear for you, on every version of Dofus. No account needed to try."
+msgstr "Nenne dem Optimierer Klasse, Stufe und Ziele: Er wählt die Ausrüstung für dich, in jeder Dofus-Version. Zum Ausprobieren ist kein Konto nötig."
 
 #: .\chardata\templates\chardata\load_projects.html
 msgid "Your Saved Dofus Sets"
@@ -8524,8 +8549,10 @@ msgid "%(count)s pieces: %(stats)s."
 msgstr "%(count)s Teile: %(stats)s."
 
 #: .\chardata\encyclopedia_view.py
-msgid "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes."
-msgstr "%(name)s: %(kind)s aus Dofus, in %(count)s Rezepten verwendet."
+msgid "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipe."
+msgid_plural "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes."
+msgstr[0] "%(name)s: %(kind)s aus Dofus, in %(count)s Rezept verwendet."
+msgstr[1] "%(name)s: %(kind)s aus Dofus, in %(count)s Rezepten verwendet."
 
 #: .\chardata\templates\chardata\shared_builds.html
 msgid "Community Dofus Builds"
@@ -8561,15 +8588,15 @@ msgid "Counts last rebuilt on %(jour)s."
 msgstr "Zählungen zuletzt neu berechnet am %(jour)s."
 
 #: chardata/templates/chardata/encyclopedia_most_used.html
-msgid "The gear that comes up most often in Fashionista builds: the most used hat, cloak, ring, weapon and dofus, with the share of builds that use each one."
-msgstr "Die Ausrüstung, die in Fashionista-Builds am häufigsten vorkommt: der meistgenutzte Hut, Umhang und Ring, die meistgenutzte Waffe und der meistgenutzte Dofus, jeweils mit dem Anteil der Builds."
+msgid "The most used Dofus gear in the builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
+msgstr "Die meistgenutzte Dofus-Ausrüstung in den hier berechneten Builds: Hüte, Umhänge, Ringe, Waffen und Dofus, jeweils mit dem Anteil der Builds."
 
 msgid "The most used items in builds calculated here"
 msgstr "Die meistgenutzten Items in hier berechneten Builds"
 
 #: .\chardata\templates\chardata\encyclopedia_most_used.html
-msgid "The gear that comes up most often in the %(n)s builds calculated on this site: the most used hat, cloak, ring, weapon and dofus, with the share of builds that use each one."
-msgstr "Die Ausrüstung, die in den %(n)s auf dieser Seite berechneten Builds am häufigsten vorkommt: der meistgenutzte Hut, Umhang und Ring, die meistgenutzte Waffe und der meistgenutzte Dofus, jeweils mit dem Anteil der Builds."
+msgid "The most used Dofus gear in the %(n)s builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
+msgstr "Die meistgenutzte Dofus-Ausrüstung in den %(n)s hier berechneten Builds: Hüte, Umhänge, Ringe, Waffen und Dofus, jeweils mit dem Anteil der Builds."
 
 #: .\chardata\templates\chardata\encyclopedia_most_used.html
 msgid "Counted over %(n)s builds calculated on this site. For each item, the share is of the builds that could equip it, meaning those at or above its level. Nothing about who built them is stored or shown."
@@ -8600,10 +8627,10 @@ msgid "How this site is made"
 msgstr "Wie diese Seite gebaut ist"
 
 msgid "The Dofus Fashionista goes back to February 2012, when Kameghan released it as a desktop tool, and it has been a website since 2014. This site is the fork that keeps it running, up to date with the current game and its other versions."
-msgstr "Die Dofus Fashionista gibt es seit Februar 2012, als Kameghan sie als Desktop-Tool veröffentlichte, und seit 2014 ist sie eine Website. Diese Seite ist der Fork, der sie am Leben und auf dem Stand des aktuellen Spiels und seiner weiteren Versionen hält."
+msgstr "Den Dofus Fashionista gibt es seit Februar 2012, als Kameghan ihn als Desktop-Tool veröffentlichte, und seit 2014 ist er eine Website. Diese Seite ist der Fork, der ihn am Leben und auf dem Stand des aktuellen Spiels und seiner weiteren Versionen hält."
 
 msgid "Your set is not written by an AI. It is computed by a mathematical solver: your class, your level, your minimum stats and your priorities become equations and constraints, and the solver searches every item you have not excluded for the best combination it can find. It computes an answer, it does not generate one, and there is no language model anywhere in that path. The code is open source, so you can check for yourself."
-msgstr "Dein Set wird nicht von einer KI geschrieben. Es wird von einem echten mathematischen Solver berechnet: deine Klasse, dein Level, deine Mindestwerte und deine Prioritäten werden zu Gleichungen und Nebenbedingungen, und der Solver durchsucht jeden Gegenstand, den du nicht ausgeschlossen hast, nach der besten Kombination, die er finden kann. Er berechnet eine Antwort, er generiert keine, und nirgendwo auf diesem Weg steckt ein Sprachmodell. Der Code ist Open Source, du kannst also selbst nachsehen."
+msgstr "Dein Set wird nicht von einer KI geschrieben. Es wird von einem echten mathematischen Solver berechnet: deine Klasse, deine Stufe, deine Mindestwerte und deine Prioritäten werden zu Gleichungen und Nebenbedingungen, und der Solver durchsucht jeden Gegenstand, den du nicht ausgeschlossen hast, nach der besten Kombination, die er finden kann. Er berechnet eine Antwort, er generiert keine, und nirgendwo auf diesem Weg steckt ein Sprachmodell. Der Code ist Open Source, du kannst also selbst nachsehen."
 
 msgid "Is this site made with AI?"
 msgstr "Ist diese Seite mit KI gemacht?"
@@ -8662,7 +8689,7 @@ msgstr "Dieses Monster wird ignoriert: Es gibt es in dieser Spielversion nicht. 
 
 #: chardata/aim_choice.py
 msgid "Your best turn on it"
-msgstr "Deine beste Runde gegen es"
+msgstr "Deine beste Runde gegen dieses Monster"
 
 #: chardata/aim_choice.py
 msgid "Share of your HP its strongest turn takes"
@@ -8820,6 +8847,10 @@ msgstr "nächstliegend"
 msgid "Lines that matched nothing and were left out:"
 msgstr "Zeilen, die zu nichts passten und ausgelassen wurden:"
 
+#: chardata/templates/chardata/text_build.html
+msgid "This text holds a second build. Only the first one was read: paste the other one on its own to bring it in."
+msgstr "Dieser Text enthält einen zweiten Build. Nur der erste wurde gelesen: Füge den anderen einzeln ein, um ihn zu importieren."
+
 #: .\chardata\templates\chardata\text_build.html:6
 msgid "Only the first %(n)s lines were read."
 msgstr "Es wurden nur die ersten %(n)s Zeilen gelesen."
@@ -8834,7 +8865,9 @@ msgstr "Das sieht nach einem Ankama-Geschenkcode aus, nicht nach einem Build. Ge
 
 #: .\chardata\templates\chardata\solution.html:178
 msgid "\n    This is the gear you brought in, exactly as it was. Nothing here was chosen by the solver. Change any piece yourself with the add (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Add'>) buttons, or run the optimizer when you want a suggestion."
-msgstr "\n    Das ist die Ausrüstung, die du übernommen hast, genau so, wie sie war. Nichts davon hat der Solver gewählt. Ändere jedes Stück selbst mit den Hinzufügen-Schaltflächen (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Hinzufügen'>), oder starte die Optimierung, wenn du einen Vorschlag willst."
+msgstr ""
+"\n"
+"    Das ist die Ausrüstung, die du übernommen hast, genau so, wie sie war. Nichts davon hat der Solver gewählt. Ändere jedes Teil selbst mit den Hinzufügen-Schaltflächen (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Hinzufügen'>), oder starte die Optimierung, wenn du einen Vorschlag willst."
 
 #: .\chardata\templates\chardata\base.html:275
 msgid "Import a build"
@@ -8849,8 +8882,8 @@ msgid "These rolls were left out, because the item does not carry that stat:"
 msgstr "Diese Werte wurden ausgelassen, weil das Item diesen Wert nicht trägt:"
 
 #: chardata/templates/chardata/text_build.html
-msgid "These rolls were left out, because the value is too large:"
-msgstr "Diese Werte wurden ausgelassen, weil der Wert zu groß ist:"
+msgid "These rolls are too large, the pieces keep their normal ones:"
+msgstr "Diese Werte sind zu groß, die Teile behalten ihre normalen:"
 
 #: .\chardata\templates\chardata\text_build.html:104
 msgid "%(n)s scrolled"
@@ -8887,7 +8920,7 @@ msgid "DofusBook does not have these in its catalogue, so they stay here:"
 msgstr "DofusBook hat diese Gegenstände nicht im Katalog, sie bleiben hier:"
 
 msgid "DofusBook stores a scroll as 100 or nothing, so these do not travel in full:"
-msgstr "DofusBook speichert eine Scrollung als 100 oder gar nicht, diese kommen also nicht vollständig mit:"
+msgstr "DofusBook speichert eine Schriftrolle als 100 oder gar nicht, diese kommen also nicht vollständig mit:"
 
 msgid "Open on DofusBook"
 msgstr "Auf DofusBook öffnen"
@@ -9033,6 +9066,10 @@ msgid "No public build at that link."
 msgstr "Unter diesem Link gibt es keinen öffentlichen Build."
 
 #: chardata/text_build_view.py
+msgid "No build we can open at that link: it is private or was deleted. Check the link, or ask its owner to share the build."
+msgstr "Unter diesem Link gibt es keinen Build, den wir öffnen können: Er ist privat oder wurde gelöscht. Prüfe den Link oder bitte den Besitzer, den Build zu teilen."
+
+#: chardata/text_build_view.py
 msgid "That build is private. Ask its owner to share it and send you its link."
 msgstr "Dieser Build ist privat. Bitte den Besitzer, ihn zu teilen und dir den Link zu schicken."
 
@@ -9071,6 +9108,10 @@ msgstr "Wähle eine Klasse, bevor du diesen Build übernimmst."
 
 msgid "The forgemagie on these pieces does not travel yet and is left out:"
 msgstr "Die Schmiedmagie dieser Teile reist noch nicht mit und bleibt außen vor:"
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
+msgstr "<b>DofusDB.</b> Wenn Sie einen Link zu einem öffentlichen DofusDB-Build einfügen, ruft unser Server diesen Build von dofusdb.fr ab. Der Aufruf geht von unserer Adresse aus und nicht von Ihrer, trägt nichts, was Sie benennt, und liest nur."
 
 msgid "<b>DofusCreator.</b> When you paste a link to a public DofusCreator project, our server fetches that page from dofuscreator.com. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
 msgstr "<b>DofusCreator.</b> Wenn Sie einen Link zu einem öffentlichen DofusCreator-Projekt einfügen, ruft unser Server diese Seite von dofuscreator.com ab. Der Aufruf geht von unserer Adresse aus und nicht von Ihrer, trägt nichts, was Sie benennt, und liest nur."
@@ -9148,8 +9189,12 @@ msgstr "DofusBook hat kein Feld für Transzendenzrunen: Ihre Zeilen reisen in de
 msgid "Their forgemagie field cannot carry these transcendence runes, so they stay here:"
 msgstr "Deren Schmiedmagie-Feld kann diese Transzendenzrunen nicht tragen, sie bleiben hier:"
 
-msgid "The build name and the class do not travel: their link format has no room for them."
-msgstr "Der Name des Builds und die Klasse kommen nicht mit: ihr Linkformat hat dafür keinen Platz."
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Your pet travels as they list it, and what its meals gave goes into that global forgemagie."
+msgstr "Dein Vertrauter kommt so mit, wie ihr Katalog ihn führt, und was seine Mahlzeiten gebracht haben, geht in diese globale Schmiedmagie."
+
+msgid "The build name, the class and the sex do not travel: their link has no room for them."
+msgstr "Der Name des Builds, die Klasse und das Geschlecht kommen nicht mit: Ihr Link hat keinen Platz dafür."
 
 msgid "Send your build to another build site straight from the solution page, forgemagie included (Dofus 3, Touch and Retro)."
 msgstr "Schicke deinen Build direkt von der Lösungsseite an eine andere Build-Seite, Schmiedmagie inklusive (Dofus 3, Touch und Retro)."
@@ -9250,6 +9295,18 @@ msgstr "nur nach einem Nahkampf- und einem Fernkampfangriff in derselben Runde"
 msgid "no damage of its own, it raises the casts that follow"
 msgstr "kein eigener Schaden, verstärkt die folgenden Zauber"
 
+msgid "counted with the target standing in the Bellaura"
+msgstr "mit dem Ziel in der Bellaura gewertet"
+
+msgid "counted as cast through a portal"
+msgstr "als in einem Portal gewirkt gewertet"
+
+msgid "counted with the casts that follow going through a portal"
+msgstr "mit den folgenden Zaubern in einem Portal gewirkt gewertet"
+
+msgid "can only be cast once a Telefrag has been consumed"
+msgstr "erst wirkbar, nachdem ein Telefrag verbraucht wurde"
+
 msgid "no damage now, its own lands later and is counted apart"
 msgstr "jetzt kein Schaden, der eigene folgt später und wird getrennt gezählt"
 
@@ -9349,6 +9406,10 @@ msgstr "am Maximum, das eine Runde auf ein Ziel erlaubt"
 msgid "Critical failure is not counted; it only exists in Dofus Retro."
 msgstr "Kritischer Fehlschlag wird nicht mitgerechnet; es gibt ihn nur in Dofus Retro."
 
+#: chardata/spells_view.py
+msgid "The search stopped at its time limit: a better turn may exist."
+msgstr "Die Suche hat an ihrer Zeitgrenze aufgehört: Vielleicht gibt es eine bessere Runde."
+
 #: chardata/templates/chardata/about.html
 msgid "monster artwork for Dofus 3 and the Beta"
 msgstr "Illustrationen der Monster für Dofus 3 und die Beta"
@@ -9409,8 +9470,8 @@ msgstr[1] "Favoriten"
 msgctxt "counter"
 msgid "piece"
 msgid_plural "pieces"
-msgstr[0] "Stück"
-msgstr[1] "Stücke"
+msgstr[0] "Teil"
+msgstr[1] "Teile"
 
 msgctxt "counter"
 msgid "set"
@@ -9458,7 +9519,7 @@ msgstr "gibt dem Zaubernden %(ap)s AP"
 #: chardata/spells_view.py
 #, python-format
 msgid "takes %(ap)s AP from the caster on the next turn"
-msgstr "entzieht dem Zaubernden im nächsten Zug %(ap)s AP"
+msgstr "entzieht dem Zaubernden in der nächsten Runde %(ap)s AP"
 
 #: chardata/spells_view.py
 #, python-format
@@ -9481,7 +9542,11 @@ msgstr "Leben zu Beginn der Runde"
 
 #: chardata/spells_view.py
 msgid "Rage at the start of the turn"
-msgstr "Tollwut zu Beginn der Runde"
+msgstr "Wut zu Beginn der Runde"
+
+#: chardata/spells_view.py
+msgid "State at the start of the turn"
+msgstr "Zustand zu Beginn der Runde"
 
 #: chardata/spells_view.py
 #, python-format
@@ -9538,9 +9603,26 @@ msgid ""
 "Browse %(class_name)s builds shared by Dofus players: optimized equipment "
 "sets by level and build type, with full stats. Find one to start your own."
 msgstr ""
-"Durchstöbere die von Spielern geteilten %(class_name)s-Builds für Dofus: "
-"optimierte Ausrüstungs-Sets nach Stufe und Build-Typ, mit allen Werten. "
-"Finde eines als Ausgangspunkt für dein eigenes."
+"%(class_name)s-Builds von Dofus-Spielern, nach Stufe und Build-Typ, mit "
+"allen Werten. Finde einen als Ausgangspunkt für deinen eigenen."
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "%(class_name)s Builds, level %(levels)s"
+msgstr "%(class_name)s-Builds für Stufe %(levels)s"
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid ""
+"%(class_name)s builds for level %(levels)s shared by Dofus players: full "
+"equipment sets with their stats. Find one to start your own."
+msgstr ""
+"%(class_name)s-Builds für Stufe %(levels)s von Dofus-Spielern: komplette "
+"Ausrüstung mit allen Werten. Finde einen als Ausgangspunkt für deinen eigenen."
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Builds by level"
+msgstr "Builds nach Stufe"
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Builds by class"
@@ -9624,7 +9706,7 @@ msgstr "nur jedes Mal, wenn ein Telefrag erzeugt wird, solange die Wirkung des Z
 
 #: chardata/spells_view.py
 msgid "only through one of the caster's own summons the spell names, then at the start of the target's turn"
-msgstr "nur über eine der eigenen Beschwörungen des Zaubernden, die der Zauber nennt, dann zu Beginn des Zuges des Ziels"
+msgstr "nur über eine der eigenen Beschwörungen des Zaubernden, die der Zauber nennt, dann zu Beginn der Runde des Ziels"
 
 #: chardata/spells_view.py
 msgid "only if the target suffers trap damage"
@@ -9648,15 +9730,15 @@ msgstr "nur solange der Zaubernde in der Glyphenaura steht"
 
 #: chardata/spells_view.py
 msgid "at the start of the target's turn, and only if the spell is cast through a portal"
-msgstr "zu Beginn des Zuges des Ziels, und nur wenn der Zauber durch ein Portal gewirkt wird"
+msgstr "zu Beginn der Runde des Ziels, und nur wenn der Zauber durch ein Portal gewirkt wird"
 
 #: chardata/spells_view.py
 msgid "at the end of the target's turn, and only if the spell is cast through a portal"
-msgstr "am Ende des Zuges des Ziels, und nur wenn der Zauber durch ein Portal gewirkt wird"
+msgstr "am Ende der Runde des Ziels, und nur wenn der Zauber durch ein Portal gewirkt wird"
 
 #: chardata/spells_view.py
 msgid "at the end of the caster's turn, and only if the target is in line with the caster"
-msgstr "am Ende des Zuges des Zaubernden, und nur wenn das Ziel mit ihm in einer Linie steht"
+msgstr "am Ende der Runde des Zaubernden, und nur wenn das Ziel mit ihm in einer Linie steht"
 
 #: chardata/spells_view.py
 msgid "when the glyph-aura triggers, on a later turn"
@@ -9884,6 +9966,10 @@ msgid "This stat key comes more than once on the piece: the last line is kept."
 msgstr "Dieser Stat-Schlüssel kommt mehrmals auf dem Teil vor: Die letzte Zeile zählt."
 
 #: chardata/fashionista_build.py
+msgid "Smithmagic cannot reach this value on the piece: its normal roll is kept."
+msgstr "Schmiedmagie erreicht diesen Wert auf dem Teil nicht: Sein normaler Wert bleibt."
+
+#: chardata/fashionista_build.py
 msgid "This value is outside what the piece can roll: it is kept as sent."
 msgstr "Dieser Wert liegt außerhalb der möglichen Werte des Teils: Er wird so übernommen, wie er kam."
 
@@ -9906,6 +9992,22 @@ msgstr "Unbekanntes Waffenelement: Das beste Element wird gewählt."
 #: chardata/fashionista_build.py
 msgid "This game does not offer this weapon element: the best element is picked."
 msgstr "Dieses Spiel bietet dieses Waffenelement nicht an: Das beste Element wird gewählt."
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot take this rune in this game: the rune is left out."
+msgstr "Dieses Teil kann diese Rune in diesem Spiel nicht tragen: Die Rune wird weggelassen."
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot carry this exo in this game: the exo is left out."
+msgstr "Dieses Teil kann diesen Exo in diesem Spiel nicht tragen: Der Exo wird weggelassen."
+
+#: chardata/fashionista_build.py
+msgid "This game has no TemporiX mode: the field is ignored."
+msgstr "Dieses Spiel hat keinen TemporiX-Modus: Das Feld wird ignoriert."
+
+#: chardata/fashionista_build.py
+msgid "The look field takes six colors such as a1b2c3 and the slots to hide: what does not fit is ignored."
+msgstr "Das Feld look nimmt sechs Farben wie a1b2c3 und die auszublendenden Plätze: Was nicht passt, wird ignoriert."
 
 #: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
@@ -9983,7 +10085,7 @@ msgstr "Unser Klassenschlüssel oder Ankamas Klassen-ID, laut der Klassentabelle
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "the character's sex, 0 for male and 1 for female. Without it, male."
-msgstr "das Geschlecht der Figur, 0 für männlich und 1 für weiblich. Ohne es männlich."
+msgstr "das Geschlecht des Charakters, 0 für männlich und 1 für weiblich. Ohne es männlich."
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "From 1 to 200. Without it, 200."
@@ -10009,6 +10111,18 @@ msgstr "die Exos des ganzen Builds, jeweils true oder false. Bei Dofus Retro ein
 #: chardata/templates/chardata/send_a_build.html
 msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
 msgstr "pro Art neutraler Waffenzeile das Element, in das sie umgewandelt wird, auf einer Stufe, die das Spiel anbietet. Ohne Stufe strong; ein Element allein geht auch. Ohne dieses Feld wird das beste Element gewählt. Arten, Elemente und Stufen:"
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "true for a Dofus Touch build under the TemporiX rules."
+msgstr "true für einen Dofus-Touch-Build nach den TemporiX-Regeln."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "the preview's six colors, and the slots it leaves off."
+msgstr "die sechs Farben der Vorschau und die Plätze, die sie weglässt."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:"
+msgstr "Ein Teil kann auch die Ankama-ID seiner Transzendenzrune, seine Drachenrune und seinen AP-, BP- oder Reichweiten-Exo tragen:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."
@@ -10613,7 +10727,7 @@ msgstr "Oktober 2026"
 
 #: chardata/templates/chardata/changelog_content.html
 msgid "Dofus 3.7 update"
-msgstr "Dofus 3.7 Update"
+msgstr "Dofus-3.7-Update"
 
 #: chardata/templates/chardata/changelog_content.html
 msgid "Strong smithmagic potions now turn a weapon's neutral damage lines into their element at full strength, and leave its steal and heal lines as they are."
@@ -10778,6 +10892,14 @@ msgstr "Das Spiel veröffentlicht diesen Satz nicht: Die Seite nimmt %(rate)d%% 
 #: chardata/templates/chardata/solution_item.html
 msgid "Weapon element"
 msgstr "Element der Waffe"
+
+#: chardata/templates/chardata/text_build.html
+msgid "Transcendence runes read:"
+msgstr "Gelesene Transzendenzrunen:"
+
+#: chardata/templates/chardata/text_build.html
+msgid "Also read from the text:"
+msgstr "Außerdem aus dem Text gelesen:"
 
 #: chardata/templates/chardata/text_build.html
 msgid "Dracorunes read from the link:"
@@ -10994,11 +11116,11 @@ msgstr "Höchstens %(gap)s %% vom besten entfernt, kein Beweis"
 
 #: chardata/manage_account_view.py
 msgid "Too many address changes requested. Try again in an hour."
-msgstr "Zu viele Adressänderungen angefordert. Bitte versuchen Sie es in einer Stunde erneut."
+msgstr "Zu viele Adressänderungen angefordert. Bitte versuche es in einer Stunde erneut."
 
 #: chardata/manage_account_view.py
 msgid "Confirm your new email address for The Dofus Fashionista"
-msgstr "Bestätigen Sie Ihre neue E-Mail-Adresse für Dofus Fashionista"
+msgstr "Bestätige deine neue E-Mail-Adresse für Dofus Fashionista"
 
 #: chardata/manage_account_view.py
 #, python-brace-format
@@ -11008,27 +11130,27 @@ msgid ""
 "\n"
 "If you did not ask for this, just ignore this email."
 msgstr ""
-"Bitte klicken Sie auf den folgenden Link, um diese Adresse für das Konto {username} bei Dofus Fashionista zu verwenden. Der Link ist einen Tag lang gültig.\n"
+"Bitte klicke auf den folgenden Link, um diese Adresse für das Konto {username} bei Dofus Fashionista zu verwenden. Der Link ist einen Tag lang gültig.\n"
 "{link}\n"
 "\n"
-"Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail einfach."
+"Wenn du das nicht angefordert hast, ignoriere diese E-Mail einfach."
 
 #: chardata/manage_account_view.py
 msgid "The confirmation email could not be sent. Try again later."
-msgstr "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut."
+msgstr "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es später erneut."
 
 #: chardata/manage_account_view.py
 #, python-format
 msgid "We have sent a link to %(address)s. Your email address changes when you open it."
-msgstr "Wir haben einen Link an %(address)s gesendet. Ihre E-Mail-Adresse ändert sich, sobald Sie ihn öffnen."
+msgstr "Wir haben einen Link an %(address)s gesendet. Deine E-Mail-Adresse ändert sich, sobald du ihn öffnest."
 
 #: chardata/manage_account_view.py
 msgid "Your email address was changed on The Dofus Fashionista"
-msgstr "Ihre E-Mail-Adresse wurde bei Dofus Fashionista geändert"
+msgstr "Deine E-Mail-Adresse wurde bei Dofus Fashionista geändert"
 
 #: chardata/manage_account_view.py
 msgid "The email address of your account on The Dofus Fashionista has just been changed. If this was not you, reply to this email."
-msgstr "Die E-Mail-Adresse Ihres Kontos bei Dofus Fashionista wurde soeben geändert. Falls Sie das nicht waren, antworten Sie auf diese E-Mail."
+msgstr "Die E-Mail-Adresse deines Kontos bei Dofus Fashionista wurde soeben geändert. Falls du das nicht warst, antworte auf diese E-Mail."
 
 #: chardata/templates/chardata/email_change_result.html
 msgid "Email address"
@@ -11036,15 +11158,15 @@ msgstr "E-Mail-Adresse"
 
 #: chardata/templates/chardata/email_change_result.html
 msgid "Your new email address is now active."
-msgstr "Ihre neue E-Mail-Adresse ist jetzt aktiv."
+msgstr "Deine neue E-Mail-Adresse ist jetzt aktiv."
 
 #: chardata/templates/chardata/email_change_result.html
 msgid "This link has expired or was already used. Save the address again on your account page to get a new one."
-msgstr "Dieser Link ist abgelaufen oder wurde bereits verwendet. Speichern Sie die Adresse erneut auf Ihrer Kontoseite, um einen neuen zu erhalten."
+msgstr "Dieser Link ist abgelaufen oder wurde bereits verwendet. Speichere die Adresse erneut auf deiner Kontoseite, um einen neuen zu erhalten."
 
 #: chardata/manage_account_view.py
 msgid "This alias is already taken. Choose another one."
-msgstr "Dieses Pseudonym ist bereits vergeben. Bitte wählen Sie ein anderes."
+msgstr "Dieses Pseudonym ist bereits vergeben. Bitte wähle ein anderes."
 
 #: chardata/manage_account_view.py
 msgid "An alias cannot be an email address."
@@ -11061,7 +11183,7 @@ msgstr "Diese Adresse verwenden"
 
 #: chardata/templates/chardata/email_change_result.html
 msgid "This address already belongs to another account. Use another address, or recover the password of that account."
-msgstr "Diese Adresse gehört bereits zu einem anderen Konto. Verwenden Sie eine andere Adresse oder stellen Sie das Passwort dieses Kontos wieder her."
+msgstr "Diese Adresse gehört bereits zu einem anderen Konto. Verwende eine andere Adresse oder stelle das Passwort dieses Kontos wieder her."
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "The solver is busy"
@@ -11073,7 +11195,7 @@ msgstr "Zu viele Suchläufe"
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "You started a lot of searches in a short time. Please wait a few minutes before trying again."
-msgstr "Sie haben in kurzer Zeit viele Suchläufe gestartet. Bitte warten Sie einige Minuten, bevor Sie es erneut versuchen."
+msgstr "Du hast in kurzer Zeit viele Suchläufe gestartet. Bitte warte einige Minuten, bevor du es erneut versuchst."
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "Many builds are being solved right now. This page tries again by itself in a few seconds."
@@ -11081,7 +11203,7 @@ msgstr "Zurzeit werden viele Builds berechnet. Diese Seite versucht es in einige
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "Many builds are being solved right now. Please try again in a few seconds."
-msgstr "Zurzeit werden viele Builds berechnet. Bitte versuchen Sie es in einigen Sekunden erneut."
+msgstr "Zurzeit werden viele Builds berechnet. Bitte versuche es in einigen Sekunden erneut."
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "Try again"
@@ -11089,20 +11211,20 @@ msgstr "Erneut versuchen"
 
 #: chardata/templates/chardata/solver_busy.html
 msgid "Back to your build"
-msgstr "Zurück zu Ihrem Build"
+msgstr "Zurück zu deinem Build"
 
 #: fashionsite/chardata/comment_view.py
 msgid "You are posting comments too fast. Please try again in a few minutes."
-msgstr "Sie veröffentlichen Kommentare zu schnell. Bitte versuchen Sie es in einigen Minuten erneut."
+msgstr "Du veröffentlichst Kommentare zu schnell. Bitte versuche es in einigen Minuten erneut."
 
 #: fashionsite/chardata/login_view.py
 #, python-format
 msgid "Your password must have at least %(count)s characters."
-msgstr "Ihr Passwort muss mindestens %(count)s Zeichen lang sein."
+msgstr "Dein Passwort muss mindestens %(count)s Zeichen lang sein."
 
 #: fashionsite/chardata/templates/chardata/load_projects.html
 msgid "You have created too many builds for now. Please try again later or log in."
-msgstr "Sie haben vorerst zu viele Builds erstellt. Bitte versuchen Sie es später erneut oder melden Sie sich an."
+msgstr "Du hast vorerst zu viele Builds erstellt. Bitte versuche es später erneut oder melde dich an."
 
 #: chardata/templates/chardata/manage_account.html
 msgid "Danger zone"
@@ -11110,7 +11232,7 @@ msgstr "Gefahrenbereich"
 
 #: chardata/templates/chardata/manage_account.html
 msgid "Deleting your account removes your builds, including the shared ones, your comments, your votes and your settings. This cannot be undone. Copies other players made of your builds stay with them."
-msgstr "Wenn Sie Ihr Konto löschen, werden Ihre Builds einschließlich der geteilten, Ihre Kommentare, Ihre Bewertungen und Ihre Einstellungen entfernt. Das lässt sich nicht rückgängig machen. Kopien, die andere Spieler von Ihren Builds angelegt haben, bleiben bei ihnen."
+msgstr "Wenn du dein Konto löschst, werden deine Builds einschließlich der geteilten, deine Kommentare, deine Bewertungen und deine Einstellungen entfernt. Das lässt sich nicht rückgängig machen. Kopien, die andere Spieler von deinen Builds angelegt haben, bleiben bei ihnen."
 
 #: chardata/templates/chardata/manage_account.html
 msgid "Email me the deletion link"
@@ -11118,7 +11240,7 @@ msgstr "Löschlink per E-Mail an mich senden"
 
 #: chardata/templates/chardata/manage_account.html
 msgid "No access to that mailbox? Confirm with your password instead."
-msgstr "Kein Zugriff auf dieses Postfach? Bestätigen Sie stattdessen mit Ihrem Passwort."
+msgstr "Kein Zugriff auf dieses Postfach? Bestätige stattdessen mit deinem Passwort."
 
 #: chardata/templates/chardata/manage_account.html
 msgid "Continue with my password"
@@ -11126,7 +11248,7 @@ msgstr "Mit meinem Passwort fortfahren"
 
 #: chardata/templates/chardata/manage_account.html
 msgid "If your address no longer works, save a new one above, then come back a day later."
-msgstr "Wenn Ihre Adresse nicht mehr funktioniert, speichern Sie oben eine neue und kommen Sie einen Tag später wieder."
+msgstr "Wenn deine Adresse nicht mehr funktioniert, speichere oben eine neue und komm einen Tag später wieder."
 
 #: chardata/templates/chardata/manage_account.html
 msgid "This is an administrator account. It cannot be deleted this way."
@@ -11134,7 +11256,7 @@ msgstr "Dies ist ein Administratorkonto. Es kann auf diesem Weg nicht gelöscht 
 
 #: chardata/templates/chardata/account_deletion_confirm.html
 msgid "Delete your account"
-msgstr "Ihr Konto löschen"
+msgstr "Dein Konto löschen"
 
 #: chardata/templates/chardata/account_deletion_confirm.html
 #, python-format
@@ -11148,7 +11270,7 @@ msgstr "Zu entfernende Builds: %(builds)s"
 
 #: chardata/templates/chardata/account_deletion_confirm.html
 msgid "Links to your shared builds will stop working. Your comments, votes and settings will be removed too."
-msgstr "Links zu Ihren geteilten Builds funktionieren dann nicht mehr. Ihre Kommentare, Bewertungen und Einstellungen werden ebenfalls entfernt."
+msgstr "Links zu deinen geteilten Builds funktionieren dann nicht mehr. Deine Kommentare, Bewertungen und Einstellungen werden ebenfalls entfernt."
 
 #: chardata/templates/chardata/account_deletion_confirm.html
 msgid "I understand that this cannot be undone"
@@ -11160,48 +11282,48 @@ msgstr "Mein Konto löschen"
 
 #: chardata/templates/chardata/account_deletion_confirm.html
 msgid "Tick the box to confirm."
-msgstr "Setzen Sie das Häkchen, um zu bestätigen."
+msgstr "Setze das Häkchen, um zu bestätigen."
 
 #: chardata/templates/chardata/account_deletion_result.html
 #, python-format
 msgid "We have sent a link to %(address)s. Open it within one hour to delete your account. If this address no longer works, go back to your account page."
-msgstr "Wir haben einen Link an %(address)s gesendet. Öffnen Sie ihn innerhalb einer Stunde, um Ihr Konto zu löschen. Wenn diese Adresse nicht mehr funktioniert, gehen Sie zurück zu Ihrer Kontoseite."
+msgstr "Wir haben einen Link an %(address)s gesendet. Öffne ihn innerhalb einer Stunde, um dein Konto zu löschen. Wenn diese Adresse nicht mehr funktioniert, geh zurück zu deiner Kontoseite."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "Your account and your builds are deleted. If you sign in with Google again, a new empty account is created."
-msgstr "Ihr Konto und Ihre Builds wurden gelöscht. Wenn Sie sich erneut mit Google anmelden, wird ein neues, leeres Konto angelegt."
+msgstr "Dein Konto und deine Builds wurden gelöscht. Wenn du dich erneut mit Google anmeldest, wird ein neues, leeres Konto angelegt."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "Your account and your builds are deleted, and you are signed out. If you sign in with Google again, a new empty account is created."
-msgstr "Ihr Konto und Ihre Builds wurden gelöscht und Sie wurden abgemeldet. Wenn Sie sich erneut mit Google anmelden, wird ein neues, leeres Konto angelegt."
+msgstr "Dein Konto und deine Builds wurden gelöscht und du wurdest abgemeldet. Wenn du dich erneut mit Google anmeldest, wird ein neues, leeres Konto angelegt."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "This link has expired or was already used. Ask for a new one on your account page."
-msgstr "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordern Sie auf Ihrer Kontoseite einen neuen an."
+msgstr "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordere auf deiner Kontoseite einen neuen an."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "Too many deletion requests. Try again in an hour."
-msgstr "Zu viele Löschanfragen. Bitte versuchen Sie es in einer Stunde erneut."
+msgstr "Zu viele Löschanfragen. Bitte versuche es in einer Stunde erneut."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "The email address of this account changed less than a day ago. For your safety, try again once a full day has passed."
-msgstr "Die E-Mail-Adresse dieses Kontos wurde vor weniger als einem Tag geändert. Zu Ihrer Sicherheit versuchen Sie es erneut, sobald ein ganzer Tag vergangen ist."
+msgstr "Die E-Mail-Adresse dieses Kontos wurde vor weniger als einem Tag geändert. Zu deiner Sicherheit versuche es erneut, sobald ein ganzer Tag vergangen ist."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "This account has no email address. Save one on your account page, then come back a day later."
-msgstr "Dieses Konto hat keine E-Mail-Adresse. Speichern Sie auf Ihrer Kontoseite eine und kommen Sie einen Tag später wieder."
+msgstr "Dieses Konto hat keine E-Mail-Adresse. Speichere auf deiner Kontoseite eine und komm einen Tag später wieder."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "This password does not match your account."
-msgstr "Dieses Passwort passt nicht zu Ihrem Konto."
+msgstr "Dieses Passwort passt nicht zu deinem Konto."
 
 #: chardata/templates/chardata/account_deletion_result.html
 msgid "The deletion could not be completed. Your account was not changed. Try again later."
-msgstr "Die Löschung konnte nicht abgeschlossen werden. Ihr Konto wurde nicht verändert. Bitte versuchen Sie es später erneut."
+msgstr "Die Löschung konnte nicht abgeschlossen werden. Dein Konto wurde nicht verändert. Bitte versuche es später erneut."
 
 #: chardata/manage_account_view.py
 msgid "Confirm the deletion of your account on The Dofus Fashionista"
-msgstr "Bestätigen Sie die Löschung Ihres Kontos bei Dofus Fashionista"
+msgstr "Bestätige die Löschung deines Kontos bei Dofus Fashionista"
 
 #: chardata/manage_account_view.py
 #, python-brace-format
@@ -11212,20 +11334,20 @@ msgid ""
 "\n"
 "If you did not ask for this, ignore this email: nothing changes without that button. Someone else may be signed in to your account."
 msgstr ""
-"Sie haben die Löschung des Kontos {account} bei Dofus Fashionista angefordert. Ihre Builds, Kommentare, Bewertungen und Einstellungen würden endgültig entfernt.\n"
-"Um fortzufahren, öffnen Sie den Link unten und klicken Sie auf der Seite auf die Schaltfläche. Der Link ist eine Stunde lang gültig.\n"
+"Du hast die Löschung des Kontos {account} bei Dofus Fashionista angefordert. Deine Builds, Kommentare, Bewertungen und Einstellungen würden endgültig entfernt.\n"
+"Um fortzufahren, öffne den Link unten und klicke auf der Seite auf die Schaltfläche. Der Link ist eine Stunde lang gültig.\n"
 "{link}\n"
 "\n"
-"Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail: Ohne diese Schaltfläche ändert sich nichts. Möglicherweise ist eine andere Person in Ihrem Konto angemeldet."
+"Wenn du das nicht angefordert hast, ignoriere diese E-Mail: Ohne diese Schaltfläche ändert sich nichts. Möglicherweise ist eine andere Person in deinem Konto angemeldet."
 
 #: chardata/manage_account_view.py
 msgid "Your account on The Dofus Fashionista was deleted"
-msgstr "Ihr Konto bei Dofus Fashionista wurde gelöscht"
+msgstr "Dein Konto bei Dofus Fashionista wurde gelöscht"
 
 #: chardata/manage_account_view.py
 #, python-brace-format
 msgid "The account {account} on The Dofus Fashionista and its builds have been deleted. It cannot be restored. If this was not you, reply to this email."
-msgstr "Das Konto {account} bei Dofus Fashionista und seine Builds wurden gelöscht. Es lässt sich nicht wiederherstellen. Wenn Sie das nicht waren, antworten Sie auf diese E-Mail."
+msgstr "Das Konto {account} bei Dofus Fashionista und seine Builds wurden gelöscht. Es lässt sich nicht wiederherstellen. Wenn du das nicht warst, antworte auf diese E-Mail."
 
 #: chardata/templates/chardata/privacy.html
 msgid "You can view and edit your builds at any time while logged in, and you can delete your account and associated data from your account page. Depending on where you live, you may have rights to access, correct, delete or object to the processing of your personal data. You can also control advertising cookies through the consent message and through your Google Ad settings."
@@ -11270,7 +11392,7 @@ msgstr "Teile mit einer Drachenrune"
 
 #: chardata/templates/chardata/dracorune_option.html
 msgid "A Dracorune moves the stats of a piece to another element or to Power. Allow some and the solver gives them to the pieces where they help most, never more than this number."
-msgstr "Eine Drachenrune verschiebt die Werte eines Teils auf ein anderes Element oder auf Kraft. Erlaube ein paar davon: Der Solver gibt sie den Teilen, bei denen sie am meisten bringen, höchstens in dieser Anzahl."
+msgstr "Eine Drachenrune verschiebt die Werte eines Teils auf ein anderes Element oder auf Schlagkraft. Erlaube ein paar davon: Der Solver gibt sie den Teilen, bei denen sie am meisten bringen, höchstens in dieser Anzahl."
 
 #: chardata/templates/chardata/dracorune_option.html
 msgid "Locked pieces keep their Dracorune, even above this number."
@@ -11631,7 +11753,7 @@ msgstr "Die Karte ist noch nicht fertig, versuch es gleich noch einmal."
 #: chardata/templates/chardata/solution.html
 #, python-format
 msgid "Click \"%(button)s\" first, then reload this page: only a shared build has a card."
-msgstr "Klick zuerst auf „%(button)s“ und lade die Seite neu: Nur ein geteiltes Build hat eine Karte."
+msgstr "Klick zuerst auf „%(button)s“ und lade die Seite neu: Nur ein geteilter Build hat eine Karte."
 
 #: chardata/templates/chardata/supporters.html
 #: chardata/templates/chardata/support.html
@@ -11719,8 +11841,225 @@ msgstr "Deine Builds auf %(game)s"
 msgid "Not counted, the cards in hand are random: %(spells)s."
 msgstr "Nicht mitgerechnet, die Karten auf der Hand sind zufällig: %(spells)s."
 
+msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
+msgstr "Nicht mitgerechnet, die AP, die ein Zauber zurückgibt, wenn er auch das Häschen oder die Alchemistische Phiole trifft."
+
+msgid "Not counted, the AP a spell gives when it makes a Telefrag."
+msgstr "Nicht mitgerechnet, die AP, die ein Zauber gibt, wenn er einen Telefrag erzeugt."
+
+msgid "Still locked, but this piece is no longer in the game: the optimizer ignores this lock."
+msgstr "Weiterhin gesperrt, aber dieses Teil gibt es im Spiel nicht mehr: Der Optimierer ignoriert diese Sperre."
+
+msgid "Damage taken from its best turn"
+msgstr "Erlittener Schaden in seiner besten Runde"
+
+msgid "Turns to defeat it"
+msgstr "Runden, um es zu besiegen"
+
+msgid "Turns to be defeated"
+msgstr "Runden bis zur eigenen Niederlage"
+
+#, python-format
+msgid "%(share)s%% of HP"
+msgstr "%(share)s %% der LP"
+
+msgid "only when an enemy sets off the trap, then on a later turn"
+msgstr "nur wenn ein Gegner die Falle auslöst, dann in einer späteren Runde"
+
+#, python-format
+msgid "%% base damage of the weapon"
+msgstr "%% Grundschaden der Waffe"
+
+msgid "Duration"
+msgstr "Dauer"
+
+msgid "The site has no monster spells for this version of the game, so this monster's turn on you is not shown."
+msgstr "Die Website hat für diese Version des Spiels keine Monsterzauber, daher wird die Runde dieses Monsters gegen dich nicht angezeigt."
+
+msgid "The defensive turn adds the HP and the shield points a set gives itself in one turn."
+msgstr "Die Verteidigungsrunde zählt die LP und die Schildpunkte zusammen, die sich ein Set in einer Runde selbst gibt."
+
+msgid "The defensive turn is the HP a set gives itself in one turn."
+msgstr "Die Verteidigungsrunde zählt die LP, die sich ein Set in einer Runde selbst zurückgibt."
+
+msgid "This turn could not be computed just now. Try again in a few minutes."
+msgstr "Diese Runde konnte gerade nicht berechnet werden. Versuch es in ein paar Minuten noch einmal."
+
+msgid "Some of these turns could not be computed just now. Try again in a few minutes."
+msgstr "Einige dieser Runden konnten gerade nicht berechnet werden. Versuch es in ein paar Minuten noch einmal."
+
+#, python-format
+msgid "You already have a build on %(version)s"
+msgstr "Du hast bereits einen Build in %(version)s"
+
+#, python-format
+msgid "Without an account, the site keeps one build per version. Nothing was replaced: <b>%(name)s</b> is still there. Log in to keep it on your account and make others."
+msgstr "Ohne Konto behält die Seite einen Build pro Version. Es wurde nichts ersetzt: <b>%(name)s</b> ist noch da. Melde dich an, um ihn in deinem Konto zu behalten und weitere zu erstellen."
+
+msgid "Open my build"
+msgstr "Meinen Build öffnen"
+
+msgid "If you replace it, you will not find it again."
+msgstr "Wenn du ihn ersetzt, findest du ihn nicht wieder."
+
+msgid "Replace it with the new build"
+msgstr "Durch den neuen Build ersetzen"
+
+#: chardata/templates/chardata/text_build.html
+msgid "Scrolls not given: every characteristic is fully scrolled, as on a new build."
+msgstr "Schriftrollen nicht angegeben: Jede Eigenschaft ist voll mit Schriftrollen gesteigert, wie bei einem neuen Build."
+
+#: chardata/templates/chardata/text_build.html
+#, python-format
+msgid "Scrolls not given for %(stats)s: fully scrolled, as on a new build."
+msgstr "Schriftrollen nicht angegeben für %(stats)s: voll gesteigert, wie bei einem neuen Build."
+
+msgid "Open a build exported as JSON"
+msgstr "Als JSON exportierten Build öffnen"
+
+#: chardata/templates/chardata/load_projects.html
+#, python-format
+msgid "If you have an account, <a href=\"%(login_link)s\">log in</a> to find its builds."
+msgstr "Wenn du ein Konto hast, <a href=\"%(login_link)s\">melde dich an</a>, um seine Builds zu finden."
+
+msgid "Private for now: this build becomes public the first time you change its gear or search again."
+msgstr "Vorerst privat: Dieser Build wird öffentlich, sobald du seine Ausrüstung änderst oder erneut suchst."
+
+msgid "Keep it private"
+msgstr "Privat lassen"
+
+msgid "This page was open for too long"
+msgstr "Diese Seite war zu lange offen"
+
+msgid "Nothing was saved yet. What you filled in is still here: send it again."
+msgstr "Noch ist nichts gespeichert. Was du ausgefüllt hast, ist noch da: Sende es erneut."
+
+msgid "Send it again"
+msgstr "Erneut senden"
+
+msgid "Nothing was saved. Open the page again, then redo the last step."
+msgstr "Es wurde nichts gespeichert. Öffne die Seite erneut und wiederhole den letzten Schritt."
+
+msgid "Open the page again"
+msgstr "Seite erneut öffnen"
+
+msgid "If this page comes back, your browser refuses the cookies of the site: allow them, then try again."
+msgstr "Wenn diese Seite wiederkommt, lehnt dein Browser die Cookies der Website ab: Erlaube sie und versuche es erneut."
+
+msgid "This page was open for too long. Try again."
+msgstr "Diese Seite war zu lange offen. Versuche es erneut."
+
+msgid "This build does not belong to the account you are logged in with."
+msgstr "Dieser Build gehört nicht zu dem Konto, mit dem du angemeldet bist."
+
+msgid "If it is yours, log in: this page opens again right after."
+msgstr "Wenn er dir gehört, melde dich an: Diese Seite öffnet sich gleich danach wieder."
+
+msgid "Continue to the page you asked for"
+msgstr "Weiter zur gewünschten Seite"
+
+msgid "This request did not go through"
+msgstr "Diese Anfrage ist fehlgeschlagen"
+
+msgid "What you sent is too large for the site. Shorten it, then send it again."
+msgstr "Was du gesendet hast, ist zu groß für die Website. Kürze es und sende es erneut."
+
+msgid "This address only answers a button of the site: it does not open on its own."
+msgstr "Diese Adresse antwortet nur auf eine Schaltfläche der Website: Sie lässt sich nicht direkt öffnen."
+
+msgid "The site could not read this request."
+msgstr "Die Website konnte diese Anfrage nicht lesen."
+
+msgid "Nothing was saved. Go back with your browser: what you filled in may still be there."
+msgstr "Es wurde nichts gespeichert. Geh mit deinem Browser zurück: Was du ausgefüllt hast, ist vielleicht noch da."
+
+#, python-format
+msgid "%(name)s is no longer locked, this build cannot wear it: %(reasons)s"
+msgstr "%(name)s ist nicht mehr gesperrt, dieser Build kann diesen Gegenstand nicht tragen: %(reasons)s"
+
+msgid "Unlock and search again"
+msgstr "Entsperren und neu suchen"
+
+msgid "You are offline: nothing was sent, and what you typed is still here. Try again once the connection is back."
+msgstr "Du bist offline: Es wurde nichts gesendet, und deine Eingaben sind noch da. Versuche es erneut, sobald die Verbindung wieder da ist."
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(name)s: Dofus monster, level %(level)s."
+msgstr "%(name)s: Dofus-Monster, Stufe %(level)s."
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(name)s: Dofus monster."
+msgstr "%(name)s: Dofus-Monster."
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "Weakness: %(element)s."
+msgstr "Schwäche: %(element)s."
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "Drops: %(drops)s."
+msgstr "Drops: %(drops)s."
+
+#: .\chardata\encyclopedia_view.py
+msgid "Its resistances and drop rates."
+msgstr "Mit Resistenzen und Drop-Raten."
+
+#: .\chardata\encyclopedia_view.py
+msgid "See the spells it casts."
+msgstr "Sieh dir an, welche Zauber es wirkt."
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."
 
 #~ msgid "the exos of the whole build, each true or false. A missing field or key means no exo. Dofus Retro has none and leaves them out."
 #~ msgstr "die Exos des ganzen Builds, jeweils true oder false. Fehlt das Feld oder ein Schlüssel, gibt es kein Exo. Dofus Retro hat keine und lässt sie weg."
+
+#, python-format
+msgid "%(difference)s in all"
+msgstr "%(difference)s insgesamt"
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(type)s, level %(level)s"
+msgstr "%(type)s, Stufe %(level)s"
+
+#, python-format
+msgid "%(counter)s shield point"
+msgid_plural "%(counter)s shield points"
+msgstr[0] "%(counter)s Schildpunkt"
+msgstr[1] "%(counter)s Schildpunkte"
+
+#, python-format
+msgid "%(value)s parry"
+msgstr "%(value)s Ausweichen"
+
+#, python-format
+msgid "%(value)s%% damage taken"
+msgstr "%(value)s %% erlittener Schaden"
+
+#, python-format
+msgid "heals %(value)s%% of the damage taken"
+msgstr "heilt %(value)s %% des erlittenen Schadens"
+
+#, python-format
+msgid "%(value)s%% final healing"
+msgstr "%(value)s %% Endheilung"
+
+#, python-format
+msgid "Turn %(first)s: %(amount)s"
+msgstr "Runde %(first)s: %(amount)s"
+
+#, python-format
+msgid "Turns %(first)s to %(last)s: %(amount)s"
+msgstr "Runden %(first)s bis %(last)s: %(amount)s"
+
+#, python-format
+msgid "Every %(every)s turns from turn %(first)s: %(amount)s"
+msgstr "Alle %(every)s Runden ab Runde %(first)s: %(amount)s"
+
+#, python-format
+msgid "Other amounts depend on the fight: %(items)s."
+msgstr "Andere Werte hängen vom Kampf ab: %(items)s."

@@ -193,7 +193,7 @@ msgstr "Niv."
 
 #: .\chardata\static\chardata\login.js:13
 msgid "The username and password entered do not match."
-msgstr "Nom de compte ou mot de passe incorrect."
+msgstr "Nom d’utilisateur ou mot de passe incorrect."
 
 #: .\chardata\static\chardata\login.js:15
 msgid "Confirm your email to log in."
@@ -213,7 +213,7 @@ msgstr "Ton mot de passe est incorrect. Essaie à nouveau."
 
 #: .\chardata\static\chardata\login.js:47
 msgid "This username is already in use."
-msgstr "Ce nom de compte est déjà utilisé."
+msgstr "Ce nom d’utilisateur est déjà utilisé."
 
 #: .\chardata\static\chardata\login.js:63
 msgid "The passwords don't match. Please try again."
@@ -221,15 +221,15 @@ msgstr "Les mots de passe ne correspondent pas, recommence."
 
 #: .\chardata\static\chardata\login.js:81
 msgid "You need to enter a valid username."
-msgstr "Entrer un nom de compte valide."
+msgstr "Entre un nom d’utilisateur valide."
 
 #: .\chardata\static\chardata\login.js:87
 msgid "You need to enter a password."
-msgstr "Entrer un mot de passe."
+msgstr "Entre un mot de passe."
 
 #: .\chardata\static\chardata\login.js:93
 msgid "You need to enter a valid email."
-msgstr "Entrer un email valide."
+msgstr "Entre un email valide."
 
 #: .\chardata\static\chardata\options.js:139
 msgid "You need to be a higher level to equip this Dofus"
@@ -352,7 +352,7 @@ msgstr "Cet item n'existe plus"
 #: .\chardata\static\chardata\solution_popup.js:467
 #: .\chardata\static\chardata\solution_popup.js:476
 msgid "Violates %(item)s's condition:"
-msgstr "Va à l'encontre des conditions de %(item)s:"
+msgstr "Va à l'encontre des conditions de %(item)s :"
 
 #: .\chardata\static\chardata\solution_popup.js:450
 msgid "%(item)s is already equipped"
@@ -463,6 +463,8 @@ msgstr[1] "%(count)s items interdits"
 msgid "You can forbid at most %(count)s resources."
 msgstr "Tu peux interdire %(count)s ressources au maximum."
 
+#: chardata/static/chardata/setup.js
+#: chardata/static/chardata/solution_popup.js
 #: chardata/static/chardata/stateengine.js
 msgid "The changes could not be saved. Try again."
 msgstr "Les changements n’ont pas pu être enregistrés. Réessaie."
@@ -878,3 +880,9 @@ msgstr "Ton navigateur n'a pas permis à cette page de supprimer le réglage."
 #, python-format
 msgid "Your password must have at least %(count)s characters."
 msgstr "Ton mot de passe doit contenir au moins %(count)s caractères."
+
+msgid "The item list could not be loaded. Try again in a moment."
+msgstr "La liste des items n'a pas pu être chargée. Réessaie dans un instant."
+
+msgid "Try again"
+msgstr "Réessayer"

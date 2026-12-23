@@ -3370,24 +3370,6 @@ msgstr ""
 msgid "pieces"
 msgstr ""
 
-#: .\chardata\templates\chardata\encyclopedia_monster.html:8
-#: .\chardata\templates\chardata\encyclopedia_monster.html:14
-#, python-format
-msgid ""
-"Dofus monster page for %(monster_name)s: the spells it casts, the resources "
-"and items it drops, and their drop rates for this game version."
-msgstr ""
-"Dofus monster page for %(monster_name)s: the spells it casts, the resources "
-"and items it drops, and their drop rates for this game version."
-
-#: .\chardata\templates\chardata\encyclopedia_monster.html:8
-#: .\chardata\templates\chardata\encyclopedia_monster.html:14
-#, python-format
-msgid ""
-"Dofus monster drops for %(monster_name)s: resources, items and drop rates "
-"for this game version."
-msgstr ""
-
 #: .\chardata\templates\chardata\encyclopedia_monsters.html:7
 msgid ""
 "Browse Dofus monsters, their drops and the resources or items they provide "
@@ -3721,7 +3703,7 @@ msgstr ""
 
 #: .\chardata\templates\chardata\guides.html:7
 #, python-format
-msgid "Plain-language guides to building characters in Dofus: how to make your first set, how the optimizer works, what every stat is worth, and the differences between %(version_names)s."
+msgid "Dofus build guides: your first set, the optimizer, what each stat is worth and how %(version_names)s differ."
 msgstr ""
 
 #: .\chardata\templates\chardata\guides.html:34
@@ -3952,6 +3934,30 @@ msgstr ""
 #: .\chardata\templates\chardata\language-selector.html:39
 #: .\chardata\templates\chardata\manage_account.html:62
 msgid "German"
+msgstr ""
+
+#: chardata/templates/chardata/about.html
+msgid ""
+"What The Dofus Fashionista is, how it works out a set from your class, "
+"level and goals, where the site comes from, and its public API."
+msgstr ""
+
+#: chardata/templates/chardata/contacts.html
+msgid ""
+"Report a problem, suggest a feature or ask a question about The Dofus "
+"Fashionista, with a message or on Discord."
+msgstr ""
+
+#: chardata/templates/chardata/support.html
+msgid ""
+"The Dofus Fashionista is free. You can help by sharing your builds, "
+"commenting on others, reporting bugs or making a donation."
+msgstr ""
+
+#: chardata/templates/chardata/license.html
+msgid ""
+"The open source code of The Dofus Fashionista, who owns the game images it "
+"shows, and the software the site is built with."
 msgstr ""
 
 #: .\chardata\templates\chardata\license.html:6
@@ -5035,9 +5041,7 @@ msgid ""
 msgstr ""
 
 #: .\chardata\templates\chardata\shared_builds.html:9
-msgid ""
-"Browse community Dofus builds shared by players: optimized equipment sets by "
-"class and level, with full stats. Find inspiration and build your own."
+msgid "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own."
 msgstr ""
 
 #: .\chardata\templates\chardata\shared_builds.html:22
@@ -5215,6 +5219,14 @@ msgstr ""
 #: .\chardata\templates\chardata\shared_builds.html:321
 #: .\chardata\templates\chardata\shared_builds.html:324
 msgid "Last"
+msgstr ""
+
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared, so there may be more builds than the ones listed. Reload the page in a moment to see them."
+msgstr ""
+
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared. Reload the page in a moment to see its builds."
 msgstr ""
 
 #: .\chardata\templates\chardata\shared_builds.html:330
@@ -6435,6 +6447,22 @@ msgstr ""
 msgid "Could not save"
 msgstr ""
 
+#: chardata/templates/chardata/workshop.html
+msgid "Not saved: {names}"
+msgstr ""
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site did not answer correctly."
+msgstr ""
+
+#: chardata/templates/chardata/workshop.html
+msgid "Your session has ended. Log in again, then try again."
+msgstr ""
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site refused this change."
+msgstr ""
+
 #: .\chardata\templates\chardata\workshop.html:117
 msgid "Still missing: {count}"
 msgstr ""
@@ -6621,7 +6649,7 @@ msgstr "Best element"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr ""
+msgstr "build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -7247,6 +7275,10 @@ msgstr ""
 
 #: chardata/spells_view.py
 msgid "Rage at the start of the turn"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "State at the start of the turn"
 msgstr ""
 
 #: chardata/spells_view.py
@@ -7883,6 +7915,10 @@ msgstr ""
 msgid "Lines that matched nothing and were left out:"
 msgstr ""
 
+#: chardata/templates/chardata/text_build.html
+msgid "This text holds a second build. Only the first one was read: paste the other one on its own to bring it in."
+msgstr ""
+
 #: .\chardata\templates\chardata\text_build.html:6
 msgid "Only the first %(n)s lines were read."
 msgstr ""
@@ -7912,7 +7948,7 @@ msgid "These rolls were left out, because the item does not carry that stat:"
 msgstr ""
 
 #: chardata/templates/chardata/text_build.html
-msgid "These rolls were left out, because the value is too large:"
+msgid "These rolls are too large, the pieces keep their normal ones:"
 msgstr ""
 
 #: .\chardata\templates\chardata\text_build.html:104
@@ -8096,6 +8132,10 @@ msgid "No public build at that link."
 msgstr ""
 
 #: chardata/text_build_view.py
+msgid "No build we can open at that link: it is private or was deleted. Check the link, or ask its owner to share the build."
+msgstr ""
+
+#: chardata/text_build_view.py
 msgid "That build is private. Ask its owner to share it and send you its link."
 msgstr ""
 
@@ -8133,6 +8173,10 @@ msgid "Choose a class before bringing this build in."
 msgstr ""
 
 msgid "The forgemagie on these pieces does not travel yet and is left out:"
+msgstr ""
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
 msgstr ""
 
 msgid "<b>DofusCreator.</b> When you paste a link to a public DofusCreator project, our server fetches that page from dofuscreator.com. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
@@ -8211,7 +8255,11 @@ msgstr ""
 msgid "Their forgemagie field cannot carry these transcendence runes, so they stay here:"
 msgstr ""
 
-msgid "The build name and the class do not travel: their link format has no room for them."
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Your pet travels as they list it, and what its meals gave goes into that global forgemagie."
+msgstr ""
+
+msgid "The build name, the class and the sex do not travel: their link has no room for them."
 msgstr ""
 
 msgid "Send your build to another build site straight from the solution page, forgemagie included (Dofus 3, Touch and Retro)."
@@ -8313,6 +8361,18 @@ msgstr ""
 msgid "no damage of its own, it raises the casts that follow"
 msgstr ""
 
+msgid "counted with the target standing in the Bellaura"
+msgstr ""
+
+msgid "counted as cast through a portal"
+msgstr ""
+
+msgid "counted with the casts that follow going through a portal"
+msgstr ""
+
+msgid "can only be cast once a Telefrag has been consumed"
+msgstr ""
+
 msgid "no damage now, its own lands later and is counted apart"
 msgstr ""
 
@@ -8410,6 +8470,10 @@ msgid "at the most one turn on one target allows"
 msgstr ""
 
 msgid "Critical failure is not counted; it only exists in Dofus Retro."
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "The search stopped at its time limit: a better turn may exist."
 msgstr ""
 
 #: chardata/templates/chardata/about.html
@@ -8513,6 +8577,22 @@ msgstr ""
 msgid ""
 "Browse %(class_name)s builds shared by Dofus players: optimized equipment "
 "sets by level and build type, with full stats. Find one to start your own."
+msgstr ""
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "%(class_name)s Builds, level %(levels)s"
+msgstr ""
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid ""
+"%(class_name)s builds for level %(levels)s shared by Dofus players: full "
+"equipment sets with their stats. Find one to start your own."
+msgstr ""
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Builds by level"
 msgstr ""
 
 #: chardata/templates/chardata/shared_builds.html
@@ -8857,6 +8937,10 @@ msgid "This stat key comes more than once on the piece: the last line is kept."
 msgstr "This stat key comes more than once on the piece: the last line is kept."
 
 #: chardata/fashionista_build.py
+msgid "Smithmagic cannot reach this value on the piece: its normal roll is kept."
+msgstr ""
+
+#: chardata/fashionista_build.py
 msgid "This value is outside what the piece can roll: it is kept as sent."
 msgstr "This value is outside what the piece can roll: it is kept as sent."
 
@@ -8879,6 +8963,22 @@ msgstr "Unknown weapon element: the best element is picked."
 #: chardata/fashionista_build.py
 msgid "This game does not offer this weapon element: the best element is picked."
 msgstr "This game does not offer this weapon element: the best element is picked."
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot take this rune in this game: the rune is left out."
+msgstr ""
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot carry this exo in this game: the exo is left out."
+msgstr ""
+
+#: chardata/fashionista_build.py
+msgid "This game has no TemporiX mode: the field is ignored."
+msgstr ""
+
+#: chardata/fashionista_build.py
+msgid "The look field takes six colors such as a1b2c3 and the slots to hide: what does not fit is ignored."
+msgstr ""
 
 #: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
@@ -8982,6 +9082,18 @@ msgstr "the exos of the whole build, each true or false. On Dofus Retro, a numbe
 #: chardata/templates/chardata/send_a_build.html
 msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
 msgstr "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "true for a Dofus Touch build under the TemporiX rules."
+msgstr ""
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "the preview's six colors, and the slots it leaves off."
+msgstr ""
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:"
+msgstr ""
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."
@@ -9750,6 +9862,14 @@ msgstr ""
 
 #: chardata/templates/chardata/solution_item.html
 msgid "Weapon element"
+msgstr ""
+
+#: chardata/templates/chardata/text_build.html
+msgid "Transcendence runes read:"
+msgstr ""
+
+#: chardata/templates/chardata/text_build.html
+msgid "Also read from the text:"
 msgstr ""
 
 #: chardata/templates/chardata/text_build.html
@@ -10683,8 +10803,164 @@ msgstr ""
 msgid "Not counted, the cards in hand are random: %(spells)s."
 msgstr ""
 
+msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
+msgstr ""
+
+msgid "Not counted, the AP a spell gives when it makes a Telefrag."
+msgstr ""
+
+msgid "Still locked, but this piece is no longer in the game: the optimizer ignores this lock."
+msgstr ""
+
+msgid "Damage taken from its best turn"
+msgstr ""
+
+msgid "Turns to defeat it"
+msgstr ""
+
+msgid "Turns to be defeated"
+msgstr ""
+
+#, python-format
+msgid "%(share)s%% of HP"
+msgstr ""
+
+msgid "only when an enemy sets off the trap, then on a later turn"
+msgstr "only when an enemy sets off the trap, then on a later turn"
+
+#, python-format
+msgid "%% base damage of the weapon"
+msgstr "%% base damage of the weapon"
+
+msgid "Duration"
+msgstr "Duration"
+
+msgid "The site has no monster spells for this version of the game, so this monster's turn on you is not shown."
+msgstr ""
+
+msgid "The defensive turn adds the HP and the shield points a set gives itself in one turn."
+msgstr ""
+
+msgid "The defensive turn is the HP a set gives itself in one turn."
+msgstr ""
+
+msgid "This turn could not be computed just now. Try again in a few minutes."
+msgstr ""
+
+msgid "Some of these turns could not be computed just now. Try again in a few minutes."
+msgstr ""
+
+#, python-format
+msgid "You already have a build on %(version)s"
+msgstr ""
+
+#, python-format
+msgid "Without an account, the site keeps one build per version. Nothing was replaced: <b>%(name)s</b> is still there. Log in to keep it on your account and make others."
+msgstr ""
+
+msgid "Open my build"
+msgstr ""
+
+msgid "If you replace it, you will not find it again."
+msgstr ""
+
+msgid "Replace it with the new build"
+msgstr ""
+
+#: chardata/templates/chardata/text_build.html
+msgid "Scrolls not given: every characteristic is fully scrolled, as on a new build."
+msgstr ""
+
+#: chardata/templates/chardata/text_build.html
+#, python-format
+msgid "Scrolls not given for %(stats)s: fully scrolled, as on a new build."
+msgstr ""
+
+msgid "Open a build exported as JSON"
+msgstr ""
+
+#: chardata/templates/chardata/load_projects.html
+#, python-format
+msgid "If you have an account, <a href=\"%(login_link)s\">log in</a> to find its builds."
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+msgid "See the spells it casts."
+msgstr ""
+
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "This game has no exos: they are left out."
 
 #~ msgid "the exos of the whole build, each true or false. A missing field or key means no exo. Dofus Retro has none and leaves them out."
 #~ msgstr "the exos of the whole build, each true or false. A missing field or key means no exo. Dofus Retro has none and leaves them out."
+
+#, python-format
+msgid "%(difference)s in all"
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(type)s, level %(level)s"
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(name)s: Dofus monster, level %(level)s."
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "%(name)s: Dofus monster."
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "Weakness: %(element)s."
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+#, python-format
+msgid "Drops: %(drops)s."
+msgstr ""
+
+#: .\chardata\encyclopedia_view.py
+msgid "Its resistances and drop rates."
+msgstr ""
+
+#, python-format
+msgid "%(counter)s shield point"
+msgid_plural "%(counter)s shield points"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(value)s parry"
+msgstr ""
+
+#, python-format
+msgid "%(value)s%% damage taken"
+msgstr ""
+
+#, python-format
+msgid "heals %(value)s%% of the damage taken"
+msgstr ""
+
+#, python-format
+msgid "%(value)s%% final healing"
+msgstr ""
+
+#, python-format
+msgid "Turn %(first)s: %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Turns %(first)s to %(last)s: %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Every %(every)s turns from turn %(first)s: %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Other amounts depend on the fight: %(items)s."
+msgstr ""
