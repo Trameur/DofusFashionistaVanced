@@ -111,6 +111,7 @@ PLAY_MODE_BY_KEY = {mode.key: mode for mode in PLAY_MODES}
 DEFAULT_PLAY_MODE = 'general'
 MODE_OPTION_BOXES = frozenset({'pvp', 'duel'})
 
+AP_FLOOR_MARK = 'ap_before_floor'
 WEIGHTS_ONLY_OPTION = 'weights_only'
 
 GUARD_DEFAULT_PERCENT = 10
@@ -551,11 +552,23 @@ def guard_plan(char):
     return GUARD_KIND[priority], stored_guard(char)
 
 
-def _standard_weights(char, aspects, table=True):
+def _standard_weights(char, aspects, table=True, ap_floor=True):
     build = Char(char_class=char.char_class, level=char.level, game_version=char.game_version,
                  aspects=pickle.dumps(set(aspects)))
-    build.stats_weight = pickle.dumps(get_standard_weights(build, table=table))
+    weights = get_standard_weights(build, table=table)
+    if not ap_floor and AP_FLOOR_MARK in weights:
+        weights['ap'] = weights.pop(AP_FLOOR_MARK)
+    build.stats_weight = pickle.dumps(weights)
     return get_stats_weights(build, persist=False)
+
+
+def _weight_generations(char, weights, boxes, solved):
+    """(standard weights at boxes, at solved) as each generation of the engine gave them, the likeliest one of the stored weights first."""
+    marked = AP_FLOOR_MARK in weights
+    for ap_floor in (marked, not marked):
+        for table in (True, False):
+            yield (_standard_weights(char, boxes, table, ap_floor),
+                   _standard_weights(char, solved, table, ap_floor))
 
 
 def move_priority_push(char, old_priority, old_boxes):
@@ -567,9 +580,7 @@ def move_priority_push(char, old_priority, old_boxes):
     if priority != DEFAULT_PRIORITY:
         boxes = get_char_aspects(char)
         balanced, with_priority = min(
-            ((_standard_weights(char, boxes, table),
-              _standard_weights(char, solved_aspects(boxes, priority), table))
-             for table in (True, False)),
+            _weight_generations(char, weights, boxes, solved_aspects(boxes, priority)),
             key=lambda pair: sum(1 for key, value in weights.items() if value != pair[0].get(key)))
         for key, value in weights.items():
             push = with_priority.get(key, 0) - balanced.get(key, 0)
@@ -586,10 +597,8 @@ def balanced_weights(char, weights, priority=None, boxes=None):
         boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, priority)
     variants = []
-    # A build saved before the weight table, or after it, still counts as untouched
-    for table in (True, False):
-        balanced = _standard_weights(char, boxes, table)
-        with_priority = _standard_weights(char, solved, table)
+    # A build saved before the weight table or the AP floor, or after them, still counts as untouched
+    for balanced, with_priority in _weight_generations(char, weights, boxes, solved):
         if weights == with_priority:
             return balanced
         variants.append((balanced, with_priority))

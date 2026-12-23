@@ -138,7 +138,7 @@ def _match_class(tokens):
 
 # "level 200" is a level, not the farm style word
 _NIVEAU_ANNONCE = re.compile(
-    r'(?:niveau|level|nivel|lvl|niv|stufe)\s*[:.]?\s*(\d{1,3})')
+    r'(?:niveau|level|nivel|lvl|niv|stufe)\s*(?:[:.]\s*)?(\d{1,3})')
 
 
 def _match_level(normalized_text):

@@ -26,7 +26,7 @@ from chardata.weight_table import (BANDS, DAMAGE_STATS, GRID_CLASSES, GRID_LEVEL
                                    cell_table, element_key, engine_ratios, grid_element_sets, override_weight_table,
                                    unit_of)
 from fashionistapulp.dofus_constants import get_stat_maximum
-from fashionistapulp.item_effects import (COST_ONLY_STATUSES, ELEMENT_KEYS, PLAYED_SHARE, is_valued,
+from fashionistapulp.item_effects import (ELEMENT_KEYS, PLAYED_SHARE, counted_equivalents, is_valued,
                                           load_effect_table, played_characteristics)
 
 logger = logging.getLogger(__name__)
@@ -54,6 +54,7 @@ CEILING_FLOOR = 0.20
 BLIND_SHARE = 0.75
 NEVER_ON_THE_TARGET = frozenset(('on_ally', 'around_the_target_at_turn_end'))
 PLACED_OR_LANDED = frozenset(('bomb',))
+SET_OFF_LATER = PLACED_OR_LANDED | {'trap'}
 SPLIT_TOLERANCE = 0.10
 SHARE_MARGIN = 0.02
 #: a shard stops when more than this share of its finished cells could not be judged, from SHARD_MIN_CELLS of them
@@ -318,14 +319,7 @@ def worn_equivalents(char, solution, effect_table, weights):
         entry = entries.get(result_item.id) if result_item.item_added else None
         if entry is None:
             continue
-        equivalents = entry['equivalents']
-        by_count = (entry.get('equivalents_by_elements') or {}).get(str(len(played)))
-        if by_count is not None:
-            equivalents = by_count
-        cost_only = entry.get('status') in COST_ONLY_STATUSES
-        for stat, amount in equivalents.items():
-            if stat == 'sets' or (amount > 0 and cost_only):
-                continue
+        for stat, amount in counted_equivalents(entry, played).items():
             if stat == 'final':
                 final += amount
             elif stat == 'hp':
@@ -438,6 +432,8 @@ def visible_damage_share(char_class, level, game_version):
         return None
 
     def worth(effect):
+        if getattr(effect, 'heals', False):
+            return 0.0
         raised = 0 if isinstance(effect, HpShare) else characteristic
         if getattr(effect, 'drawn', None):
             return sum(raised_by_percent(base, raised) * chance for base, chance in effect.drawn)
@@ -492,6 +488,8 @@ def visible_damage_share(char_class, level, game_version):
 
         waiting = [(effect, trigger) for effect, trigger in castable.waiting_plain or []
                    if trigger not in NEVER_ON_THE_TARGET and not (trigger in PLACED_OR_LANDED and lands_on_cast)]
+        if not own:
+            own = max([worth(effect) for effect, trigger in waiting if trigger in SET_OFF_LATER] or [0.0])
         dropped = under_a_higher_face([(trigger, condition(effect)) for effect, trigger in waiting])
         by_trigger = {}
         for position, (effect, trigger) in enumerate(waiting):

@@ -95,9 +95,9 @@ class _EditWeights(TestCase):
         set_current_game_version(version)
         return self.client.post(_version_path(version, path), data)
 
-    def create(self, version, level=200, char_class=None):
+    def create(self, version, level=200, char_class=None, door='byhand'):
         char_class = char_class or sorted(classes_of(version))[0]
-        fields = door_fields('byhand', char_class, level, one_element_box(version))
+        fields = door_fields(door, char_class, level, one_element_box(version))
         self.assertEqual(302, self.post(version, '/createproject/', fields).status_code)
         return Char.objects.filter(owner=self.owner).order_by('-id').first()
 
@@ -514,6 +514,32 @@ class TheRecomputeIsAskedForTests(_EditWeights):
         self.client.force_login(stranger)
         self.assertEqual(403, self.preview(char, boxes).status_code)
 
+    def test_the_page_says_whether_the_values_are_the_ones_of_the_preset(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                for door, said in (('optimize', 'all'), ('byhand', 'weights')):
+                    char = self.create(version, door=door)
+                    path = _version_path(version, '/project/%d/' % char.pk)
+                    self.assertRegex(opening_tag(self.client.get(path).content.decode(), 'setup-preview'),
+                                     r'data-as-preset="?%s\b' % said)
+                    self.hand_edit(char)
+                    self.assertNotIn('data-as-preset',
+                                     opening_tag(self.client.get(path).content.decode(), 'setup-preview'))
+
+    def test_a_recompute_of_a_build_made_by_hand_leaves_it_without_minimums(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.create(version)
+                boxes = set(get_char_aspects(self.reload(char))) | {self.focus_box(char)}
+                shown = self.preview(char, boxes).json()
+                fields = [('weight_%s' % key, str(value)) for key, value in shown['weights'].items()]
+                fields += [('min_%s' % key, '') for key in shown['minimums']] + [('max_posted', '1')]
+                self.save(char, [('reapply', 'reapply'), ('setup_weights', 'weights'),
+                                 ('setup_weights', 'minimums')] + fields, boxes=boxes)
+                after = page_state(self.reload(char))
+                self.assertEqual(shown['weights'], after['weights'])
+                self.assertEqual({''}, set(after['minimums'].values()))
+
     def test_the_preview_reads_the_build_temporix_when_the_query_does_not_say(self):
         for version in [version for version in VERSIONS if version_has_temporix(version)]:
             with self.subTest(version=version):
@@ -625,6 +651,15 @@ class TheSectionScriptPostsOnlyWhatChangedTests(TestCase):
     def test_the_gate_asks_only_for_a_new_preset_that_differs_from_the_shown_values(self):
         self.assertEqual([{'ask': False, 'answered': 'a'}, {'ask': False, 'answered': 'b'},
                           {'ask': True, 'answered': 'a'}],
-                         self.post('return [setupEditGateStep("a", "a", false),'
-                                   ' setupEditGateStep("a", "b", true),'
-                                   ' setupEditGateStep("a", "c", false)];'))
+                         self.post('return [setupEditGateStep("a", "a", false, false),'
+                                   ' setupEditGateStep("a", "b", true, false),'
+                                   ' setupEditGateStep("a", "c", false, false)];'))
+
+    def test_a_preset_shown_without_its_minimums_keeps_the_rest(self):
+        self.assertEqual([{'weights': {'vit': 30}, 'minimums': {}, 'caps': {'ap': 12}}, 11],
+                         self.post('var state = {weights: {vit: 30}, minimums: {ap: 11}, caps: {ap: 12}};'
+                                   'return [setupWithoutMinimums(state), state.minimums.ap];'))
+
+    def test_the_gate_asks_nothing_when_no_value_was_edited(self):
+        self.assertEqual({'ask': False, 'answered': 'a'},
+                         self.post('return setupEditGateStep("a", "c", false, true);'))

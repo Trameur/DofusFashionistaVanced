@@ -31,13 +31,15 @@ class TheApWeightFollowsTheElementCountOnDofus3Tests(SimpleTestCase):
     def test_glasscannon_raises_the_ap_weight_with_the_characteristics(self):
         self.assertEqual(33120, weights('dofus3', {'int', 'glasscannon'})['ap'])
 
-    def test_below_level_200_the_ap_weight_keeps_the_old_level_curve(self):
-        for level in (1, 60, 100, 150, 199):
-            for count, aspects in ELEMENTS.items():
+    def test_every_level_multiplies_its_ap_weight_as_level_200_does(self):
+        for count, aspects in ELEMENTS.items():
+            top = weights('dofus3', aspects)
+            for level in (1, 60, 100, 150, 199):
                 with self.subTest(level=level, elements=count):
                     w = weights('dofus3', aspects, level=level)
-                    self.assertEqual(round((20 + level / 2) * 20), w['ap'])
-                    self.assertNotIn('ap_before_floor', w)
+                    self.assertEqual(round((20 + level / 2) * 20), w['ap_before_floor'])
+                    self.assertAlmostEqual(top['ap'] / top['ap_before_floor'],
+                                           w['ap'] / w['ap_before_floor'], delta=0.01)
 
     def test_a_build_without_element_keeps_its_ap_weight(self):
         w = weights('dofus3', {'vit'})
@@ -51,6 +53,7 @@ class TheApWeightFollowsTheElementCountOnDofus3Tests(SimpleTestCase):
                     w = weights(version, aspects)
                     self.assertEqual(2400, w['ap'])
                     self.assertNotIn('ap_before_floor', w)
+                    self.assertEqual(1400, weights(version, aspects, level=100)['ap'])
 
 
 class TheCritWeightHasNoFloorOnDofus3Tests(SimpleTestCase):
@@ -145,9 +148,9 @@ class ItemEffectsReadTheBuildWeightsOnDofus3Tests(SimpleTestCase):
         term.terms = model.problem.terms
         return term
 
-    def _equivalents(self, name, element_count):
+    def _equivalents(self, name, element_count, version='dofus3'):
         from fashionistapulp.item_effects import load_effect_table
-        for entry in load_effect_table('dofus3')['items'].values():
+        for entry in load_effect_table(version)['items'].values():
             if entry['name']['site'] == name:
                 return entry['equivalents_by_elements'][str(element_count)]
         raise KeyError(name)
@@ -172,9 +175,11 @@ class ItemEffectsReadTheBuildWeightsOnDofus3Tests(SimpleTestCase):
     def test_beta_reads_the_weights_it_is_given(self):
         w = weights('dofus3', {'int'}, race='Iop')
         term = self._terms('beta', w)
-        self.assertEqual(w['ch'] * 20, term('Surpryz'))
-        self.assertEqual(w['ap'] * 2.5 + w['mp'] * 2.5, term('Abyssal Dofus'))
-        self.assertEqual(w['ap'] * 0.5, term('Prysipitate-O-Mat'))
+        self.assertAlmostEqual(self._equivalents('Surpryz', 1, 'beta')['ch'] * w['ch'], term('Surpryz'))
+        abyssal = self._equivalents('Abyssal Dofus', 1, 'beta')
+        self.assertAlmostEqual(abyssal['ap'] * w['ap'] + abyssal['mp'] * w['mp'], term('Abyssal Dofus'))
+        self.assertAlmostEqual(self._equivalents('Prysipitate-O-Mat', 1, 'beta')['ap'] * w['ap'],
+                               term('Prysipitate-O-Mat'))
 
 
 class TheKeysBeforeTheFloorsSurviveTheWeightsStoreTests(TestCase):

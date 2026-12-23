@@ -100,6 +100,7 @@ class TheSolutionPageAnswersAfterAnOversizedMinimumTests(TestCase):
         set_current_game_version('dofus3')
         touched = [] if minimum is None else [('min_vit', minimum)]
         fields = door_fields(door, 'Iop', 50, one_element_box('dofus3'), touched)
+        self.client.cookies.clear()
         return self.client.post(_version_path('dofus3', '/createproject/'), dict(fields))
 
     def follow(self, response):

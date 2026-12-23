@@ -8,7 +8,7 @@ from chardata.data_versions import current_data_version
 from chardata.lock_forbid import get_inclusions_dict
 from chardata.min_stats import get_max_stats, get_min_stats_digested
 from chardata.translation_util import localized_stat_name
-from chardata.wear_conditions import reasons_the_build_cannot_wear, still_locked_text
+from chardata.wear_conditions import reasons_the_build_cannot_wear, retired_lock_text, still_locked_text
 from fashionistapulp.dofus_constants import percent_resist_cap, slots_for
 from fashionistapulp.model import MAXIMUM_ABSOLUTE
 from fashionistapulp.modelresult import ModelResultMinimal, get_item_in_slot
@@ -193,10 +193,12 @@ def locked_piece_notes(char):
         reasons = reasons_the_build_cannot_wear(char, item, beside)
         groups = _format_condition_groups(structure, [item], language)
         notes.append({
+            'slot': slot,
             'name': structure.get_item_name_in_language(item, language) or item.name,
             'image_url': static(get_image_url(structure.get_type_name_by_id(item.type),
                                               item.name, char.game_version)),
-            'reasons': still_locked_text(reasons) if reasons else '',
+            'reasons': (retired_lock_text() if item.removed
+                        else still_locked_text(reasons) if reasons else ''),
             'conditions': ' / '.join(', '.join(group) for group in groups if group),
         })
     return notes

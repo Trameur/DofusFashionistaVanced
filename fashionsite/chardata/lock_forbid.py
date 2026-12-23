@@ -553,6 +553,8 @@ def set_exclusions_list_by_name(char, excluded_items):
     set_exclusions_list_and_check_inclusions(char, items)
     
 def remove_invalid_inclusions(char, level, char_class=None):
+    """Unlocks what the level or the class cannot wear; {slot: the item unlocked}."""
+    unlocked = {}
     structure = get_structure()
     inclusions = get_inclusions_dict(char)
     for item_type, equip in inclusions.items():
@@ -562,8 +564,11 @@ def remove_invalid_inclusions(char, level, char_class=None):
                     or (char_class is not None
                         and not fits_the_class(item, char_class))):
                 inclusions[item_type] = ''
+                if item is not None:
+                    unlocked[item_type] = item
 
     _save_inclusion_dict(char, inclusions)
+    return unlocked
 
 def set_item_included(char, item_id, slot, included):
     """False when the build cannot wear the piece there, and nothing is locked."""

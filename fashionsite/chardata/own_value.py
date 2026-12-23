@@ -15,8 +15,7 @@ from chardata.util import character_own_stats
 from chardata.weapon_terms import VERSIONS, turn_per_point, weapon_hit_terms
 from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS, STATS_NAMES, get_stat_maximum
 from fashionistapulp.item_effects import effect_term, load_effect_table, played_characteristics
-from fashionistapulp.model import (EFFECT_WEIGHT_KEYS, MAXIMUM_TRUNCATE, ModelInput, _minimum_bound,
-                                   effect_terms_without_a_table)
+from fashionistapulp.model import EFFECT_WEIGHT_KEYS, MAXIMUM_TRUNCATE, ModelInput, _minimum_bound
 from fashionistapulp.passives import passives_in_lines
 from fashionistapulp.structure import get_current_game_version, get_structure
 
@@ -124,13 +123,10 @@ def _rows_of(structure, table):
 
 def _effects_value(worn, sets, weights, level):
     """What the solver adds for the effects of the worn pieces, a passive several sources give counting once."""
-    if not any(weights.get(key, 0) for key in EFFECT_WEIGHT_KEYS):
+    table = load_effect_table(get_current_game_version())
+    if table is None or not any(weights.get(key, 0) for key in EFFECT_WEIGHT_KEYS):
         return 0
     structure = get_structure()
-    table = load_effect_table(get_current_game_version())
-    if table is None:
-        return sum(term for item_id, term in effect_terms_without_a_table(structure, weights, level).items()
-                   if item_id in worn)
     given = _given_passives(worn, sets)
     counted = worn.union(*(structure.passive_sources[spell_id].items for spell_id in given))
     value = 0

@@ -65,6 +65,12 @@ class _Forbids(_EditPage):
         self.assertEqual(200, response.status_code)
         return response
 
+    def stored_ids(self, char):
+        """The stored forbids in their order, the hidden pieces no page draws last."""
+        structure = get_structure(char.game_version)
+        return sorted(get_all_exclusions_ids(self.reload(char)),
+                      key=lambda item_id: bool(structure.get_item_by_id(item_id).removed))
+
     def drawn_ids(self, char):
         """The ids the build details page draws in its Forbid items section, in its order."""
         set_current_game_version(char.game_version)
@@ -152,13 +158,11 @@ class TheSectionStoresWhatTheForbidPageStoresTests(_Forbids):
                           + (resource_fields(add=keys) if keys else []))
                 final = [item_id for item_id in self.drawn_ids(page) if item_id != default] + hats + [amulet]
                 self.page_post(page, final, keys)
-                self.assertEqual(get_all_exclusions_ids(self.reload(page)),
-                                 get_all_exclusions_ids(self.reload(section)))
+                self.assertEqual(self.stored_ids(page), self.stored_ids(section))
                 self.assertEqual(self.banned(page), self.banned(section))
                 self.save(section, item_fields(remove=[hats[0]]) + (resource_fields(remove=keys[:1]) if keys else []))
                 self.page_post(page, [item_id for item_id in final if item_id != hats[0]], keys[1:])
-                self.assertEqual(get_all_exclusions_ids(self.reload(page)),
-                                 get_all_exclusions_ids(self.reload(section)))
+                self.assertEqual(self.stored_ids(page), self.stored_ids(section))
                 self.assertEqual(self.banned(page), self.banned(section))
 
     def test_a_save_without_the_group_leaves_the_exclusions_blob_byte_identical(self):

@@ -133,7 +133,7 @@ class TailorSavesThePendingEditsFirstTests(SimpleTestCase):
 
     def test_a_failed_save_is_said_in_every_language(self):
         engine = _read(HERE, 'static', 'chardata', 'stateengine.js')
-        self.assertIn('.fail(function() {', engine)
+        self.assertIn('.fail(function(answer) {', engine)
         self.assertIn('gettext("%s")' % FAILED, engine)
         for language in ('fr', 'es', 'pt', 'de'):
             catalogue = polib.pofile(os.path.join(LOCALE, language, 'LC_MESSAGES', 'djangojs.po'))

@@ -94,8 +94,8 @@ class TheBannerNamesTheMinimumsTheRunesMeetTests(BetaModelTestCase):
         for language, one, many in (
                 ('en', 'Minimums met only with this rune: Vitality',
                  'Minimums met only with these runes: Vitality'),
-                ('fr', 'Minimums tenus seulement grâce à cette rune : Vitality',
-                 'Minimums tenus seulement grâce à ces runes : Vitality')):
+                ('fr', 'Minimums atteints seulement grâce à cette rune : Vitality',
+                 'Minimums atteints seulement grâce à ces runes : Vitality')):
             with self.subTest(language=language):
                 self.assertIn(one, self.render({'count': 1, 'minimums': ['Vitality']}, language))
                 self.assertIn(many, self.render({'count': 2, 'minimums': ['Vitality']}, language))

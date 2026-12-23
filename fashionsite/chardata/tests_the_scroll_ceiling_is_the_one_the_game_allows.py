@@ -78,11 +78,10 @@ class TheFieldNeverRefusesItsOwnValueTests(SimpleTestCase):
 
 
 class BothEndsOfTheRoundTripUseTheSameDefaultTests(SimpleTestCase):
-    """Build text omits the default scroll line; both ends must use the level."""
+    """A build text without scrolls starts from the default of its build; every default must use the level."""
 
     # (module, the call that must pass a level)
     _DEUX_BOUTS = (
-        ('solution_view.py', 'plein = max_scroll_for_version('),
         ('coaching_view.py', 'full_scroll = max_scroll_for_version('),
         ('create_project_view.py', 'full_scroll = max_scroll_for_version('),
     )

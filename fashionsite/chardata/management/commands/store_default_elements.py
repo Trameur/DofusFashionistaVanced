@@ -209,6 +209,9 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
             + ([['face_target_state', spell.face_target_state,
                  spell.state_view.plain_alternatives, spell.state_view.crit_alternatives]]
                if getattr(spell, 'face_target_state', None) is not None else [])
+            + ([['held_views', [[state, view.plain_alternatives, view.crit_alternatives]
+                                for state, view in sorted(spell.held_views.items())]]]
+               if getattr(spell, 'held_views', None) else [])
             + ([['target_states', sorted(spell.gives_target_states & faced),
                  sorted(spell.takes_target_states & faced)]]
                if (spell.gives_target_states | spell.takes_target_states) & faced else [])

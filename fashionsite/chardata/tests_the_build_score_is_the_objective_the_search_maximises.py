@@ -190,8 +190,9 @@ class EverySetScoresByTheSameRuleTests(_ABuild):
         """(the score of the stored set, the one of its snapshot)."""
         SolutionGeneration.objects.filter(char=self.char).delete()
         _store_set(self.char, self.set.stats, minimal)
+        row = SolutionGeneration.objects.filter(char=self.char).latest('id')
         context = self.page(self.char)
-        entry, = context['generation_history']
+        entry, = [one for one in context['generation_history'] if one['id'] == row.id]
         self.assertEqual(0, entry['score_delta'])
         return context['build_score'], entry['score']
 

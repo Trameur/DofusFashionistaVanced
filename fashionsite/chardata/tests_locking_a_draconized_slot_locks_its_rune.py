@@ -213,9 +213,9 @@ class LockingThroughTheLockPageTests(_Locks):
         self.assertNotIn('dracorune_locks', self.blob(char))
 
 
-class ACopyToAnotherVersionLeavesTheLocksBehindTests(_Locks):
+class ACopyToAnotherVersionKeepsTheLocksItCanReadTests(_Locks):
 
-    def test_the_copy_holds_no_rune_lock(self):
+    def copied_options(self):
         from django.test import RequestFactory
         from chardata.version_copy import copy_build
         char = self.char(options={'dracorunes': 1}, worn={'hat': self.hat.id},
@@ -227,8 +227,17 @@ class ACopyToAnotherVersionLeavesTheLocksBehindTests(_Locks):
         request.session = self.client.session
         copied, _missing = copy_build(request, Char.objects.get(id=char.id), 'dofus3')
         self.assertIsNotNone(copied)
-        options = read_char_blob(Char.objects.get(id=copied.id).options, {}, 'options')
-        self.assertNotIn('dracorune_locks', options)
+        return read_char_blob(Char.objects.get(id=copied.id).options, {}, 'options')
+
+    def test_the_copy_holds_the_rune_lock(self):
+        self.assertEqual({'hat': self.key}, self.copied_options()['dracorune_locks'])
+
+    def test_a_version_without_dracorunes_gets_no_rune_lock(self):
+        from chardata import dracorune_locks
+        real = dracorune_locks.readable_runes
+        with mock.patch.object(dracorune_locks, 'readable_runes',
+                               side_effect=lambda version: None if version == 'dofus3' else real(version)):
+            self.assertNotIn('dracorune_locks', self.copied_options())
 
 
 class AStaleEntryIsDroppedTests(_Locks):

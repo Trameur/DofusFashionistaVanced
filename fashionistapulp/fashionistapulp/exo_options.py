@@ -40,6 +40,13 @@ def exo_per_item(game_version):
     return get_game_version(game_version).exo_per_item
 
 
+def takes_an_exo(structure, item):
+    """True when smithmagic works on the piece in this version."""
+    if exo_per_item(structure.game_version):
+        return structure.get_item_by_id(item.id).forgeable
+    return forgeable_type(structure.get_type_name_by_id(item.type), getattr(item, 'weapon_key', None))
+
+
 def exos_global(options):
     """True when the build keeps each exo as +1 for the whole build, on no particular piece."""
     return (options or {}).get(EXO_PLACEMENT_OPTION) == EXO_GLOBAL

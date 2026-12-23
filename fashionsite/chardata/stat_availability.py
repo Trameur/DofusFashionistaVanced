@@ -59,14 +59,9 @@ def stats_with_no_source(game_version):
 
 # model.py hands items with a special effect extra objective weight from
 # stats no item carries directly: weighting HP steers the Emerald Dofus,
-# weighting Dodge steers the Ochre. Only the versions with an effect table, and
-# beta with its own formulas, get those terms, so only there can a stat with no
-# item source still be inert.
-def _versions_with_weird_item_weights():
-    return versions_with_effect_table() + ('beta',)
-
-
+# weighting Dodge steers the Ochre. Only the versions with an effect table get
+# those terms, so only there can a stat with no item source still be inert.
 def stats_not_worth_offering(game_version):
-    if game_version in _versions_with_weird_item_weights():
+    if game_version in versions_with_effect_table():
         return frozenset()
     return stats_with_no_source(game_version)

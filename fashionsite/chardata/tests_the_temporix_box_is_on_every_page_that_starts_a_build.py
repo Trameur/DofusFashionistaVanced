@@ -20,6 +20,7 @@ class TheTemporixBoxIsOnEveryPageThatStartsABuildTests(TestCase):
         post = {'project': 'Temporix', 'charname': 'Temporix', 'level': '200',
                 'class': 'Iop', 'wizard': 'wizard'}
         post.update(extra)
+        self.client.cookies.clear()
         response = self.client.post('%s/createproject/' % prefix, post)
         self.assertEqual(302, response.status_code)
         return Char.objects.latest('pk')

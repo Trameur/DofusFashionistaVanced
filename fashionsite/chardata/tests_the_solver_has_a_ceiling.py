@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The solver holds a limited number of slots, and one client cannot take them all."""
+import errno
+import os
 import shutil
 import tempfile
 from unittest import mock
@@ -252,3 +254,47 @@ class OneClientCannotRunTheSolverWithoutLimitTests(_Slots, TestCase):
                               retry_after=solver_slots.CLIENT_WINDOW)
         self.assertIn('wait a few minutes', response.content.decode('utf-8'))
         solve.assert_not_called()
+
+
+class ADiskThatTakesNoLockTests(_Slots, TestCase):
+
+    def full_disk(self):
+        return mock.patch.object(solver_slots.os, 'open', side_effect=OSError(errno.ENOSPC, 'full'))
+
+    def enter(self, request):
+        with self.assertLogs(solver_slots.logger, 'WARNING'), solver_turn(request, self.char):
+            pass
+
+    def counts(self, kind):
+        return dict(RateCounter.objects.filter(key__startswith=kind).values_list('key', 'count'))
+
+    def test_a_solve_runs_and_counts_against_each_ceiling(self):
+        with self.full_disk():
+            self.enter(self.request(key='session-d', address='198.51.100.13'))
+        self.assertEqual({'solve-session:session-d': 1, 'solve-address:198.51.100.13': 1}, self.counts('solve-'))
+
+    def test_only_the_client_at_its_limit_is_refused(self):
+        RateCounter.objects.create(key='solve-session:session-e', count=solver_slots.SOLVES_PER_CLIENT,
+                                   window_start=timezone.now())
+        with self.full_disk():
+            with self.assertRaises(SolverRefused) as refused, solver_turn(self.request(key='session-e'), self.char):
+                pass
+            self.enter(self.request(key='session-f'))
+        self.assertEqual(solver_slots.TOO_MANY, refused.exception.reason)
+
+    def test_a_turn_search_counts_its_cpu(self):
+        with self.full_disk(), mock.patch.object(solver_slots, 'cpu_clock', side_effect=[1.0, 1.25]), \
+                self.assertLogs(solver_slots.logger, 'WARNING'), \
+                solver_slots.fight_turn(self.request(key='session-g', address='198.51.100.14')):
+            pass
+        self.assertEqual({'fight-ms-session:session-g': 250, 'fight-ms-address:198.51.100.14': 250},
+                         self.counts('fight-ms-'))
+
+    def test_a_folder_that_refuses_locks_is_not_a_full_host(self):
+        locks = (solver_slots.fcntl, 'flock') if solver_slots.fcntl else (solver_slots.msvcrt, 'locking')
+        closed = []
+        with mock.patch.object(*locks, side_effect=OSError(errno.ENOLCK, 'no locks')), \
+                mock.patch.object(solver_slots.os, 'close', side_effect=lambda held, close=os.close: closed.append(close(held))):
+            self.enter(self.request(key='session-h'))
+        self.assertEqual(1, len(closed))
+        self.assertEqual(1, self.counts('solve-')['solve-session:session-h'])

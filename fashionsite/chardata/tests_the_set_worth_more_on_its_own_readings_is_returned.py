@@ -335,8 +335,8 @@ class ThePageNamesWhatTheScoreLeavesOutTests(TestCase):
                 self.assertNotIn('solver-counted', page)
 
     def test_the_sentence_speaks_the_page_language(self):
-        expected = {'fr': 'alors que le score du stuff les compte avec tes poids',
-                    'es': 'mientras que la puntuación del set los cuenta con tus pesos',
+        expected = {'fr': 'alors que le score du build les compte avec tes poids',
+                    'es': 'mientras que la puntuación del build los cuenta con tus pesos',
                     'pt': 'enquanto a pontuação do conjunto os conta com os seus pesos',
                     'de': 'während die Build-Wertung sie mit deinen Gewichten zählt'}
         for language, words in expected.items():

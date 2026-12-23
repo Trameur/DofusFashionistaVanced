@@ -64,15 +64,15 @@ def exos_placed(version):
     return version in TRANSCENDENCE_VERSIONS and not exo_per_item(version)
 
 
-def fitting_runes(version, item):
-    """The version's transcendence runes the piece's lines leave room for, none where it takes no rune."""
+def fitting_runes(version, item, rolled=None):
+    """The version's transcendence runes the piece's lines leave room for, none where it takes no rune; rolled is {stat key: value} of the lines that differ."""
     if not transcendence_slot_count(version):
         return []
     runes = readable_transcendence_runes(version)
     structure = get_structure(version)
     if not runes or not _takes_addition(structure, item):
         return []
-    lines = _lines(structure, item)
+    lines = dict(_lines(structure, item), **(rolled or {}))
     return [rune for rune in runes if rune_fits(rune, lines.get(rune['stat_key']))]
 
 

@@ -273,6 +273,7 @@ class TheQuickStartLocksOnlyWhatTheBuildCanWearTests(_Build):
 
     def _quick_start(self, version, char_class, level, piece):
         prefix = '' if version == 'dofus3' else '/' + version
+        self.client.cookies.clear()
         answer = self.client.post('%s/quickstart/' % prefix, {
             'char_class': char_class, 'char_level': str(level),
             'play_style': 'solo_pvm', 'element': 'str', 'item': str(piece.id)})

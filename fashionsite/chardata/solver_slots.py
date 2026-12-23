@@ -21,9 +21,12 @@ system frees a slot when its holder dies. A host that sets no slot count has no
 ceiling at all.
 """
 import contextlib
+import errno
 import logging
+import math
 import os
 import tempfile
+import time
 
 from django.conf import settings
 
@@ -40,6 +43,11 @@ RETRY_AFTER_SECONDS = 15
 CLIENT_WINDOW = 600
 SOLVES_PER_CLIENT = 40
 SOLVES_PER_ADDRESS = 120
+FIGHTS_AT_ONCE = 1
+FIGHT_CPU_MS_PER_CLIENT = 60000
+CARDS_FIGHT_CPU_MS = 120000
+
+cpu_clock = time.thread_time
 
 BUSY = 'busy'
 TOO_MANY = 'too_many'
@@ -71,7 +79,9 @@ def _try_lock(descriptor):
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         else:
             msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
-    except OSError:
+    except OSError as error:
+        if error.errno not in (errno.EACCES, errno.EAGAIN):
+            raise
         return False
     return True
 
@@ -84,16 +94,21 @@ def _unlock(descriptor):
         msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
 
 
-def _take_slot(slots):
+def _take_slot(slots, kind='solver'):
     """The descriptor of a slot now held, None when every slot is taken."""
     directory = _slot_directory()
     os.makedirs(directory, exist_ok=True)
     for number in range(slots):
-        descriptor = os.open(os.path.join(directory, 'solver-slot-%d.lock' % number),
+        descriptor = os.open(os.path.join(directory, '%s-slot-%d.lock' % (kind, number)),
                              os.O_RDWR | os.O_CREAT, 0o600)
-        if _try_lock(descriptor):
+        held = False
+        try:
+            held = _try_lock(descriptor)
+        finally:
+            if not held:
+                os.close(descriptor)
+        if held:
             return descriptor
-        os.close(descriptor)
     return None
 
 
@@ -104,51 +119,97 @@ def _release_slot(descriptor):
         os.close(descriptor)
 
 
-def _client_ceilings(request):
+def _client_ceilings(request, kind='solve', per_client=None, per_address=None):
     from chardata.fashionista_build_view import _caller
+    per_client = SOLVES_PER_CLIENT if per_client is None else per_client
+    per_address = SOLVES_PER_ADDRESS if per_address is None else per_address
     ceilings = []
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated:
-        ceilings.append(('solve-user:%s' % user.pk, SOLVES_PER_CLIENT))
+        ceilings.append(('%s-user:%s' % (kind, user.pk), per_client))
     else:
         session = getattr(request, 'session', None)
         session_key = getattr(session, 'session_key', None)
         if session_key:
-            ceilings.append(('solve-session:%s' % session_key, SOLVES_PER_CLIENT))
+            ceilings.append(('%s-session:%s' % (kind, session_key), per_client))
     address = _caller(request)
     if address != 'unknown':
-        ceilings.append(('solve-address:%s' % address, SOLVES_PER_ADDRESS))
+        ceilings.append(('%s-address:%s' % (kind, address), per_address))
     return ceilings
 
 
-@contextlib.contextmanager
 def solver_turn(request, char):
     """Holds a solver slot for the length of the block; blocks must not nest."""
-    slots = slot_count()
+    return _turn(slot_count(), 'solver', _client_ceilings(request))
+
+
+def _fight_ceilings(request, address_shares=1):
+    return _client_ceilings(request, 'fight-ms', FIGHT_CPU_MS_PER_CLIENT, address_shares * FIGHT_CPU_MS_PER_CLIENT)
+
+
+def fights_left(request, address_shares=1):
+    """Whether the client may still search turns: it has not had its CPU of the last minutes, nor its address that many times it."""
+    from chardata.rate_limit import hits
+    return not slot_count() or all(hits(key, CLIENT_WINDOW) < ceiling
+                                    for key, ceiling in _fight_ceilings(request, address_shares))
+
+
+def count_fight(request, seconds):
+    """Adds this CPU to what the client's turn searches took."""
+    from chardata.rate_limit import note_hit
+    if seconds > 0 and slot_count():
+        for key, _ceiling in _fight_ceilings(request):
+            note_hit(key, CLIENT_WINDOW, math.ceil(1000 * seconds))
+
+
+def _fight_place(ceilings):
+    return _turn(min(slot_count(), FIGHTS_AT_ONCE), 'fight', ceilings, count_cpu=True)
+
+
+def fight_turn(request):
+    """solver_turn for the turn searches of the pages: a slot of their own, one search at a time on the host, and for each client the CPU they took in place of their number."""
+    return _fight_place(_fight_ceilings(request))
+
+
+def card_fight_turn():
+    """fight_turn for the share cards, which a few addresses ask for: one count for all of them."""
+    return _fight_place([('fight-ms-cards', CARDS_FIGHT_CPU_MS)])
+
+
+def gallery_turn():
+    """solver_turn for the checks of the gallery filters: one request at a time on the host, never counted."""
+    return _turn(min(slot_count(), 1), 'gallery', [])
+
+
+@contextlib.contextmanager
+def _turn(slots, kind, ceilings, count_cpu=False):
     if not slots:
         yield
         return
     from chardata.rate_limit import hits, note_hit
-    ceilings = _client_ceilings(request)
     if any(hits(key, CLIENT_WINDOW) >= ceiling for key, ceiling in ceilings):
         raise SolverRefused(TOO_MANY)
     try:
-        descriptor = _take_slot(slots)
+        descriptor = _take_slot(slots, kind)
     except OSError:
-        logger.warning('the solver slots could not be opened in %s; solving without a ceiling',
+        logger.warning('the solver slots could not be opened in %s; solving without one, still counted',
                        _slot_directory(), exc_info=True)
         descriptor = False
-    if descriptor is False:
-        yield
-        return
     if descriptor is None:
         raise SolverRefused(BUSY)
+    begun = cpu_clock()
     try:
-        for key, _ceiling in ceilings:
-            note_hit(key, CLIENT_WINDOW)
+        if not count_cpu:
+            for key, _ceiling in ceilings:
+                note_hit(key, CLIENT_WINDOW)
         yield
     finally:
-        _release_slot(descriptor)
+        if descriptor is not False:
+            _release_slot(descriptor)
+        if count_cpu:
+            spent = math.ceil(1000 * (cpu_clock() - begun))
+            for key, _ceiling in ceilings:
+                note_hit(key, CLIENT_WINDOW, spent)
 
 
 def refused_response(request, char, reason):

@@ -53,8 +53,9 @@
 
         {% if login_problem %}
         <p class="smart-error">
-            {% trans "Log in to save this build to your account." %}
-            <a href="{% url 'login_page' %}">{% trans "Log in" %}</a>
+            {% game_url 'login_page' as login_link %}
+            {% game_url 'load_projects' as load_proj_link %}
+            {% blocktrans with version=current_game_version_label %} You already have a build on {{ version }}, and you can find it <a href="{{load_proj_link}}">here</a>. <a href="{{login_link}}">Log in</a> to keep several builds per version. {% endblocktrans %}
         </p>
         {% endif %}
 
@@ -99,6 +100,7 @@
                     {% endfor %}
                 </select>
                 {% endif %}
+                {% include "chardata/publish_choice.html" %}
                 <button type="submit" class="button-generic">{% trans "Create this build" %}</button>
             </form>
             <p class="smart-hint">{% trans "Not quite? Edit your description above and search again." %}</p>

@@ -135,6 +135,15 @@ def still_locked_text(reasons):
         'reasons': '; '.join(reasons)}
 
 
+def unlocked_text(name, reasons):
+    return _('%(name)s is no longer locked, this build cannot wear it: %(reasons)s') % {
+        'name': name, 'reasons': '; '.join(reasons)}
+
+
+def retired_lock_text():
+    return _('Still locked, but this piece is no longer in the game: the optimizer ignores this lock.')
+
+
 def left_out_text(reasons):
     return _('Left out, this build cannot wear it: %(reasons)s') % {
         'reasons': '; '.join(reasons)}

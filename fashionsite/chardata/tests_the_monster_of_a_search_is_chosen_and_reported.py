@@ -169,7 +169,7 @@ class TheBuildPageReportsTheFightTests(_AnAimedBuild):
         self.aim_and_save(self.token)
 
     def test_an_aimed_set_shows_its_gain_and_its_losses_against_the_usual_one(self):
-        shown = self.wear(kept=1, other={'dealt': 10, 'hp': 900000, 'range': 9})
+        shown = self.wear(kept=1, other={'dealt': 10, 'dealt_shown': 10, 'hp': 900000, 'range': 9})
         answer = self.page()
         lines = {line['name']: line for line in answer.context['aimed_fight']['lines']}
         self.assertEqual((10, shown['dealt'], 'better'), tuple(
@@ -217,6 +217,64 @@ class TheBuildPageReportsTheFightTests(_AnAimedBuild):
     def test_the_solve_time_counts_every_solve(self):
         self.wear(kept=1, other={'dealt': 10})
         self.assertEqual(11.5, self.page().context['solver_seconds'])
+
+
+class TheBlockGivesTheFiguresOfTheSpellsPageTests(_AnAimedBuild):
+
+    WORN = {'permedam': 30, 'perrandam': 20, 'respermee': 25, 'resperran': 15}
+
+    def setUp(self):
+        super().setUp()
+        self.aim_and_save(self.token)
+        self.wear()
+        kind = type(get_solution(self.char))
+        plain = kind.get_stats_total
+        patched = mock.patch.object(kind, 'get_stats_total', lambda one: dict(plain(one), **self.WORN))
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def at(self, reach):
+        set_setup_choices(self.char, {'turn_reach': reach})
+        self.char.save()
+
+    def block(self):
+        lines = {line['name']: line for line in self.page().context['aimed_fight']['lines']}
+        return [lines[name] for name in ('Your best turn on it', 'Share of your HP its strongest turn takes')]
+
+    def test_a_turn_at_one_reach_reads_the_same_on_both_pages(self):
+        priced = {}
+        for reach in ('mixed', 'melee', 'ranged'):
+            self.at(reach)
+            fight = self.wear()
+            answer = self.client.post('/best_combo/%d/' % self.char.pk, {'target': self.token}).json()
+            with self.subTest(reach=reach):
+                self.assertEqual([answer['best_combo']['total'], answer['their_turn']['hp_share']],
+                                 [line['kept'] for line in self.block()])
+            priced[reach] = fight
+        self.assertEqual(priced['mixed']['dealt'], priced['mixed']['dealt_shown'])
+        self.assertGreater(priced['melee']['dealt_shown'], priced['melee']['dealt'])
+        self.assertLess(priced['melee']['taken_shown'], priced['melee']['taken'])
+
+    def test_a_search_stored_without_the_shown_figures_compares_what_it_priced(self):
+        self.at('melee')
+        fight = self.wear(kept=1, other={'dealt': 10})
+        minimal = read_char_blob(self.char.minimal_solution, None, 'm', self.char)
+        for one in minimal.aim['fights']:
+            del one['dealt_shown'], one['taken_shown']
+        report = aim_report(self.char, minimal, get_solution(self.char))
+        self.assertEqual((10, fight['dealt']), (report['lines'][0]['plain'], report['lines'][0]['kept']))
+
+    def test_figures_shown_at_another_reach_are_not_reported(self):
+        self.at('melee')
+        fight = self.wear(kept=1, other={'dealt': 10})
+        minimal, solution = read_char_blob(self.char.minimal_solution, None, 'm', self.char), get_solution(self.char)
+        self.assertIsNotNone(aim_report(self.char, minimal, solution))
+        with mock.patch.object(aim_choice, 'read_fight', return_value=Fight(**dict(fight, dealt_shown=fight['dealt']))):
+            self.assertIsNone(aim_report(self.char, minimal, solution))
+
+    def test_a_turn_that_leaves_some_hp_never_takes_all_of_them(self):
+        shares = [aim_choice._shown({'dealt': 1, 'taken': taken, 'hp': 1000})[1] for taken in (996, 1000)]
+        self.assertEqual([99, 100], shares)
 
 
 class NoOptimumIsClaimedForAnAimedSetTests(_AnAimedBuild):

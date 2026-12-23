@@ -46,9 +46,7 @@ VERSION_WEIGHT_TUNING = {
         'ap_per_char': {1: 184, 2: 371, 3: 570, 4: 581},
     },
     'beta': {},
-    'dofus2': {
-        'zero_stats': ('ref',),
-    },
+    'dofus2': {},
     'touch': {
         'zero_stats': ('ref', 'trapdam', 'trapdamper',
                        'permedam', 'perrandam', 'perweadam', 'perspedam',
@@ -971,7 +969,8 @@ def level_minimums(char, aspects):
         mins['ap'], mins['mp'] = 6, 3
         mins['range'] = 0
     elif level < 120:
-        mins['ap'], mins['mp'] = 8, 4
+        mins['ap'] = 8
+        mins['mp'] = 5 if level >= 100 and game_version == 'dofus3' else 4
         mins['range'] = 2
     elif level < 160:
         mins['ap'], mins['mp'] = 9, 5
@@ -1095,8 +1094,7 @@ def _set_weights(char, aspects, apply=True, table=True):
     attack_factor = params['attack_factor'][element_count]
     if 'glasscannon' in aspects:
         attack_factor *= params['glasscannon_attack']
-    ap_per_char = (tuning.get('ap_per_char', {}).get(element_count, 0)
-                   if level >= 200 else 0)
+    ap_per_char = tuning.get('ap_per_char', {}).get(element_count, 0)
     ap_floor_divisor = params['ap_floor_divisor']
     if ap_per_char * attack_factor * w['ap'] / ap_floor_divisor > w['ap']:
         w['ap_before_floor'] = w['ap']

@@ -34,6 +34,7 @@ class _Touch(TestCase):
         self.insignia = self.structure.get_item_by_ankama_id(23485)
 
     def _quick_start(self, char_class, level, item):
+        self.client.cookies.clear()
         answer = self.client.post('/touch/quickstart/', {
             'char_class': char_class, 'char_level': str(level),
             'play_style': 'solo_pvm', 'element': 'str', 'item': str(item.id)})

@@ -13,7 +13,9 @@ from django.utils.translation import gettext as _, get_language
 from chardata.coaching_view import create_build
 from chardata.create_project_view import (guest_create_refused,
                                           is_anon_cant_create,
-                                          note_guest_create, project_cap_refused)
+                                          note_guest_create, project_cap_refused,
+                                          wants_to_publish)
+from chardata.guest_replace import guest_replace_asked
 from chardata.nl_parser import parse_build_request
 from chardata.presets import STYLE_BY_KEY, element_aspects, element_choices, offered_element
 from chardata.smart_build import ASPECT_TO_NAME, ALL_ASPECTS_LIST
@@ -71,11 +73,14 @@ def _interpretation(parsed, confirmed):
     }
 
 
+QUERY_LIMIT = 500
+
+
 def smart_build(request):
     game_version = getattr(request, 'game_version', 'dofus3')
 
     if request.method == 'POST':
-        query = (request.POST.get('q') or '').strip()
+        query = (request.POST.get('q') or '').strip()[:QUERY_LIMIT]
         parsed = parse_build_request(query, game_version)
 
         if not parsed['matched_class']:
@@ -101,6 +106,7 @@ def smart_build(request):
                 'asks_element': not parsed['matched_element'],
                 'element_choices': element_choices(),
                 'element_error': _('Pick an element for this build.') if confirmed else None,
+                'publish_default': wants_to_publish(request),
                 'examples': _example_queries(),
                 'login_problem': is_anon_cant_create(request),
             })
@@ -108,7 +114,8 @@ def smart_build(request):
                 response.status_code = 400
             return response
 
-        refused = guest_create_refused(request) or project_cap_refused(request, game_version)
+        refused = (guest_create_refused(request) or project_cap_refused(request, game_version)
+                   or guest_replace_asked(request, game_version))
         if refused is not None:
             return refused
 

@@ -3,6 +3,7 @@
 from django.utils.translation import gettext, gettext_lazy as _
 
 from chardata.char_blobs import read_char_blob
+from chardata.fight_turns import share_of_hp
 from chardata.fight_value import AIM_OPTION, AIMED_GAMES, read_aim, read_fight
 from chardata.options import set_setup_choices
 from chardata.targets import read_target
@@ -61,8 +62,10 @@ def _line(name, plain, kept, unit='', more_is_better=True):
             'verdict': '' if not gain else 'better' if better else 'worse'}
 
 
-def _share(fight):
-    return int(round(100.0 * int(round(fight['taken'])) / fight['hp'])) if fight['hp'] else 0
+def _shown(fight):
+    """(turn on the monster, share of HP taken) as the spells page counts them, as the search did for one stored without them."""
+    return (fight.get('dealt_shown', fight['dealt']),
+            share_of_hp(int(round(fight.get('taken_shown', fight['taken']))), fight['hp']) or 0)
 
 
 def aim_report(char, minimal, solution):
@@ -77,8 +80,13 @@ def aim_report(char, minimal, solution):
     now = read_fight(char, solution, aim)
     if (int(round(now.taken)), now.dealt, now.hp) != (int(round(kept['taken'])), kept['dealt'], kept['hp']):
         return None
-    lines = [_line(gettext('Your best turn on it'), plain['dealt'], kept['dealt']),
-             _line(gettext('Share of your HP its strongest turn takes'), _share(plain), _share(kept), '%', False)]
+    if not ran['kept']:
+        plain = kept = now._asdict()
+    elif 'dealt_shown' in kept and _shown(kept) != _shown(now._asdict()):
+        return None
+    (plain_turn, plain_share), (turn, share) = _shown(plain), _shown(kept)
+    lines = [_line(gettext('Your best turn on it'), plain_turn, turn),
+             _line(gettext('Share of your HP its strongest turn takes'), plain_share, share, '%', False)]
     lines += [line for line in (_line(gettext('HP'), plain['hp'], kept['hp']),
                                 _line(gettext('Range'), plain['range'], kept['range'])) if line['gain'] < 0]
     return {'monster': _label(aim.target), 'target': ran['target'], 'aimed': bool(ran['kept']),
