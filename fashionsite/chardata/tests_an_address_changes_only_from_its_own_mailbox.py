@@ -207,10 +207,18 @@ class OpeningTheLink(_AnAccount):
     def test_an_address_of_a_google_account_is_accepted(self):
         self.save_address(NEW)
         link = self.mailed_link()
-        holder = User.objects.create_user('holder', NEW, 'pw-42-solid')
+        holder = User.objects.create_user('holder', NEW)
         UserSocialAuth.objects.create(user=holder, provider='google-oauth2', uid='holder')
         self.client.post(link)
         self.assertEqual(self.stored_address(), NEW)
+
+    def test_an_address_of_a_password_account_linked_to_google_is_refused(self):
+        self.save_address(NEW)
+        link = self.mailed_link()
+        holder = User.objects.create_user('holder', NEW, 'pw-42-solid')
+        UserSocialAuth.objects.create(user=holder, provider='google-oauth2', uid='holder')
+        self.assertRedirects(self.client.post(link), '/email_change/taken/')
+        self.assertEqual(self.stored_address(), FORMER)
 
     def test_an_address_changed_since_ends_the_older_link(self):
         self.save_address(NEW)

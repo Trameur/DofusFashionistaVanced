@@ -2,10 +2,13 @@
 import logging
 import re
 
+from django.conf import settings
 from django.core import signing
 from django.db.models import F
+from django.http import JsonResponse
 from django.utils import timezone, translation
 from django.utils.html import format_html
+from django.utils.translation import gettext as _
 
 from fashionistapulp.game_versions import GAME_VERSIONS, prefixed_reader_versions
 from fashionistapulp.structure import set_current_game_version
@@ -200,6 +203,53 @@ class PrivateForSignedInMiddleware:
             return False
         user = getattr(request, 'user', None)
         return bool(user is not None and user.is_authenticated)
+
+
+class EndedSessionMiddleware:
+    """A script whose session has ended gets a 401 it can read, not the login page with a 200."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if (response.status_code == 302
+                and request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+                and response['Location'].split('?')[0] == settings.LOGIN_URL):
+            return JsonResponse(
+                {'ok': False,
+                 'error': _('Your session has ended. Log in again, then try again.')}, status=401)
+        return response
+
+
+def called_by_other_programs(request):
+    """A route without the form token: webhooks, reports, the public API and the builds other sites send."""
+    match = request.resolver_match
+    return match is not None and getattr(match.func, 'csrf_exempt', False)
+
+
+class BareAnswerMiddleware:
+    """A reader who opens an address that answers a bare 400 or 405 gets a page of the site."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        if (response.status_code in (400, 405)
+                and request.method in ('GET', 'POST')
+                and 'text/html' in request.headers.get('Accept', '')
+                and request.headers.get('X-Requested-With') != 'XMLHttpRequest'
+                and not called_by_other_programs(request)
+                and not response.streaming
+                and response.get('Content-Type', '').startswith(('text/html', 'text/plain'))
+                and b'<html' not in response.content):
+            from chardata.views import not_understood
+            page = not_understood(request, status=response.status_code)
+            if response.has_header('Allow'):
+                page['Allow'] = response['Allow']
+            return page
+        return response
 
 
 SEEN_SALT = 'chardata.page_seen'

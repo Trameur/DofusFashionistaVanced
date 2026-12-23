@@ -9,8 +9,8 @@ from django.core.management.base import CommandError
 from django.test import Client, TestCase
 from django.utils import timezone
 
-from chardata import supporters
-from chardata.models import Supporter, UserAlias
+from chardata import kofi, supporters
+from chardata.models import KofiName, Supporter, UserAlias
 
 ACTION = '/admin-supporter-action/'
 
@@ -82,6 +82,20 @@ class TheCommandCountsCoffeesTests(TestCase):
         self.assertIn('stopped at the cap', self._run('add', 'Amberleaf', '--go'))
         self.assertEqual(supporters.MAX_COFFEES, self._coffees())
 
+    def test_a_kofi_name_is_remembered_only_with_go(self):
+        self.assertIn('would be remembered', self._run('add', 'Amberleaf', '--kofi-name', 'Willowfern'))
+        self.assertFalse(KofiName.objects.exists())
+        self.assertIn('is remembered', self._run('add', 'Amberleaf', '--kofi-name', 'Willowfern', '--go'))
+        self.assertEqual(self.donor.pk, kofi.sure_account('WILLOWFERN', ''))
+
+    def test_a_refused_kofi_name_notes_nothing(self):
+        kofi.remember('Willowfern', _account('Reed', 'reed@example.test'))
+        for name, said in (('Willowfern', 'goes to Reed '), ('Anonymous', 'one donor'),
+                           ('someone@example.test', 'one donor')):
+            with self.subTest(name=name), self.assertRaisesRegex(CommandError, said):
+                self._run('add', 'Amberleaf', '--kofi-name', name, '--go')
+        self.assertFalse(Supporter.objects.exists())
+
     def test_the_list_shows_coffees_and_entries_without_an_account(self):
         self._run('add', 'Amberleaf', '--coffees', '6', '--go')
         supporters.add_anonymous(4, datetime.date(2026, 12, 2))
@@ -106,6 +120,49 @@ class TheAdminTabCountsCoffeesTests(TestCase):
         self.assertEqual(5, self._post(account='Amberleaf', action='add', coffees='2').json()['coffees'])
         self.assertEqual(12, self._post(account='Amberleaf', action='set', coffees='12').json()['coffees'])
         self.assertEqual(1, Supporter.objects.count())
+
+    def test_a_kofi_name_noted_with_a_donation_makes_the_next_one_recognised(self):
+        for action in ('add', 'set'):
+            KofiName.objects.all().delete()
+            with self.subTest(action=action):
+                answer = self._post(account='Amberleaf', action=action, coffees='2', kofi_name=' Willowfern ')
+                self.assertTrue(answer.json()['remembered'])
+                self.assertEqual([(self.donor.pk, True)], list(KofiName.objects.values_list('user_id', 'by_hand')))
+                self.assertEqual(self.donor.pk, kofi.sure_account('willowf\u00e9rn', '', private=True))
+        self.assertFalse(self._post(account='Amberleaf', action='add').json()['remembered'])
+
+    def test_a_name_linked_by_itself_becomes_one_linked_by_hand(self):
+        KofiName.objects.create(key=kofi.name_key('Willowfern'), user=self.donor)
+        self._post(account='Amberleaf', action='add', kofi_name='Willowfern')
+        self.assertTrue(KofiName.objects.get().by_hand)
+
+    def test_a_kofi_name_of_another_account_stays_there_and_nothing_is_noted(self):
+        holder = _account('holder@example.test', 'holder')
+        kofi.remember('Willowfern', holder)
+        for action in ('add', 'set'):
+            with self.subTest(action=action):
+                answer = self._post(account='Amberleaf', action=action, coffees='2', kofi_name='Willowfern')
+                self.assertEqual(400, answer.status_code)
+                self.assertIn('goes to Player%d (#%d)' % (holder.pk, holder.pk), answer.json()['error'])
+                self.assertNotIn('@', answer.json()['error'])
+        self.assertEqual(holder, KofiName.objects.get().user)
+        self.assertFalse(Supporter.objects.exists())
+
+    def test_a_generic_kofi_name_or_an_address_notes_nothing(self):
+        for name in ('Ko-fi Supporter', 'Anonymous', '???', 'someone@example.test'):
+            with self.subTest(name=name):
+                self.assertEqual(400, self._post(account='Amberleaf', action='add', kofi_name=name).status_code)
+        self.assertFalse(Supporter.objects.exists() or KofiName.objects.exists())
+
+    def test_the_date_given_with_a_donation_starts_the_badge(self):
+        self.assertEqual('2026-11-05', self._post(account='Amberleaf', action='add',
+                                                  since='2026-11-05').json()['since'])
+        self.assertEqual('2026-11-02', self._post(account='Amberleaf', action='set', coffees='4',
+                                                  since='2026-11-02').json()['since'])
+        for bad in ('2999-01-01', '2014-12-31', 'soon'):
+            with self.subTest(bad=bad):
+                self.assertEqual(400, self._post(account='Amberleaf', action='add', since=bad).status_code)
+        self.assertEqual(4, Supporter.objects.get().coffees)
 
     def test_a_bad_count_changes_nothing(self):
         for bad in ('0', '-1', 'x', '2.5'):

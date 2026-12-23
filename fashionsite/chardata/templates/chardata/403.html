@@ -17,6 +17,13 @@
         <br><br>
         {% blocktrans %}It seems like the build you are trying to access is not available. It may have been deleted, or maybe it belongs to someone else.{% endblocktrans %}
         <br><br>
+        {% if log_in_for %}
+        {% game_url 'login_page' as login_link %}
+        {% trans "If it is yours, log in: this page opens again right after." %}
+        <br><br>
+        <a class="button-generic" href="{{ login_link }}?next={{ log_in_for|urlencode:'' }}">{% trans "Log in" %}</a>
+        <br><br>
+        {% endif %}
         {% game_url 'contact' as contact_url %}
         {% blocktrans %}If someone sent you this link, have them send you the 'Share' link at the bottom of their Outfit Suggestion page instead. If that is not the case and this keeps happening, you can contact us <a href="{{contact_url}}">here</a>.{% endblocktrans %}
         <br><br>

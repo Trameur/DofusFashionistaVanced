@@ -4,6 +4,7 @@ from django.test import Client, RequestFactory, TestCase
 
 from chardata.coaching_view import create_build
 from chardata.lock_forbid import get_inclusions_dict
+from chardata.text_build_import import MAX_LONGUEUR_LIGNE
 
 BIG = '9' * 4400
 
@@ -17,7 +18,7 @@ class AHugeNumberInAForm(TestCase):
         line = '+%s Strength' % BIG
         response = self.client.post('/import/text/', {'text': line + chr(10) + '+50 Vitality'})
         self.assertEqual(200, response.status_code)
-        self.assertIn(line, response.context['ignored'])
+        self.assertIn(line[:MAX_LONGUEUR_LIGNE], response.context['ignored'])
 
     def test_a_posted_weapon_id_with_thousands_of_digits_is_not_locked(self):
         owner = User.objects.create_user('wizard', 'wizard@test.local', 'pw-1234')

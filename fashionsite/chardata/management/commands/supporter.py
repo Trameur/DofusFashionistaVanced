@@ -7,7 +7,7 @@
 
 from django.core.management.base import BaseCommand, CommandError
 
-from chardata import supporters
+from chardata import kofi, supporters
 
 
 class Command(BaseCommand):
@@ -27,6 +27,9 @@ class Command(BaseCommand):
                              help='Set the total number of coffees to this.')
         coffees.add_argument('--add-coffees', default='',
                              help='Add this many coffees. One by default.')
+        parser.add_argument('--kofi-name', default='',
+                            help='The name the donor uses on Ko-fi: with add, their next donations '
+                                 'under it are linked to the account by themselves.')
         parser.add_argument('--go', action='store_true',
                             help='Really change the flag. Without it the command only says what it would do.')
 
@@ -63,21 +66,32 @@ class Command(BaseCommand):
         since = self._since(options['since'])
         coffees = self._count(options, 'coffees')
         add = self._count(options, 'add_coffees')
+        kofi_name = options['kofi_name'].strip()
         if not options['go']:
             if coffees:
                 change = 'set to %d coffees' % coffees
             else:
                 change = 'given %d more coffees' % (add or 1)
-            self.stdout.write('%s would be flagged as a supporter, or %s if already flagged. '
-                              'Run again with --go.' % (name, change))
+            self.stdout.write('%s would be flagged as a supporter, or %s if already flagged.%s '
+                              'Run again with --go.'
+                              % (name, change, ' The Ko-fi name would be remembered.' if kofi_name else ''))
             return
-        row, created = supporters.flag(user, since, coffees=coffees, add=add)
+        try:
+            row, created = supporters.flag(user, since, coffees=coffees, add=add, kofi_name=kofi_name)
+        except kofi.GenericName:
+            raise CommandError('--kofi-name takes the name of one donor, not an address or a word like '
+                               'Supporter. Nothing was noted.')
+        except kofi.NameTaken as taken:
+            raise CommandError('This Ko-fi name already goes to %s (id %d). Nothing was noted.'
+                               % (supporters.public_name(taken.user), taken.user.pk))
         if created:
             self.stdout.write(self.style.SUCCESS('%s is a supporter since %s, %d coffees.'
                                                  % (name, row.since, row.coffees)))
         else:
             self.stdout.write(self.style.SUCCESS('%s was already a supporter, since %s: now %d coffees.'
                                                  % (name, row.since, row.coffees)))
+        if kofi_name:
+            self.stdout.write('The Ko-fi name is remembered for the next donations.')
         if row.capped:
             self.stdout.write(self.style.WARNING('The total stopped at the cap of %d: the coffees '
                                                  'past it are not counted.' % supporters.MAX_COFFEES))

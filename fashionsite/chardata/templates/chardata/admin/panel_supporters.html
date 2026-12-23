@@ -27,7 +27,7 @@
                 <button type="button" class="admin-btn" data-donation-act="link" data-account="#{{ user_id|unlocalize }}" data-shown="{{ name }}">Link to this account</button>
             </div>
             {% empty %}
-            <p class="admin-note">No account with a name like this one.</p>
+            <p class="admin-note">No account with a name like this one, and no build of an account carries it.</p>
             {% endfor %}
             <div class="admin-donation-actions">
                 <button type="button" class="admin-btn" data-donation-act="other">Link to another account</button>
@@ -55,7 +55,7 @@
         <p class="admin-note">For a donation Ko-fi did not send here: one listed above would count twice. Give the name the site shows
             for the donor (as in the list below), or #<em>user id</em>, and the coffees it brought.
             Flagging an account already listed adds its coffees; Set total replaces the count.
-            The badge stays until removed here.</p>
+            The badge stays until removed here. With the donor's Ko-fi name, their next donations are linked by themselves.</p>
         <div class="admin-supporter-fields">
             <label class="admin-ads-slot">
                 <span>Name or #user id</span>
@@ -64,6 +64,14 @@
             <label class="admin-ads-slot admin-supporter-count">
                 <span>Coffees</span>
                 <input type="number" name="coffees" value="1" min="1" max="{{ max_coffees }}" step="1" required>
+            </label>
+            <label class="admin-ads-slot">
+                <span>Date (today if empty)</span>
+                <input type="date" name="since" min="{{ earliest_day|date:"Y-m-d" }}" max="{{ today|date:"Y-m-d" }}">
+            </label>
+            <label class="admin-ads-slot">
+                <span>Ko-fi name (optional)</span>
+                <input type="text" name="kofi_name" maxlength="100" autocomplete="off">
             </label>
         </div>
         <div class="admin-ads-actions admin-supporter-actions">

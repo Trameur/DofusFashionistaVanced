@@ -42,8 +42,8 @@ def hits(key, window):
     return row.count
 
 
-def note_hit(key, window):
-    """Count one more, and answer the count including it."""
+def note_hit(key, window, amount=1):
+    """Count one more, or amount more, and answer the count including it."""
     from chardata.models import RateCounter
     key = key[:190]
     now = timezone.now()
@@ -51,20 +51,20 @@ def note_hit(key, window):
     if row is None:
         try:
             with transaction.atomic():
-                RateCounter.objects.create(key=key, window_start=now, count=1)
+                RateCounter.objects.create(key=key, window_start=now, count=amount)
             _prune()
-            return 1
+            return amount
         except IntegrityError:
             # Another worker created the same key between the read and the
             # write; fall through and increment what it created.
             row = RateCounter.objects.filter(key=key).first()
             if row is None:
-                return 1
+                return amount
     if not _fresh(row, window):
-        RateCounter.objects.filter(pk=row.pk).update(window_start=now, count=1)
-        return 1
-    RateCounter.objects.filter(pk=row.pk).update(count=F('count') + 1)
-    return row.count + 1
+        RateCounter.objects.filter(pk=row.pk).update(window_start=now, count=amount)
+        return amount
+    RateCounter.objects.filter(pk=row.pk).update(count=F('count') + amount)
+    return row.count + amount
 
 
 def clear_hits(key):

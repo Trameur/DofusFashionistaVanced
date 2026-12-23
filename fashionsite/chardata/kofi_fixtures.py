@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from django.contrib.auth.models import User
 from django.test import override_settings
 
-from chardata.models import UserAlias
+from chardata.models import Char, UserAlias
 
 HOOK = '/webhooks/kofi/'
 TOKEN = 'invented-token-for-tests'
@@ -23,6 +23,12 @@ def an_account(alias, username=None):
     if alias:
         UserAlias.objects.create(user=user, alias=alias)
     return user
+
+
+def a_build(owner, char_name='Unrelated', name='Unrelated', deleted=False):
+    return Char.objects.create(owner=owner, name=name, char_name=char_name, char_class='Iop', char_build='',
+                               level=200, link_shared=False, deleted=deleted, minimum_stats=b'',
+                               minimum_crits=b'', stats_weight=b'', options=b'', inclusions=b'', exclusions=b'')
 
 
 def a_payload(**changes):

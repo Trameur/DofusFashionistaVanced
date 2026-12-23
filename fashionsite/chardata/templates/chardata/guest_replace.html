@@ -1,0 +1,40 @@
+{% extends "chardata/base.html" %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% blocktrans with version=version_name %}You already have a build on {{ version }}{% endblocktrans %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+{% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
+<style>
+    .guest-replace { max-width: 640px; margin: 36px auto; padding: 0 14px; }
+    html.fm-modern .guest-replace { max-width: none; margin: 0; padding: 0; }
+    .guest-replace p { margin: 0 0 14px; overflow-wrap: anywhere; }
+    .guest-replace-doors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 0 0 14px; }
+    .guest-replace-doors a { display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; }
+    .guest-replace form { margin: 0; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="guest-replace tunnel-atelier">
+    <h1>{% blocktrans with version=version_name %}You already have a build on {{ version }}{% endblocktrans %}</h1>
+    <div class="tunnel-card">
+        <p id="guest-replace-kept">{% blocktrans with name=held_name %}Without an account, the site keeps one build per version. Nothing was replaced: <b>{{ name }}</b> is still there. Log in to keep it on your account and make others.{% endblocktrans %}</p>
+        <div class="guest-replace-doors">
+            {% game_url 'login_page' as login_link %}
+            <a id="guest-replace-open" href="{{ held_url }}">{% trans "Open my build" %}</a>
+            <a id="guest-replace-login" href="{{ login_link }}">{% trans "Log in" %}</a>
+        </div>
+        <form method="post" action="{{ action }}">
+            {% csrf_token %}
+            {% for name, value in posted %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="{{ field }}" value="{{ held_id }}">
+            <p>{% trans "If you replace it, you will not find it again." %}</p>
+            <button type="submit" class="button-generic">{% trans "Replace it with the new build" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -237,9 +237,14 @@ def untouched_copy_q():
 
     A batch save moves modified_time, so an untouched copy it reached still counts.
     """
+    from chardata.projects_view import COPY_SUFFIXES
     created = F('created_time')
+    named_as_a_copy = Q()
+    for suffix in COPY_SUFFIXES.values():
+        named_as_a_copy |= Q(name__endswith=suffix)
     return (
-        Q(owner__isnull=True, name__endswith=' copy', link_shared=False,
+        named_as_a_copy
+        & Q(owner__isnull=True, link_shared=False,
           created_time__isnull=False,
           modified_time__lte=created + COPY_SAVE_TOLERANCE)
         & (Q(solved_time__isnull=True) | Q(solved_time__lte=created + COPY_RUN_TOLERANCE))

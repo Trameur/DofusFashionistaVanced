@@ -5,12 +5,15 @@ from unittest import mock
 
 from django.contrib.admin import site
 from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from chardata import kofi, supporters
 from chardata.account_deletion import destroy_account
-from chardata.kofi_fixtures import a_payload, an_account, send, with_webhook
+from chardata.kofi_fixtures import a_build, a_payload, an_account, send, with_webhook
 from chardata.models import KofiDonation, KofiName, Supporter
 from chardata.tests_a_page_counts_once_a_browser_reports_it import read_and_report
 
@@ -482,6 +485,91 @@ class ALinkStaysUntilItIsUndoneTests(_Donations):
 
 
 @with_webhook
+class ANameCarriedByBuildsIsOnlyAHintTests(_Donations):
+
+    def setUp(self):
+        cache.clear()
+
+    def hints(self, **changes):
+        self.donate(**changes)
+        return kofi.panel()['waiting'][-1][1]
+
+    def test_builds_carrying_the_name_never_link_by_themselves(self):
+        owner = an_account('Player77x')
+        for _build in range(30):
+            a_build(owner, char_name='Willowfern', name='Willowfern')
+        for changes in ({}, {'message': 'merci'}, {'message': 'pseudo : Willowfern'}, {'is_public': False},
+                        {'type': 'Subscription'}):
+            with self.subTest(changes=changes):
+                self.assertWaits(self.donate(**changes))
+        self.assertEqual('30 builds carry this name', kofi.panel()['waiting'][0][1][0][2])
+        self.assertWaits(self.donate())
+        self.assertIsNone(self.coffees_of(owner))
+        self.assertFalse(KofiName.objects.exists())
+
+    def test_the_link_made_by_hand_from_the_hint_is_followed(self):
+        owner = an_account('Player77x')
+        a_build(owner, char_name='Willowfern')
+        kofi.link(self.donate().pk, owner)
+        self.assertLinked(owner, self.donate())
+
+    def test_character_and_build_names_count_once_a_build_after_folding(self):
+        owner = an_account('Player77x')
+        a_build(owner, char_name='Willowfern', name='WILLOWFERN')
+        a_build(owner, name='willowfern')
+        a_build(owner, name='Willowfern tank')
+        self.assertEqual([(owner.pk, 'Player77x', '2 builds carry this name')],
+                         self.hints(from_name='Willowf\u00e9rn'))
+
+    def test_deleted_builds_and_builds_without_an_owner_do_not_count(self):
+        a_build(an_account('Player77x'), char_name='Willowfern', deleted=True)
+        a_build(None, char_name='Willowfern')
+        self.assertEqual([], self.hints())
+
+    def test_a_generic_name_proposes_nothing(self):
+        owner = an_account('Player77x')
+        for name in ('Ko-fi Supporter', 'Anonymous', '', '???'):
+            a_build(owner, char_name=name, name=name)
+            with self.subTest(name=name):
+                self.assertEqual([], self.hints(from_name=name))
+
+    def test_they_rank_between_a_name_in_the_message_and_a_close_name(self):
+        close = an_account('Willowfern4')
+        one, many = an_account('Zug'), an_account('Yak')
+        a_build(one, char_name='Willowfern')
+        for _build in range(3):
+            a_build(many, char_name='Willowfern')
+        told = an_account('Oakmoss')
+        same = [an_account('Willowfern'), an_account('willowfern')]
+        ranked = self.hints(message='from Oakmoss')
+        self.assertEqual({one.pk for one in same}, {pk for pk, _name, _why in ranked[:2]})
+        self.assertEqual([told.pk, many.pk, one.pk], [pk for pk, _name, _why in ranked[2:]])
+        same[1].delete()
+        self.assertEqual(close.pk, kofi.panel()['waiting'][-1][1][-1][0])
+
+    def test_an_owner_whose_name_is_an_address_is_shown_by_handle(self):
+        owner = an_account(None, username='private@example.test')
+        a_build(owner, char_name='Willowfern')
+        with self.assertNoLogs('chardata'):
+            shown = self.hints()
+        self.assertEqual([(owner.pk, 'Player%d' % owner.pk, '1 build carries this name')], shown)
+
+    def test_one_pass_over_the_builds_serves_every_waiting_donation_and_the_next_page(self):
+        a_build(an_account('Player77x'), char_name='Willowfern')
+        for name in ('Willowfern', 'Oakmoss', 'Amberleaf'):
+            self.donate(from_name=name)
+
+        def passes():
+            with CaptureQueriesContext(connection) as queries:
+                kofi.panel()
+            return sum('FROM "chardata_char"' in query['sql'] for query in queries)
+
+        self.assertEqual([1, 0], [passes(), passes()])
+        self.donate(from_name='Reedmace')
+        self.assertEqual(1, passes())
+
+
+@with_webhook
 class WhatIsKeptIsErasedInTimeTests(_Donations):
 
     def aged(self, days):
@@ -503,6 +591,17 @@ class WhatIsKeptIsErasedInTimeTests(_Donations):
         read_and_report(self.client, '/about/')
         donation.refresh_from_db()
         self.assertEqual('', donation.message)
+
+    def test_a_deleted_account_takes_the_kofi_name_noted_by_hand_and_its_hint(self):
+        cache.clear()
+        leaving = an_account('Player77x')
+        a_build(leaving, char_name='Oakmoss')
+        supporters.flag(leaving, kofi_name='Willowfern')
+        self.donate(from_name='Oakmoss')
+        self.assertEqual(1, len(kofi.panel()['waiting'][0][1]))
+        destroy_account(leaving.pk)
+        self.assertFalse(KofiName.objects.exists())
+        self.assertEqual([], kofi.panel()['waiting'][0][1])
 
     def test_a_deleted_account_takes_its_donations_and_its_kofi_name(self):
         leaving, staying = an_account('Willowfern'), an_account('Oakmoss')

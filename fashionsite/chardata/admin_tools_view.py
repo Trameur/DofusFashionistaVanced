@@ -402,6 +402,15 @@ NO_SUCH_ACCOUNT = 'No account with that name. Give the name the site shows, or #
 PAST_THE_CAP = 'This would pass the cap of %d coffees: set the total by hand.' % supporters.MAX_COFFEES
 
 
+GENERIC_NAME = ('Ko-fi name: an address or a word like Supporter tells no donor apart. '
+                'Nothing was noted.')
+
+
+def name_taken(user):
+    return ('This Ko-fi name already goes to %s (#%d). Undo its link if Recent links shows one, or leave the name out. '
+            'Nothing was noted.' % (supporters.public_name(user), user.pk))
+
+
 def _posted_id(text):
     return int(text) if text and text.isdecimal() and len(text) <= 18 else None
 
@@ -445,7 +454,8 @@ def _donation_action(action, posted):
 
 @require_POST
 def admin_supporter_action(request):
-    """Note a donation. action = add | set | remove for an account (name the site shows or #<user id>),
+    """Note a donation. action = add | set | remove for an account (name the site shows or #<user id>;
+    the first two take a since and the donor's kofi_name, both optional),
     anonymous for a donor without one (coffees and since only), link to move such an entry (entry)
     onto an account, remove_entry to drop it. The donation_ actions are for what Ko-fi sent."""
     _require_admin(request)
@@ -454,7 +464,7 @@ def admin_supporter_action(request):
         return _donation_action(action, request.POST)
     if action not in ('add', 'set', 'remove', 'anonymous', 'link', 'remove_entry'):
         return JsonResponse({'error': 'Unknown action'}, status=400)
-    coffees = None
+    coffees = given_on = None
     if action in ('add', 'set', 'anonymous'):
         try:
             coffees = supporters.coffee_count(request.POST.get('coffees')
@@ -462,12 +472,12 @@ def admin_supporter_action(request):
         except ValueError:
             return JsonResponse({'error': 'Coffees: a whole number from 1 to %d.' % supporters.MAX_COFFEES},
                                 status=400)
-    if action == 'anonymous':
         try:
-            since = supporters.donation_day(request.POST.get('since'))
+            given_on = supporters.donation_day(request.POST.get('since'))
         except ValueError:
             return JsonResponse({'error': 'Date: YYYY-MM-DD, from %s to today.' % supporters.EARLIEST_DAY}, status=400)
-        row, _created = supporters.credit(coffees, since)
+    if action == 'anonymous':
+        row, _created = supporters.credit(coffees, given_on)
         return JsonResponse({'success': True, 'action': action, 'entry': row.pk,
                              'coffees': row.coffees, 'since': row.since.isoformat()})
     entry = None
@@ -482,7 +492,7 @@ def admin_supporter_action(request):
     user = supporters.find_account(request.POST.get('account'))
     if user is None:
         return JsonResponse({'error': NO_SUCH_ACCOUNT}, status=404)
-    row = None
+    row, remembered = None, False
     if action == 'link':
         try:
             row = supporters.link_entry(entry, user)
@@ -492,15 +502,22 @@ def admin_supporter_action(request):
             return JsonResponse({'error': 'Unknown entry'}, status=404)
     elif action == 'remove':
         supporters.unflag(user)
-    elif action == 'set':
-        row, _created = supporters.set_coffees(user, coffees)
     else:
-        row, _created = supporters.credit(coffees, user=user)
+        kofi_name = request.POST.get('kofi_name', '').strip()
+        try:
+            row, _created = supporters.flag(user, given_on, kofi_name=kofi_name,
+                                            **{'coffees' if action == 'set' else 'add': coffees})
+        except kofi.GenericName:
+            return JsonResponse({'error': GENERIC_NAME}, status=400)
+        except kofi.NameTaken as taken:
+            return JsonResponse({'error': name_taken(taken.user)}, status=400)
+        remembered = bool(kofi_name)
     since = row.since.isoformat() if row else None
     total = row.coffees if row else None
     capped = row.capped if row else False
     return JsonResponse({'success': True, 'user_id': user.pk, 'action': action,
                          'name': supporters.public_name(user), 'since': since, 'coffees': total,
+                         'remembered': remembered,
                          'capped': capped, 'cap': supporters.MAX_COFFEES})
 
 

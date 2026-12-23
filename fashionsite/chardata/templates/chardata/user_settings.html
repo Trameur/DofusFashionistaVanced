@@ -28,6 +28,9 @@
 
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Settings" %}{% endblock %}
 
+{# This page acts on the account it was opened with, so it never takes the token of a later login #}
+{% block fresh_token %}{% endblock %}
+
 {% block main %}
 
 <h1 align="center">{% trans "Settings" %}</h1>

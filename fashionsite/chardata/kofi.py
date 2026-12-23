@@ -15,6 +15,7 @@ import decimal
 import hashlib
 import logging
 import re
+import unicodedata
 from collections import namedtuple
 from string import punctuation
 from urllib.parse import unquote
@@ -27,7 +28,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from chardata import supporters
-from chardata.models import KofiDonation, KofiName, SiteSetting
+from chardata.models import Char, KofiDonation, KofiName, SiteSetting
 from chardata.public_name import folded_name, looks_like_an_address
 
 logger = logging.getLogger(__name__)
@@ -43,6 +44,7 @@ CANDIDATES = 5
 WAITING_SHOWN = 20
 LONGEST_TEXT = 2000
 CLOSE_ENOUGH = 0.5
+BUILDS_SECONDS = 3600
 
 _TRANSACTION = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 _GENERIC = frozenset((
@@ -70,6 +72,18 @@ Mention = namedtuple('Mention', 'user_id start end told')
 
 class CountNeeded(ValueError):
     """The donation has no coffee count yet and none was given."""
+
+
+class GenericName(ValueError):
+    """The Ko-fi name typed by hand cannot tell one donor from another."""
+
+
+class NameTaken(ValueError):
+    """The Ko-fi name already goes to `user`, another account."""
+
+    def __init__(self, user):
+        super().__init__()
+        self.user = user
 
 
 class CapReached(ValueError):
@@ -138,6 +152,12 @@ def _day(stamp):
         return today
 
 
+def _name(value):
+    """A Ko-fi name as it is kept, '' when it holds an address."""
+    name = _text(value)
+    return name[:100].strip() if _without_addresses(name) == name else ''
+
+
 def read_payment(payload):
     """The Payment of a verified payload, None for a type that does not count; ValueError if malformed."""
     if payload.get('type') not in COUNTED_TYPES:
@@ -149,8 +169,7 @@ def read_payment(payload):
         coffees = _coffees(payload.get('amount'), payload.get('currency'))
     except decimal.DecimalException:
         raise ValueError('amount')
-    name = _text(payload.get('from_name'))
-    return Payment(transaction_id, name[:100].strip() if _without_addresses(name) == name else '',
+    return Payment(transaction_id, _name(payload.get('from_name')),
                    _shortened(_without_addresses(_text(payload.get('message')))),
                    _day(payload.get('timestamp')), coffees, payload.get('is_public') is not True)
 
@@ -166,6 +185,21 @@ def name_key(name):
 
 def _remembered(name):
     return None if is_generic(name) else KofiName.objects.filter(key=name_key(name)).first()
+
+
+def remember(typed, user):
+    """Sends the next donations under a Ko-fi name typed by hand to the account, never taking it from another."""
+    name = _name(typed)
+    if is_generic(name):
+        raise GenericName()
+    with transaction.atomic():
+        row, _created = KofiName.objects.get_or_create(
+            key=name_key(name), defaults={'user': user, 'by_hand': True})
+        if row.user_id != user.pk:
+            raise NameTaken(row.user)
+        if not row.by_hand:
+            row.by_hand = True
+            row.save(update_fields=['by_hand'])
 
 
 def accounts():
@@ -262,13 +296,41 @@ def _pairs(folded):
     return {folded[i:i + 2] for i in range(len(folded) - 1)}
 
 
-def candidates(donation, everyone):
-    """The plausible accounts, best first, as (user id, public name, why)."""
+def _spellings(name):
+    """What the query looks for. MySQL's collation folds case and accents by itself, SQLite does not."""
+    bases = name, unicodedata.normalize('NFC', name), folded_name(name)
+    return {spelling for base in bases for spelling in (base, base.lower(), base.upper(), base.title())}
+
+
+def builds_named(names):
+    """{folded name: {owner id: builds}}, the builds whose character or build name is one of the names.
+
+    No index covers these names: one pass over the builds serves every name not looked up lately.
+    A hint for the admin tab, never for sure_account: anyone can name a build after a donor.
+    """
+    keys = {'kofi:builds:' + name_key(name): folded_name(name) for name in names if not is_generic(name)}
+    known = cache.get_many(keys)
+    missing = {folded: {} for key, folded in keys.items() if key not in known}
+    if missing:
+        spellings = set().union(*(_spellings(name) for name in names if folded_name(name) in missing))
+        for owner, *carried in (Char.objects.filter(Q(name__in=spellings) | Q(char_name__in=spellings),
+                                                    owner__isnull=False, deleted=False)
+                                .values_list('owner_id', 'name', 'char_name')):
+            for folded in {folded_name(name) for name in carried} & missing.keys():
+                missing[folded][owner] = missing[folded].get(owner, 0) + 1
+        cache.set_many({key: missing[folded] for key, folded in keys.items() if folded in missing},
+                       BUILDS_SECONDS)
+    return {folded: known[key] if key in known else missing[folded] for key, folded in keys.items()}
+
+
+def candidates(donation, everyone, named=None):
+    """The plausible accounts, best first, as (user id, public name, why); `named` is from builds_named."""
     generic = is_generic(donation.kofi_name)
     mentioned = {one.user_id: one.told for one in _mentions(donation.message, everyone)[0]}
     owner = _remembered(donation.kofi_name)
     folded = folded_name(donation.kofi_name)
     pairs = set() if generic else _pairs(folded)
+    builds = (named or {}).get(folded, {})
     ranked = []
     for one in everyone:
         if owner is not None and one.user_id == owner.user_id:
@@ -277,6 +339,10 @@ def candidates(donation, everyone):
             score, why = 3, 'same name'
         elif one.user_id in mentioned:
             score, why = 2 + mentioned[one.user_id] / 2, 'named in the message'
+        elif one.user_id in builds:
+            count = builds[one.user_id]
+            score = 2 - 1 / (count + 1)
+            why = '1 build carries this name' if count == 1 else '%d builds carry this name' % count
         else:
             theirs = _pairs(one.folded) if pairs else ()
             score = 2 * len(pairs & theirs) / (len(pairs) + len(theirs)) if theirs else 0
@@ -437,6 +503,7 @@ def panel():
     waiting = list(KofiDonation.objects.filter(state=KofiDonation.WAITING)
                    .order_by('day', 'pk')[:WAITING_SHOWN])
     everyone = accounts() if waiting else ()
+    named = builds_named([donation.kofi_name for donation in waiting])
     recent = list(KofiDonation.objects.filter(user__isnull=False).select_related('user')
                   .order_by('-day', '-pk')[:20])
     notes = dict(SiteSetting.objects.filter(key__in=(TEST_SETTING, REFUSED_SETTING)).values_list('key', 'value'))
@@ -444,7 +511,7 @@ def panel():
         'on': bool(settings.KOFI_WEBHOOK_TOKEN), 'price': coffee_price(), 'currency': currency(),
         'last_test': notes.get(TEST_SETTING), 'last_refused': notes.get(REFUSED_SETTING),
         'waiting_total': waiting_count(),
-        'waiting': [(donation, candidates(donation, everyone), not is_generic(donation.kofi_name))
+        'waiting': [(donation, candidates(donation, everyone, named), not is_generic(donation.kofi_name))
                     for donation in waiting],
         'recent': [(donation, supporters.public_name(donation.user)) for donation in recent],
     }

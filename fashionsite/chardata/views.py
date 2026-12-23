@@ -17,16 +17,20 @@
 import json
 
 from django.conf import settings
-from django.http import Http404, HttpResponseRedirect
+from django.core.exceptions import (RequestDataTooBig, SuspiciousOperation, TooManyFieldsSent,
+                                    TooManyFilesSent)
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext as _
+from django.views import defaults
 
 from chardata.model_wrappers import WrappedChar
 from chardata.anon_projects import get_anon_char_id, get_anon_char_ids
 from chardata.closest_set import failure_context
 from chardata.data_versions import is_listed
-from chardata.middleware import looks_like_a_robot
+from chardata.expired_page_view import from_a_script, page_of_the_form
+from chardata.middleware import called_by_other_programs, looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char
 from chardata.readable_versions import native_name
@@ -113,15 +117,47 @@ def infeasible(request, char_id=0):
     return set_response(request, 'chardata/infeasible.html', context, char)
                                                          
 def forbidden(request, exception=None, char_id=0):
+    signed_out = not request.user.is_authenticated
+    if from_a_script(request):
+        text = (_('Your session has ended. Log in again, then try again.') if signed_out
+                else _('This build does not belong to the account you are logged in with.'))
+        return JsonResponse({'ok': False, 'error': text, 'message': text, 'login': signed_out}, status=403)
+    asked = request.get_full_path() if request.method == 'GET' else page_of_the_form(request)
     response = set_response(request, 
                         'chardata/403.html', 
                         {'request': request,
                          'user': request.user,
                          'char_id': char_id,
+                         'log_in_for': asked if signed_out else None,
                          'noindex': True})
     response.status_code = 403
     return response
                          
+def not_understood(request, exception=None, reason='', status=400):
+    """A request the site could not take: a 400, or a 405 for an address that only answers a form."""
+    if called_by_other_programs(request):
+        return defaults.bad_request(request, exception)
+    too_large = isinstance(exception, (RequestDataTooBig, TooManyFieldsSent, TooManyFilesSent))
+    if from_a_script(request):
+        text = reason or (_('What you sent is too large for the site. Shorten it, then send it again.') if too_large
+                          else _('The site could not read this request.'))
+        return JsonResponse({'ok': False, 'error': text, 'message': text}, status=status)
+    try:
+        response = set_response(request, 'chardata/400.html', {
+            'request': request,
+            'user': request.user,
+            'char_id': 0,
+            'noindex': True,
+            'reason': reason,
+            'too_large': too_large,
+            'form_only': status == 405,
+            'form_page': page_of_the_form(request)})
+    except (AttributeError, SuspiciousOperation):
+        # A refused host name, or a request refused before its reader was known
+        return defaults.bad_request(request, exception)
+    response.status_code = status
+    return response
+
 def not_found(request, exception=None, char_id=0):
     # A 404 skips the middleware that restores the reader's language
     from chardata.url_language import negotiate_language_for_unmatched_path

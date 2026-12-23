@@ -111,8 +111,8 @@ def _send_email_change_link(request, new_address):
                         username=request.user.username, link=link),
                   _get_from_email(),
                   [new_address])
-    except (OSError, ValueError):
-        logger.exception('Email change link could not be sent')
+    except (OSError, ValueError) as error:
+        logger.error('Email change link could not be sent: %s', type(error).__name__)
         return _('The confirmation email could not be sent. Try again later.')
     for key, _ceiling in keys:
         note_hit(key, EMAIL_CHANGE_WINDOW)
@@ -127,8 +127,8 @@ def _tell_the_former_address(former_address):
                     'just been changed. If this was not you, reply to this email.'),
                   _get_from_email(),
                   [former_address])
-    except (OSError, ValueError):
-        logger.exception('Email change notice could not be sent')
+    except (OSError, ValueError) as error:
+        logger.error('Email change notice could not be sent: %s', type(error).__name__)
 
 
 def _email_change_outcome(outcome):

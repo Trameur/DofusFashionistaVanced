@@ -18,6 +18,8 @@ function login(username, password) {
                 } else {
                     $("#incorrect-password-error").text(gettext("Error while logging in."));
                 }
+           }).fail(function() {
+                $("#incorrect-password-error").text(gettext("Error while logging in."));
            });
 }
 
@@ -40,6 +42,9 @@ function changePassword(username, password, newPassword){
                     $("#wrong-password-error").text(gettext("Your password did not match our records."));
                     $("#change-succesful").empty();
                 }
+           }).fail(function() {
+                $("#wrong-password-error").text(gettext("The changes could not be saved. Try again."));
+                $("#change-succesful").empty();
            });
 }
 

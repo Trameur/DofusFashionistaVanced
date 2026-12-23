@@ -1,0 +1,5 @@
+{% load i18n %}
+{% if user.is_authenticated %}<div class="publish-choice">
+    <input type="hidden" name="publish_choice" value="1">
+    <label><input type="checkbox" name="publish" value="on"{% if publish_default %} checked{% endif %}> <span>{% trans "Show this build in the gallery once it has gear" %}</span></label>
+</div>{% endif %}

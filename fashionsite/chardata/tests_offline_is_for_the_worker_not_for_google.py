@@ -28,6 +28,11 @@ class OfflineIsForTheWorkerNotForGoogle(TestCase):
         self.assertEqual(1, len(robots), msg=robots)
         self.assertIn('noindex', robots[0].get('content', ''))
 
+    def test_the_page_asked_for_comes_back_by_a_button_or_with_the_connection(self):
+        page = self.client.get('/offline/', HTTP_ACCEPT_LANGUAGE='fr').content.decode('utf-8')
+        self.assertRegex(page, r'<button[^>]*location\.reload\(\)[^>]*>Réessayer</button>')
+        self.assertRegex(page, r'''addEventListener\(['"]online['"]''')
+
     def test_a_page_readers_ask_for_is_not_noindex(self):
         # Control: the parser must tell the two apart, or the test above
         # would pass on any page.

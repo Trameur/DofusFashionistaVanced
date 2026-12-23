@@ -64,9 +64,15 @@ def own_row(user):
     return _active().filter(user_id=user.pk).first()
 
 
+def _public_names(users):
+    """The name of each account by user id, an alias that is an address giving way to the Player handle."""
+    return {user_id: public_handle(user_id) if looks_like_an_address(name) else name
+            for user_id, name in shown_names(users).items()}
+
+
 def public_name(user):
     """The name the site shows for the account, with the Player handle in place of a private username."""
-    return shown_names([user])[user.pk]
+    return _public_names([user])[user.pk]
 
 
 def find_account(text):
@@ -171,11 +177,18 @@ def set_coffees(user, coffees, since=None):
     return row, created
 
 
-def flag(user, since=None, coffees=None, add=None):
-    """Notes a donation from the account: sets the total to `coffees`, else credits `add` or one coffee."""
-    if coffees:
-        return set_coffees(user, coffees, since)
-    return credit(add or 1, since, user=user)
+def flag(user, since=None, coffees=None, add=None, kofi_name=''):
+    """Notes a donation from the account: sets the total to `coffees`, else credits `add` or one coffee.
+
+    A `kofi_name` that kofi.remember refuses leaves everything as it was.
+    """
+    from chardata import kofi
+    with transaction.atomic():
+        if kofi_name:
+            kofi.remember(kofi_name, user)
+        if coffees:
+            return set_coffees(user, coffees, since)
+        return credit(add or 1, since, user=user)
 
 
 def add_anonymous(coffees, since=None):
@@ -272,7 +285,7 @@ _LIST_ORDER = ('-coffees', 'since', 'pk')
 def listing():
     """Every row, most coffees first, as (user id, public name, row); no account gives (None, None, row)."""
     rows = list(Supporter.objects.filter(coffees__gt=0).select_related('user').order_by(*_LIST_ORDER))
-    names = shown_names([row.user for row in rows if row.user_id])
+    names = _public_names([row.user for row in rows if row.user_id])
     return [(row.user_id, names.get(row.user_id), row) for row in rows]
 
 
@@ -305,8 +318,7 @@ def thanks_list():
     """
     rows = list(_active().select_related('user').order_by(*_LIST_ORDER))
     users = [row.user for row in rows if row.user_id and row.show_on_list]
-    names = {user_id: public_handle(user_id) if looks_like_an_address(name) else name
-             for user_id, name in shown_names(users).items()}
+    names = _public_names(users)
     linked = _with_a_profile(users, names)
     return [{'name': names.get(row.user_id), 'coffees': row.coffees, 'linked': row.user_id in linked}
             for row in rows]

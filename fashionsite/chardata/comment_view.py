@@ -18,6 +18,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _, override as translation_override
 from django.views.decorators.http import require_POST
 
+from chardata.build_name import display_name
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
@@ -120,7 +121,6 @@ def _notify_build_owner(request, build, comment):
             extract = extract[:NOTIFY_EXTRACT_LENGTH].rstrip() + '…'
 
         ctx = {
-            'build_name': build.name or build.char_name or 'your build',
             'commenter_name': commenter_name,
             'extract': extract,
             'build_url': _build_share_url(request, build),
@@ -128,6 +128,7 @@ def _notify_build_owner(request, build, comment):
         }
 
         with translation_override(_author_language(owner)):
+            ctx['build_name'] = build.name or build.char_name or display_name(build)
             subject = _('New comment on your build "%(build_name)s"') % {'build_name': ctx['build_name']}
             text_body = render_to_string('chardata/emails/new_comment.txt', ctx)
             html_body = render_to_string('chardata/emails/new_comment.html', ctx)

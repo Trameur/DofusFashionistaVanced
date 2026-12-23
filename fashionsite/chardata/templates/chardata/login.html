@@ -25,6 +25,10 @@
             {% blocktrans with user_alias=useralias|default:user.username %}Welcome, you are logged in as {{ user_alias }}!{% endblocktrans %}
             </span>
             <br>
+            {% if next_page %}
+            <span class="big-text"><a href="{{ next_page }}">{% trans "Continue to the page you asked for" %}</a></span>
+            <br>
+            {% endif %}
             <span class="big-text">
             {% game_url 'manage_account' as manage_account_url %}
             {% blocktrans %}You can change your alias, email and password <a href='{{manage_account_url}}'>here</a>.{% endblocktrans %}
@@ -64,7 +68,7 @@
         <td align="right"><label class="big-text" for="login-password" style="vertical-align: top;">{% trans "Password" %}: </label></td>
         <td align="left"><input class="pretty-input trigger-enter" type="password" id="login-password" name="password"> 
         <br>
-        <label id="incorrect-password-error"></label></td>
+        <label id="incorrect-password-error" role="status"></label></td>
     </tr>
     </table> 
     <span class="big-text"><a class="fm-forgot" style="font-size: 11px; vertical-align: top;" href="{% url 'recover_password_email_page' %}">{% trans "Forgot your password?" %}</a></span><br>
@@ -79,7 +83,7 @@
         <!-- <a href="{% url 'social:begin' 'facebook' %}?next={{ request.path }}"><img src="{% static "chardata/fb_login.png" %}" alt='{{_("Login with Facebook")|escapejs}}'></a> 
         <br> -->
         {# A form: social_django 6 requires POST on its begin view, a GET answers 405 #}
-        <form method="post" action="{% url 'social:begin' 'google-oauth2' %}?next={{ request.path }}" class="google-login-form">
+        <form method="post" action="{% url 'social:begin' 'google-oauth2' %}?next={{ request.get_full_path|urlencode:'' }}" class="google-login-form">
             {% csrf_token %}
             <button type="submit" class="google-login-button">
                 <img src="{% static "chardata/google_login.png" %}" alt='{{_("Login with Google")|escapejs}}'>
@@ -124,7 +128,7 @@
                 <td align="right"><label class="big-text" for="register-username" style="vertical-align: top;">{% trans "Username" %}: </label></td>
                 <td align="left"><input class="pretty-input" type="text" name="username" id="register-username" size="30" maxlength="50">  
                 <br>
-                <label id="username-taken-error"></label></td>
+                <label id="username-taken-error" role="status"></label></td>
             </tr>
             <tr>
                 <input type="hidden" name="password" id="password-actual">
@@ -135,13 +139,13 @@
                 <td align="right"><label class="big-text" for="password-confirm" style="vertical-align: top;">{% trans "Confirm Password" %}: </label></td>
                 <td align="left"><input class="pretty-input" type="password" id="password-confirm" size="30"> 
                 <br>
-                <label id="password-error"></label></td>
+                <label id="password-error" role="status"></label></td>
             </tr>
             <tr>
                 <td align="right"><label class="big-text" for="email" style="vertical-align: top;">{% trans "Email" %}: </label></td>
                 <td align="left"><input class="pretty-input trigger-register" type="text" name="email" id="email" size="30" maxlength="254"> 
                 <br>
-                <label id="email-error"></label></td>
+                <label id="email-error" role="status"></label></td>
             </tr>
             </table>
             <br>
@@ -233,7 +237,9 @@ $(document).ready(function() {
     $.post("{% game_url 'save_project_to_user' %}",
            {},
            function (data) {
-           });
+           }){% if next_page and user.is_authenticated %}.always(function() {
+        window.location.replace('{{ next_page|escapejs }}');
+    }){% endif %};
 });
 </script>
 {% if not debug_mode %}

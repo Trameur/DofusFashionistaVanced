@@ -27,7 +27,9 @@
             border-bottom: 1px solid rgba(128,128,128,0.3);
             margin-bottom: 14px;
         }
+        .profile-header > div:first-child { min-width: 0; }
         .profile-name {
+            overflow-wrap: anywhere;
             font-size: 1.4em;
             font-weight: bold;
             margin: 0;
@@ -68,12 +70,14 @@
         .profile-build-name {
             flex: 1;
             min-width: 0;
+            overflow-wrap: anywhere;
         }
         .profile-build-meta {
             font-size: 0.85em;
             opacity: 0.75;
             white-space: nowrap;
         }
+        html.fm-light .profile-build-meta { opacity: 1; }
         .profile-empty {
             opacity: 0.7;
             font-style: italic;
@@ -86,7 +90,7 @@
     <div class="profile-wrap">
         <div class="profile-header">
             <div>
-                <h2 class="profile-name">{{ profile_display_name }}{% if supporter_since %} {% include "chardata/supporter_badge.html" %}{% endif %}</h2>
+                <h2 class="profile-name" aria-level="1">{{ profile_display_name }}{% if supporter_since %} {% include "chardata/supporter_badge.html" %}{% endif %}</h2>
                 <div class="profile-meta">
                     {{ follower_count }} {% blocktrans count n=follower_count context "counter" %}follower{% plural %}followers{% endblocktrans %}
                     · {{ following_count }} {% blocktrans count n=following_count context "counter" %}following{% plural %}following{% endblocktrans %}
@@ -123,7 +127,7 @@
             </div>
         </div>
 
-        <h3 class="profile-builds-title">{% trans "Shared builds" %}</h3>
+        <h3 class="profile-builds-title" aria-level="2">{% trans "Shared builds" %}</h3>
         {% if builds %}
             {% for b in builds %}
             <a class="profile-build-row" href="{{ b.link }}">
@@ -158,6 +162,9 @@
                         $btn.data('following', !following);
                         $btn.text(following ? "{% trans 'Follow' %}" : "{% trans 'Unfollow' %}");
                     }
+                },
+                error: function(xhr) {
+                    alert((xhr.responseJSON && xhr.responseJSON.error) || '{{ _("Could not save")|escapejs }}');
                 },
                 complete: function() { $btn.prop('disabled', false); }
             });

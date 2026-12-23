@@ -140,6 +140,12 @@ def _get_from_email():
 def login_page(request, char_id=0):
     return _login_page_generic(request, False, None, char_id, False)
 
+def _page_to_open_next(request):
+    address = request.GET.get('next', '')
+    if url_has_allowed_host_and_scheme(address, allowed_hosts=None) and address.startswith('/'):
+        return address
+    return None
+
 def _login_page_generic(request, from_confirmation, prefilled_user, char_id, already_confirmed):
     from chardata.SocialAuthExceptionMiddleware import (SOCIAL_FAILED_PARAM,
                                                         SOCIAL_FAILED_VALUE)
@@ -148,6 +154,7 @@ def _login_page_generic(request, from_confirmation, prefilled_user, char_id, alr
                         {'request': request,
                          'user': request.user,
                          'char_id': char_id,
+                         'next_page': _page_to_open_next(request),
                          # Same form under every version
                          'canonical_path': version_free_canonical(
                              'login_page'),
@@ -176,7 +183,7 @@ def register(request):
     # The username has to fit UserAlias.alias (50), not just auth_user (150).
     max_username = UserAlias._meta.get_field('alias').max_length
     max_email = User._meta.get_field('email').max_length
-    if (not username or len(username) > max_username
+    if (not username or not password or len(username) > max_username
             or not email or len(email) > max_email):
         raise PermissionDenied
     try:
@@ -210,8 +217,9 @@ def register(request):
                   _get_from_email(),
                   [email])
     # A refused connection or a timeout raises a bare OSError, not SMTPException
-    except (OSError, ValueError):
-        logger.exception('Registration email could not be sent to %s', email)
+    except (OSError, ValueError) as error:
+        # The text of the error can hold the address
+        logger.error('Registration email could not be sent: %s', type(error).__name__)
         user.delete()
         return set_response(request,
                             'chardata/recover_password.html',
@@ -229,6 +237,11 @@ def check_your_email(request):
                         'chardata/check_your_email.html', 
                         {'request': request})
 
+def _is_closed(user):
+    """An inactive account that logged in before; one waiting for its confirmation never did."""
+    return not user.is_active and user.last_login is not None
+
+
 def confirm_email(request, username, confirmation_token):
     users = User.objects.filter(username=username)
 
@@ -238,7 +251,7 @@ def confirm_email(request, username, confirmation_token):
     user = users[0]
     # Constant-time comparison, like the reset token
     if not constant_time_compare(confirmation_token,
-                                 _generate_token_for_user(user)):
+                                 _generate_token_for_user(user)) or _is_closed(user):
         return HttpResponseText('invalid token')
 
     if user.is_active:
@@ -256,6 +269,8 @@ def confirm_email(request, username, confirmation_token):
                                         args=(username, 'no')))
 
 def email_confirmed_page(request, username, already_confirmed):
+    if _name_check_refused(request):
+        return HttpResponseRedirect(reverse('login_page'))
     # The url segment is echoed back into the page, so only echo a name that
     # exists: this route takes no token and anyone can put anything in it.
     if not User.objects.filter(username=username).exists():
@@ -267,14 +282,20 @@ NAME_CHECKS_PER_SESSION = 40
 NAME_CHECKS_PER_ADDRESS = 120
 
 
-@require_POST
-def check_if_taken(request):
+def _name_check_refused(request):
     from chardata import visitor_throttle
     limits = ('name-check', NAME_CHECK_WINDOW, NAME_CHECKS_PER_SESSION,
               NAME_CHECKS_PER_ADDRESS)
     if visitor_throttle.reached(request, *limits):
-        return HttpResponseText('too-many')
+        return True
     visitor_throttle.note(request, *limits)
+    return False
+
+
+@require_POST
+def check_if_taken(request):
+    if _name_check_refused(request):
+        return HttpResponseText('too-many')
     username = (request.POST.get('username') or '').strip()
     if username and (has_unsafe_character(username) or public_name_is_taken(username)):
         return HttpResponseText('username-error')
@@ -322,6 +343,8 @@ def change_password(request):
     username = request.POST.get('username', None)
     password = request.POST.get('password', None)
     new_password = request.POST.get('newPassword', None)
+    if not new_password:
+        return HttpResponseText('invalid')
     if login_is_throttled(request, username):
         return HttpResponseText('too-many')
     user = authenticate(username=username, password=password)
@@ -390,8 +413,8 @@ def _recover_password_page(request, email, from_register):
                   _get_from_email(),
                   [stored_address])
     # A refused connection or a timeout raises a bare OSError, not SMTPException
-    except (OSError, ValueError):
-        logger.exception('Password recovery email could not be sent')
+    except (OSError, ValueError) as error:
+        logger.error('Password recovery email could not be sent: %s', type(error).__name__)
         return set_response(request,
                             'chardata/recover_password.html',
                             {'request': request,
@@ -415,7 +438,8 @@ def recover_password(request, username, recover_token):
     
     user = users[0]
     current_password = user.password
-    if not _password_reset_token_is_valid(username, current_password, user.email, recover_token):
+    if (_is_closed(user)
+            or not _password_reset_token_is_valid(username, current_password, user.email, recover_token)):
         raise PermissionDenied
 
     username = user.username
@@ -503,6 +527,8 @@ def _get_non_social_users_for_email(email):
         # The collation also matches accented spellings, which are other mailboxes
         if user.email.casefold() != wanted:
             continue
-        if not UserSocialAuth.objects.filter(user_id=user.id):
+        # An account made with a password keeps its reset link once Google is linked to it
+        if (user.has_usable_password()
+                or not UserSocialAuth.objects.filter(user_id=user.id).exists()):
             non_social_users.append(user)
     return non_social_users

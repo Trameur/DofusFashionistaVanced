@@ -1,0 +1,38 @@
+{% extends 'chardata/base.html' %}
+
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Error" %}{% endblock %}
+
+{% block main %}
+    {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
+<h1 align="center">{% trans "This request did not go through" %}</h1>
+<table align="center" class="fm-page-art fm-page-art-end">
+<tr>
+<td>
+    <p align="left" class="text">
+        {% if reason %}{{ reason }}
+        {% elif too_large %}{% trans "What you sent is too large for the site. Shorten it, then send it again." %}
+        {% elif form_only %}{% trans "This address only answers a button of the site: it does not open on its own." %}
+        {% else %}{% trans "The site could not read this request." %}{% endif %}
+    </p>
+    {% if not form_only %}
+    <p align="left" class="text">{% trans "Nothing was saved. Go back with your browser: what you filled in may still be there." %}</p>
+    {% endif %}
+    {% if form_page %}
+    <p align="left" class="text"><a class="button-generic" href="{{ form_page }}">{% trans "Open the page again" %}</a></p>
+    {% endif %}
+    <p align="left" class="text">
+        {% game_url 'home' as home_url %}
+        {% game_url 'contact' as contact_url %}
+        {% blocktrans %}You can go back to the <a href="{{home_url}}">home</a> page instead, or send us a message <a href="{{contact_url}}">here</a> if this keeps happening.{% endblocktrans %}
+    </p>
+</td>
+<td>
+    <img src="{% static "chardata/designs/myDown2.png" %}" alt=""></img>
+</td>
+</tr>
+</table>
+{% endblock %}

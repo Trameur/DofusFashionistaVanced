@@ -498,7 +498,7 @@
         var who = data.name + ' (#' + data.user_id + ')';
         if (data.action === 'donation_undo') { return 'link undone, ' + data.coffees + ' coffees taken back from ' + who; }
         if (data.action === 'remove') { return 'flag removed from ' + who; }
-        return who + ': ' + data.coffees + ' coffees';
+        return who + ': ' + data.coffees + ' coffees' + (data.remembered ? ', Ko-fi name remembered' : '');
     }
 
     var supporterBusy = false;

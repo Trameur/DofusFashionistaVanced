@@ -11,6 +11,9 @@
 
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Manage account" %}{% endblock %}
 
+{# This page acts on the account it was opened with, so it never takes the token of a later login #}
+{% block fresh_token %}{% endblock %}
+
 {% block main %}
 
 <h1 align="center">{% trans "Manage account" %}</h1>
@@ -23,24 +26,24 @@
     <div id="c_form" class="fm-card fm-account-form fm-acct fm-seam">
         <form name="theform" method="post" id="main_form">
             {% csrf_token %}
-                <h3 align="center" class='text'>{% trans "Set account details" %}</h1>
+                <h3 aria-level="2" align="center" class='text'>{% trans "Set account details" %}</h1>
                 <table width="100%">
                 <tr>
                 <td align="right" class='input-stat-name' width="35%"> {% trans "Alias" %}:
                 </td>
                 <td align="left">
-                <input type="text" name="alias" class="pretty-input change-modifies-state" id="alias" maxlength="50"/>
+                <input type="text" name="alias" class="pretty-input change-modifies-state" id="alias" maxlength="50" aria-label="{% trans "Alias" %}"/>
                 <br>
-                <label id="alias-notice"></label>
+                <label id="alias-notice" role="status"></label>
                 </td>
                 </tr>
                 <tr>
                 <td align="right" class='input-stat-name' width="35%"> {% trans "Email" %}:
                 </td>
                 <td align="left">
-                <input type="text" name="email" class="pretty-input change-modifies-state" id="email" maxlength="254"/>
+                <input type="text" name="email" class="pretty-input change-modifies-state" id="email" maxlength="254" autocomplete="email" aria-label="{% trans "Email" %}"/>
                 <br>
-                <label id="email-notice"></label>
+                <label id="email-notice" role="status"></label>
                 </td>
                 </tr>
                 <tr>
@@ -57,7 +60,7 @@
                 <td align="right" class='input-stat-name' width="35%"> {% trans "Email language" %}:
                 </td>
                 <td align="left">
-                <select name="email_language" class="pretty-input change-modifies-state" id="email_language">
+                <select name="email_language" class="pretty-input change-modifies-state" id="email_language" aria-label="{% trans "Email language" %}">
                     <option value="">{% trans "Automatic" %}</option>
                     <option value="en">{% trans "English" %}</option>
                     <option value="fr">{% trans "French" %}</option>
@@ -72,7 +75,7 @@
                 <td align="right" class='input-stat-name' width="35%"> {% trans "Character preview size" %}:
                 </td>
                 <td align="left">
-                <select name="preview_size" class="pretty-input change-modifies-state" id="preview_size">
+                <select name="preview_size" class="pretty-input change-modifies-state" id="preview_size" aria-label="{% trans "Character preview size" %}">
                     <option value="75">{% trans "Small" %}</option>
                     <option value="100">{% trans "Normal" %}</option>
                     <option value="150">{% trans "Large" %}</option>
@@ -89,35 +92,35 @@
         </form>
         <br>
         <hr class="hr">
-        <h3 align="center" class='text'>{% trans "Settings" %}</h3>
+        <h3 aria-level="2" align="center" class='text'>{% trans "Settings" %}</h3>
         <p align="center"><a href="{% game_url 'user_settings' %}">{% trans "Defaults for new builds and other settings" %}</a></p>
         <hr class="hr">
-            <h3 align="center"  class='text'>{% trans "Change password" %}</h1>
+            <h3 aria-level="2" align="center"  class='text'>{% trans "Change password" %}</h1>
             <table width="100%">
             <tr>
             <td align="right" class='input-stat-name' style="vertical-align: top;"> {% trans "Old Password" %}:
             </td>
             <td align="left">
-            <input type="password" name="password" id="login-password" class="pretty-input"/> 
+            <input type="password" name="password" id="login-password" class="pretty-input" autocomplete="current-password" aria-label="{% trans "Old Password" %}"/> 
             <br>
-            <label id="wrong-password-error"></label>
+            <label id="wrong-password-error" role="status"></label>
             </td>
             </tr>
             <tr>
             <td align="right" class='input-stat-name' style="vertical-align: top;"> {% trans "New Password" %}:
             </td>
             <td align="left">
-            <input type="password" name="password" id="password" class="pretty-input"/>
+            <input type="password" name="password" id="password" class="pretty-input" autocomplete="new-password" aria-label="{% trans "New Password" %}"/>
             </td>
             </tr>
             <tr>
             <td align="right" class='input-stat-name' style="vertical-align: top;"> {% trans "Confirm New Password" %}:
             </td>
             <td align="left">
-            <input type="password" name="password" id="password-confirm" class="pretty-input"/> 
+            <input type="password" name="password" id="password-confirm" class="pretty-input" autocomplete="new-password" aria-label="{% trans "Confirm New Password" %}"/> 
             <br>
             <div style="width: 200px">
-            <label id="password-error"></label>
+            <label id="password-error" role="status"></label>
             </div>
             </td>
             </tr>
@@ -127,11 +130,11 @@
         <button class='button-generic' id="login-register">{% trans "Change Password" %}</button> 
         <br>
         <br>
-        <label id="change-succesful"></label>
+        <label id="change-succesful" role="status"></label>
         </div>
         {% if user.is_authenticated %}
         <hr class="hr">
-        <h3 align="center" class='text'>{% trans "Danger zone" %}</h3>
+        <h3 aria-level="2" align="center" class='text'>{% trans "Danger zone" %}</h3>
         {% if deletion_refused %}
         <p align="center">{% trans "This is an administrator account. It cannot be deleted this way." %}</p>
         {% else %}

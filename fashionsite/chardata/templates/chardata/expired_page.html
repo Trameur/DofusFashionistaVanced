@@ -1,0 +1,38 @@
+{% extends 'chardata/base.html' %}
+
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Error" %}{% endblock %}
+
+{% block main %}
+    {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
+<h1 align="center">{% trans "This page was open for too long" %}</h1>
+<table align="center" class="fm-page-art fm-page-art-end">
+<tr>
+<td>
+    {% if fields is not None %}
+    <p align="left" class="text">{% trans "Nothing was saved yet. What you filled in is still here: send it again." %}</p>
+    <form method="post" action="{{ action }}" id="send-again">
+        {% csrf_token %}
+        {% for name, value in fields %}<textarea name="{{ name }}" hidden>
+{{ value }}</textarea>{% endfor %}
+        <button type="submit" class="button-generic">{% trans "Send it again" %}</button>
+    </form>
+    {% elif form_page %}
+    <p align="left" class="text">{% trans "Nothing was saved. Open the page again, then redo the last step." %}</p>
+    <p align="left" class="text"><a class="button-generic" href="{{ form_page }}">{% trans "Open the page again" %}</a></p>
+    {% else %}
+    {% game_url 'home' as home_url %}
+    <p align="left" class="text">{% trans "Nothing was saved. Open the page again, then redo the last step." %}</p>
+    <p align="left" class="text"><a class="button-generic" href="{{ home_url }}">{% trans "Home" %}</a></p>
+    {% endif %}
+    <p align="left" class="text">{% trans "If this page comes back, your browser refuses the cookies of the site: allow them, then try again." %}</p>
+</td>
+<td>
+    <img src="{% static "chardata/designs/myDown3.png" %}" alt=""></img>
+</td>
+</tr>
+</table>
+{% endblock %}

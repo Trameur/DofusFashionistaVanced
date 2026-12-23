@@ -1,5 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The Settings page of an account, and the endpoint that saves it."""
+from urllib.parse import urlencode
+
 from django.http import (HttpResponseBadRequest, HttpResponseForbidden, HttpResponseRedirect,
                          JsonResponse)
 from django.views.decorators.cache import never_cache
@@ -71,6 +73,10 @@ def user_settings(request):
 def save_settings(request):
     """Saves the settings posted, leaving every other one as stored."""
     if not request.user.is_authenticated:
+        if 'from_page' in request.POST:
+            return HttpResponseRedirect('%s?%s' % (
+                version_reverse(request, 'login_page'),
+                urlencode({'next': version_reverse(request, 'user_settings')})))
         return HttpResponseForbidden()
     game_version = getattr(request, 'game_version', 'dofus3')
     preferences = user_preferences.read(request.user)
