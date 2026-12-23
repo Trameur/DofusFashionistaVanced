@@ -31,7 +31,6 @@ KEYED_TABLES = (
     ('chardata.spell_combo', 'PUSH_ENDS_THE_LATE_ROWS'),
     ('chardata.spells_view', 'SPELL_ICON_LANGUAGE'),
     ('chardata.management.commands.store_default_elements', 'KNOWN_BAD_ROWS'),
-    ('chardata.guides_content', '_FRENCH_VERSION_NAME'),
     ('chardata.character_look', 'HAS_ART_BY_VERSION'),
     ('chardata.pushback', 'PUBLISHED_FORMULA_BY_VERSION'),
     ('chardata.weapon_header', '_ELEMENTLESS_HEAL_BY_VERSION'),
@@ -52,6 +51,7 @@ REGISTRY_TABLES = (
 
 SPLIT_TABLES = (
     ('chardata.dofusbook_export', 'HOSTS', 'VERSIONS_WITHOUT_A_SITE'),
+    ('chardata.dofusdb_import', 'API_HOSTS', 'VERSIONS_WITHOUT_A_SITE'),
 )
 
 

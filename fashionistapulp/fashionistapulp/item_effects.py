@@ -23,6 +23,7 @@ import re
 import unicodedata
 
 TABLE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'effect_tables')
+CLIENT_ROWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'item_effect_rows')
 
 ELEMENT_KEYS = ('str', 'int', 'cha', 'agi')
 PLAYED_SHARE = 0.7
@@ -43,6 +44,7 @@ _MARKUP = [(re.compile(r'<sprite name="[^"]*">\s*'), ''),
 _BULLET = re.compile('^[' + chr(0x2022) + r'*-]\s*')
 
 _tables = {}
+_client_rows = {}
 
 
 def _normalized_lines(lines):
@@ -73,17 +75,38 @@ def text_fingerprint(lines):
     return hashlib.sha1(canonical_text(lines).encode('utf-8')).hexdigest()[:16]
 
 
-def load_effect_table(version):
-    """The version's own table, or None: never another version's."""
-    if version not in _tables:
-        root = os.path.realpath(TABLE_DIR)
+def _load(directory, version, cache):
+    if version not in cache:
+        root = os.path.realpath(directory)
         path = os.path.normpath(os.path.join(root, '%s.json' % version))
         table = None
         if path.startswith(root + os.sep) and os.path.isfile(path):
             with open(path, encoding='utf-8') as handle:
                 table = json.load(handle)
-        _tables[version] = table
-    return _tables[version]
+        cache[version] = table
+    return cache[version]
+
+
+def load_effect_table(version):
+    """The version's own table, or None: never another version's."""
+    return _load(TABLE_DIR, version, _tables)
+
+
+def load_client_rows(version):
+    """The fingerprints of the client's item effect rows (itemscraper/store_item_effect_rows.py), or None."""
+    return _load(CLIENT_ROWS_DIR, version, _client_rows)
+
+
+def items_with_other_rows(table, client_rows):
+    """'<id> <name>' of each item worth something in the table whose client rows are not the ones it was measured on."""
+    return ['%s %s' % (key, entry['name']['en']) for key, entry in ((table or {}).get('items') or {}).items()
+            if (entry.get('equivalents') or entry.get('damage_without_amount'))
+            and entry.get('rows') != client_rows['items'].get(key)]
+
+
+def other_rows_message(version, changed):
+    return ('The game changed what %d item effects do in %s, their value in effect_tables/%s.json is the one of the '
+            'old effect: %s' % (len(changed), version, version, ', '.join(changed)))
 
 
 def versions_with_effect_table():
@@ -114,16 +137,21 @@ def is_valued(entry):
     return bool(entry.get('equivalents')) and entry.get('rule') not in CLASS_BOUND_RULES
 
 
+def counted_equivalents(entry, played):
+    """The equivalents that count for a bearer of `played`: an estimate counts when all of it is a cost."""
+    by_count = (entry.get('equivalents_by_elements') or {}).get(str(len(played)))
+    amounts = {stat: amount for stat, amount in (entry['equivalents'] if by_count is None else by_count).items()
+               if stat != 'sets'}
+    if entry.get('status') in COST_ONLY_STATUSES and any(amount > 0 for amount in amounts.values()):
+        return {}
+    return amounts
+
+
 def effect_term(entry, weights, level):
     """Objective weight of wearing the item: its stat equivalents times the build's weights."""
     if not is_valued(entry):
         return 0
     played = played_characteristics(weights)
-    equivalents = entry['equivalents']
-    by_count = (entry.get('equivalents_by_elements') or {}).get(str(len(played)))
-    if by_count is not None:
-        equivalents = by_count
-    cost_only = entry.get('status') in COST_ONLY_STATUSES
     return sum(amount * _weight(stat, weights, played, level)
-               for stat, amount in equivalents.items()
-               if stat != 'sets' and not (amount > 0 and (cost_only or stat in COST_ONLY_KEYS)))
+               for stat, amount in counted_equivalents(entry, played).items()
+               if amount < 0 or stat not in COST_ONLY_KEYS)

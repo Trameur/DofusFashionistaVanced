@@ -13,8 +13,8 @@ SCHEMA = ('CREATE TABLE sets (id INTEGER PRIMARY KEY, name TEXT);'
           'CREATE TABLE stats_of_item (item INTEGER, stat INTEGER, value INTEGER);'
           'CREATE TABLE item_names (item INTEGER, language TEXT, name TEXT);'
           'CREATE TABLE set_bonus (item_set INTEGER, stat INTEGER);')
-UPDATE_TOUCH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                            'update_data_touch.py')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PIPELINES = ('update_data_touch.py', 'update_data_retro.py')
 
 
 class AnItemThatLeftTheGameFilesStaysHiddenTests(SimpleTestCase):
@@ -61,10 +61,12 @@ class AnItemThatLeftTheGameFilesStaysHiddenTests(SimpleTestCase):
             _before, after = self.rebuild(work)
             self.assertEqual([], module.keep_retired_items(os.path.join(work, 'missing.db'), after))
 
-    def test_the_touch_pipeline_keeps_them_around_the_database_load(self):
-        with open(UPDATE_TOUCH, encoding='utf-8') as handle:
-            text = handle.read()
-        save, load, retire = (text.index('"items/keep-save"'), text.index('"items/load-db"'),
-                              text.index('"items/keep-retired"'))
-        self.assertLess(save, load)
-        self.assertLess(load, retire)
+    def test_the_touch_and_retro_pipelines_keep_them_around_the_database_load(self):
+        for name in PIPELINES:
+            with self.subTest(pipeline=name):
+                with open(os.path.join(ROOT, name), encoding='utf-8') as handle:
+                    text = handle.read()
+                save, load, retire = (text.index('"items/keep-save"'), text.index('"items/load-db"'),
+                                      text.index('"items/keep-retired"'))
+                self.assertLess(save, load)
+                self.assertLess(load, retire)

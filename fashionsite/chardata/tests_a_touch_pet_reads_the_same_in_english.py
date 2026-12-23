@@ -182,11 +182,11 @@ class TheScrapeRunTests(SimpleTestCase):
         with open(self.out, 'w', encoding='utf-8') as handle:
             json.dump({'Bow Meow': self.BOW_MEOW}, handle)
 
-    def _run(self, pages, overrides=None):
+    def _run(self, pages, overrides=None, limit=2):
         def fetch(opener, url, **kwargs):
             return pages.get(url)
         printed = io.StringIO()
-        argv = ['scrape', '--limit', '2', '--delay', '0', '--out', self.out]
+        argv = ['scrape', '--limit', str(limit), '--delay', '0', '--out', self.out]
         with mock.patch.object(self.scraper, 'fetch', side_effect=fetch), \
                 mock.patch.object(self.scraper, 'OVERRIDES', overrides or {}), \
                 mock.patch.object(sys, 'argv', argv), \
@@ -227,6 +227,16 @@ class TheScrapeRunTests(SimpleTestCase):
         self.assertEqual({'Bow Meow': self.BOW_MEOW}, written)
         self.assertIn('the scrape lost 1 pet(s) the file already had: '
                       'Bow Meow', printed)
+
+    def test_a_pet_whose_pages_answer_404_keeps_its_caps_while_the_others_have_theirs(self):
+        pages = mock.Mock(get=lambda url: (
+            None if url.endswith('/1728') else self.BOW_MEOW_FR_SHORT))
+        code, written, printed = self._run(pages, limit=3)
+        self.assertEqual(0, code)
+        self.assertEqual(3, len(written))
+        self.assertEqual(self.BOW_MEOW, written['Bow Meow'])
+        self.assertIn('Warning: no page today, last scraped caps kept: Bow Meow',
+                      printed)
 
     def test_an_override_keeps_a_pet_whose_pages_answer_404(self):
         code, written, printed = self._run(

@@ -36,7 +36,9 @@ from .exo_options import forgeable_type
 from .fashion_util import normalize_name, strip_accents
 from .fashionista_config import (get_items_db_path, load_items_db_from_dump)
 from .game_versions import get_game_version
+from .given_spells import item_card_lines, set_card_lines
 from .item import Item
+from .item_ids import GELANO_DEPLOYED_IDS, GELANO_IDS, PET_VARIANT_ID_BASE
 from .passives import read_passive_sources
 from .set import Set
 from .spell_text import clean_text
@@ -66,26 +68,6 @@ def _with_crit_bonus(hit, crit_bonus):
 lock = Lock()
 _structure_singletons = {}
 _current_game_version = threading.local()
-
-# Synthesized rows: fixed ids, far above anything the scrapers hand out
-GELANO_IDS = {'Gelano (#1)': 990000001, 'Gelano (#2)': 990000011}
-
-# Maxed pet variants start at these ids (itemscraper/store_*_pet_bonuses.py)
-PET_VARIANT_ID_BASE = {'dofus3': None, 'beta': None, 'dofus2': None,
-                       'retro': 10_000_000, 'touch': 200_000_000}
-PET_VARIANT_ID_BASE['touchbeta'] = PET_VARIANT_ID_BASE['touch']
-PET_VARIANT_ID_BASE['retrobeta'] = PET_VARIANT_ID_BASE['retro']
-
-# Old Gelano ids (max(item id) + 1), still used by saved builds
-GELANO_DEPLOYED_IDS = {
-    'dofus3': {200014167: 'Gelano (#1)'},
-    'beta': {200014167: 'Gelano (#1)'},
-    'dofus2': {1029457: 'Gelano (#1)'},
-    'touch': {200000228: 'Gelano (#1)'},
-    'retro': {10000087: 'Gelano (#1)'},
-}
-GELANO_DEPLOYED_IDS['touchbeta'] = GELANO_DEPLOYED_IDS['touch']
-GELANO_DEPLOYED_IDS['retrobeta'] = GELANO_DEPLOYED_IDS['retro']
 
 
 def _stable(value):
@@ -234,6 +216,7 @@ class Structure:
             self.read_set_max_caps_table()
             self.read_item_max_caps_table()
             self.read_set_extra_lines_table()
+            self.add_given_spell_lines()
     #       self.read_weapon_is_onehanded_table()
             self.read_weapon_hits_table()
             #self.insert_turquoises()
@@ -823,11 +806,11 @@ class Structure:
 #             item = self.items_dict[item_id]
 #             item.is_one_handed = True
     def _weapon_key(self, item_id, is_dofus_touch, item_name):
-        """Ankama id if any: "(#N)" branches share a weapon, same-name Retro items don't."""
+        """Ankama id if any: "(#N)" branches share a weapon, same-name Retro items don't, nor a mount its id's sword."""
         items = self.dt_items_dict if is_dofus_touch else self.items_dict
         item = items.get(item_id)
         ankama_id = getattr(item, 'ankama_id', None) if item is not None else None
-        return ankama_id if ankama_id else item_name
+        return ankama_id if ankama_id and item.ankama_type != 'mounts' else item_name
 
     def _get_item_name_and_weapon_by_id(self, item_id):
         is_dofus_touch = self._is_item_dofus_touch(item_id)
@@ -1071,6 +1054,23 @@ class Structure:
             assert type(lines) is list
             item_set.localized_extras.setdefault(num_items, {})[language] = lines
 
+    def add_given_spell_lines(self):
+        """Adds to the items and set bonuses that give a castable spell the line naming it."""
+        languages = ('en',) + tuple(NON_EN_LANGUAGES)
+        by_item = item_card_lines(self.game_version, languages)
+        for item in list(self.items_dict.values()) + list(self.dt_items_dict.values()) if by_item else ():
+            for language, line in (by_item.get(item.ankama_id) or {}).items():
+                lines = item.localized_extras.setdefault(language, [])
+                if line not in lines:
+                    lines.append(line)
+        by_set = set_card_lines(self.game_version, languages)
+        for item_set in list(self.sets_dict.values()) + list(self.dt_sets_dict.values()) if by_set else ():
+            for pieces, by_language in (by_set.get(item_set.ankama_id) or {}).items():
+                for language, line in by_language.items():
+                    lines = item_set.localized_extras.setdefault(pieces, {}).setdefault(language, [])
+                    if line not in lines:
+                        lines.append(line)
+
     def build_indexes(self):
         self.items_list = list(self.items_dict.values())
         self.dt_items_list = list(self.dt_items_dict.values())
@@ -1177,11 +1177,13 @@ class Structure:
         for t in self.types_list:
             for item in self.get_unique_items_by_type_and_level(
                     t, self._level_ceiling, False):
-                self._unique_items_ids_with_type[item.id] = t
+                if not item.removed:
+                    self._unique_items_ids_with_type[item.id] = t
         self._dt_unique_items_ids_with_type = {}
         for t in self.types_list:
             for item in self.get_unique_items_by_type_and_level(t, 200, True):
-                self._dt_unique_items_ids_with_type[item.id] = t
+                if not item.removed:
+                    self._dt_unique_items_ids_with_type[item.id] = t
         
     def _or_sibling_local_name(self, item, language):
         """Name of a sibling branch, for runtime branches with no item_names row."""
@@ -1230,6 +1232,8 @@ class Structure:
             item_list = itertools.chain(self.get_unique_items_by_type_and_level(t, 200, False), 
                                         self.get_unique_items_by_type_and_level(t, 200, True))
             for item in item_list:
+                if item.removed:
+                    continue
                 if item.dofus_touch:
                     self._dt_unique_items_names_with_ids['en'][item.name] = item.id
                     self._dt_unique_items_ids_by_name['en'].setdefault(
@@ -1322,10 +1326,18 @@ class Structure:
         return self._unique_items_ids_by_name[language]
 
     def get_set_names(self, language, dofus_touch=False):
-        sets = self.get_sets_list(dofus_touch)
+        sets = [s for s in self.get_sets_list(dofus_touch) if not self.is_hidden_set(s)]
         set_names = [my_set.localized_names[language] for my_set in sets]
         return set_names
       
+    def get_available_set_items(self, item_set):
+        return [item_id for item_id in item_set.items
+                if not self.get_item_by_id(item_id).removed]
+
+    def is_hidden_set(self, item_set):
+        """True when every piece of the set is hidden; a set without a piece is not."""
+        return bool(item_set.items) and not self.get_available_set_items(item_set)
+
     # TODO: This is bizarre. Also, it seems Turtle Set does not like this.
     # Update: Turtle set is fixed, but now Gelano doesn't work.
     def get_number_of_items_in_set_by_id(self, set_id):
@@ -1337,7 +1349,10 @@ class Structure:
     def get_complete_sets_list(self, lang, dofus_touch=False):  
         sets = {}
         for s in self.get_sets_list(dofus_touch):
-            items = [self.get_item_by_id(item_id).localized_names[lang] for item_id in s.items]
+            if self.is_hidden_set(s):
+                continue
+            items = [self.get_item_by_id(item_id).localized_names[lang]
+                     for item_id in self.get_available_set_items(s)]
             sets[s.localized_names[lang]] = items
         return sets
       

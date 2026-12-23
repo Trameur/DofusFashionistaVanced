@@ -30,8 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PULP = os.path.dirname(os.path.abspath(fashionista_config.__file__))
 SITEMAP_SECTIONS = ('pages', 'items', 'sets', 'resources', 'monsters')
 SHARED_WITH_THE_MAIN_GAME = ('combat_rules', 'combat_readings')
-OWN_RULES = ('CLASSES_NOT_IN_VERSION', 'DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION', '_FRENCH_VERSION_NAME',
-             'VERSION_COLOURS')
+OWN_RULES = ('CLASSES_NOT_IN_VERSION', 'DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION', 'VERSION_COLOURS')
 
 
 def per_key_tables():

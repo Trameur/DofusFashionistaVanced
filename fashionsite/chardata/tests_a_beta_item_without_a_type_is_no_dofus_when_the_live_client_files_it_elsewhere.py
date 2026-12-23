@@ -4,7 +4,8 @@ import json
 import os
 import sqlite3
 import tempfile
-from contextlib import closing
+from contextlib import closing, redirect_stdout
+from io import StringIO
 
 from django.test import SimpleTestCase
 
@@ -39,6 +40,17 @@ class UntypedItemTests(SimpleTestCase):
                           encoding='utf-8') as handle:
                     json.dump({'items': [{'ankama_id': number}]}, handle)
             self.assertEqual({0, 1, 2, 3}, self.module.live_non_equipment_ids(folder))
+
+    def test_a_page_that_is_not_there_is_named_and_the_others_still_count(self):
+        said = StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, 'all_resources_en.json'), 'w', encoding='utf-8') as handle:
+                json.dump({'items': [{'ankama_id': 7}]}, handle)
+            with redirect_stdout(said):
+                self.assertEqual({7}, self.module.live_non_equipment_ids(folder))
+        for page in ('consumables', 'quest_items', 'cosmetics'):
+            self.assertIn('WARNING: all_%s_en.json is missing' % page, said.getvalue())
+        self.assertNotIn('resources', said.getvalue())
 
     def test_the_beta_database_holds_none_of_them(self):
         with closing(sqlite3.connect(get_items_db_path('beta'))) as conn:

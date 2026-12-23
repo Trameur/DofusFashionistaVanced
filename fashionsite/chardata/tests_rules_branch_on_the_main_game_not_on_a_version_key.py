@@ -28,6 +28,13 @@ MAIN_BEFORE = re.compile(MAIN_OPERAND + r"\s*$")
 MAIN_AFTER = re.compile(r"^\s*(?:not\s+)?" + MAIN_OPERAND)
 
 ALLOWED = {
+    ('fashionsite/chardata/guide_element_text.py',
+     "for language, text in texts.items()} for group in ('modern', 'touch', 'retro')}"):
+        'names of the groups of a guide, resolved from the version by guides_content',
+    ('fashionsite/chardata/guide_element_text.py', "'version_groups': {'retro': 'retro', 'touch': 'touch'},"):
+        'names of the groups of a guide, resolved from the version by guides_content',
+    ('fashionsite/chardata/guide_level_text.py', "'version_groups': {'retro': 'retro', 'touch': 'touch'},"):
+        'names of the groups of a guide, resolved from the version by guides_content',
     ('fashionsite/chardata/image_store.py', "if main == 'retro':"):
         'compares the family main returned by main_of',
     ('fashionsite/chardata/spell_buffs.py', "if game_version == 'retro':"):

@@ -317,7 +317,8 @@ class ThePipelineRunsTheStepsOfItsReleaseTests(TestCase):
             self.assertNotIn(skipped, labels)
         module = str(pipeline.ROOT / 'fashionistapulp' / 'fashionistapulp' / 'dofus_constants_retrobeta_spells.py')
         beta_dirs = (str(retro_release.raw_dir('beta')), str(retro_release.work_dir('beta')),
-                     str(retro_release.dump_path('beta')), module)
+                     str(retro_release.dump_path('beta')), module,
+                     os.path.join(tempfile.gettempdir(), 'retrobeta_items_'))
         for label, cmd, _cwd in steps:
             paths = [part for part in cmd[2:] if os.sep in part or '/' in part]
             with self.subTest(step=label):

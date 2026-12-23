@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Only a version with its own effect table reads one; beta keeps its hand formulas."""
+"""Only a version with its own effect table reads one, and Dofus 3 Beta's holds the values of the effects that did not change."""
 from types import SimpleNamespace
 
 from django.test import SimpleTestCase
@@ -54,31 +54,35 @@ class EachVersionReadsOnlyItsOwnEffectTableTests(SimpleTestCase):
                 model = self._model(version, weights(version))
                 self.assertEqual({}, model.problem.terms)
 
-    def test_beta_keeps_its_hand_formulas(self):
-        w = weights('beta')
-        model = self._model('beta', w)
+    def test_each_table_puts_one_term_on_each_of_its_valued_entries(self):
+        self.assertIn('beta', versions_with_effect_table())
+        for version in versions_with_effect_table():
+            for aspects in (('str',), ('int', 'cha'), ('str', 'int', 'agi'), ('str', 'int', 'cha', 'agi')):
+                with self.subTest(version=version, aspects=aspects):
+                    w = weights(version, aspects)
+                    model = self._model(version, w)
+                    expected = {}
+                    for key, entry in load_effect_table(version)['items'].items():
+                        term = effect_term(entry, w, 200)
+                        if term:
+                            expected[('p', model.structure.get_item_by_ankama_id(int(key)).id)] = term
+                    self.assertTrue(expected)
+                    self.assertEqual(expected, model.problem.terms)
 
-        def term(name):
-            return model.problem.terms[('p', model.structure.get_item_by_name(name).id)]
-        self.assertEqual(w['ch'] * 5, term('Turquoise Dofus'))
-        self.assertEqual(w['ch'] * 20, term('Surpryz'))
-        self.assertEqual(w['ap'] * 0.5, term('Prysipitate-O-Mat'))
-        self.assertEqual(w['ap'] * 2.5 + w['mp'] * 2.5, term('Abyssal Dofus'))
-        self.assertEqual((w.get('respermee', 0) + w.get('resperran', 0)) * 80 * 0.18,
-                         term('Prymune'))
-
-    def test_dofus3_puts_one_term_on_each_valued_entry_of_its_table(self):
-        for aspects in (('str',), ('int', 'cha'), ('str', 'int', 'agi'), ('str', 'int', 'cha', 'agi')):
-            with self.subTest(aspects=aspects):
-                w = weights('dofus3', aspects)
-                model = self._model('dofus3', w)
-                expected = {}
-                for key, entry in load_effect_table('dofus3')['items'].items():
-                    term = effect_term(entry, w, 200)
-                    if term:
-                        expected[('p', model.structure.get_item_by_ankama_id(int(key)).id)] = term
-                self.assertTrue(expected)
-                self.assertEqual(expected, model.problem.terms)
+    def test_beta_has_the_value_of_dofus3_exactly_where_the_client_rows_are_the_same(self):
+        live, beta = (load_effect_table(version)['items'] for version in ('dofus3', 'beta'))
+        checked = 0
+        for key, entry in beta.items():
+            if entry.get('equivalents'):
+                with self.subTest(item=entry['name']['en']):
+                    self.assertTrue(entry['rows'])
+                    if key in live and live[key].get('rows') == entry['rows']:
+                        checked += 1
+                        for field in ('status', 'rule', 'equivalents', 'equivalents_by_elements'):
+                            self.assertEqual(live[key].get(field), entry.get(field))
+                    else:
+                        self.assertEqual('beta', load_effect_table('beta')['measured_through'])
+        self.assertTrue(checked)
 
 
 class EffectTermTests(SimpleTestCase):
@@ -114,15 +118,24 @@ class EffectTermTests(SimpleTestCase):
                     with self.subTest(aspects=aspects, item=key):
                         self.assertLessEqual(effect_term(entry, w, 200), 0)
 
-    def test_an_estimated_entry_pays_its_losses_and_not_its_gains(self):
+    def test_an_estimated_entry_pays_its_loss_only_when_it_gives_nothing(self):
         w = dict(self.WEIGHTS, int=60)
         gains = {'final': 2, 'played_char': 10}
         self.assertEqual(0, effect_term({'status': 'estimated', 'equivalents': gains}, w, 200))
         self.assertEqual(2 * 80 + 10 * 100,
                          effect_term({'status': 'measured', 'equivalents': gains}, w, 200))
         self.assertEqual(-600 * 20 * 100 / 200.0,
-                         effect_term({'status': 'estimated',
-                                      'equivalents': {'hp': -600, 'played_char': 10}}, w, 100))
+                         effect_term({'status': 'estimated', 'equivalents': {'hp': -600}}, w, 100))
+        self.assertEqual(0, effect_term({'status': 'estimated',
+                                         'equivalents': {'hp': -600, 'played_char': 10}}, w, 100))
+
+    def test_crocobur_pays_neither_its_self_damage_nor_its_steal(self):
+        for version in versions_with_effect_table():
+            entry = load_effect_table(version)['items']['20353']
+            self.assertLess(entry['equivalents']['hp'], 0)
+            self.assertGreater(entry['equivalents']['played_char'], 0)
+            with self.subTest(version=version):
+                self.assertEqual(0, effect_term(entry, weights(version), 200))
 
     def test_no_estimated_entry_of_the_dofus3_table_has_a_positive_term(self):
         for aspects in (('str',), ('int', 'cha'), ('str', 'int', 'cha', 'agi')):
@@ -133,7 +146,6 @@ class EffectTermTests(SimpleTestCase):
             with self.subTest(aspects=aspects):
                 self.assertTrue(terms)
                 self.assertLessEqual(max(terms), 0)
-                self.assertLess(min(terms), 0)
 
     def test_entries_without_equivalents_or_bound_to_a_class_are_not_paid(self):
         self.assertEqual(0, effect_term({'status': 'not_valued', 'equivalents': {}},

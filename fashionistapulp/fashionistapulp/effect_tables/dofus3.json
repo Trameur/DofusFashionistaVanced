@@ -3,11 +3,14 @@
  "version": "dofus3",
  "generator": {
   "script": "effect_table.py",
-  "sha1": "ba9c21b74d56",
+  "sha1": "4a01db84de18",
   "report_module_sha1": "298f6a1cd959",
-  "text_functions": "fashionistapulp/fashionistapulp/item_effects.py (sha1 9138d6fdb254)"
+  "rows_module_sha1": "cfddde05f359",
+  "text_functions": "fashionistapulp/fashionistapulp/item_effects.py (sha1 59eecbdac1bc)"
  },
- "game_data_sha1": "8e7b533fefb0",
+ "game_data_sha1": "8ed4001aad9e",
+ "client_files": "3.8.4.9",
+ "measured_through": "dofus3",
  "measurement": {
   "file": "effects_dofus3_2026-12-08.json",
   "sha1": "ad5c9dfb8041",
@@ -136,6 +139,7 @@
     "fr": "36094154cf138cb1",
     "en": "36b6653218970925"
    },
+   "rows": "dc0de49bdc8a7c4c",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -207,6 +211,7 @@
     "fr": "9c122dcbb1e39321",
     "en": "6556a823cbb84618"
    },
+   "rows": "b7e32c9f9c724149",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -259,6 +264,7 @@
     "fr": "a927f7f27c83beee",
     "en": "e2fddc1eacb7f3e9"
    },
+   "rows": "a1a74cd2d1561720",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -326,6 +332,7 @@
     "fr": "ba734c6669c1d8ca",
     "en": "09ffe29c387ac2a0"
    },
+   "rows": "766563addb9d21a7",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -401,6 +408,7 @@
     "fr": "1646baaf64a19ae6",
     "en": "8cf793d8bc227a23"
    },
+   "rows": "270ddfae7e3c3a81",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -474,6 +482,7 @@
     "fr": "f53e4af16f2d8b44",
     "en": "f378ec386df29217"
    },
+   "rows": "9bf09274ea1d2090",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -541,6 +550,7 @@
     "fr": "5f82cc340f9d4219",
     "en": "0620848f7789b9b5"
    },
+   "rows": "1b53c41dc8e512d3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -616,6 +626,7 @@
     "fr": "e360e0c90d12dd5a",
     "en": "80cf77b5c6a9b81c"
    },
+   "rows": "96747c8b5ec80a22",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -691,6 +702,7 @@
     "fr": "a1575ad7f36341bd",
     "en": "4bfe41e82c1ac13d"
    },
+   "rows": "e7b606fa35195c70",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -743,6 +755,7 @@
     "fr": "8454c754bc9a903e",
     "en": "57742a9a7b04061c"
    },
+   "rows": "cada17d749c33600",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -826,6 +839,7 @@
     "fr": "e6c6aa49415cb401",
     "en": "06a363b372e04db8"
    },
+   "rows": "ac2c889a9468c699",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -901,6 +915,7 @@
     "fr": "454828d4a43c3e50",
     "en": "76c8e8ce05935c57"
    },
+   "rows": "ac2e1f2e1ad26481",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -953,6 +968,7 @@
     "fr": "6b54370addaa81bb",
     "en": "22be0c6157a7a218"
    },
+   "rows": "3f0f2364fc4532fa",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1026,6 +1042,7 @@
     "fr": "6038d05214905f99",
     "en": "94b67cbfb830ec25"
    },
+   "rows": "eec545100291abbb",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1078,6 +1095,7 @@
     "fr": "e3e871aba6d7d843",
     "en": "0f129b91162c4cae"
    },
+   "rows": "229b3566627396e3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1145,6 +1163,7 @@
     "fr": "67608ed86fc8998d",
     "en": "f5a062126b74af6e"
    },
+   "rows": "3c58bf6ba015cd4f",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1220,6 +1239,7 @@
     "fr": "f34a584cc7547002",
     "en": "d9a669db40d1abc9"
    },
+   "rows": "55cb6d1949f26419",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1291,6 +1311,7 @@
     "fr": "96349811bdb86ffc",
     "en": "60b21ae320087433"
    },
+   "rows": "73358d53ab1b4062",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1360,6 +1381,7 @@
     "fr": "38b636cab227b4f5",
     "en": "c9f5da9501ace4d5"
    },
+   "rows": "220810bf4393cea4",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1435,6 +1457,7 @@
     "fr": "a9531c7eb6831689",
     "en": "d7f1f8492c60f867"
    },
+   "rows": "8ca5568737386b90",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1510,6 +1533,7 @@
     "fr": "06a51663993ea7fd",
     "en": "904c9e010d666bac"
    },
+   "rows": "4abf76f683dadc83",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1562,6 +1586,7 @@
     "fr": "4f724cbce232d5b4",
     "en": "95573c2caf6f0a40"
    },
+   "rows": "38cb8e98f13afaed",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1645,6 +1670,7 @@
     "fr": "48e76b5578d5f85d",
     "en": "7fca13da6b886dc4"
    },
+   "rows": "5825fa6b67dd82e4",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1722,6 +1748,7 @@
     "fr": "8abea7f3581a5d14",
     "en": "0873f9ae36f49387"
    },
+   "rows": "4a2e2d2f1e4a542e",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1774,6 +1801,7 @@
     "fr": "4301070efe066bb5",
     "en": "43e9f6564e760054"
    },
+   "rows": "8d66e2984ad01c50",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1845,6 +1873,7 @@
     "fr": "aba8ee0b1d09c4dc",
     "en": "bd1d21ae188e0ebd"
    },
+   "rows": "58ca06d040f5f6b9",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1897,6 +1926,7 @@
     "fr": "9ce69bfd2651eb85",
     "en": "bf1eb8ba318da995"
    },
+   "rows": "28381ff7d8615475",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -1964,6 +1994,7 @@
     "fr": "f7c7b06c2271784b",
     "en": "7a1a651d469f6f3b"
    },
+   "rows": "c23ec700c24642b1",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2041,6 +2072,7 @@
     "fr": "29af49cdf730c1d9",
     "en": "0f7afe2f91be6415"
    },
+   "rows": "5b3fa83fbcb14fba",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2114,6 +2146,7 @@
     "fr": "b6f4e478a65e7e4e",
     "en": "7dcaf4280ceeaa0a"
    },
+   "rows": "31626c8c38d4f06f",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2181,6 +2214,7 @@
     "fr": "b085ef623627454a",
     "en": "8c0bff702a57390f"
    },
+   "rows": "04ea8e15182b46cc",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2256,6 +2290,7 @@
     "fr": "24d8bb316436f6f0",
     "en": "b229fcefa980221f"
    },
+   "rows": "6f3b94a042d00c65",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2331,6 +2366,7 @@
     "fr": "cc8e2a3f1425c309",
     "en": "410ae453e41a1143"
    },
+   "rows": "e4d04ff5d634cf78",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2383,6 +2419,7 @@
     "fr": "33ec1446bb81052a",
     "en": "48c8283da80ee26a"
    },
+   "rows": "2b5ed0fee0ad2070",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2466,6 +2503,7 @@
     "fr": "30eb70ecd71a7ec6",
     "en": "70a8724186c6139d"
    },
+   "rows": "8c72771d40f45080",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2543,6 +2581,7 @@
     "fr": "772215ffbeb61ab7",
     "en": "389dd6975adbc0a2"
    },
+   "rows": "f9d59df615e9174c",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2595,6 +2634,7 @@
     "fr": "3d1bfe8696985ff9",
     "en": "7ddd49df451a90cd"
    },
+   "rows": "f9702ae60aeb99ef",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2666,6 +2706,7 @@
     "fr": "e3b9b9fa209f65a8",
     "en": "c8b88b421421d728"
    },
+   "rows": "579ea305e36214e4",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2718,6 +2759,7 @@
     "fr": "457931546abfaad4",
     "en": "57289268a59d361a"
    },
+   "rows": "75545832086463d6",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2785,6 +2827,7 @@
     "fr": "46c1c0b531cc597d",
     "en": "002b61c252c0acca"
    },
+   "rows": "cac9436ba06cc517",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2860,6 +2903,7 @@
     "fr": "756567860e3519b7",
     "en": "05034293e146e6b9"
    },
+   "rows": "82edae96c781bad3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -2931,6 +2975,7 @@
     "fr": "eb665c018dd697c7",
     "en": "1501539dcebd26a3"
    },
+   "rows": "2aa0f94cce15b8c4",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3000,6 +3045,7 @@
     "fr": "e6f672ca6b2ff1a2",
     "en": "bd5ce492111d336e"
    },
+   "rows": "dd04a1c52daded02",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3075,6 +3121,7 @@
     "fr": "881c55b85c549a8c",
     "en": "daf12faf34919ed9"
    },
+   "rows": "bcfd5fedfdfe245b",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3150,6 +3197,7 @@
     "fr": "eb161d57c7868a95",
     "en": "d1e702eed0632e0d"
    },
+   "rows": "17c0e4cbc43fbcd6",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3202,6 +3250,7 @@
     "fr": "9d57deb2f1afb80e",
     "en": "4fa94e1a4a878870"
    },
+   "rows": "a0ae13d8c6013687",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3287,6 +3336,7 @@
     "fr": "750cac7d3096d7a8",
     "en": "8e815b064cca8180"
    },
+   "rows": "d947043b4332cb16",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3339,6 +3389,7 @@
     "fr": "eb6aa54e8d7ddeac",
     "en": "955e1ede14a57ba4"
    },
+   "rows": "7e36a1286619861f",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3414,6 +3465,7 @@
     "fr": "ae0da30d86c1094b",
     "en": "b8cdd5d8992c69ae"
    },
+   "rows": "252a2f51027c641b",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3487,6 +3539,7 @@
     "fr": "026caf34073cd77a",
     "en": "6e9fd94b9a602c8f"
    },
+   "rows": "bbbd6795e0941ac6",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3562,6 +3615,7 @@
     "fr": "9d1753edacf783a5",
     "en": "c376ff034891c249"
    },
+   "rows": "a986af675e256a54",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3614,6 +3668,7 @@
     "fr": "27c4f9d4a08f0a43",
     "en": "287021cf2f2bb1b0"
    },
+   "rows": "af6fbdcea17b12c3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3687,6 +3742,7 @@
     "fr": "36c7e69ee62e2ab4",
     "en": "1a239da84364394a"
    },
+   "rows": "4ca173aa7aa44b47",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3739,6 +3795,7 @@
     "fr": "31423082db84eca0",
     "en": "e07dfa46b1c6b2f1"
    },
+   "rows": "967f8024d3c5059f",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3806,6 +3863,7 @@
     "fr": "fbb1e7748e0dffd1",
     "en": "53015b0cf75e4d6f"
    },
+   "rows": "13e030b8acb64df8",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3881,6 +3939,7 @@
     "fr": "1330446d60a2cd74",
     "en": "5f2b495dbd4e9bf5"
    },
+   "rows": "b2daae72e171ebd7",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -3950,6 +4009,7 @@
     "fr": "3b68bbc3d5c3ba76",
     "en": "1a5283880fca3d8f"
    },
+   "rows": "52da335067547005",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4025,6 +4085,7 @@
     "fr": "9dad4c5ccc842f71",
     "en": "5287214fcc968487"
    },
+   "rows": "1979117b6116a581",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4077,6 +4138,7 @@
     "fr": "4466e8bea0c38d2d",
     "en": "62df30e7d4aad2a5"
    },
+   "rows": "a3763c0c71ff3ccd",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4154,6 +4216,7 @@
     "fr": "097a287427627ef3",
     "en": "5806fb2ce615ea7c"
    },
+   "rows": "9678421aa071757d",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4237,6 +4300,7 @@
     "fr": "0776a25f599d8adc",
     "en": "9de632988200958c"
    },
+   "rows": "9e6bb330d73fede3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4304,6 +4368,7 @@
     "fr": "47c8722b49f4d695",
     "en": "6f457cb2b100dc34"
    },
+   "rows": "430a059ed011ad49",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4379,6 +4444,7 @@
     "fr": "743203929ce31250",
     "en": "f2d0c96fb4484b9e"
    },
+   "rows": "a7f7fece523cb35c",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4446,6 +4512,7 @@
     "fr": "c9246e9a2cabf668",
     "en": "e08c6428f487dad7"
    },
+   "rows": "d7a7103422920d88",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4521,6 +4588,7 @@
     "fr": "53ff9bad52dec23f",
     "en": "215f76d7e9fe3cc7"
    },
+   "rows": "35e4b1ae46eb8f4a",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4588,6 +4656,7 @@
     "fr": "a154086765446c32",
     "en": "f6b8d70dfc910558"
    },
+   "rows": "29595ed358ed8df0",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4663,6 +4732,7 @@
     "fr": "57a94b7dd5a4d50c",
     "en": "faf0aab67aa09fb3"
    },
+   "rows": "86b2b70faea6d824",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4730,6 +4800,7 @@
     "fr": "3b74ceceec407629",
     "en": "511610c745b3f2ae"
    },
+   "rows": "c8135d87b9695e7a",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4805,6 +4876,7 @@
     "fr": "2bc9e112e605376c",
     "en": "6ef2998711f9b533"
    },
+   "rows": "9166f8406aa874d8",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4857,6 +4929,7 @@
     "fr": "0b8cfab3e70d71ab",
     "en": "6a2c2228738e1e32"
    },
+   "rows": "7c5ba850f7d048be",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4932,6 +5005,7 @@
     "fr": "079f818c2ed5dfda",
     "en": "bdfacedb833bc5ae"
    },
+   "rows": "cb8ebee0f4beeb29",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -4984,6 +5058,7 @@
     "fr": "bd292a9688231998",
     "en": "fce98b5d4aea44cc"
    },
+   "rows": "16439fb3be26ef74",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5036,6 +5111,7 @@
     "fr": "862503246da5ea0d",
     "en": "6cc33cb859a1caab"
    },
+   "rows": "719237299e47a20d",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5088,6 +5164,7 @@
     "fr": "ced4cf063266b5a6",
     "en": "7f9d1dc0fa8b0c32"
    },
+   "rows": "b4443f46cf27f3d1",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5140,6 +5217,7 @@
     "fr": "f74050b622e31555",
     "en": "9b2f667a934dced0"
    },
+   "rows": "f54038fdd40d3f95",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5192,6 +5270,7 @@
     "fr": "05364de1755536a8",
     "en": "f2c78eec3027a8e3"
    },
+   "rows": "c6b227e1645faf95",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5244,6 +5323,7 @@
     "fr": "92cd0c9dcf18d904",
     "en": "c68e5bbf0a7673fe"
    },
+   "rows": "b8717de2a745a458",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5296,6 +5376,7 @@
     "fr": "f5ea4ea1431fd5e2",
     "en": "557df81b6502facd"
    },
+   "rows": "c289c75a45b4c6ba",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5348,6 +5429,7 @@
     "fr": "5d4c26f83b24496f",
     "en": "6c75b44bf37be233"
    },
+   "rows": "c2f84d5a7891aba7",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5400,6 +5482,7 @@
     "fr": "f1c3eb5fa1b09d42",
     "en": "354da5fddb49fd25"
    },
+   "rows": "7b9696600b0a9545",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5452,6 +5535,7 @@
     "fr": "c2cfb57a7f9a2741",
     "en": "dcd309d2e2fe663f"
    },
+   "rows": "2018c00b7cf7c473",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5523,6 +5607,7 @@
     "fr": "3a38026036b7c9df",
     "en": "891c178216398f0f"
    },
+   "rows": "4668d30535ca936d",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5594,6 +5679,7 @@
     "fr": "c689ab498e10354b",
     "en": "d759114b4b63b01b"
    },
+   "rows": "f26ec0fdffa925ac",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5667,6 +5753,7 @@
     "fr": "ba3cabe01b587440",
     "en": "9d19afc69fc67d35"
    },
+   "rows": "aa71145635510d66",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5738,6 +5825,7 @@
     "fr": "d4664747f614c64c",
     "en": "32c38edd42cf5f1e"
    },
+   "rows": "1e56cd7447cf95c3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5811,6 +5899,7 @@
     "fr": "9187c3edd7e6b78a",
     "en": "ecfe8fffb3c69e29"
    },
+   "rows": "1108cae7fd73b78d",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5863,6 +5952,7 @@
     "fr": "0837ff1306d66108",
     "en": "18eaa09e58b7f303"
    },
+   "rows": "401826dbee4c4771",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5915,6 +6005,7 @@
     "fr": "04d79cf46c28b571",
     "en": "4e1d7223db520cce"
    },
+   "rows": "ea087c35a547cc70",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -5967,6 +6058,7 @@
     "fr": "e12fe5407b179b17",
     "en": "5e94d4387c3d9c6e"
    },
+   "rows": "bbd3030fb08ea58b",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6019,6 +6111,7 @@
     "fr": "26a3a7e682c63115",
     "en": "d1ef307b9258d01a"
    },
+   "rows": "87cc645e3ad683d4",
    "status": "not_measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6071,6 +6164,7 @@
     "fr": "f1be022127186f5c",
     "en": "a43d48a7773884c9"
    },
+   "rows": "cb7647cd1a54105c",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6142,6 +6236,7 @@
     "fr": "aa679038cad117b7",
     "en": "0dce3ff326110a4f"
    },
+   "rows": "a1ba19e5ff70352c",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6215,6 +6310,7 @@
     "fr": "3598f557935c1b1d",
     "en": "e53ea778ee877194"
    },
+   "rows": "88c471cb7846547b",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6286,6 +6382,7 @@
     "fr": "28f6bbe7d25d85fe",
     "en": "4939552a9c632b4c"
    },
+   "rows": "238d287b4d71a8b2",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6357,6 +6454,7 @@
     "fr": "2a85b789f1b7bb9a",
     "en": "b93a1fe2f72564f1"
    },
+   "rows": "65d6fa8aa14850c3",
    "status": "measured",
    "rule": "class_item_spell_modifiers",
    "obtained": {
@@ -6417,6 +6515,7 @@
     "fr": "48b8704ed15a0766",
     "en": "0a3ae09b9bdc0210"
    },
+   "rows": "f0262800a09f4776",
    "status": "measured_with_scenario",
    "rule": "crimson",
    "obtained": {
@@ -6493,6 +6592,7 @@
     "fr": "4ea8399ed6239c21",
     "en": "96536d50fff98d0f"
    },
+   "rows": "2b8330b9970b999c",
    "status": "estimated",
    "rule": "emerald",
    "obtained": {
@@ -6570,6 +6670,7 @@
     "fr": "382a414c3d71a822",
     "en": "ebf63e68f3546691"
    },
+   "rows": "e78c5a7281ef4ca5",
    "status": "measured",
    "rule": "turquoise",
    "obtained": {
@@ -6641,6 +6742,7 @@
     "fr": "eff0c0f0573dca67",
     "en": "55012bc50ab6d1bc"
    },
+   "rows": "2be400fb3402e6e7",
    "status": "estimated",
    "rule": "cawwot",
    "obtained": {
@@ -6719,6 +6821,7 @@
     "fr": "edb396bfc95239e4",
     "en": "49ad232350f60134"
    },
+   "rows": "09b4109455c80fa2",
    "status": "measured_with_scenario",
    "rule": "vulbis",
    "obtained": {
@@ -6729,40 +6832,39 @@
    },
    "scenario": {
     "when": [
-     "every_turn",
+     "from_turn_2",
      "conditional"
     ],
-    "reading": "+10 % final damage when not attacked since the last turn, otherwise +20 Lock",
+    "reading": "nothing on turn 1; then +10 % final damage when not attacked since the last turn, otherwise +20 Lock",
     "horizon_turns": 5,
     "first_turn_damage_share": 1.0,
     "first_turn_mp_factor": 1.0,
     "parameters": {
-     "p_unattacked_turn1": 1.0,
      "p_unattacked_later": 0.5
     }
    },
    "equivalents": {
-    "final": 6.0,
+    "final": 4.0,
     "lock": 8.0
    },
    "equivalents_by_elements": {
     "1": {
-     "final": 6.0,
+     "final": 4.0,
      "lock": 8.0,
      "sets": 19
     },
     "2": {
-     "final": 6.0,
+     "final": 4.0,
      "lock": 8.0,
      "sets": 8
     },
     "3": {
-     "final": 6.0,
+     "final": 4.0,
      "lock": 8.0,
      "sets": 21
     },
     "4": {
-     "final": 6.0,
+     "final": 4.0,
      "lock": 8.0,
      "sets": 8
     }
@@ -6800,6 +6902,7 @@
     "fr": "6d9d07ab5623711e",
     "en": "c259e70369df9b51"
    },
+   "rows": "5796b93a5b4f169d",
    "status": "measured",
    "rule": "black_spotted",
    "obtained": {
@@ -6875,6 +6978,7 @@
     "fr": "4a56410a51bcbb9c",
     "en": "c6f36190cd2b84ac"
    },
+   "rows": "ee664c7bc63697bc",
    "status": "estimated",
    "rule": "ebony",
    "obtained": {
@@ -6946,6 +7050,7 @@
     "fr": "878414552207ffa0",
     "en": "a4fd7bac8a38388c"
    },
+   "rows": "19631a63eae0b6df",
    "status": "estimated",
    "rule": "ivory",
    "obtained": {
@@ -7016,6 +7121,7 @@
     "fr": "1da0c974de424628",
     "en": "45efdfdebd483ce8"
    },
+   "rows": "8ebd1923fc2aa1e0",
    "status": "measured_with_scenario",
    "rule": "ochre",
    "obtained": {
@@ -7026,40 +7132,39 @@
    },
    "scenario": {
     "when": [
-     "every_turn",
+     "from_turn_2",
      "conditional"
     ],
-    "reading": "+1 AP when not attacked since the last turn, otherwise +20 Dodge",
+    "reading": "nothing on turn 1; then +1 AP when not attacked since the last turn, otherwise +20 Dodge",
     "horizon_turns": 5,
     "first_turn_damage_share": 1.0,
     "first_turn_mp_factor": 1.0,
     "parameters": {
-     "p_unattacked_turn1": 1.0,
      "p_unattacked_later": 0.5
     }
    },
    "equivalents": {
-    "ap": 0.6,
+    "ap": 0.4,
     "dodge": 8.0
    },
    "equivalents_by_elements": {
     "1": {
-     "ap": 0.6,
+     "ap": 0.4,
      "dodge": 8.0,
      "sets": 19
     },
     "2": {
-     "ap": 0.6,
+     "ap": 0.4,
      "dodge": 8.0,
      "sets": 8
     },
     "3": {
-     "ap": 0.6,
+     "ap": 0.4,
      "dodge": 8.0,
      "sets": 21
     },
     "4": {
-     "ap": 0.6,
+     "ap": 0.4,
      "dodge": 8.0,
      "sets": 8
     }
@@ -7097,6 +7202,7 @@
     "fr": "952d76eb7e76ec8a",
     "en": "92dabfecb6172b97"
    },
+   "rows": "464ee5a7bbc83b3d",
    "status": "measured",
    "rule": "cloudy",
    "obtained": {
@@ -7169,6 +7275,7 @@
     "fr": "e927768cf2a74d64",
     "en": "1b20e6761871c660"
    },
+   "rows": "ac127b58c4af8d26",
    "status": "no_value_for_bearer",
    "obtained": {
     "label": "N",
@@ -9655,6 +9762,7 @@
     "fr": "dd609db3e443ff7d",
     "en": "f67217d12a4f8d62"
    },
+   "rows": "296bee9b96b47084",
    "status": "estimated",
    "rule": "dokoko",
    "obtained": {
@@ -9725,6 +9833,7 @@
     "fr": "3a0088b05c74b2e1",
     "en": "56d1254ab973ab02"
    },
+   "rows": "e1bfe6009c9e5b7b",
    "status": "measured_with_scenario",
    "rule": "abyssal",
    "obtained": {
@@ -9814,6 +9923,7 @@
     "fr": "ceb1416c91d580f9",
     "en": "91b6d3e0a36f6452"
    },
+   "rows": "02054cb2b65dd310",
    "status": "estimated",
    "rule": "lavasmith",
    "obtained": {
@@ -9887,6 +9997,7 @@
     "fr": "e20315f2e9fdd482",
     "en": "7d0dca104501ac0d"
    },
+   "rows": "7fbf4899ca0fc05b",
    "status": "estimated",
    "rule": "silver",
    "obtained": {
@@ -9961,6 +10072,7 @@
     "fr": "549ee56dc176c5d5",
     "en": "3e24e3a87dff1e03"
    },
+   "rows": "755cf34d416b4afb",
    "status": "measured_with_scenario_and_estimated",
    "rule": "sparkling_silver",
    "obtained": {
@@ -10040,6 +10152,7 @@
     "fr": "e6de678c6fcf8c5e",
     "en": "c381d84fb22d22a9"
    },
+   "rows": "57fce60db8677d87",
    "status": "estimated",
    "rule": "cocoa",
    "obtained": {
@@ -10126,6 +10239,7 @@
     "fr": "64a2a79b74debaaf",
     "en": "545a546788838062"
    },
+   "rows": "044c951544f0de3a",
    "status": "estimated",
    "rule": "domakuro",
    "obtained": {
@@ -10145,6 +10259,9 @@
     "first_turn_mp_factor": 1.0,
     "parameters": {}
    },
+   "damage_without_amount": [
+    "dam"
+   ],
    "equivalents": {},
    "equivalents_by_elements": {
     "1": {
@@ -10197,6 +10314,7 @@
     "fr": "d623cad63e0b7faa",
     "en": "87ed6c3a90a9a3f2"
    },
+   "rows": "b6e694ffa2bfb80f",
    "status": "estimated",
    "rule": "dorigami",
    "obtained": {
@@ -10273,6 +10391,7 @@
     "fr": "df9d808ba7d0dc51",
     "en": "0756f708493c579b"
    },
+   "rows": "c28cdf14fabcdaaa",
    "status": "measured_with_scenario",
    "rule": "nightmare",
    "obtained": {
@@ -10362,6 +10481,7 @@
     "fr": "38aa5bb95a2daf67",
     "en": "8bb13b66efbf4429"
    },
+   "rows": "1f9a05fa058589e8",
    "status": "measured_with_scenario",
    "rule": "sylvan",
    "obtained": {
@@ -10437,12 +10557,16 @@
     "fr": "28b42f8b832fc6d2",
     "en": "7e08940ae50ea907"
    },
+   "rows": "abd31b4aff7f1fdb",
    "status": "not_valued",
    "obtained": {
     "label": "N",
     "how": null,
     "reason": "Triggers on attacks against the bearer's summons or their death; the measured turn has no summons."
    },
+   "damage_without_amount": [
+    "final"
+   ],
    "equivalents": {}
   },
   "34577": {
@@ -10467,7 +10591,7 @@
      "• Lorsque le porteur descend sous les 50% de sa vie, il gagne 30% de résistances (2 tours, 1 fois par combat)."
     ],
     "en": [
-     "{{spell,31720,1::Source Awakening}}:",
+     "{{spell,31720,1::Awakening of the Source}}:",
      "• When the bearer falls below 50% HP, they gain 30% resistances (2 turns, 1 time per fight)."
     ]
    },
@@ -10475,11 +10599,12 @@
     "fr": "200c6fac711181b4",
     "en": "dafacbf8fc86ee71"
    },
+   "rows": "5c32d71b06c3cd19",
    "status": "not_valued",
    "obtained": {
     "label": "N",
     "how": null,
-    "reason": "effect text with no rule yet: read it and add one"
+    "reason": "30% resistance for 2 turns, once per fight, when the bearer falls under half its HP: when that happens is not measured."
    },
    "equivalents": {}
   },
@@ -10582,6 +10707,7 @@
     "fr": "fcbeb53767ce97c3",
     "en": "daad4f0ce23e6e3a"
    },
+   "rows": "a8324a48eead21cf",
    "status": "measured",
    "rule": "dofusteuse",
    "obtained": {
@@ -10673,6 +10799,43 @@
    },
    "equivalents": {}
   },
+  "19482": {
+   "ankama_id": 19482,
+   "ankama_type": "equipment",
+   "site_ids": [
+    19482
+   ],
+   "name": {
+    "fr": "Épée Nécronyx",
+    "en": "Necronyx Sword",
+    "site": "Necronyx Sword"
+   },
+   "family": "gear",
+   "type": "Weapon",
+   "level": 50,
+   "removed": false,
+   "conditions": [],
+   "text": {
+    "fr": [
+     "Ajouter un sort temporaire : Pelle Fantomatique du Dopeul"
+    ],
+    "en": [
+     "Add a temporary spell: Dopplesque Ghostly Shovel"
+    ]
+   },
+   "fingerprint": {
+    "fr": "54e801046f8c040f",
+    "en": "59789a8ee5dd2bd0"
+   },
+   "rows": "fb164fa2095ece19",
+   "status": "cast_by_the_turn",
+   "obtained": {
+    "label": "N",
+    "how": null,
+    "reason": "Gives a spell to cast: the best turn casts it (given_spells.py), no stat equivalent."
+   },
+   "equivalents": {}
+  },
   "20353": {
    "ankama_id": 20353,
    "ankama_type": "equipment",
@@ -10703,6 +10866,7 @@
     "fr": "89c094d0e9315e77",
     "en": "4b8028117e8ff205"
    },
+   "rows": "d3caf3ce37e5c944",
    "status": "estimated",
    "rule": "crocobur",
    "obtained": {
@@ -10785,6 +10949,7 @@
     "fr": "af32a4e9b294397a",
     "en": "6f2c3565c4952375"
    },
+   "rows": "b2dc58bd5965553b",
    "status": "measured_with_scenario",
    "rule": "scissors",
    "obtained": {
@@ -10871,6 +11036,7 @@
     "fr": "9ab6b2c0f244af8e",
     "en": "dd2872ba10cbd537"
    },
+   "rows": "ac0b51dad447ce9e",
    "status": "measured_with_scenario",
    "rule": "brumaire",
    "obtained": {
@@ -10944,6 +11110,7 @@
     "fr": "35ef27fe63a049ff",
     "en": "0fa8f3951df0aa6c"
    },
+   "rows": "c89a1649ecf53844",
    "status": "estimated",
    "rule": "buhorado",
    "obtained": {
@@ -11015,6 +11182,7 @@
     "fr": "a09da36063cf1741",
     "en": "a08e1bb88e2be480"
    },
+   "rows": "03ea9c8b5fc4635e",
    "status": "estimated",
    "rule": "fallanster",
    "obtained": {
@@ -11090,6 +11258,7 @@
     "fr": "5ded072a988b72b0",
     "en": "7b352a7b2d99dd4e"
    },
+   "rows": "eef56eaf9a08631b",
    "status": "measured_with_scenario_and_estimated",
    "rule": "death_defying",
    "obtained": {
@@ -11169,6 +11338,7 @@
     "fr": "3ddef97d9107fa92",
     "en": "e08c6ac773325d00"
    },
+   "rows": "32b7983145c48e8a",
    "status": "measured_with_scenario",
    "rule": "bram",
    "obtained": {
@@ -11245,6 +11415,7 @@
     "fr": "e8bf77aa2c59ec40",
     "en": "c3cfeeafc345f346"
    },
+   "rows": "6123ae25e6f6acdd",
    "status": "measured",
    "rule": "ganymede",
    "obtained": {
@@ -11322,6 +11493,7 @@
     "fr": "a2a7f4d7e3bad925",
     "en": "315166daff30a3a1"
    },
+   "rows": "8c4b391400230d9f",
    "status": "measured_with_scenario_and_estimated",
    "rule": "rykke",
    "obtained": {
@@ -11401,6 +11573,7 @@
     "fr": "c5a611f542a7657a",
     "en": "36b9466c82471cc2"
    },
+   "rows": "648525db17552623",
    "status": "estimated",
    "rule": "jahash",
    "obtained": {
@@ -11474,6 +11647,7 @@
     "fr": "af7f10ecccf4f7b9",
     "en": "bd395937cd59cfa8"
    },
+   "rows": "fc08cdaaa8b1181d",
    "status": "estimated",
    "rule": "thousand_league",
    "obtained": {
@@ -11544,6 +11718,7 @@
     "fr": "9d62e02853202348",
     "en": "e932307d614e3016"
    },
+   "rows": "49e7a90a17e1940a",
    "status": "estimated",
    "rule": "kicked_ass",
    "obtained": {
@@ -11621,6 +11796,7 @@
     "fr": "ec86070528ebb9b7",
     "en": "88308b4848d16fa5"
    },
+   "rows": "6cb880df94ee99b8",
    "status": "measured_with_scenario",
    "rule": "dodge_audacity",
    "obtained": {
@@ -11706,6 +11882,7 @@
     "fr": "c4d66eda49e48d21",
     "en": "3b04680734dd0dae"
    },
+   "rows": "1f883272b6380c1d",
    "status": "measured_with_scenario",
    "rule": "jhessica",
    "obtained": {
@@ -11758,6 +11935,43 @@
     }
    }
   },
+  "21878": {
+   "ankama_id": 21878,
+   "ankama_type": "equipment",
+   "site_ids": [
+    21878
+   ],
+   "name": {
+    "fr": "Attrape-Cauchemar",
+    "en": "Nightmare Catcher",
+    "site": "Nightmare Catcher"
+   },
+   "family": "gear",
+   "type": "Weapon",
+   "level": 10,
+   "removed": false,
+   "conditions": [],
+   "text": {
+    "fr": [
+     "Ajouter un sort temporaire : Assasindic"
+    ],
+    "en": [
+     "Add a temporary spell: Syndikiller"
+    ]
+   },
+   "fingerprint": {
+    "fr": "f100465624a3fde6",
+    "en": "c9600e8310038e27"
+   },
+   "rows": "6c3d78a33f6e075e",
+   "status": "cast_by_the_turn",
+   "obtained": {
+    "label": "N",
+    "how": null,
+    "reason": "Gives a spell to cast: the best turn casts it (given_spells.py), no stat equivalent."
+   },
+   "equivalents": {}
+  },
   "22368": {
    "ankama_id": 22368,
    "ankama_type": "equipment",
@@ -11790,6 +12004,7 @@
     "fr": "a8ce51b4e2488075",
     "en": "b2a4cbee85050e9a"
    },
+   "rows": "b0b5bfad7beb642c",
    "status": "estimated",
    "rule": "war_halbaxe",
    "obtained": {
@@ -11863,6 +12078,7 @@
     "fr": "faf0f5651046a14c",
     "en": "bb993b7d94cb5f80"
    },
+   "rows": "fd97b1d93daaa31d",
    "status": "estimated",
    "rule": "pestilence",
    "obtained": {
@@ -11934,6 +12150,7 @@
     "fr": "a947ac7e07cb0100",
     "en": "4793464a5c330db7"
    },
+   "rows": "25e60eafdab7dc2c",
    "status": "not_valued",
    "obtained": {
     "label": "N",
@@ -11974,6 +12191,7 @@
     "fr": "95c9f011a8b55a32",
     "en": "af308233a97f96d5"
    },
+   "rows": "21a4530afd5d15a7",
    "status": "estimated",
    "rule": "misery",
    "obtained": {
@@ -12045,6 +12263,7 @@
     "fr": "91f2d8021d463ff7",
     "en": "91f2d8021d463ff7"
    },
+   "rows": "efc55919f3779e1e",
    "status": "no_value_for_bearer",
    "obtained": {
     "label": "N",
@@ -12083,6 +12302,7 @@
     "fr": "211b661eb3c0772f",
     "en": "a36e63f4dc0af888"
    },
+   "rows": "6c4c40691b3fe4aa",
    "status": "measured_with_scenario",
    "rule": "oto_mustam",
    "obtained": {
@@ -12166,11 +12386,12 @@
     "fr": "071e5b7ac0772506",
     "en": "a0a3b2eb6c35cb4c"
    },
+   "rows": "644be46d6b61fd23",
    "status": "not_valued",
    "obtained": {
     "label": "N",
     "how": null,
-    "reason": "Reflects the first allied attack suffered and removes Range from enemies in line of sight: no objective stat carries either."
+    "reason": "Takes a quarter of the first hit an ally deals to the bearer each turn and sends the rest to an enemy, removes Range from the enemies in line of sight: how often an ally hits the bearer is unknown, and no objective stat carries the Range of an enemy."
    },
    "equivalents": {}
   },
@@ -12206,12 +12427,16 @@
     "fr": "954433be4a4edf03",
     "en": "5fab7181a929f8ae"
    },
+   "rows": "ce49195abf4dc112",
    "status": "not_valued",
    "obtained": {
     "label": "N",
     "how": null,
-    "reason": "MP and pushback damage for allies in line of sight, final damage for the others when an ally dies: an ally effect, no ally model."
+    "reason": "6 Pushback Damage to the bearer for 2 turns for each MP it uses: the MP used are not measured. The 1 MP at the end of the turn goes to the allies in line of sight, not to the bearer."
    },
+   "damage_without_amount": [
+    "pshdam"
+   ],
    "equivalents": {}
   },
   "32117": {
@@ -12246,6 +12471,7 @@
     "fr": "abaae785dad6ae49",
     "en": "75d47fed37880786"
    },
+   "rows": "9990619a8b9f6e50",
    "status": "measured_with_scenario",
    "rule": "thanatena",
    "obtained": {
@@ -12324,11 +12550,12 @@
     "fr": "2b951f2174011972",
     "en": "9a5be3096dd248a4"
    },
-   "status": "not_valued",
+   "rows": "3cbbee080053069d",
+   "status": "no_value_for_bearer",
    "obtained": {
     "label": "N",
     "how": null,
-    "reason": "Heals allies within 3 cells when the bearer shields or hits in melee; the text does not say whether the bearer is among them."
+    "reason": "Heals the allies within 3 cells when the bearer shields or hits in melee; the bearer is not healed."
    },
    "equivalents": {}
   },
@@ -12364,12 +12591,16 @@
     "fr": "f137fc8722224b5a",
     "en": "8e4d99909611c575"
    },
+   "rows": "fab25a798dbf55b5",
    "status": "not_valued",
    "obtained": {
     "label": "N",
     "how": null,
-    "reason": "Teleports the bearer back after an AP or MP removal attempt: positioning, no objective stat."
+    "reason": "1 AP once per turn when the bearer teleports or switches places: how often it does is not measured. The return to its previous position at the start of its turn has no objective stat."
    },
+   "damage_without_amount": [
+    "ap"
+   ],
    "equivalents": {}
   },
   "32121": {
@@ -12406,6 +12637,7 @@
     "fr": "060950bfa33f567d",
     "en": "60dabb7029c4dc7a"
    },
+   "rows": "953f02689abffde7",
    "status": "estimated",
    "rule": "meriana",
    "obtained": {
@@ -12482,6 +12714,7 @@
     "fr": "2ab071d67f6378d6",
     "en": "b83048818f9716bb"
    },
+   "rows": "d24ec46282ab913f",
    "status": "estimated",
    "rule": "amayiro",
    "obtained": {
@@ -12565,6 +12798,7 @@
     "fr": "586ad5a9e38053bf",
     "en": "866e966d30f91e57"
    },
+   "rows": "68b72afbab5534cf",
    "status": "estimated",
    "rule": "prytekt",
    "obtained": {
@@ -12637,6 +12871,7 @@
     "fr": "6572aaade66d1f33",
     "en": "887e6e21a6aa9e31"
    },
+   "rows": "c536a24622e6915a",
    "status": "estimated",
    "rule": "shiny_prytekt",
    "obtained": {
@@ -12709,6 +12944,7 @@
     "fr": "a99863d78b814840",
     "en": "8430f9959df9b8ad"
    },
+   "rows": "ef4a3cfaf9637f84",
    "status": "estimated",
    "rule": "iridescent_prytekt",
    "obtained": {
@@ -12781,6 +13017,7 @@
     "fr": "725a89427a851cfd",
     "en": "70dc753ab6078796"
    },
+   "rows": "4129577287a98bb2",
    "status": "not_valued",
    "obtained": {
     "label": "N",
@@ -12821,6 +13058,7 @@
     "fr": "44a0ff358632475b",
     "en": "0458fee78cf20144"
    },
+   "rows": "dba66f9460a184a9",
    "status": "measured",
    "rule": "pryssure",
    "obtained": {
@@ -12898,6 +13136,7 @@
     "fr": "9d08a105973694d9",
     "en": "c2c8f2609109f63b"
    },
+   "rows": "6b12a506ced7ff02",
    "status": "measured",
    "rule": "shiny_pryssure",
    "obtained": {
@@ -12975,6 +13214,7 @@
     "fr": "31fb21c995cf16e4",
     "en": "5cd223415f0fa2b0"
    },
+   "rows": "5c4e93531e16b7db",
    "status": "measured",
    "rule": "iridescent_pryssure",
    "obtained": {
@@ -13052,6 +13292,7 @@
     "fr": "77193b3fc3d5f914",
     "en": "2ba8f8b8596586c7"
    },
+   "rows": "5f4c01770e0d352e",
    "status": "measured",
    "rule": "surpryz",
    "obtained": {
@@ -13123,6 +13364,7 @@
     "fr": "ee53c9aa7e1a4841",
     "en": "6e86731f19688dd6"
    },
+   "rows": "711192e03e78b34f",
    "status": "measured_and_estimated",
    "rule": "prynyang",
    "obtained": {
@@ -13200,6 +13442,7 @@
     "fr": "ce78bc0ab06046cb",
     "en": "c581acdd748a43c3"
    },
+   "rows": "64a3b5dd19caf782",
    "status": "estimated",
    "rule": "prycapture",
    "obtained": {
@@ -13273,6 +13516,7 @@
     "fr": "d73507f77eb31189",
     "en": "59feeccfdb7090b8"
    },
+   "rows": "bc44e164f5e06e2f",
    "status": "estimated",
    "rule": "prygenerate",
    "obtained": {
@@ -13345,6 +13589,7 @@
     "fr": "33142b836c53b9aa",
     "en": "94795023705b72a7"
    },
+   "rows": "5968b0814acdb808",
    "status": "measured",
    "rule": "prysipitate",
    "obtained": {
@@ -13417,6 +13662,7 @@
     "fr": "f9f9f5e29d2c3355",
     "en": "f2270469b4f7900c"
    },
+   "rows": "be059c4ef452820b",
    "status": "measured",
    "rule": "shiny_prysipitate",
    "obtained": {
@@ -13494,6 +13740,7 @@
     "fr": "fe3a6bb67dffc9fa",
     "en": "27cc8401d8a108ef"
    },
+   "rows": "434090508c32b8b2",
    "status": "measured",
    "rule": "iridescent_prysipitate",
    "obtained": {
@@ -13571,6 +13818,7 @@
     "fr": "f76c18ca554e9d0d",
     "en": "5d7946cba14222e0"
    },
+   "rows": "6a5494ea4a408e58",
    "status": "estimated",
    "rule": "spryritual",
    "obtained": {
@@ -13648,6 +13896,7 @@
     "fr": "337039bbb3709505",
     "en": "779a5b4571e2d860"
    },
+   "rows": "844686251823647d",
    "status": "estimated",
    "rule": "prysical",
    "obtained": {
@@ -13725,6 +13974,7 @@
     "fr": "779730c64ef9a644",
     "en": "aaabfd74bb7650f7"
    },
+   "rows": "fc1d2f814bbd48af",
    "status": "no_value_for_bearer",
    "obtained": {
     "label": "N",
@@ -13765,6 +14015,7 @@
     "fr": "194a48fd0c9d0f7b",
     "en": "03778d64edb48105"
    },
+   "rows": "47ab9ff8a7091e93",
    "status": "estimated",
    "rule": "disaprys",
    "obtained": {
@@ -13839,6 +14090,7 @@
     "fr": "bc1d664a946078bd",
     "en": "2884471e63d8853d"
    },
+   "rows": "21a612ee3884c7e3",
    "status": "not_valued",
    "obtained": {
     "label": "N",
@@ -13879,6 +14131,7 @@
     "fr": "ce19593ba1f0a440",
     "en": "32ee19c3833e3261"
    },
+   "rows": "466e9f761ddaeda5",
    "status": "not_valued",
    "obtained": {
     "label": "N",
@@ -13919,6 +14172,7 @@
     "fr": "d6a74e54bb5559e1",
     "en": "30010a72df1ef87f"
    },
+   "rows": "d09dd496a3c8d955",
    "status": "estimated",
    "rule": "pryshield",
    "obtained": {
@@ -13994,6 +14248,7 @@
     "fr": "aa79829bf3dc6006",
     "en": "f42f8b9d416ab53c"
    },
+   "rows": "f8f1cc8a4516a1b3",
    "status": "estimated",
    "rule": "pryximity",
    "obtained": {
@@ -14073,6 +14328,7 @@
     "fr": "94caec84d4cfa7e9",
     "en": "6c53e202c13a66b0"
    },
+   "rows": "d784e46324723f9e",
    "status": "estimated",
    "rule": "prymune",
    "obtained": {
@@ -14145,6 +14401,7 @@
     "fr": "0841aa8e4ae3ed34",
     "en": "14df26f2249c1020"
    },
+   "rows": "cb6a01f4a2b797f6",
    "status": "not_valued",
    "obtained": {
     "label": "N",
@@ -14185,6 +14442,7 @@
     "fr": "c6db883dc1fb853f",
     "en": "ddcefa40a16e91d4"
    },
+   "rows": "0e9fcc8441c052f4",
    "status": "not_valued",
    "obtained": {
     "label": "N",

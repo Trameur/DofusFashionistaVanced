@@ -1,8 +1,52 @@
 {
-  "_readme": "Manual fixes for upstream data errors that no scraper rule can catch. Applied by store_item_corrections.py at the end of every update_data pipeline, so they survive re-scrapes. One entry per ankama_id and per game version. Every entry MUST carry 'note' (what is wrong) and 'source' (proof of the correct value). 'stats' maps stat keys (see the stats table: vit, ap, mp, ch, str, agi, int, pow...) to values; null removes the stat. 'level' overrides the item level.",
+  "_readme": "Manual fixes for upstream data errors that no scraper rule can catch. Applied by store_item_corrections.py at the end of every update_data pipeline, so they survive re-scrapes. One entry per ankama_id and per game version. Every entry MUST carry 'note' (what is wrong) and 'source' (proof of the correct value). 'stats' maps stat keys (see the stats table: vit, ap, mp, ch, str, agi, int, pow...) to values; null removes the stat. 'level' overrides the item level. 'hidden': true takes an item Ankama ships but gives to nobody (work in progress, internal test) out of the lists, the pages and the solver; a build that wears it keeps showing it.",
   "dofus3": {},
   "beta": {},
   "dofus2": {},
-  "touch": {},
-  "retro": {}
+  "touch": {
+    "19995": {
+      "hidden": true,
+      "note": "Internal test ring, never given to players.",
+      "source": "Ankama's own Items file names it 'Samy Bague de Boufbowl (test)' in every language."
+    }
+  },
+  "retro": {},
+  "touchbeta": {
+    "8422": {
+      "hidden": true,
+      "note": "Unfinished pet of the early channel, no effect.",
+      "source": "Items file of the early channel (1.75.0): '[wip]', 'Frozenfoux [WIP]' in French."
+    },
+    "12596": {
+      "hidden": true,
+      "note": "Unfinished Dofus of the early channel, level 10 with 3 AP.",
+      "source": "Items file of the early channel (1.75.0): 'WIP' in every language."
+    },
+    "18555": {
+      "hidden": true,
+      "note": "Work copy of a Plantala piece, set 415.",
+      "source": "Items file of the early channel (1.75.0): '[FM] Capistil'."
+    },
+    "18557": {
+      "hidden": true,
+      "note": "Work copy of a Plantala piece, set 415.",
+      "source": "Items file of the early channel (1.75.0): '[FM] Plantamulet'."
+    },
+    "18559": {
+      "hidden": true,
+      "note": "Work copy of a Plantala piece, set 415.",
+      "source": "Items file of the early channel (1.75.0): '[FM] Cuttings'."
+    },
+    "19995": {
+      "hidden": true,
+      "note": "Internal test ring, never given to players.",
+      "source": "Ankama's own Items file names it 'Samy Bague de Boufbowl (test)' in every language."
+    },
+    "21593": {
+      "hidden": true,
+      "note": "Internal test shield.",
+      "source": "Items file of the early channel (1.75.0): 'Bouclier inébranlable de test' in every language."
+    }
+  },
+  "retrobeta": {}
 }

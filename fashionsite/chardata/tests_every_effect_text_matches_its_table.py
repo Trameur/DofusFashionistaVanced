@@ -2,7 +2,8 @@
 """Each version's effect table still matches that version's game texts."""
 from django.test import SimpleTestCase
 
-from fashionistapulp.item_effects import (EQUIVALENT_KEYS, load_effect_table,
+from fashionistapulp.given_spells import item_card_lines
+from fashionistapulp.item_effects import (EQUIVALENT_KEYS, load_client_rows, load_effect_table,
                                           text_fingerprint, versions_with_effect_table)
 
 LANGUAGES = ('fr', 'en')
@@ -34,15 +35,19 @@ class EveryEffectTextMatchesItsTableTests(SimpleTestCase):
         set_current_game_version(version)
         return get_structure(version)
 
-    def test_dofus3_has_its_table(self):
-        self.assertIn('dofus3', versions_with_effect_table())
-        self.assertEqual('dofus3', load_effect_table('dofus3')['version'])
+    def test_dofus3_and_its_beta_have_their_table(self):
+        for version in ('dofus3', 'beta'):
+            with self.subTest(version=version):
+                self.assertIn(version, versions_with_effect_table())
+                self.assertEqual(version, load_effect_table(version)['version'])
 
-    def test_every_effect_item_has_an_entry_with_the_same_text(self):
+    def test_every_effect_item_has_an_entry_with_the_same_text_or_the_same_client_rows(self):
         for version in versions_with_effect_table():
             with self.subTest(version=version):
                 structure = self._structure(version)
                 items = load_effect_table(version)['items']
+                client_rows = load_client_rows(version)['items']
+                given = item_card_lines(version, ('en',))
                 problems, seen = [], set()
                 for item in structure.get_items_list():
                     if not _carries_an_effect(item):
@@ -52,7 +57,10 @@ class EveryEffectTextMatchesItsTableTests(SimpleTestCase):
                     name = item.localized_names.get('fr') or item.name
                     entry = items.get(key)
                     if entry is None:
-                        problems.append('new: %s %s' % (key, name))
+                        if item.localized_extras.get('en') != [given.get(item.ankama_id, {}).get('en')]:
+                            problems.append('new: %s %s' % (key, name))
+                        continue
+                    if entry.get('rows') and entry['rows'] == client_rows.get(key):
                         continue
                     for language in LANGUAGES:
                         if (text_fingerprint(item.localized_extras.get(language))
@@ -90,6 +98,8 @@ class EveryEffectTextMatchesItsTableTests(SimpleTestCase):
         from chardata.data_versions import current_data_version, patch_of
         for version in versions_with_effect_table():
             with self.subTest(version=version):
-                measured = load_effect_table(version)['measurement']['data_version']
+                table = load_effect_table(version)
+                measured = (table['measurement']['data_version'] if table['measured_through'] == version
+                            else load_client_rows(version)['client_version'])
                 self.assertEqual(patch_of(current_data_version(version)), patch_of(measured),
                                  'a new patch needs a new measurement and a regenerated table')

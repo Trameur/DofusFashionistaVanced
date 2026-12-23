@@ -1,0 +1,295 @@
+{
+ "game_version": "dofus3",
+ "data_version": "3.8.4.9",
+ "spells": {
+  "5454": [
+   "final_heals"
+  ],
+  "6149": [
+   "heal_percent_max_hp"
+  ],
+  "8393": [
+   "shield_percent_level"
+  ],
+  "8394": [
+   "dodge"
+  ],
+  "8418": [
+   "parry"
+  ],
+  "10164": [
+   "shield_percent_level"
+  ],
+  "11352": [
+   "heal_attacker",
+   "steal"
+  ],
+  "11358": [
+   "received_multiplier"
+  ],
+  "11359": [
+   "received_multiplier"
+  ],
+  "11363": [
+   "shield_percent_level"
+  ],
+  "11365": [
+   "resist_percent"
+  ],
+  "11368": [
+   "dodge"
+  ],
+  "12344": [
+   "shield_percent_level"
+  ],
+  "14762": [
+   "shield_percent_level"
+  ],
+  "14763": [
+   "shield_percent_level"
+  ],
+  "14764": [
+   "shield_percent_level"
+  ],
+  "14913": [
+   "resist_percent"
+  ],
+  "14926": [
+   "heal_percent_suffered"
+  ],
+  "14934": [
+   "parry"
+  ],
+  "14945": [
+   "shield_percent_level"
+  ],
+  "14949": [
+   "received_multiplier"
+  ],
+  "15996": [
+   "resist_percent"
+  ],
+  "17307": [
+   "shield_percent_level"
+  ],
+  "18665": [
+   "received_multiplier"
+  ],
+  "18672": [
+   "heal_percent_max_hp"
+  ],
+  "18674": [
+   "heal_percent_max_hp"
+  ],
+  "18888": [
+   "shield_percent_level"
+  ],
+  "20981": [
+   "shield_percent_level"
+  ],
+  "28516": [
+   "heal_percent_max_hp"
+  ],
+  "31720": [
+   "resist_percent"
+  ],
+  "31857": [
+   "received_multiplier"
+  ],
+  "31860": [
+   "heal_percent_max_hp"
+  ],
+  "31880": [
+   "resist_percent"
+  ]
+ },
+ "turns": {
+  "5454": [
+   {
+    "kind": "final_heals_lost",
+    "amount": 10,
+    "first": 1,
+    "last": 1,
+    "every": 2
+   },
+   {
+    "kind": "final_heals",
+    "amount": 20,
+    "first": 2,
+    "last": 2,
+    "every": 2
+   }
+  ],
+  "6149": [
+   {
+    "kind": "heal_percent_max_hp",
+    "amount": 10,
+    "first": 3,
+    "last": 3,
+    "every": 3
+   }
+  ],
+  "14762": [
+   {
+    "kind": "shield_percent_level",
+    "amount": 550,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 200,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 100,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14763": [
+   {
+    "kind": "shield_percent_level",
+    "amount": 150,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 450,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 150,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14764": [
+   {
+    "kind": "shield_percent_level",
+    "amount": 100,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 200,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "shield_percent_level",
+    "amount": 350,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14913": [
+   {
+    "kind": "resist_percent_lost",
+    "amount": 10,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "resist_percent",
+    "amount": 3,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "resist_percent",
+    "amount": 10,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14926": [
+   {
+    "kind": "heal_percent_suffered",
+    "amount": 60,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "heal_percent_suffered",
+    "amount": 30,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "heal_percent_suffered",
+    "amount": 10,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14934": [
+   {
+    "kind": "parry",
+    "amount": 200,
+    "first": 1,
+    "last": 1
+   },
+   {
+    "kind": "parry",
+    "amount": 100,
+    "first": 2,
+    "last": 2
+   },
+   {
+    "kind": "parry",
+    "amount": 50,
+    "first": 3,
+    "last": 3
+   }
+  ],
+  "14949": [
+   {
+    "kind": "received_multiplier",
+    "amount": 20,
+    "first": 1,
+    "last": 1
+   }
+  ],
+  "17307": [
+   {
+    "kind": "shield_percent_level",
+    "amount": 100,
+    "first": 1,
+    "last": 5
+   }
+  ]
+ },
+ "by_fight": [
+  8393,
+  8394,
+  8418,
+  10164,
+  11352,
+  11358,
+  11359,
+  11363,
+  11365,
+  11368,
+  12344,
+  14945,
+  15996,
+  17307,
+  18665,
+  18672,
+  18674,
+  18888,
+  20981,
+  28516,
+  31720,
+  31857,
+  31860,
+  31880
+ ]
+}

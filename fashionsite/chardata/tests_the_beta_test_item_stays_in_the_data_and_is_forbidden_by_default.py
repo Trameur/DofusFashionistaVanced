@@ -44,7 +44,7 @@ class TheBetaTestItemStaysInTheDataTests(TestCase):
         item = structure.get_item_by_ankama_id(TEST_ITEM_ANKAMA_ID)
         self.assertIn(item.id, {it.id for it in structure.get_available_items_list()})
 
-    def test_the_corrections_file_hides_no_item(self):
+    def test_the_corrections_file_hides_no_item_of_dofus_3_or_its_beta(self):
         import io
         import json
         import os
@@ -53,8 +53,6 @@ class TheBetaTestItemStaysInTheDataTests(TestCase):
                             'item_corrections.json')
         with io.open(path, encoding='utf-8') as handle:
             corrections = json.load(handle)
-        for version, fixes in corrections.items():
-            if version.startswith('_'):
-                continue
-            for ankama_id, fix in fixes.items():
-                self.assertNotIn('removed', fix, (version, ankama_id))
+        for version in ('dofus3', 'beta'):
+            for ankama_id, fix in corrections[version].items():
+                self.assertFalse(fix.get('hidden'), (version, ankama_id))

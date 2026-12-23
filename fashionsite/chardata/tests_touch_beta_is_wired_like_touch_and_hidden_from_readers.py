@@ -93,7 +93,7 @@ class TouchBetaReadsTheTouchTablesTests(SimpleTestCase):
 
     def test_every_keyed_table_gives_it_the_touch_entry(self):
         for module_name, attribute in KEYED_TABLES:
-            if attribute in ('CLASSES_NOT_IN_VERSION', '_FRENCH_VERSION_NAME', 'VERSION_COLOURS'):
+            if attribute in ('CLASSES_NOT_IN_VERSION', 'VERSION_COLOURS'):
                 continue
             found = table(module_name, attribute)
             with self.subTest(table='%s.%s' % (module_name, attribute)):

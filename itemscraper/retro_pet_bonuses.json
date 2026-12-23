@@ -16,7 +16,6 @@
   ],
   "Akila": [],
   "Amaknian Hijinkx": [],
-  "Angora Bow Meow": [],
   "Ankadrak": [],
   "Arcanowl": [],
   "Armoured Dragoone": [
@@ -26,7 +25,6 @@
     ]
   ],
   "Astrubian Rukuss": [],
-  "Atooin": [],
   "Baby Crowdzilla": [
     [
       "Prospecting",
@@ -37,7 +35,6 @@
   "Baby Ogrest": [],
   "Bibliohoot": [],
   "Biface": [],
-  "Bilby": [],
   "Black Dragoone": [
     [
       "Wisdom",
@@ -57,7 +54,6 @@
     ]
   ],
   "Bobot": [],
-  "Borbat": [],
   "Bow Meow": [
     [
       "Vitality",
@@ -106,7 +102,6 @@
   "Chazam": [],
   "Chillemall": [],
   "Chocowa": [],
-  "Crocodyl": [],
   "Croum": [
     [
       "% Neutral Resist",
@@ -218,7 +213,6 @@
       20
     ]
   ],
-  "Feanor": [],
   "Fiduval": [],
   "Fiery Croum": [
     [
@@ -240,7 +234,6 @@
       20
     ]
   ],
-  "Flibalak": [],
   "Frozanblud": [],
   "Galeapagos": [],
   "Ghast": [
@@ -249,7 +242,6 @@
       150
     ]
   ],
-  "Glutton": [],
   "Gobballanster": [],
   "Gobbsplash": [],
   "Gobtubby": [
@@ -289,7 +281,6 @@
   "Julith Tofu": [],
   "Kanoobis": [],
   "Karah Paice": [],
-  "Karne": [],
   "Kerubaby": [],
   "Koalak Coveiro": [],
   "Komet": [
@@ -309,11 +300,9 @@
     ]
   ],
   "Leokasper the Friendly Ghost": [],
-  "Leopardo": [],
   "Lethal Ström": [],
   "Lilboss": [],
   "Liltoror": [],
-  "Little Black Bow Wow": [],
   "Little White Bow Meow": [
     [
       "Initiative",
@@ -349,15 +338,12 @@
     ]
   ],
   "Minikitt": [],
-  "Minimino": [],
-  "Miniminotot": [],
   "Minipoth": [
     [
       "Initiative",
       800
     ]
   ],
-  "Mischievous Squirrel": [],
   "Mount Certificate": [],
   "Necrobulb": [],
   "Ned T. Cheri": [],
@@ -369,10 +355,8 @@
   ],
   "Nox Tofu": [],
   "Ogrest Tofu": [],
-  "Ogrine Seeker": [],
   "Original Boon": [],
   "Oropo Tofu": [],
-  "Pandawa Cub": [],
   "Pandiscamp": [
     [
       "Vitality",
@@ -381,7 +365,6 @@
   ],
   "Paradoxine": [],
   "Party Piwi": [],
-  "Patrick the Sandcastle": [],
   "Peki": [
     [
       "Vitality",
@@ -390,19 +373,16 @@
   ],
   "Permafrosty Piwi": [],
   "Pikulgrude": [],
-  "Pingoku": [],
   "Pink Dragoone": [
     [
       "Wisdom",
       50
     ]
   ],
-  "Pink Piwin": [],
   "Plisssssken": [],
   "Poached Dreggon": [],
   "Poucheling": [],
   "Prezzie the Goblelf": [],
-  "Purple Piwin": [],
   "Qilby Tofu": [],
   "Rafal": [],
   "Rapteye": [],
@@ -421,7 +401,6 @@
     ]
   ],
   "Rickquiem": [],
-  "Ross": [],
   "Rushu's Shushu": [
     [
       "Vitality",
@@ -455,7 +434,6 @@
       80
     ]
   ],
-  "Tabby Bow Meow": [],
   "Tame Peony": [],
   "Tarzantula": [
     [
@@ -470,15 +448,11 @@
       150
     ]
   ],
-  "Tibilax": [],
   "Tirrakou": [],
-  "Tiwabbit Wosungwee": [],
   "Tofookie": [],
   "Tofoone Tribe": [],
-  "Tofrazzle": [],
   "Tofus": [],
   "Toross Tofu": [],
-  "Treechster": [],
   "Vampyrina": [
     [
       "Vitality",
@@ -501,7 +475,7 @@
   "Wabbit": [
     [
       "Wisdom",
-      27
+      26
     ],
     [
       "Strength",
@@ -563,12 +537,182 @@
   "Wild Almond Dragoturkey": [],
   "Wild Ginger Dragoturkey": [],
   "Wild Golden Dragoturkey": [],
-  "Willy Peninzias": [],
   "Yellow Piwin": [
     [
       "Agility",
       80
     ]
   ],
-  "Young Wild Boar": []
+  "Angora Bow Meow": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Atooin": [
+    [
+      "Heals",
+      10
+    ],
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Bilby": [
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Borbat": [
+    [
+      "Pods",
+      1000
+    ]
+  ],
+  "Crocodyl": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Feanor": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Flibalak": [
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Glutton": [
+    [
+      "Pods",
+      1000
+    ]
+  ],
+  "Karne": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Leopardo": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Little Black Bow Wow": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Minimino": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Miniminotot": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Mischievous Squirrel": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Ogrine Seeker": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Pandawa Cub": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Patrick the Sandcastle": [
+    [
+      "Reflects",
+      10
+    ]
+  ],
+  "Pingoku": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Pink Piwin": [
+    [
+      "Heals",
+      10
+    ]
+  ],
+  "Purple Piwin": [
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Ross": [
+    [
+      "Heals",
+      10
+    ]
+  ],
+  "Tabby Bow Meow": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Tibilax": [
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Tiwabbit Wosungwee": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Tofrazzle": [
+    [
+      "Damage",
+      10
+    ]
+  ],
+  "Treechster": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Willy Peninzias": [
+    [
+      "Power",
+      50
+    ]
+  ],
+  "Young Wild Boar": [
+    [
+      "Power",
+      50
+    ]
+  ]
 }
