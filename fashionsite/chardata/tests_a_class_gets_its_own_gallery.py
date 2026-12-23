@@ -134,7 +134,7 @@ class AClassPageAnswersUnderEveryPrefixTests(_Page):
         html = self._html('/fr/touch/sharedbuilds/cra/', 'fr')
         etapes = self._trail(html)
         self.assertEqual([1, 2, 3], [e['position'] for e in etapes])
-        self.assertEqual(SITE + '/', etapes[0]['item'])
+        self.assertEqual(SITE + '/fr/', etapes[0]['item'])
         self.assertEqual(SITE + '/fr/touch/sharedbuilds/', etapes[1]['item'])
         self.assertEqual(self._canonical(html), etapes[2]['item'])
         self.assertIn('Crâ', etapes[2]['name'])

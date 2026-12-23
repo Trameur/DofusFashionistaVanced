@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 A_DAY = 'public, max-age=86400, s-maxage=86400'
 A_WHILE = 'public, max-age=600, s-maxage=600'
+A_MINUTE = 'public, max-age=60, s-maxage=60'
 LANGUAGE_CODES = frozenset(code for code, _ in settings.LANGUAGES)
 
 
@@ -43,13 +44,15 @@ def card_urls(char, author, supporter):
 
 
 def _best_turn(char, solution, game_version):
+    """(the figure or None, whether it is the build's last word, whether a better turn may exist)."""
+    from chardata.page_turn import turn_of_card
+    from chardata.spells_view import _best_combo
     try:
-        from chardata.spells_view import _best_combo
-        combo = _best_combo(char, solution, game_version, note_without_buffs=False)
+        combo, known = turn_of_card(lambda: _best_combo(char, solution, game_version, note_without_buffs=False))
     except Exception:
         logger.exception('Failed to build the best turn of card %s', char.id)
-        return None
-    return combo['total'] if combo else None
+        return None, True, False
+    return (combo['total'], known, bool(combo['unfinished_note'])) if combo else (None, known, False)
 
 
 def _busy():
@@ -92,6 +95,8 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
     if cache.get(_broken_key(char, token)):
         raise Http404
 
+    unfinished = []
+
     def facts():
         try:
             solution = get_solution(char)
@@ -99,9 +104,10 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
             raise NoCard('unreadable solution') from error
         if solution is None:
             raise NoCard('no solution')
-        return build_card.card_facts(char, solution, game_version,
-                                     _best_turn(char, solution, game_version),
-                                     author, supporter)
+        best_turn, known, at_least = _best_turn(char, solution, game_version)
+        if not known:
+            unfinished.append(True)
+        return build_card.card_facts(char, solution, game_version, best_turn, author, supporter, at_least)
     try:
         data = build_card.render_bounded(facts, size, language)
     except build_card.Busy:
@@ -110,7 +116,10 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
         logger.warning('card %s cannot be drawn', char.id, exc_info=True)
         cache.set(_broken_key(char, token), True, build_card.BROKEN_SECONDS)
         raise Http404
-    build_card.store(path, data, token)
+    if unfinished:
+        lifetime = A_MINUTE
+    else:
+        build_card.store(path, data, token)
     response = HttpResponse(data, content_type='image/png')
     response['Cache-Control'] = lifetime
     return response

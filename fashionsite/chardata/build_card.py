@@ -270,7 +270,7 @@ def _shown_author(alias):
     return alias
 
 
-def card_facts(char, solution, game_version, best_turn=None, author='', supporter=False):
+def card_facts(char, solution, game_version, best_turn=None, author='', supporter=False, at_least=False):
     """Everything a card shows, in the active language."""
     from django.utils.translation import gettext as _
     from chardata.build_name import display_name
@@ -299,6 +299,7 @@ def card_facts(char, solution, game_version, best_turn=None, author='', supporte
         'avatar': class_avatar_path(char),
         'elements': [{'key': key, 'label': stat(key)['label']} for key in elements],
         'best_turn': best_turn,
+        'best_turn_at_least': at_least,
         'best_turn_label': _('Best turn'),
         'gear': gear,
         'second': second,
@@ -405,12 +406,16 @@ def _meta_line(facts, with_version=False):
     return ' \u00b7 '.join(part for part in parts if part)
 
 
+def _turn_text(facts):
+    return number(facts['best_turn']) + ('+' if facts.get('best_turn_at_least') else '')
+
+
 def _best_turn(draw, x, label_baseline, value_baseline, facts, label_size, value_size, anchor):
     if not facts['best_turn']:
         return
     draw_text(draw, x, label_baseline, facts['best_turn_label'], 'semibold', label_size,
               INK['muted'], anchor=anchor)
-    draw_text(draw, x, value_baseline, number(facts['best_turn']), 'num', value_size,
+    draw_text(draw, x, value_baseline, _turn_text(facts), 'num', value_size,
               INK['gold'], anchor=anchor)
 
 
@@ -435,7 +440,7 @@ def _mini_items(card, draw, paths, x, y, width, row_gap):
     widest = max(rows) if rows else 0
     if not widest:
         return y
-    slot = min(32, int((width - 3 * (widest - 1)) // widest))
+    slot = min(29, int((width - 3 * (widest - 1)) // widest))
     gap = (width - widest * slot) / (widest - 1) if widest > 1 else 0
     start = 0
     for row, count in enumerate(rows):
@@ -487,7 +492,7 @@ def draw_mini(facts):
         column = 66
         draw_text(draw, 39, 88, fit(facts['best_turn_label'], 'semibold', 11, column),
                   'semibold', 11, INK['muted'], anchor='center')
-        draw_text(draw, 39, 106, number(facts['best_turn']), 'num', 20, INK['gold'],
+        draw_text(draw, 39, 106, _turn_text(facts), 'num', 20, INK['gold'],
                   anchor='center')
     strip = max(bottom, 72) + 5
     stats = facts['core'] + [facts['main'], facts['damage']]
@@ -505,7 +510,7 @@ def draw_medium(facts):
     left, right = 108, width - 16
     turn_room = 0
     if facts['best_turn']:
-        turn_room = max(text_width(number(facts['best_turn']), 'num', 32),
+        turn_room = max(text_width(_turn_text(facts), 'num', 32),
                         text_width(facts['best_turn_label'], 'semibold', 12)) + 18
     draw_text(draw, left, 42, fit(facts['name'], 'semibold', 25, right - left - turn_room),
               'semibold', 25, INK['head'])
@@ -582,24 +587,36 @@ def _canonical(value):
     return str(value)
 
 
-@lru_cache(maxsize=1)
-def code_stamp():
-    """A digest of the deployed code, translations and static manifest."""
-    digest = hashlib.sha1()
-    here = os.path.dirname(os.path.abspath(__file__))
-    site = os.path.dirname(here)
-    from fashionistapulp import structure
-    roots = [(here, '.py'), (os.path.dirname(os.path.abspath(structure.__file__)), '.py'),
-             (os.path.join(site, 'locale'), '.mo')]
-    for root, suffix in roots:
+# The code and every table it ships beside it: a figure read from a table changes when the table does
+CODE_AND_TABLES = ('.py', '.json')
+
+
+def stamp_files(digest, roots):
+    """Feeds digest the name and content of the files under each (root, suffixes), tests left out."""
+    for root, suffixes in roots:
         for folder, folders, names in os.walk(root):
             folders[:] = sorted(name for name in folders
                                 if name not in ('__pycache__', 'migrations'))
             for name in sorted(names):
-                if name.endswith(suffix) and not name.startswith('tests'):
+                if name.endswith(suffixes) and not name.startswith('tests'):
                     digest.update(name.encode('utf-8'))
                     with open(os.path.join(folder, name), 'rb') as handle:
                         digest.update(handle.read())
+
+
+def stamped_roots():
+    """[(folder, suffixes)] the code stamp reads."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    from fashionistapulp import structure
+    return [(here, CODE_AND_TABLES), (os.path.dirname(os.path.abspath(structure.__file__)), CODE_AND_TABLES),
+            (os.path.join(os.path.dirname(here), 'locale'), ('.mo',))]
+
+
+@lru_cache(maxsize=1)
+def code_stamp():
+    """A digest of the deployed code, its tables, translations and static manifest."""
+    digest = hashlib.sha1()
+    stamp_files(digest, stamped_roots())
     manifest = os.path.join(getattr(settings, 'STATIC_ROOT', None) or '', 'staticfiles.json')
     if os.path.isfile(manifest):
         with open(manifest, 'rb') as handle:

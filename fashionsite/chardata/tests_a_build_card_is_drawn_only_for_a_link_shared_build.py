@@ -142,7 +142,8 @@ class TheCardDrawingTests(SimpleTestCase):
                 build_card.render_bounded(_facts, 'mini', 'en')
 
     def test_the_minute_budget_stops_renders_once_spent(self):
-        with mock.patch.object(build_card, 'RENDERS_PER_MINUTE', 2):
+        with mock.patch.object(build_card, 'RENDERS_PER_MINUTE', 2), \
+                mock.patch.object(build_card.time, 'time', return_value=6000.0):
             build_card.render_bounded(_facts, 'mini', 'en')
             build_card.render_bounded(_facts, 'mini', 'en')
             with self.assertRaises(build_card.Busy):
@@ -208,6 +209,14 @@ class TheMiniCardCarriesTheWholeBuildTests(SimpleTestCase):
         left, right = edges.pop()
         self.assertLessEqual(build_card.SIZES['mini'][0] - 6 - right, 1)
         self.assertLess(left, build_card.SIZES['mini'][0] / 3)
+
+    def test_the_last_line_of_the_mini_stays_above_its_frame_whatever_the_build_wears(self):
+        for worn in range(9):
+            with self.subTest(worn=worn), \
+                    mock.patch.object(build_card, 'draw_text', side_effect=build_card.draw_text) as drawn:
+                build_card.draw_mini(_facts(gear=[None] * 10, second=['dofus-%d' % i for i in range(worn)]))
+                self.assertLessEqual(max(call.args[2] for call in drawn.call_args_list),
+                                     build_card.SIZES['mini'][1] - 6)
 
     def test_the_mini_item_pictures_stay_legible_at_1x_even_with_eighteen_pieces(self):
         facts = _facts(gear=['gear-%d' % i for i in range(10)],

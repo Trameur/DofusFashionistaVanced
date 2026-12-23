@@ -62,6 +62,8 @@
     border: 2px solid #8B7355;
     border-radius: 8px;
     padding: 15px;
+    min-width: 0;
+    overflow-wrap: anywhere;
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -170,6 +172,8 @@
 }
 
 .build-label {
+    flex: none;
+    margin-right: 6px;
     font-weight: bold;
     color: #D4AF37;
 }
@@ -480,6 +484,15 @@ html.fm-light .pagination span,
 html.fm-light .build-boxes-section label {
     color: #7A5C10;
 }
+html.fm-light:not(.fm-modern, .fm-enhanced) .build-boxes-section label {
+    color: #D4AF37;
+}
+html.fm-dark .build-alert-badge {
+    color: #f0b59a;
+}
+html.fm-dark .build-alert-badge-danger {
+    color: #f4a6a6;
+}
 html.fm-dark .build-value,
 html.fm-dark .results-count,
 html.fm-dark .text {
@@ -488,4 +501,16 @@ html.fm-dark .text {
 .sharedbuilds-page-link {
     display: inline-block;
     text-decoration: underline;
+}
+
+html:not(.fm-modern, .fm-enhanced) .filters-section .filter-group,
+html.fm-enhanced .filters-section .filter-group {
+    flex-basis: 230px;
+}
+
+@media (max-width: 767px) {
+    html:not(.fm-modern, .fm-enhanced) .filters-section .filter-group,
+    html.fm-enhanced .filters-section .filter-group {
+        flex: 1 1 100%;
+    }
 }

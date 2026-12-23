@@ -29,6 +29,7 @@ import logging
 import json
 import pickle
 
+from chardata import gallery_filters
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from chardata.data_versions import build_patch_info
@@ -37,14 +38,14 @@ from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
 from chardata.solution import gap_percent
-from chardata.url_language import SITE_URL
+from chardata.url_language import SITE_URL, split_language_prefix
 from chardata.util import set_response, version_reverse
 from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (build_label,
                                      translate_build_name)
 from chardata.image_store import get_image_url
 from chardata.public_name import shown_names
-from chardata.item_sources import (format_acquisition_counts,
+from chardata.item_sources import (format_acquisition_counts, source_id,
                                    summarize_by_ankama_id)
 from chardata.solution import get_solution
 from chardata.solution_scores import calculate_public_build_score
@@ -68,16 +69,12 @@ logger = logging.getLogger(__name__)
 # Create reverse mapping from short names to keys
 SHORT_NAME_TO_KEY = {v: k for k, v in ASPECT_TO_SHORT_NAME.items()}
 SHARED_BUILDS_PAGE_SIZE = 24
-
-# Char columns a gallery card never reads.
-_HEAVY_CHAR_FIELDS = ('minimum_stats', 'minimum_crits', 'stats_weight',
-                      'options', 'inclusions', 'exclusions', 'aspects',
-                      'empty_slots', 'stat_overrides')
 SHARED_BUILD_META_CACHE_TIMEOUT = 6 * 60 * 60
 
 # Below this many shared builds a class page is noindex and out of the sitemap
 CLASS_PAGE_MIN_BUILDS = 10
 CLASS_COUNTS_CACHE_TIMEOUT = 10 * 60
+LEVEL_RANGES = ((1, 49), (50, 99), (100, 149), (150, 199), (200, 200))
 
 
 def _get_valid_slots_for_type(type_name):
@@ -163,8 +160,18 @@ def _get_shared_build_meta(char):
     cached_meta = cache.get(cache_key)
     if cached_meta is not None:
         return cached_meta
+    meta = _open_build(char)
+    cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
+    return meta
 
 
+def _invalid_and_temporix(char):
+    """What the gallery filters ask of a build, without what only its card shows."""
+    meta = cache.get(_get_shared_build_meta_cache_key(char)) or _open_build(char, card=False)
+    return meta['is_invalid'], meta.get('temporix', False)
+
+
+def _open_build(char, card=True):
     meta = {
         'has_outdated_slots': False,
         'has_condition_issues': False,
@@ -182,7 +189,6 @@ def _get_shared_build_meta(char):
     }
 
     if not char.minimal_solution:
-        cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
         return meta
 
     game_version = char.game_version or 'dofus3'
@@ -199,7 +205,6 @@ def _get_shared_build_meta(char):
             meta['has_outdated_slots'] = True
             meta['is_invalid'] = True
             meta['cannot_render'] = True
-            cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
             return meta
 
         item_per_slot = getattr(minimal_solution, 'item_per_slot', {}) or {}
@@ -209,8 +214,9 @@ def _get_shared_build_meta(char):
         # TemporiX builds go past 12 AP and 6 MP
         solved_options = solved_input.get('options') or {}
         meta['temporix'] = bool(solved_options.get('temporix'))
-        meta['preview_items'] = _get_preview_items(
-            minimal_solution, structure, game_version)
+        if card:
+            meta['preview_items'] = _get_preview_items(
+                minimal_solution, structure, game_version)
         acquisition_entries = []
         for slot, item_id in item_per_slot.items():
             if item_id is None:
@@ -225,11 +231,12 @@ def _get_shared_build_meta(char):
             item_type_name = structure.get_type_name_by_id(item.type)
             if slot not in _get_valid_slots_for_type(item_type_name):
                 meta['has_outdated_slots'] = True
-            acquisition_entries.append((item.ankama_id, item_type_name))
+            acquisition_entries.append((source_id(item), item_type_name))
 
-        counts = summarize_by_ankama_id(acquisition_entries, game_version)
-        meta['acquisition_summary'] = format_acquisition_counts(
-            counts['craftable'], counts['drop_only'], counts['unknown'])
+        if card:
+            counts = summarize_by_ankama_id(acquisition_entries, game_version)
+            meta['acquisition_summary'] = format_acquisition_counts(
+                counts['craftable'], counts['drop_only'], counts['unknown'])
 
         try:
             solution = get_solution(char)
@@ -240,23 +247,22 @@ def _get_shared_build_meta(char):
             meta['cannot_render'] = True
             meta['is_invalid'] = (
                 meta['has_outdated_slots'] or meta['has_condition_issues'])
-            cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
             return meta
 
-        try:
-            meta['public_score'] = calculate_public_build_score(
-                solution, game_version) or 0
-            meta['compact_stats'] = _get_compact_stats(solution, structure)
-        except Exception:
-            meta['public_score'] = 0
-            meta['compact_stats'] = []
+        if card:
+            try:
+                meta['public_score'] = calculate_public_build_score(
+                    solution, game_version) or 0
+                meta['compact_stats'] = _get_compact_stats(solution, structure)
+            except Exception:
+                meta['public_score'] = 0
+                meta['compact_stats'] = []
 
         meta['has_condition_issues'] = any(
             item.item_added and solution.get_violations_on_item(item)
             for item in solution.item_list)
         meta['is_invalid'] = (
             meta['has_outdated_slots'] or meta['has_condition_issues'])
-        cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
         return meta
     finally:
         set_current_game_version(previous_game_version)
@@ -292,20 +298,58 @@ def _shared_chars(game_version):
             .exclude(minimal_solution=b''))
 
 
-def class_build_counts(game_version):
-    """{char_class: shared builds} for the classes this version has."""
-    key = 'shared-builds-class-counts-v1-%s' % game_version
+def range_label(level_range):
+    low, high = level_range
+    return str(low) if low == high else '%d-%d' % (low, high)
+
+
+_RANGE_BY_LABEL = {range_label(level_range): level_range
+                   for level_range in LEVEL_RANGES}
+
+
+def _class_level_counts(game_version):
+    """{char_class: (shared builds, {level range: shared builds})}."""
+    key = 'shared-builds-class-levels-v1-%s' % game_version
     counts = cache.get(key)
     if counts is None:
+        counts = {}
         rows = (_shared_chars(game_version)
-                .values('char_class')
+                .values('char_class', 'level')
                 .annotate(n=Count('id'))
-                .order_by('char_class'))
-        counts = {row['char_class']: row['n'] for row in rows
-                  if row['char_class']
-                  and class_exists_in_version(row['char_class'], game_version)}
+                .order_by('char_class', 'level'))
+        for row in rows:
+            char_class = row['char_class']
+            if not char_class or not class_exists_in_version(char_class, game_version):
+                continue
+            total, by_range = counts.get(char_class, (0, {}))
+            for low, high in LEVEL_RANGES:
+                if low <= row['level'] <= high:
+                    by_range[low, high] = by_range.get((low, high), 0) + row['n']
+            counts[char_class] = (total + row['n'], by_range)
         cache.set(key, counts, CLASS_COUNTS_CACHE_TIMEOUT)
     return counts
+
+
+def class_build_counts(game_version):
+    """{char_class: shared builds} for the classes this version has."""
+    return {char_class: total for char_class, (total, _by_range)
+            in _class_level_counts(game_version).items()}
+
+
+def level_range_counts(game_version, char_class):
+    """[(level range, shared builds)] for the ranges that have their own page."""
+    total, by_range = _class_level_counts(game_version).get(char_class, (0, {}))
+    # A range holding every build of the class would copy the class page
+    return [(level_range, by_range[level_range]) for level_range in LEVEL_RANGES
+            if CLASS_PAGE_MIN_BUILDS <= by_range.get(level_range, 0) < total]
+
+
+def indexable_level_pages(game_version):
+    """[(class slug, range label)] of the level pages of this version."""
+    return sorted((slug_for_class(char_class), range_label(level_range))
+                  for char_class in class_build_counts(game_version)
+                  if char_class in LOCALIZED_CHARACTER_CLASSES
+                  for level_range, _count in level_range_counts(game_version, char_class))
 
 
 def slug_for_class(char_class):
@@ -318,6 +362,45 @@ def indexable_class_slugs(game_version):
                   for char_class, count in class_build_counts(game_version).items()
                   if char_class in LOCALIZED_CHARACTER_CLASSES
                   and count >= CLASS_PAGE_MIN_BUILDS)
+
+
+def class_galleries(game_version):
+    """The class pages worth a link, in the page language: [{slug, label, title}]."""
+    links = []
+    for char_class, count in class_build_counts(game_version).items():
+        if char_class in LOCALIZED_CHARACTER_CLASSES and count >= CLASS_PAGE_MIN_BUILDS:
+            label = str(LOCALIZED_CHARACTER_CLASSES[char_class])
+            links.append({'slug': slug_for_class(char_class), 'label': label,
+                          'title': _('%(class_name)s Builds') % {'class_name': label}})
+    return sorted(links, key=lambda link: _sort_key(link['label']))
+
+
+def level_galleries(game_version):
+    """The class pages of each level range, in the page language: [{label, classes: [{slug, label}]}]."""
+    by_label = {}
+    for slug, label in indexable_level_pages(game_version):
+        char_class = _class_for_slug(slug)[0]
+        by_label.setdefault(label, []).append(
+            {'slug': slug, 'label': str(LOCALIZED_CHARACTER_CLASSES[char_class])})
+    return [{'label': label, 'classes': sorted(by_label[label], key=lambda link: _sort_key(link['label']))}
+            for label in map(range_label, LEVEL_RANGES) if label in by_label]
+
+
+def class_gallery(game_version, char_class):
+    """The link to one class's page, None while that page is not indexed."""
+    slug = slug_for_class(char_class or '')
+    return next((link for link in class_galleries(game_version)
+                 if link['slug'] == slug), None)
+
+
+NEXT_GUIDES = ('which-element-for-my-class', 'what-to-wear-at-each-level')
+
+
+def _next_guides(game_version):
+    """The guides a reader of a class page opens next: its element, then its gear by level."""
+    from chardata.guides_content import list_guides
+    guides = {guide['key']: guide for guide in list_guides(translation.get_language(), game_version)}
+    return [guides[key] for key in NEXT_GUIDES if key in guides]
 
 
 _classes_by_slug = None
@@ -351,7 +434,10 @@ def _sort_key(label):
     return strip_accents(str(label)).lower()
 
 
-def shared_builds_for_class(request, class_slug):
+def shared_builds_for_class(request, class_slug, level_range=None):
+    levels = _RANGE_BY_LABEL.get(level_range)
+    if level_range is not None and levels is None:
+        raise Http404
     found = _class_for_slug(class_slug)
     if found is None:
         raise Http404
@@ -364,6 +450,8 @@ def shared_builds_for_class(request, class_slug):
         return HttpResponseRedirect(gallery_path)
     if class_slug != canonical_slug:
         target = '%s%s/' % (gallery_path, canonical_slug)
+        if levels:
+            target += 'level-%s/' % level_range
         query = request.META.get('QUERY_STRING', '')
         if query:
             target = '%s?%s' % (target, query)
@@ -372,7 +460,9 @@ def shared_builds_for_class(request, class_slug):
         return HttpResponsePermanentRedirect(target)
     if not class_build_counts(game_version).get(char_class):
         return HttpResponseRedirect(gallery_path)
-    return _gallery(request, forced_class=char_class)
+    if levels and levels not in dict(level_range_counts(game_version, char_class)):
+        return HttpResponseRedirect('%s%s/' % (gallery_path, canonical_slug))
+    return _gallery(request, forced_class=char_class, forced_levels=levels)
 
 
 def shared_builds(request):
@@ -380,11 +470,13 @@ def shared_builds(request):
     return _gallery(request)
 
 
-def _gallery(request, forced_class=None):
+def _gallery(request, forced_class=None, forced_levels=None):
     # Get filter parameters from GET request
     char_class = forced_class or request.GET.get('char_class', '')
     min_level = request.GET.get('min_level', '')
     max_level = request.GET.get('max_level', '')
+    if forced_levels:
+        min_level, max_level = forced_levels
     order_by = request.GET.get('order_by', 'created')  # views, modified, created, likes, favorites
     search_query = request.GET.get('search', '')
     user_search = request.GET.get('user_search', '')
@@ -521,71 +613,34 @@ def _gallery(request, forced_class=None):
         builds = builds.order_by('-view_count', '-modified_time')
 
     # Sort and paginate on ids only, full rows drag the blobs through the MySQL sort buffer
-    def _fetch_page_chars(page_ids, for_meta=False):
+    def _fetch_page_chars(page_ids):
         rows = Char.objects.filter(id__in=page_ids).select_related('owner')
-        # The meta reads the solution and the minimums, don't defer them
-        if not for_meta:
-            rows = rows.defer(*_HEAVY_CHAR_FIELDS)
         chars_by_id = {char.id: char for char in rows}
         return [chars_by_id[i] for i in page_ids if i in chars_by_id]
 
     builds_data = []
+    complete = True
     if hide_invalid or temporix_filter:
-        # Validity and the TemporiX flag both come from the per-build meta
-        # cache: one pass over it serves both filters.
-        id_rows = list(builds.values_list(
-            'id', 'modified_time', 'game_version', 'gender'))
-        metas = {}
-        miss_ids = []
-        for row_id, row_modified, row_game_version, row_gender in id_rows:
-            cached = cache.get(_meta_cache_key(
-                row_id, row_modified, row_game_version, row_gender))
-            if cached is not None:
-                metas[row_id] = cached
-            else:
-                miss_ids.append(row_id)
-        if miss_ids:
-            for char in Char.objects.filter(id__in=miss_ids):
-                metas[char.id] = _get_shared_build_meta(char)
+        def keeps(invalid, temporix):
+            return not (hide_invalid and invalid
+                        or temporix_filter == 'only' and not temporix
+                        or temporix_filter == 'hide' and temporix)
 
-        def _passes_filters(row_id):
-            meta = metas.get(row_id)
-            if meta is None:
-                return False
-            if hide_invalid and meta['is_invalid']:
-                return False
-            is_temporix = bool(meta.get('temporix'))
-            if temporix_filter == 'only' and not is_temporix:
-                return False
-            if temporix_filter == 'hide' and is_temporix:
-                return False
-            return True
-
-        valid_ids = [row[0] for row in id_rows if _passes_filters(row[0])]
-
-        paginator = Paginator(valid_ids, SHARED_BUILDS_PAGE_SIZE)
-        try:
-            builds_page = paginator.page(page_number)
-        except PageNotAnInteger:
-            builds_page = paginator.page(1)
-        except EmptyPage:
-            builds_page = paginator.page(paginator.num_pages)
-
-        page_ids = list(builds_page.object_list)
-        page_chars = _fetch_page_chars(page_ids)
-        meta_by_id = {i: metas[i] for i in page_ids if i in metas}
+        listed, complete = gallery_filters.kept_ids(
+            builds.values_list('id', 'modified_time', 'gender'), game_version, keeps,
+            _invalid_and_temporix, page_number, SHARED_BUILDS_PAGE_SIZE)
     else:
-        paginator = Paginator(builds.values_list('id', flat=True),
-                              SHARED_BUILDS_PAGE_SIZE)
-        try:
-            builds_page = paginator.page(page_number)
-        except PageNotAnInteger:
-            builds_page = paginator.page(1)
-        except EmptyPage:
-            builds_page = paginator.page(paginator.num_pages)
+        listed = builds.values_list('id', flat=True)
+    paginator = Paginator(listed, SHARED_BUILDS_PAGE_SIZE)
+    try:
+        builds_page = paginator.page(page_number)
+    except PageNotAnInteger:
+        builds_page = paginator.page(1)
+    except EmptyPage:
+        builds_page = paginator.page(paginator.num_pages)
 
-        page_chars = _fetch_page_chars(list(builds_page.object_list), for_meta=True)
-        meta_by_id = {char.id: _get_shared_build_meta(char) for char in page_chars}
+    page_chars = _fetch_page_chars(list(builds_page.object_list))
+    meta_by_id = {char.id: _get_shared_build_meta(char) for char in page_chars}
 
     # Bulk-fetch vote counts, the re-fetched rows lost the annotations
     if page_chars:
@@ -694,13 +749,15 @@ def _gallery(request, forced_class=None):
     gallery_url = SITE_URL + _gallery_path(request)
     trail = [
         {'@type': 'ListItem', 'position': 1,
-         'name': 'Dofus Fashionista', 'item': SITE_URL + '/'},
+         'name': 'Dofus Fashionista',
+         'item': SITE_URL + split_language_prefix(request.path)[0] + '/'},
         {'@type': 'ListItem', 'position': 2,
          'name': str(_('Community Dofus Builds')),
          'item': gallery_url if forced_class else canonical_url},
     ]
     class_title = ''
     class_description = ''
+    level_links = []
     noindex = False
     if forced_class:
         class_label = str(LOCALIZED_CHARACTER_CLASSES[forced_class])
@@ -709,8 +766,22 @@ def _gallery(request, forced_class=None):
             'Browse %(class_name)s builds shared by Dofus players: optimized '
             'equipment sets by level and build type, with full stats. Find '
             'one to start your own.') % {'class_name': class_label}
-        trail.append({'@type': 'ListItem', 'position': 3,
-                      'name': class_title, 'item': canonical_url})
+        class_url = '%s%s/' % (gallery_url, slug_for_class(forced_class))
+        trail.append({'@type': 'ListItem', 'position': 3, 'name': class_title,
+                      'item': class_url if forced_levels else canonical_url})
+        if forced_levels:
+            words = {'class_name': class_label, 'levels': range_label(forced_levels)}
+            class_title = _('%(class_name)s Builds, level %(levels)s') % words
+            class_description = _(
+                '%(class_name)s builds for level %(levels)s shared by Dofus '
+                'players: full equipment sets with their stats. Find one to '
+                'start your own.') % words
+            trail.append({'@type': 'ListItem', 'position': 4,
+                          'name': class_title, 'item': canonical_url})
+        level_links = [
+            {'slug': slug_for_class(forced_class), 'label': range_label(level_range),
+             'count': count, 'current': level_range == forced_levels}
+            for level_range, count in level_range_counts(game_version, forced_class)]
         noindex = class_counts.get(forced_class, 0) < CLASS_PAGE_MIN_BUILDS
 
     # Prepare aspect names and layout for checkboxes (same as projdetails.html)
@@ -723,6 +794,7 @@ def _gallery(request, forced_class=None):
         'page_obj': builds_page,
         # Every tenth page plus neighbours, so any page is a few clicks away
         'page_links': pagination_items(builds_page),
+        'complete': complete,
         'canonical_url': canonical_url,
         'breadcrumb_jsonld': json.dumps({
             '@context': 'https://schema.org',
@@ -731,9 +803,12 @@ def _gallery(request, forced_class=None):
         }, ensure_ascii=False),
         'all_classes': all_classes,
         'class_links': class_links,
+        'level_links': level_links,
+        'current_levels': forced_levels,
         'current_class': forced_class or '',
         'class_title': class_title,
         'class_description': class_description,
+        'next_guides': _next_guides(game_version) if forced_class else [],
         'aspect_to_name': json.dumps(aspect_to_name),
         'aspect_layout': json.dumps(aspect_layout),
         'selected_aspects': json.dumps(selected_aspects),
@@ -751,13 +826,15 @@ def _gallery(request, forced_class=None):
             'temporix': temporix_filter,
         }
     }
-    if noindex:
+    if noindex or not complete:
         params['noindex'] = True
         params['hreflang_urls'] = {}
 
     response = set_response(request,
                             'chardata/shared_builds.html',
                             params)
+    if not complete:
+        response['Cache-Control'] = 'private, no-store'
     return response
 
 

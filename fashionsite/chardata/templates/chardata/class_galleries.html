@@ -1,0 +1,13 @@
+{% load i18n %}
+{% load version_url %}
+{% if class_galleries %}
+<nav class="filters-section fm-class-galleries" aria-labelledby="class-galleries-title">
+    <h2 id="class-galleries-title">{% trans "Builds by class" %}</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+        {% for entry in class_galleries %}
+        <a class="build-tag-pill" href="{% game_url 'shared_builds_class' entry.slug %}"
+           style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;">{{ entry.label }}</a>
+        {% endfor %}
+    </div>
+</nav>
+{% endif %}

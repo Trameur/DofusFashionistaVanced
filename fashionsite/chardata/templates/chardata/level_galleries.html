@@ -1,0 +1,16 @@
+{% load i18n %}
+{% load version_url %}
+{% if level_galleries %}
+<nav class="filters-section fm-level-galleries" aria-labelledby="level-galleries-title">
+    <h2 id="level-galleries-title">{% trans "Builds by level" %}</h2>
+    {% for range in level_galleries %}
+    <h3 style="margin: 12px 0 6px; font-size: 1em;">{% trans "Level" %} {{ range.label }}</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+        {% for entry in range.classes %}
+        <a class="build-tag-pill" href="{% game_url 'shared_builds_class_level' entry.slug range.label %}"
+           style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;">{{ entry.label }}</a>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</nav>
+{% endif %}

@@ -1,4 +1,5 @@
 {% extends 'chardata/base.html' %}
+{% load capture head_title %}
 
 {% load build_display_name %}
 {% load localized_class %}
@@ -7,14 +8,16 @@
 {% load static_s3 %}
 {% load version_url %}
 
+{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-gallery.css" %}">{% endblock %}
+
 {# The distinctive part of the title first, Google truncates the tail #}
-{% block title %}{% if class_title %}{{ class_title }}{% else %}{% trans "Community Dofus Builds" %}{% endif %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block title %}{% if class_title %}{% capture as subject %}{{ class_title }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %}{% endcapture %}{% head_title subject %}{% else %}{% trans "Community Dofus Builds" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endblock %}
 
 {# The canonical keeps the page number, base.html would drop the query string #}
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block structured_data %}<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>{% endblock %}
 
-{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if class_description %}{{ class_description }}{% else %}{% trans "Browse community Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own." %}{% endif %}{% endblock %}
+{% block meta_description %}{% if page_obj.number > 1 %}{% trans "Page" %} {{ page_obj.number }}. {% endif %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if class_description %}{{ class_description }}{% else %}{% trans "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own." %}{% endif %}{% endblock %}
 
 {% block css %}
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
@@ -54,7 +57,19 @@
                style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;">{% trans "All Classes" %}</a>
             {% endif %}
             {% for entry in class_links %}
-            <a class="build-tag-pill" href="{% game_url 'shared_builds_class' entry.slug %}"{% if entry.current %} aria-current="page"{% endif %}
+            <a class="build-tag-pill" href="{% game_url 'shared_builds_class' entry.slug %}"{% if entry.current %} aria-current="{% if current_levels %}true{% else %}page{% endif %}"{% endif %}
+               style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;{% if entry.current %} font-weight: bold; border-color: currentColor;{% endif %}">{{ entry.label }} ({{ entry.count }})</a>
+            {% endfor %}
+        </div>
+    </nav>
+    {% endif %}
+
+    {% if level_links %}
+    <nav class="filters-section" aria-label="{% trans "Builds by level" %}">
+        <h2>{% trans "Builds by level" %}</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            {% for entry in level_links %}
+            <a class="build-tag-pill" href="{% game_url 'shared_builds_class_level' entry.slug entry.label %}"{% if entry.current %} aria-current="page"{% endif %}
                style="display: inline-block; padding: 2px 10px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; text-decoration: none; color: inherit;{% if entry.current %} font-weight: bold; border-color: currentColor;{% endif %}">{{ entry.label }} ({{ entry.count }})</a>
             {% endfor %}
         </div>
@@ -193,10 +208,16 @@
     </div>
     
     {% if builds %}
+        {% if not complete %}
+        <div class="results-count">
+            {% trans "This filter is still being prepared, so there may be more builds than the ones listed. Reload the page in a moment to see them." %}
+        </div>
+        {% else %}
         <div class="results-count">
             {% blocktrans count counter=page_obj.paginator.count %}Found {{ counter }} shared build{% plural %}Found {{ counter }} shared builds{% endblocktrans %}
             ({% trans "Page" %} {{ page_obj.number }} {% trans "of" %} {{ page_obj.paginator.num_pages }})
         </div>
+        {% endif %}
         
         {% ad_unit 'shared_inline' %}
         <div class="builds-grid">
@@ -393,11 +414,13 @@
                 <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ number }}">{{ number }}</a>
                 {% endif %}
             {% endfor %}
-            <span class="pagination-count">{% trans "Page" %} {{ page_obj.number }} {% trans "of" %} {{ page_obj.paginator.num_pages }}</span>
+            <span class="pagination-count">{% trans "Page" %} {{ page_obj.number }}{% if complete %} {% trans "of" %} {{ page_obj.paginator.num_pages }}{% endif %}</span>
             
             {% if page_obj.has_next %}
                 <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">{% trans "Next" %}</a>
+                {% if complete %}
                 <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">{% trans "Last" %}</a>
+                {% endif %}
             {% else %}
                 <span class="disabled">{% trans "Next" %}</span>
                 <span class="disabled">{% trans "Last" %}</span>
@@ -406,8 +429,24 @@
         {% endif %}
     {% else %}
         <div class="no-builds">
+            {% if complete %}
             {% trans "No shared builds found matching your criteria. Try adjusting your filters." %}
+            {% else %}
+            {% trans "This filter is still being prepared. Reload the page in a moment to see its builds." %}
+            {% endif %}
         </div>
+    {% endif %}
+
+    {% if next_guides %}
+    <nav class="filters-section fm-gallery-next" aria-label="{% trans "Keep reading" %}">
+        <h2>{% trans "Keep reading" %}</h2>
+        <ul>
+            {% for guide in next_guides %}
+            <li><a href="{% game_url 'guide' guide.slug %}">{{ guide.title }}</a></li>
+            {% endfor %}
+        </ul>
+        <a href="{% game_url 'setup' %}">{% trans "Create a build" %}</a>
+    </nav>
     {% endif %}
 </div>
 
