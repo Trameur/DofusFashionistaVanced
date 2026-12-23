@@ -62,7 +62,7 @@ CLASS_ID_TO_NAME = {
 # Client markup: {{spell,id,rank::label}} (one brace on Dofus 2), <sprite name="terre"> and Unity rich text
 _SPELL_REFERENCE = re.compile(r'\{\{?\s*spell\s*,[^:}]*::(.*?)\}\}?', re.S)
 _SPRITE = re.compile(r'<sprite[^>]*>')
-_RICH_TEXT = re.compile(r'</?(?:b|i|u|strong|em|color|size|font)\b[^>]*>', re.I)
+_RICH_TEXT = re.compile(r'</?(?:b|i|u|strong|em|color|size|font|br)\b[^>]*>', re.I)
 _SPACES = re.compile(r'[ \t]{2,}')
 
 
@@ -140,6 +140,14 @@ def _needs_target_state(target_mask):
     return False
 
 
+# Pandawa, Drunk and Sober: one of the two is always on
+ONE_OR_THE_OTHER = frozenset((498, 3531))
+
+
+def _needs_a_portal(target_mask):
+    return 'R' in [token.strip() for token in (target_mask or '').split(',')]
+
+
 def _push_per_rank(levels):
     """[{'cells': n, 'damaging': bool, 'needs': {...}}] per rank, or None."""
     out = []
@@ -156,9 +164,9 @@ def _push_per_rank(levels):
             needs = _state_requirement(effect.get('target_mask'))
             if needs:
                 candidate['needs'] = needs
-            candidates.append(
-                (_needs_target_state(effect.get('target_mask')), candidate))
-        # A push that needs the target in a state loses to one that does not
+            candidates.append((_needs_target_state(effect.get('target_mask'))
+                               or _needs_a_portal(effect.get('target_mask')), candidate))
+        # A push that needs a portal or the target in a state loses to one that does not
         plain = [item for item in candidates if not item[0]]
         best = None
         for _gated, candidate in plain or candidates:
@@ -169,6 +177,10 @@ def _push_per_rank(levels):
             elif candidate['damaging'] == best['damaging'] \
                     and candidate['cells'] > best['cells']:
                 best = candidate
+        alike = {found['needs']['state'] for _gated, found in candidates
+                 if found.get('needs', {}).get('present') and dict(found, needs=None) == dict(best, needs=None)}
+        if ONE_OR_THE_OTHER <= alike:
+            best = {key: value for key, value in best.items() if key != 'needs'}
         out.append(best)
     return out if any(out) else None
 
@@ -653,17 +665,23 @@ def read_retro(raw_dir):
     french = per_lang['fr']
 
     # Slots of the 21-wide level array
-    SLOTS = {'cooldown': 6, 'per_turn': 7, 'per_target': 8, 'crit': 15,
+    SLOTS = {'cooldown': 6, 'per_target': 7, 'per_turn': 8, 'crit': 15,
              'range_max': 16, 'range_min': 17, 'ap': 18}
     RANKS = ('l1', 'l2', 'l3', 'l4', 'l5', 'l6')
 
+    import get_spells_retro
+    masteries = {entry['id']: entry for entry in get_spells_retro.weapon_masteries(french)}
+    taught = get_spells_retro.read_taught_spells(french, raw_dir)
+    common = get_spells_retro.common_spell_ids(french, taught)
+    classes = get_spells_retro.with_special_spells(classes, taught)
+    listed = [(class_name, (classes.get(str(class_id)) or {}).get('s'))
+              for class_id, class_name in CLASS_ID_TO_NAME.items()]
     out = {}
-    for class_id, class_name in CLASS_ID_TO_NAME.items():
-        block = classes.get(str(class_id))
-        if not isinstance(block, dict) or not block.get('s'):
+    for class_name, spell_ids in listed + [('default', sorted(masteries) + common)]:
+        if not spell_ids:
             continue
         found = []
-        for spell_id in block['s']:
+        for spell_id in spell_ids:
             spell = french.get(str(spell_id))
             if not isinstance(spell, dict) or not spell.get('n'):
                 continue
@@ -688,8 +706,8 @@ def read_retro(raw_dir):
                 'id': spell_id,
                 'name': names,
                 'description': descriptions,
-                'levels': [rank[2] for rank in ranks
-                           if isinstance(rank[2], int)],
+                'levels': (masteries[spell_id]['level_reqs'] if spell_id in masteries
+                           else [max(rank[2], 1) for rank in ranks if isinstance(rank[2], int)]),
                 'ap': per_rank('ap'),
                 'range': ranges or None,
                 'per_turn': per_rank('per_turn'),
@@ -697,6 +715,7 @@ def read_retro(raw_dir):
                 'cooldown': per_rank('cooldown'),
                 # The X of 1/X, not a percentage
                 'crit': per_rank('crit'),
+                'duration': (masteries.get(spell_id) or {}).get('weapon_boost', {}).get('turns'),
             }))
         if found:
             out[class_name] = found
@@ -728,13 +747,15 @@ def read_touch(game_version='touch'):
     states_by_lang = {lang: touch.fetch_table(data_url, 'SpellStates', lang)
                       for lang in LANGUAGES}
 
+    boosts = {entry['id']: entry for entry in touch.weapon_boosts(french, levels)}
+    common = touch.common_spell_ids(french, levels, touch.fetch_table(data_url, 'Items', 'fr'))
+    listed = [(class_name, (breeds.get(str(breed_id)) or {}).get('breedSpellsId') or [])
+              for breed_id, class_name in touch.CLASS_ID_TO_NAME.items()
+              if breeds.get(str(breed_id))]
     out = {}
-    for breed_id, class_name in touch.CLASS_ID_TO_NAME.items():
-        breed = breeds.get(str(breed_id))
-        if not breed:
-            continue
+    for class_name, spell_ids in listed + [('default', sorted(boosts) + common)]:
         found = []
-        for spell_id in (breed.get('breedSpellsId') or []):
+        for spell_id in spell_ids:
             spell = french.get(str(spell_id))
             if not spell:
                 continue
@@ -753,7 +774,8 @@ def read_touch(game_version='touch'):
                 'name': names,
                 'description': descriptions,
                 'kind': kinds,
-                'levels': _rank_values(ranks, 'minPlayerLevel') or [],
+                'levels': ([rank.get('minPlayerLevel') or 1 for rank in ranks] if class_name == 'default'
+                           else _rank_values(ranks, 'minPlayerLevel') or []),
                 'ap': _rank_values(ranks, 'apCost'),
                 'range': [[rank.get('minRange'), rank.get('range')]
                           for rank in ranks] or None,
@@ -763,6 +785,7 @@ def read_touch(game_version='touch'):
                 'initial_cooldown': _rank_values(ranks, 'initialCooldown'),
                 'crit': _rank_values(ranks, 'criticalHitProbability'),
                 'stacks': _rank_values(ranks, 'maxStack'),
+                'duration': (boosts.get(spell_id) or {}).get('weapon_boost', {}).get('turns'),
                 **_push_keys(_d2o_levels(ranks), monsters, pushes_by_spell),
             }))
         if found:

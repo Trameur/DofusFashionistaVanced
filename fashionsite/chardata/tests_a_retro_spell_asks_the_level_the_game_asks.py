@@ -24,10 +24,20 @@ def _sorts():
             for sort in sorts]
 
 
+# The one special spell with damage: a scroll teaches it, and its last rank asks level 100
+FELINTION = 412
+
+
+def _class_spells():
+    """The spells a class learns with its levels, without the weapon masteries and the special spells scrolls teach."""
+    return [(char_class, spell) for char_class, spell in _sorts()
+            if char_class != 'default' and spell.spell_id != FELINTION]
+
+
 class TheLevelsComeFromTheGameTests(SimpleTestCase):
 
     def test_the_spells_do_not_all_ask_the_same_level(self):
-        formes = {tuple(sort.level_req) for _classe, sort in _sorts()}
+        formes = {tuple(sort.level_req) for _classe, sort in _class_spells()}
         self.assertEqual(18, len(formes), sorted(formes))
 
     def test_the_base_levels_are_the_ladder_the_game_uses(self):
@@ -36,19 +46,19 @@ class TheLevelsComeFromTheGameTests(SimpleTestCase):
 
     def test_the_starting_spells_match_their_class(self):
         expected = {
-            'Cra': {161, 164, 169}, 'Ecaflip': {102}, 'Eniripsa': {125},
+            'Cra': {161, 164, 169}, 'Ecaflip': {102}, 'Eniripsa': {121, 125},
             'Enutrof': {43, 51}, 'Feca': {3, 17}, 'Iop': {141, 143},
             'Osamodas': {21}, 'Pandawa': {687, 692}, 'Sacrier': {432},
             'Sadida': {183}, 'Sram': {61, 65}, 'Xelor': {83},
         }
         actual = {}
-        for char_class, spell in _sorts():
+        for char_class, spell in _class_spells():
             if spell.level_req[0] == 1:
                 actual.setdefault(char_class, set()).add(spell.spell_id)
         self.assertEqual(expected, actual)
 
     def test_the_last_rank_asks_a_hundred_levels_above_the_spell(self):
-        for classe, sort in _sorts():
+        for classe, sort in _class_spells():
             with self.subTest(classe=classe, sort=sort.name):
                 req = list(sort.level_req)
                 self.assertEqual(6, len(req))

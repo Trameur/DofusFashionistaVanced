@@ -9,6 +9,8 @@ from chardata.spell_reference import get_spell_reference
 
 VERSIONS = ('touch', 'touchbeta')
 NOGDRA = 13769
+# Its spell damage goes to every lineage
+EXALTATION = 13335
 NAMES_A_LINEAGE = re.compile(r'(?<![a-zà-ÿ])lignée')
 
 
@@ -65,11 +67,12 @@ class TheShippedTouchTablesCountNoLineageRowTests(SimpleTestCase):
             with self.subTest(version=version):
                 self.assertEqual([NOGDRA], named)
 
-    def test_no_bellaphone_entry_carries_a_buff(self):
+    def test_no_bellaphone_entry_but_the_exaltation_carries_a_buff(self):
         for version in VERSIONS:
             for spell in get_damage_spells_for_version(version).get('Bellaphone') or []:
                 with self.subTest(version=version, spell=spell.name):
-                    self.assertFalse([element for element in spell.effects.elements
+                    self.assertEqual(['buff_perspedam'] if spell.spell_id == EXALTATION else [],
+                                     [element for element in spell.effects.elements
                                       if str(element).startswith('buff')])
 
     def test_nogdra_counts_only_its_best_element_hit(self):

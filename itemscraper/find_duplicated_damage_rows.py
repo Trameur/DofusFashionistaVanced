@@ -73,6 +73,16 @@ def find(raw_root: Path) -> Dict[str, Dict[str, Any]]:
     return found
 
 
+def no_longer_comparable(output: Path, raw_root: Path) -> Dict[str, Dict[str, Any]]:
+    """The spells of the last run whose two dumps are not both on this disk, so this run cannot find them again."""
+    if not output.exists():
+        return {}
+    listed = json.loads(output.read_text(encoding="utf-8"))
+    return {spell_id: entry for spell_id, entry in listed.items()
+            if not all((raw_root / tag / "spell_levels.json").exists()
+                       for tag in entry["seen"].split(" -> "))}
+
+
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-root", type=Path, default=RAW_ROOT)
@@ -85,11 +95,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if not args.raw_root.is_dir():
         print("No raw root at %s" % args.raw_root, file=sys.stderr)
         return 1
-    found = find(args.raw_root)
+    kept = no_longer_comparable(args.output, args.raw_root)
+    found = {**kept, **find(args.raw_root)}
     args.output.write_text(
         json.dumps(found, indent=2, ensure_ascii=False, sort_keys=True),
         encoding="utf-8")
     print("Wrote %d duplicated-row spells -> %s" % (len(found), args.output))
+    if kept:
+        print("Kept from the last run, their dumps are not on this disk: %s" % ", ".join(sorted(kept)))
     return 0
 
 

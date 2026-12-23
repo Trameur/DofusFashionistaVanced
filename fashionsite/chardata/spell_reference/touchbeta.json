@@ -31839,5 +31839,693 @@
     4
    ]
   }
+ ],
+ "default": [
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    5
+   ],
+   "crit": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "description": {
+    "de": "Increases the damage inflicted and healing caused by weapons.",
+    "en": "Increases the damage inflicted and healing caused by weapons.",
+    "es": "Aumenta los daños que infligen las armas.",
+    "fr": "Augmente les dommages infligés par les armes.",
+    "pt": "Aumenta os danos provocados pelas armas."
+   },
+   "duration": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "id": 4678,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    60,
+    90,
+    120,
+    150,
+    180
+   ],
+   "name": {
+    "de": "Weapon Skill",
+    "en": "Weapon Skill",
+    "es": "Dominios del Arma",
+    "fr": "Maîtrise d'Arme",
+    "pt": "Domínio de Arma"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "description": {
+    "de": "Leek Pie inflicts weak Fire damage, has long range, and doesn't cost much AP.",
+    "en": "Leek Pie inflicts weak Fire damage, has long range, and doesn't cost much AP.",
+    "es": "Llamilla causa leves daños de fuego pero tiene un bajo coste y un gran alcance.",
+    "fr": "La Flamiche inflige de faibles dégâts de Feu mais bénéficie d'une grande portée pour un faible coût.",
+    "pt": "A Torta de Alho inflige pequeno dano do tipo Fogo com um amplo alcance a um pequeno custo."
+   },
+   "id": 350,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Leek Pie",
+    "en": "Leek Pie",
+    "es": "Llamilla",
+    "fr": "Flamiche",
+    "pt": "Torta de Alho"
+   },
+   "per_target": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "per_turn": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "range": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "cooldown": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "crit": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "description": {
+    "de": "Throws a magic Boomerang which causes damage of a random type.",
+    "en": "Throws a magic Boomerang which causes damage of a random type.",
+    "es": "Lanza un bumerán mágico que causa daños de un elemento aleatorio.",
+    "fr": "Lance un Boomerang magique qui cause des dégâts dans un élément de façon aléatoire.",
+    "pt": "Arremessa um bumerangue mágico que causa danos em um elemento aleatório."
+   },
+   "id": 364,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Perfidious Boomerang",
+    "en": "Perfidious Boomerang",
+    "es": "Bumerán Pérfido",
+    "fr": "Boomerang perfide",
+    "pt": "Bumerangue Pérfido"
+   },
+   "range": [
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+   ],
+   "description": {
+    "de": "Inflicts Air-type damage and reduces range.",
+    "en": "Inflicts Air-type damage and reduces range.",
+    "es": "Causa daños de aire y reduce el alcance.",
+    "fr": "Occasionne des dommages Air et réduit la Portée.",
+    "pt": "Provoca danos do tipo Ar e reduz o Alcance."
+   },
+   "id": 366,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Moon Hammer",
+    "en": "Moon Hammer",
+    "es": "Martillo de Moon",
+    "fr": "Marteau de Moon",
+    "pt": "Martelo de Moon"
+   },
+   "range": [
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "stacks": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "description": {
+    "de": "This spell plants a wegenewative Cawwot in the soil.",
+    "en": "This spell plants a wegenewative Cawwot in the soil.",
+    "es": "Este hechizo pewmite plantaw una zanahowia wegenewadowa en el suelo.",
+    "fr": "Ce sowt pewmet de plantew une cawotte wégénéwatwice dans le sol.",
+    "pt": "Este feitiço permite a você plantar uma cenoura energética wegenewative no chão."
+   },
+   "id": 367,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Cawwot",
+    "en": "Cawwot",
+    "es": "Zanahowia",
+    "fr": "Cawotte",
+    "pt": "Cenoura energética"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    6,
+    5,
+    4,
+    3,
+    2,
+    2
+   ],
+   "description": {
+    "de": "That spell allows the caster to repel any players in the vicinity.",
+    "en": "That spell allows the caster to repel any players in the vicinity.",
+    "es": "Este hechizo permite que el lanzador haga retroceder a los jugadores que le rodean.",
+    "fr": "Ce sort permet au lanceur de repousser les joueurs qui l'encerclent.",
+    "pt": "Este feitiço permite ao conjurador repelir os jogadores ao seu redor."
+   },
+   "id": 368,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Release",
+    "en": "Release",
+    "es": "Liberación",
+    "fr": "Libération",
+    "pt": "Liberação"
+   },
+   "push": [
+    {
+     "cells": 3,
+     "damaging": true
+    },
+    {
+     "cells": 3,
+     "damaging": true
+    },
+    {
+     "cells": 3,
+     "damaging": true
+    },
+    {
+     "cells": 3,
+     "damaging": true
+    },
+    {
+     "cells": 3,
+     "damaging": true
+    },
+    {
+     "cells": 4,
+     "damaging": true
+    }
+   ],
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "description": {
+    "de": "Lightning Strike inflicts fire damage - on ally and enemy alike - within its area of effect.",
+    "en": "Lightning Strike inflicts fire damage - on ally and enemy alike - within its area of effect.",
+    "es": "Fulminación causa daños de fuego en zona, alcanzando tanto a los aliados como a los enemigos.",
+    "fr": "Le Foudroiement inflige des dégâts de feu en zone, touchant amis comme ennemis.",
+    "pt": "O Fulminante inflige danos do tipo Fogo sem qualquer distinção entre aliados ou inimigos em uma pequena área em torno do conjurador."
+   },
+   "id": 369,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Lightning Strike",
+    "en": "Lightning Strike",
+    "es": "Fulminación",
+    "fr": "Foudroiement",
+    "pt": "Fulminante"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    4
+   ],
+   "cooldown": [
+    6
+   ],
+   "description": {
+    "de": "Allows the caster to capture defeated creatures' souls at the end of a fight.\nRequires a soul stone to be equipped.",
+    "en": "Allows the caster to capture defeated creatures' souls at the end of a fight.\nRequires a soul stone to be equipped.",
+    "es": "Activa la captura de almas de las criaturas vencidas al final del combate.\nHay que equipar una piedra de alma.",
+    "fr": "Active la capture des âmes des créatures vaincues à la fin du combat.\nNécessite l'équipement d'une pierre d'âme.",
+    "pt": "Ativa a captura das almas das criaturas derrotadas ao final do combate.\nRequer uma pedra de alma equipada."
+   },
+   "id": 413,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1
+   ],
+   "name": {
+    "de": "Soul Capture",
+    "en": "Soul Capture",
+    "es": "Captura de Almas",
+    "fr": "Capture d'âmes",
+    "pt": "Captura de Almas"
+   },
+   "range": [
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    4
+   ],
+   "cooldown": [
+    6
+   ],
+   "description": {
+    "de": "This spell enables you to tame a mount just long enough for you to capture it, and increase the experience won by your mount after a fight.",
+    "en": "This spell enables you to tame a mount just long enough for you to capture it, and increase the experience won by your mount after a fight.",
+    "es": "Este hechizo permite domesticar a una montura durante unos instantes, para poder capturarla y aumentar la experiencia que ha adquirido en combate.",
+    "fr": "Permet d'apprivoiser une monture pendant quelques instants, afin de pouvoir la capturer, et d'augmenter l'expérience gagnée en combat par votre monture.",
+    "pt": "Este feitiço permite que você dome uma montaria por um curto tempo para capturá-la."
+   },
+   "id": 414,
+   "kind": {
+    "de": "Common",
+    "en": "Common",
+    "es": "Hechizos elementales",
+    "fr": "Communs",
+    "pt": "Elementares"
+   },
+   "levels": [
+    1
+   ],
+   "name": {
+    "de": "Mount Taming",
+    "en": "Mount Taming",
+    "es": "Domesticación de Montura",
+    "fr": "Apprivoisement de monture",
+    "pt": "Domesticação de Montaria"
+   },
+   "range": [
+    [
+     0,
+     0
+    ]
+   ]
+  }
  ]
 }

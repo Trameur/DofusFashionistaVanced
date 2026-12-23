@@ -33,7 +33,8 @@ SPARES_THE_CASTER = re.compile(r'\bheals? do(?:es)? not affect the caster', re.I
 _MODERN = {'Feca': set()}
 _TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
 # The heal of Ecaflip that is in no group turns into a loss one time in two
-_RETRO = {'Ecaflip': {None, 'condition', 'random'}, 'Feca': set(), 'Osamodas': {'ally'}, 'Sadida': {'later', 'enemy'}}
+_RETRO = {'Ecaflip': {None, 'condition', 'random', 'enemy'}, 'Feca': set(), 'Osamodas': {'ally'}, 'Pandawa': set(),
+          'Sadida': {'later', 'enemy'}}
 WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': _MODERN,
                   'touch': _TOUCH, 'touchbeta': _TOUCH, 'retro': _RETRO, 'retrobeta': _RETRO}
 # Run by 23801 and not in the spells.json of 2.73.3.14 itself
@@ -544,6 +545,7 @@ class TheLocksOfTheClassSpellsTest(SimpleTestCase):
                         frozenset(states), frozenset()).locks)
 
     def test_no_damage_turn_holds_a_spell_and_another_one_that_locks_it(self):
+        """A pair the engine itself bars, through a caster state one puts on and the other forbids, is held by no turn."""
         for version in defense_turn.VERSIONS:
             locks = {(char_class, entry['spell_id'], arg)
                      for char_class, entries in defense_turn.defense_rows(version).items() for entry in entries
@@ -556,7 +558,8 @@ class TheLocksOfTheClassSpellsTest(SimpleTestCase):
                                and by in casts and spell in casts]
                     with self.subTest(version=version, char_class=char_class, level=level):
                         self.assertEqual([], [(by, spell) for by, spell in reached
-                                              if by != spell or casts[spell].limit != 1])
+                                              if (by != spell or casts[spell].limit != 1)
+                                              and not casts[by].gives_states & casts[spell].forbids_states])
 
 
 class AClassThatProtectsItselfGetsATurnTest(SimpleTestCase):

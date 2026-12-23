@@ -1,23 +1,23 @@
 {
  "version": "retrobeta",
  "tag": "1.50.0",
- "spells": 252,
- "rows": 4558,
+ "spells": 264,
+ "rows": 4720,
  "classified": {
-  "damage": 1272,
-  "defensive": 712,
-  "unclassified": 2574
+  "damage": 1284,
+  "defensive": 748,
+  "unclassified": 2688
  },
  "defensive_kinds": {
-  "heal": 244,
+  "heal": 256,
   "hit_reduction": 120,
+  "erosion": 60,
   "parry": 48,
   "resist_percent_lost": 48,
-  "erosion": 48,
   "vitality_points": 42,
   "heals": 36,
+  "resist_elements": 36,
   "hit_reflected": 30,
-  "resist_elements": 24,
   "heal_or_harm": 12,
   "heal_transfer": 12,
   "vitality_when_hurt": 12,
@@ -27,19 +27,20 @@
   "parry_lost": 6
  },
  "unclassified_reasons": {
-  "no characteristic and no defence in its text": 1170,
+  "no characteristic and no defence in its text": 1212,
   "changes a characteristic that is no defence": 852,
-  "places or summons something": 282,
-  "moves a fighter": 162,
-  "gives or removes a state": 96,
-  "a poison, on the fighter who spends AP": 12
+  "places or summons something": 300,
+  "moves a fighter": 186,
+  "gives or removes a state": 120,
+  "a poison, on the fighter who spends AP": 12,
+  "runs another spell, whose own rows are read": 6
  },
  "highest_level_rows": {
   "counted": 30,
-  "enemy": 15,
-  "ally": 9,
+  "enemy": 17,
+  "ally": 10,
   "steal": 7,
-  "condition": 6,
+  "condition": 7,
   "random": 3,
   "later": 2
  },
@@ -51,7 +52,7 @@
    "effect_id": 181,
    "text": "invoque : #1",
    "reason": "places or summons something",
-   "rows": 198,
+   "rows": 210,
    "classes": [
     "Cra",
     "Ecaflip",
@@ -117,6 +118,35 @@
    ]
   },
   {
+   "effect_id": 950,
+   "text": "etat #3",
+   "reason": "gives or removes a state",
+   "rows": 114,
+   "classes": [
+    "Cra",
+    "Eniripsa",
+    "Enutrof",
+    "Feca",
+    "Pandawa",
+    "Sacrier",
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 5,
+   "text": "fait reculer de #1 case",
+   "reason": "moves a fighter",
+   "rows": 102,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Eniripsa",
+    "Iop",
+    "Pandawa",
+    "Sram"
+   ]
+  },
+  {
    "effect_id": 111,
    "text": "+#1 à #2 pa",
    "reason": "changes a characteristic that is no defence",
@@ -168,34 +198,6 @@
    ]
   },
   {
-   "effect_id": 950,
-   "text": "etat #3",
-   "reason": "gives or removes a state",
-   "rows": 90,
-   "classes": [
-    "Cra",
-    "Eniripsa",
-    "Enutrof",
-    "Pandawa",
-    "Sacrier",
-    "Xelor"
-   ]
-  },
-  {
-   "effect_id": 5,
-   "text": "fait reculer de #1 case",
-   "reason": "moves a fighter",
-   "rows": 84,
-   "classes": [
-    "Cra",
-    "Ecaflip",
-    "Eniripsa",
-    "Iop",
-    "Pandawa",
-    "Sram"
-   ]
-  },
-  {
    "effect_id": 117,
    "text": "+#1 à #2 à la portée",
    "reason": "changes a characteristic that is no defence",
@@ -221,6 +223,20 @@
    ]
   },
   {
+   "effect_id": 169,
+   "text": "-#1 à -#2 pm",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 66,
+   "classes": [
+    "Cra",
+    "Ecaflip",
+    "Enutrof",
+    "Pandawa",
+    "Sadida",
+    "Xelor"
+   ]
+  },
+  {
    "effect_id": 118,
    "text": "+#1 à #2 en force",
    "reason": "changes a characteristic that is no defence",
@@ -229,19 +245,6 @@
     "Ecaflip",
     "Enutrof",
     "Sram"
-   ]
-  },
-  {
-   "effect_id": 169,
-   "text": "-#1 à -#2 pm",
-   "reason": "no characteristic and no defence in its text",
-   "rows": 60,
-   "classes": [
-    "Cra",
-    "Ecaflip",
-    "Pandawa",
-    "Sadida",
-    "Xelor"
    ]
   },
   {
@@ -299,8 +302,9 @@
    "effect_id": 149,
    "text": "change l'apparence",
    "reason": "no characteristic and no defence in its text",
-   "rows": 42,
+   "rows": 48,
    "classes": [
+    "Eniripsa",
     "Pandawa",
     "Sadida",
     "Xelor"
@@ -530,6 +534,24 @@
    ]
   },
   {
+   "effect_id": 782,
+   "text": "maximise les effets aléatoires",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Iop"
+   ]
+  },
+  {
+   "effect_id": 788,
+   "text": "châtiment de #2 sur #3 tour (augmente les dommages de #1 à #2%)",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 12,
+   "classes": [
+    "Sacrier"
+   ]
+  },
+  {
    "effect_id": 788,
    "text": "châtiment de #2 sur #3 tour (+#1 à #2 en force)",
    "reason": "no characteristic and no defence in its text",
@@ -620,12 +642,48 @@
    ]
   },
   {
+   "effect_id": 780,
+   "text": "invoque le dernier allié mort avec #1 à #2 % de ses pdv",
+   "reason": "places or summons something",
+   "rows": 6,
+   "classes": [
+    "Osamodas"
+   ]
+  },
+  {
+   "effect_id": 781,
+   "text": "minimise les effets aléatoires",
+   "reason": "no characteristic and no defence in its text",
+   "rows": 6,
+   "classes": [
+    "Sram"
+   ]
+  },
+  {
    "effect_id": 783,
    "text": "pousse jusqu'à la case visée",
    "reason": "moves a fighter",
    "rows": 6,
    "classes": [
     "Sram"
+   ]
+  },
+  {
+   "effect_id": 784,
+   "text": "retour à la position de départ",
+   "reason": "moves a fighter",
+   "rows": 6,
+   "classes": [
+    "Xelor"
+   ]
+  },
+  {
+   "effect_id": 787,
+   "text": "#1",
+   "reason": "runs another spell, whose own rows are read",
+   "rows": 6,
+   "classes": [
+    "Eniripsa"
    ]
   },
   {

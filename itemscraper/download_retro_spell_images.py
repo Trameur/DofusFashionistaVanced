@@ -16,7 +16,7 @@ rebuilds the ones it lacks from first-hand parts:
   - the spell's icon recipe comes from the official lang
     (retro_raw/spells_fr.json, dict "i": up = stencil clip id, bc = the
     per-spell colors; proven against the existing icons: bc[3] is the disc
-    color, pixel-exact);
+    color, pixel-exact; pc = the drawing's colors, white on every class spell);
   - the stencil clips/spells/icons/up/<id>.swf comes from the official
     client via the Cytrus CDN, rendered with ffdec + resvg (the shared
     helpers of download_retro_monster_artworks);
@@ -24,7 +24,7 @@ rebuilds the ones it lacks from first-hand parts:
     per-pixel affine regression in bc[2]/bc[3] over the full set (the
     frame is fixed geometry recolored per spell, so the linear model
     reproduces it; the disc is then filled bc[3] and the stencil pasted
-    in white, the dominant polarity of the set).
+    in pc[3]).
 
 Composing needs java + ffdec + resvg (JAVA_EXE/FFDEC_JAR/RESVG_EXE or
 --java/--ffdec-jar/--resvg) plus numpy; without them it warns and exits 0.
@@ -263,10 +263,10 @@ def compose_missing(missing, targets, java, ffdec_jar, resvg_exe,
         scale = GLYPH_MAX / max(mask.size)
         m = mask.resize((max(1, round(mask.width * scale)),
                          max(1, round(mask.height * scale))), Image.LANCZOS)
-        white = Image.new('RGBA', m.size, (255, 255, 255, 255))
-        white.putalpha(m.split()[3])
-        out.paste(white, (SIZE // 2 - m.width // 2, SIZE // 2 - m.height // 2),
-                  white)
+        glyph = Image.new('RGBA', m.size, tuple((info['pc'][3] >> s) & 255 for s in (16, 8, 0)) + (255,))
+        glyph.putalpha(m.split()[3])
+        out.paste(glyph, (SIZE // 2 - m.width // 2, SIZE // 2 - m.height // 2),
+                  glyph)
         dest.mkdir(parents=True, exist_ok=True)
         image_guard.save(out, _icon_path(name, dest))
         written += 1

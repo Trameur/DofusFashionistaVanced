@@ -14,6 +14,7 @@ except ImportError:
     import generate_damage_spells as gds
     import get_spells_retro
 
+RUNS_A_SPELL = "#1"
 TABLES = ("spells", "classes", "effects", "states")
 
 INCURABLE_NAME = "insoignable"
@@ -36,9 +37,6 @@ THE_CASTER_TOO = {
     20: 'le lanceur ou un alli',
     # Eniripsa, Mot d'Altruisme
     139: 'et le lanceur du sort',
-    # Iop, Guide de Bravoure and Amplification
-    147: 'du lanceur et de ses alli',
-    148: "son lanceur d'augmenter",
     # Pandawa, Stabilisation
     695: 'de tacler ses adversaires',
 }
@@ -198,7 +196,7 @@ def transformed(tables: Mapping[str, Mapping[str, Any]]) -> Tuple[Dict[str, Any]
         spells[number] = spell_of(number, raws[str(number)], effects)
         waiting += [row["dice"]["min"] for level in spells[number]["levels"]
                     for key in ("effects", "critical_effects") for row in level[key]
-                    if row["effect_id"] in gds.PLACED_BY_EFFECT]
+                    if row["effect_id"] in gds.PLACED_BY_EFFECT or effects.text(row["effect_id"]) == RUNS_A_SPELL]
     return ({name: {"breed_id": breed, "spells": [spells[number] for number in listed[name] if number in spells]}
              for breed, name in get_spells_retro.CLASS_ID_TO_NAME.items()}, list(spells.values()))
 
@@ -229,5 +227,8 @@ def incurable_states(tables: Mapping[str, Mapping[str, Any]]) -> FrozenSet[int]:
 
 
 def read_tables(folder: Path) -> Dict[str, Mapping[str, Any]]:
-    """The French lang files of a release: the only language every one of them is read in."""
-    return {table: json.loads((folder / ("%s_fr.json" % table)).read_text("utf-8")) for table in TABLES}
+    """The French lang files of a release, the only language every one of them is read in, each class with its special spell."""
+    tables = {table: json.loads((folder / ("%s_fr.json" % table)).read_text("utf-8")) for table in TABLES}
+    taught = get_spells_retro.read_taught_spells(tables["spells"]["S"], folder)
+    tables["classes"] = {"G": get_spells_retro.with_special_spells(tables["classes"]["G"], taught)}
+    return tables

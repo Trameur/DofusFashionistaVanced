@@ -12,7 +12,7 @@ import sys
 import textwrap
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, MutableMapping, Optional, Sequence, Set, Tuple
 
 try:
     from .get_spells import (BEST_ELEMENT_DESCRIPTION_TOKENS, BOMB_EFFECT_ID,
@@ -74,13 +74,26 @@ STAT_BUFF_CHARACTERISTICS = {
 
 # Read on a row that lands on the caster (C), or on any fighter targeted (a,A) by a spell cast on oneself;
 # their other a rows go to the targeted ally
-CASTER_BUFF_CHARACTERISTICS = {
+_CASTER_BUFFS = {
     16: "buff_dam",
     18: "buff_ch",
     86: "buff_cridam",
 }
+# 123, % spell damage: its one boost here, Berserk's, is read with the caster's life (caster_gauges)
+_CASTER_BUFFS_BY_REACH = {**_CASTER_BUFFS, 120: "buff_perrandam", 125: "buff_permedam"}
+CASTER_BUFF_CHARACTERISTICS_BY_VERSION = {
+    "dofus3": _CASTER_BUFFS_BY_REACH,
+    "beta": _CASTER_BUFFS_BY_REACH,
+    "dofus2": {**_CASTER_BUFFS, 120: "buff_perrandam", 123: "buff_perspedam", 125: "buff_permedam"},
+}
+CASTER_BUFF_CHARACTERISTICS = CASTER_BUFF_CHARACTERISTICS_BY_VERSION["dofus3"]
+WEAPON_POWER_CHARACTERISTIC = 103
+WEAPON_SKILL_READ_BY_VERSION = {"dofus3": True, "beta": True, "dofus2": True}
+WEAPON_SKILL_READ_FROM_THE_CLIENT = False
 # The engine counts the mean of a rolled buff_cridam
-CASTER_BUFF_TOKENS = frozenset(CASTER_BUFF_CHARACTERISTICS.values()) - {"buff_cridam"}
+CASTER_BUFF_TOKENS = frozenset(
+    token for tokens in CASTER_BUFF_CHARACTERISTICS_BY_VERSION.values() for token in tokens.values()
+) - {"buff_cridam"}
 
 # P with these letters: the caster's own summons ("a,P", "i,P,F5789"). "h,P" is the summoner, the caster
 OWN_SUMMONS_ONLY_MASK_LETTERS = frozenset("PagijU")
@@ -99,12 +112,17 @@ NOT_A_SELF_BUFF_BY_VERSION = {
         25802: "selon le contenu",
         # Eniripsa, Commotion: the final damage of the Will-o'-the-Wisps
         25856: "tous les Feux Follets du lanceur",
+        # Foggernaut, Evolution and Hypertension: the range starts at 1, so never the caster
+        13832: "sur un allié : augmente sa puissance",
+        13868: "sur un allié : augmente sa puissance",
     },
     "beta": {
         12840: "effet al",
         13672: "mentaire sur l'ennemi cibl",
         25802: "selon le contenu",
         25856: "tous les Feux Follets du lanceur",
+        13832: "sur un allié : augmente sa puissance",
+        13868: "sur un allié : augmente sa puissance",
     },
     "dofus2": {
         12840: "effet al",
@@ -112,6 +130,8 @@ NOT_A_SELF_BUFF_BY_VERSION = {
         13672: "mentaire de l'ennemi cibl",
         # No 25802: in Dofus 2 that id is only Friendship Word
         25856: "tous les Feux Follets du lanceur",
+        13832: "sur un allié : augmente la puissance",
+        13868: "sur un allié : augmente la puissance",
     },
 }
 
@@ -811,6 +831,20 @@ DAMAGE_TAKEN_EFFECT_ID = 1163
 REMOVES_SPELL_EFFECTS_EFFECT_ID = 406
 # "#3 state", the state in value
 APPLIES_STATE_EFFECT_ID = 950
+RUNS_A_SPELL_EFFECT_ID = 792
+RUNS_A_SPELL_ON_THE_CASTER_EFFECT_ID = 2794
+SPELL_COOLDOWN_EFFECT_ID = 1045
+CASTER_IN_A_STATE = re.compile(r"^C,E(\d+)$")
+MASK_STATES_READ_BY_VERSION = {"dofus3": True, "beta": True, "dofus2": True}
+# The caster states the masks swap, of which one is always on
+MASK_STATES: FrozenSet[int] = frozenset()
+# A mask cast over another locks both masks of the state it takes off (effect 1045): a turn casts one
+MASK_CAST_THIS_TURN = 0
+# A Pandawa throws the fighter carried, and picks one up while sober only
+CARRY_READ_BY_VERSION = {"dofus3": False, "beta": False, "dofus2": True}
+CARRY_READ = False
+CARRIES_EFFECT_ID, THROWS_EFFECT_ID = 50, 51
+CARRIER, DRUNK, SOBER = 3, 498, 3531
 PLACES_A_RUNE_EFFECT_ID = 2022
 # "AP cost of the #1 spell +#3", the spell id in dice min
 RAISES_ITS_AP_COST_EFFECT_ID = 296
@@ -847,6 +881,9 @@ BUFF_SORT_ORDER = {
     "buff_dam": 9,
     "buff_ch": 10,
     "buff_cridam": 11,
+    "buff_perspedam": 12,
+    "buff_permedam": 13,
+    "buff_perrandam": 14,
 }
 
 BASE_CLASSES = [
@@ -1838,6 +1875,9 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
             if entry["spell_id"] not in ranks:
                 entry["levels"] = levels
                 entry["casting"] = _casting(spell, len(levels))
+                states = _mask_states(spell, spell_lookup) if MASK_STATES else None
+                if states:
+                    entry["caster_states"] = states
     return tables, not_counted, unsure
 
 
@@ -1849,6 +1889,28 @@ def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
     except ImportError:
         import caster_gauges
     return caster_gauges.read(_class_books(class_data), all_spells, game_version, known_by_class, _casting)
+
+
+def leave_out_the_gauge_ap(not_counted: Dict[str, List[Dict[str, Any]]], gauges: Mapping[str, Mapping[str, Any]]) -> None:
+    """Takes from not_counted the spells whose AP a gauge tells."""
+    for class_name, gauge in gauges.items():
+        left = [entry for entry in not_counted.pop(class_name, ()) if entry["spell_id"] not in gauge.get("gives_ap", ())]
+        if left:
+            not_counted[class_name] = left
+
+
+def mark_the_carriers(spells_by_class: Mapping[str, Sequence[SpellEntry]], gauges: Mapping[str, Mapping[str, Any]],
+                      all_spells: Sequence[Mapping[str, Any]]) -> None:
+    """Hangs on the throws of a class with a pick up the carried target they ask for and let go of."""
+    try:
+        from . import caster_gauges
+    except ImportError:
+        import caster_gauges
+    by_id = {spell.get("ankama_id"): spell for spell in all_spells}
+    for class_name, gauge in gauges.items():
+        if gauge["reads"] == caster_gauges.DRINK:
+            for entry in spells_by_class[class_name]:
+                entry.caster_states = entry.caster_states or caster_gauges.carrying(by_id[entry.ankama_id])
 
 
 def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
@@ -2251,6 +2313,8 @@ def _select_named_defaults(
                 continue
         legacy = LEGACY_DEFAULT_SPELLS.get(spec.name)
         if legacy:
+            if spec.name == "Weapon Skill" and WEAPON_SKILL_READ_FROM_THE_CLIENT:
+                legacy = _weapon_power_grades(legacy, spell)
             if not spec.hand_written:
                 fell_back.append(spec.name)
             # The client's own id, so the page finds the spell's description
@@ -2273,6 +2337,29 @@ def _select_named_defaults(
             file=sys.stderr,
         )
     return entries
+
+
+def _weapon_power_grades(entry: SpellEntry, spell: Optional[Mapping[str, Any]]) -> SpellEntry:
+    """The stand-in with the weapon Power each of the client's grades gives."""
+    levels = (spell or {}).get("levels") or []
+
+    def power(level: Mapping[str, Any], key: str) -> str:
+        amounts = [str(effect["dice"]["min"]) for effect in level.get(key) or []
+                   if (effect.get("effect_metadata") or {}).get("characteristic")
+                   == WEAPON_POWER_CHARACTERISTIC]
+        if len(amounts) != 1:
+            raise SystemExit("%s: %d weapon Power rows in a grade, expected one. "
+                             "Read the spell again." % (entry.name, len(amounts)))
+        return amounts[0]
+
+    if not levels:
+        raise SystemExit("%s: the client has no grade for it." % entry.name)
+    return replace(
+        entry,
+        level_requirements=[int(level["min_player_level"]) for level in levels],
+        non_crit_ranges=[[power(level, "effects") for level in levels]],
+        crit_ranges=[[power(level, "critical_effects") for level in levels]],
+    )
 
 
 def _as_the_item_says(entry: SpellEntry, effect) -> SpellEntry:
@@ -2368,6 +2455,8 @@ def _not_a_self_buff(spell: Mapping[str, Any]) -> bool:
     return True
 
 
+# Ebony Dofus: a melee attack raises the ranged damage and a ranged one the melee damage, its card shows its poison
+BOOSTS_THE_OTHER_REACH = frozenset((18645,))
 _MISSING = object()
 
 
@@ -2535,7 +2624,7 @@ def _buffs_of_the_spells_run(spell: Mapping[str, Any], level_count: int,
 def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
                             spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
                             ) -> List[Dict[str, Any]]:
-    if _not_a_self_buff(spell):
+    if _not_a_self_buff(spell) or spell.get("ankama_id") in BOOSTS_THE_OTHER_REACH:
         return []
     levels = spell.get("levels") or []
     if not levels or level_count <= 0:
@@ -2739,8 +2828,19 @@ def _declared_stack_limit(spell: Mapping[str, Any]) -> Tuple[Optional[int], bool
     return (max(stack_values) if stack_values else None), declared
 
 
+def _ends_before_the_next_cast(spell: Mapping[str, Any]) -> bool:
+    """True when the spell's cooldown outlasts every boost it counts, so its stack cap is one of another row (Sentinel's loss per MP used)."""
+    levels = spell.get("levels") or []
+    counted = [(level, effect) for level in levels for effect in level.get("effects") or []
+               if _stat_buff_token(effect) and _lands_on_cast(effect.get("triggers"))]
+    return bool(counted) and all(0 < (effect.get("duration") or 0) < (level.get("min_cast_interval") or 0)
+                                 for level, effect in counted)
+
+
 def _extract_stack_limit(spell: Mapping[str, Any]) -> Optional[int]:
     limit, declared = _declared_stack_limit(spell)
+    if limit and _ends_before_the_next_cast(spell):
+        return None
     if limit:
         return limit
     # Description only when no rank declares max_stack
@@ -4614,6 +4714,46 @@ def _build_best_element_aggregates(
     return aggregates
 
 
+CASTER_STATE_IN_MASK = re.compile(r"\*([eE])(\d+)")
+
+
+def _name_the_hit_of_a_caster_state(
+    aggregates: Optional[List[Tuple[str, List[int]]]],
+    groups: Mapping[Any, Sequence[int]],
+    rows: Sequence[Mapping[str, Any]],
+) -> Optional[List[Tuple[str, List[int]]]]:
+    """Heads the best-element hit a caster in a state lands in place of the plain one with that state."""
+    if not aggregates or len(groups) != 2:
+        return aggregates
+    asked = [{tuple(CASTER_STATE_IN_MASK.findall(str(rows[idx].get("situation") or "")))
+              for idx in indexes} for indexes in groups.values()]
+    if any(len(found) != 1 or len(next(iter(found))) != 1 for found in asked):
+        return aggregates
+    (without, state), (within, same) = [next(iter(found))[0] for found in asked]
+    if (without, within) != ("e", "E") or state != same:
+        return aggregates
+    first = min(list(groups.values())[1])
+    return [("State %s - %s" % (state, BEST_ELEMENT_LABEL) if indexes == [first] else label, indexes)
+            for label, indexes in aggregates]
+
+
+def _with_the_other_state_together(
+    aggregates: Optional[List[Tuple[str, List[int]]]],
+    rows: Sequence[Mapping[str, Any]],
+) -> Optional[List[Tuple[str, List[int]]]]:
+    """The rows a caster in another state lands in place of its best-element hit, as one group named after that state."""
+    if not aggregates:
+        return aggregates
+    asked = [_state_token(row.get("state_group")) for row in rows]
+    best = {asked[idx] for idx, row in enumerate(rows) if row.get("best_element_group") is not None}
+    others = [idx for idx, row in enumerate(rows) if row.get("best_element_group") is None]
+    named = {asked[idx] for idx in others}
+    if len(best) != 1 or len(named) != 1 or "" in best | named or best == named:
+        return aggregates
+    kept = [(label, indexes) for label, indexes in aggregates if not set(indexes) & set(others)]
+    return kept + [(named.pop(), others)]
+
+
 def _block_aggregates(
     rows: Sequence[Mapping[str, Any]],
     non_crit: Sequence[Sequence[str]],
@@ -4905,6 +5045,100 @@ def _planted_hit(spell: Mapping[str, Any], level_count: int, spell_lookup
     return None
 
 
+def _carry_states(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]]]]:
+    """What each level asks and moves of the fighter carried and of the drunk state."""
+    try:
+        from .generate_defense_spells import criterion_states
+    except ImportError:
+        from generate_defense_spells import criterion_states
+    states: Dict[str, List[List[int]]] = {key: [] for key in ("needs", "forbids", "gives", "takes")}
+    for level in spell.get("levels") or []:
+        effects = level.get("effects") or []
+        ids = {effect.get("effect_id") for effect in effects}
+        put_on = {effect.get("value") for effect in effects if effect.get("effect_id") == APPLIES_STATE_EFFECT_ID
+                  and {"C", "c"} & set(_mask_tokens(effect)) and not effect.get("delay")}
+        asked = [needs for needs, _barred in criterion_states(level.get("states_criterion")) or []]
+        picks_up = CARRIES_EFFECT_ID in ids and any(SOBER in needs for needs in asked)
+        throws = THROWS_EFFECT_ID in ids and asked == [{CARRIER}]
+        states["needs"].append([CARRIER] if throws else [DRUNK] if asked == [{DRUNK}] else [])
+        states["forbids"].append([CARRIER, DRUNK] if picks_up else [])
+        states["gives"].append([CARRIER] if picks_up else [DRUNK] if DRUNK in put_on else [])
+        states["takes"].append([CARRIER] if throws else [DRUNK] if SOBER in put_on else [])
+    return {key: found for key, found in states.items() if any(found)} or None
+
+
+def build_state_casts_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
+                          known_by_class: Mapping[str, Set[Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    """{class: the spells outside DAMAGE_SPELLS that pick up the fighter a throw asks for}."""
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    for class_name, book in _class_books(class_data).items() if CARRY_READ else ():
+        for spell in all_spells:
+            states = _carry_states(spell) if spell.get("ankama_id") in book else None
+            if not states or spell["ankama_id"] in known_by_class.get(class_name, ()) or not any(
+                    CARRIER in given for given in states.get("gives") or []):
+                continue
+            levels = [int(level) for level in spell.get("level_requirements") or []]
+            out.setdefault(class_name, []).append({
+                "spell_id": spell["ankama_id"], "name": spell["name_en"], "levels": levels,
+                "casting": _casting(spell, len(levels)), "caster_states": states})
+    return out
+
+
+def _states_swapped_by(helper: Mapping[str, Any]) -> List[int]:
+    """The caster states a helper spell swaps: its first grade only runs its other grades, one per state."""
+    grades = helper.get("levels") or []
+    states = []
+    for effect in (grades[0].get("effects") or []) if len(grades) > 1 else []:
+        held = CASTER_IN_A_STATE.match(str(effect.get("target_mask") or ""))
+        if (effect.get("effect_id") != RUNS_A_SPELL_EFFECT_ID or not held
+                or (effect.get("dice") or {}).get("min") != helper.get("ankama_id")):
+            return []
+        grade = grades[int(effect["dice"]["max"]) - 1]
+        if not any(row.get("effect_id") == SPELL_COOLDOWN_EFFECT_ID for row in grade.get("effects") or []):
+            return []
+        states.append(int(held.group(1)))
+    return sorted(states)
+
+
+def _state_swapped_in(level: Mapping[str, Any],
+                      spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                      ) -> Tuple[List[int], List[int]]:
+    """(the mask state a level puts on, the ones it swaps between), both empty for a cast that puts on none."""
+    effects = level.get("effects") or []
+    swapped: List[int] = []
+    for effect in effects:
+        if effect.get("effect_id") == RUNS_A_SPELL_ON_THE_CASTER_EFFECT_ID:
+            helper = (spell_lookup or {}).get((effect.get("dice") or {}).get("min"))
+            swapped = swapped or _states_swapped_by(helper or {})
+    given = [effect["value"] for effect in effects
+             if effect.get("effect_id") == APPLIES_STATE_EFFECT_ID and effect.get("value") in swapped]
+    return given, swapped if given else []
+
+
+def _mask_states(spell: Mapping[str, Any],
+                 spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
+                 ) -> Optional[Dict[str, List[List[int]]]]:
+    """The mask states each level is cast in, and the one a mask puts on in place of the others."""
+    try:
+        from .generate_defense_spells import criterion_states
+    except ImportError:
+        from generate_defense_spells import criterion_states
+    states: Dict[str, List[List[int]]] = {"needs": [], "forbids": [], "gives": [], "takes": []}
+    for level in spell.get("levels") or []:
+        given, swapped = _state_swapped_in(level, spell_lookup)
+        opened_by = {state for state in MASK_STATES
+                     if any(needs & MASK_STATES <= {state} and state not in forbids
+                            for needs, forbids in criterion_states(level.get("states_criterion")) or [])}
+        # No part of the criterion reads a mask, or it is no state test
+        if given or not opened_by:
+            opened_by = set(MASK_STATES)
+        states["needs"].append(sorted(opened_by) if len(opened_by) == 1 else [])
+        states["forbids"].append([MASK_CAST_THIS_TURN] if given else sorted(MASK_STATES - opened_by))
+        states["gives"].append(given and given + [MASK_CAST_THIS_TURN])
+        states["takes"].append([state for state in swapped if state not in given])
+    return {key: rows for key, rows in states.items() if any(rows)} or None
+
+
 def _states_barring_the_next_casts(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]]]]:
     """The caster state each level is barred by and puts on at once, so one such cast a turn."""
     states: List[List[int]] = []
@@ -5080,6 +5314,9 @@ def convert_spell(
         base_row_count,
         len(non_crit),
     )
+    best_element_aggregates = _with_the_other_state_together(best_element_aggregates, normal_rows)
+    best_element_aggregates = _name_the_hit_of_a_caster_state(
+        best_element_aggregates, best_element_groups, normal_rows)
     aggregates = best_element_aggregates or stack_aggregates
     aggregates_from_best = aggregates is best_element_aggregates and aggregates is not None
     if worst_indexes:
@@ -5238,7 +5475,9 @@ def convert_spell(
                                            normal_rows),
         counter=counter,
         counter_problem=counter_problem,
-        caster_states=_states_barring_the_next_casts(spell),
+        caster_states=(_states_barring_the_next_casts(spell)
+                       or (_mask_states(spell, spell_lookup) if MASK_STATES else None)
+                       or (_carry_states(spell) if CARRY_READ else None)),
         drawn_hits=drawn_hits,
     )
     entry.recast_needs_prey = (entry.stacks_on_recast
@@ -5451,7 +5690,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
                  gauges: Optional[Mapping[str, Dict[str, Any]]] = None,
                  marks: Optional[Mapping[str, Dict[str, Any]]] = None,
                  hands: Optional[Mapping[str, Dict[str, Any]]] = None,
-                 elemental: Optional[Mapping[str, Dict[str, Any]]] = None) -> str:
+                 elemental: Optional[Mapping[str, Dict[str, Any]]] = None,
+                 state_casts: Optional[Mapping[str, List[Dict[str, Any]]]] = None) -> str:
     ordered_keys = ["default"] + [cls for cls in CHARACTER_CLASSES if cls in spells_by_class]
     lines: List[str] = [AUTO_START, AUTO_COMMENT, "DAMAGE_SPELLS = {"]
     for idx, key in enumerate(ordered_keys):
@@ -5482,6 +5722,8 @@ def render_block(spells_by_class: Mapping[str, List[SpellEntry]],
         lines.extend(render_ap_back("CARD_HANDS", hands))
     if elemental:
         lines.extend(render_ap_back("ELEMENTAL_STATES", elemental))
+    if state_casts:
+        lines.extend(render_ap_back("STATE_CASTS", state_casts))
     lines.append(AUTO_END)
     lines.append("")
     return "\n".join(lines)
@@ -5678,11 +5920,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global CAST_FROM_ITS_FIRST_STACK, HIT_AND_POISON_OF_ONE_CAST, BUFFS_FROM_THE_SUMMON
     global PLANTED_ON_THE_TARGET, HELD_BUFFS, THE_CAST_VALUE_STAYS
     global BUFFS_OF_THE_SPELLS_RUN, PORTAL_POISONS_WAIT, HIT_BY_ANOTHER_SPELL, RUNES_TRIGGERED
+    global CASTER_BUFF_CHARACTERISTICS, WEAPON_SKILL_READ_FROM_THE_CLIENT, MASK_STATES, CARRY_READ
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
     if mismatch:
         print("Error: " + mismatch, file=sys.stderr)
         return 2
+    CASTER_BUFF_CHARACTERISTICS = CASTER_BUFF_CHARACTERISTICS_BY_VERSION[args.game_version]
+    WEAPON_SKILL_READ_FROM_THE_CLIENT = WEAPON_SKILL_READ_BY_VERSION[args.game_version]
     CONDITIONAL_ROWS = CONDITIONAL_ROWS_BY_VERSION[args.game_version]
     NOT_A_SELF_BUFF = NOT_A_SELF_BUFF_BY_VERSION[args.game_version]
     TARGET_CONDITIONS = TARGET_CONDITIONS_BY_VERSION[args.game_version]
@@ -5719,19 +5964,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     BOMB_SPELLS = _bomb_spells(args.game_version, args.tag)
     class_data = load_json(args.class_json)
     all_spells = load_json(args.spells_json)
+    CARRY_READ = CARRY_READ_BY_VERSION[args.game_version]
+    MASK_STATES = frozenset(state for spell in all_spells for state in _states_swapped_by(spell)
+                            if MASK_STATES_READ_BY_VERSION[args.game_version])
     spells_by_class = build_spell_map(class_data, all_spells)
     taken = build_damage_taken_map(class_data, all_spells)
     known = {class_name: {entry.ankama_id for entry in entries}
              | {entry["spell_id"] for entry in taken.get(class_name) or []}
              for class_name, entries in spells_by_class.items()}
     gauges = build_caster_gauges(class_data, all_spells, args.game_version, known)
+    mark_the_carriers(spells_by_class, gauges, all_spells)
     moves = build_counter_moves_map(class_data, all_spells, spells_by_class)
     ap_back = build_ap_back_map(class_data, all_spells, args.game_version, spells_by_class, dofus2_rows)
+    leave_out_the_gauge_ap(ap_back[1], gauges)
     block = render_block(spells_by_class, taken, build_hp_share_map(class_data, all_spells), moves,
                          *ap_back, gauges,
                          build_removal_marks(class_data, all_spells, args.game_version, known, spells_by_class),
                          build_card_hands(class_data, all_spells, args.game_version, known),
-                         build_elemental_states(class_data, all_spells, args.game_version, known, ap_back[0]))
+                         build_elemental_states(class_data, all_spells, args.game_version, known, ap_back[0]),
+                         build_state_casts_map(class_data, all_spells, known))
     update_constants_file(args.constants, block)
     return 0
 

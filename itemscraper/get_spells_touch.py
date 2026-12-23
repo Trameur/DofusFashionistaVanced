@@ -44,13 +44,20 @@ STEAL_EFFECTS = frozenset((91, 92, 93, 94, 95))
 # The token of a steal row that lands beside a damage row of its element
 STEAL_TOKEN = 'steal_%s'
 
+# "PV rendus (Feu)" and its likes, each raised by the stat of its element
+HEAL_EFFECTS = {108: 'fire', 3005: 'air', 3007: 'water', 3009: 'earth', 3011: 'neutral'}
+HEAL_TOKEN = 'heal_%s'
+CAST_EFFECT = 1160
+
 # "#1 a #2 (meilleur element)": one hit in the caster's best element
 BEST_ELEMENT_EFFECT = 1200
 
 # Same label as the Dofus 3 table
 BEST_ELEMENT_LABEL = 'Hit in best element'
+# The same, on rows the game draws one of; spells_view translates both
+RANDOM_ELEMENT_LABEL = 'Hit in one random element'
 
-# Not read: 293 (base damage bonus) and 2812 (% spell damage, Exaltation)
+# Not read: 293 (base damage bonus)
 
 # Buffs and steals in points (1033/1078 are %). A steal counts as a self-buff
 CHARACTERISTIC_EFFECTS = {
@@ -61,8 +68,9 @@ CHARACTERISTIC_EFFECTS = {
     271: 'buff_str', 268: 'buff_agi', 266: 'buff_cha', 269: 'buff_int',
     270: 'buff_wis', 267: 'buff_vit',
 }
-# Dommages and % critical hits, read when they reach the caster on every hit and roll nothing
-FIXED_BUFF_EFFECTS = {112: 'buff_dam', 115: 'buff_ch'}
+# Read when they reach the caster on every hit and roll nothing
+FIXED_BUFF_EFFECTS = {112: 'buff_dam', 115: 'buff_ch', 414: 'buff_pshdam', 2800: 'buff_permedam',
+                      2804: 'buff_perrandam', 2812: 'buff_perspedam'}
 BUFF_EFFECTS = dict(CHARACTERISTIC_EFFECTS)
 BUFF_EFFECTS.update(FIXED_BUFF_EFFECTS)
 ROW_EFFECTS = dict(DAMAGE_EFFECTS)
@@ -76,6 +84,8 @@ NOT_A_SELF_BUFF = {
     9685: 'bonus Puissance sur les alli',                  # Osamodas Fouet
     # Ecaflip Roulette: fires one random effect
     7449: 'effet al',
+    # Masqueraider, Masque du Psychopathe: the turn already counts its caster under this mask
+    6117: 'par lanceur et ses alli',
 }
 
 # A kept buff whose description names one of these must be settled in a table
@@ -102,6 +112,8 @@ BUFFS_THE_CASTER_TOO = {
     8031: 'vole de la Sagesse aux adversaires',
     # Sram, Larcin: an Intelligence steal
     8747: "l'Intelligence",
+    # Masqueraider, Boliche: the pushback damage is the caster's
+    6097: 'si le lanceur est sous l',
 }
 
 # Buffs the caster only gets on its next turn, with the description fragment that says so
@@ -111,17 +123,25 @@ CASTER_GETS_IT_NEXT_TURN = {
 # What such a buff waits for; the site reads this
 NEXT_TURN_BUFF = 'later_turn'
 
+WEAPON_DAMAGE_EFFECT = 2808
+WEAPON_DAMAGE_BUFF = 'buff_perweadam_weapon'
+COMMON_SPELL_TYPE = 21
+# On an item: teaches the spell of the spell level its value names
+TEACHES_A_SPELL_EFFECT = 604
+
 ELEMENT_TOKEN_TO_CONST = {'earth': 'EARTH', 'fire': 'FIRE', 'water': 'WATER',
                           'air': 'AIR', 'neutral': 'NEUTRAL'}
 # Buff rows are quoted strings, like in the Dofus 2 and 3 tables
 ELEMENT_TOKEN_TO_CONST.update(
-    {token: repr(token) for token in BUFF_EFFECTS.values()})
+    {token: repr(token) for token in (*BUFF_EFFECTS.values(), WEAPON_DAMAGE_BUFF)})
 ELEMENT_TOKEN_TO_CONST.update(
     {STEAL_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(DAMAGE_EFFECTS.values())})
 # A face of a best-element hit that lands beside named rows
 BESIDE_TOKEN = 'beside_%s'
 ELEMENT_TOKEN_TO_CONST.update(
     {BESIDE_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(DAMAGE_EFFECTS.values())})
+ELEMENT_TOKEN_TO_CONST.update(
+    {HEAL_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token] for token in set(HEAL_EFFECTS.values())})
 STATE_POISON_TOKEN = 'state_poison_%s'
 ELEMENT_TOKEN_TO_CONST.update(
     {STATE_POISON_TOKEN % token: ELEMENT_TOKEN_TO_CONST[token]
@@ -616,6 +636,10 @@ def child_rank(child, grade, spell_levels):
     return spell_levels.get(str(level_ids[grade - 1])) or {}
 
 
+def sum_of_line(line):
+    return line[0] + line[1]
+
+
 def _damage_only(rows):
     return {token: value for token, value in rows.items()
             if not str(token).startswith('buff_')}
@@ -627,6 +651,7 @@ def placed_blocks(placements, gated, spells, spell_levels):
     for (effect_id, child_id), grades in placements.items():
         child = spells[str(child_id)]
         per_nc, per_cr, tokens = [], [], []
+        state_nc, state_cr = [], []
         for grade in grades:
             rank = child_rank(child, grade, spell_levels) if grade else {}
             for key in ('effects', 'criticalEffect'):
@@ -636,8 +661,10 @@ def placed_blocks(placements, gated, spells, spell_levels):
                         'touch spell %s places %s, which hits in the best '
                         'element; that block has no rule yet'
                         % (effect_id, child_id))
-            nc = _damage_only(collect_damage(rank.get('effects')))
-            cr = _damage_only(collect_damage(rank.get('criticalEffect')))
+            state_nc.append({})
+            state_cr.append({})
+            nc = _damage_only(collect_damage(rank.get('effects'), on_state=state_nc[-1]))
+            cr = _damage_only(collect_damage(rank.get('criticalEffect'), on_state=state_cr[-1]))
             per_nc.append(nc)
             per_cr.append(cr)
             for token in list(nc) + list(cr):
@@ -650,6 +677,14 @@ def placed_blocks(placements, gated, spells, spell_levels):
             when = 'state'
         blocks.append({'kind': kind, 'when': when, 'tokens': tokens,
                        'per_nc': per_nc, 'per_cr': per_cr})
+        held = [token for token in tokens if any(token in level for level in state_nc + state_cr)]
+        if held:
+            if when == 'state' or any(level.get(token, (0, 0, None))[2]
+                                      for level in state_nc + state_cr for token in held):
+                raise SystemExit('touch spell %s places %s, whose line on a target in a state waits for '
+                                 'something else; that shape has no rule yet' % (effect_id, child_id))
+            blocks.append({'kind': kind, 'when': TARGET_STATE_COPY, 'tokens': held,
+                           'per_nc': state_nc, 'per_cr': state_cr})
     return blocks
 
 
@@ -765,6 +800,23 @@ def _cast_chain_rows(rows, spells, spell_levels, through=False, path=(), seen=fr
     return out
 
 
+def _on_a_target_in_a_state(rows, line, spells, spell_levels):
+    """{token: line} of the stronger hit a target in a state takes from the cast a preview line stands for."""
+    rows = rows or []
+    real = {DAMAGE_EFFECTS[row['effectId']] for row in rows
+            if row.get('effectId') in DAMAGE_EFFECTS and not row.get('isPreview')}
+    plain, held = {}, {}
+    for row, behind, way in _cast_chain_rows(rows, spells, spell_levels):
+        if behind or way:
+            continue
+        low = row.get('diceNum') or 0
+        (held if _target_states(row) else plain).setdefault(DAMAGE_EFFECTS[row['effectId']], set()).add(
+            (low, max(low, row.get('diceSide') or 0), None))
+    return {token: max(faces, key=sum_of_line) for token, faces in held.items()
+            if token in line and token not in real and line[token] in plain.get(token, ())
+            and max(map(sum_of_line, faces)) > sum_of_line(line[token])}
+
+
 def _paid_at_turn_end(rows, spells, spell_levels):
     """The tokens of the preview lines whose real rows all land when the turn ends."""
     rows = rows or []
@@ -829,11 +881,15 @@ def _buffs_of_an_enemy_hit(rows, spells, spell_levels):
     return out
 
 
+# The wait of a spell cast once a fight
+ONCE_A_FIGHT = 63
+
+
 def _never_overlaps(rank, rows):
-    """True when the rank's counted buffs end before its next cast."""
+    """True when the rank's counted buffs end before its next cast, or it has none."""
     ends = [row.get('duration') or 0 for row in rows]
     wait = rank.get('minCastInterval') or 0
-    return bool(ends and min(ends) >= 0 and wait >= max(ends)
+    return wait >= ONCE_A_FIGHT or bool(ends and min(ends) >= 0 and wait >= max(ends)
                 and (rank.get('maxCastPerTurn') or 0) <= 1
                 and (rank.get('maxCastPerTarget') or 0) <= 1)
 
@@ -902,6 +958,15 @@ def emit_aggregates(best_element, elements, spell=None):
         return None
     return [(BEST_ELEMENT_LABEL if index == 0 else '', [index])
             for index in range(len(elements))]
+
+
+def _one_element_at_random(elements, ranks):
+    """One group per element when every row of every rank is one face of an even draw, else None."""
+    books = [rank[key] for rank in ranks for key in ('effects', 'criticalEffect') if rank.get(key)]
+    if len(elements) < 2 or not books or any(
+            len(rows) != len(elements) or {row.get('random') for row in rows} != {100 // len(rows)} for rows in books):
+        return None
+    return [(RANDOM_ELEMENT_LABEL if index == 0 else '', [index]) for index in range(len(elements))]
 
 
 # Rows acting on the spell's own later casts: 293 raises its base damage, 2985 its AP cost, by value
@@ -1095,6 +1160,98 @@ def grown_by_its_casts(spell, ranks, entry, spells=None, spell_levels=None):
     return entry
 
 
+# "f4033": not that monster; "V100": less than all of its life, so a target there is something to heal
+NO_CONDITION_ON_A_HEAL = re.compile(r'^(?:\w|#\w|f\d+|V100)$')
+
+
+def _asks(row):
+    """The tokens of a row's mask that make it wait for something."""
+    return frozenset(token for token in str(row.get('targetMask') or '').split(',')
+                     if token and (token == 'T' or not NO_CONDITION_ON_A_HEAL.match(token)))
+
+
+def _heal_lines(rows):
+    """[(token, (min, max), what its mask asks, preview or not)] of the heals one cast lands at once."""
+    lines = []
+    for row in rows or []:
+        if row.get('effectId') not in HEAL_EFFECTS or row.get('delay') or row.get('triggers') != 'I':
+            continue
+        low = row.get('diceNum') or 0
+        lines.append((HEAL_TOKEN % HEAL_EFFECTS[row['effectId']], (low, max(low, row.get('diceSide') or 0)),
+                      _asks(row), bool(row.get('isPreview'))))
+    return lines
+
+
+def _whatever_the_state(lines):
+    """{token: line} of the heals no condition holds, or that both faces of one state give alike."""
+    out = {}
+    for token, line, asks, _preview in lines:
+        other_face = frozenset(part.replace('E', '#').replace('e', 'E').replace('#', 'e') for part in asks)
+        if not asks or (len(asks) == 1 and other_face != asks
+                        and (token, line, other_face) in {entry[:3] for entry in lines}):
+            if out.setdefault(token, line) != line:
+                raise SystemExit('a touch cast lands two different heals of one element; that shape has no rule yet')
+    return out
+
+
+def heals_of(rows, spells, spell_levels):
+    """{token: line} of the heals every cast lands, a preview line only when a spell the cast always sets off lands it."""
+    lines = _heal_lines(rows)
+    out = _whatever_the_state([line for line in lines if not line[3]])
+    promised = {(token, line) for token, line, asks, preview in lines if preview and not asks}
+    for row in rows or [] if promised else ():
+        child = (spells or {}).get(str(row.get('diceNum'))) if row.get('effectId') == CAST_EFFECT else None
+        if not child or row.get('delay') or _asks(row):
+            continue
+        cast = child_rank(child, int(row.get('diceSide') or 0), spell_levels)
+        for token, line in _whatever_the_state(
+                _heal_lines(cast.get('effects') or cast.get('criticalEffect'))).items():
+            if (token, line) in promised:
+                out.setdefault(token, line)
+    return out
+
+
+def life_steals(entry, ranks):
+    """Which rows of an entry steal life: the ones only a steal effect writes, whatever the rank."""
+    written = [{} for _rank in ranks]
+    for by_line, rank in zip(written, ranks):
+        for row in rank.get('effects') or []:
+            element = DAMAGE_EFFECTS.get(row.get('effectId'))
+            if element and not _summons_only(row):
+                low = row.get('diceNum') or 0
+                line = '%d-%d' % (low, max(low, row.get('diceSide') or 0))
+                by_line.setdefault((element, line), set()).add(row['effectId'])
+    out = []
+    for index, token in enumerate(entry['elements']):
+        repeated = REPEATED_HIT.match(str(token))
+        element = repeated.group(1) if repeated else token
+        behind = [by_line.get((element, line)) for by_line, line
+                  in zip(written, entry['non_crit_ranges'][index]) if line != '0-0']
+        out.append(str(token).startswith(STEAL_TOKEN % '')
+                   or bool(behind) and all(ids and ids <= STEAL_EFFECTS for ids in behind))
+    return out
+
+
+def with_its_heals(entry, ranks, spells, spell_levels):
+    """The entry with the heals of its casts after its other rows, or None when it has no row at all."""
+    normal, critical = ([heals_of(rank.get(key), spells, spell_levels) for rank in ranks]
+                        for key in ('effects', 'criticalEffect'))
+    tokens = sorted({token for level in normal for token in level})
+    if not tokens:
+        return entry if entry['elements'] else None
+    first = len(entry['elements'])
+    entry = dict(entry, elements=entry['elements'] + tokens)
+    plain = [['%d-%d' % level.get(token, (0, 0)) for level in normal] for token in tokens]
+    entry['non_crit_ranges'] = entry['non_crit_ranges'] + plain
+    if entry['crit_ranges'] is not None:
+        entry['crit_ranges'] = entry['crit_ranges'] + [
+            ['%d-%d' % (level.get(token) or usual.get(token, (0, 0))) for level, usual in zip(critical, normal)]
+            for token in tokens]
+    if entry['aggregates']:
+        entry['aggregates'] = list(entry['aggregates']) + [('', list(range(first, first + len(tokens))))]
+    return entry
+
+
 def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset()):
     """Touch spell -> damage-spell dict (buff-only spells kept), or None if no row."""
     per_nc, per_cr, levels_req, elements, stacks = [], [], [], [], []
@@ -1139,6 +1296,8 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
             for token, row in _buffs_of_an_enemy_hit(lv.get(key), spells, spell_levels).items():
                 low = row.get('diceNum') or 0
                 line.setdefault(token, (low, max(low, row.get('diceSide') or 0), None))
+        for key, line, held in (('effects', nc, state_nc[-1]), ('criticalEffect', cr, state_cr[-1])):
+            held.update(_on_a_target_in_a_state(lv.get(key), line, spells, spell_levels))
         for key, line in (('effects', nc), ('criticalEffect', cr)):
             for token in _paid_through_own_summons(spell, lv.get(key), spells, spell_levels):
                 line[token] = line[token][:2] + (THROUGH_OWN_SUMMON,)
@@ -1181,7 +1340,8 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
         {key: [grades.get(index) for index in range(len(per_nc))]
          for key, grades in placements.items()},
         gated, spells, spell_levels)
-    if not elements and not blocks:
+    if not elements and not blocks and not any(
+            heals_of(rank.get('effects'), spells, spell_levels) for rank in ranks):
         return None
 
     def when_by_row(per_level):
@@ -1214,7 +1374,7 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
         raise SystemExit('touch spell %s lands a row twice beside a best-element hit; that '
                          'shape has no rule yet' % spell.get('id'))
     # Rows that are alternatives, not a sum. See emit_aggregates.
-    aggregates = emit_aggregates(best_element, elements, spell)
+    aggregates = emit_aggregates(best_element, elements, spell) or _one_element_at_random(elements, ranks)
     for elem in elements:
         moments = {level[elem][2] for level in per_nc + per_cr if elem in level}
         if len(moments) > 1 and moments & WAITING_MOMENTS:
@@ -1280,7 +1440,7 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
         indices = list(range(start, len(elements)))
         aggregates.append((PLACED_LABELS[block['kind']], indices))
         for index in indices:
-            if block['when'] in PLACED_WAITS:
+            if block['when'] in PLACED_WAITS or block['when'] == TARGET_STATE_COPY:
                 conditional[index] = block['when']
             else:
                 delayed[index] = block['when']
@@ -1311,10 +1471,11 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
             if str(token).startswith(STATE_POISON_TOKEN % '')}):
         raise SystemExit('touch spell %s lays the poison of a state beside a grouped or another late '
                          'hit; that shape has no rule yet' % spell.get('id'))
-    entry = grown_by_its_casts(spell, ranks, entry, spells, spell_levels)
+    entry = with_its_heals(grown_by_its_casts(spell, ranks, entry, spells, spell_levels),
+                           ranks, spells, spell_levels)
     if _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
         entry = dict(entry, crit_ranges=None, delayed_crit=None)
-    return entry
+    return dict(entry, steals=life_steals(entry, ranks)) if entry else None
 
 
 def _never_crits(ranks):
@@ -1699,8 +1860,8 @@ def _levels_out_of(state, spell, spell_levels):
     return out
 
 
-def _rows_of_assumed_states(decoded, put_on_by, decode_without):
-    """{state: {'spell_id': the spell putting it on, 'rows': indexes of the rows that read otherwise out of it}}."""
+def _rows_of_assumed_states(decoded, put_on_by, decode_without, known_from):
+    """{state: {'spell_id': the spell putting it on, 'rows': indexes of the rows that read otherwise out of it, 'from_level': the level that spell is known from}}."""
     def lines(entry):
         entry = entry or {}
         plain = entry.get('non_crit_ranges') or []
@@ -1711,8 +1872,94 @@ def _rows_of_assumed_states(decoded, put_on_by, decode_without):
         without = lines(decode_without(state))
         rows = [index for index, line in enumerate(lines(decoded)) if line not in without]
         if rows:
-            out[int(state)] = {'spell_id': spell_id, 'rows': rows}
+            elements = decoded['elements']
+            if decoded['levels_req'][0] < known_from[spell_id] and (
+                    rows != list(range(len(elements)))[-len(rows):]
+                    or not all(str(elements[row]).startswith('buff_') for row in rows)):
+                raise SystemExit('touch spell %s is known before %s and hits otherwise under it, which no rule '
+                                 'reads yet' % (decoded['id'], spell_id))
+            out[int(state)] = {'spell_id': spell_id, 'rows': rows, 'from_level': known_from[spell_id]}
     return out
+
+
+def assumed_state_boosts(breeds, spells, spell_levels):
+    """{spell id: {'levels_req', 'lends': {stat: [per rank]}}} what a spell putting on an assumed state lends its caster for as long as the state."""
+    out = {}
+    for bid in CLASS_ID_TO_NAME:
+        ranks_of = {sid: _levels_of(spells[str(sid)], spell_levels)
+                    for sid in (breeds.get(str(bid)) or {}).get('breedSpellsId') or [] if str(sid) in spells}
+        assumed = _assumed_states([level for ranks in ranks_of.values() for level in ranks])
+        for state, spell_id in _spells_putting_on(assumed, ranks_of).items():
+            lends = {}
+            for index, rank in enumerate(ranks_of[spell_id]):
+                lasts = {row['duration'] for row in rank['effects']
+                         if row['effectId'] == STATE_ON and str(row.get('value')) == state}
+                for row in rank['effects']:
+                    if (row['effectId'] in BUFF_EFFECTS and row['duration'] in lasts and _ungated(row)
+                            and str(row.get('targetMask')) == 'C' and row.get('triggers') == 'I'):
+                        stat = BUFF_EFFECTS[row['effectId']].split('_', 1)[1]
+                        lends.setdefault(stat, [0] * len(ranks_of[spell_id]))[index] += row['diceNum']
+            if lends:
+                out[spell_id] = {'levels_req': [rank['minPlayerLevel'] for rank in ranks_of[spell_id]],
+                                 'lends': lends}
+    return out
+
+
+def _levels_of(spell, spell_levels):
+    return [spell_levels[str(level_id)] for level_id in spell.get('spellLevels') or []
+            if str(level_id) in spell_levels]
+
+
+def weapon_boost_ids(spells, spell_levels):
+    """The common spells that do nothing but raise the caster's weapon damage."""
+    return sorted(spell['id'] for spell in spells.values()
+                  if spell.get('typeId') == COMMON_SPELL_TYPE and _levels_of(spell, spell_levels)
+                  and all(level.get('effects') and all(
+                      row['effectId'] == WEAPON_DAMAGE_EFFECT and _mask_letters(row) == {'C'}
+                      for row in level['effects'] + (level.get('criticalEffect') or []))
+                      for level in _levels_of(spell, spell_levels)))
+
+
+def weapon_boosts(spells, spell_levels):
+    """One shared entry per spell of weapon_boost_ids: its percent, turns, cost and cooldown per rank."""
+    out = []
+    for spell_id in weapon_boost_ids(spells, spell_levels):
+        spell = spells[str(spell_id)]
+        levels = _levels_of(spell, spell_levels)
+        if any(len(level[key]) != 1 for level in levels for key in ('effects', 'criticalEffect')):
+            raise SystemExit('touch spell %s has a rank without its one weapon damage row' % spell_id)
+        normal, critical = ([level[key][0] for level in levels] for key in ('effects', 'criticalEffect'))
+        casting = {key: [level.get(field) or 0 for level in levels] for key, field in CASTING_FIELDS.items()}
+        out.append({'name': spell['nameId'], 'id': spell_id,
+                    'levels_req': [level['minPlayerLevel'] for level in levels],
+                    'elements': [WEAPON_DAMAGE_BUFF],
+                    'non_crit_ranges': [[str(row['diceNum']) for row in normal]],
+                    'crit_ranges': [[str(row['diceNum']) for row in critical]],
+                    'casting': {key: values for key, values in casting.items() if any(values)},
+                    'weapon_boost': {'type': None, 'turns': [row['duration'] for row in normal]}})
+    return out
+
+
+def taught_spell_ids(items, spell_levels):
+    """Ids of the spells an item teaches."""
+    return {level['spellId'] for item in items.values() for row in item.get('possibleEffects') or []
+            if row and row.get('effectId') == TEACHES_A_SPELL_EFFECT
+            for level in [spell_levels.get(str(row.get('value')))] if level}
+
+
+def common_spell_ids(spells, spell_levels, items):
+    """The common spells an item teaches, without the weapon boosts."""
+    taught = taught_spell_ids(items, spell_levels)
+    return sorted({spell['id'] for spell in spells.values()
+                   if spell.get('typeId') == COMMON_SPELL_TYPE and spell['id'] in taught}
+                  - set(weapon_boost_ids(spells, spell_levels)))
+
+
+def common_spells(spells, spell_levels, items):
+    """One shared entry per common spell with a row the site reads."""
+    decoded = [decode_spell(spells[str(spell_id)], spell_levels, spells, {}, frozenset())
+               for spell_id in common_spell_ids(spells, spell_levels, items)]
+    return [entry for entry in decoded if entry]
 
 
 def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
@@ -1742,7 +1989,8 @@ def build(breeds, spells, spell_levels, bombs=None, barred=frozenset()):
                 relied_on = _rows_of_assumed_states(
                     decoded, put_on_by, lambda state, spell=spell: decode_spell(
                         spell, _levels_out_of(state, spell, spell_levels), spells, bombs,
-                        assumed - {state}))
+                        assumed - {state}),
+                    {known: ranks[0].get('minPlayerLevel') or 1 for known, ranks in ranks_of.items() if ranks})
                 if relied_on:
                     decoded['assumed_states'] = relied_on
                 damage_spells.append(decoded)
@@ -1803,7 +2051,7 @@ def render_ap_back(tables):
 
 
 def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {}, {}), barred=frozenset(),
-                lent=None):
+                lent=None, worn=None):
     lines = [
         "# AUTO-GENERATED by itemscraper/get_spells_touch.py -- do not edit by hand.",
         "# Dofus Touch damage spells per class, decoded from the Touch spell data.",
@@ -1821,9 +2069,11 @@ def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {
             lines.append("            %s," % (None if s['crit_ranges'] is None
                                                 else json.dumps(s['crit_ranges'])))
             lines.append("            [%s]," % elems)
-            steals = [str(token).startswith(STEAL_TOKEN % '') for token in s['elements']]
-            if any(steals):
-                lines.append("            steals=%r," % (steals,))
+            if any(s.get('steals') or ()):
+                lines.append("            steals=%r," % (s['steals'],))
+            heals = [str(token).startswith(HEAL_TOKEN % '') for token in s['elements']]
+            if any(heals):
+                lines.append("            heals=%r," % (heals,))
             tail = []
             if s.get('aggregates'):
                 tail.append("aggregates=%r" % (s['aggregates'],))
@@ -1853,15 +2103,19 @@ def emit_module(by_class, spell_names, path, taken_by_class=None, ap_back=({}, {
                 tail.append("caster_states=%s" % json.dumps(s['caster_states'], sort_keys=True))
             if s.get('assumed_states'):
                 tail.append("assumed_states=%r" % (s['assumed_states'],))
+            if s.get('weapon_boost'):
+                tail.append("weapon_boost=%r" % (s['weapon_boost'],))
             lines.append("        )%s)," % (", " + ", ".join(tail) if tail else ""))
         lines.append("    ],")
-    lines.append("    'default': [],")
+    if 'default' not in by_class:
+        lines.append("    'default': [],")
     lines.append("}")
     lines.append("")
     lines.extend(render_damage_taken(taken_by_class))
     lines.extend(render_ap_back(ap_back))
     lines += ["", "TOUCH_STATES_WITHOUT_WEAPON = %r" % (tuple(sorted(barred)),)]
     lines += ["", "TOUCH_STATE_BUFFS = " + pprint.pformat(lent or {}, width=88)]
+    lines += ["", "TOUCH_ASSUMED_STATE_BOOSTS = " + pprint.pformat(worn or {}, width=88)]
     lines.append("")
     lines.append("TOUCH_SPELL_NAMES = " + json.dumps(spell_names, ensure_ascii=False, indent=1, sort_keys=True))
     Path(path).write_text("\n".join(lines) + "\n", encoding='utf-8')
@@ -1896,13 +2150,16 @@ def main(argv=None):
     taken_by_class = build_damage_taken(
         breeds, spells, spell_levels, bombs,
         {lang: text for lang, text in taken_text.items() if text}, by_class, barred)
-    spell_names = build_spell_names(by_class, spells_by_lang)
+    items = fetch_table(data_url, 'Items')
+    shared = {'default': weapon_boosts(spells, spell_levels) + common_spells(spells, spell_levels, items)}
+    spell_names = build_spell_names({**by_class, **shared}, spells_by_lang)
     fetched = {('Breeds', 'fr'): breeds, ('SpellLevels', 'fr'): spell_levels,
                ('SpellStates', 'fr'): states}
     fetched.update((('Spells', lang), table) for lang, table in spells_by_lang.items())
     ap_back = build_ap_back(key, data_url, fetched, bombs, by_class, taken_by_class)
-    emit_module(by_class, spell_names, module_out, taken_by_class, ap_back, barred,
-                build_state_buffs(breeds, spells, spell_levels, barred))
+    emit_module({**by_class, **shared}, spell_names, module_out, taken_by_class, ap_back, barred,
+                build_state_buffs(breeds, spells, spell_levels, barred),
+                assumed_state_boosts(breeds, spells, spell_levels))
 
     total = sum(len(v) for v in by_class.values())
     print(f"Wrote {total} damage spells across {len(by_class)} classes to {module_out}")
@@ -1917,7 +2174,10 @@ def main(argv=None):
         print("  classes with no damage spells: " + ", ".join(empty))
 
     if not args.skip_images:
-        by_class_spells = class_spells(breeds, spells)
+        by_class_spells = {**class_spells(breeds, spells),
+                           'default': [spells[str(spell_id)] for spell_id in
+                                       weapon_boost_ids(spells, spell_levels)
+                                       + common_spell_ids(spells, spell_levels, items)]}
         skip, dest_dir = (), SPELLS_STATIC
         if args.channel != touch_channels.DEFAULT_CHANNEL:
             reference = fetch_table(resolve_config()[0], 'Spells')

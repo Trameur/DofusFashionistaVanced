@@ -10500,7 +10500,7 @@
    ],
    "push": [
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     }
    ],
@@ -10785,7 +10785,7 @@
    ],
    "push": [
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     }
    ],
@@ -38907,11 +38907,7 @@
    "push": [
     {
      "cells": 2,
-     "damaging": true,
-     "needs": {
-      "present": true,
-      "state": 3531
-     }
+     "damaging": true
     }
    ],
    "range": [

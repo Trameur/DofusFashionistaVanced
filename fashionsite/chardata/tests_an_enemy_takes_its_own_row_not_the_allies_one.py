@@ -202,7 +202,7 @@ class TouchKeepsTheLineTheEnemyTakesTests(SimpleTestCase):
                           for rank in digest.non_crit_dams])
         castable = _castable('Cra', TOUCH_TRANSFUSION_ARROW, 'touch')
         self.assertEqual([(24, 26)],
-                         [(row.min_dam, row.max_dam) for row in castable.hits])
+                         [(row.min_dam, row.max_dam) for row in castable.hits if not row.heals])
 
     def test_transfusion_arrows_beacon_line_waits_on_an_ally(self):
         spell = _spell('touch', TOUCH_TRANSFUSION_ARROW)

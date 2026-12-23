@@ -358,7 +358,8 @@ class Spell:
                  spell_id=None, casting=None, conditional=None,
                  delayed=None, delayed_crit=None, stacks_on_recast=False, caster_states=None,
                  recast_needs_prey=False, waiting_buffs=None, counter=None,
-                 assumed_states=None, late_once=False, drawn_hits=None, held_hand=False):
+                 assumed_states=None, late_once=False, drawn_hits=None, held_hand=False,
+                 weapon_boost=None):
         self.name = name
         self.level_req = level_req
         self.effects = effects
@@ -391,8 +392,11 @@ class Spell:
         self.counter = counter
         # {'needs'/'forbids'/'gives'/'takes': [[state, ...] per spell level]}, the caster's states
         self.caster_states = caster_states or {}
-        # {state: {'spell_id', 'rows'}}: caster states these rows are counted in, put on by that spell
+        # {state: {'spell_id', 'rows', 'from_level'}}: caster states these rows are counted in, put on by that
+        # spell, which a character knows from that level
         self.assumed_states = assumed_states or {}
+        # {'type': weapon type name or None for any, 'turns': [per spell level]}: only a worn weapon of that type is raised
+        self.weapon_boost = weapon_boost
 
     def ap_cost(self, level_index=-1):
         """AP a cast costs at that spell level, or None if it is not known."""
@@ -653,9 +657,9 @@ DAMAGE_SPELLS = {
             [EARTH, FIRE, WATER, AIR],
             steals=[True, True, True, True],
         ), aggregates=[('Hit in one random element', [0]), ('', [1]), ('', [2]), ('', [3])], is_linked=(2, 'Perfidious Boomerang'), casting={'ap': [3, 3], 'cooldown': [3, 3], 'crit': [5, 5]}, spell_id=24007),
-        Spell('Weapon Skill', [1], Effects(
-            [['300']],
-            [['350']],
+        Spell('Weapon Skill', [30, 97, 164], Effects(
+            [['100', '200', '300']],
+            [['120', '240', '360']],
             ['buff_pow_weapon'],
         ), spell_id=3506),
         Spell('Ebony Dofus', [180], Effects(
@@ -1509,7 +1513,7 @@ DAMAGE_SPELLS = {
             [['10', '15']],
             None,
             ['buff_ch'],
-        ), casting={'ap': [2, 2], 'cooldown': [4, 4]}, spell_id=32469),
+        ), is_linked=(1, 'Sentinel'), casting={'ap': [2, 2], 'cooldown': [4, 4]}, spell_id=32469),
         Spell('Reprisal', [170], Effects(
             [],
             None,
@@ -1520,6 +1524,11 @@ DAMAGE_SPELLS = {
             None,
             [EARTH, FIRE, WATER, AIR],
         ), aggregates=[('Trap damage - Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], casting={'ap': [2], 'per_turn': [1]}, spell_id=32473, conditional={0: 'trap', 1: 'trap', 2: 'trap', 3: 'trap'}),
+        Spell('Sentinel', [200], Effects(
+            [['20']],
+            None,
+            ['buff_perrandam'],
+        ), is_linked=(2, 'Absolute Acuteness'), casting={'ap': [2], 'cooldown': [5]}, spell_id=32475),
         Spell('Evasive Arrow', [110, 177], Effects(
             [['13-15', '16-19']],
             [['16-18', '20-23']],
@@ -3025,11 +3034,6 @@ DAMAGE_SPELLS = {
  ('Stack 2', [2]),
  ('Stack 3', [3]),
  ('Stack 4', [4])], is_linked=(1, 'Periscope'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13858),
-        Spell('Evolution', [10, 77, 144], Effects(
-            [['40', '70', '100']],
-            None,
-            ['buff_pow'],
-        ), stacks=2, is_linked=(1, 'Hypertension'), casting={'ap': [1, 1, 1], 'per_turn': [1, 1, 1]}, spell_id=13832),
         Spell('Tide', [25, 92, 159], Effects(
             [['21-24', '27-31', '34-38']],
             [['26-29', '33-37', '41-46']],
@@ -3103,11 +3107,6 @@ DAMAGE_SPELLS = {
             [['29-33', '34-38']],
             [WATER],
         ), is_linked=(2, 'Sabotage'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=13870),
-        Spell('Hypertension', [120, 187], Effects(
-            [['150', '200']],
-            None,
-            ['buff_pow'],
-        ), is_linked=(2, 'Evolution'), casting={'ap': [2, 2], 'cooldown': [2, 2]}, spell_id=13868),
         Spell('Vapour', [135], Effects(
             [['29-33']],
             [['35-40']],
@@ -3820,24 +3819,24 @@ DAMAGE_SPELLS = {
             [['7-9', '10-12', '13-15']],
             [['10-12', '13-15', '16-18']],
             [FIRE],
-        ), is_linked=(1, 'Picada'), casting={'ap': [2, 2, 2], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=13425),
+        ), is_linked=(1, 'Picada'), casting={'ap': [2, 2, 2], 'per_turn': [4, 4, 4], 'per_target': [2, 2, 2], 'crit': [5, 5, 5]}, spell_id=13425, caster_states={'forbids': [[99], [99], [99]]}),
         Spell('Catalepsy', [1, 67, 133], Effects(
             [['13-15', '18-20', '23-25']],
             [['16-18', '22-24', '28-30']],
             [EARTH],
             steals=[True],
-        ), is_linked=(1, 'Apostasy'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13420),
+        ), is_linked=(1, 'Apostasy'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13420, caster_states={'needs': [[98], [98], [98]], 'forbids': [[99, 100], [99, 100], [99, 100]]}),
         Spell('Parafuso', [1, 68, 134], Effects(
             [['13-15', '17-19', '21-24']],
             [['16-18', '20-23', '25-29']],
             [WATER],
             steals=[True],
-        ), is_linked=(1, 'Martelo'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13391),
+        ), is_linked=(1, 'Martelo'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13391, caster_states={'needs': [[98], [98], [98]], 'forbids': [[99, 100], [99, 100], [99, 100]]}),
         Spell('Cavalcade', [1, 69, 136], Effects(
             [['23-25', '30-33', '38-42']],
             [['27-30', '36-39', '46-50']],
             [AIR],
-        ), is_linked=(1, 'Decoy'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13415),
+        ), is_linked=(1, 'Decoy'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13415, caster_states={'forbids': [[100], [100], [100]]}),
         Spell('Shove Off', [15, 82, 149], Effects(
             [['6-7', '7-8', '8-9'],
              ['6-7', '7-8', '8-9'],
@@ -3853,32 +3852,37 @@ DAMAGE_SPELLS = {
             [['14-16', '19-21', '23-26']],
             [['17-20', '22-25', '28-31']],
             [WATER],
-        ), is_linked=(1, 'Agular'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13422),
+        ), is_linked=(1, 'Agular'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [10, 10, 10]}, spell_id=13422, caster_states={'forbids': [[99], [99], [99]]}),
+        Spell('Psychopath Mask', [30, 97, 164], Effects(
+            [['7', '7', '10']],
+            None,
+            ['buff_permedam'],
+        ), is_linked=(1, 'Hysterical Mask'), casting={'ap': [1, 1, 1], 'cooldown': [2, 2, 2]}, spell_id=13388, caster_states={'forbids': [[0], [0], [0]], 'gives': [[99, 0], [99, 0], [99, 0]], 'takes': [[98, 100], [98, 100], [98, 100]]}),
         Spell('Furia', [35, 102, 169], Effects(
             [['21-23', '28-31', '35-39'], ['20', '30', '40']],
             [['25-28', '34-38', '42-47'], ['20', '30', '40']],
             [EARTH, 'buff_dam'],
-        ), is_linked=(1, 'Bocciara'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13394),
+        ), is_linked=(1, 'Bocciara'), casting={'ap': [3, 3, 3], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13394, caster_states={'needs': [[99], [99], [99]], 'forbids': [[98, 100], [98, 100], [98, 100]]}),
         Spell('Capering', [45, 112, 179], Effects(
             [['20-23', '26-29', '31-35']],
             [['24-27', '31-35', '37-42']],
             [AIR],
-        ), is_linked=(1, 'Purgatorio'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13395),
+        ), is_linked=(1, 'Purgatorio'), casting={'ap': [3, 3, 3], 'per_turn': [2, 2, 2], 'crit': [15, 15, 15]}, spell_id=13395, caster_states={'needs': [[99], [99], [99]], 'forbids': [[98, 100], [98, 100], [98, 100]]}),
         Spell('Inferno', [55, 122, 189], Effects(
             [['27-29', '36-39', '41-45'], ['100', '150', '200']],
             [['32-35', '43-47', '49-54'], ['100', '150', '200']],
             [FIRE, 'buff_pow'],
-        ), is_linked=(1, 'Distance'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13423),
+        ), is_linked=(1, 'Distance'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [25, 25, 25]}, spell_id=13423, caster_states={'needs': [[99], [99], [99]], 'forbids': [[98, 100], [98, 100], [98, 100]]}),
         Spell('Apathy', [65, 131, 198], Effects(
             [['23-26', '28-31', '31-35']],
             [['28-31', '33-37', '37-42']],
             [EARTH],
-        ), is_linked=(1, 'Retention'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [20, 20, 20]}, spell_id=13393),
+        ), is_linked=(1, 'Retention'), casting={'ap': [4, 4, 4], 'per_turn': [3, 3, 3], 'per_target': [2, 2, 2], 'crit': [20, 20, 20]}, spell_id=13393, caster_states={'needs': [[100], [100], [100]], 'forbids': [[98, 99], [98, 99], [98, 99]]}),
         Spell('Boliche', [70, 137], Effects(
             [['23-25', '29-32']],
             [['27-30', '35-38']],
             [WATER],
-        ), is_linked=(1, 'Ronda'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [25, 25]}, spell_id=13396),
+        ), is_linked=(1, 'Ronda'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [25, 25]}, spell_id=13396, caster_states={'forbids': [[100], [100]]}),
         Spell('Carnavalo', [90, 157], Effects(
             [['19-23', '24-28'],
              ['19-23', '24-28'],
@@ -3901,7 +3905,7 @@ DAMAGE_SPELLS = {
  ('', [1]),
  ('', [2]),
  ('', [3]),
- ('Hit in best element', [4]),
+ ('State 99 - Hit in best element', [4]),
  ('', [5]),
  ('', [6]),
  ('', [7])], casting={'ap': [3, 3], 'cooldown': [5, 5], 'crit': [15, 15]}, spell_id=18651),
@@ -3909,59 +3913,64 @@ DAMAGE_SPELLS = {
             [['20-22', '25-28']],
             [['23-26', '30-33']],
             [AIR],
-        ), is_linked=(2, 'Brincaderia'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13405),
+        ), is_linked=(2, 'Brincaderia'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13405, caster_states={'needs': [[100], [100]], 'forbids': [[98, 99], [98, 99]]}),
         Spell('Apostasy', [100, 167], Effects(
             [['22-24', '27-30']],
             [['26-29', '32-36']],
             [FIRE],
-        ), is_linked=(2, 'Catalepsy'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13421),
+        ), is_linked=(2, 'Catalepsy'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13421, caster_states={'needs': [[100], [100]], 'forbids': [[98, 99], [98, 99]]}),
         Spell('Martelo', [105, 172], Effects(
             [['20-22', '22-25']],
             [['24-27', '26-30']],
             [EARTH],
-        ), is_linked=(2, 'Parafuso'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=13389),
+        ), is_linked=(2, 'Parafuso'), casting={'ap': [3, 3], 'per_turn': [2, 2], 'crit': [10, 10]}, spell_id=13389, caster_states={'forbids': [[99], [99]]}),
         Spell('Decoy', [110, 177], Effects(
             [['20-23', '24-28']],
             [['24-28', '29-33']],
             [FIRE],
             steals=[True],
-        ), is_linked=(2, 'Cavalcade'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13408),
+        ), is_linked=(2, 'Cavalcade'), casting={'ap': [3, 3], 'per_turn': [3, 3], 'per_target': [2, 2], 'crit': [15, 15]}, spell_id=13408, caster_states={'needs': [[98], [98]], 'forbids': [[99, 100], [99, 100]]}),
+        Spell('Poltroon Mask', [130, 197], Effects(
+            [['7', '10']],
+            None,
+            ['buff_perrandam'],
+        ), casting={'ap': [1, 1], 'cooldown': [2, 2]}, spell_id=13406, caster_states={'forbids': [[0], [0]], 'gives': [[100, 0], [100, 0]], 'takes': [[98, 99], [98, 99]]}),
         Spell('Agular', [135], Effects(
             [['30-34']],
             [['36-41']],
             [AIR],
-        ), is_linked=(2, 'Ponteira'), casting={'ap': [4], 'per_turn': [2], 'crit': [15]}, spell_id=13407),
+        ), is_linked=(2, 'Ponteira'), casting={'ap': [4], 'per_turn': [2], 'crit': [15]}, spell_id=13407, caster_states={'forbids': [[99]]}),
         Spell('Hysterical Mask', [140], Effects(
             [['80']],
             None,
             ['buff_pshdam'],
-        ), casting={'ap': [1], 'cooldown': [2]}, spell_id=13414),
+        ), is_linked=(2, 'Psychopath Mask'), casting={'ap': [1], 'cooldown': [2]}, spell_id=13414, caster_states={'forbids': [[0]], 'gives': [[99, 0]], 'takes': [[98, 100]]}),
         Spell('Bocciara', [145], Effects(
             [['19-22'], ['80']],
             [['23-26'], ['80']],
             [WATER, 'buff_pshdam'],
-        ), is_linked=(2, 'Furia'), casting={'ap': [2], 'per_turn': [3], 'per_target': [2], 'crit': [10]}, spell_id=13419),
+        ), is_linked=(2, 'Furia'), casting={'ap': [2], 'per_turn': [3], 'per_target': [2], 'crit': [10]}, spell_id=13419, caster_states={'needs': [[99]], 'forbids': [[98, 100]]}),
         Spell('Purgatorio', [155], Effects(
             [['32-36']],
             [['38-43']],
             [FIRE],
-        ), is_linked=(2, 'Capering'), casting={'ap': [3], 'per_turn': [1], 'crit': [20]}, spell_id=14682),
+        ), is_linked=(2, 'Capering'), casting={'ap': [3], 'per_turn': [1], 'crit': [20]}, spell_id=14682, caster_states={'forbids': [[100]]}),
         Spell('Distance', [165], Effects(
             [['28-30']],
             [['33-36']],
             [WATER],
-        ), is_linked=(2, 'Inferno'), casting={'ap': [3], 'per_turn': [2], 'crit': [15]}, spell_id=13392),
+        ), is_linked=(2, 'Inferno'), casting={'ap': [3], 'per_turn': [2], 'crit': [15]}, spell_id=13392, caster_states={'needs': [[100]], 'forbids': [[98, 99]]}),
         Spell('Retention', [175], Effects(
             [['27-31']],
             [['33-37']],
             [AIR],
             steals=[True],
-        ), is_linked=(2, 'Apathy'), casting={'ap': [3], 'per_turn': [3], 'per_target': [2], 'crit': [15]}, spell_id=13390),
+        ), is_linked=(2, 'Apathy'), casting={'ap': [3], 'per_turn': [3], 'per_target': [2], 'crit': [15]}, spell_id=13390, caster_states={'needs': [[98]], 'forbids': [[99, 100]]}),
         Spell('Ronda', [180], Effects(
             [['38-42']],
             [['46-50']],
             [EARTH],
-        ), is_linked=(2, 'Boliche'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=14681),
+        ), is_linked=(2, 'Boliche'), casting={'ap': [4], 'per_turn': [1], 'crit': [15]}, spell_id=14681, caster_states={'forbids': [[100]]}),
         Spell('Masquerade', [185], Effects(
             [],
             None,
@@ -3971,7 +3980,7 @@ DAMAGE_SPELLS = {
             [['250']],
             None,
             ['buff_pow'],
-        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13426),
+        ), casting={'ap': [2], 'cooldown': [3]}, spell_id=13426, caster_states={'needs': [[99]], 'forbids': [[98, 100]]}),
     ],
     'Osamodas': [
         Spell('Crobak Call', [1, 66, 132], Effects(
@@ -4045,9 +4054,9 @@ DAMAGE_SPELLS = {
             [EARTH, FIRE, WATER, AIR],
         ), aggregates=[('Hit in best element', [0]), ('', [1]), ('', [2]), ('', [3])], is_linked=(1, 'Swift Whip'), casting={'ap': [2, 2, 2], 'per_turn': [2, 2, 2], 'per_target': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=31125),
         Spell('Fangs of Boowolf', [95, 162], Effects(
-            [['36-38', '39-43']],
-            [['39-41', '45-50']],
-            [EARTH],
+            [['36-38', '39-43'], ['5', '5']],
+            [['39-41', '45-50'], ['5', '5']],
+            [EARTH, 'buff_permedam'],
         ), is_linked=(2, 'Crobak Call'), casting={'ap': [4, 4], 'per_turn': [1, 1], 'crit': [20, 20]}, spell_id=31113),
         Spell('Plucking', [100, 167], Effects(
             [['33-35', '37-40']],
@@ -4364,7 +4373,7 @@ DAMAGE_SPELLS = {
              ['21-24', '27-31', '34-38']],
             [EARTH, EARTH, EARTH, EARTH],
             heals=[True, True, False, False],
-        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Alcoshu'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12811),
+        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Alcoshu'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12811, caster_states={'needs': [[3], [3], [3]], 'takes': [[3], [3], [3]]}),
         Spell('Pandilongation', [25, 92, 159], Effects(
             [['18-20', '23-25', '28-31'],
              ['18-20', '23-25', '28-31'],
@@ -4376,7 +4385,7 @@ DAMAGE_SPELLS = {
              ['21-23', '27-30', '34-37']],
             [FIRE, FIRE, FIRE, FIRE],
             heals=[True, True, False, False],
-        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Liqueur'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12793),
+        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Liqueur'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12793, caster_states={'needs': [[3], [3], [3]], 'takes': [[3], [3], [3]]}),
         Spell('Inebriation', [30, 97, 164], Effects(
             [['4-6', '6-8', '8-10'],
              ['4-6', '6-8', '8-10'],
@@ -4397,7 +4406,7 @@ DAMAGE_SPELLS = {
              ['25-28', '32-36', '40-44']],
             [AIR, AIR, AIR, AIR],
             heals=[True, True, False, False],
-        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Absinthe'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12788),
+        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Absinthe'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [10, 10, 10]}, spell_id=12788, caster_states={'needs': [[3], [3], [3]], 'takes': [[3], [3], [3]]}),
         Spell('Brandy', [45, 112, 179], Effects(
             [['16-18', '22-24', '26-29'],
              ['16-18', '22-24', '26-29'],
@@ -4409,7 +4418,7 @@ DAMAGE_SPELLS = {
              ['20-22', '26-28', '31-35']],
             [WATER, WATER, WATER, WATER],
             heals=[True, True, False, False],
-        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Filthipint'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [15, 15, 15]}, spell_id=12808),
+        ), aggregates=[('', [0]), ('', [2])], is_linked=(1, 'Filthipint'), casting={'ap': [2, 2, 2], 'per_turn': [1, 1, 1], 'crit': [15, 15, 15]}, spell_id=12808, caster_states={'needs': [[3], [3], [3]], 'takes': [[3], [3], [3]]}),
         Spell('Eviction', [60, 127, 194], Effects(
             [['11-13', '13-15', '15-17'], ['11-13', '13-15', '15-17']],
             [['14-16', '16-18', '19-21'], ['14-16', '16-18', '19-21']],
@@ -4516,7 +4525,7 @@ DAMAGE_SPELLS = {
             [['29-34'], ['29-34'], ['29-34'], ['29-34'], ['29-34'], ['29-34']],
             [WATER, WATER, WATER, WATER, WATER, WATER],
             heals=[True, False, True, False, True, False],
-        ), aggregates=[('', [0]), ('', [1])], is_linked=(2, 'Nausea'), casting={'ap': [2], 'per_turn': [1], 'crit': [15]}, spell_id=12823),
+        ), aggregates=[('', [0]), ('', [1])], is_linked=(2, 'Nausea'), casting={'ap': [2], 'per_turn': [1], 'crit': [15]}, spell_id=12823, caster_states={'needs': [[3]], 'takes': [[3]]}),
         Spell('Pandjiu', [190], Effects(
             [['28-32']],
             [['34-38']],
@@ -4530,11 +4539,7 @@ DAMAGE_SPELLS = {
  ('', [1]),
  ('', [2]),
  ('', [3]),
- ('', [4]),
- ('', [5]),
- ('', [6]),
- ('', [7]),
- ('', [8])], casting={'ap': [5], 'cooldown': [5], 'crit': [5]}, spell_id=24039),
+ ('State 498', [4, 5, 6, 7, 8])], casting={'ap': [5], 'cooldown': [5], 'crit': [5]}, spell_id=24039),
     ],
     'Rogue': [
         Spell('Explobomb', [1, 66, 132], Effects(
@@ -5970,11 +5975,6 @@ AP_BACK = {
                      'levels': [75, 142],
                      'casting': {'ap': [1, 1], 'per_turn': [2, 2]}},
                     {'spell_id': 13724, 'name': 'Runic Overcharge', 'steps': [4, 4]},
-                    {'spell_id': 13695,
-                     'name': 'Propagation',
-                     'steps': [4, 4],
-                     'levels': [85, 152],
-                     'casting': {'ap': [1, 1], 'per_turn': [2, 2], 'per_target': [1, 1]}},
                     {'spell_id': 32033, 'name': 'Supernova', 'steps': [4, 4]},
                     {'spell_id': 13711, 'name': 'Cataract', 'steps': [8, 8]},
                     {'spell_id': 13708, 'name': 'Celestial Wave', 'steps': [9, 9]},
@@ -6034,27 +6034,28 @@ AP_BACK = {
                      'name': 'Intrepid Mask',
                      'steps': [0, 0, 0],
                      'levels': [5, 72, 139],
-                     'casting': {'ap': [1, 1, 1], 'cooldown': [2, 2, 2]}},
+                     'casting': {'ap': [1, 1, 1], 'cooldown': [2, 2, 2]},
+                     'caster_states': {'forbids': [[0], [0], [0]],
+                                       'gives': [[98, 0], [98, 0], [98, 0]],
+                                       'takes': [[99, 100], [99, 100], [99, 100]]}},
                     {'spell_id': 13387,
                      'name': 'Coward Mask',
                      'steps': [1, 1, 1],
                      'levels': [20, 87, 154],
-                     'casting': {'ap': [1, 1, 1], 'cooldown': [2, 2, 2]}},
-                    {'spell_id': 13388,
-                     'name': 'Psychopath Mask',
-                     'steps': [1, 1, 1],
-                     'levels': [30, 97, 164],
-                     'casting': {'ap': [1, 1, 1], 'cooldown': [2, 2, 2]}},
+                     'casting': {'ap': [1, 1, 1], 'cooldown': [2, 2, 2]},
+                     'caster_states': {'forbids': [[0], [0], [0]],
+                                       'gives': [[100, 0], [100, 0], [100, 0]],
+                                       'takes': [[98, 99], [98, 99], [98, 99]]}},
+                    {'spell_id': 13388, 'name': 'Psychopath Mask', 'steps': [1, 1, 1]},
                     {'spell_id': 13409,
                      'name': 'Tireless Mask',
                      'steps': [2, 2],
                      'levels': [115, 182],
-                     'casting': {'ap': [1, 1], 'cooldown': [2, 2]}},
-                    {'spell_id': 13406,
-                     'name': 'Poltroon Mask',
-                     'steps': [1, 1],
-                     'levels': [130, 197],
-                     'casting': {'ap': [1, 1], 'cooldown': [2, 2]}},
+                     'casting': {'ap': [1, 1], 'cooldown': [2, 2]},
+                     'caster_states': {'forbids': [[0], [0]],
+                                       'gives': [[98, 0], [98, 0]],
+                                       'takes': [[99, 100], [99, 100]]}},
+                    {'spell_id': 13406, 'name': 'Poltroon Mask', 'steps': [1, 1]},
                     {'spell_id': 13414, 'name': 'Hysterical Mask', 'steps': [1]}]},
     'Osamodas':
         {'states': [[], ['unknown']],
@@ -6127,8 +6128,6 @@ AP_BACK_NOT_COUNTED = {
          {'spell_id': 13871, 'name': 'Rescue', 'why': ['condition']}],
     'Osamodas':
         [{'spell_id': 31141, 'name': 'Bestial Pact', 'why': ['condition']}],
-    'Pandawa':
-        [{'spell_id': 12804, 'name': 'Blow-Out', 'why': ['state']}],
     'Rogue':
         [{'spell_id': 13432, 'name': 'Detonator', 'why': ['condition']},
          {'spell_id': 13470, 'name': 'Fuze', 'why': ['condition']}],
@@ -6159,7 +6158,6 @@ AP_BACK_STATES_UNSURE = {
         [{'spell_id': 13670, 'name': 'Runification', 'states': {'trigger': [290, 291, 292, 293]}},
          {'spell_id': 13682, 'name': 'Elemental Shield', 'states': {'trigger': [290, 291, 292, 293]}},
          {'spell_id': 13724, 'name': 'Runic Overcharge', 'states': {'trigger': [290, 291, 292, 293]}},
-         {'spell_id': 13695, 'name': 'Propagation', 'states': {'condition': [290, 291, 292, 293]}},
          {'spell_id': 32033, 'name': 'Supernova', 'states': {'trigger': [6671, 6672, 6673, 6674]}},
          {'spell_id': 13710, 'name': 'Manifestation', 'states': {'trigger': [290, 291, 292, 293]}},
          {'spell_id': 13728, 'name': 'Runic Repulsion', 'states': {'trigger': [290, 291, 292, 293]}},
@@ -6227,6 +6225,31 @@ CASTER_GAUGES = {
                     'name': 'Doggedness',
                     'levels': [195],
                     'casting': {'ap': [2], 'cooldown': [2]}}]},
+    'Pandawa':
+        {'reads': 'drink',
+         'final': [(0, 0)],
+         'states': [[3531], [498], [3531, 3577]],
+         'steps': {1: [1, 1, 1], 2: [0, 2, 2], 3: [1, 2, 1]},
+         'moves': {12786: [1, 1],
+                   12803: [2, 2, 2],
+                   12804: [3, 3, 3],
+                   12809: [1],
+                   12820: [1],
+                   12821: [1],
+                   14307: [1, 1]},
+         'bars': {12787: [[1], [1], [1]], 12805: [[0, 2], [0, 2]]},
+         'weapon_bars': [],
+         'ranges': {},
+         'gives_ap': {12804: [[0, 1, 0], [0, 1, 0], [0, 1, 0]]},
+         'casts': [{'spell_id': 12787,
+                    'name': 'Karcham',
+                    'levels': [10, 77, 144],
+                    'casting': {'ap': [1, 1, 1], 'per_turn': [4, 4, 4], 'per_target': [1, 1, 1]},
+                    'caster_states': {'gives': [[3], [3], [3]], 'forbids': [[3], [3], [3]]}},
+                   {'spell_id': 12804,
+                    'name': 'Blow-Out',
+                    'levels': [5, 72, 139],
+                    'casting': {'ap': [1, 1, 1], 'per_turn': [4, 5, 6]}}]},
     'Sacrier':
         {'reads': 'life',
          'final': [(100, 0), (90, 1), (80, 3), (70, 5), (60, 9), (50, 14), (40, 19), (30, 23), (20, 26),
@@ -6522,8 +6545,6 @@ ELEMENTAL_STATES = {
                    13682: [[[-1, []], [-1, []], [-1, []], [-1, []], [-1, []]],
                            [[-1, []], [-1, []], [-1, []], [-1, []], [-1, []]]],
                    13684: [[[-1, []], [-1, []], [-1, []], [-1, []], [-1, []]]],
-                   13695: [[[-1, []], [-1, []], [-1, []], [-1, []], [-1, []]],
-                           [[-1, []], [-1, []], [-1, []], [-1, []], [-1, []]]],
                    13696: [[[0, []], [0, []], [0, []], [0, []], [0, []]],
                            [[0, []], [0, []], [0, []], [0, []], [0, []]]],
                    13697: [[[0, []], [0, []], [0, []], [0, []], [0, []]]],
@@ -6762,6 +6783,10 @@ def raised_by_percent(base, percent):
 FLAT_WEAPON_HEAL_VERSIONS = ('dofus3', 'beta')
 
 
+# Percent a Retro weapon mastery adds to the base damage of the weapon, before the characteristics
+WEAPON_BASE_BOOST = 'basewea'
+
+
 def calculate_damage(base_damage, char_stats, critical_hit, is_spell, game_version=None):
     damage_instances = []
     for dam in base_damage:
@@ -6780,9 +6805,12 @@ def calculate_damage(base_damage, char_stats, critical_hit, is_spell, game_versi
         else:
             # Heals: no Power or damage bonus. % spell damage on heals is unconfirmed
             element_dam = char_stats['heals']
-        minimum_damage = max(raised_by_percent(dam.min_dam, element_val)
+        least, most = dam.min_dam, dam.max_dam
+        if not is_spell and not dam.heals and char_stats.get(WEAPON_BASE_BOOST):
+            least, most = (raised_by_percent(base, char_stats[WEAPON_BASE_BOOST]) for base in (least, most))
+        minimum_damage = max(raised_by_percent(least, element_val)
                              + element_dam, 0)
-        maximum_damage = max(raised_by_percent(dam.max_dam, element_val)
+        maximum_damage = max(raised_by_percent(most, element_val)
                              + element_dam, 0)
         if is_spell:
             minimum_damage = minimum_damage * (100 + char_stats['perspedam'])/100

@@ -54,7 +54,7 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
         self.assertEqual([('Trap damage', [0])], trap.aggregates)
         self.assertEqual({0: 'trap'}, trap.conditional)
         self.assertEqual({}, trap.delayed)
-        self.assertEqual({'ap': [2, 2, 2, 2, 2, 2], 'per_target': [1, 2, 3, 4, 5, 6]},
+        self.assertEqual({'ap': [2, 2, 2, 2, 2, 2], 'per_turn': [1, 2, 3, 4, 5, 6]},
                          trap.casting)
 
     def test_a_trap_whose_child_cannot_crit_repeats_its_line_as_every_retro_row_does(self):
@@ -110,7 +110,7 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
             ('Feca', 10): ({}, {0: 'turn_begin'}),
             ('Feca', 17): ({}, {0: 'turn_begin'}),
             ('Sram', 65): ({0: 'trap'}, {}),
-            ('Sram', 71): ({0: 'trap'}, {}),
+            ('Sram', 71): ({0: 'trap_then_later_turn'}, {}),
             ('Sram', 79): ({0: 'trap'}, {}),
             ('Sram', 80): ({0: 'trap'}, {}),
         }, placed)

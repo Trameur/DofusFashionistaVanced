@@ -1,25 +1,33 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What a class reads on its own caster through a turn, from the client's rows: the Sacrier's Suffering and the Ouginak's Rage."""
+"""What a class reads on its own caster through a turn, from the client's rows: the Sacrier's Suffering, the Ouginak's Rage and the Pandawa's drunkenness."""
 from __future__ import annotations
 
 import re
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
-LIFE, RAGE = "life", "rage"
+try:
+    from .generate_defense_spells import GIVES_AP, criterion_states
+except ImportError:
+    from generate_defense_spells import GIVES_AP, criterion_states
+
+LIFE, RAGE, DRINK = "life", "rage", "drink"
 # {class: (what is read, the spell setting its levels)}
 GAUGES_BY_VERSION: Dict[str, Dict[str, Tuple[str, int]]] = {
-    version: {"Sacrier": (LIFE, 14087), "Ouginak": (RAGE, 13745)} for version in ("dofus3", "beta")}
+    version: {"Sacrier": (LIFE, 14087), "Ouginak": (RAGE, 13745), "Pandawa": (DRINK, 24247)} for version in ("dofus3", "beta")}
 # (the card of the beast form, what it says of the weapon)
 NO_WEAPON_CARD = (23988, "et de son arme")
+SOBER, CARRYING = 3531, 3
 
 FINAL_DAMAGE, SPELL_DAMAGE, LOSES_LIFE = 1171, 2812, 1048
 GIVES_STATE, REMOVES_STATE, LONGEST_RANGE = 950, 951, 2905
 RUNS_A_SPELL = frozenset((792, 1160))
+PICKS_UP, THROWS = 50, 51
 CLIENT_ONLY_FLAG = 16
 CHILD_DEPTH = 3
 LIFE_GATE = re.compile(r"^([vV])(\d+)$")
 STATE_GATE = re.compile(r"^\*?([eE])(\d+)$")
 STATE_TEST = re.compile(r"^HS([=!])(\d+)$")
+WHEN_A_STATE_ENDS = re.compile(r"^EOFF(\d+)$")
 
 
 def _value(effect: Mapping[str, Any]) -> int:
@@ -185,6 +193,123 @@ def _values_without_weapon(values: Sequence[FrozenSet[int]], by_id) -> List[int]
     return [value for value, states in enumerate(values) if states & given]
 
 
+def _drink(spell: Mapping[str, Any], by_id) -> List[FrozenSet[int]]:
+    """States of a caster sober, drunk, and sober after being drunk this turn, from the spell marking the last."""
+    row, = spell["levels"][0]["effects"]
+    drunk = WHEN_A_STATE_ENDS.match(str(row.get("triggers") or ""))
+    mark = [effect["value"] for effect in _now(_run(row, by_id)) if effect.get("effect_id") == GIVES_STATE]
+    if not drunk or len(mark) != 1:
+        raise SystemExit("spell %s: the mark a drunk caster leaves is not read" % spell["ankama_id"])
+    return [frozenset((SOBER,)), frozenset((int(drunk.group(1)),)), frozenset((SOBER, mark[0]))]
+
+
+def _held_after(level: Mapping[str, Any], held: FrozenSet[int], by_id, depth=0) -> FrozenSet[int]:
+    """The states a cast leaves on a caster in these ones, every mask read before any row lands."""
+    given: Set[int] = set()
+    taken: Set[int] = set()
+    for effect in _now(level):
+        if not _on_the_caster(effect) or any((state in held) != asked for asked, state in _state_gates(effect)):
+            continue
+        if effect.get("effect_id") == GIVES_STATE:
+            given.add(effect["value"])
+        elif effect.get("effect_id") == REMOVES_STATE:
+            taken.add(effect["value"])
+        elif depth < CHILD_DEPTH and _run(effect, by_id) is not None:
+            after = _held_after(_run(effect, by_id), held, by_id, depth + 1)
+            given |= after - held
+            taken |= held - after
+    return frozenset((held - taken) | given)
+
+
+def _drink_moved(spell: Mapping[str, Any], values: Sequence[FrozenSet[int]], by_id) -> List[List[int]]:
+    """[[value after a cast at each value] of each rank]."""
+    sober, drunk, sobered = values
+    return [[1 if after & drunk else 2 if held & drunk or held == sobered else 0
+             for held in values for after in [_held_after(level, held, by_id) & (sober | drunk)]]
+            for level in spell.get("levels") or []]
+
+
+def _ap_given(spell: Mapping[str, Any], values: Sequence[FrozenSet[int]]) -> List[List[int]]:
+    """[[AP a cast at each value gives its caster at once] of each rank]."""
+    return [[sum(_value(effect) for effect in _now(level) if effect.get("effect_id") in GIVES_AP
+                 and _on_the_caster(effect)
+                 and all((state in held) == asked for asked, state in _state_gates(effect)))
+             for held in values] for level in spell.get("levels") or []]
+
+
+def _drink_barred(spell: Mapping[str, Any], values: Sequence[FrozenSet[int]]) -> List[List[int]]:
+    """The values each rank is never cast at: a choice asking for a carried target is the throw, not the pick up."""
+    told = frozenset().union(*values)
+    out = []
+    for level in spell.get("levels") or []:
+        choices = criterion_states(level.get("states_criterion"))
+        if choices is None:
+            raise SystemExit("spell %s: the condition %r is not read"
+                             % (spell["ankama_id"], level.get("states_criterion")))
+        if len(choices) > 1:
+            choices = [choice for choice in choices if CARRYING not in choice[0]]
+        out.append([value for value, states in enumerate(values)
+                    if not any(needs & told <= states and not forbids & states for needs, forbids in choices)])
+    return out
+
+
+def _runs_at_once(spell: Mapping[str, Any], effect_id: int) -> bool:
+    return all(any(effect.get("effect_id") == effect_id for effect in _now(level)) for level in spell["levels"])
+
+
+def carrying(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]]]]:
+    """What a cast asks and leaves of the state of carrying a target, as Spell.caster_states, None for a cast that reads none."""
+    ranks = [[CARRYING]] * len(spell["levels"])
+    if _runs_at_once(spell, PICKS_UP):
+        return {"gives": ranks, "forbids": ranks}
+    asked = [criterion_states(level.get("states_criterion")) or [] for level in spell["levels"]]
+    if _runs_at_once(spell, THROWS) and all(
+            choices and all(CARRYING in needs for needs, _forbids in choices) for choices in asked):
+        return {"needs": ranks, "takes": ranks}
+    return None
+
+
+def _drinking(spell: Mapping[str, Any], book: Sequence[Any], known: Set[Any], by_id) -> Tuple[Dict[str, Any], Set[Any]]:
+    """(the gauge, the spells outside the damage tables whose cast moves it or picks a target up)."""
+    values = _drink(spell, by_id)
+    moves, idle = {}, list(range(len(values)))
+    barring = {state for spell_id in book for level in by_id[spell_id]["levels"]
+               for _needs, forbids in criterion_states(level.get("states_criterion")) or [] for state in forbids}
+    helpers: Dict[Any, Tuple[int, int, Any]] = {}
+    for spell_id in book:
+        after = _drink_moved(by_id[spell_id], values, by_id)
+        level = by_id[spell_id]["levels"][-1]
+        lifts = _runs_at_once(by_id[spell_id], PICKS_UP)
+        if spell_id not in known:
+            given = {state for held in values for state in _held_after(level, held, by_id) - held}
+            if given & barring - frozenset().union(*values) or (after[-1] == idle and not lifts):
+                continue
+            kind = "lift" if lifts else "move"
+            cost = (level["ap_cost"], by_id[spell_id]["level_requirements"][0], spell_id)
+            if kind == "move" and not all(after[-1][value] != value for value in (0, 1)):
+                continue
+            helpers[kind] = min(helpers.get(kind, cost), cost)
+        if any(found != idle for found in after):
+            moves[spell_id] = after
+    added = {spell_id for _cost, _level, spell_id in helpers.values()}
+    cast = [spell_id for spell_id in book if spell_id in known | added]
+    numbers: Dict[Tuple[int, ...], int] = {}
+    for spell_id in cast:
+        for after in moves.get(spell_id) or []:
+            if after != idle:
+                numbers.setdefault(tuple(after), len(numbers) + 1)
+    table = {"reads": DRINK, "final": [(0, 0)], "states": [sorted(states) for states in values],
+             "steps": {number: list(after) for after, number in numbers.items()},
+             "moves": {spell_id: [numbers.get(tuple(after), 0) for after in moves[spell_id]]
+                       for spell_id in cast if spell_id in moves},
+             "bars": {spell_id: barred for spell_id in cast
+                      for barred in [_drink_barred(by_id[spell_id], values)] if any(barred)},
+             "weapon_bars": [], "ranges": {},
+             "gives_ap": {spell_id: given for spell_id in cast if spell_id in moves
+                          for given in [_ap_given(by_id[spell_id], values)] if any(map(any, given))}}
+    return table, added
+
+
 def _cast_entry(spell: Mapping[str, Any], casting) -> Dict[str, Any]:
     """A spell outside DAMAGE_SPELLS, with the % spell damage it gives its caster."""
     entry = {"spell_id": spell["ankama_id"], "name": spell["name_en"],
@@ -195,6 +320,8 @@ def _cast_entry(spell: Mapping[str, Any], casting) -> Dict[str, Any]:
               for level in spell["levels"]]
     if any(raised):
         entry["perspedam"] = raised
+    if _runs_at_once(spell, PICKS_UP):
+        entry["caster_states"] = carrying(spell)
     return entry
 
 
@@ -215,6 +342,8 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
                      if any(lost)}
             table = {"reads": kind, "final": _suffering(by_id[gauge_id], by_id), "loses": costs}
             moving = set(costs)
+        elif kind == DRINK:
+            table, moving = _drinking(by_id[gauge_id], book, known, by_id)
         else:
             values, finals, steps, ranges = _rage(by_id[gauge_id], by_id)
             moved = {spell_id: grades for spell_id in book

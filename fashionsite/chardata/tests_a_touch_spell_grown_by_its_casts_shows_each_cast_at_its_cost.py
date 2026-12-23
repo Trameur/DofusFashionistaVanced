@@ -17,7 +17,7 @@ STACKS = ('Occasionne des dommages Terre. Les dommages sont augmentés après ch
           '(cumul maximum de 2).')
 LABEL = {'en': 'on its cast once 2 earlier casts stack their boost',
          'fr': 'lors de son lancer une fois que 2 lancers précédents cumulent leur bonus',
-         'es': 'en su lanzamiento una vez que 2 lanzamientos anteriores acumulan su bonificación',
+         'es': 'en su lanzamiento una vez que 2 lanzamientos anteriores acumulan su bonus',
          'pt': 'no seu lançamento quando 2 lançamentos anteriores acumulam seu bônus',
          'de': 'beim Wirken, sobald sich der Bonus von 2 früheren Einsätzen stapelt'}
 WITHIN_3_TURNS = {'en': 'on its casts over the next 3 turns', 'fr': 'lors de ses lancers des 3 tours suivants'}

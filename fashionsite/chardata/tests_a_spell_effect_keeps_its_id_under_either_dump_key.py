@@ -126,8 +126,10 @@ class TheSpellTransformReadsEitherKeyTests(_TempRoot):
 
 class TheDuplicateFinderReadsEitherKeyTests(_TempRoot):
 
-    def _found(self):
+    def _found(self, listed=None):
         output = self.root / 'duplicated.json'
+        if listed is not None:
+            output.write_text(json.dumps(listed), encoding='utf-8')
         done = subprocess.run(
             [sys.executable, '-m', 'itemscraper.find_duplicated_damage_rows',
              '--raw-root', str(self.root), '--output', str(output)],
@@ -141,6 +143,13 @@ class TheDuplicateFinderReadsEitherKeyTests(_TempRoot):
         _dump(self.root, '3.7.1.0', 'actionId',
               effects=[AIR_HIT, dict(AIR_HIT, effectUid=9)] + EFFECTS[1:])
         self.assertEqual({str(GUST): {'kept': 1, 'seen': '3.7.0.0 -> 3.7.1.0'}}, self._found())
+
+    def test_a_spell_found_in_dumps_no_longer_on_the_disk_stays_listed(self):
+        _dump(self.root, '3.7.0.0', 'effectId')
+        _dump(self.root, '3.7.1.0', 'actionId')
+        gone = {'kept': 1, 'seen': '2.73.3.14 -> 3.7.0.0'}
+        settled = {'kept': 1, 'seen': '3.7.0.0 -> 3.7.1.0'}
+        self.assertEqual({'13800': gone}, self._found({'13800': gone, str(GUST): settled}))
 
     def test_a_steal_the_next_dump_makes_damage_is_no_copy(self):
         steal = _instance(AIR_STEAL, 13, 18, element=4, uid=9)

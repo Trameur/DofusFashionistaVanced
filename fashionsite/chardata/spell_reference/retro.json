@@ -182,7 +182,7 @@
     "fr": "Flèche Explosive",
     "pt": "Flecha Explosiva"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -257,7 +257,7 @@
     "fr": "Flèche Ralentissante",
     "pt": "Flecha de Desaceleração"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -332,7 +332,7 @@
     "fr": "Flèche Absorbante",
     "pt": "Flecha Absorvente"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -407,7 +407,7 @@
     "fr": "Flèche Destructrice",
     "pt": "Flecha Destrutiva"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -482,7 +482,7 @@
     "fr": "Flèche Persécutrice",
     "pt": "Olho de Lince"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -557,7 +557,7 @@
     "fr": "Flèche Cinglante",
     "pt": "Flecha Cegante"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -632,7 +632,7 @@
     "fr": "Flèche Harcelante",
     "pt": "Flecha da Moléstia"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -857,7 +857,7 @@
     "fr": "Flèche d'Immobilisation",
     "pt": "Flecha de Imobilização"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -1232,7 +1232,7 @@
     "fr": "Flèche Enflammée",
     "pt": "Flecha Chama"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -1307,7 +1307,7 @@
     "fr": "Flèche Glacée",
     "pt": "Flecha de Gelo"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -1382,7 +1382,7 @@
     "fr": "Flèche Magique",
     "pt": "Flecha Mágica"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -1457,7 +1457,7 @@
     "fr": "Flèche Empoisonnée",
     "pt": "Flecha Envenenada"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -1532,7 +1532,7 @@
     "fr": "Flèche de Recul",
     "pt": "Flecha de Recuo"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -1564,6 +1564,73 @@
     [
      1,
      8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "description": {
+    "de": "Wirft Verbündete oder Gegner mehrere Felder zurück, auch wenn diese von Verbündeten oder Gegnern blockiert sind.",
+    "en": "Repels allies or enemies by several cells, even if they are blocked by other enemies or allies.",
+    "es": "Hace retroceder a aliados y enemigos varias casillas, incluso cuando están bloqueados por otros aliados o enemigos.",
+    "fr": "Repousse les alliés ou les ennemis sur plusieurs cases, même s'ils sont bloqués par des alliés ou des ennemis.",
+    "pt": "Empurra aliados ou oponentes inúmeras células. Esse efeito ocorre mesmo se os personagens estiverem sendo bloqueados."
+   },
+   "id": 418,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Zerstreuungspfeil",
+    "en": "Dispersing Arrow",
+    "es": "Flecha de Dispersión",
+    "fr": "Flèche de dispersion",
+    "pt": "Flecha Dispersora"
+   },
+   "range": [
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
     ]
    ]
   }
@@ -1877,7 +1944,7 @@
     "fr": "Griffe Joueuse",
     "pt": "Garra Divertida"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -2102,7 +2169,7 @@
     "fr": "Esprit Félin",
     "pt": "Espírito Felino"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -2461,7 +2528,7 @@
     "fr": "Roulette",
     "pt": "Roleta"
    },
-   "per_target": [
+   "per_turn": [
     0,
     0,
     0,
@@ -2954,7 +3021,7 @@
     "fr": "Bond du Félin",
     "pt": "Pulo do Gato"
    },
-   "per_target": [
+   "per_turn": [
     1,
     2,
     3,
@@ -3061,6 +3128,81 @@
     [
      0,
      6
+    ]
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch stiehlt LP des Gegners, während dieser zurückgestoßen wird. Verbündete werden zurückgestoßen und geheilt.",
+    "en": "Steals Health Points and repels enemies. Heals and repels allies.",
+    "es": "Con este hechizo harás retroceder tanto a enemigos como a los aliados, pero además, podrás robarle vida a los primeros y curar a los segundos.",
+    "fr": "Vole des points de vie et repousse les ennemis. Soigne et repousse les alliés.",
+    "pt": "Rouba Pontos de Vida e repele os inimigos. Cura e e repele aliados."
+   },
+   "id": 412,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Felienchen",
+    "en": "Felintion",
+    "es": "Feliación",
+    "fr": "Félintion",
+    "pt": "Golpe Felino"
+   },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     4
     ]
    ]
   }
@@ -3398,7 +3540,7 @@
     "fr": "Mot d'Envol",
     "pt": "Palavra do Poder: Levitação"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -3481,7 +3623,7 @@
     "fr": "Mot d'Immobilisation",
     "pt": "Palavra do Poder: Prisão"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -3623,7 +3765,7 @@
     "fr": "Mot de Sacrifice",
     "pt": "Palavra do Poder: Sacrifício"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -3698,7 +3840,7 @@
     "fr": "Mot Vampirique",
     "pt": "Palavra do Poder: Absorção"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -3840,7 +3982,7 @@
     "fr": "Mot d'Epine",
     "pt": "Palavra do Poder: Espelho"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -3915,7 +4057,7 @@
     "fr": "Mot de Régénération",
     "pt": "Palavra do Poder: Regenerar"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -3990,7 +4132,7 @@
     "fr": "Mot Revitalisant",
     "pt": "Palavra do Poder: Revigorar"
    },
-   "per_target": [
+   "per_turn": [
     3,
     3,
     3,
@@ -4065,7 +4207,7 @@
     "fr": "Mot Drainant",
     "pt": "Palavra do Poder: Drenar"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -4357,7 +4499,7 @@
     "fr": "Mot Soignant",
     "pt": "Palavra do Poder: Restauração"
    },
-   "per_turn": [
+   "per_target": [
     3,
     3,
     3,
@@ -4424,7 +4566,7 @@
     "fr": "Mot de Frayeur",
     "pt": "Palavra do Poder: Medo"
    },
-   "per_turn": [
+   "per_target": [
     3,
     3,
     3,
@@ -4566,7 +4708,7 @@
     "fr": "Mot Curatif",
     "pt": "Palavra do Poder: Cura"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -4598,6 +4740,89 @@
     [
      0,
      0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "description": {
+    "de": "Zu Beginn der Runde verursacht das angepeilte Ziel um sich herum Schaden, dessen Größe von seinen verbleibenden Lebenspunkten abhängt.",
+    "en": "Targets of this spell deal damage around them at the beginning of their turn according to the number of HP they have left.",
+    "es": "Al principio de cada turno, el blanco del hechizo ocasiona daños alrededor de sí mismo. Dichos daños dependen del número de puntos de vida que tenga.",
+    "fr": "Au début de son tour, la cible du sort occasionne des dégâts autour d'elle en fonction du nombre de points de vie qu'il lui reste.",
+    "pt": "O alvo desse feitiço causa dano ao seu redor no início do seu turno de acordo com os PVs restantes."
+   },
+   "id": 427,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Mo Lotof",
+    "en": "Mot Olov",
+    "es": "Palabromb",
+    "fr": "Mot Lotof",
+    "pt": "Mot Olov"
+   },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_turn": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
     ]
    ]
   }
@@ -4852,7 +5077,7 @@
     "fr": "Corruption",
     "pt": "Corrupção"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -4927,7 +5152,7 @@
     "fr": "Pelle Massacrante",
     "pt": "Pá Massacrante"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -5219,7 +5444,7 @@
     "fr": "Maladresse",
     "pt": "Distração"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -5444,7 +5669,7 @@
     "fr": "Désinvocation",
     "pt": "Desinvocação"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -5519,7 +5744,7 @@
     "fr": "Force de l'Age",
     "pt": "Melhor da vida"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -5602,7 +5827,7 @@
     "fr": "Clé Réductrice",
     "pt": "Chave Redutiva"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -6028,7 +6253,7 @@
     "fr": "Lancer de Pièces",
     "pt": "Arremesso de Moedas"
    },
-   "per_turn": [
+   "per_target": [
     3,
     3,
     3,
@@ -6127,6 +6352,73 @@
     [
      1,
      8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    12,
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "description": {
+    "de": "Verbietet die Benutzung von allen Bewegungszaubern und verhindert die Nutzung von Bewegungspunkten.",
+    "en": "Prevents the use of all displacement spells and movement points.",
+    "es": "Prohíbe el uso de todos los hechizos de desplazamiento e impide el uso de los puntos de movimiento.",
+    "fr": "Interdit l'utilisation de tous les sorts de déplacement et empêche d'utiliser les points de mouvement.",
+    "pt": "Impede a utilização de todos os feitiços de deslocamento e pontos de movimento."
+   },
+   "id": 425,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Vorzeitiger Ruhestand",
+    "en": "Pull Out",
+    "es": "Jubilación Anticipada",
+    "fr": "Retraite anticipée",
+    "pt": "Puxão"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
     ]
    ]
   }
@@ -6574,7 +6866,7 @@
     "fr": "Glyphe d'Aveuglement",
     "pt": "Glifo de Cegueira"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -6649,7 +6941,7 @@
     "fr": "Retour du bâton",
     "pt": "Troco"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -6874,7 +7166,7 @@
     "fr": "Bulle",
     "pt": "Bolha"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -7308,7 +7600,7 @@
     "fr": "Aveuglement",
     "pt": "Cegueira"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -7618,6 +7910,89 @@
      0
     ]
    ]
+  },
+  {
+   "ap": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "crit": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "description": {
+    "de": "Verstärkt die Rüstung eines Verbündeten, aber hindert diesen an der Benutzung einer Waffe.",
+    "en": "Increases your allies' armour, but prevents them from using weapons.",
+    "es": "Aumenta la resistencia de la armadura de un aliado pero le impide utilizar un arma.",
+    "fr": "Augmente l'armure d'un allié mais l'empêche d'utiliser une arme.",
+    "pt": "Aumenta a armadura dos aliados, mas os impede de usar armas."
+   },
+   "id": 422,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Vorwarnung",
+    "en": "Reinforced Protection",
+    "es": "Posición Defensiva",
+    "fr": "Mise en garde",
+    "pt": "Proteção Melhorada"
+   },
+   "per_target": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "per_turn": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "range": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     7
+    ]
+   ]
   }
  ],
  "Iop": [
@@ -7803,7 +8178,7 @@
     "fr": "Epée de Iop",
     "pt": "Espada de Iop"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -7878,7 +8253,7 @@
     "fr": "Concentration",
     "pt": "Concentração"
    },
-   "per_turn": [
+   "per_target": [
     3,
     3,
     3,
@@ -8020,7 +8395,7 @@
     "fr": "Tempête de Puissance",
     "pt": "Tempestade de Poder"
    },
-   "per_turn": [
+   "per_target": [
     3,
     3,
     3,
@@ -8095,7 +8470,7 @@
     "fr": "Mutilation",
     "pt": "Mutilação"
    },
-   "per_target": [
+   "per_turn": [
     4,
     4,
     4,
@@ -8588,7 +8963,7 @@
     "fr": "Amplification",
     "pt": "Amplificação"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -8754,7 +9129,7 @@
     "fr": "Epée du destin",
     "pt": "Espada de Destino"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -9123,6 +9498,81 @@
      6
     ]
    ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "crit": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "description": {
+    "de": "Die Wirkung aller Zauber und Angriffe auf das Ziel wird maximiert.",
+    "en": "All dice throws by the target of the spell are maximised.",
+    "es": "Potencia todos los lanzamientos de dados sobre la víctima.",
+    "fr": "Tous les jets de dés effectués sur la cible du sort sont maximisés.",
+    "pt": "Todos os dados jogados pelo alvo do feitiço serão maximizados"
+   },
+   "id": 410,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Bröckll",
+    "en": "Brokle",
+    "es": "Brokle",
+    "fr": "Brokle",
+    "pt": "Brokle"
+   },
+   "range": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
   }
  ],
  "Osamodas": [
@@ -9367,7 +9817,7 @@
     "fr": "Invocation de Bwork Mage",
     "pt": "Invocação de Bwork Mago"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -10160,7 +10610,7 @@
     "fr": "Crapaud",
     "pt": "Sapo"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -10620,6 +11070,73 @@
      9
     ]
    ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "cooldown": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "description": {
+    "de": "Bringt den zuletzt gestorbenen Verbündeten wieder ins Leben zurück. Wenn der Beschwörer stirbt, stirbt der wiedererweckte Charakter mit ihm.",
+    "en": "Revives the last allied character to die. If the summoner dies, the resuscitated character dies too.",
+    "es": "Devuelve a la vida al último aliado muerto. Si el invocador viniese a morir, el personaje resucitado también moriría.",
+    "fr": "Ramène à la vie le dernier personnage allié mort. Si l'invocateur meurt, le personnage ressuscité meurt également.",
+    "pt": "Ressuscita o último jogador morto. Se o invocador morrer, o personagem ressuscitado também morrerá."
+   },
+   "id": 420,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Seelenlasso",
+    "en": "Spiritual Leash",
+    "es": "Lazo Espiritual",
+    "fr": "Laisse Spirituelle",
+    "pt": "Coleira Espiritual"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ]
+   ]
   }
  ],
  "Pandawa": [
@@ -10939,7 +11456,7 @@
     "fr": "Flasque Explosive",
     "pt": "Frasco Explosivo"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -11802,7 +12319,7 @@
     "fr": "Epouvante",
     "pt": "Terror"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -12037,6 +12554,73 @@
      1
     ]
    ]
+  },
+  {
+   "ap": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "description": {
+    "de": "Beschwört ein Fass, das Gegner anlockt. Wird es getragen, heilt es alle Verbündeten, die sich um den Träger herum befinden.",
+    "en": "Summons a barrel that draws enemies towards it and, if carried, heals around the carrier.",
+    "es": "Invoca una vasija que atrae a los enemigos y, cuando el lanzador la transporta, sana a quienes lo rodean.",
+    "fr": "Invoque un tonneau qui attire les ennemis et s'il est porté, soigne autour du porteur.",
+    "pt": "Invoca um barril que atrai oponentes e que, quando carregado, cura os aliados."
+   },
+   "id": 423,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Trunkenheit",
+    "en": "Drunkenness",
+    "es": "Embriaguez",
+    "fr": "Ivresse",
+    "pt": "Tontura"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
   }
  ],
  "Sacrier": [
@@ -12230,7 +12814,7 @@
     "fr": "Transfert de Vie",
     "pt": "Transferência de Vida"
    },
-   "per_target": [
+   "per_turn": [
     1,
     2,
     3,
@@ -12723,7 +13307,7 @@
     "fr": "Absorption",
     "pt": "Absorção"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -13015,7 +13599,7 @@
     "fr": "Dissolution",
     "pt": "Dissolução"
    },
-   "per_target": [
+   "per_turn": [
     2,
     2,
     2,
@@ -13224,7 +13808,7 @@
     "fr": "Détour",
     "pt": "Troca"
    },
-   "per_target": [
+   "per_turn": [
     1,
     2,
     3,
@@ -13433,7 +14017,7 @@
     "fr": "Attirance",
     "pt": "Atração"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -13515,6 +14099,81 @@
     "es": "Castigo Forzado",
     "fr": "Châtiment Forcé",
     "pt": "Punição Forçada"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "cooldown": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Erhöht jedes Mal die von Verbündeten verursachten Schäden, sobald Verbündete selbst Schaden erleiden.",
+    "en": "Increases damage that allies can deal when they take damage themselves.",
+    "es": "Aumenta los daños que pueden ocasionar los aliados cada vez que reciben daños.",
+    "fr": "Augmente les dommages que peuvent occasionner les alliés à chaque fois qu'ils reçoivent des dommages.",
+    "pt": "Aumenta o dano que os aliados podem infligir quando os mesmos recebem dano."
+   },
+   "id": 421,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Geteilter Schmerz",
+    "en": "Pain Shared",
+    "es": "Dolor Compartido",
+    "fr": "Douleur partagée",
+    "pt": "Dor Compartilhada"
    },
    "range": [
     [
@@ -13652,7 +14311,7 @@
     "fr": "La Surpuissante",
     "pt": "Boneco Ultrapoderoso"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -13861,7 +14520,7 @@
     "fr": "Herbe Folle",
     "pt": "Erva Selvagem"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -13936,7 +14595,7 @@
     "fr": "Ronces Agressives",
     "pt": "Sarça Agressiva"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -14011,7 +14670,7 @@
     "fr": "La Gonflable",
     "pt": "A Inflável"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14094,7 +14753,7 @@
     "fr": "Vent Empoisonné",
     "pt": "Vento Envenenado"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14236,7 +14895,7 @@
     "fr": "Ronces Multiples",
     "pt": "Sarça Múltipla"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14319,7 +14978,7 @@
     "fr": "Connaissance des Poupées",
     "pt": "Conhecimento de Bonecos"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14402,7 +15061,7 @@
     "fr": "Tremblement",
     "pt": "Terremoto"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14477,7 +15136,7 @@
     "fr": "La Sacrifiée",
     "pt": "Boneca Kamikaze"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14627,7 +15286,7 @@
     "fr": "Ronce Apaisante",
     "pt": "Sarça Amenizante"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14702,7 +15361,7 @@
     "fr": "La Folle",
     "pt": "A Lunática"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -14844,7 +15503,7 @@
     "fr": "Sacrifice Poupesque",
     "pt": "Sacrifício de Boneco"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -15010,7 +15669,7 @@
     "fr": "Ronce",
     "pt": "Sarça"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -15085,7 +15744,7 @@
     "fr": "La Bloqueuse",
     "pt": "O Bloqueio"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -15117,6 +15776,73 @@
     [
      1,
      1
+    ]
+   ]
+  },
+  {
+   "ap": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "cooldown": [
+    11,
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "description": {
+    "de": "Beschwört einen Baum, der Verbündete und Gegner Lebenspunkte gewinnen lässt, wenn sie den Baum angreifen.",
+    "en": "Summons a tree which returns HP to both allies and enemies when the tree is attacked.",
+    "es": "Invoca un árbol que al atacarlo permite tanto a aliados como a enemigos ganar puntos de vida.",
+    "fr": "Invoque un arbre qui permet aux alliés et aux ennemis de gagner des points de vie lorsqu'ils attaquent l'arbre.",
+    "pt": "Invoca uma árvore que, quando atacada, cura os PV de todos os aliados e oponentes."
+   },
+   "id": 426,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Baum des Lebens",
+    "en": "The Tree of Life",
+    "es": "Árbol de Vida",
+    "fr": "Arbre de vie",
+    "pt": "Árvore da Vida"
+   },
+   "range": [
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     6,
+     6
     ]
    ]
   }
@@ -15229,7 +15955,7 @@
     "fr": "Piège Mortel",
     "pt": "Armadilha Letal"
    },
-   "per_target": [
+   "per_turn": [
     0,
     0,
     0,
@@ -15304,7 +16030,7 @@
     "fr": "Attaque Mortelle",
     "pt": "Ataque Letal"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -15454,7 +16180,7 @@
     "fr": "Arnaque",
     "pt": "Trapaça"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -15990,7 +16716,7 @@
     "fr": "Piège de Masse",
     "pt": "Armadilha de Massa"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -16341,7 +17067,7 @@
     "fr": "Poison insidieux",
     "pt": "Ataque Enganador"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -16408,7 +17134,7 @@
     "fr": "Piège Sournois",
     "pt": "Armadilha Enganadora"
    },
-   "per_target": [
+   "per_turn": [
     1,
     2,
     3,
@@ -16574,6 +17300,73 @@
     [
      0,
      0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "description": {
+    "de": "Die Wirkung aller Zauber und Angriffe auf das Ziel wird minimiert.",
+    "en": "All dice throws by the target of the spell are minimised.",
+    "es": "Se minimizan los lanzamientos de dados que realiza el objetivo.",
+    "fr": "Tous les jets de dés effectués par la cible sont minimisés.",
+    "pt": "Coloca uma tábua de xadrez no chão e matar quem estiver no lugar errado."
+   },
+   "id": 416,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Pech",
+    "en": "Jinx",
+    "es": "Mala sombra",
+    "fr": "Poisse",
+    "pt": "Xeque-mate"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
     ]
    ]
   }
@@ -16753,7 +17546,7 @@
     "fr": "Frappe de Xélor",
     "pt": "Soco de Xelor"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -17021,7 +17814,7 @@
     "fr": "Démotivation",
     "pt": "Desmotivação"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -17088,7 +17881,7 @@
     "fr": "Fuite",
     "pt": "Vôo"
    },
-   "per_target": [
+   "per_turn": [
     5,
     5,
     5,
@@ -17222,7 +18015,7 @@
     "fr": "Aiguille Chercheuse",
     "pt": "Ponteiro Explosivo"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -17289,7 +18082,7 @@
     "fr": "Vol du Temps",
     "pt": "Roubo de Tempo"
    },
-   "per_turn": [
+   "per_target": [
     2,
     2,
     2,
@@ -17699,7 +18492,7 @@
     "fr": "Sablier de Xélor",
     "pt": "Ampulheta Xelor"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -17774,7 +18567,7 @@
     "fr": "Gelure",
     "pt": "Mordida Gélida"
    },
-   "per_turn": [
+   "per_target": [
     1,
     1,
     1,
@@ -17857,7 +18650,7 @@
     "fr": "Contre",
     "pt": "Contra"
    },
-   "per_target": [
+   "per_turn": [
     1,
     1,
     1,
@@ -17992,20 +18785,20 @@
     "pt": "Desaceleração"
    },
    "per_target": [
-    4,
-    4,
-    4,
-    4,
-    4,
-    4
-   ],
-   "per_turn": [
     1,
     1,
     1,
     1,
     1,
     1
+   ],
+   "per_turn": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
    ],
    "range": [
     [
@@ -18031,6 +18824,1457 @@
     [
      3,
      9
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "cooldown": [
+    12,
+    11,
+    10,
+    9,
+    8,
+    7
+   ],
+   "description": {
+    "de": "Versetzt Verbündete und Gegner in ihre Anfangspositionen.",
+    "en": "Returns all players to their positions at the beginning of combat.",
+    "es": "Vuelve a colocar a todos los aliados y adversarios en la posición que tenían al principio del combate.",
+    "fr": "Replace tous les alliés et les adversaires à leurs positions de début de combat.",
+    "pt": "Retorna todos os personagens para suas posições iniciais no combate."
+   },
+   "id": 424,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Rückwärtsrolle",
+    "en": "Rhol Bak",
+    "es": "Rolbac",
+    "fr": "Raulebaque",
+    "pt": "Rhe Thorn-O"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "default": [
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Stecken verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a staff.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con un bastón.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec un bâton.",
+    "pt": "Este feitiço aumenta os danos que você inflige com um cajado."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 390,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Steckens",
+    "en": "Staff Skill",
+    "es": "Dominio del Bastón",
+    "fr": "Maîtrise des Bâtons",
+    "pt": "Perícia de Cajado"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Schwert verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a sword.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con una espada.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec une épée.",
+    "pt": "Este feitiço aumenta os danos que você inflige com uma espada."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 391,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Schwertes",
+    "en": "Sword Skill",
+    "es": "Dominio de la Espada",
+    "fr": "Maîtrise des Epées",
+    "pt": "Perícia de Espada"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Bogen verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a bow.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con un arco.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec un arc.",
+    "pt": "Este feitiço aumenta os danos que você inflige com um arco."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 392,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Bogens",
+    "en": "Bow Skill",
+    "es": "Dominio de los Arcos",
+    "fr": "Maîtrise des Arcs",
+    "pt": "Perícia de Arco"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Hammer verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a hammer.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con un martillo.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec un marteau.",
+    "pt": "Este feitiço aumenta os danos que você inflige com um martelo."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 393,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Hammers",
+    "en": "Hammer Skill",
+    "es": "Dominio de los Martillos",
+    "fr": "Maîtrise des Marteaux",
+    "pt": "Perícia de Martelo"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Stab verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a wand.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con una varita.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec une baguette.",
+    "pt": "Este feitiço aumenta os danos que você inflige com uma varinha mágica."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 394,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Stabes",
+    "en": "Wand Skill",
+    "es": "Dominio de las Varitas",
+    "fr": "Maîtrise des Baguettes",
+    "pt": "Perícia de Varinha Mágica"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einem Dolch verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a dagger.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con una daga.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec des dagues.",
+    "pt": "Este feitiço aumenta os danos que você inflige com uma adaga."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 395,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister des Dolches",
+    "en": "Dagger Skill",
+    "es": "Dominio de las Dagas",
+    "fr": "Maîtrise des Dagues",
+    "pt": "Perícia de Adaga"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einer Schaufel verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with a shovel.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con una pala.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec une pelle.",
+    "pt": "Este feitiço aumenta os danos que você inflige com uma pá."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 396,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister der Schaufel",
+    "en": "Shovel Skill",
+    "es": "Dominio de las Palas",
+    "fr": "Maîtrise des Pelles",
+    "pt": "Perícia de Pá"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erhöht den beim Angriff mit einer Axt verursachten Schaden.",
+    "en": "This spell increases the damage you inflict with an axe.",
+    "es": "Este hechizo incrementa los daños que causas cuando golpeas con un hacha.",
+    "fr": "Ce sort augmente les dégâts que vous infligez en frappant avec une hache.",
+    "pt": "Este feitiço aumenta os danos que você inflige com um machado."
+   },
+   "duration": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "id": 397,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Meister der Axt",
+    "en": "Axe Skill",
+    "es": "Dominio de las Hachas",
+    "fr": "Maîtrise des Haches",
+    "pt": "Perícia de Machado"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Flammiche verursacht nur geringen Feuer-Schaden, hat aber dafür eine große Reichweite bei geringen Kosten.",
+    "en": "Leek Pie inflicts weak Fire-type damage, has long range, and doesn't cost much AP.",
+    "es": "Llamilla causa leves daños de fuego pero tiene un bajo coste y un gran alcance.",
+    "fr": "La Flamiche inflige de faibles dégâts de Feu mais bénéficie d'une grande portée pour un faible coût.",
+    "pt": "A Torta de Alho inflige pequeno dano do tipo Fogo com um amplo alcance a um pequeno custo."
+   },
+   "id": 350,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Flammiche",
+    "en": "Leek Pie",
+    "es": "Llamilla",
+    "fr": "Flamiche",
+    "pt": "Torta de Alho"
+   },
+   "per_target": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "range": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "cooldown": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "description": {
+    "de": "Dieser Zauber beschwört einen magischen Boomerang, der in einem zufälligen Element Schaden verursacht.",
+    "en": "Throws a magic Boomerang which causes damage of a random type.",
+    "es": "Lanza un bumerán mágico que causa daños de un elemento aleatorio.",
+    "fr": "Lance un Boomerang magique qui cause des dégâts dans un élément de façon aléatoire.",
+    "pt": "Arremessa um bumerangue mágico que causa danos em um elemento aleatório."
+   },
+   "id": 364,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Bösartiger Boomerang",
+    "en": "Perfidious Boomerang",
+    "es": "Bumerán Pérfido",
+    "fr": "Boomerang perfide",
+    "pt": "Bumerangue Pérfido"
+   },
+   "range": [
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "ap": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "cooldown": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "crit": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "description": {
+    "de": "Moons Hammer (oder besser: Moons Ex-Hammer), verursacht großen Schaden und eine zeitweise Herabsetzung der Reichweite des Gegners.",
+    "en": "This elementary hammer, which once belonged to Moon, inflicts huge damage and causes a temporary loss of range.",
+    "es": "Este martillo elemental perteneció a Moon. Causa serios daños y provoca una pérdida de alcance temporal.",
+    "fr": "Ce marteau élémentaire, ayant appartenu à Moon, inflige de serieux dégâts et provoque une perte de portée temporaire.",
+    "pt": "Este martelo elementar, que uma vez pertenceu a Lua, inflige muito dno e causa perda temporária de alcance."
+   },
+   "id": 366,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Moons Hammer",
+    "en": "Moon Hammer",
+    "es": "Martillo de Moon",
+    "fr": "Marteau de Moon",
+    "pt": "Martelo da Lua"
+   },
+   "range": [
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     7
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    5,
+    4
+   ],
+   "cooldown": [
+    10,
+    10,
+    9,
+    9,
+    8,
+    6
+   ],
+   "description": {
+    "de": "Diesew Zaubewspwuch ewlaubt es, eine wegenewatiwe Kawotte im Boden zu pflanzen.",
+    "en": "This spell allows you to plant a wegenewative cawwot in the gwound.",
+    "es": "Este hechizo pewmite plantaw una zanahowia wegenewadowa en el suelo.",
+    "fr": "Ce sowt pewmet de plantew une cawotte wégénéwatwice dans le sol.",
+    "pt": "Pewmite plantaw uma Cenouwa wegenewadowa no solo."
+   },
+   "id": 367,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Kawotte",
+    "en": "Cawwot",
+    "es": "Zanahowia",
+    "fr": "Cawotte",
+    "pt": "Cenouwa"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     6
+    ]
+   ]
+  },
+  {
+   "ap": [
+    5,
+    5,
+    4,
+    3,
+    3,
+    3
+   ],
+   "cooldown": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch lässt den Zaubernden alle Kampfteilnehmer zurücktreiben, die ihn umzingeln.",
+    "en": "That spell allows the caster to repel any players in the vicinity.",
+    "es": "Este hechizo permite que el lanzador haga retroceder a los jugadores que le rodean.",
+    "fr": "Ce sort permet au lanceur de repousser les joueurs qui l'encerclent.",
+    "pt": "Este feitiço permite ao conjurador repelir os jogadores ao seu redor."
+   },
+   "id": 368,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Befreiung",
+    "en": "Release",
+    "es": "Liberación",
+    "fr": "Libération",
+    "pt": "Liberação"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    5
+   ],
+   "crit": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    45
+   ],
+   "description": {
+    "de": "Der Blitzschlag verursacht bei Freund und Feind Feuer-Schaden im gesamten Wirkungsbereich.",
+    "en": "Lightning Strike inflicts fire damage - on ally and enemy alike - within its area of effect.",
+    "es": "Fulminación causa daños de fuego en zona, alcanzando tanto a los aliados como a los enemigos.",
+    "fr": "Le Foudroiement inflige des dégâts de feu en zone, touchant amis comme ennemis.",
+    "pt": "O Fulminante inflige danos do tipo Fogo sem qualquer distinção entre aliados ou inimigos em uma pequena área em torno do conjurador."
+   },
+   "id": 369,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Blitzschlag",
+    "en": "Lightning Strike",
+    "es": "Fulminación",
+    "fr": "Foudroiement",
+    "pt": "Fulminante"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    5
+   ],
+   "cooldown": [
+    11,
+    10,
+    9,
+    8,
+    7,
+    6
+   ],
+   "crit": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch ermöglicht die Beschwörung einer Arachnee.",
+    "en": "This spell summons an Arachnee.",
+    "es": "Este hechizo permite invocar a una arakna.",
+    "fr": "Ce sort permet d'invoquer une Arakne.",
+    "pt": "Este feitiço permite a você invocar uma Arakne."
+   },
+   "id": 370,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Arachnee beschwören",
+    "en": "Summoning of Arachnee",
+    "es": "Invocación de Arakna",
+    "fr": "Invocation d'Arakne",
+    "pt": "Invocação de Arakne"
+   },
+   "range": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "ap": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    4
+   ],
+   "cooldown": [
+    16,
+    14,
+    12,
+    10,
+    8,
+    6
+   ],
+   "crit": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "description": {
+    "de": "Mit diesem Zauberspruch lässt sich ein Chaferwirr beschwören. Doch Vorsicht: das bedeutet nicht, dass er euch auch gehorcht.",
+    "en": "You can summon a Chaferfu but he won't necessarily obey your orders.",
+    "es": "Este hechizo permite invocar al Charfeloko, pero ten cuidado, no por eso obedecerá a tus órdenes.",
+    "fr": "Ce sort permet d'invoquer le Chaferfu, mais attention, il ne vous obéira pas pour autant.",
+    "pt": "Você pode invocar um Chaferfu, mas ele não vai obedecer às suas ordens."
+   },
+   "id": 373,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Chaferwirr beschwören",
+    "en": "Summoning of Chaferfu",
+    "es": "Invocación de Chaferloko",
+    "fr": "Invocation de Chaferfu",
+    "pt": "Invocação de Chaferfu"
+   },
+   "per_turn": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "range": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "ap": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    20,
+    17,
+    14,
+    11,
+    8,
+    6
+   ],
+   "description": {
+    "de": "Seelenraub erlaubt es, die Seele von besiegten Kreaturen gefangen zu halten und erhöht die Wahrscheinlichkeit diese einzufangen.",
+    "en": "Allows the caster to capture a defeated creature's soul at the end of a fight and increases the probability of capture.",
+    "es": "Este hechizo activa la búsqueda de almas de criaturas vencidas al final del combate, además aumenta la probabilidad de poder capturarlas.",
+    "fr": "Active la capture des âmes des créatures vaincues à la fin du combat et augmente la probabilité de les capturer.",
+    "pt": "Este feitiço permite capturar a alma de uma criatura no final da luta."
+   },
+   "id": 413,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Seelenraub",
+    "en": "Soul Capture",
+    "es": "Captura de Almas",
+    "fr": "Capture d'âmes",
+    "pt": "Captura de Alma"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "ap": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "cooldown": [
+    25,
+    20,
+    15,
+    10,
+    5,
+    5
+   ],
+   "description": {
+    "de": "Dieser Zauberspruch erlaubt es, für kurze Zeit ein Reittier \"ruhigzustellen\", so dass es eingefangen werden kann und um die durch Kämpfe gewonnene Erfahrung eures Reittieres zu erhöhen.",
+    "en": "This spell enables you to tame a mount just long enough for you to capture it, and increase the experience won by your mount after a fight.",
+    "es": "Este hechizo permite domesticar a una montura durante unos instantes, para poder capturarla y aumentar la experciencia que ha adquirido en combate.",
+    "fr": "Permet d'apprivoiser une monture pendant quelques instants, afin de pouvoir la capturer, et d'augmenter l'expérience gagnée en combat par votre monture.",
+    "pt": "Este feitiço permite que você dome uma montaria por um curto tempo para capturá-la."
+   },
+   "id": 414,
+   "levels": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    100
+   ],
+   "name": {
+    "de": "Reittier zähmen",
+    "en": "Mount Taming",
+    "es": "Domesticación de Montura",
+    "fr": "Apprivoisement de monture",
+    "pt": "Domesticação de Montaria"
+   },
+   "range": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
     ]
    ]
   }

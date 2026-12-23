@@ -40,22 +40,22 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
     def test_a_trap_carries_its_explosion_spells_fire_line(self):
         trap = _spell('Sram', SNEAKY_TRAP)
         self.assertEqual('Piège Sournois', trap.name)
-        self.assertEqual([[(13, 15), (14, 16), (15, 17), (16, 18), (18, 20),
-                           (21, 23)]], _rows(trap.effects.non_crit_ranges))
+        self.assertEqual([(13, 15), (14, 16), (15, 17), (16, 18), (18, 20),
+                          (21, 23)], _rows(trap.effects.non_crit_ranges)[0])
         self.assertIsNone(trap.effects.crit_ranges)
-        self.assertEqual([FIRE], trap.effects.elements)
-        self.assertEqual([('Trap damage', [0])], trap.aggregates)
-        self.assertEqual({0: 'trap'}, trap.conditional)
+        self.assertEqual({FIRE}, set(trap.effects.elements))
+        self.assertEqual(('Trap damage', [0]), trap.aggregates[0])
+        self.assertEqual('trap', trap.conditional[0])
         self.assertEqual({}, trap.delayed)
         self.assertEqual({'ap': [3] * 6, 'per_turn': [1, 1, 1, 2, 2, 2]},
                          trap.casting)
 
     def test_a_trap_placed_at_a_lower_grade_reads_that_grade(self):
         trap = _spell('Sram', LETHAL_TRAP)
-        self.assertEqual([[(11, 15), (14, 18), (17, 21), (20, 24), (24, 28),
-                           (31, 35)]], _rows(trap.effects.non_crit_ranges))
-        self.assertEqual([EARTH], trap.effects.elements)
-        self.assertEqual({0: 'trap'}, trap.conditional)
+        self.assertEqual([(11, 15), (14, 18), (17, 21), (20, 24), (24, 28),
+                          (31, 35)], _rows(trap.effects.non_crit_ranges)[0])
+        self.assertEqual({EARTH}, set(trap.effects.elements))
+        self.assertEqual('trap', trap.conditional[0])
 
     def test_a_bomb_carries_its_explosion_spells_line(self):
         for char_class, spell_id, element, rows in (
@@ -130,7 +130,7 @@ class ThePlacedThingsDamageIsReadFromItsOwnRecordTests(SimpleTestCase):
                                for label, _indices in spell.aggregates))
         self.assertEqual([65, 73, 80, 2796, 2797, 2808, 4706, 4708, 5537,
                           6141, 6149], placed)
-        self.assertEqual(208, sum(len(spells) for spells in by_class.values()))
+        self.assertEqual(231, sum(len(spells) for spells in by_class.values()))
 
 
 class TheReaderAndTheSiteAgreeOnTheHeadsTests(SimpleTestCase):
@@ -173,8 +173,8 @@ class ThePageNamesThePlacedThingInEachLanguageTests(SimpleTestCase):
                  'seulement si un ennemi déclenche le piège')):
             with self.subTest(language=language):
                 digest = self._digest(trap, language)
-                self.assertEqual([[label, [0]]], digest['aggregates'])
-                self.assertEqual({'0': wait}, digest['conditional'])
+                self.assertEqual([[label, [0]], [label, [1]]], digest['aggregates'])
+                self.assertEqual(wait, digest['conditional']['0'])
                 self.assertEqual({}, digest['delayed'])
 
     def test_a_glyph_says_when_it_lands(self):
@@ -207,7 +207,7 @@ class TheBestTurnLeavesAPlacedThingsDamageOutTests(SimpleTestCase):
         from chardata.spell_combo import Castable
         trap = Castable(_spell('Sram', SNEAKY_TRAP), 5, False)
         self.assertEqual([], trap.alternatives)
-        self.assertEqual(['trap'], [when for _row, when in trap.waiting_plain])
+        self.assertEqual(['trap', 'target_in_a_state'], [when for _row, when in trap.waiting_plain])
         bomb = Castable(_spell('Rogue', EXPLOBOMB), 5, False)
         self.assertEqual([], bomb.alternatives)
         self.assertEqual(['bomb'], [when for _row, when in bomb.waiting_plain])

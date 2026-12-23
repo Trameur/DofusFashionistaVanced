@@ -143,7 +143,8 @@ NAMES_A_DEFENCE = re.compile(
     r"heal|shield|\bhp\b|vitality|resist|parry|dodge|erosion|sustain|received|suffered|intercept"
     r"|shar(?:es|ing)|reduces damage"
     r"|\bpdv\b|soin|soign|vitalit|r\u00e9sist|faiblesse|r\u00e9dui|r\u00e9duction|retourn|renvoie|esquiv|subis")
-NAMES_NO_DEFENCE = ("threshold: #1 hp", "#1 pa utilis\u00e9s font perdre #2 pdv")
+NAMES_NO_DEFENCE = ("threshold: #1 hp", "#1 pa utilis\u00e9s font perdre #2 pdv",
+                    "invoque le dernier alli\u00e9 mort avec #1 \u00e0 #2 % de ses pdv")
 
 NAMED_RESISTANCE = re.compile(r"(\w+) resistance$")
 _SPRITE = re.compile(r"<sprite[^>]*>")
@@ -175,6 +176,8 @@ ELEMENT_STATS = {"neut": "str", "earth": "str", "fire": "int", "water": "cha", "
 INTERNAL_NAME = re.compile(r"^\[!\]")
 # 2.73 Flamethrower "applies the Fire state", and its one row that does asks this of the caster
 PLAYED_BY_A_CHARACTER = "*h"
+# Dofus 3 3.8.4.9 adds "imp" to 60 rows the Beta writes without it, and no file says what it asks
+UNEXPLAINED_TOKENS = frozenset(("imp",))
 MAX_DEPTH = 8
 # Ecaflip: a hand of four cards and the cast that plays it are five casts, which leave no AP to heal with
 MOST_CASTS_FOLLOWED = 4
@@ -211,11 +214,11 @@ def _unread_reason(effect: Mapping[str, Any], wording: str, spells: Mapping[int,
         return "no text in the client"
     if wording.startswith("#1 pa utilis"):
         return "a poison, on the fighter who spends AP"
-    if wording in NAMES_NO_DEFENCE:
-        return "a marker that names HP and changes none"
     if re.match(r"(?:places|summons|creates|summon |kills the target (?:and|to) replace|pose un|invoque|cr\u00e9e un)",
                 wording):
         return "places or summons something"
+    if wording in NAMES_NO_DEFENCE:
+        return "a marker that names HP and changes none"
     if metadata.get("characteristic") == 71:
         return "gives or removes a state"
     if metadata.get("characteristic"):
@@ -340,7 +343,7 @@ def _test_fails(token: str, fighter: str, held: Mapping[str, Set[int]], blocked:
         return None
     if letter == "F" and number.isdigit() or body == "P":
         return "summon"
-    if body in ("p", "r") or token == PLAYED_BY_A_CHARACTER:
+    if body in ("p", "r") or body in UNEXPLAINED_TOKENS or token == PLAYED_BY_A_CHARACTER:
         return None
     if letter in "vV" and number.isdigit():
         return "life"

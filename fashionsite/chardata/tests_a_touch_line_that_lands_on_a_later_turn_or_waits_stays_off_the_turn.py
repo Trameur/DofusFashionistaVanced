@@ -30,7 +30,7 @@ SUMMON_LABEL = {
     'pt': "apenas por meio de uma das invocações do lançador que o feitiço nomeia, e depois "
           "no início do turno do alvo",
     'de': "nur über eine der eigenen Beschwörungen des Zaubernden, die der Zauber nennt, dann "
-          "zu Beginn des Zuges des Ziels",
+          "zu Beginn der Runde des Ziels",
 }
 
 _STATS = {'str': 200, 'int': 200, 'cha': 200, 'agi': 200, 'pow': 0, 'dam': 0,
