@@ -15,6 +15,9 @@ LINK = 'href="/static/chardata/%s"'
 FROZEN = {
     'register': 'only .setup-atelier .register is styled; base.html says serviceWorker.register',
     'build-boxes-tip': 'styled only under .setup-atelier; base.html names it inside a script',
+    'publish-choice': 'only #publish-choice is styled, the box of the setup page',
+    'build-boxes-element-column': 'styled only under .setup-atelier; the gallery filter has the same column class',
+    'temporix': 'only labels inside .temporix-box are styled; the gallery filter field has that name',
     'selected': 'only .compare-build-choice-card.selected is styled',
     'blanket': 'a variable name in blanket.js; these pages use #blanket-language and #blanket-theme',
     'popUpDiv': 'a variable name in blanket.js; these pages use #blanket-language and #blanket-theme',
@@ -156,6 +159,15 @@ class EveryPageLinksTheSheetsItNeedsTests(TestCase):
             source = handle.read()
         self.assertIn('{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-solution.css" %}">{% endblock %}', source)
 
+    def test_the_gallery_and_the_comparison_link_their_own_sheet_and_not_the_whole_rest(self):
+        self.assertEqual(['modern-core.css', 'modern-gallery.css'], self.links('/sharedbuilds/'))
+        with io.open(os.path.join(TEMPLATES, 'chardata', 'compare_sets.html'), encoding='utf-8') as handle:
+            source = handle.read()
+        self.assertIn('{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-compare.css" %}">{% endblock %}', source)
+        for key in ('gallery', 'compare'):
+            with self.subTest(sheet=SHEETS[key]):
+                self.assertLess(len(read_sheet(key)) * 2, len(read_sheet('rest')))
+
     def test_every_encyclopedia_template_links_the_encyclopedia_sheet(self):
         names = sorted(name for name in os.listdir(os.path.join(TEMPLATES, 'chardata')) if re.match(r'encyclopedia[\w]*\.html$', name))
         self.assertEqual(9, len(names))
@@ -171,7 +183,9 @@ class ASkippedSheetStylesNothingThePageUsesTests(SimpleTestCase):
     def test_a_page_without_the_rest_sheet_uses_no_class_only_the_skipped_sheets_style(self):
         shell = tokens(read_sheet('shell'))
         rest = tokens(read_sheet('rest'))
-        pages = [('home.html', shell), ('solution.html', shell | tokens(read_sheet('solution')))]
+        pages = [('home.html', shell), ('solution.html', shell | tokens(read_sheet('solution'))),
+                 ('shared_builds.html', shell | tokens(read_sheet('gallery'))),
+                 ('compare_sets.html', shell | tokens(read_sheet('compare')))]
         pages += [(name, shell | tokens(read_sheet('encyclopedia')))
                   for name in sorted(os.listdir(os.path.join(TEMPLATES, 'chardata')))
                   if re.match(r'encyclopedia[\w]*\.html$', name)]

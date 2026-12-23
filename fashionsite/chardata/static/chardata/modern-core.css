@@ -217,6 +217,7 @@ html.fm-modern .nav-search button:hover{ background:var(--fm-accent-soft) !impor
 html.fm-modern .menu_link:hover .mi{ transform:scale(1.08); transition:transform var(--fm-trans); }
 html.fm-modern .menu-collapse-link{ margin-left:8px !important; font-size:13px; }
 html.fm-modern .rerun-button img.button-img{ vertical-align:middle; margin-right:6px; }
+html.fm-modern:not(.fm-dark) .rerun-button img.button-img{ filter:brightness(0); }
 html.fm-modern .encyclopedia-card-meta{ opacity:1; }
 html.fm-modern.fm-dark .build-alert-badge{ color:#f0b59a; }
 html.fm-modern.fm-dark .build-alert-badge-danger{ color:#f4a6a6; }

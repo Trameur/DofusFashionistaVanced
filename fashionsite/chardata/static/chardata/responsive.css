@@ -86,7 +86,7 @@
     margin: 6px 4px !important; padding: 12px !important; border-radius: 10px;
     display: flex; align-items: center; justify-content: center; gap: 12px;
   }
-  .giant-button-pic img { height: 50px; width: auto; }
+  .giant-button .giant-button-pic img { height: 50px; width: auto; }
   .giant-button-text { font-size: 16px !important; }
 
   .main-div > table { order: 5; }
@@ -317,6 +317,20 @@
   .solution-item-name-div .solution-item-level { display: block; margin-left: 0; opacity: 1; font-size: 14px; }
 }
 
+@media (min-width: 901px) and (max-width: 1250px) {
+  html:not(.fm-modern, .fm-enhanced) .add-banner, html:not(.fm-modern, .fm-enhanced) .everything, html:not(.fm-modern, .fm-enhanced) .banner { max-width: 100%; }
+  html:not(.fm-modern, .fm-enhanced) .everything { margin-right: 0; }
+}
+@media (min-width: 901px) and (max-width: 990px) {
+  html:not(.fm-modern, .fm-enhanced) .first-button { left: 24px; }
+  html:not(.fm-modern, .fm-enhanced) .second-button { left: 248px; }
+  html:not(.fm-modern, .fm-enhanced) .third-button { left: 472px; }
+  html:not(.fm-modern, .fm-enhanced) .solution-item-expand-header { width: 216px; }
+  html:not(.fm-modern, .fm-enhanced) .solution-item-expand-header .solution-item-name-div { width: 119px; }
+  html:not(.fm-modern, .fm-enhanced) .solution-item-expand-header .solution-item-source { white-space: normal; }
+  html:not(.fm-modern, .fm-enhanced) .solution-set-expand-header, html:not(.fm-modern, .fm-enhanced) .solution-set-expand-content { width: 458px; }
+}
+
 /* Load a project: the modern skin's content box is too narrow for seven columns */
 @media (max-width: 1100px) {
   .load-project-cell, .load-project-header { padding: 3px 4px !important; }
@@ -352,3 +366,129 @@
 @media (max-width: 767px) {
   .login .fm-login-settings { display: none !important; }
 }
+
+@media (max-width: 600px) {
+  html:not(.fm-modern, .fm-enhanced) button.button-generic,
+  html.fm-enhanced button.button-generic,
+  html:not(.fm-modern, .fm-enhanced) button.button-thin,
+  html.fm-enhanced button.button-thin,
+  html:not(.fm-modern, .fm-enhanced) input.button-generic,
+  html.fm-enhanced input.button-generic,
+  html:not(.fm-modern, .fm-enhanced) input.button-thin,
+  html.fm-enhanced input.button-thin,
+  html:not(.fm-modern, .fm-enhanced) .submit-button.button-thin-foreground,
+  html.fm-enhanced .submit-button.button-thin-foreground,
+  html:not(.fm-modern, .fm-enhanced) .maincontent .pretty-input:not(textarea),
+  html:not(.fm-modern, .fm-enhanced) .maincontent select,
+  html.fm-enhanced .maincontent select,
+  html.fm-enhanced .maincontent .pretty-input:not(textarea) { min-height: 32px; }
+  html:not(.fm-modern, .fm-enhanced) .maincontent a.button-generic,
+  html.fm-enhanced .maincontent a.button-generic,
+  html:not(.fm-modern, .fm-enhanced) a.button-thin,
+  html.fm-enhanced a.button-thin { display: inline-flex; align-items: center; min-height: 32px; box-sizing: border-box; }
+  html:not(.fm-modern, .fm-enhanced) .maincontent input[type="checkbox"],
+  html.fm-enhanced .maincontent input[type="checkbox"] { width: 20px; height: 20px; }
+  html:not(.fm-modern, .fm-enhanced) .sharedbuilds-page-link,
+  html.fm-enhanced .sharedbuilds-page-link,
+  html:not(.fm-modern, .fm-enhanced) .encyclopedia-page-link,
+  html.fm-enhanced .encyclopedia-page-link { display: inline-block; padding: 5px 0; min-width: 24px; box-sizing: border-box; text-align: center; }
+  html:not(.fm-modern, .fm-enhanced) .login button,
+  html.fm-enhanced .login button { min-height: 28px; }
+  html:not(.fm-modern, .fm-enhanced) .maincontent .button-generic { margin-top: 2px; margin-bottom: 2px; }
+  html:not(.fm-modern, .fm-enhanced) .encyclopedia-drops-more > summary,
+  html.fm-enhanced .encyclopedia-drops-more > summary,
+  html:not(.fm-modern, .fm-enhanced) .encyclopedia-hits-more > summary,
+  html.fm-enhanced .encyclopedia-hits-more > summary { padding: 5px 0; }
+  html:not(.fm-modern, .fm-enhanced) .encyclopedia-monster-card a.encyclopedia-monsters-weakness,
+  html.fm-enhanced .encyclopedia-monster-card a.encyclopedia-monsters-weakness { padding: 5px 0; }
+  html:not(.fm-modern, .fm-enhanced) .maincontent li a,
+  html.fm-enhanced .maincontent li a { overflow-wrap: anywhere; }
+  html:not(.fm-modern, .fm-enhanced) button.auto-current { min-height: 28px; }
+  html:not(.fm-modern, .fm-enhanced) .build-tag-remove,
+  html.fm-enhanced .build-tag-remove,
+  html.fm-modern .build-tag-remove { min-width: 24px; min-height: 24px; }
+  html:not(.fm-modern, .fm-enhanced) .solution-item-icons { gap: 0; }
+  html:not(.fm-modern, .fm-enhanced) .solution-item-icons .solution-item-button { padding: 4px; box-sizing: content-box; }
+}
+
+@media (max-width: 359px) {
+  html:not(.fm-modern, .fm-enhanced) .solution-item-icons .solution-item-button { padding: 4px 2px; }
+}
+
+@media (max-width: 900px) {
+  html.fm-enhanced .header-controls .login { height: auto; border-radius: 17px; min-height: 34px; max-width: 100%; flex-wrap: wrap; justify-content: center; column-gap: 4px; }
+  html.fm-enhanced .login a { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 480px) {
+  html.fm-modern .fm-sol-who-text { min-width: 0; overflow-wrap: anywhere; }
+  .char-banner-info { min-width: 0; overflow-wrap: anywhere; }
+  html.fm-enhanced .inv-card-actions .button-thin { max-width: 100%; box-sizing: border-box; white-space: normal; }
+}
+
+html.fm-enhanced .button-thin:focus-visible,
+html.fm-enhanced .button-thin-foreground:focus-visible { box-shadow: var(--fm-ring) !important; }
+
+@media (min-width: 601px) and (max-width: 1000px) {
+  html.fm-enhanced .about-layout td { overflow-wrap: anywhere; }
+}
+
+@media (min-width: 1100px) and (max-width: 1139px) {
+  html.fm-enhanced .solution-table { width: 100% !important; table-layout: fixed; }
+  html.fm-enhanced .solution-stat-summary { width: 190px; }
+}
+
+@media (min-width: 901px) {
+  html:not(.fm-modern, .fm-enhanced) .header-controls .login { position: relative; z-index: 3; }
+}
+
+html.fm-enhanced.fm-enhanced :is(a, button, input, select, textarea, summary):focus-visible { box-shadow: var(--fm-ring) !important; }
+html .spell-tip:focus-visible,
+html.fm-modern a.rerun-button:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px; border-radius: 3px; }
+html:has(.setup-savebar) { scroll-padding-bottom: 100px; }
+
+@media (scripting: enabled) {
+  html:not(.fm-modern, .fm-enhanced) .setup-recipes[hidden],
+  html.fm-enhanced .setup-recipes[hidden],
+  html:not(.fm-modern, .fm-enhanced) .setup-recipes > .setup-saved[hidden],
+  html.fm-enhanced .setup-recipes > .setup-saved[hidden] { display: block !important; visibility: hidden; }
+}
+
+@media (max-width: 599px) {
+  html.fm-modern.fm-modern .fm-topnav.fm-nav-js .fm-topnav-in { row-gap: 6px; }
+}
+
+@media (max-width: 480px) {
+  html.fm-modern .encyclopedia-atelier h1.encyclopedia-monster-name { --fm-h1-size-sm: clamp(24px, 7.2vw, 34px); }
+}
+
+html.fm-enhanced .header-controls .login { column-gap: 4px; }
+
+
+@media (max-width: 640px) {
+  html:not(.fm-modern, .fm-enhanced) .fm-page-art:has(.fm-acct) > tbody > tr > td:first-child { display: none; }
+}
+
+
+.login :is(a, button),
+#flag,
+html:not(.fm-modern, .fm-enhanced) .fm-vs-more,
+html.fm-enhanced .fm-vs-more,
+html:not(.fm-modern, .fm-enhanced) .header-controls .auto-current { position: relative; }
+.login :is(a, button)::after,
+#flag::after,
+html:not(.fm-modern, .fm-enhanced) .fm-vs-more::after,
+html.fm-enhanced .fm-vs-more::after,
+html:not(.fm-modern, .fm-enhanced) .header-controls .auto-current::after { content: ''; position: absolute; inset: -5px 0; }
+#flag::after { inset: -2px; }
+html:not(.fm-modern, .fm-enhanced) .fm-vs-more::after,
+html.fm-enhanced .fm-vs-more::after { inset: -1px -2px -1px -7px; }
+html:not(.fm-modern, .fm-enhanced) .header-controls .auto-current::after { inset: -4px 0; }
+
+html:is(.fm-modern, .fm-enhanced) .login #logged_user_alias { padding-block: 4px; margin-block: -4px; }
+
+html.fm-light:not(.fm-modern, .fm-enhanced) .login a { color: #7f3c10; }
+
+html.fm-modern.fm-light .header-cell .level-number.water { color: #1b5f8e; }
+html.fm-modern.fm-light .header-cell .level-number.air { color: #27682f; }
+html.fm-enhanced .build-card-dims { opacity: .85; }

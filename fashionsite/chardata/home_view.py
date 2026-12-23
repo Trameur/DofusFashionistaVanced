@@ -23,7 +23,8 @@ from chardata.build_name import fallback_name, is_placeholder
 from chardata.data_versions import (build_patch_info, current_data_version, patch_key,
                                     patch_of, patch_started, previous_patch_window)
 from chardata.character_look import CLASS_TO_BREED
-from chardata.create_project_view import is_anon_cant_create, has_too_many_projects
+from chardata.create_project_view import (has_too_many_projects, is_anon_cant_create,
+                                          wants_to_publish)
 from chardata.encoded_char_id import decode_char_id, encode_char_id
 from chardata.models import Char
 from chardata.presets import DEFAULT_STYLE, ELEMENT_BOXES, NO_ELEMENT, NO_ELEMENT_LABEL, play_styles
@@ -283,6 +284,7 @@ def home(request, char_id=0):
                          'quick_default_style': DEFAULT_STYLE,
                          'quick_level': MAX_LEVEL,
                          'quick_max_level': MAX_LEVEL,
+                         'publish_default': wants_to_publish(request),
                          'user': request.user,
                          'char_id': char_id})
 

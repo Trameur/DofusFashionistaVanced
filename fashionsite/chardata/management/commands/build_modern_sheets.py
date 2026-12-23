@@ -9,7 +9,7 @@ from chardata.modern_sheets import SHEETS, STATIC, build_sheets, read_source
 
 
 class Command(BaseCommand):
-    help = 'Cut modern-core.css, modern-solution.css, modern-encyclopedia.css and modern-rest.css from modern.css.'
+    help = 'Cut the sheets the pages link from modern.css.'
 
     def handle(self, *args, **options):
         built = build_sheets(read_source())

@@ -41,11 +41,11 @@
 
 {% block main %}
     {% get_current_language as LANGUAGE_CODE %}
-    {% load version_url %}{% load readable_version_tags %}{% readable_version_count as version_count %}{% readable_version_names as version_names %}{% readable_version_names native=True as version_names_native %}
+    {% load version_url %}{% load readable_version_tags %}{% load version_copy_tags %}{% readable_version_count as version_count %}{% readable_version_names as version_names %}
     <!-- home-intro -->
     <div class="home-head">
     <h1 align="center" class="home-title">
-        {% trans "Build and optimize your Dofus sets" %}{% if current_game_version_seo %} · {{ current_game_version_seo }}{% endif %}
+        {% trans "Build and optimize your Dofus sets" %}{% if current_game_version_seo %} · {% game_name current_game_version %}{% endif %}
     </h1>
     {# home-intro: the classic design colours text through named selectors only #}
     <p align="center" class="home-intro home-heritage">
@@ -84,7 +84,7 @@
     {% for button in buttons %}
     <div class="giant-button fm-seam {{button.class}}" align="center">
         <div class="giant-button-pic">
-             <img src="{{button.pic}}" alt="">
+             <img loading="lazy" width="180" height="244" src="{{button.pic}}" alt="">
         </div>
         <div>
             <a class="giant-button-text" href="{{button.link}}">{{button.label}}</a>
@@ -119,6 +119,7 @@
                 <label class="fm-quick-field"><span>{% trans "Playstyle" %}</span> <select name="play_style">
                     {% for key, label in quick_styles %}<option value="{{ key }}"{% if key == quick_default_style %} selected{% endif %}>{{ label }}</option>{% endfor %}
                 </select></label>
+                {% include "chardata/publish_choice.html" %}
             </div>
             <div class="fm-go">
                 <a class="fm-pill" href="{% game_url 'setup' %}">{% trans "More settings" %}</a>
@@ -235,7 +236,7 @@
         }
         .featured-build-patch .build-patch-badge-old { border-style: dashed; }
         .featured-build-stats { font-size: 0.8em; margin-top: 2px; }
-        .featured-build-author { font-size: 0.8em; }
+        .featured-build-author { font-size: 0.8em; overflow-wrap: anywhere; }
     </style>
     {% endif %}
 
@@ -247,7 +248,7 @@
             <div class="fm-home-step"><span class="fm-home-step-n">2</span> {% trans "Set what matters to you with simple sliders." %}</div>
             <div class="fm-home-step"><span class="fm-home-step-n">3</span> {% trans "Get an optimized set, then tweak it, save it and share it." %}</div>
         </div>
-        <p>{% blocktrans with names=version_names_native count_word=version_count %}It covers {{ count_word }} versions of the game ({{ names }}), each with its own item data, and it's kept up to date with the latest patch.{% endblocktrans %}
+        <p>{% blocktrans with names=version_names count_word=version_count %}It covers {{ count_word }} versions of the game ({{ names }}), each with its own item data, and it's kept up to date with the latest patch.{% endblocktrans %}
         {% trans "Brand new to it?" %} <a href="{% url 'guides' %}">{% trans "Read the guides" %}</a> {% trans "or just dive in and make a build." %}</p>
         <p class="fm-x fm-keep fm-about-note">{% blocktrans %}Free, for {{ version_names }}. No account needed to try.{% endblocktrans %}</p>
         <p class="fm-x fm-keep fm-about-note"><a href="{% url 'guides' %}">{% trans "Read the guides" %}</a></p>

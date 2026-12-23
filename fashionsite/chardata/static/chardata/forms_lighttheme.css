@@ -58,6 +58,10 @@ select, .pretty-input {
     color:#3D200D;
 }
 
+html:not(.fm-modern, .fm-enhanced) .load-project-line a {
+    color: #7f3c10;
+}
+
 .load-project-table {
     background-color: #3D200D;
     border-color: #3D200D;
@@ -94,7 +98,7 @@ select, .pretty-input {
 }
 
 .green-text {
-    color: #008800;
+    color: #006000;
 }
 
 .crits-table {

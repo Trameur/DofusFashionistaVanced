@@ -189,6 +189,7 @@ html.fm-enhanced #advanced-button:hover{ background:var(--fm-accent-soft) !impor
 html.fm-enhanced #advanced-text::after{ content:" \25BE"; font-size:11px; opacity:.85; }
 html.fm-enhanced #advanced-button.fm-open #advanced-text::after{ content:" \25B4"; }
 html.fm-enhanced .rerun-button img.button-img{ vertical-align:middle; margin-right:6px; }
+html.fm-enhanced .fm-sol-rerun-row .rerun-button img.button-img, html.fm-enhanced:not(.fm-dark) .rerun-button img.button-img{ filter:brightness(0); }
 html.fm-enhanced .sidebar-stats{ width:100% !important; box-sizing:border-box; background:var(--fm-surface-2); border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); padding:12px 14px; font-size:12px; line-height:1.5; color:var(--fm-muted); }
 html.fm-enhanced .sidebar-stats-row{ color:var(--fm-muted) !important; }
 html.fm-enhanced .sidebar-stats-value{ color:var(--fm-head) !important; font-weight:700; }
@@ -531,6 +532,11 @@ html.fm-enhanced button.button-generic:hover, html.fm-enhanced input[type="submi
 html.fm-enhanced .button-generic:active, html.fm-enhanced .submit-button:active{ transform:translateY(0); box-shadow:inset 0 1px 3px rgba(120,85,15,.4) !important; }
 html.fm-enhanced .solution-stat-summary-mode-option-container{ float:none !important; width:auto !important; display:inline-flex !important; vertical-align:middle; margin:0 5px 6px 0 !important; }
 html.fm-enhanced .sidebar .rerun-button, html.fm-enhanced .menu_link.rerun-button{ white-space:normal !important; }
+html.fm-enhanced p.text a.rerun-button, html.fm-enhanced p.text a.rerun-button:hover{
+  display:inline; padding:0 !important; background:none !important; color:var(--fm-accent-text) !important; border:none !important;
+  box-shadow:none !important; font-weight:inherit !important; letter-spacing:normal; text-decoration:underline; transform:none; white-space:normal;
+}
+html.fm-enhanced p.text a.rerun-button:focus-visible{ box-shadow:var(--fm-ring) !important; border-radius:var(--fm-radius-sm) !important; }
 html.fm-enhanced .solution-stat-summary-mode-option-container label{ cursor:pointer; display:inline-block; }
 html.fm-enhanced .solution-stat-summary-mode-option-container input{ position:absolute !important; opacity:0; width:1px; height:1px; pointer-events:none; }
 html.fm-enhanced .solution-stat-summary-mode-option-container .checkbox-text{

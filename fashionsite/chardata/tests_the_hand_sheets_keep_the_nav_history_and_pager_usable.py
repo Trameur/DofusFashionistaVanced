@@ -78,5 +78,7 @@ class TheSwapPagerIsReachableByKeyboardTests(SimpleTestCase):
 
     def test_a_failed_page_request_clears_the_pending_focus_in_both_request_paths(self):
         body = POPUP.split('function populateSwitchDiv(', 1)[1].split('function checkIfViolationsAreFatal', 1)[0]
-        self.assertEqual(body.count('.fail(function()'), 2)
-        self.assertEqual(body.count('pageFocusPending = false;'), 2)
+        self.assertEqual(body.count('.fail(function(xhr) {'), 2)
+        self.assertEqual(body.count('sayListNotLoaded(xhr, '), 2)
+        said = POPUP.split('function sayListNotLoaded(', 1)[1].split('function ', 1)[0]
+        self.assertIn('pageFocusPending = false;', said)

@@ -18,6 +18,10 @@
     background-color: #333333;
 }
 
+html:not(.fm-modern, .fm-enhanced) .load-project-line:nth-child(odd) :is(.button-thin, .button-generic) {
+    background: #616161;
+}
+
 .register-stat, .table-softcap-stat, .weight-stat-table{
     background-color: #151515;
     color:#151515;
@@ -85,7 +89,7 @@ select, .pretty-input {
 }
 
 .red-text {
-    color: #ff5e5e;
+    color: #ff7070;
 }
 
 .green-text {

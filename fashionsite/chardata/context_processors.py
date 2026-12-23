@@ -35,7 +35,7 @@ _GAME_VERSION_SEO_WORDS = {key: GAME_VERSIONS[key].seo_word for key in version_k
 _VERSION_PREFIXES = tuple(GAME_VERSIONS[key].prefix + '/' for key in prefixed_reader_versions())
 _CHAR_ID_RE = re.compile(r'/\d+/')
 # Shared build pages carry an encoded char id that _CHAR_ID_RE misses
-_LINKED_PREFIXES = ('s/', 'spells_linked/')
+_LINKED_PREFIXES = ('s/', 'spells_linked/', 'compare_sets/')
 _VERSION_SWITCH_NUMERIC_SAFE_PREFIXES = ('encyclopedia/',)
 
 # Entity ids differ between versions: the switcher asks the page for its links
@@ -215,6 +215,7 @@ def build_sites(request):
         'dofusbook': sites.enabled(sites.DOFUSBOOK),
         'dofus_stuffer': sites.enabled(sites.DOFUS_STUFFER),
         'dofuscreator': sites.enabled(sites.DOFUSCREATOR),
+        'dofusdb': sites.enabled(sites.DOFUSDB),
         'links': sites.any_enabled(),
     }}
 

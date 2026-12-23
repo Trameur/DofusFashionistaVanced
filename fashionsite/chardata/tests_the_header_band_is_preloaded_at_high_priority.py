@@ -85,9 +85,13 @@ class TheClassicDesignKeepsItsOwnBannerTests(TestCase):
         for path, _, picture in VERSIONS:
             with self.subTest(path=path):
                 html, header = self.header(path)
-                preload = re.search(r"if\(!h\.classList\.contains\('fm-modern'\)\)\{p\('([^']+)'\);return;\}", html).group(1)
+                preload, small = re.search(r"if\(!h\.classList\.contains\('fm-modern'\)\)\{p\('([^']+)','\(min-width:641px\)'\);p\('([^']+)','\(max-width:640px\)'\);return;\}", html).groups()
                 self.assertEqual('/static/chardata/%s' % picture, preload)
                 self.assertEqual(preload, re.search(r'data-fm-src="([^"]+)"', header).group(1))
+                self.assertEqual('/static/chardata/%s' % picture.replace('.webp', '_phone.webp'), small)
+                self.assertIn("i.src=matchMedia('(max-width:640px)').matches?'%s':i.getAttribute('data-fm-src')" % small, html)
+                size = [os.path.getsize(os.path.join(STATIC, url.rsplit('/', 1)[1])) for url in (preload, small)]
+                self.assertTrue(small == preload or 3 * size[1] < size[0])
 
     def test_the_old_banner_waits_for_the_classic_design(self):
         for path, _, _ in VERSIONS:
@@ -112,7 +116,7 @@ class TheClassicDesignKeepsItsOwnBannerTests(TestCase):
         base = source('base.html')
         after_banner = base[base.index('<div class="char-overlay"') - 400:base.index('<div class="char-overlay"')]
         self.assertIn("contains('fm-modern'))return;", after_banner)
-        self.assertIn("i.src=i.getAttribute('data-fm-src')", after_banner)
+        self.assertIn(":i.getAttribute('data-fm-src')", after_banner)
         picker = re.search(r'function fmSetDesign\(v\)\{.*?\}\n', base, re.S).group(0)
         self.assertIn("location.reload()", picker)
 

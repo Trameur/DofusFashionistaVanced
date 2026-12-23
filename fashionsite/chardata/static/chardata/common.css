@@ -103,3 +103,26 @@ html.fm-dark .fm-supporter-badge {
 html.fm-modern .fm-supporter-badge {
     font-family: var(--fm-font-body);
 }
+
+#form-not-sent {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 10000;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(520px, calc(100vw - 32px));
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid #e3bf4d;
+    border-radius: 9px;
+    background: #2a1d08;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+#form-not-sent[hidden] {
+    display: none;
+}

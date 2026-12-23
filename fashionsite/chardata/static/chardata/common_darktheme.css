@@ -44,3 +44,7 @@ html:not(.fm-modern, .fm-enhanced) a.button-thin-chardata {
 html:not(.fm-modern, .fm-enhanced) .link-button {
     color: #FFFFFF;
 }
+
+html:not(.fm-modern, .fm-enhanced) .fm-design-toggle {
+    color: #dddddd;
+}

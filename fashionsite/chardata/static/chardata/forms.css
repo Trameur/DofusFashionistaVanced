@@ -172,10 +172,19 @@ select, .pretty-input {
 .infeasible-shortfall th:first-child, .infeasible-shortfall td:first-child {
     text-align: left;
 }
+.infeasible-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 4px 0;
+}
 .infeasible-lock img {
     width: 24px;
     height: 24px;
-    vertical-align: middle;
+}
+.infeasible-lock span {
+    flex: 1 1 160px;
 }
 
 .columns-section {
@@ -725,6 +734,10 @@ td.build-boxes-column.build-boxes-last-column {
 div.setup-choice-box {
     margin-bottom: 10px;
 }
+div.publish-choice {
+    flex: 1 1 100%;
+    margin: 4px 0 8px;
+}
 .register td.setup-level-cell {
     padding: 0px 3px;
 }
@@ -759,4 +772,71 @@ html.fm-modern .turn-reach-box .turn-distance .exo-count-input {
 
 body:has(input[name="exo_placement"][value="global"]:checked) .exo-placed-note {
     display: none;
+}
+
+.load-project-line > td:nth-child(3) > div,
+.load-project-line > td:nth-child(4) > div {
+    overflow-wrap: anywhere;
+}
+.load-project-line > td:nth-child(3) > div {
+    min-width: 76px;
+}
+
+@media (max-width: 767px) {
+    .maincolumn .link-text {
+        overflow-wrap: anywhere;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-table,
+    html.fm-enhanced .load-project-table,
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody,
+    html.fm-enhanced .load-project-table > tbody {
+        display: block;
+        width: auto !important;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody > tr,
+    html.fm-enhanced .load-project-table > tbody > tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 8px 10px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody > tr > th:not(:first-child),
+    html.fm-enhanced .load-project-table > tbody > tr > th:not(:first-child) {
+        display: none;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td,
+    html.fm-enhanced .load-project-line > td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        border: 0;
+        overflow: visible;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td:nth-child(3),
+    html.fm-enhanced .load-project-line > td:nth-child(3) {
+        flex: 1 1 150px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td.visibility-cell,
+    html.fm-enhanced .load-project-line > td.visibility-cell,
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td:last-child,
+    html.fm-enhanced .load-project-line > td:last-child {
+        flex: 1 1 100%;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line .visibility-toggle,
+    html.fm-enhanced .load-project-line .visibility-toggle {
+        margin-left: 6px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line button[data-compare-add],
+    html.fm-enhanced .load-project-line button[data-compare-add] {
+        margin-left: 0;
+    }
 }

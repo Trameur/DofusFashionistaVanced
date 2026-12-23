@@ -16,11 +16,11 @@
     document.addEventListener('DOMContentLoaded',function(){if(window.fmSchemeKnown())return;
     var n=document.querySelectorAll('link[media="(prefers-color-scheme: light)"]');for(var i=0;i<n.length;i++)n[i].removeAttribute('media');});})();
     </script>
-{% static "chardata/bands/band_"|add:game_band|add:"_light.webp" as band_light %}{% static "chardata/bands/band_"|add:game_band|add:"_dark.webp" as band_dark %}{% static "chardata/bands/band_"|add:game_band|add:"_light_m.webp" as band_light_m %}{% static "chardata/bands/band_"|add:game_band|add:"_dark_m.webp" as band_dark_m %}{% static "chardata/bands/band_"|add:game_band|add:"_light_s.webp" as band_light_s %}{% static "chardata/bands/band_"|add:game_band|add:"_dark_s.webp" as band_dark_s %}{% if current_game_version == "beta" %}{% static "chardata/fashionista_banner_fading_beta.webp" as legacy_banner %}{% elif current_main_version == "dofus2" or current_main_version == "retro" %}{% static "chardata/fashionista_banner.jpg" as legacy_banner %}{% else %}{% static "chardata/fashionista_banner_fading.webp" as legacy_banner %}{% endif %}
+{% static "chardata/bands/band_"|add:game_band|add:"_light.webp" as band_light %}{% static "chardata/bands/band_"|add:game_band|add:"_dark.webp" as band_dark %}{% static "chardata/bands/band_"|add:game_band|add:"_light_m.webp" as band_light_m %}{% static "chardata/bands/band_"|add:game_band|add:"_dark_m.webp" as band_dark_m %}{% static "chardata/bands/band_"|add:game_band|add:"_light_s.webp" as band_light_s %}{% static "chardata/bands/band_"|add:game_band|add:"_dark_s.webp" as band_dark_s %}{% if current_game_version == "beta" %}{% static "chardata/fashionista_banner_fading_beta.webp" as legacy_banner %}{% static "chardata/fashionista_banner_fading_beta_phone.webp" as legacy_banner_s %}{% elif current_main_version == "dofus2" or current_main_version == "retro" %}{% static "chardata/fashionista_banner.jpg" as legacy_banner %}{% static "chardata/fashionista_banner.jpg" as legacy_banner_s %}{% else %}{% static "chardata/fashionista_banner_fading.webp" as legacy_banner %}{% static "chardata/fashionista_banner_fading_phone.webp" as legacy_banner_s %}{% endif %}
     <script>
     (function(){var h=document.documentElement,d=document.head;
     function p(u,m){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;l.setAttribute('fetchpriority','high');if(m)l.media=m;d.appendChild(l);}
-    if(!h.classList.contains('fm-modern')){p('{{ legacy_banner }}');return;}
+    if(!h.classList.contains('fm-modern')){p('{{ legacy_banner }}','(min-width:641px)');p('{{ legacy_banner_s }}','(max-width:640px)');return;}
     var k=h.classList.contains('fm-dark');
     {% block band_preload_phone %}p(k?'{{ band_dark_s }}':'{{ band_light_s }}','(max-width:760px)');p(k?'{{ band_dark_m }}':'{{ band_light_m }}','(min-width:761px) and (max-width:900px)');{% endblock %}
     p(k?'{{ band_dark }}':'{{ band_light }}','(min-width:901px)');
@@ -243,9 +243,9 @@
           <a href="{% game_url 'home' %}"><img data-fm-src="{% static "chardata/fashionista_banner_fading.webp" %}" alt="Dofus Fashionista" width="2560" height="500" fetchpriority="high"></img><noscript><img src="{{ legacy_banner }}" alt="Dofus Fashionista" width="2560" height="500"></noscript></a>
           {% endif %}
         </div>
-        <script>(function(){if(document.documentElement.classList.contains('fm-modern'))return;var i=document.querySelector('.banner img[data-fm-src]');if(i)i.src=i.getAttribute('data-fm-src');})();</script>
+        <script>(function(){if(document.documentElement.classList.contains('fm-modern'))return;var i=document.querySelector('.banner img[data-fm-src]');if(i)i.src=matchMedia('(max-width:640px)').matches?'{{ legacy_banner_s }}':i.getAttribute('data-fm-src');})();</script>
         <div class="char-overlay" style="position:relative; left:0px; top:-230px; z-index:2; height: 0px" bgcolor="#E4E6BC">
-          <a href="{% game_url 'home' %}" aria-label="{% trans 'Home' %}"><img class='char' src="{% static pic %}" alt=""></a>
+          <a href="{% game_url 'home' %}" aria-label="{% trans 'Home' %}"><img class='char' loading="lazy" src="{% static pic %}" alt=""></a>
         </div>
         
         
@@ -712,6 +712,11 @@
             if (!settings.crossDomain) { xhr.setRequestHeader('X-Page-Language', '{{ LANGUAGE_CODE|escapejs }}'); }
           },
         });
+</script>
+<p id="form-not-sent" role="alert" hidden>{% trans "You are offline: nothing was sent, and what you typed is still here. Try again once the connection is back." %}</p>
+<script src="{% static 'chardata/offline_form.js' %}"></script>
+{% block fresh_token %}<script src="{% static 'chardata/fresh_token.js' %}"></script>{% endblock %}
+<script>
 
     var ajaxloader = {{ajaxloader|default:"{}"|safe}};
     var images = {{themeimages|default:"{}"|safe}};
@@ -794,6 +799,7 @@
     }
 
     function chooseTheme(theme){
+        var worn = document.documentElement.classList.contains('fm-dark') ? 'darktheme' : 'lighttheme';
         fmApplyThemeClass(theme);
         $.post("/changetheme/",
            {theme: theme},
@@ -804,7 +810,10 @@
               toggleBlanket('other-themes');
             
            }
-       );
+       ).fail(function() {
+           fmApplyThemeClass(worn);
+           alert('{{ _("Could not save")|escapejs }}');
+       });
     }
     
     function setThemeChoices() {

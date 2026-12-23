@@ -138,10 +138,10 @@ class TheLabelsComeFromTheDataTests(SimpleTestCase):
                     self.assertNotIn('Dofus&nbsp;Dofus', html, language)
                     self.assertNotIn('Dofus\u00a0Dofus', html, language)
 
-    def test_the_french_rows_write_beta_with_its_accent(self):
+    def test_the_french_rows_write_beta_like_the_guides(self):
         with translation.override('fr'):
             name = switcher_member('beta')['name']
-        self.assertIn('B\u00eata', name)
+        self.assertIn('Beta', name)
         self.assertTrue(name.startswith(GAME_VERSIONS['dofus3'].game_name))
 
     def test_the_short_pill_is_hidden_from_readers_and_the_full_label_is_read(self):

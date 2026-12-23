@@ -6,7 +6,8 @@ import re
 
 from django.test import SimpleTestCase
 
-from chardata import dofusbook_export, dofusbook_import, dofuscreator_import
+from chardata import (dofusbook_export, dofusbook_import, dofuscreator_import,
+                      dofusdb_import)
 
 # Name the privacy policy gives each host the server calls
 _HOTE_ANNONCE = {
@@ -18,6 +19,8 @@ _HOTE_ANNONCE = {
     'www.d-bk.net': 'DofusBook',
     'dofuscreator.com': 'DofusCreator',
     'www.dofuscreator.com': 'DofusCreator',
+    'api.dofusdb.fr': 'DofusDB',
+    'api.beta.dofusdb.fr': 'DofusDB',
     'www.google.com': 'reCAPTCHA',
 }
 
@@ -26,6 +29,7 @@ _APPELANTS = {
     'dofusbook_import.py': 'urlopen',
     'dofusbook_export.py': 'urlopen',
     'dofuscreator_import.py': 'urlopen',
+    'dofusdb_import.py': 'urlopen',
     'util.py': 'http_requests.post',
 }
 
@@ -51,7 +55,7 @@ def _hotes_appeles():
     """Import HOSTS is keyed by host, export HOSTS by game version."""
     hotes = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
              | set(dofusbook_export.HOSTS.values())
-             | set(dofuscreator_import.HOSTS))
+             | set(dofuscreator_import.HOSTS) | set(dofusdb_import.API_HOSTS.values()))
     chemin = os.path.join(_dossier(), 'util.py')
     with open(chemin, encoding='utf-8') as f:
         for adresse in re.findall(r'https://([a-z0-9.-]+)/recaptcha/',
@@ -67,6 +71,7 @@ class EveryHostTheServerCallsIsNamedTests(SimpleTestCase):
         self.assertIn('www.dofusbook.net', hotes)
         self.assertIn('retro.dofusbook.net', hotes)
         self.assertIn('dofuscreator.com', hotes)
+        self.assertIn('api.dofusdb.fr', hotes)
         self.assertIn('www.google.com', hotes)
 
     def test_every_host_has_been_decided_about(self):
@@ -103,7 +108,7 @@ class EveryHostTheServerCallsIsNamedTests(SimpleTestCase):
                     appelants.setdefault(nom, set()).add(motif.rstrip('('))
         return appelants
 
-    def test_the_scan_still_finds_the_three_known_callers(self):
+    def test_the_scan_still_finds_the_known_callers(self):
         self.assertEqual(set(_APPELANTS), set(self._appelants()))
 
     def test_no_fourth_place_calls_out_without_saying_so(self):
@@ -231,6 +236,10 @@ class TheNewSentencesAreTranslatedTests(SimpleTestCase):
         'project, our server fetches that page from dofuscreator.com. The '
         'call leaves from our address and not from yours, carries nothing '
         'that names you, and only reads.',
+        '<b>DofusDB.</b> When you paste a link to a public DofusDB '
+        'build, our server fetches that build from dofusdb.fr. The call '
+        'leaves from our address and not from yours, carries nothing that '
+        'names you, and only reads.',
         '<b>Code libraries.</b> Some of the code that makes the pages work, '
         'such as jQuery on every page and a text-reading library on the pages '
         'that read a screenshot, is fetched from Google Hosted Libraries and '
