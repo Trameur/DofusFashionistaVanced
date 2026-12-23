@@ -46,6 +46,7 @@ class TheRoundTripTests(TestCase):
         def reading(url, opener_=None):
             return dofusbook_import.read_build(url, opener=opener(payload))
 
+        self.client.cookies.clear()
         with mock.patch.object(text_build_view, 'read_build', reading):
             self.client.post('/import/text/', {'text': LINK, 'confirm': '1',
                                                'char_class': 'Iop', 'level': '200'})

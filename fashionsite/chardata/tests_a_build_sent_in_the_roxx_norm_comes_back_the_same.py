@@ -274,7 +274,9 @@ class ARunedBuildTravelsWithoutItsRunesTests(_NormRoundTrip):
                               if index not in exos or change != 1])
 
     def test_the_copy_wears_the_piece_without_either_rune(self):
-        copy = self.paste(self.export(self.char).context['link'])
+        link = self.export(self.char).context['link']
+        self.client.cookies.clear()
+        copy = self.paste(link)
         self.assertEqual(_worn(self.char), _worn(copy))
         minimal = read_char_blob(copy.minimal_solution, None, 'minimal_solution', copy)
         self.assertFalse(getattr(minimal, 'dracorunes', None))

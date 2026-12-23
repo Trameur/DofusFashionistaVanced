@@ -66,6 +66,8 @@
                 <tr><td><code>scrolls</code><br><small>{% trans "optional" %}</small></td><td>{% trans "Scroll points, with the same six keys. Without this field, every characteristic is fully scrolled, as a new build here starts." %}</td></tr>
                 <tr><td><code>exos</code><br><small>{% trans "optional" %}</small></td><td><code>{"ap": true, "mp": false, "range": false}</code>: {% trans "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo." %}</td></tr>
                 <tr><td><code>weapon_elements</code><br><small>{% trans "optional" %}</small></td><td><code>{"damage": {"element": "fire", "tier": "strong"}}</code>: {% trans "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:" %} {% for kind in weapon_kinds %}<code>{{ kind }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}; {% for element in weapon_elements %}<code>{{ element }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}; {% for tier in weapon_tiers %}<code>{{ tier }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+                <tr><td><code>temporix</code><br><small>{% trans "optional" %}</small></td><td>{% trans "true for a Dofus Touch build under the TemporiX rules." %}</td></tr>
+                <tr><td><code>look</code><br><small>{% trans "optional" %}</small></td><td><code>{"colors": ["c49a7a", ...], "hidden": ["hat"]}</code>: {% trans "the preview's six colors, and the slots it leaves off." %}</td></tr>
                 <tr><td><code>source</code><br><small>{% trans "optional" %}</small></td><td>{% trans "Your domain, such as example.org. It names your site in our import statistics." %}</td></tr>
                 <tr><td><code>back_url</code><br><small>{% trans "optional" %}</small></td><td>{% trans "An https link to the build on your site. The preview links back to it." %}</td></tr>
             </tbody>
@@ -76,6 +78,7 @@
     <p>{% trans "An id alone brings the piece at its best roll. An object can add stats: the final value of each line, with the keys listed below. A line on a stat the piece does not carry is read as an exo." %}</p>
     <pre tabindex="0" aria-labelledby="item"><code>{{ item_example }}</code></pre>
     <p>{% blocktrans %}Add <code>"type": "mount"</code> when the id is a mount: Dofus Touch numbers its mounts apart from its items.{% endblocktrans %}</p>
+    <p>{% trans "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:" %} <code>{"id": 1, "transcendence": 20492}</code>, <code>{"id": 1, "dracorune": "element:str&gt;agi"}</code>, <code>{"id": 1, "exo": "ap"}</code></p>
     <p>{% trans "A Dofus Touch or Dofus Retro pet sent with its stat lines comes in as the variant that carries exactly those stats." %}</p>
 
     <details id="stat-keys">

@@ -7,7 +7,8 @@ from django.conf import settings
 DOFUSBOOK = 'dofusbook'
 DOFUS_STUFFER = 'dofus-stuffer'
 DOFUSCREATOR = 'dofuscreator'
-ALL = (DOFUSBOOK, DOFUS_STUFFER, DOFUSCREATOR)
+DOFUSDB = 'dofusdb'
+ALL = (DOFUSBOOK, DOFUS_STUFFER, DOFUSCREATOR, DOFUSDB)
 
 
 def enabled(site):

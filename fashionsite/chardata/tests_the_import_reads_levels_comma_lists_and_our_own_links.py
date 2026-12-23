@@ -4,7 +4,8 @@
 from django.test import Client, SimpleTestCase, override_settings
 from django.utils.translation import gettext, override
 
-from chardata import fashionista_build, fashionista_link_import
+from chardata import fashionista_build, fashionista_link_import, user_preferences
+from chardata.account_deletion_fixtures import a_password_account
 from chardata.models import Char, ImportSourceHit
 from chardata.tests_the_import_page_counts_which_site_a_paste_comes_from import (
     ALL_SITES, BROWSER, _ImportPage, _hidden)
@@ -167,6 +168,25 @@ class TheImportReadsEveryLinkTheSiteHandsOutTests(_ImportPage):
         char, _ids = self._made_build()
         page = self._preview(self.client, SITE_URL + '/solution/%d/' % char.id)
         self.assertEqual(1, len(_hidden(page, 'count_token')))
+
+    def test_the_copy_of_ones_own_private_build_is_private_and_a_shared_one_follows_the_account(
+            self):
+        user = a_password_account()
+        neighbour = a_password_account('neighbour', 'neighbour@test.local')
+        char, _ids = self._made_build()
+        self.client.force_login(user)
+        # Another page of the build each time: the same paste gives back the build it made
+        for page, owner, shared, publishes, expected in (
+                ('solution', user, False, True, False), ('spells', user, False, False, False),
+                ('stats', neighbour, True, True, True),
+                ('options', neighbour, True, False, False)):
+            with self.subTest(own=owner == user, account_publishes=publishes):
+                Char.objects.filter(pk=char.pk).update(owner=owner, link_shared=shared)
+                user_preferences.set_flag(user, user_preferences.PUBLISH_NEW_BUILDS, publishes)
+                before = set(Char.objects.values_list('pk', flat=True))
+                self._preview_then_confirm(SITE_URL + '/%s/%d/' % (page, char.pk))
+                made = Char.objects.exclude(pk__in=before).get()
+                self.assertEqual((user, expected), (made.owner, made.link_shared))
 
     def test_an_unshared_share_link_says_no_public_build(self):
         from chardata.encoded_char_id import encode_char_id

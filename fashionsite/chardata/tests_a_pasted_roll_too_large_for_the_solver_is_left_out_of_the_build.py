@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A pasted or linked roll too large for the solver is left out of the build and listed as too large, a roll at the bound is written, and a number past Python's digit limit is read as no roll."""
+"""A pasted or linked roll too large for the solver is left out of the build and listed as too large, the highest roll smithmagic reaches is written, and a number past Python's digit limit is read as no roll."""
 from django.test import TestCase
 from django.utils import translation
 
@@ -7,12 +7,13 @@ from chardata import text_build_view
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import get_stat_overrides
 from chardata.models import Char
+from chardata.roll_limits import smithmagic_limits
 from chardata.text_build_import import read_items
 from fashionistapulp.structure import get_structure
 
 TOO_LARGE = ('9' * 400, str(MAX_STAT_VALUE + 1))
 PAST_THE_DIGIT_LIMIT = '9' * 5000
-OVERSIZED_MESSAGE = 'These rolls were left out, because the value is too large:'
+OVERSIZED_MESSAGE = 'These rolls are too large, the pieces keep their normal ones:'
 LINK = 'https://www.dofusbook.net/fr/stuff/123-a'
 
 
@@ -29,6 +30,7 @@ class APastedRollTooLargeForTheSolverIsLeftOutTests(TestCase):
         return '%s\n%s %s' % (self.name, value, self.stat.name)
 
     def confirm(self, value):
+        self.client.cookies.clear()
         builds = Char.objects.count()
         response = self.client.post('/import/text/', {
             'text': self.text(value), 'confirm': '1', 'char_class': 'Iop', 'level': '200'})
@@ -58,8 +60,9 @@ class APastedRollTooLargeForTheSolverIsLeftOutTests(TestCase):
         self.assertEqual([self.stat.name], [roll['stat'] for roll in response.context['oversized_rolls']])
         self.assertContains(response, 'id="import-oversized-rolls"')
 
-    def test_a_roll_at_the_bound_is_written_on_the_build(self):
-        self.assertEqual(MAX_STAT_VALUE, self.confirm(str(MAX_STAT_VALUE)))
+    def test_the_highest_roll_smithmagic_reaches_is_written_on_the_build(self):
+        most = smithmagic_limits(get_structure('dofus3'), self.item, [self.stat.key])[self.stat.key]
+        self.assertEqual(most, self.confirm(str(most)))
 
     def test_a_number_past_the_digit_limit_is_read_as_no_roll(self):
         lu = read_items(self.text(PAST_THE_DIGIT_LIMIT), 'dofus3', 'en')
@@ -87,6 +90,7 @@ class ALinkedRollTooLargeForTheSolverIsLeftOutTests(TestCase):
 
     def confirm(self, value):
         self.link(value)
+        self.client.cookies.clear()
         builds = Char.objects.count()
         response = self.client.post('/import/text/', {
             'text': LINK, 'confirm': '1', 'char_class': 'Iop', 'level': '200'})
@@ -107,8 +111,9 @@ class ALinkedRollTooLargeForTheSolverIsLeftOutTests(TestCase):
         self.assertEqual([], list(response.context['refused_rolls']))
         self.assertEqual([self.stat.name], [roll['stat'] for roll in response.context['oversized_rolls']])
 
-    def test_a_linked_roll_at_the_bound_is_written_on_the_build(self):
-        self.assertEqual(MAX_STAT_VALUE, self.confirm(MAX_STAT_VALUE))
+    def test_the_highest_linked_roll_smithmagic_reaches_is_written_on_the_build(self):
+        most = smithmagic_limits(get_structure('dofus3'), self.item, [self.stat.key])[self.stat.key]
+        self.assertEqual(most, self.confirm(most))
 
 
 class TheTooLargeRollMessageIsTranslatedTests(TestCase):

@@ -70,6 +70,15 @@ def _ring(game, with_set):
                 and structure.get_item_by_ankama_id(item.ankama_id) is item)
 
 
+def _above_its_range(piece):
+    from chardata.stat_range import get_stat_range
+    structure = get_structure('dofus3')
+    line = piece['stats'][0]
+    _low, high = get_stat_range(structure.get_item_by_ankama_id(piece['id']),
+                                structure.get_stat_by_key(line['key']).id)
+    return dict(line, value=high + 1)
+
+
 def _error_cases():
     """{code: body} for every error a body can cause."""
     good = _good()
@@ -118,7 +127,8 @@ def _warning_cases():
         'already_placed': _with(items=good['items'] + [good['items'][2]]),
         'duplicate_stat': _with(items=[dict(hat, stats=hat['stats'] * 2)]
                                 + good['items'][1:]),
-        'stat_out_of_range': _with(items=[dict(hat, stats=[dict(hat['stats'][0], value=9999)])]
+        'stat_out_of_range': _with(items=[dict(hat, stats=[_above_its_range(hat)])] + good['items'][1:]),
+        'stat_out_of_reach': _with(items=[dict(hat, stats=[dict(hat['stats'][0], value=9999)])]
                                    + good['items'][1:]),
         'unknown_class': _with(**{'class': 'Wizard'}),
         'class_not_in_game': dict(_good('retro'), **{'class': 'Forgelance'}),
@@ -133,6 +143,12 @@ def _warning_cases():
         'source_ignored': _with(source='not a domain'),
         'back_url_ignored': _with(back_url='http://example.org/'),
         'unknown_field': _with(colour='blue'),
+        'rune_not_on_piece': _with(items=[dict(hat, transcendence=1)] + good['items'][1:]),
+        'exo_not_on_piece': _with(items=[{'id': next(
+            piece.ankama_id for piece in wearable
+            if dofus3.get_stat_by_key('ap').id in dict(piece.stats)), 'exo': 'ap'}]),
+        'temporix_not_in_game': _with(temporix=True),
+        'look_ignored': _with(look={'hidden': ['nose']}),
     }
 
 
@@ -289,8 +305,7 @@ class TheAnswerSaysWhatWillApplyTests(_Validator):
 
     def test_a_value_outside_the_rolls_names_the_range(self):
         hat = _good()['items'][0]
-        payload = _with(items=[dict(hat, stats=[dict(hat['stats'][0], value=9999)])]
-                        + _good()['items'][1:])
+        payload = _with(items=[dict(hat, stats=[_above_its_range(hat)])] + _good()['items'][1:])
         warning = next(w for w in self._post(payload).json()['warnings']
                        if w['code'] == 'stat_out_of_range')
         from chardata.stat_range import get_stat_range

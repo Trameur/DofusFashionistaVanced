@@ -135,6 +135,7 @@ class AnImportThenAnExportKeepsTheConversionTests(TestCase):
 
     def _import(self, build):
         self._patch(build)
+        self.client.cookies.clear()
         preview = self.client.post('/import/text/', {'text': _LINK},
                                    HTTP_ACCEPT_LANGUAGE='en').content.decode('utf-8')
         self.client.post('/import/text/', {'text': _LINK, 'confirm': '1', 'char_class': 'Iop',

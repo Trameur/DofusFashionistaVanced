@@ -687,7 +687,7 @@ class ThePageSendsTheForgemagieItShowsTests(TestCase):
         entrees = [{'official': item.ankama_id, 'effects': []}]
         page = self._page(char, entrees).content.decode('utf-8')
         self.assertNotIn('export-forge', page)
-        self.assertIn('The build name and the class do not travel', page)
+        self.assertIn('The build name, the class and the sex do not travel', page)
 
     def test_a_roll_recorded_in_the_inventory_travels_too(self):
         """Inventory rolls count too, under the manual overrides."""

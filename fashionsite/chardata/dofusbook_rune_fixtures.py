@@ -138,6 +138,7 @@ def worn_by(client, items, class_name='Iop'):
     """The char the import page builds from those pieces' English names."""
     set_current_game_version(VERSION)
     names = [structure().get_item_name_in_language(item, 'en') for item in items]
+    client.cookies.clear()
     client.post('/import/text/', {'text': '\n'.join(names), 'confirm': '1',
                                   'char_class': class_name, 'level': '200'})
     return Char.objects.order_by('-id').first()

@@ -46,10 +46,28 @@ class TheLinkIsRecognisedTests(SimpleTestCase):
         self.assertEqual(('dofuscreator.com', '6e9f4'),
                          dofuscreator_import.parse_link('dofuscreator.com/projet/6e9f4/'))
 
+    def test_the_link_of_each_language_is_asked_at_the_one_address(self):
+        asked = []
+
+        def opener(request, timeout=None):
+            asked.append(request.full_url)
+            return _ouvreur()(request)
+
+        for word in ('projet', 'project', 'projeto', 'proyecto'):
+            for code in ('6e9f4', '12345'):
+                link = 'https://dofuscreator.com/%s/%s' % (word, code)
+                with self.subTest(link=link):
+                    self.assertTrue(build_link_import.recognises(link))
+                    self.assertEqual(code, dofuscreator_import.read_build(
+                        link, opener=opener)['build_id'])
+                    self.assertEqual('https://dofuscreator.com/projet/' + code, asked[-1])
+
     def test_retro_projects_and_other_pages_are_not_read(self):
         """Retro projects often reference ids absent from their own catalogue, so they are not read."""
         for url in ('https://retro.dofuscreator.com/projet/1cb35',
+                    'https://retro.dofuscreator.com/project/1cb35',
                     'https://dofuscreator.com/projets?lang=fr',
+                    'https://dofuscreator.com/projects/user/Someone',
                     'https://dofuscreator.com/', 'https://example.com/projet/6e9f4'):
             with self.subTest(url=url):
                 self.assertIsNone(dofuscreator_import.parse_link(url))
@@ -60,7 +78,7 @@ class TheLinkIsRecognisedTests(SimpleTestCase):
             'https://www.dofusbook.net/fr/stuff/7894460-zobal-m-200'))
         self.assertFalse(build_link_import.recognises('https://example.com/x'))
         self.assertEqual(['dofusbook.net', 'roxxsolver.com', 'dofus-stuffer.is-great.net',
-                          'dofuscreator.com'],
+                          'dofuscreator.com', 'dofusdb.fr'],
                          build_link_import.readable_sites())
 
 
@@ -100,9 +118,31 @@ class ThePageIsReadTests(TestCase):
         self.assertEqual({'Strength': 5, 'Chance': 265, 'Agility': 265},
                          lu['base_points'])
         self.assertEqual(100, lu['base_scrolled']['Vitality'])
-        # nine pieces carry named exos on their site that are not applied there
-        self.assertEqual(9, len(lu['fm_not_carried']))
         self.assertTrue(set(lu['fm_not_carried']) <= set(lu['item_ids']))
+
+    def test_an_exo_goes_on_the_piece_and_a_line_it_has_is_left_out(self):
+        from fashionistapulp.structure import get_structure
+        lu = dofuscreator_import.read_build(LIEN, opener=_ouvreur())
+        structure = get_structure('dofus3')
+        placed = {structure.get_item_by_id(item_id).ankama_id: rolls
+                  for item_id, rolls in lu['rolls'].items()}
+        left_out = {structure.get_item_by_id(item_id).ankama_id for item_id in lu['fm_not_carried']}
+        self.assertEqual([{'key': 'ap', 'value': 1}], placed[22186])
+        self.assertEqual([{'key': 'mp', 'value': 1}], placed[32234])
+        self.assertEqual({'ap_exo': True, 'mp_exo': True, 'range_exo': False}, lu['exo_options'])
+        # their weapon element is written as an exo too
+        self.assertIn(32235, left_out)
+        self.assertNotIn(22186, left_out)
+        for item_id, rolls in lu['rolls'].items():
+            own = {structure.get_stat_by_id(stat_id).key
+                   for stat_id, _value in structure.get_item_by_id(item_id).stats}
+            self.assertFalse(own & {roll['key'] for roll in rolls})
+
+    def test_a_scroll_at_zero_stays_at_zero(self):
+        page = PAGE.replace('"inteligencia":100', '"inteligencia":0')
+        self.assertNotEqual(PAGE, page)
+        lu = dofuscreator_import.read_build(LIEN, opener=_ouvreur(page=page))
+        self.assertEqual(0, lu['base_scrolled']['Intelligence'])
 
     def test_errors_of_the_fetch_have_their_reason(self):
         import urllib.error

@@ -44,7 +44,7 @@ SESSION_BUILDS = 20
 SECRET_WORDS = ('token', 'key', 'sig', 'auth', 'session', 'password', 'secret', 'code')
 
 _URL = re.compile(
-    r'(?:https?://)?(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::\d+)?'
+    r'(?<![A-Za-z0-9.-])(?:https?://)?(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,}(?::\d+)?'
     r'(?:/[^\s?#<>"\']*)?(?:\?[^\s#<>"\']*)?(?:#[^\s<>"\']*)?')
 
 

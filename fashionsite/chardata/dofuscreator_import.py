@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Read a public DofusCreator project from its link; Retro is not read, and per-item exos are reported, not applied."""
+"""Read a public DofusCreator project from its link; Retro is not read, and a smithmagic line over one the piece has is reported, not applied."""
 
 import json
 import re
@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 from chardata.dofusbook_import import (
-    BodyTooLarge, ImportError_, USER_AGENT, TIMEOUT, _open_allowlisted)
+    BodyTooLarge, ImportError_, USER_AGENT, TIMEOUT, _open_allowlisted, read_exos)
 
 # Their host to our game version; the Retro subdomain is left out on purpose
 HOSTS = {
@@ -15,7 +15,8 @@ HOSTS = {
     'www.dofuscreator.com': 'dofus3',
 }
 
-_CODE = re.compile(r'^/projet/([A-Za-z0-9]{3,12})/?$')
+# Their site serves one project under the word of each language
+_CODE = re.compile(r'^/(?:projet|project|projeto|proyecto)/([A-Za-z0-9]{3,12})/?$')
 
 # Their class names (raca) to ours, read off their class selector
 CLASSES = {
@@ -34,6 +35,27 @@ STATS = (
     ('inteligencia', 'Intelligence'), ('sorte', 'Chance'),
     ('agilidade', 'Agility'),
 )
+
+
+# The names of their smithmagic menu to our stat keys
+EXO_KEYS = {
+    'vitalidade': 'vit', 'sabedoria': 'wis', 'forca': 'str', 'inteligencia': 'int',
+    'sorte': 'cha', 'agilidade': 'agi', 'pa': 'ap', 'pm': 'mp', 'alcance': 'range',
+    'potencia': 'pow', 'critico': 'ch', 'iniciativa': 'init', 'invocacoes': 'summon',
+    'prospeccao': 'pp', 'cura': 'heals', 'retirada_pa': 'apred', 'retirada_pm': 'mpred',
+    'esquiva_pa': 'apres', 'esquiva_pm': 'mpres', 'bloqueio': 'lock', 'fuga': 'dodge',
+    'danos': 'dam', 'danos_terra': 'earthdam', 'danos_fogo': 'firedam', 'danos_ar': 'airdam',
+    'danos_agua': 'waterdam', 'danos_neutro': 'neutdam', 'danos_empurrao': 'pshdam',
+    'danos_criticos': 'cridam', 'danos_feiticos': 'perspedam', 'danos_distancia': 'perrandam',
+    'danos_corpo': 'permedam', 'danos_armas': 'perweadam',
+    'resistencia_danos_terra': 'earthres', 'resistencia_danos_fogo': 'fireres',
+    'resistencia_danos_ar': 'airres', 'resistencia_danos_agua': 'waterres',
+    'resistencia_danos_neutra': 'neutres', 'resistencia_terra': 'earthresper',
+    'resistencia_fogo': 'fireresper', 'resistencia_ar': 'airresper',
+    'resistencia_agua': 'waterresper', 'resistencia_neutra': 'neutresper',
+    'resistencia_empurrao': 'pshres', 'resistencia_critica': 'crires',
+    'resistencia_distancia': 'resperran', 'resistencia_corpo': 'respermee',
+}
 
 
 def _host_and_path(url):
@@ -134,11 +156,26 @@ def parse_project(html):
     }
 
 
-def _stats(leurs):
+def _added_lines(item, exos, structure):
+    """([{'key', 'value'}] the piece does not have, True when an exo is left out)."""
+    added, left_out = {}, False
+    own = dict(structure.get_item_by_id(item.id).stats or ())
+    for exo in exos:
+        code, value = exo if isinstance(exo, list) and len(exo) == 2 else (None, None)
+        stat = structure.get_stat_by_key(EXO_KEYS.get(code)) if isinstance(code, str) else None
+        if (stat is None or stat.id in own or not isinstance(value, int)
+                or isinstance(value, bool) or value <= 0):
+            left_out = True
+            continue
+        added[stat.key] = added.get(stat.key, 0) + value
+    return [{'key': key, 'value': value} for key, value in added.items()], left_out
+
+
+def _stats(leurs, lowest=1):
     notres = {}
     for leur, notre in STATS:
         valeur = leurs.get(leur) if isinstance(leurs, dict) else None
-        if isinstance(valeur, int) and not isinstance(valeur, bool) and valeur > 0:
+        if isinstance(valeur, int) and not isinstance(valeur, bool) and valeur >= lowest:
             notres[notre] = valeur
     return notres
 
@@ -153,7 +190,7 @@ def read_build(url, opener=None):
     game_version = HOSTS[host]
     projet = parse_project(fetch_project(host, code, opener=opener))
     structure = get_structure(game_version)
-    item_ids, manquants, inconnus, avec_fm = [], [], [], []
+    item_ids, manquants, inconnus, avec_fm, rolls = [], [], [], [], {}
     for slot, ankama, exos in projet['items']:
         item = structure.items_dict_ankama.get(ankama)
         if item is None:
@@ -161,10 +198,14 @@ def read_build(url, opener=None):
             inconnus.append(ankama)
             continue
         item_ids.append(item.id)
-        if exos:
+        added, left_out = _added_lines(item, exos, structure)
+        if added:
+            rolls[item.id] = added
+        if left_out:
             avec_fm.append(item.id)
     if not item_ids and not manquants:
         raise ImportError_('empty')
+    exos_du_build, _rest = read_exos(rolls, {}, game_version)
     niveau = projet['level']
     return {
         'game_version': game_version,
@@ -176,8 +217,10 @@ def read_build(url, opener=None):
         'missing': manquants,
         'missing_ankama_ids': inconnus,
         'base_points': _stats(projet['points']),
-        'base_scrolled': _stats(projet['scrolls']),
+        'base_scrolled': _stats(projet['scrolls'], lowest=0),
         'char_class': CLASSES.get(projet['race']),
+        'rolls': rolls,
+        'exo_options': exos_du_build,
         'fm_not_carried': avec_fm,
         'class_is_unknown': projet['race'] not in CLASSES,
     }

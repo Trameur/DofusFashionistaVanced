@@ -42,6 +42,13 @@ class TheWordsOfANameReadInAnyOrderTests(SimpleTestCase):
         self.assertEqual([cape.id],
                          read_items("Glourdrak's Cape", 'dofus3', 'en')['item_ids'])
 
+    def test_two_letters_swapped_in_several_words_are_read(self):
+        for typed, name in (('Aumlette du Bouftuo', 'Amulette du Bouftou'),
+                            ('Ceinutre Roylae du Bouftou', 'Ceinture Royale du Bouftou')):
+            with self.subTest(typed=typed):
+                piece, = read_items(typed, 'dofus3', 'fr')['matched']
+                self.assertEqual((name, True), (piece['name'], piece['approximate']))
+
     def test_a_short_linking_word_may_be_added(self):
         dofus = _item('dofus3', 'Turquoise Dofus')
         self.assertEqual([dofus.id],

@@ -10,6 +10,9 @@ _MOT = re.compile(r'[^\W_]+')
 # Short words a reader leaves out or adds: "de", "of", "pa"
 MOT_COURT = 3
 
+# Words a line may hold past the longest name and still name one item
+MOTS_EN_PLUS = 2
+
 DIMINUTIFS = ('ita', 'ito', 'illa', 'illo', 'ica', 'ico', 'inha', 'inho')
 
 _CACHE = {}
@@ -32,6 +35,15 @@ def _une_lettre(court, long_):
     return court[i:] == long_[i + 1:]
 
 
+def _deux_lettres_echangees(a, b):
+    """True when the words differ by two neighbours swapped: "mjaor", "major"."""
+    if len(a) != len(b):
+        return False
+    ecarts = [i for i in range(len(a)) if a[i] != b[i]]
+    return (len(ecarts) == 2 and ecarts[1] == ecarts[0] + 1
+            and a[ecarts[0]] == b[ecarts[1]] and a[ecarts[1]] == b[ecarts[0]])
+
+
 def _diminutif(base, mot):
     """True when mot is base with a diminutive ending: "vara", "varita"."""
     if len(base) < 4 or base[-1] not in 'aeo':
@@ -47,7 +59,7 @@ def proches(a, b):
     court, long_ = sorted((a, b), key=len)
     if len(long_) < 4 or long_.isdigit() or court.isdigit():
         return False
-    if _une_lettre(court, long_):
+    if _une_lettre(court, long_) or _deux_lettres_echangees(court, long_):
         return True
     if len(court) >= 4 and long_.startswith(court) and len(long_) - len(court) <= 2:
         return True
@@ -84,12 +96,18 @@ class Noms:
                 self.noms.append((item_id, type_name, liste))
                 for mot in set(liste):
                     self.par_mot.setdefault(mot, set()).add(numero)
+        self.mots_max = max((len(liste) for _id, _type, liste in self.noms), default=0) + MOTS_EN_PLUS
         self.voisins = {}
         for mot in self.par_mot:
             for cle in _cles(mot):
                 self.voisins.setdefault(cle, set()).add(mot)
 
+    def porte(self, mot):
+        """True when an item or set name of the version holds the word."""
+        return mot in self.par_mot or any(mot in panoplie for panoplie in self.panoplies)
+
     def _equivalents(self, mot):
+        """The words of the names that a typed word can stand for."""
         candidats = set()
         for cle in _cles(mot):
             candidats |= self.voisins.get(cle, set())
@@ -98,9 +116,10 @@ class Noms:
                 candidats.update(mot[:-len(fin)] + v for v in 'aeo')
             candidats.add(mot[:-1] + fin)
         return {autre for autre in candidats
-                if autre in self.par_mot and proches(mot, autre)}
+                if autre in self.par_mot and (proches(mot, autre) or (
+                    len(autre) <= MOT_COURT and _une_lettre(*sorted((mot, autre), key=len))))}
 
-    def _couvre(self, ligne, nom, type_name):
+    def _couvre(self, ligne, nom, type_name, equivalents):
         """(rank, enough to name it), or None if a long name word lacks its line word."""
 
         def de_type(mot):
@@ -121,10 +140,11 @@ class Noms:
                 if suite is not None:
                     meilleur = (suite[0] - (len(cible) > 1),) + suite[1:]
             for j, mot in enumerate(libres):
+                if mot in libres[:j]:
+                    continue
                 if mot == cible:
                     gain = (1, 1, 1, 1, 1)
-                elif proches(mot, cible) or (not longue and _une_lettre(
-                        *sorted((mot, cible), key=len))):
+                elif cible in equivalents[mot]:
                     gain = (1, 0, 0, 1, 1)
                 elif longue and de_type(mot):
                     gain = (0, 0, 0, 0, 1)
@@ -140,6 +160,9 @@ class Noms:
                     meilleur = total
             return meilleur
 
+        longs = [m for m in nom if len(m) > MOT_COURT]
+        if len(longs) > sum(1 for m in ligne if de_type(m) or not equivalents[m].isdisjoint(longs)):
+            return None
         resultat = cherche(0, list(ligne))
         if resultat is None:
             return None
@@ -154,24 +177,22 @@ class Noms:
     def item(self, ligne):
         """The one item id a loosely typed line names, or None."""
         liste = mots(ligne)
-        if sum(1 for m in liste if len(m) > 1) < 2:
+        if sum(1 for m in liste if len(m) > 1) < 2 or len(liste) > self.mots_max:
             return None
         longs = [m for m in liste if len(m) > MOT_COURT and not m.isdigit()]
-        filtres = ([m for m in longs if m not in self.mots_de_type] or longs)
-        candidats = None
-        for mot in filtres:
-            numeros = set()
-            for autre in self._equivalents(mot):
-                numeros |= self.par_mot[autre]
-            if candidats is None or len(numeros) < len(candidats):
-                candidats = numeros
+        equivalents = {mot: self._equivalents(mot) for mot in set(liste)}
+        numeros = {mot: set().union(*(self.par_mot[autre] for autre in equivalents[mot])) for mot in longs}
+        a_lire = [numeros[mot] for mot in longs if mot not in self.mots_de_type]
+        # The name holds every long word of the line but its type word
+        candidats = (set.intersection(*a_lire) if a_lire
+                     else min(numeros.values(), key=len, default=None))
         if not candidats:
             return None
         scores = {}
         lus = set()
         for numero in candidats:
             item_id, type_name, nom = self.noms[numero]
-            resultat = self._couvre(liste, nom, type_name)
+            resultat = self._couvre(liste, nom, type_name, equivalents)
             if resultat is None:
                 continue
             score, ok = resultat

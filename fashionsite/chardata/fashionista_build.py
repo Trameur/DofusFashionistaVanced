@@ -26,6 +26,7 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.game_versions import get_game_version, switcher_order, version_keys
 from fashionistapulp.structure import (PET_VARIANT_ID_BASE, fits_the_class,
                                        get_structure, level_to_wear)
+from fashionistapulp.temporix import version_has_temporix
 
 logger = logging.getLogger(__name__)
 
@@ -64,8 +65,9 @@ WEAPON_ELEMENTS = weapon_forge.ELEMENTS + (NEUTRAL_ELEMENT,)
 
 FIELDS = ('format', 'version', 'game', 'class', 'gender', 'level', 'name',
           'items', 'characteristics', 'scrolls', 'exos', 'weapon_elements',
-          'source', 'back_url')
-ITEM_FIELDS = ('id', 'type', 'stats')
+          'temporix', 'look', 'source', 'back_url')
+ITEM_FIELDS = ('id', 'type', 'stats', 'transcendence', 'dracorune', 'exo')
+LOOK_FIELDS = ('colors', 'hidden')
 STAT_LINE_FIELDS = ('key', 'value')
 WEAPON_ELEMENT_FIELDS = ('element', 'tier')
 
@@ -102,11 +104,16 @@ WARNINGS = (
     ('unknown_stat', gettext_lazy('This stat key does not exist: the line is left out.')),
     ('duplicate_stat', gettext_lazy('This stat key comes more than once on the piece: the last line is kept.')),
     ('stat_out_of_range', gettext_lazy('This value is outside what the piece can roll: it is kept as sent.')),
+    ('stat_out_of_reach', gettext_lazy('Smithmagic cannot reach this value on the piece: its normal roll is kept.')),
     ('unknown_class', gettext_lazy('Unknown class: the player picks one.')),
     ('class_not_in_game', gettext_lazy('This class does not exist in this game: the player picks another one.')),
     ('unknown_gender', gettext_lazy('The gender must be male or female: it is ignored.')),
     ('unknown_weapon_element', gettext_lazy('Unknown weapon element: the best element is picked.')),
     ('weapon_element_not_in_game', gettext_lazy('This game does not offer this weapon element: the best element is picked.')),
+    ('rune_not_on_piece', gettext_lazy('This piece cannot take this rune in this game: the rune is left out.')),
+    ('exo_not_on_piece', gettext_lazy('This piece cannot carry this exo in this game: the exo is left out.')),
+    ('temporix_not_in_game', gettext_lazy('This game has no TemporiX mode: the field is ignored.')),
+    ('look_ignored', gettext_lazy('The look field takes six colors such as a1b2c3 and the slots to hide: what does not fit is ignored.')),
     ('scroll_capped', gettext_lazy('A scroll above what this game allows is lowered to its cap.')),
     ('exo_count_capped', gettext_lazy('More exos than this game has forgeable pieces: the count is lowered to %(slots)s.')),
     ('name_truncated', gettext_lazy('The name is cut to the length build names allow.')),
@@ -288,6 +295,12 @@ class Reading:
         self.char_class = None
         self.gender = None
         self.weapon_elements = {}
+        self.temporix = False
+        self.look = {}
+        self.additions = {}
+        self.dracorunes = []
+        self.transcendences = []
+        self.placed_exos = []
         self.level = None
         self.name = ''
         self.source = ''
@@ -434,6 +447,70 @@ def _written_weapon_elements(game, choice):
     return written
 
 
+def _read_temporix(reading, payload):
+    value = payload.get('temporix')
+    if value in (None, False):
+        return False
+    if value is not True or not version_has_temporix(reading.game):
+        reading.warn('temporix_not_in_game', 'temporix')
+        return False
+    return True
+
+
+def _read_look(reading, payload):
+    """{'colors': [hex], 'hidden': [slot]} of the preview, without what is not readable."""
+    from chardata.character_look import COLOR_SLOTS, parse_colors, parse_hidden
+    value = payload.get('look')
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        reading.warn('look_ignored', 'look')
+        return {}
+    _unknown_fields(reading, value, LOOK_FIELDS, 'look.')
+    look = {}
+    for field in LOOK_FIELDS:
+        sent = value.get(field)
+        if not sent:
+            continue
+        if not isinstance(sent, list):
+            reading.warn('look_ignored', 'look.' + field)
+            continue
+        words = ','.join(word for word in sent if isinstance(word, str))
+        read = (parse_colors(words, [None]) if field == 'colors' else parse_hidden(words))
+        if read == [None] or len(read) != len(sent) or (field == 'colors' and len(read) != COLOR_SLOTS):
+            reading.warn('look_ignored', 'look.' + field)
+        if read and read != [None]:
+            look[field] = read
+    return look
+
+
+def _written_look(char):
+    from chardata.character_look import parse_colors, parse_hidden
+    colors = parse_colors(getattr(char, 'colors', ''), [None])
+    look = {'colors': colors if colors != [None] else [],
+            'hidden': parse_hidden(getattr(char, 'hidden_parts', ''))}
+    return {field: value for field, value in look.items() if value}
+
+
+def _read_additions(reading, index, item, rolled, piece):
+    """Keeps the Dracorune, the transcendence rune and the exo sent for a piece it can hold."""
+    from chardata.worn_additions import held_by
+    sent = reading.additions.get(index)
+    if not sent:
+        return
+    kept, refused = held_by(reading.game, item, sent, rolled,
+                            {key for _item_id, key in reading.placed_exos})
+    for field in refused:
+        reading.warn('exo_not_on_piece' if field == 'exo' else 'rune_not_on_piece',
+                     'items[%d].%s' % (index, field))
+    piece.update(kept)
+    for field, held in (('dracorune', reading.dracorunes),
+                        ('transcendence', reading.transcendences),
+                        ('exo', reading.placed_exos)):
+        if field in kept:
+            held.append((item.id, kept[field]))
+
+
 def _read_entries(reading, payload):
     """[(index, ankama id, kind, [(key, value)])], or None when the list itself is wrong."""
     entries = payload.get('items')
@@ -468,6 +545,8 @@ def _read_entries(reading, payload):
         lines = _read_lines(reading, entry.get('stats', []), path + '.stats')
         if lines is None:
             continue
+        reading.additions[index] = {field: entry[field] for field in ('dracorune', 'transcendence', 'exo')
+                                    if entry.get(field) is not None}
         read.append((index, ankama, kind, lines))
     return read
 
@@ -627,6 +706,8 @@ def _resolve(reading, entries):
         highest = getattr(item, 'max_level', None)
         if reading.level is not None and highest is not None and reading.level > highest:
             reading.warn('item_past_max_level', path, id=ankama)
+        _read_additions(reading, index, item,
+                        {key: value for _n, key, value in lines}, piece)
         # Overrides are stored per item id: a second copy shares the first one's
         if copies:
             continue
@@ -646,7 +727,10 @@ def _resolve(reading, entries):
         _applied, detail = _jets_de_la_piece(structure, item, sent, reading.game,
                                              lignes_ajoutees=True)
         for line in detail:
-            if line['out_of_range']:
+            if line['limit'] is not None:
+                reading.warn('stat_out_of_reach',
+                             '%s.stats[%d]' % (path, numbers[line['key']]), limit=line['limit'])
+            elif line['out_of_range']:
                 reading.warn('stat_out_of_range',
                              '%s.stats[%d]' % (path, numbers[line['key']]),
                              low=line['low'], high=line['high'])
@@ -726,6 +810,8 @@ def check(payload, language='en'):
                        for _field, name in CHARACTERISTICS}
     reading.exos = _read_exos(reading, payload)
     reading.weapon_elements = _read_weapon_elements(reading, payload)
+    reading.temporix = _read_temporix(reading, payload)
+    reading.look = _read_look(reading, payload)
 
     entries = _read_entries(reading, payload)
     if entries is None or reading.errors:
@@ -747,6 +833,9 @@ def check(payload, language='en'):
     if (reading.gelano_mp and exo_options is not None and not exo_options['mp_exo']
             and not exo_per_item(reading.game)):
         exo_options = dict(exo_options, mp_exo='gelano')
+    placed = {key for _item_id, key in reading.placed_exos}
+    if placed:
+        exo_options = dict(exo_options or {}, **{option: True for key, option in EXOS if key in placed})
     reading.build = {
         'game_version': reading.game,
         'source_host': reading.source,
@@ -772,6 +861,11 @@ def check(payload, language='en'):
         'char_class': reading.char_class,
         'class_is_unknown': reading.char_class is None,
         'weapon_forge': reading.weapon_elements,
+        'temporix': reading.temporix,
+        'look': reading.look,
+        'dracorunes': reading.dracorunes,
+        'transcendences': reading.transcendences,
+        'placed_exos': reading.placed_exos,
         'back_url': reading.back_url,
         'back_host': reading.back_host,
         'sent': True,
@@ -839,6 +933,8 @@ def report(payload, language='en'):
                  if reading.exos is not None else None),
         'weapon_elements': (_written_weapon_elements(reading.game, reading.weapon_elements)
                             or None),
+        'temporix': reading.temporix,
+        'look': reading.look or None,
         'source': reading.source or None,
         'back_url': reading.back_url,
         'errors': _issues(reading.errors, language),
@@ -855,7 +951,7 @@ def refusal(code, language='en'):
         'format': FORMAT, 'version': FORMAT_VERSION, 'valid': False,
         'game': None, 'class': None, 'gender': None, 'level': None, 'name': None,
         'items': [], 'characteristics': None, 'scrolls': None, 'exos': None,
-        'weapon_elements': None, 'source': None, 'back_url': None,
+        'weapon_elements': None, 'temporix': False, 'look': None, 'source': None, 'back_url': None,
         'errors': _issues([{'code': code, 'path': ''}], language),
         'warnings': [], 'errors_omitted': 0, 'warnings_omitted': 0,
         'link': None,
@@ -891,17 +987,23 @@ def export_build(char):
         set_current_game_version(previous)
 
 
-def _placed_exo_keys(char, minimal):
-    """The stat keys of the exos the solve placed on the pieces the build page wears, None where the options give the points."""
-    if getattr(minimal, 'placed_exos', None) is None:
+def _solution_with_additions(char, minimal):
+    """The solution the build page wears when its pieces hold runes or placed exos, else None."""
+    if all(getattr(minimal, key, None) is None for key in ('placed_exos', 'dracorunes', 'transcendences')):
         return None
     from chardata.solution import get_solution_from_minimal
     try:
-        solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(minimal)))
+        return get_solution_from_minimal(char, pickle.loads(pickle.dumps(minimal)))
     except Exception:
-        logger.exception('could not read the placed exos of char %s', getattr(char, 'id', '?'))
-        return set()
-    return {key for _item_id, key in (solution.placed_exos or {}).values()}
+        logger.exception('could not read the runes and exos of char %s', getattr(char, 'id', '?'))
+        return None
+
+
+def _additions_of(worn, slot):
+    """The Dracorune, transcendence rune and placed exo fields of a slot of the worn solution."""
+    held = (('dracorune', worn.dracorunes), ('transcendence', worn.transcendences),
+            ('exo', worn.placed_exos))
+    return {field: found[slot][1] for field, found in held if found and slot in found}
 
 
 def _export(char):
@@ -918,6 +1020,7 @@ def _export(char):
     per_slot = getattr(minimal, 'item_per_slot', None) or {}
     overrides = get_effective_stat_overrides(char) or {}
     gelanos = _gelanos(structure)
+    worn = _solution_with_additions(char, minimal)
     items = []
     for slot in slots_for(char.game_version):
         stored = per_slot.get(slot)
@@ -936,6 +1039,8 @@ def _export(char):
         lines = _lines_of(structure, item, overrides.get(item.id), own=with_mp)
         if lines:
             entry['stats'] = lines
+        if worn is not None:
+            entry.update(_additions_of(worn, slot))
         items.append(entry if len(entry) > 1 else ankama)
     if not items:
         return None
@@ -957,12 +1062,12 @@ def _export(char):
     payload['scrolls'] = {field: max(0, scrolled.get(name, 0))
                           for field, name in CHARACTERISTICS}
     options = get_options(char)
-    worn = _placed_exo_keys(char, minimal)
     if exo_per_item(char.game_version):
         payload['exos'] = {key: exo_count(options.get(option))
                            for key, option in EXOS}
-    elif worn is not None:
-        payload['exos'] = {key: key in worn for key, _option in EXOS}
+    elif getattr(minimal, 'placed_exos', None) is not None:
+        placed = {key for _item_id, key in ((worn and worn.placed_exos) or {}).values()}
+        payload['exos'] = {key: key in placed for key, _option in EXOS}
     else:
         # 'gelano' means the Gelano carries the MP, not an exo
         payload['exos'] = {key: options.get(option) is True
@@ -971,6 +1076,11 @@ def _export(char):
         char.game_version, weapon_forge.read_choice(getattr(char, 'weapon_forge', '')))
     if weapon_elements:
         payload['weapon_elements'] = weapon_elements
+    if version_has_temporix(char.game_version) and options.get('temporix'):
+        payload['temporix'] = True
+    look = _written_look(char)
+    if look:
+        payload['look'] = look
     payload['source'] = SITE_HOST
     if char.link_shared:
         payload['back_url'] = SITE_URL + shared_build_path(char)
@@ -1080,6 +1190,14 @@ def json_schema():
                 'type': {'enum': ['item', 'mount']},
                 'stats': {'type': 'array', 'maxItems': MAX_STAT_LINES,
                           'items': stat_line},
+                'transcendence': {'type': ['integer', 'null'],
+                                  'description': 'Ankama id of the transcendence rune on the piece.'},
+                'dracorune': {'type': ['string', 'null'],
+                              'description': 'Dracorune on the piece, its kind then the lines it moves.',
+                              'examples': ['element:str>int']},
+                'exo': {'enum': [key for key, _option in EXOS] + [None],
+                        'description': 'The exo this piece carries, where the game has '
+                                       'transcendence runes.'},
             }},
         ],
     }
@@ -1140,6 +1258,14 @@ def json_schema():
                                'it is turned into; the tier is strong when '
                                'left out.',
                 'properties': {kind: weapon_element for kind in weapon_forge.KINDS},
+            },
+            'temporix': {'type': ['boolean', 'null'],
+                         'description': 'True for a Dofus Touch build under the TemporiX rules.'},
+            'look': {
+                'type': ['object', 'null'],
+                'description': 'The preview: six hex colors, and the slots it leaves off.',
+                'properties': {'colors': {'type': 'array', 'items': {'type': 'string'}},
+                               'hidden': {'type': 'array', 'items': {'type': 'string'}}},
             },
             'source': {'type': ['string', 'null']},
             'back_url': {'type': ['string', 'null']},

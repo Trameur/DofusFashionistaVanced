@@ -43,6 +43,27 @@ class TheClosestNameSearchIsBounded(SimpleTestCase):
         self.assertEqual([name], [m['name'] for m in read['matched']])
 
 
+class ALongLineIsReadUpToItsCeiling(SimpleTestCase):
+
+    def setUp(self):
+        previous = get_current_game_version()
+        set_current_game_version('dofus3')
+        self.addCleanup(set_current_game_version, previous)
+
+    def test_spaces_inside_a_name_count_as_one(self):
+        read = read_items('Gobball' + ' ' * 3000 + '\tHeadgear', 'dofus3', 'en')
+        self.assertEqual(['Gobball Headgear'], [m['name'] for m in read['matched']])
+
+    def test_a_line_is_cut_at_its_ceiling(self):
+        read = read_items('q' * (3 * text_build_import.MAX_LONGUEUR_LIGNE), 'dofus3', 'en')
+        self.assertEqual(['q' * text_build_import.MAX_LONGUEUR_LIGNE], read['ignored'])
+
+    def test_a_link_is_scrubbed_after_any_character_that_is_not_part_of_it(self):
+        from chardata.import_capture import scrub
+        self.assertEqual('see (https://site.test/a and site.test/b',
+                         scrub('see (https://site.test/a#x) and site.test/b#y'))
+
+
 class AGuestsImportsAreCapped(TestCase):
 
     def post(self, client=None, **extra):
@@ -64,8 +85,10 @@ class AGuestsImportsAreCapped(TestCase):
         self.assertTrue(all(THROTTLED not in a for a in answers[:2]))
         self.assertIn(THROTTLED, answers[2])
 
-    def test_a_signed_in_player_is_not_counted(self):
+    def test_a_signed_in_player_has_a_ceiling_of_their_own(self):
         self.client.force_login(User.objects.create_user('reader', 'r@x.test', 'pw'))
-        with mock.patch.object(text_build_view, 'IMPORT_POSTS_PER_ADDRESS', 1):
-            answers = [self.post().content.decode('utf-8') for _ in range(3)]
-        self.assertTrue(all(THROTTLED not in a for a in answers))
+        with mock.patch.object(text_build_view, 'IMPORT_POSTS_PER_ADDRESS', 1), \
+                mock.patch.object(text_build_view, 'IMPORT_POSTS_PER_ACCOUNT', 3):
+            answers = [self.post().content.decode('utf-8') for _ in range(4)]
+        self.assertTrue(all(THROTTLED not in a for a in answers[:3]))
+        self.assertIn(THROTTLED, answers[3])

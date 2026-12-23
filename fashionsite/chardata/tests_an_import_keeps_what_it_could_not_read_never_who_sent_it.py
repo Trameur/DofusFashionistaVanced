@@ -162,7 +162,8 @@ class AnImportIsCountedOnceAcrossWorkersTests(_ImportPage):
         text = '\n'.join(_names(2))
         confirm = self._confirm(text)
         first = self._post(confirm)
-        second = self._post(dict(confirm, char_class='Cra'))
+        second = self._post(dict(confirm, char_class='Cra',
+                                 replace_guest_build=str(Char.objects.get().pk)))
         self.assertEqual(302, second.status_code)
         self.assertNotEqual(first['Location'], second['Location'])
         self.assertEqual(['Cra', 'Iop'], sorted(Char.objects.values_list('char_class', flat=True)))
@@ -172,7 +173,7 @@ class AnImportIsCountedOnceAcrossWorkersTests(_ImportPage):
         text = '\n'.join(_names(2))
         confirm = self._confirm(text)
         self._post(confirm)
-        self._post(dict(confirm, level='199'))
+        self._post(dict(confirm, level='199', replace_guest_build=str(Char.objects.get().pk)))
         self.assertEqual([199, 200], sorted(Char.objects.values_list('level', flat=True)))
         self.assertEqual([('text', 1, 1)], _imported())
 
@@ -181,7 +182,7 @@ class AnImportIsCountedOnceAcrossWorkersTests(_ImportPage):
         confirm = self._confirm(text)
         self._post(confirm)
         Char.objects.update(game_version='dofus2')
-        self._post(confirm)
+        self._post(dict(confirm, replace_guest_build=str(Char.objects.get().pk)))
         self.assertEqual(2, Char.objects.count())
         self.assertEqual([('text', 1, 1)], _imported())
 

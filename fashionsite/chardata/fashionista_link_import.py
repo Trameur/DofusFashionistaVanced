@@ -110,7 +110,8 @@ def read(url, request, language='en'):
         except fashionista_build.FormatError:
             raise ImportError_('bad_link')
         return fashionista_build.read_build(text, language)
-    payload = fashionista_build.export_build(_char(kind, request))
+    char = _char(kind, request)
+    payload = fashionista_build.export_build(char)
     if payload is None:
         raise ImportError_('empty')
     try:
@@ -118,4 +119,5 @@ def read(url, request, language='en'):
     except fashionista_build.FormatError:
         raise ImportError_('unreadable')
     build['sent'] = False
+    build['private'] = not char.link_shared
     return build

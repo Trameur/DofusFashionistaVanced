@@ -79,6 +79,25 @@ def _hop(request, text, refused):
 @csrf_exempt
 @sensitive_post_parameters('data')
 def import_build(request):
+    if not _is_limited_door(request):
+        return _import_build(request)
+    if text_build_view.sent_link_limit_reached(request):
+        return text_build_view.sent_build_limited(request)
+    try:
+        return _import_build(request)
+    finally:
+        text_build_view.note_sent_link(request)
+
+
+def _is_limited_door(request):
+    if request.method == 'POST':
+        if _body_too_large(request):
+            request.POST = QueryDict()
+        return not _from_another_site(request)
+    return 'data' in request.GET
+
+
+def _import_build(request):
     """A build sent by link (?data=) or form (data): our import page shows it, the player confirms there."""
     if request.method not in ('GET', 'HEAD', 'POST'):
         return HttpResponseNotAllowed(['GET', 'HEAD', 'POST'])
@@ -213,7 +232,7 @@ def export_fashionista(request, char_id):
         return JsonResponse({'error': 'no gear'}, status=404)
     response = JsonResponse(payload, json_dumps_params={'ensure_ascii': False,
                                                         'indent': 2})
-    response['Content-Disposition'] = 'inline; filename="build-%d.json"' % char.id
+    response['Content-Disposition'] = 'attachment; filename="build-%d.json"' % char.id
     response['X-Robots-Tag'] = 'noindex'
     export_count.count(request, export_count.JSON, char.id, char.game_version)
     return response

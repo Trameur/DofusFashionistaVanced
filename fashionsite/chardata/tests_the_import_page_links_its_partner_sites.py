@@ -9,13 +9,15 @@ from html.parser import HTMLParser
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from chardata import build_link_import, build_sites, dofusbook_import, dofuscreator_import
+from chardata import (build_link_import, build_sites, dofusbook_import,
+                      dofuscreator_import, dofusdb_import)
 from chardata import tests_a_stuffer_link_imports as stuffer_link_tests
 
 ALL_HOMES = [('DofusBook', 'https://www.dofusbook.net/', 'dofusbook.net'),
              ('Dofus-Stuffer', 'http://www.dofus-stuffer.is-great.net/',
               'dofus-stuffer.is-great.net'),
-             ('DofusCreator', 'https://dofuscreator.com/', 'dofuscreator.com')]
+             ('DofusCreator', 'https://dofuscreator.com/', 'dofuscreator.com'),
+             ('DofusDB', 'https://dofusdb.fr/', 'dofusdb.fr')]
 OLD_NOTE = 'Build links our server can read today'
 
 
@@ -116,12 +118,15 @@ class ThePartnerBlockListsTheEnabledSitesTests(TestCase):
                          _triples(links))
 
     def test_a_version_no_site_reads_has_no_block_yet_still_takes_a_link(self):
-        for path in ('/dofus2/import/text/', '/beta/import/text/'):
-            with self.subTest(path=path):
-                page = _page(self.client, path)
-                self.assertFalse(_block(page).found)
-                self.assertIn('a link to a public build from another build site', page)
-                self.assertIn('placeholder="One item name per line, or a build link"', page)
+        page = _page(self.client, '/dofus2/import/text/')
+        self.assertFalse(_block(page).found)
+        self.assertIn('a link to a public build from another build site', page)
+        self.assertIn('placeholder="One item name per line, or a build link"', page)
+
+    def test_a_beta_page_links_only_the_beta_dofusdb(self):
+        links = _block(_page(self.client, '/beta/import/text/')).links
+        self.assertEqual([('DofusDB', 'https://beta.dofusdb.fr/', 'beta.dofusdb.fr')],
+                         _triples(links))
 
     def test_the_old_one_line_list_is_gone(self):
         page = _page(self.client)
@@ -157,6 +162,7 @@ class EveryPartnerHomeIsOnAHostItsReaderReadsTests(SimpleTestCase):
         build_sites.DOFUSBOOK: dofusbook_import.HOSTS,
         build_sites.DOFUS_STUFFER: dofusbook_import.STUFFER_HOSTS,
         build_sites.DOFUSCREATOR: dofuscreator_import.HOSTS,
+        build_sites.DOFUSDB: dofusdb_import.HOSTS,
     }
 
     def test_every_reader_has_a_partner_entry(self):

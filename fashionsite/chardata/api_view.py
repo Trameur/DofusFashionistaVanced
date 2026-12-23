@@ -17,7 +17,7 @@ from django.views.decorators.cache import cache_page
 from functools import wraps
 
 from chardata.encoded_char_id import encode_char_id, decode_char_id
-from chardata.models import BuildComment, BuildTag, Char
+from chardata.models import BuildComment, BuildTag, BuildVote, Char
 from chardata.public_name import shown_names
 from chardata.url_language import SITE_URL
 
@@ -114,6 +114,16 @@ def api_meta(request):
     })
 
 
+def _count_votes(rows):
+    """Sets like_count and favorite_count on these builds alone."""
+    votes = {(vote['build'], vote['vote_type']): vote['n']
+             for vote in (BuildVote.objects.filter(build__in=rows)
+                          .values('build', 'vote_type').annotate(n=Count('id')))} if rows else {}
+    for row in rows:
+        row.like_count = votes.get((row.pk, 'like'), 0)
+        row.favorite_count = votes.get((row.pk, 'favorite'), 0)
+
+
 # Past any real gallery, small enough for a SQL OFFSET
 MAX_PAGE = 100000
 
@@ -135,19 +145,13 @@ def api_shared_builds(request):
     # No stored solution means no /s/ page
     qs = (Char.objects
           .filter(link_shared=True, deleted=False, game_version=game_version)
-          .exclude(minimal_solution=b'')
-          .select_related('owner')
-          .annotate(
-              like_count=Count(Case(When(buildvote__vote_type='like', then=1),
-                                    output_field=IntegerField())),
-              favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
-                                        output_field=IntegerField())),
-          )
-          .order_by('-modified_time'))
+          .exclude(minimal_solution=b''))
 
     total = qs.count()
     start = (page - 1) * page_size
-    rows = list(qs[start:start + page_size])
+    rows = (list(qs.select_related('owner').order_by('-modified_time')[start:start + page_size])
+            if start < total else [])
+    _count_votes(rows)
 
     names = shown_names({r.owner for r in rows if r.owner})
 

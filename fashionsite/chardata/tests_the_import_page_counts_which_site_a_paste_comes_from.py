@@ -278,6 +278,7 @@ class APasteSentAgainCountsOnceTests(_ImportPage):
         text = '\n'.join(_names())
         self._open()
         for token in ('', 'eyJuIjoiYSJ9:forged:signature'):
+            self.client.cookies.clear()
             done = self._post({'text': text, 'confirm': '1', 'char_class': 'Iop',
                                'level': '200', 'count_token': token})
             self.assertEqual(302, done.status_code)

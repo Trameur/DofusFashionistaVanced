@@ -27,7 +27,7 @@ from fashionistapulp import dracorune_terms, temporix, weapon_forge
 from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
 from fashionistapulp.game_versions import get_game_version, is_beta
-from fashionistapulp.structure import get_structure
+from fashionistapulp.structure import PET_VARIANT_ID_BASE, get_structure
 from fashionistapulp.translation import get_supported_language
 
 logger = logging.getLogger(__name__)
@@ -199,6 +199,32 @@ def _forgemagie(overrides, structure, item_by_ankama, their_values):
                 continue
             totaux[position] = totaux.get(position, 0) + ecart
     return totaux, sans_place, drapeaux, pieces
+
+
+def _pet_bonus_forge(structure, item_by_ankama, their_values, overrides, game_version):
+    """({position in their `fm`: total}, [stat keys with no position]) of what a fed pet gives beyond the pet of their catalogue."""
+    base = PET_VARIANT_ID_BASE.get(game_version)
+    positions = dofusbook_export.index_by_stat_key()
+    totals, unplaced = {}, []
+    for ankama, item_id in sorted(item_by_ankama.items()):
+        item = structure.get_item_by_id(item_id) if base and (item_id or 0) >= base else None
+        if item is None:
+            continue
+        theirs = their_values.get(ankama) or {}
+        own = {}
+        for stat_id, value in item.stats:
+            if stat_id not in (overrides.get(item_id) or {}):
+                key = structure.get_stat_by_id(stat_id).key
+                own[key] = own.get(key, 0) + value
+        unplaced += [key for key in own if key not in positions]
+        for key, position in positions.items():
+            stat = structure.get_stat_by_key(key)
+            if stat is None or stat.id in (overrides.get(item_id) or {}):
+                continue
+            change = own.get(key, 0) - int(theirs.get(dofusbook_export.VE[position], 0))
+            if change:
+                totals[position] = totals.get(position, 0) + change
+    return totals, unplaced
 
 
 def _shiny_forge(structure, item_by_ankama, their_values, overrides):
@@ -608,6 +634,14 @@ def dofusbook_export_page(request, char_id):
     overrides = get_effective_stat_overrides(char) or {}
     totaux, sans_place, exos_des_jets, pieces_avec_exo = _forgemagie(
         overrides, structure, item_par_ankama, leurs_valeurs)
+    bonus_du_familier, sans_place_du_familier = _pet_bonus_forge(
+        structure, item_par_ankama, leurs_valeurs, overrides, char.game_version)
+    sans_place += [key for key in sans_place_du_familier if key not in sans_place]
+    for position, total in bonus_du_familier.items():
+        if position in dofusbook_export.EXO_INDEXES:
+            sans_place.append(_keys_of_positions(dofusbook_export.index_by_stat_key(), [position])[0])
+        else:
+            totaux[position] = totaux.get(position, 0) + total
     rayonnant = {}
     if solution_uses_temporix(solution, char.game_version):
         rayonnant, sans_place_rayonnant = _shiny_forge(
@@ -650,6 +684,7 @@ def dofusbook_export_page(request, char_id):
         'transcendences_travel': any(nom not in runes_restantes
                                      for nom, _deltas in transcendences),
         'shiny_travels': bool(rayonnant),
+        'pet_bonus_travels': bool(bonus_du_familier),
         'weapon_by_hand': _weapon_by_hand(solution, char.game_version),
         'forge_staying': _named_stats(
             structure, char.game_version,

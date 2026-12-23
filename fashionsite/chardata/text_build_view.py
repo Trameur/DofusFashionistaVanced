@@ -20,25 +20,28 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from chardata import fashionista_link_import, import_capture
 from chardata.coaching_view import create_build
-from chardata.create_project_view import is_anon_cant_create, project_cap_refused
+from chardata.create_project_view import (is_anon_cant_create, project_cap_refused,
+                                          wants_to_publish)
 from chardata import (build_link_import, dofusbook_import, dofuscreator_import,
-                      dracorune_import, fashionista_build)
+                      dofusdb_import, dracorune_import, fashionista_build)
 from chardata.dofusbook_import import ImportError_, MAX_POINTS, read_weapon_forge
 from chardata.dofusbook_view import (_classes_for, _place_items,
                                      _preview, _solution_path,
                                      sex_the_pieces_ask_for)
+from chardata.guest_replace import guest_replace_asked
 from chardata.lock_forbid import set_stat_overrides
 from chardata.middleware import looks_like_a_robot
 from chardata.models import CharBaseStats, ImportSourceHit
 from chardata.options import get_options, set_options
 from chardata.presets import gear_elements
+from chardata.rate_limit import hits, note_hit
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece,
                                         is_gift_code, read_items)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
 from chardata.util import set_response, safe_int
 from chardata.version_copy import import_offers, link_build_in
-from chardata import visitor_throttle
+from chardata import visitor_throttle, worn_additions
 from chardata.weapon_forge_text import conversion_line
 from chardata.wear_conditions import (class_condition_text, left_out_text,
                                       reasons_not_worn)
@@ -69,7 +72,8 @@ _FORME_HOTE_NU = re.compile(
 _HOTES_CONNUS = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
                  | set(dofusbook_import.STUFFER_HOSTS)
                  | set(dofusbook_import.ROXX_HOSTS)
-                 | set(dofuscreator_import.HOSTS))
+                 | set(dofuscreator_import.HOSTS)
+                 | set(dofusdb_import.HOSTS))
 
 
 def _ligne_est_un_lien(candidat):
@@ -115,6 +119,9 @@ def _raisons_du_lien():
         'short_link': _('That short link did not lead to a build we can read. '
                         'Open it and paste the full address.'),
         'not_found': _('No public build at that link.'),
+        'not_shared': _('No build we can open at that link: it is private or '
+                        'was deleted. Check the link, or ask its owner to '
+                        'share the build.'),
         'refused': _('That site refused our request.'),
         'unreachable': _('That site could not be reached. Try again later.'),
         'unreadable': _('That site answered something we could not read.'),
@@ -195,6 +202,14 @@ IMPORT_POST_WINDOW = 3600
 IMPORT_POSTS_PER_SESSION = 40
 
 IMPORT_POSTS_PER_ADDRESS = 120
+
+IMPORT_POSTS_PER_ACCOUNT = 120
+
+SENT_LINK_WINDOW = 3600
+
+SENT_LINKS_PER_ADDRESS = 60
+
+MALFORMED_LINKS_PER_ADDRESS = 60
 
 ATTEMPT_SECONDS = 1800
 
@@ -312,6 +327,8 @@ def _count_attempt(request, page_version, texte, version, source, capture=None):
         with contextlib.suppress(DatabaseErrors):
             tentative.delete()
         return '', None, False
+    if nouvelle:
+        request.sent_attempt = 'malformed'
     jeton = signing.dumps({'n': tentative.nonce,
                            'd': timezone.localdate(tentative.created).isoformat(),
                            'v': tentative.build_version, 's': tentative.source,
@@ -380,20 +397,30 @@ def _caracteristiques_pour_apercu(lu):
     return lignes
 
 
+def _parchos_non_dits(parchos, complet):
+    """What the source leaves out of the scrolls: {'all'} or {'names'}, None when it states the six."""
+    absents = [] if complet else [nom for nom, _cle in STATS_NAMES if nom not in parchos]
+    if not absents:
+        return None
+    return {'all': len(absents) == len(STATS_NAMES),
+            'names': ', '.join(str(localized_stat_name(nom)) for nom in absents)}
+
+
 def _ecrit_les_caracteristiques(char, points, parchos, complet=False):
-    """Write spent points and scrolls; complet means the source states all six."""
+    """Write spent points and scrolls; a scroll the source does not state stays as create_build set it."""
     if not points and not parchos and not complet:
         return
     plafond = max_scroll_for_version(char.game_version, char.level)
     for nom, _cle in STATS_NAMES:
         depenses = min(max(0, points.get(nom, 0)), MAX_POINTS)
-        parcho = min(max(0, parchos.get(nom, 0)), plafond)
-        if not depenses and not parcho and not complet:
+        dit = complet or nom in parchos
+        if not depenses and not dit:
             continue
         # create_build already made one row per stat
         ligne, _neuve = CharBaseStats.objects.get_or_create(
             char=char, stat=nom,
             defaults={'total_value': 0, 'scrolled_value': 0})
+        parcho = min(max(0, parchos.get(nom, 0)), plafond) if dit else ligne.scrolled_value
         # total_value holds both, scrolled_value the scroll part
         ligne.total_value = depenses + parcho
         ligne.scrolled_value = parcho
@@ -416,6 +443,7 @@ def _reponse(request, params, formulaire=None):
                       and formulaire.get('used_screenshot') == '1')
     params.setdefault('ocr_language', _langue_ocr(formulaire)
                       if params['used_screenshot'] else '')
+    params.setdefault('publish_default', wants_to_publish(request))
     params.setdefault('shot_notice', getattr(request, 'import_shot_notice', None))
     # Only a sent build posts elsewhere; its address carries the build
     if params.get('form_action'):
@@ -444,8 +472,15 @@ def _pieces_du_lien(build, structure, version):
         for d in detail:
             if not d['applied']:
                 refuses.append({'name': piece['name'], 'stat': d['name'],
-                                'value': d['value'], 'too_large': d['too_large']})
+                                'value': d['value'], 'too_large': d['too_large'],
+                                'key': d['key'], 'limit': d['limit']})
     return pieces, overrides, refuses
+
+
+def _with_its_limit(structure, roll):
+    from chardata.inventory_view import refused_rolls_text
+    return dict(roll, reason=refused_rolls_text(structure, {roll['key']: roll['limit']})
+                if roll['limit'] is not None else '')
 
 
 def _nom_de_leur_code(structure, code, count=0):
@@ -550,17 +585,17 @@ def text_build(request):
             'version_label': get_game_version(version_page).label,
             'login_problem': is_anon_cant_create(request),
         })
-    if request.user.is_anonymous:
-        limits = ('import-post', IMPORT_POST_WINDOW, IMPORT_POSTS_PER_SESSION,
-                  IMPORT_POSTS_PER_ADDRESS)
-        if visitor_throttle.reached(request, *limits):
-            return _reponse(request, {
-                'text': texte,
-                'version_label': get_game_version(version_page).label,
-                'error': _('Too many checks from your address. Wait a few minutes.'),
-                'login_problem': is_anon_cant_create(request),
-            })
-        visitor_throttle.note(request, *limits)
+    limits = (('import-post', IMPORT_POST_WINDOW, IMPORT_POSTS_PER_SESSION, IMPORT_POSTS_PER_ADDRESS)
+              if request.user.is_anonymous else
+              ('import-post-account', IMPORT_POST_WINDOW, IMPORT_POSTS_PER_ACCOUNT, 3 * IMPORT_POSTS_PER_ACCOUNT))
+    if visitor_throttle.reached(request, *limits):
+        return _reponse(request, {
+            'text': texte,
+            'version_label': get_game_version(version_page).label,
+            'error': _('Too many checks from your address. Wait a few minutes.'),
+            'login_problem': is_anon_cant_create(request),
+        })
+    visitor_throttle.note(request, *limits)
     return _lis(request, texte, version_page, request.POST)
 
 
@@ -584,6 +619,37 @@ def _garde_les_captures(request, tentative):
         request.import_shot_notice = _(
             'We already have all the screenshots we can keep today, so yours '
             'was not sent. Your import is not affected.')
+
+
+def _sent_link_limits(request):
+    from chardata.fashionista_build_view import _caller
+    address = _caller(request)
+    return {'read': ('sent-link-ip:%s' % address, SENT_LINKS_PER_ADDRESS),
+            'malformed': ('sent-malformed-ip:%s' % address, MALFORMED_LINKS_PER_ADDRESS)}
+
+
+def sent_link_limit_reached(request):
+    return any(hits(key, SENT_LINK_WINDOW) >= ceiling
+               for key, ceiling in _sent_link_limits(request).values())
+
+
+def note_sent_link(request):
+    kind = getattr(request, 'sent_attempt', None)
+    if kind:
+        note_hit(_sent_link_limits(request)[kind][0], SENT_LINK_WINDOW)
+
+
+def sent_build_limited(request):
+    version_page = _version(request)
+    response = _reponse(request, {
+        'text': '',
+        'version_label': get_game_version(version_page).label,
+        'error': fashionista_build.message('rate_limited'),
+        'form_action': _url_pour_version(version_page),
+        'login_problem': is_anon_cant_create(request),
+    }, formulaire={})
+    response.status_code = 429
+    return response
 
 
 def sent_build(request, texte):
@@ -750,6 +816,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
         if item_id not in item_ids:
             item_ids.append(item_id)
     laissees = list(lu['ignored']) + liens_en_plus
+    if item_ids and tentative:
+        request.sent_attempt = 'read'
 
     if not item_ids:
         # Only an unreadable link pasted: say so, not "no item"
@@ -791,8 +859,13 @@ def _lis(request, texte, version_page, formulaire, action=None):
 
     # Base stats: the link's first, the text's on top
     points = dict(build.get('base_points') or {}) if build else {}
-    points.update(lu['base_points'])
     parchos = dict(build.get('base_scrolled') or {}) if build else {}
+    complet = bool(build and build.get('base_stats_complete'))
+    if build and not complet:
+        # That site leaves its zeros out
+        for nom in points:
+            parchos.setdefault(nom, 0)
+    points.update(lu['base_points'])
     parchos.update(lu['base_scrolled'])
     caracteristiques = dict(lu, base_points=points, base_scrolled=parchos)
 
@@ -802,6 +875,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
                                   else ({}, []))
     if build and build.get('weapon_forge'):
         forge_choice.update(build['weapon_forge'])
+    if not forge_choice:
+        forge_choice = lu['weapon_forge']
     if build:
         build = dracorune_import.rejected_as_rolls(build, version)
         structure = get_structure(version)
@@ -836,6 +911,9 @@ def _lis(request, texte, version_page, formulaire, action=None):
                 'wrong_game': build.get('wrong_game') or [],
                 'left_out': build.get('left_out') or [],
                 'worn_twice': build.get('worn_twice') or []}
+        if build.get('transcendences'):
+            lien['transcendences'] = worn_additions.rune_names(build['transcendences'],
+                                                               version, langue)
         if build.get('dracorunes') or build.get('dracorunes_unread'):
             valides, illisibles_runes = dracorune_import.checked(build, version)
             if valides:
@@ -860,7 +938,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         item_id for item_id in item_ids
         if not class_ok or fits_the_class(structure.get_item_by_id(item_id),
                                           char_class)],
-        default=build.get('gender', 0) if build else 0)
+        default=build.get('gender', 0) if build else lu['gender'] or 0)
     for piece in trouvees:
         if piece.get('classes'):
             piece['class_text'] = class_condition_text(piece['classes'])
@@ -899,13 +977,16 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'ignored_total': len(laissees),
             'unreadable_links': illisibles[:12],
             'truncated': lu['truncated'],
+            'second_build': lu['second_build'],
             'max_lines': MAX_LIGNES,
             'refused_rolls': [roll for roll in refuses if not roll['too_large']][:12],
-            'oversized_rolls': [roll for roll in refuses if roll['too_large']][:12],
+            'oversized_rolls': [_with_its_limit(structure, roll) for roll in refuses if roll['too_large']][:12],
             'level': niveau,
             'char_class': char_class,
             'base_points': _caracteristiques_pour_apercu(caracteristiques),
+            'scrolls_not_given': _parchos_non_dits(parchos, complet),
             'text_exos': _exos_du_texte(lu['exo_options']),
+            'text_beside': [] if build else lu['lines_beside'],
             'classes': _classes_for(version),
             'class_error': (_('Choose a class before bringing this build in.')
                             if formulaire.get('confirm') and not class_ok
@@ -915,29 +996,29 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'login_problem': is_anon_cant_create(request),
         }, formulaire)
 
-    refused = project_cap_refused(request, version)
+    refused = project_cap_refused(request, version) or guest_replace_asked(request, version)
     if refused is not None:
         return refused
 
-    nom = (build['name'] if build and build['name'] else _('Imported build'))
+    nom = (build and build['name']) or lu['name'] or _('Imported build')
     elements = gear_elements(get_structure(version), item_ids, char_class, niveau, version,
                              overrides)
     char = create_build(request, char_class, niveau, elements, version, name=nom,
-                        gender=sex)
+                        gender=sex, private=bool(build and build.get('private')))
     if forge_choice:
         char.weapon_forge = weapon_forge.write_choice(forge_choice)
         char.save(update_fields=['weapon_forge'])
-    _ecrit_les_caracteristiques(
-        char, points, parchos,
-        complet=bool(build and build.get('base_stats_complete')))
+    _ecrit_les_caracteristiques(char, points, parchos, complet=complet)
     if build:
         _pose_les_exos(char, build)
     _pose_les_exos_du_texte(char, lu['exo_options'])
+    worn_additions.set_options(char, build, lu)
     # Never 'generated': the solver did not produce these items
     _place_items(char, item_ids,
                  origin='dofusbook' if build else 'pasted_text')
+    worn_additions.put_on_solution(char, worn_additions.merged(build, lu))
     if build:
-        dracorune_import.put_on_solution(char, build)
+        worn_additions.set_look(char, build.get('look'))
     # After _place_items: its set_minimal_solution would overwrite the overrides
     if overrides:
         set_stat_overrides(char, overrides)

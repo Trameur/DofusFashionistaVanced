@@ -1,12 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """One door for every build site the server can read.
 
-Not read: DofusDB (its API licence needs its author's OK), DofusRoom (its own item ids).
+Not read: DofusRoom (its own item ids).
 """
 
 import urllib.parse
 
-from chardata import build_sites, dofusbook_export, dofusbook_import, dofuscreator_import
+from chardata import (build_sites, dofusbook_export, dofusbook_import,
+                      dofuscreator_import, dofusdb_import)
 
 
 def _dofusbook_recognises(url):
@@ -39,6 +40,8 @@ READERS = (
     (build_sites.DOFUSCREATOR,
      lambda url: dofuscreator_import.parse_link(url) is not None,
      dofuscreator_import.read_build, ('dofuscreator.com',)),
+    (build_sites.DOFUSDB, dofusdb_import.is_build_page,
+     dofusdb_import.read_build, ('dofusdb.fr',)),
 )
 
 #: site switch: (name, {game version its links are read as: home page})
@@ -52,6 +55,8 @@ PARTNERS = {
         'http://www.dofus-stuffer.is-great.net/')),
     build_sites.DOFUSCREATOR: ('DofusCreator', dict.fromkeys(
         set(dofuscreator_import.HOSTS.values()), 'https://dofuscreator.com/')),
+    build_sites.DOFUSDB: ('DofusDB', {'dofus3': 'https://dofusdb.fr/',
+                                      'beta': 'https://beta.dofusdb.fr/'}),
 }
 
 

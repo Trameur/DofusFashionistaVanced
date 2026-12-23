@@ -626,21 +626,21 @@ class TheSiteCanReadBackItsOwnExportTests(TestCase):
         self.assertIn('Points:', texte)
         lu = read_items(texte, 'dofus3', 'en')
         self.assertEqual({'Vitality': 101, 'Strength': 50}, lu['base_points'])
-        # create_build scrolls every stat fully, Strength was set to 0
         self.assertIn('Scrolls:', texte)
         self.assertEqual(0, lu['base_scrolled']['Strength'])
         self.assertEqual(100, lu['base_scrolled']['Vitality'])
 
-    def test_a_default_build_carries_neither_line(self):
-        """No Scrolls line means the default, every stat fully scrolled."""
+    def test_a_default_build_states_its_six_scrolls_and_no_points(self):
         _char, texte, _noms = self._build_exporte(avec_caracteristiques=False)
         self.assertNotIn('Points:', texte)
-        self.assertNotIn('Scrolls:', texte)
+        lu = read_items(texte, 'dofus3', 'en')
+        self.assertEqual([100] * 6, list(lu['base_scrolled'].values()), texte)
 
     def test_a_default_build_still_comes_back_fully_scrolled(self):
         from chardata.models import Char
         from chardata.util import get_stats_and_scrolled
         _char, texte, _noms = self._build_exporte(avec_caracteristiques=False)
+        self.client.cookies.clear()
         self.client.post('/import/text/', {'text': texte, 'confirm': '1',
                                            'char_class': 'Cra',
                                            'level': '187'})
@@ -653,6 +653,7 @@ class TheSiteCanReadBackItsOwnExportTests(TestCase):
         from chardata.models import Char
         from chardata.util import get_stats_and_scrolled
         _char, texte, noms = self._build_exporte()
+        self.client.cookies.clear()
         avant = Char.objects.count()
         self.client.post('/import/text/', {'text': texte, 'confirm': '1',
                                            'char_class': 'Cra',
@@ -780,6 +781,7 @@ class APastedExoIsKeptAndCountedOnceTests(TestCase):
     def _total(self, texte, niveau):
         from chardata.models import Char
         from chardata.solution import get_solution
+        self.client.cookies.clear()
         self.client.post('/import/text/', {'text': texte, 'confirm': '1',
                                            'char_class': 'Iop',
                                            'level': str(niveau)})
@@ -856,6 +858,7 @@ class TwoPastedRetroExosBothCountTests(TestCase):
     def _total(self, texte):
         from chardata.models import Char
         from chardata.solution import get_solution
+        self.client.cookies.clear()
         self.client.post('/retro/import/text/', {'text': texte, 'confirm': '1',
                                                  'char_class': 'Cra', 'level': '199'})
         char = Char.objects.order_by('-id').first()
