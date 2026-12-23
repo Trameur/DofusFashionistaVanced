@@ -4,6 +4,9 @@
     var MAX_OWNED_DEFAULT = 9999999;
     var MAX_QUANTITY = 999;
     var SAVE_DEBOUNCE_MS = 400;
+    var SAVE_TIMEOUT_MS = 20000;
+    // An aborted craft or add may still be done, so it waits longer than the server works
+    var ONCE_TIMEOUT_MS = 130000;
     var MAX_KEYS_PER_REQUEST_DEFAULT = 300;
     var MAX_SUBRECIPE_DEPTH = 8;
 
@@ -156,10 +159,9 @@
         if (!rate || rate <= 0) {
             return '0%';
         }
-        if (rate < 0.01) {
-            return '< 0.01%';
-        }
-        return (Math.round(rate * 100) / 100) + '%';
+        var shown = rate < 0.01 ? '< 0.01' : String(Math.round(rate * 100) / 100);
+        var language = (document.documentElement || {}).lang || 'en';
+        return (language.indexOf('en') === 0 ? shown : shown.replace('.', ',')) + '%';
     }
 
     function csvField(value, separator) {
@@ -210,6 +212,21 @@
         return !!(hideGathered && gathered && !focused);
     }
 
+    function saveProblem(result) {
+        if (result.redirected || result.status === 401 || result.status === 403 || (result.ok && !result.parsed)) {
+            return 'session';
+        }
+        if (result.status >= 500 || result.status === 408 || result.status === 429) {
+            return 'network';
+        }
+        return result.ok && result.data.success ? null : 'refused';
+    }
+
+    function unsavedSummary(names) {
+        var shown = names.slice(0, 3).join(', ');
+        return names.length > 3 ? shown + ', +' + (names.length - 3) : shown;
+    }
+
     var pure = {
         clampOwned: clampOwned,
         clampQuantity: clampQuantity,
@@ -231,7 +248,9 @@
         csvSeparatorFor: csvSeparatorFor,
         subrecipeChildNeed: subrecipeChildNeed,
         hideGatheredFromStored: hideGatheredFromStored,
-        shoppingRowHidden: shoppingRowHidden
+        shoppingRowHidden: shoppingRowHidden,
+        saveProblem: saveProblem,
+        unsavedSummary: unsavedSummary
     };
 
     if (typeof window === 'undefined' || !document.getElementById('ws-list')) {
@@ -276,12 +295,15 @@
     var rowElsByKey = {};
     var resourceIndex = {};
     var pendingKeys = {};
+    var pendingQty = {};
+    var refusedSaves = {};
+    var saveTrouble = null;
     var editSeq = 0;
     var failedSaves = 0;
     var MAX_SAVE_RETRIES = 3;
     var saveTimer = null;
-    var qtyTimers = {};
     var saving = false;
+    var waitingForSaves = [];
     var removedIds = {};
     var currentFilter = 'all';
     var currentSort = 'added';
@@ -291,35 +313,91 @@
     var subrecipeCache = {};
     var subrecipeDependents = {};
 
-    function postJson(url, payload) {
-        return fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrf,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(payload)
-        }).then(function (response) {
-            return response.json().catch(function () {
-                return {};
-            }).then(function (data) {
-                return {ok: response.ok, status: response.status, data: data};
+    function timeLimit(ms) {
+        return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined;
+    }
+
+    function saveSignal() {
+        return timeLimit(SAVE_TIMEOUT_MS);
+    }
+
+    function onceSignal() {
+        return timeLimit(ONCE_TIMEOUT_MS);
+    }
+
+    function pageOwner(page) {
+        return page.querySelector('.workshop-wrapper').getAttribute('data-user');
+    }
+
+    // Logging in again changes the token, so read it back from a fresh copy of this page.
+    function refreshToken() {
+        return fetch(window.location.href, {cache: 'no-store'}).then(function (response) {
+            return response.text();
+        }).then(function (html) {
+            var page = new DOMParser().parseFromString(html, 'text/html');
+            var input = page.querySelector('#ws-csrf input[name=csrfmiddlewaretoken]');
+            if (!input || pageOwner(page) !== pageOwner(document)) {
+                return false;
+            }
+            csrf = input.value;
+            return true;
+        }).catch(function () {
+            return false;
+        });
+    }
+
+    function send(url, options, resent) {
+        return fetch(url, options()).then(function (response) {
+            return response.json().then(function (data) {
+                return {data: data || {}, parsed: true};
+            }, function () {
+                return {data: {}, parsed: false};
+            }).then(function (result) {
+                result.ok = response.ok;
+                result.status = response.status;
+                result.redirected = response.redirected;
+                if (resent || result.status !== 403) {
+                    return result;
+                }
+                return refreshToken().then(function (fresh) {
+                    return fresh ? send(url, options, true) : result;
+                });
             });
         });
     }
 
+    function sendJson(url, payload) {
+        return send(url, function () {
+            return {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrf,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(payload),
+                signal: saveSignal()
+            };
+        });
+    }
+
+    function sendForm(url, data, signal) {
+        return send(url, function () {
+            var body = new URLSearchParams(data || {});
+            body.append('csrfmiddlewaretoken', csrf);
+            return {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                body: body,
+                signal: signal && signal()
+            };
+        });
+    }
+
     function postForm(url, data) {
-        var body = new URLSearchParams(data || {});
-        body.append('csrfmiddlewaretoken', csrf);
-        return fetch(url, {
-            method: 'POST',
-            headers: {'X-Requested-With': 'XMLHttpRequest'},
-            body: body
-        }).then(function (response) {
-            return response.json().catch(function () {
-                return {};
-            });
+        return sendForm(url, data, onceSignal).then(function (result) {
+            return saveProblem(result) === 'session'
+                ? {error: i18n.sessionEnded || ''} : result.data;
         });
     }
 
@@ -854,6 +932,10 @@
 
         if (state === 'norecipe') {
             card.removeAttribute('data-state');
+            var bulk = card.querySelector('.ws-card-bulk');
+            if (bulk) {
+                bulk.hidden = true;
+            }
             if (progress) {
                 progress.hidden = true;
             }
@@ -990,6 +1072,7 @@
         stock[key] = clampOwned(raw, maxOwned);
         editSeq++;
         pendingKeys[key] = editSeq;
+        delete refusedSaves[key];
         refreshKey(key);
         scheduleSave();
     }
@@ -1010,46 +1093,201 @@
         });
     }
 
+    function qtyUrl(itemId) {
+        return cfg.setQtyUrlBase
+            + cardsById[itemId].querySelector('.ws-qty-input').getAttribute('data-workshop-id') + '/';
+    }
+
+    function notRefused(key) {
+        return !refusedSaves[key];
+    }
+
+    function nextBatch() {
+        var keys = Object.keys(pendingKeys).filter(notRefused);
+        if (keys.length) {
+            return {keys: chunkKeys(keys, maxKeysPerRequest)[0], pending: pendingKeys};
+        }
+        keys = Object.keys(pendingQty).filter(notRefused);
+        return keys.length ? {keys: [keys[0]], pending: pendingQty} : null;
+    }
+
+    function sendBatch(batch) {
+        if (batch.pending === pendingKeys) {
+            return sendJson(cfg.stockUrl, {updates: stockUpdatesFor(batch.keys)});
+        }
+        return sendForm(qtyUrl(batch.keys[0]), {quantity: multipliers[batch.keys[0]]}, saveSignal);
+    }
+
     function flushSave() {
-        var allKeys = Object.keys(pendingKeys);
-        if (!allKeys.length || saving) {
+        var batch = nextBatch();
+        if (!batch || saving) {
             return;
         }
-        var firstChunk = chunkKeys(allKeys, maxKeysPerRequest)[0];
+        clearTimeout(saveTimer);
         var sentSeq = {};
-        firstChunk.forEach(function (key) {
-            sentSeq[key] = pendingKeys[key];
+        batch.keys.forEach(function (key) {
+            sentSeq[key] = batch.pending[key];
         });
         saving = true;
-        postJson(cfg.stockUrl, {updates: stockUpdatesFor(firstChunk)}).then(function (result) {
+        sendBatch(batch).then(function (result) {
+            var problem = saveProblem(result);
             saving = false;
-            if (result.ok && result.data && result.data.success) {
-                failedSaves = 0;
-                firstChunk.forEach(function (key) {
-                    if (pendingKeys[key] === sentSeq[key]) {
-                        delete pendingKeys[key];
-                    }
-                });
-                announce(i18n.saved || '');
-                if (Object.keys(pendingKeys).length) {
-                    scheduleSave();
-                }
-            } else {
-                saveFailed(result.status >= 500);
+            if (problem) {
+                saveFailed(problem, batch, result.data.error);
+                return;
             }
+            failedSaves = 0;
+            batch.keys.forEach(function (key) {
+                if (batch.pending[key] === sentSeq[key]) {
+                    delete batch.pending[key];
+                }
+            });
+            if (nextBatch()) {
+                scheduleSave();
+            } else if (!unsavedNames().length) {
+                saveTrouble = null;
+                announce(i18n.saved || '');
+            } else {
+                saveTrouble = {kind: 'refused', text: saveTrouble && saveTrouble.text};
+                dropWaiting();
+            }
+            showUnsaved();
+            runWaiting();
         }).catch(function () {
             saving = false;
-            saveFailed(true);
+            saveFailed('network', batch);
         });
     }
 
-    function saveFailed(retryable) {
-        announce(i18n.saveError || '');
-        if (retryable && failedSaves < MAX_SAVE_RETRIES) {
+    // A craft reads the stock on the server, so the counts typed before it must be saved first.
+    function afterSaves(run, dropped) {
+        if (hasUnsavedTrouble()) {
+            dropped();
+            return;
+        }
+        waitingForSaves.push({run: run, dropped: dropped});
+        flushSave();
+        runWaiting();
+    }
+
+    function runWaiting() {
+        if (saving || nextBatch() || !waitingForSaves.length) {
+            return;
+        }
+        saving = true;
+        waitingForSaves.shift().run().then(function () {
+            saving = false;
+            if (nextBatch()) {
+                scheduleSave();
+            }
+            runWaiting();
+        });
+    }
+
+    function dropWaiting() {
+        waitingForSaves.splice(0).forEach(function (waiting) {
+            waiting.dropped();
+        });
+    }
+
+    function saveFailed(problem, batch, serverText) {
+        saveTrouble = {kind: problem, text: serverText};
+        dropWaiting();
+        announce('');
+        if (problem === 'refused') {
+            batch.keys.forEach(function (key) {
+                refusedSaves[key] = true;
+            });
+            if (nextBatch()) {
+                scheduleSave();
+            }
+        } else if (problem !== 'session' && failedSaves < MAX_SAVE_RETRIES) {
             failedSaves++;
             clearTimeout(saveTimer);
             saveTimer = setTimeout(flushSave, 3000 * failedSaves);
         }
+        showUnsaved();
+    }
+
+    function unsavedNames() {
+        return Object.keys(pendingKeys).map(function (key) {
+            var row = (rowElsByKey[key] || [])[0];
+            return (row ? row.meta.name : key) + ' (' + (stock[key] || 0) + ')';
+        }).concat(Object.keys(pendingQty).map(function (itemId) {
+            return cardsById[itemId].querySelector('.ws-name').textContent.trim()
+                + ' \u00d7 ' + multipliers[itemId];
+        }));
+    }
+
+    function settleTrouble() {
+        if (!unsavedNames().length) {
+            saveTrouble = null;
+        }
+    }
+
+    function showUnsaved() {
+        var box = document.getElementById('ws-unsaved');
+        var names = saveTrouble ? unsavedNames() : [];
+        var hadFocus = box.contains(document.activeElement);
+        box.hidden = !names.length;
+        if (box.hidden) {
+            if (hadFocus) {
+                document.getElementById('ws-save-status').focus({preventScroll: true});
+            }
+            return;
+        }
+        var why = {
+            network: i18n.noAnswer,
+            session: i18n.sessionEnded,
+            refused: saveTrouble.text || i18n.refused
+        }[saveTrouble.kind];
+        setText('ws-unsaved-what', format(i18n.notSaved || '', {names: unsavedSummary(names)}));
+        setText('ws-unsaved-why', why || '');
+        document.getElementById('ws-unsaved-login').hidden = saveTrouble.kind !== 'session';
+    }
+
+    function setText(id, text) {
+        var el = document.getElementById(id);
+        if (el.textContent !== text) {
+            el.textContent = text;
+        }
+    }
+
+    function retryUnsaved() {
+        if (saving || !saveTrouble) {
+            return;
+        }
+        refusedSaves = {};
+        failedSaves = 0;
+        setText('ws-unsaved-why', i18n.loading || '');
+        if (saveTrouble.kind !== 'session') {
+            flushSave();
+            return;
+        }
+        saving = true;
+        refreshToken().then(function () {
+            saving = false;
+            flushSave();
+        });
+    }
+
+    function hasUnsavedTrouble() {
+        if (!saveTrouble) {
+            return false;
+        }
+        document.getElementById('ws-unsaved-retry').focus();
+        return true;
+    }
+
+    function wireUnsaved() {
+        document.getElementById('ws-unsaved-retry').addEventListener('click', retryUnsaved);
+        window.addEventListener('online', retryUnsaved);
+        window.addEventListener('beforeunload', function (e) {
+            if (saveTrouble) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
     }
 
     function flushPendingOnUnload() {
@@ -1067,6 +1305,15 @@
                     keepalive: true
                 });
             } catch (e) {}
+        });
+        Object.keys(pendingQty).forEach(function (itemId) {
+            fetch(qtyUrl(itemId), {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                body: new URLSearchParams({
+                    quantity: multipliers[itemId], csrfmiddlewaretoken: csrf}),
+                keepalive: true
+            }).catch(function () {});
         });
     }
 
@@ -1105,9 +1352,11 @@
                     var workshopId = removeBtn.getAttribute('data-workshop-id');
                     postForm(cfg.removeUrlBase + workshopId + '/').then(function (resp) {
                         if (resp && resp.success) {
+                            delete pendingQty[itemId];
+                            settleTrouble();
                             window.location.reload();
                         } else {
-                            announce(i18n.saveError || '');
+                            announce((resp && resp.error) || i18n.saveError || '');
                         }
                     }).catch(function () {
                         announce(i18n.saveError || '');
@@ -1137,7 +1386,6 @@
 
     function onQuantityChange(card, qtyInput) {
         var itemId = card.dataset.itemId;
-        var workshopId = qtyInput.getAttribute('data-workshop-id');
         multipliers[itemId] = clampQuantity(qtyInput.value);
 
         var keys = {};
@@ -1146,18 +1394,10 @@
         });
         Object.keys(keys).forEach(refreshKey);
 
-        clearTimeout(qtyTimers[workshopId]);
-        qtyTimers[workshopId] = setTimeout(function () {
-            postForm(cfg.setQtyUrlBase + workshopId + '/', {quantity: multipliers[itemId]})
-                .then(function (resp) {
-                    if (!resp || !resp.success) {
-                        announce(i18n.saveError || '');
-                    }
-                })
-                .catch(function () {
-                    announce(i18n.saveError || '');
-                });
-        }, SAVE_DEBOUNCE_MS);
+        editSeq++;
+        pendingQty[itemId] = editSeq;
+        delete refusedSaves[itemId];
+        scheduleSave();
     }
 
     function buildShoppingList() {
@@ -1418,7 +1658,9 @@
 
     function mergeStockResult(stockResult) {
         Object.keys(stockResult || {}).forEach(function (key) {
-            stock[key] = stockResult[key];
+            if (!pendingKeys[key]) {
+                stock[key] = stockResult[key];
+            }
         });
     }
 
@@ -1429,7 +1671,7 @@
     }
 
     function undoCraft(itemId, workshopId) {
-        postForm(cfg.uncraftUrlBase + workshopId + '/').then(function (resp) {
+        return postForm(cfg.uncraftUrlBase + workshopId + '/').then(function (resp) {
             if (resp && resp.success) {
                 delete removedIds[itemId];
                 multipliers[itemId] = resp.quantity;
@@ -1456,10 +1698,6 @@
                         craftBtn.setAttribute('data-workshop-id', newId);
                     }
                 }
-                if (newId !== workshopId && qtyTimers[workshopId] !== undefined) {
-                    qtyTimers[newId] = qtyTimers[workshopId];
-                    delete qtyTimers[workshopId];
-                }
                 refreshItemKeys(itemId);
                 applySort();
                 announce(i18n.restored || '');
@@ -1477,32 +1715,39 @@
                 var workshopId = btn.getAttribute('data-workshop-id');
                 var itemId = btn.getAttribute('data-item-id');
                 btn.disabled = true;
-                postForm(cfg.craftUrlBase + workshopId + '/').then(function (resp) {
-                    btn.disabled = false;
-                    if (resp && resp.success) {
-                        mergeStockResult(resp.stock);
-                        var card = cardsById[itemId];
-                        if (resp.removed) {
-                            removedIds[itemId] = true;
-                            multipliers[itemId] = 0;
-                        } else {
-                            multipliers[itemId] = resp.quantity;
-                            var qtyInput = card ? card.querySelector('.ws-qty-input') : null;
-                            if (qtyInput) {
-                                qtyInput.value = String(resp.quantity);
+                afterSaves(function () {
+                    return postForm(cfg.craftUrlBase + workshopId + '/').then(function (resp) {
+                        btn.disabled = false;
+                        if (resp && resp.success) {
+                            mergeStockResult(resp.stock);
+                            var card = cardsById[itemId];
+                            delete pendingQty[itemId];
+                            if (resp.removed) {
+                                removedIds[itemId] = true;
+                                multipliers[itemId] = 0;
+                            } else {
+                                multipliers[itemId] = resp.quantity;
+                                var qtyInput = card ? card.querySelector('.ws-qty-input') : null;
+                                if (qtyInput) {
+                                    qtyInput.value = String(resp.quantity);
+                                }
                             }
+                            refreshItemKeys(itemId);
+                            applySort();
+                            announceUndo(i18n.crafted || '', function () {
+                                afterSaves(function () {
+                                    return undoCraft(itemId, workshopId);
+                                }, function () {});
+                            });
+                        } else {
+                            announce((resp && resp.error) || i18n.saveError || '');
                         }
-                        refreshItemKeys(itemId);
-                        applySort();
-                        announceUndo(i18n.crafted || '', function () {
-                            undoCraft(itemId, workshopId);
-                        });
-                    } else {
-                        announce((resp && resp.error) || i18n.saveError || '');
-                    }
-                }).catch(function () {
+                    }).catch(function () {
+                        btn.disabled = false;
+                        announce(i18n.saveError || '');
+                    });
+                }, function () {
                     btn.disabled = false;
-                    announce(i18n.saveError || '');
                 });
             });
         });
@@ -1519,6 +1764,8 @@
             }
             postForm(cfg.resetStockUrl).then(function (resp) {
                 if (resp && resp.success) {
+                    pendingKeys = {};
+                    settleTrouble();
                     window.location.reload();
                 } else {
                     announce((resp && resp.error) || i18n.saveError || '');
@@ -1626,9 +1873,11 @@
                 }
                 postForm(cfg.clearUrl).then(function (resp) {
                     if (resp && resp.success) {
+                        pendingQty = {};
+                        settleTrouble();
                         window.location.reload();
                     } else {
-                        announce(i18n.saveError || '');
+                        announce((resp && resp.error) || i18n.saveError || '');
                     }
                 }).catch(function () {
                     announce(i18n.saveError || '');
@@ -1660,6 +1909,7 @@
         wireSortSelect();
         wireSearch();
         wireExportButtons();
+        wireUnsaved();
 
         window.addEventListener('beforeunload', flushPendingOnUnload);
     }

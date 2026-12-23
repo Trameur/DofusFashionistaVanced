@@ -50,9 +50,9 @@ console.log(JSON.stringify(EXPR));
             ['buildCsv', 'buildMissingListCsv', 'buildMissingListText',
              'cardMatchesFilter', 'cardState', 'chunkKeys', 'clampOwned',
              'clampQuantity', 'csvField', 'csvSeparatorFor', 'filterCounts', 'format',
-             'formatDropRate', 'hideGatheredFromStored', 'keyOf', 'rowState',
+             'formatDropRate', 'hideGatheredFromStored', 'keyOf', 'rowState', 'saveProblem',
              'shoppingRowHidden', 'sortCards', 'sourceKind',
-             'stillMissing', 'subrecipeChildNeed'],
+             'stillMissing', 'subrecipeChildNeed', 'unsavedSummary'],
             sorted(self._run('Object.keys(w)')))
 
     def test_gathered_resources_are_hidden_unless_the_reader_turned_it_off(self):

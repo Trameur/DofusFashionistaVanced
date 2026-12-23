@@ -69,7 +69,8 @@ def _local_item_url(cursor, ankama_id, subtype, game_version):
         return None
     cursor.execute(
         "SELECT ankama_id, ankama_type, name FROM items "
-        "WHERE ankama_id = ? AND ankama_type = ? ORDER BY dofustouch ASC LIMIT 1",
+        "WHERE ankama_id = ? AND ankama_type = ? AND COALESCE(removed, 0) = 0 "
+        "ORDER BY dofustouch ASC LIMIT 1",
         (ankama_id, local_type))
     row = cursor.fetchone()
     if row is None:

@@ -72,6 +72,10 @@
 .fm-search-result:hover {
     filter: brightness(1.15);
 }
+.fm-search-result:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
 .fm-search-result img {
     width: 32px;
     height: 32px;
@@ -335,4 +339,41 @@ html.fm-dark .fm-exo-line td,
 html.fm-dark .fm-warn,
 html.fm-dark .fm-sim-history .fm-sim-h-sn {
     color: #e0a458;
+}
+
+
+.fm-unsaved.brown-box {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 30;
+    max-width: 520px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #c62828;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    overflow-wrap: anywhere;
+}
+.fm-unsaved[hidden] {
+    display: none;
+}
+.fm-unsaved p {
+    margin: 0 0 8px;
+}
+.fm-unsaved-what {
+    font-weight: 700;
+}
+.fm-unsaved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.fm-unsaved-actions .button-thin, .fm-unsaved-actions a:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }

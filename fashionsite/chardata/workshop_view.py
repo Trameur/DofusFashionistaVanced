@@ -20,9 +20,10 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
+from chardata.encyclopedia_view import _item_page_link
 from chardata.image_store import get_image_url
 from chardata.models import WorkshopItem, WorkshopStock, WorkshopUndo
-from chardata.official_site import get_item_link, get_set_link
+from chardata.official_site import get_set_link
 from chardata.recipe_util import (
     MAX_SUBRECIPE_DEPTH, MAX_SUBRECIPE_KEYS_PER_REQUEST, aggregate_ingredients,
     expand_subrecipes, workshop_breakdown)
@@ -105,12 +106,12 @@ def _items_for_user(user, game_version):
             'image_url': static(get_image_url(type_name, item.name)),
             'quantity': row.quantity,
             'missing': False,
-            'encyclopedia_url': get_item_link(
-                item.ankama_type, item.ankama_id, name, game_version),
+            'encyclopedia_url': _item_page_link(
+                game_version, item.ankama_type, item.ankama_id, name, language),
             'set_id': item_set.id if item_set else None,
             'set_name': set_name,
             'set_url': (get_set_link(item_set.id, set_name, game_version)
-                       if item_set else None),
+                       if item_set and not structure.is_hidden_set(item_set) else None),
             'job_name': None,
             'job_level': None,
         })

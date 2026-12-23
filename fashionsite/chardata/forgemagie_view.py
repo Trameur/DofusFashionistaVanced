@@ -21,6 +21,7 @@ import re
 from decimal import Decimal
 
 from django.http import JsonResponse
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _, pgettext
 from django.utils import translation
 
@@ -204,7 +205,7 @@ LOCALIZED_UI = {
     'fr': {
         'title': 'Atelier de Forgemagie',
         'subtitle': 'Planifie tes FM : calcul du puits, nombre de runes et risque pour cette version du jeu.',
-        'version_note_modern': 'Valeurs pour le jeu PC actuel (Dofus 3 et Dofus 3 Bêta).',
+        'version_note_modern': 'Valeurs pour le jeu PC actuel (Dofus 3 et Dofus 3 Beta).',
         'version_note_dofus2': 'Valeurs pour Dofus 2, qui n’a pas de rune Ra pour les résistances élémentaires ni pour la résistance critique, ni de rune Pa pour le renvoi.',
         'version_note_touch': 'Valeurs pour Dofus Touch, issu de la 2.14 : la sagesse pèse 1 par point contre 3 sur PC, et le client n’a ni renvoi, ni piège, ni runes de dommages en % par type d’attaque.',
         'version_note_retro': 'Valeurs pour Dofus Retro 1.29 : résistances fixes au poids 5, % résistances 4, Renvoi de dommages 30, Dommages aux pièges 15.',
@@ -234,7 +235,7 @@ LOCALIZED_UI = {
         'verdict_ok': 'Ton plan tient dans le puits de l’objet : avec de la patience, il peut passer sans overmage.',
         'verdict_over': 'Overmage : ton plan demande %s de poids de plus que le puits de l’objet. Attends-toi à de nombreux essais et des stats sacrifiées.',
         'verdict_cap': 'Impossible : %s dépasse le plafond de 101 de poids en over/exo sur une même caractéristique.',
-        'exo_one_percent': "Une ligne à 30 de poids au-delà du roll de l'objet "
+        'exo_one_percent': "Une ligne à 30 de poids au-delà du jet de l'objet "
                            'ne passe que sur un succès critique (~1 %% par '
                            'rune) : %(stats)s.',
         'diff_safe': 'très probable',
@@ -250,7 +251,7 @@ LOCALIZED_UI = {
         'how_ec': 'Échec critique - pas de bonus, et l’objet perd des stats à hauteur du poids de la rune.',
         'how_sink': 'Le puits (reliquat) : quand une stat perdue pèse plus lourd que la rune lancée, la différence est stockée invisiblement sur l’objet et absorbe les pertes suivantes. Le puits disponible est estimé comme l’écart de poids entre tes jets et les jets parfaits.',
         'how_over': 'Overmage : monter une stat au-dessus de son jet parfait, ou ajouter une stat absente de l’objet (un exo), consomme du puits. Le poids total en over/exo sur une stat ne peut jamais dépasser 101.',
-        'how_exo': "Une ligne qui dépasse de 30 de poids ou plus le roll de l'objet "
+        'how_exo': "Une ligne qui dépasse de 30 de poids ou plus le jet de l'objet "
                    'ne passe que sur un succès critique, estimé à 1 %% par '
                    'essai : %(stats)s. Les exos plus légers passent comme des '
                    'runes normales mais comptent dans le plafond de 101.',
@@ -260,8 +261,8 @@ LOCALIZED_UI = {
         'how_disclaimer_retro': 'Ankama a bien publié le système Retro et ses probabilités, dans le devblog 1.27. La formule derrière ces chiffres n’a jamais été donnée, donc les taux par lancer affichés par le simulateur restent des estimations.',
         'how_malus': 'Lignes de malus : un malus peut être annulé, jamais transformé en bonus : sa ligne s’arrête à 0. Un malus resté dans sa plage naturelle ne sert pas de puits ; il n’en devient un qu’une fois poussé au-delà de son meilleur jet naturel. Un bonus peut être vidé jusqu’à 0, un malus seulement redescendu jusqu’à son minimum naturel.',
         'odds_title': 'Les probabilités publiées par Ankama',
-        'odds_intro': 'En Retro, les taux de réussite ne sont pas des suppositions. Ankama a documenté le système de forgemagie de la 1.27 et chiffré six situations. Le neutre ne dépasse jamais 50 %, et le succès critique ne descend jamais sous 1 % tant que la tentative n’est pas purement impossible.',
-        'odds_source': 'Chiffres du devblog 1.27 du 18 mai 2009. Cette page vise la Retro 1.29, deux versions plus tard : à lire comme la référence publiée, pas comme une mesure du jeu actuel.',
+        'odds_intro': 'Sur Dofus Retro, les taux de réussite ne sont pas des suppositions. Ankama a documenté le système de forgemagie de la 1.27 et chiffré six situations. Le neutre ne dépasse jamais 50 %, et le succès critique ne descend jamais sous 1 % tant que la tentative n’est pas purement impossible.',
+        'odds_source': 'Chiffres du devblog 1.27 du 18 mai 2009. Cette page vise Dofus Retro 1.29, deux versions plus tard : à lire comme la référence publiée, pas comme une mesure du jeu actuel.',
         'odds_col_case': 'Situation',
         'odds_col_sc': 'Succès critique',
         'odds_col_n': 'Neutre',
@@ -275,7 +276,7 @@ LOCALIZED_UI = {
         'tips_title': 'Conseils de stratégie',
         'tip_1': 'Forgemage une stat à la fois : grosses runes d’abord quand la stat est basse, petites runes pour finir près du max.',
         'tip_2': 'Crée du puits avant les runes chères : sacrifie une stat lourde dont tu ne veux pas, son poids absorbera les pertes suivantes.',
-        'tip_3': 'Garde le PA/PM pour la toute fin : monte d’abord tes autres stats dans le puits, puis tente la grosse rune avec le puits le plus plein possible - les échecs critiques mangeront le puits au lieu de tes bons jets.',
+        'tip_3': 'Garde le PA/PM pour la toute fin : monte d’abord tes autres stats, puis tente la grosse rune avec le puits le plus plein possible - les échecs critiques mangeront le puits au lieu de tes bons jets.',
         'tip_4': 'Compare les prix dans les deux sens : briser des objets en runes ou acheter les runes directement - selon ce qui est le moins cher ce jour-là.',
         'ref_title': 'Référence des runes et des poids',
         'ref_stat': 'Caractéristique',
@@ -363,10 +364,10 @@ LOCALIZED_UI = {
         'version_note_touch': 'Valores para Dofus Touch, derivado de la 2.14: la sabiduría pesa 1 por punto frente a los 3 del PC, y el cliente no tiene reenvío, ni trampas, ni runas de daño en % por tipo de ataque.',
         'version_note_retro': 'Valores para Dofus Retro 1.29: resistencias fijas con peso 5, % resistencias 4, Reenvío de daños 30, Daños de trampa 15.',
         'search_label': 'Objeto',
-        'search_placeholder': 'Escribe el nombre de un objeto (ejemplo: Gelano)',
+        'search_placeholder': 'Escribe el nombre de un objeto (ejemplo: Gelanillo)',
         'search_hint': 'Elige un objeto para cargar sus tiradas perfectas y luego escribe tus tiradas reales y tus objetivos.',
         'search_no_results': 'No se encontró ningún objeto.',
-        'item_level': 'Nv.',
+        'item_level': 'Niv.',
         'wb_title': 'Banco de forjamagia',
         'wb_stat': 'Característica',
         'wb_best_roll': 'Tirada perfecta',
@@ -399,29 +400,29 @@ LOCALIZED_UI = {
         'diff_over': 'overmage',
         'how_title': 'Cómo funciona la forjamagia',
         'how_p1': 'Cada intento de runa tiene tres resultados posibles:',
-        'how_sc': 'Éxito crítico - el bono se añade y nada más cambia.',
-        'how_sn': 'Éxito neutro - el bono se añade, pero el objeto pierde un peso equivalente en otras características (tomado primero del pozo).',
-        'how_ec': 'Fracaso crítico - no hay bono y el objeto pierde características por el peso de la runa.',
-        'how_sink': 'El pozo (reliquia): cuando una característica perdida pesa más que la runa lanzada, la diferencia se guarda de forma invisible en el objeto y absorbe pérdidas futuras. El pozo disponible se estima como la diferencia de peso entre tus tiradas y las tiradas perfectas.',
+        'how_sc': 'Éxito crítico - el bonus se añade y nada más cambia.',
+        'how_sn': 'Éxito neutro - el bonus se añade, pero el objeto pierde un peso equivalente en otras características (tomado primero del pozo).',
+        'how_ec': 'Fallo crítico - no hay bonus y el objeto pierde características por el peso de la runa.',
+        'how_sink': 'El pozo: cuando una característica perdida pesa más que la runa lanzada, la diferencia se guarda de forma invisible en el objeto y absorbe pérdidas futuras. El pozo disponible se estima como la diferencia de peso entre tus tiradas y las tiradas perfectas.',
         'how_over': 'Overmage: subir una característica por encima de su tirada perfecta, o añadir una que el objeto no tiene (un exo), consume pozo. El peso total en over/exo sobre una característica nunca puede superar 101.',
         'how_exo': 'Una línea que supera en 30 de peso o más la tirada del objeto '
                    'solo pasa con un éxito crítico, estimado en un 1 %% por '
                    'intento: %(stats)s. Los exos más ligeros pasan como runas '
                    'normales pero cuentan para el límite de 101.',
-        'how_rule20': 'Regla práctica: una runa pasa bien mientras la característica esté por debajo de ~20x el bono de la runa (+1 hasta ~20, +3 hasta ~60, +10 hasta ~200). Por encima, espera fracasos: ahí cuentan el pozo y la paciencia.',
+        'how_rule20': 'Regla práctica: una runa pasa bien mientras la característica esté por debajo de ~20x el bonus de la runa (+1 hasta ~20, +3 hasta ~60, +10 hasta ~200). Por encima, espera fallos: ahí cuentan el pozo y la paciencia.',
         'how_sink_loss': 'Cuidado: el pozo está ligado a la sesión de forjamagia. Equipar, intercambiar o poner el objeto en venta lo reinicia según la comunidad.',
         'how_disclaimer': 'Ankama nunca publicó la fórmula exacta de éxito; las tasas mostradas aquí son estimaciones de la comunidad.',
         'how_disclaimer_retro': 'Ankama sí publicó el sistema Retro y sus probabilidades, en el devblog de la 1.27. La fórmula que hay detrás nunca se dio, así que las tasas por lanzamiento que muestra el simulador siguen siendo estimaciones.',
-        'how_malus': 'Líneas de penalización: una penalización puede anularse, pero nunca convertirse en bonificación, así que su línea se detiene en 0. Una penalización dentro de su rango natural no sirve de pozo; solo lo es una vez empujada más allá de su mejor tirada natural. Una bonificación puede vaciarse hasta 0, una penalización solo bajar hasta su mínimo natural.',
+        'how_malus': 'Líneas de penalización: una penalización puede anularse, pero nunca convertirse en bonus, así que su línea se detiene en 0. Una penalización dentro de su rango natural no sirve de pozo; solo lo es una vez empujada más allá de su mejor tirada natural. Un bonus puede vaciarse hasta 0, una penalización solo bajar hasta su mínimo natural.',
         'odds_title': 'Las probabilidades publicadas por Ankama',
-        'odds_intro': 'En Retro las tasas de éxito no son suposiciones. Ankama documentó el sistema de forja mágica de la 1.27 y puso cifras a seis situaciones. El neutro nunca pasa del 50 % y el éxito crítico nunca baja del 1 % mientras el intento no sea imposible.',
-        'odds_source': 'Cifras del devblog de la 1.27, del 18 de mayo de 2009. Esta página apunta a Retro 1.29, dos versiones después: léelas como la referencia publicada, no como una medida del juego actual.',
+        'odds_intro': 'En Dofus Retro las tasas de éxito no son suposiciones. Ankama documentó el sistema de forjamagia de la 1.27 y puso cifras a seis situaciones. El neutro nunca pasa del 50 % y el éxito crítico nunca baja del 1 % mientras el intento no sea imposible.',
+        'odds_source': 'Cifras del devblog de la 1.27, del 18 de mayo de 2009. Esta página apunta a Dofus Retro 1.29, dos versiones después: léelas como la referencia publicada, no como una medida del juego actual.',
         'odds_col_case': 'Situación',
         'odds_col_sc': 'Éxito crítico',
         'odds_col_n': 'Neutro',
         'odds_col_ec': 'Fallo crítico',
         'odds_remount': 'Subir una característica simple como vitalidad en un objeto normal, maestro forjador',
-        'odds_perfect': 'Alcanzar la tirada perfecta, bonificación simple en un objeto simple',
+        'odds_perfect': 'Alcanzar la tirada perfecta, bonus simple en un objeto simple',
         'odds_remount_hard': 'Subir una característica pesada en un objeto complejo, peor caso',
         'odds_create_best': 'Crear un efecto que el objeto no tiene, con pozo, mejor caso',
         'odds_create_worst': 'Crear un efecto, con pozo, peor caso',
@@ -429,12 +430,12 @@ LOCALIZED_UI = {
         'tips_title': 'Consejos de estrategia',
         'tip_1': 'Forja una característica a la vez: runas grandes primero cuando la característica está baja, runas pequeñas para terminar cerca del máximo.',
         'tip_2': 'Genera pozo antes de las runas caras: sacrifica una característica pesada que no necesites y su peso absorberá las pérdidas siguientes.',
-        'tip_3': 'Deja el PA/PM para el final: coloca primero las demás estadísticas en el pozo y luego intenta la runa grande con el pozo lo más lleno posible - los fracasos críticos se comerán el pozo en lugar de tus buenas tiradas.',
+        'tip_3': 'Deja el PA/PM para el final: sube primero las demás características y luego intenta la runa grande con el pozo lo más lleno posible - los fallos críticos se comerán el pozo en lugar de tus buenas tiradas.',
         'tip_4': 'Compara precios en ambos sentidos: romper objetos en runas o comprar las runas directamente, según lo que esté más barato ese día.',
         'ref_title': 'Referencia de runas y pesos',
         'ref_stat': 'Característica',
         'ref_density': 'Peso por punto',
-        'ref_runes': 'Runas (bono / peso)',
+        'ref_runes': 'Runas (bonus / peso)',
         'ref_max_over': 'Over/exo máx.',
         'ref_no_rune': 'Sin runa',
         'ref_approx': 'aproximado',
@@ -444,7 +445,7 @@ LOCALIZED_UI = {
         'sim_start': 'Iniciar sesión de forja',
         'sim_reset': 'Reiniciar sesión',
         'sim_undo': 'Deshacer el último intento',
-        'sim_sink': 'Pozo actual (reliquia)',
+        'sim_sink': 'Pozo actual',
         'sim_throws': 'Intentos',
         'sim_criticals': 'Críticos registrados',
         'sim_model': 'modelo',
@@ -455,7 +456,7 @@ LOCALIZED_UI = {
         'sim_record_hint': '¿Forjas en el juego? Registra el resultado real:',
         'sim_sc': 'SC - éxito crítico',
         'sim_sn': 'SN - éxito neutro',
-        'sim_ec': 'EC - fracaso crítico',
+        'sim_ec': 'EC - fallo crítico',
         'sim_history': 'Historial',
         'sim_done': '¡Objetivo alcanzado!',
         'sim_no_target': 'Define objetivos por encima de tus tiradas para recibir sugerencias.',
@@ -498,16 +499,16 @@ LOCALIZED_UI = {
         'inv_new_folder': 'Nueva carpeta…',
         'inv_saved': '¡Guardado!',
         'search_inventory': 'Buscar en mi inventario (carga mis tiradas guardadas)',
-        'sim_sink_empty': 'Pozo agotado - PARA de lanzar runas: los próximos fracasos se comerán tus estadísticas colocadas. Recupera pozo antes de continuar.',
+        'sim_sink_empty': 'Pozo agotado - PARA de lanzar runas: los próximos fallos se comerán las características que ya has subido. Recupera pozo antes de continuar.',
         'inv_update': 'Actualizar mi objeto guardado',
         'inv_save_copy': 'Guardar una copia nueva',
-        'sim_improve': 'extra - usa el pozo sobrante para subir esta estadística sin riesgo; queda pozo reservado para la runa grande',
+        'sim_improve': 'extra - usa el pozo sobrante para subir esta característica sin riesgo; queda pozo reservado para la runa grande',
         'sim_improve_done': 'Queda pozo: aún puedes subir %s gratis.',
         'sim_mode_label': 'Modo',
         'sim_mode_sim': 'Simulación',
         'sim_mode_real': 'Forja real',
         'sim_mode_sim_hint': 'La herramienta lanza las runas y estima los resultados y las pérdidas por ti.',
-        'sim_mode_real_hint': 'Forjas en el juego: tras cada tirada, elige la runa e indica el resultado (SC/SN/EC), luego escribe abajo las nuevas estadísticas de tu objeto. Las casillas Ahora y Objetivo son editables.',
+        'sim_mode_real_hint': 'Forjas en el juego: tras cada tirada, elige la runa e indica el resultado (SC/SN/EC), luego escribe abajo las nuevas características de tu objeto. Las casillas Actual y Objetivo son editables.',
     },
     'pt': {
         'title': 'Oficina de Forjamagia',
@@ -517,7 +518,7 @@ LOCALIZED_UI = {
         'version_note_touch': 'Valores para o Dofus Touch, derivado da 2.14: a sabedoria pesa 1 por ponto contra os 3 do PC, e o cliente não tem reenvio, nem armadilhas, nem runas de dano em % por tipo de ataque.',
         'version_note_retro': 'Valores para o Dofus Retro 1.29: resistências fixas com peso 5, % resistências 4, Reenvio de danos 30, Danos de armadilha 15.',
         'search_label': 'Item',
-        'search_placeholder': 'Digite o nome de um item (exemplo: Gelano)',
+        'search_placeholder': 'Digite o nome de um item (exemplo: Gelanel)',
         'search_hint': 'Escolha um item para carregar suas rolagens perfeitas e depois informe suas rolagens reais e suas metas.',
         'search_no_results': 'Nenhum item encontrado.',
         'item_level': 'Nv.',
@@ -565,7 +566,7 @@ LOCALIZED_UI = {
         'how_rule20': 'Regra prática: uma runa passa bem enquanto o atributo está abaixo de ~20x o bônus da runa (+1 até ~20, +3 até ~60, +10 até ~200). Acima disso, espere falhas - é aí que o poço e a paciência contam.',
         'how_sink_loss': 'Cuidado: o poço está ligado à sessão de forjamagia. Equipar, trocar ou colocar o item à venda o reinicia, segundo a comunidade.',
         'how_disclaimer': 'A Ankama nunca publicou a fórmula exata de sucesso; as taxas mostradas aqui são estimativas da comunidade.',
-        'how_disclaimer_retro': 'A Ankama publicou sim o sistema Retro e as suas probabilidades, no devblog da 1.27. A fórmula por trás deles nunca foi dada, por isso as taxas por lançamento mostradas pelo simulador continuam a ser estimativas.',
+        'how_disclaimer_retro': 'A Ankama publicou, sim, o sistema Retro e as suas probabilidades, no devblog da 1.27. A fórmula por trás deles nunca foi dada, por isso as taxas por lançamento mostradas pelo simulador continuam sendo estimativas.',
         'how_malus': 'Linhas de penalidade: uma penalidade pode ser anulada, mas nunca transformada em bônus, por isso a linha para em 0. Uma penalidade dentro do seu intervalo natural não serve de poço; só se torna um depois de empurrada para além do seu melhor valor natural. Um bônus pode ser esvaziado até 0, uma penalidade só desce até ao seu mínimo natural.',
         'odds_title': 'As probabilidades publicadas pela Ankama',
         'odds_intro': 'No Retro as taxas de sucesso não são suposições. A Ankama documentou o sistema de forjamagia da 1.27 e deu números a seis situações. O neutro nunca passa dos 50 % e o sucesso crítico nunca desce abaixo de 1 % enquanto a tentativa não for impossível.',
@@ -574,10 +575,10 @@ LOCALIZED_UI = {
         'odds_col_sc': 'Sucesso crítico',
         'odds_col_n': 'Neutro',
         'odds_col_ec': 'Falha crítica',
-        'odds_remount': 'Subir um atributo simples como vitalidade num objeto comum, mestre forjador',
-        'odds_perfect': 'Atingir o valor perfeito, bônus simples num objeto simples',
-        'odds_remount_hard': 'Subir um atributo pesado num objeto complexo, pior caso',
-        'odds_create_best': 'Criar um efeito que o objeto não tem, com poço, melhor caso',
+        'odds_remount': 'Subir um atributo simples como vitalidade num item comum, mestre forjador',
+        'odds_perfect': 'Atingir o valor perfeito, bônus simples num item simples',
+        'odds_remount_hard': 'Subir um atributo pesado num item complexo, pior caso',
+        'odds_create_best': 'Criar um efeito que o item não tem, com poço, melhor caso',
         'odds_create_worst': 'Criar um efeito, com poço, pior caso',
         'odds_create_nosink': 'Criar um efeito sem poço nenhum',
         'tips_title': 'Dicas de estratégia',
@@ -661,11 +662,11 @@ LOCALIZED_UI = {
         'sim_mode_sim': 'Simulação',
         'sim_mode_real': 'Forja real',
         'sim_mode_sim_hint': 'A ferramenta lança as runas e estima os resultados e as perdas para você.',
-        'sim_mode_real_hint': 'Você forja no jogo: após cada tentativa, escolha a runa e indique o resultado (SC/SN/EC), depois digite abaixo os novos atributos do seu item. As células Agora e Objetivo são editáveis.',
+        'sim_mode_real_hint': 'Você forja no jogo: após cada tentativa, escolha a runa e indique o resultado (SC/SN/EC), depois digite abaixo os novos atributos do seu item. As células Atual e Meta são editáveis.',
     },
     'de': {
-        'title': 'Schmiedemagie-Labor',
-        'subtitle': 'Plane deine Schmiedemagie: Senken-Berechnung, Runenanzahl und Risiko für diese Spielversion.',
+        'title': 'Schmiedmagie-Labor',
+        'subtitle': 'Plane deine Schmiedmagie: Senken-Berechnung, Runenanzahl und Risiko für diese Spielversion.',
         'version_note_modern': 'Werte für das aktuelle PC-Spiel (Dofus 3 und Dofus 3 Beta).',
         'version_note_dofus2': 'Werte für Dofus 2, das keine Ra-Rune für die Elementarresistenzen und die kritische Resistenz hat und keine Pa-Rune für die Schadensreflexion.',
         'version_note_touch': 'Werte für Dofus Touch, abgezweigt von Dofus 2.14: Weisheit wiegt 1 pro Punkt gegenüber 3 am PC, und der Client hat weder Schadensreflexion noch Fallen noch prozentuale Schadensrunen je Angriffsart.',
@@ -675,7 +676,7 @@ LOCALIZED_UI = {
         'search_hint': 'Wähle einen Gegenstand, um seine perfekten Werte zu laden, und trage dann deine echten Werte und Ziele ein.',
         'search_no_results': 'Kein Gegenstand gefunden.',
         'item_level': 'St.',
-        'wb_title': 'Schmiedemagie-Werkbank',
+        'wb_title': 'Schmiedmagie-Werkbank',
         'wb_stat': 'Wert',
         'wb_best_roll': 'Perfekter Wurf',
         'wb_current': 'Dein Wurf',
@@ -705,11 +706,11 @@ LOCALIZED_UI = {
         'diff_hard': 'schwer',
         'diff_exo': 'Exo (~1%)',
         'diff_over': 'Overmage',
-        'how_title': 'So funktioniert Schmiedemagie',
+        'how_title': 'So funktioniert Schmiedmagie',
         'how_p1': 'Jeder Runenversuch hat drei mögliche Ausgänge:',
         'how_sc': 'Kritischer Erfolg - der Bonus wird hinzugefügt und sonst ändert sich nichts.',
         'how_sn': 'Neutraler Erfolg - der Bonus wird hinzugefügt, aber der Gegenstand verliert ein gleichwertiges Gewicht an anderen Werten (zuerst aus der Senke).',
-        'how_ec': 'Kritischer Misserfolg - kein Bonus, und der Gegenstand verliert Werte im Umfang des Runengewichts.',
+        'how_ec': 'Kritischer Fehlschlag - kein Bonus, und der Gegenstand verliert Werte im Umfang des Runengewichts.',
         'how_sink': 'Die Senke (Reliquat): Wenn ein verlorener Wert mehr wiegt als die geworfene Rune, wird die Differenz unsichtbar auf dem Gegenstand gespeichert und fängt spätere Verluste ab. Die verfügbare Senke wird als Gewichtsabstand zwischen deinen Würfen und den perfekten Würfen geschätzt.',
         'how_over': 'Overmage: Einen Wert über seinen perfekten Wurf zu heben oder einen neuen Wert hinzuzufügen (ein Exo) kostet Senke. Das gesamte Over/Exo-Gewicht auf einem Wert kann nie 101 überschreiten.',
         'how_exo': 'Eine Zeile, die 30 Gewicht oder mehr über dem eigenen Wurf '
@@ -718,12 +719,12 @@ LOCALIZED_UI = {
                    'Exos gelingen wie normale Runen, zählen aber zur '
                    '101-Grenze.',
         'how_rule20': 'Faustregel: Eine Rune gelingt zuverlässig, solange der Wert unter ~20x dem Runenbonus liegt (+1 bis ~20, +3 bis ~60, +10 bis ~200). Darüber sind Fehlschläge zu erwarten - dort zählen Senke und Geduld.',
-        'how_sink_loss': 'Vorsicht: Die Senke ist an die Schmiedemagie-Sitzung gebunden. Anlegen, Tauschen oder Verkaufen des Gegenstands setzt sie laut Community zurück.',
+        'how_sink_loss': 'Vorsicht: Die Senke ist an die Schmiedmagie-Sitzung gebunden. Anlegen, Tauschen oder Verkaufen des Gegenstands setzt sie laut Community zurück.',
         'how_disclaimer': 'Ankama hat die genaue Erfolgsformel nie veröffentlicht; die hier gezeigten Raten sind Schätzungen der Community.',
         'how_disclaimer_retro': 'Für Retro hat Ankama das System und seine Wahrscheinlichkeiten sehr wohl veröffentlicht, im Devblog zur 1.27. Die Formel dahinter wurde nie genannt, daher bleiben die Raten pro Wurf im Simulator Schätzungen.',
         'how_malus': 'Malus-Zeilen: Ein Malus lässt sich aufheben, aber nie in einen Bonus verwandeln: seine Zeile endet bei 0. Ein Malus innerhalb seiner natürlichen Spanne dient nicht als Senke; erst wenn er über seinen besten natürlichen Wert hinausgeschoben wurde, wird er zu einer. Ein Bonus lässt sich bis 0 leeren, ein Malus nur bis zu seinem natürlichen Minimum senken.',
         'odds_title': 'Die von Ankama veröffentlichten Wahrscheinlichkeiten',
-        'odds_intro': 'Bei Retro sind die Erfolgsraten keine Vermutung. Ankama hat das Schmiedemagie-System der 1.27 dokumentiert und sechs Situationen beziffert. Neutral übersteigt nie 50 %, und der kritische Erfolg fällt nie unter 1 %, solange der Versuch nicht schlicht unmöglich ist.',
+        'odds_intro': 'Bei Retro sind die Erfolgsraten keine Vermutung. Ankama hat das Schmiedmagie-System der 1.27 dokumentiert und sechs Situationen beziffert. Neutral übersteigt nie 50 %, und der kritische Erfolg fällt nie unter 1 %, solange der Versuch nicht schlicht unmöglich ist.',
         'odds_source': 'Zahlen aus dem Devblog zur 1.27 vom 18. Mai 2009. Diese Seite zielt auf Retro 1.29, zwei Versionen später: als veröffentlichte Grundlage lesen, nicht als Messung des heutigen Spiels.',
         'odds_col_case': 'Situation',
         'odds_col_sc': 'Kritischer Erfolg',
@@ -738,7 +739,7 @@ LOCALIZED_UI = {
         'tips_title': 'Strategie-Tipps',
         'tip_1': 'Schmiede einen Wert nach dem anderen: große Runen zuerst, solange der Wert niedrig ist, kleine Runen zum Abschluss nahe dem Maximum.',
         'tip_2': 'Baue Senke auf, bevor du teure Runen wirfst: Opfere einen schweren Wert, den du nicht brauchst - sein Gewicht fängt spätere Verluste ab.',
-        'tip_3': 'Hebe AP/BP für ganz zum Schluss auf: setze erst die anderen Werte in die Senke und versuche die große Rune dann mit möglichst voller Senke - kritische Misserfolge fressen die Senke statt deiner guten Würfe.',
+        'tip_3': 'Hebe AP/BP für ganz zum Schluss auf: setze erst die anderen Werte in die Senke und versuche die große Rune dann mit möglichst voller Senke - kritische Fehlschläge fressen die Senke statt deiner guten Würfe.',
         'tip_4': 'Vergleiche die Preise in beide Richtungen: Gegenstände zu Runen zerbrechen oder Runen direkt kaufen - je nachdem, was an dem Tag günstiger ist.',
         'ref_title': 'Runen- und Gewichtsreferenz',
         'ref_stat': 'Wert',
@@ -748,7 +749,7 @@ LOCALIZED_UI = {
         'ref_no_rune': 'Keine Rune',
         'ref_approx': 'ungefähr',
         'footer_sources': 'Mechaniken zusammengetragen aus Community-Referenzen (Ankama-Tutorials, JeuxOnLine, Dofus pour les Noobs, Dofuzion-1.29-Tabelle, Dofus-Touch-Runenlisten).',
-        'sim_title': 'Schmiedemagie-Sitzung (Simulator)',
+        'sim_title': 'Schmiedmagie-Sitzung (Simulator)',
         'sim_intro': 'Wirf Runen virtuell oder trage deine Ergebnisse aus dem Spiel ein: Senke, Verluste und verbrauchte Runen werden automatisch verfolgt. Die Sitzung wird im Browser gespeichert.',
         'sim_start': 'Sitzung starten',
         'sim_reset': 'Sitzung zurücksetzen',
@@ -764,7 +765,7 @@ LOCALIZED_UI = {
         'sim_record_hint': 'Du schmiedest im Spiel? Trage stattdessen das echte Ergebnis ein:',
         'sim_sc': 'SC - kritischer Erfolg',
         'sim_sn': 'SN - neutraler Erfolg',
-        'sim_ec': 'EC - kritischer Misserfolg',
+        'sim_ec': 'EC - kritischer Fehlschlag',
         'sim_history': 'Verlauf',
         'sim_done': 'Ziel erreicht!',
         'sim_no_target': 'Setze Ziele über deinen Würfen, um Vorschläge zu erhalten.',
@@ -801,7 +802,7 @@ LOCALIZED_UI = {
         'rune_hunting': 'Jagdrune',
         'rune_hunting_what': 'Macht aus einer Waffe eine Jagdwaffe, mit der man Fleisch aus einem Kampf mitbringt.',
         'rune_signature': 'Signier-Rune',
-        'rune_signature_what': 'Versieht den Gegenstand mit dem Namen seines Handwerkers. Sie kommt bei der Herstellung zu den Zutaten, nie in die Schmiedemagie.',
+        'rune_signature_what': 'Versieht den Gegenstand mit dem Namen seines Handwerkers. Sie kommt bei der Herstellung zu den Zutaten, nie in die Schmiedmagie.',
         'inv_save': 'In meinem Inventar speichern',
         'inv_save_smithed': 'Den geschmiedeten Gegenstand in meinem Inventar speichern',
         'inv_new_folder': 'Neuer Ordner…',
@@ -816,7 +817,7 @@ LOCALIZED_UI = {
         'sim_mode_sim': 'Simulation',
         'sim_mode_real': 'Echte Schmiede',
         'sim_mode_sim_hint': 'Das Tool wirft die Runen und schätzt die Ergebnisse und Verluste für dich.',
-        'sim_mode_real_hint': 'Du schmiedest im Spiel: nach jedem Wurf die Rune wählen und das Ergebnis angeben (SC/SN/EC), dann unten die neuen Werte deines Gegenstands eintippen. Die Felder Jetzt und Ziel sind bearbeitbar.',
+        'sim_mode_real_hint': 'Du schmiedest im Spiel: nach jedem Wurf die Rune wählen und das Ergebnis angeben (SC/SN/EC), dann unten die neuen Werte deines Gegenstands eintippen. Die Felder Aktuell und Ziel sind bearbeitbar.',
     },
 }
 
@@ -845,7 +846,7 @@ def _get_stat_icon_url(stat_key):
 def _format_weight(value):
     if value == int(value):
         return '%d' % int(value)
-    return ('%.2f' % value).rstrip('0').rstrip('.')
+    return number_format(('%.2f' % value).rstrip('0').rstrip('.'))
 
 
 def _rune_full_name(rune, tier):
@@ -1042,7 +1043,7 @@ TRANSCENDENCE_UI = {
     },
     'es': {
         'title': 'Runas de trascendencia (bloquean la forja)',
-        'intro_modern': 'Se aplican al 100 % - añaden un bono potente y cierran el '
+        'intro_modern': 'Se aplican al 100 % - añaden un bonus potente y cierran el '
                         'objeto a las runas (no más forja). Solo si el objeto no '
                         'tiene over ni línea exótica, y si el peso de la runa más '
                         'el peso actual de la característica elegida no pasa de '
@@ -1050,7 +1051,7 @@ TRANSCENDENCE_UI = {
                         'del objeto sigue pudiendo reiniciar un objeto '
                         'trascendido: la trascendencia desaparece y cada línea '
                         'recibe una tirada nueva.',
-        'intro_dofus2': 'Se aplican al 100 % - añaden un bono potente pero bloquean el '
+        'intro_dofus2': 'Se aplican al 100 % - añaden un bonus potente pero bloquean el '
                         'objeto para siempre (no más forja). Solo si el objeto no '
                         'tiene over ni línea exótica, y si el peso de la runa más el '
                         'peso actual de la característica elegida no pasa de 101.',
@@ -1086,28 +1087,28 @@ TRANSCENDENCE_UI = {
         'weight_word': 'peso %s',
     },
     'de': {
-        'title': 'Transzendenz-Runen (sperren die Schmiedemagie)',
+        'title': 'Transzendenzrunen (sperren die Schmiedmagie)',
         'intro_modern': 'Mit 100% gesetzt - sie geben einen starken Bonus und sperren '
-                        'den Gegenstand für Runen (keine Schmiedemagie mehr). Nur '
+                        'den Gegenstand für Runen (keine Schmiedmagie mehr). Nur '
                         'möglich, wenn der Gegenstand weder Over noch exotische '
-                        'Linie trägt und das Gewicht der Rune plus das aktuelle '
+                        'Zeile trägt und das Gewicht der Rune plus das aktuelle '
                         'Gewicht des Zielwerts 101 nicht übersteigt. Eine '
                         'Alles-auf-Anfang-Kristallkugel, deren Stufe mindestens '
                         'die des Gegenstands erreicht, setzt einen '
                         'transzendierten Gegenstand trotzdem zurück: Die '
-                        'Transzendenz verschwindet und jede Linie wird neu '
+                        'Transzendenz verschwindet und jede Zeile wird neu '
                         'gewürfelt.',
         'intro_dofus2': 'Mit 100% gesetzt - sie geben einen starken Bonus, sperren den '
-                        'Gegenstand aber dauerhaft (keine Schmiedemagie mehr). Nur '
-                        'möglich, wenn der Gegenstand weder Over noch exotische Linie '
+                        'Gegenstand aber dauerhaft (keine Schmiedmagie mehr). Nur '
+                        'möglich, wenn der Gegenstand weder Over noch exotische Zeile '
                         'trägt und das Gewicht der Rune plus das aktuelle Gewicht des '
                         'Zielwerts 101 nicht übersteigt.',
-        'locked': 'Gegenstand durch %s transzendiert - Schmiedemagie gesperrt.',
-        'over_block': 'Unmöglich: Der Gegenstand überschreitet auf einer Linie '
+        'locked': 'Gegenstand durch %s transzendiert - Schmiedmagie gesperrt.',
+        'over_block': 'Unmöglich: Der Gegenstand überschreitet auf einer Zeile '
                       'seinen Maximalwurf. Entferne den Over vor dem '
                       'Transzendieren.',
-        'exo_block': 'Unmöglich: Der Gegenstand trägt eine exotische Linie. '
-                     'Eine Transzendenz-Rune passt nur auf einen unveränderten '
+        'exo_block': 'Unmöglich: Der Gegenstand trägt eine exotische Zeile. '
+                     'Eine Transzendenzrune passt nur auf einen unveränderten '
                      'Gegenstand.',
         'weight_block': 'Unmöglich: Das Gewicht der Rune plus das aktuelle '
                         'Gewicht dieses Werts übersteigt 101.',
@@ -1225,8 +1226,8 @@ DRACORUNE_UI = {
         'pick': "Anzuwendende Rune",
         'none': "Keine Drachenrune",
         'after': "Nach der Rune",
-        'nothing_moves': "Keine Drachenrune ändert diese Linien.",
-        'lock': "Eine Drachenrune gelingt immer, nur eine passt auf einen Gegenstand, und sie wird zuletzt angewendet: Danach lässt sich der Gegenstand nicht mehr verändern, also schließe vorher Schmiedemagie, Exo oder Transzendenz ab.",
+        'nothing_moves': "Keine Drachenrune ändert diese Zeilen.",
+        'lock': "Eine Drachenrune gelingt immer, nur eine passt auf einen Gegenstand, und sie wird zuletzt angewendet: Danach lässt sich der Gegenstand nicht mehr verändern, also schließe vorher Schmiedmagie, Exo oder Transzendenz ab.",
         'unverified': "Noch nicht von Ankama bestätigt, das Tool nimmt an, dass %(assumptions)s.",
         'join': '; ',
         'rounding_floor': "die Werte abgerundet werden",
@@ -1238,14 +1239,14 @@ DRACORUNE_UI = {
         'ref_title': "Drachenrunen",
         'ref_rune': "Rune",
         'ref_effect': "Wirkung (Spieltext)",
-        'rule_where': "Wird wie eine Schmiedemagie-Rune in einer Werkstatt angewandt, mit dem Schmiedemagie-Beruf des Gegenstandstyps auf der Stufe des Gegenstands.",
+        'rule_where': "Wird wie eine Schmiedmagie-Rune in einer Werkstatt angewandt, mit dem Schmiedmagie-Beruf des Gegenstandstyps auf der Stufe des Gegenstands.",
         'rule_once': "Eine Drachenrune pro Gegenstand, und sie gelingt immer (100 %%).",
         'rule_final': "Danach lässt sich der Gegenstand nicht mehr verändern. Ein transzendierter Gegenstand oder einer mit Over oder Exo nimmt trotzdem eine Rune an.",
-        'rule_weapon': "Auf einer Waffe ändert die Rune nur die Attributlinien, und das Element ihrer neutralen Treffer lässt sich danach noch ändern.",
-        'rule_target': "Eine Rune verschiebt nie Linien auf ein Element, das der Gegenstand schon hat.",
+        'rule_weapon': "Auf einer Waffe ändert die Rune nur die Eigenschaftszeilen, und das Element ihrer neutralen Treffer lässt sich danach noch ändern.",
+        'rule_target': "Eine Rune verschiebt nie Zeilen auf ein Element, das der Gegenstand schon hat.",
         'rule_ivory': "Die %(ivory)s verschiebt die festen und die %%-Resistenzen eines Elements zusammen. Kritische, Stoß-, Distanz- und Nahkampfresistenzen bewegen sich nie.",
-        'rule_ebony': "Die %(ebony)s wandelt alle positiven elementaren Attribute in eine %(power)s-Linie und allen positiven elementaren Schaden in eine %(damage)s-Linie um, jede mit %(keep)s %% des höchsten ersetzten Werts.",
-        'rule_negative': "Element-Runen und die %(ivory)s verschieben auch eine negative Linie; die %(ebony)s lässt eine negative Linie unverändert.",
+        'rule_ebony': "Die %(ebony)s wandelt alle positiven elementaren Eigenschaften in eine %(power)s-Zeile und allen positiven elementaren Schaden in eine %(damage)s-Zeile um, jede mit %(keep)s %% des höchsten ersetzten Werts.",
+        'rule_negative': "Element-Runen und die %(ivory)s verschieben auch eine negative Zeile; die %(ebony)s lässt eine negative Zeile unverändert.",
     },
 }
 
@@ -1439,6 +1440,21 @@ def _normalized_text(value):
     return strip_accents(value).lower().strip()
 
 
+def name_with_its_branch(structure, item, language):
+    """The item's name, with its stats when its branches share the name and not the stats."""
+    name = structure.get_item_name_in_language(item, language)
+    branches = structure.get_items_by_or_name(item.or_name or item.name, item.dofus_touch) or []
+    if not item.stats or not any(
+            branch is not None and branch.stats and sorted(branch.stats) != sorted(item.stats)
+            for branch in branches):
+        return name
+    lines = sorted((STAT_ORDER.get(stat.key, 9999), '%d %s' % (
+        round(value), _localized_label(stat.name, language)))
+        for stat, value in ((structure.get_stat_by_id(stat_id), value)
+                            for stat_id, value in item.stats) if stat is not None)
+    return '%s (%s)' % (name, ', '.join(text for _, text in lines))
+
+
 def _item_payload(structure, item, language, display_name=None):
     """The JSON shape the workbench expects for a selectable item."""
     type_name = structure.get_type_name_by_id(item.type)
@@ -1459,7 +1475,7 @@ def _item_payload(structure, item, language, display_name=None):
     stats.sort(key=lambda entry: STAT_ORDER.get(entry['key'], 9999))
     return {
         'id': item.id,
-        'name': display_name or structure.get_item_name_in_language(item, language),
+        'name': display_name or name_with_its_branch(structure, item, language),
         'level': item.level,
         'type_name': _localized_label(type_name, language),
         # Hunting rune goes only on a weapon that is not hunting yet

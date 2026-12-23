@@ -15,7 +15,7 @@
 {% block main %}
     <h1 align="center">{% trans "My Workshop" %}</h1>
 
-    <div class="workshop-wrapper tools-atelier">
+    <div class="workshop-wrapper tools-atelier" data-user="{{ request.user.id|unlocalize }}">
         <p class="workshop-meta">
             <span>
                 {% blocktrans trimmed count counter=workshop_count %}
@@ -34,13 +34,13 @@
 
         {% if workshop_items %}
         <p class="ws-summary" id="ws-summary"></p>
-        <p class="ws-save-status" id="ws-save-status" aria-live="polite"></p>
+        <p class="ws-save-status" id="ws-save-status" aria-live="polite" tabindex="-1"></p>
         <p class="ws-save-status" id="ws-undo-status" aria-live="polite"></p>
 
         {% if workshop_job_summary %}
         <p class="ws-job-summary">
             {% trans "Jobs needed:" %}
-            {% for job in workshop_job_summary %}{% if not forloop.first %} · {% endif %}{{ job.job_name }}{% if job.level %} {{ job.level }}{% endif %}{% endfor %}
+            {% for job in workshop_job_summary %}{% if not forloop.first %} · {% endif %}<span class="ws-job">{{ job.job_name }}{% if job.level %} {{ job.level }}{% endif %}</span>{% endfor %}
         </p>
         {% endif %}
 
@@ -88,7 +88,7 @@
                         </h2>
                         {% if not it.missing %}
                         <div class="workshop-row-meta">
-                            {{ it.type_name }} · {% trans "lvl" %} {{ it.level }}{% if it.set_url %} · <a href="{{ it.set_url }}">{{ it.set_name }}</a>{% endif %}
+                            {{ it.type_name }} · {% trans "lvl" %} {{ it.level }}{% if it.set_url %} · <a href="{{ it.set_url }}">{{ it.set_name }}</a>{% elif it.set_name %} · {{ it.set_name }}{% endif %}
                         </div>
                         {% if it.job_name %}
                         <div class="ws-craft-job">
@@ -132,6 +132,15 @@
             </li>
             {% endfor %}
         </ul>
+
+        <div class="ws-unsaved brown-box" id="ws-unsaved" role="alert" hidden>
+            <p class="ws-unsaved-what" id="ws-unsaved-what"></p>
+            <p id="ws-unsaved-why"></p>
+            <div class="ws-unsaved-actions">
+                <button type="button" class="button-thin" id="ws-unsaved-retry">{% trans "Try again" %}</button>
+                <a id="ws-unsaved-login" href="{% url 'login_page' %}" target="_blank" rel="noopener" hidden>{% trans "Log in" %}</a>
+            </div>
+        </div>
 
         <section class="ws-shopping">
             <div class="ws-shopping-head">
@@ -177,6 +186,10 @@
     {% trans "Shared with other items: {total} needed in all, {missing} missing" as ws_shared_note %}
     {% trans "Saved" as ws_saved %}
     {% trans "Could not save" as ws_save_error %}
+    {% trans "Not saved: {names}" as ws_not_saved %}
+    {% trans "The site did not answer correctly." as ws_no_answer %}
+    {% trans "Your session has ended. Log in again, then try again." as ws_session_ended %}
+    {% trans "The site refused this change." as ws_refused %}
     {% trans "Still missing: {count}" as ws_still_missing %}
     {% trans "Used by: {count}" as ws_used_by %}
     {% trans "Nothing missing right now." as ws_nothing_missing %}
@@ -230,6 +243,10 @@ window.WORKSHOP_CONFIG = {
         sharedNote: "{{ ws_shared_note|escapejs }}",
         saved: "{{ ws_saved|escapejs }}",
         saveError: "{{ ws_save_error|escapejs }}",
+        notSaved: "{{ ws_not_saved|escapejs }}",
+        noAnswer: "{{ ws_no_answer|escapejs }}",
+        sessionEnded: "{{ ws_session_ended|escapejs }}",
+        refused: "{{ ws_refused|escapejs }}",
         stillMissingLabel: "{{ ws_still_missing|escapejs }}",
         usedByLabel: "{{ ws_used_by|escapejs }}",
         nothingMissing: "{{ ws_nothing_missing|escapejs }}",

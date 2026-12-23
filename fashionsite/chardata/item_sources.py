@@ -36,7 +36,7 @@ def _table_exists(cursor, name):
 
 
 def get_acquisition_by_ankama_id(ankama_ids, game_version=None):
-    """{ankama_id: {'craftable': bool, 'best_drop_rate': float or None}}.
+    """{ankama_id: {'craftable': bool, 'best_drop_rate': float or None, 'drop_conditions': str}}.
 
     Ids with no known source are left out.
     """
@@ -60,19 +60,25 @@ def get_acquisition_by_ankama_id(ankama_ids, game_version=None):
                 result.setdefault(ankama_id, {})['craftable'] = True
         if _table_exists(cursor, 'item_drops'):
             cursor.execute(
-                'SELECT i.ankama_id, MAX(d.rate) FROM item_drops d '
-                'JOIN items i ON i.id = d.item '
-                'WHERE i.ankama_id IN (%s) GROUP BY i.ankama_id' % placeholders,
+                'SELECT i.ankama_id, MAX(d.rate) AS rate, '
+                "MIN(COALESCE(d.conditions, '')) AS conditions "
+                'FROM item_drops d JOIN items i ON i.id = d.item '
+                'WHERE i.ankama_id IN (%s) '
+                'GROUP BY i.ankama_id, d.monster_ankama_id '
+                'ORDER BY rate DESC, conditions' % placeholders,
                 ankama_ids)
-            for ankama_id, rate in cursor.fetchall():
-                if rate:
-                    result.setdefault(ankama_id, {})['best_drop_rate'] = rate
+            for ankama_id, rate, conditions in cursor.fetchall():
+                sources = result.setdefault(ankama_id, {})
+                if rate and 'best_drop_rate' not in sources:
+                    sources['best_drop_rate'] = rate
+                    sources['drop_conditions'] = conditions
     finally:
         conn.close()
 
     for sources in result.values():
         sources.setdefault('craftable', False)
         sources.setdefault('best_drop_rate', None)
+        sources.setdefault('drop_conditions', '')
     return result
 
 
@@ -107,22 +113,34 @@ def get_source_ankama_ids(game_version=None):
     return sources
 
 
-def acquisition_text(craftable, best_drop_rate):
-    """"Craftable", "Drop rate: 2.50%", or both. Empty when no source is known."""
+def _rate_text(rate, conditions=''):
+    """The rate as the encyclopedia prints it, with the condition of the drop when it has one."""
     from django.template.defaultfilters import floatformat
+    text = ('< %s%%' % floatformat(0.01, 2) if rate < 0.01
+            else '%s%%' % floatformat(rate, 2))
+    if not conditions:
+        return text
+    # Local import: encyclopedia_view reaches this module through the shared builds
+    from chardata.encyclopedia_view import _drop_conditions_text, _monster_ui_text
+    ui = _monster_ui_text()
+    return '%s %s' % (text, _drop_conditions_text(conditions, ui)
+                      or ui['drop_conditions_label'])
+
+
+def acquisition_text(craftable, best_drop_rate, drop_conditions=''):
+    """"Craftable", "Drop rate: 2.50%", or both. Empty when no source is known."""
     from django.utils.translation import gettext as _
     parts = []
     if craftable:
         parts.append(_('Craftable'))
     if best_drop_rate:
-        rate = ('< 0.01%' if best_drop_rate < 0.01
-                else '%s%%' % floatformat(best_drop_rate, 2))
-        parts.append(_('Drop rate: %(rate)s') % {'rate': rate})
+        parts.append(_('Drop rate: %(rate)s')
+                     % {'rate': _rate_text(best_drop_rate, drop_conditions)})
     return ' · '.join(parts)
 
 
-def format_acquisition_counts(craftable, drop_only, unknown, rarest_rate=None):
-    from django.template.defaultfilters import floatformat
+def format_acquisition_counts(craftable, drop_only, unknown, rarest_rate=None,
+                              rarest_conditions=''):
     from django.utils.translation import ngettext
     parts = []
     if craftable:
@@ -131,8 +149,7 @@ def format_acquisition_counts(craftable, drop_only, unknown, rarest_rate=None):
                               craftable) % {'count': craftable})
     if drop_only:
         if rarest_rate:
-            rate = ('< 0.01%' if rarest_rate < 0.01
-                    else '%s%%' % floatformat(rarest_rate, 2))
+            rate = _rate_text(rarest_rate, rarest_conditions)
             parts.append(
                 ngettext('%(count)s piece by drop only, the rarest at %(rate)s',
                          '%(count)s pieces by drop only, the rarest at %(rate)s',
@@ -167,7 +184,7 @@ def summarize_by_ankama_id(entries, game_version=None):
 def acquisition_summary(result_items):
     """One line for the whole set: craftable count, drop-only count, rarest rate."""
     craftable = 0
-    drop_only_rates = []
+    drop_only = []
     unknown = 0
     for item in result_items:
         if not getattr(item, 'item_added', False):
@@ -175,7 +192,8 @@ def acquisition_summary(result_items):
         if getattr(item, 'craftable', False):
             craftable += 1
         elif getattr(item, 'best_drop_rate', None):
-            drop_only_rates.append(item.best_drop_rate)
+            drop_only.append((item.best_drop_rate,
+                              getattr(item, 'drop_conditions', '')))
         elif getattr(item, 'type', None) in ('Dofus', 'Pet'):
             # Dofus come from quests or dungeon bosses and pets from breeding:
             # neither has a recipe or a drop.
@@ -183,17 +201,24 @@ def acquisition_summary(result_items):
         else:
             unknown += 1
 
-    return format_acquisition_counts(
-        craftable, len(drop_only_rates), unknown,
-        min(drop_only_rates) if drop_only_rates else None)
+    rarest_rate, rarest_conditions = min(drop_only) if drop_only else (None, '')
+    return format_acquisition_counts(craftable, len(drop_only), unknown,
+                                     rarest_rate, rarest_conditions)
+
+
+def source_id(item):
+    """The id the source tables know the item by; None on a mount, whose id can be another piece's."""
+    return None if getattr(item, 'ankama_type', None) == 'mounts' else getattr(item, 'ankama_id', None)
 
 
 def attach_acquisition(result_items, game_version=None):
-    """Set craftable / best_drop_rate / acquisition_text on result items."""
+    """Set craftable / best_drop_rate / drop_conditions / acquisition_text on result items."""
     acquisition = get_acquisition_by_ankama_id(
-        [getattr(item, 'ankama_id', None) for item in result_items], game_version)
+        [source_id(item) for item in result_items], game_version)
     for item in result_items:
-        sources = acquisition.get(getattr(item, 'ankama_id', None)) or {}
+        sources = acquisition.get(source_id(item)) or {}
         item.craftable = sources.get('craftable', False)
         item.best_drop_rate = sources.get('best_drop_rate')
-        item.acquisition_text = acquisition_text(item.craftable, item.best_drop_rate)
+        item.drop_conditions = sources.get('drop_conditions', '')
+        item.acquisition_text = acquisition_text(
+            item.craftable, item.best_drop_rate, item.drop_conditions)

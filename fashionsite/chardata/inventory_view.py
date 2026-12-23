@@ -18,8 +18,10 @@ from django.utils.translation import gettext as _
 from django.utils import translation
 from django.views.decorators.http import require_POST
 
+from chardata.forgemagie_view import name_with_its_branch
 from chardata.image_store import get_image_url
 from chardata.models import InventoryFolder, InventoryItem
+from chardata.roll_limits import encyclopedia_ranges, rolls_out_of_reach
 # Languages the screenshot reader supports, with their Tesseract model names.
 # Shared with the text import, which reads the same tooltips a whole build at
 # a time: two copies of this list would drift without anything going red.
@@ -40,7 +42,7 @@ LOCALIZED_UI = {
     'en': {
         'title': 'My Inventory',
         'subtitle': 'The items you own, grouped in folders (one per server, or any custom label).',
-        'solver_hint': 'A build can be restricted to one folder on its Options page ("only use items I own").',
+        'solver_hint': 'A build can be restricted to one folder on its Options page ("%(option)s").',
         'folders': 'Folders',
         'folder_placeholder': 'Server or folder name',
         'folder_create': 'Create folder',
@@ -79,11 +81,13 @@ LOCALIZED_UI = {
         'text_read': 'Read this text',
         'text_placeholder': 'Item name\n201 Vitality\n15 Strength',
         'ocr_out_of_range': 'Outside the encyclopedia range ({min} to {max}). Check this value.',
+        'rolls_out_of_reach': 'Not accepted here: {limits}.',
+        'roll_limit': '{name}, above {max}',
     },
     'fr': {
         'title': 'Mon Inventaire',
         'subtitle': 'Les objets que tu possèdes, regroupés en dossiers (un par serveur, ou un nom personnalisé).',
-        'solver_hint': 'Un build peut être restreint à un dossier depuis sa page Options (« utiliser uniquement les objets que je possède »).',
+        'solver_hint': 'Un build peut être restreint à un dossier depuis sa page Options (« %(option)s »).',
         'folders': 'Dossiers',
         'folder_placeholder': 'Nom du serveur ou du dossier',
         'folder_create': 'Créer le dossier',
@@ -122,11 +126,13 @@ LOCALIZED_UI = {
         'text_read': 'Lire ce texte',
         'text_placeholder': 'Nom de l’objet\n201 Vitalité\n15 Force',
         'ocr_out_of_range': 'Hors de la fourchette d’encyclopédie ({min} à {max}). Vérifie cette valeur.',
+        'rolls_out_of_reach': 'Non accepté ici : {limits}.',
+        'roll_limit': '{name}, au-dessus de {max}',
     },
     'es': {
         'title': 'Mi Inventario',
         'subtitle': 'Los objetos que posees, agrupados en carpetas (una por servidor, o un nombre personalizado).',
-        'solver_hint': 'Un build puede restringirse a una carpeta desde su página de Opciones («usar solo los objetos que poseo»).',
+        'solver_hint': 'Un build puede restringirse a una carpeta desde su página de Opciones («%(option)s»).',
         'folders': 'Carpetas',
         'folder_placeholder': 'Nombre del servidor o de la carpeta',
         'folder_create': 'Crear carpeta',
@@ -135,18 +141,18 @@ LOCALIZED_UI = {
         'folders_none': 'Todavía no hay carpetas. Crea la primera - usa el nombre de tu servidor o un nombre personalizado.',
         'items_title': 'Objetos',
         'add_item_label': 'Añadir un objeto',
-        'add_item_placeholder': 'Escribe el nombre de un objeto (ejemplo: Gelano)',
+        'add_item_placeholder': 'Escribe el nombre de un objeto (ejemplo: Gelanillo)',
         'no_results': 'No se encontró ningún objeto.',
-        'item_level': 'Nv.',
+        'item_level': 'Niv.',
         'remove_item': 'Quitar',
         'custom_rolls': 'Tiradas guardadas',
-        'stats_as_listed': 'Estadísticas tal como aparecen en la enciclopedia.',
+        'stats_as_listed': 'Características tal como aparecen en la enciclopedia.',
         'no_items': 'Esta carpeta está vacía. Añade objetos con la búsqueda de arriba, desde la página de Forjamagia o desde una solución.',
         'item_added': '¡Añadido!',
         'edit_rolls': 'Editar tiradas',
         'editor_save': 'Guardar',
         'editor_cancel': 'Cancelar',
-        'editor_add_stat': 'Añadir una estadística…',
+        'editor_add_stat': 'Añadir una característica…',
         'ocr_button': 'Añadir desde una captura de pantalla',
         'ocr_hint': 'Pega la imagen (Ctrl+V) o elige un archivo - una captura de la descripción del objeto funciona mejor. Los valores detectados se pueden editar antes de añadir.',
         'ocr_whole_build': '¿Lees un build entero y no un solo objeto? La importación de texto acepta una captura de descripción por pieza.',
@@ -157,19 +163,21 @@ LOCALIZED_UI = {
         'ocr_failed': 'No se pudo leer la captura.',
         'ocr_pick_item': 'Objeto detectado',
         'ocr_no_item': 'Objeto no reconocido - usa la búsqueda de arriba.',
-        'ocr_stats': 'Estadísticas detectadas',
+        'ocr_stats': 'Características detectadas',
         'ocr_add': 'Añadir a esta carpeta',
         'to_forgemagie': 'Abrir en forjamagia',
         'text_button': 'Añadir desde texto',
-        'text_hint': 'Pegue el nombre del objeto y sus características, una por línea, o escríbalas. No se descarga nada; el nombre del objeto se envía a este sitio para localizarlo en nuestro catálogo.',
+        'text_hint': 'Pega el nombre del objeto y sus características, una por línea, o escríbelas. No se descarga nada; el nombre del objeto se envía a este sitio para localizarlo en nuestro catálogo.',
         'text_read': 'Leer este texto',
         'text_placeholder': 'Nombre del objeto\n201 Vitalidad\n15 Fuerza',
-        'ocr_out_of_range': 'Fuera del rango de la enciclopedia ({min} a {max}). Compruebe este valor.',
+        'ocr_out_of_range': 'Fuera del rango de la enciclopedia ({min} a {max}). Comprueba este valor.',
+        'rolls_out_of_reach': 'No se acepta aquí: {limits}.',
+        'roll_limit': '{name}, por encima de {max}',
     },
     'pt': {
         'title': 'Meu Inventário',
         'subtitle': 'Os itens que você possui, agrupados em pastas (uma por servidor, ou um nome personalizado).',
-        'solver_hint': 'Um build pode ser restrito a uma pasta na página de Opções ("usar apenas os itens que possuo").',
+        'solver_hint': 'Um build pode ser restrito a uma pasta na página de Opções ("%(option)s").',
         'folders': 'Pastas',
         'folder_placeholder': 'Nome do servidor ou da pasta',
         'folder_create': 'Criar pasta',
@@ -178,7 +186,7 @@ LOCALIZED_UI = {
         'folders_none': 'Nenhuma pasta ainda. Crie a primeira - use o nome do seu servidor ou um nome personalizado.',
         'items_title': 'Itens',
         'add_item_label': 'Adicionar um item',
-        'add_item_placeholder': 'Digite o nome de um item (exemplo: Gelano)',
+        'add_item_placeholder': 'Digite o nome de um item (exemplo: Gelanel)',
         'no_results': 'Nenhum item encontrado.',
         'item_level': 'Nv.',
         'remove_item': 'Remover',
@@ -208,11 +216,13 @@ LOCALIZED_UI = {
         'text_read': 'Ler este texto',
         'text_placeholder': 'Nome do item\n201 Vitalidade\n15 Força',
         'ocr_out_of_range': 'Fora do intervalo da enciclopédia ({min} a {max}). Verifique este valor.',
+        'rolls_out_of_reach': 'Não aceito aqui: {limits}.',
+        'roll_limit': '{name}, acima de {max}',
     },
     'de': {
         'title': 'Mein Inventar',
         'subtitle': 'Die Gegenstände, die du besitzt, in Ordnern gruppiert (einer pro Server oder ein eigener Name).',
-        'solver_hint': 'Ein Build kann auf seiner Optionen-Seite auf einen Ordner beschränkt werden ("nur Gegenstände verwenden, die ich besitze").',
+        'solver_hint': 'Ein Build kann auf seiner Optionen-Seite auf einen Ordner beschränkt werden ("%(option)s").',
         'folders': 'Ordner',
         'folder_placeholder': 'Server- oder Ordnername',
         'folder_create': 'Ordner erstellen',
@@ -227,7 +237,7 @@ LOCALIZED_UI = {
         'remove_item': 'Entfernen',
         'custom_rolls': 'Gespeicherte Würfe',
         'stats_as_listed': 'Werte wie in der Enzyklopädie gelistet.',
-        'no_items': 'Dieser Ordner ist leer. Füge Gegenstände über die Suche oben, die Schmiedemagie-Seite oder eine Lösung hinzu.',
+        'no_items': 'Dieser Ordner ist leer. Füge Gegenstände über die Suche oben, die Schmiedmagie-Seite oder eine Lösung hinzu.',
         'item_added': 'Hinzugefügt!',
         'edit_rolls': 'Würfe bearbeiten',
         'editor_save': 'Speichern',
@@ -245,12 +255,14 @@ LOCALIZED_UI = {
         'ocr_no_item': 'Gegenstand nicht erkannt - nutze stattdessen die Suche oben.',
         'ocr_stats': 'Erkannte Werte',
         'ocr_add': 'In diesen Ordner hinzufügen',
-        'to_forgemagie': 'In der Schmiedemagie öffnen',
+        'to_forgemagie': 'In der Schmiedmagie öffnen',
         'text_button': 'Aus Text hinzufügen',
-        'text_hint': 'Fügen Sie den Namen des Gegenstands und seine Werte ein, einen pro Zeile, oder tippen Sie sie ab. Es wird nichts heruntergeladen; der Name des Gegenstands wird an diese Seite geschickt, damit wir ihn in unserem Katalog finden.',
+        'text_hint': 'Füge den Namen des Gegenstands und seine Werte ein, einen pro Zeile, oder tippe sie ab. Es wird nichts heruntergeladen; der Name des Gegenstands wird an diese Seite geschickt, damit wir ihn in unserem Katalog finden.',
         'text_read': 'Diesen Text lesen',
         'text_placeholder': 'Name des Gegenstands\n201 Vitalität\n15 Stärke',
         'ocr_out_of_range': 'Außerhalb der Enzyklopädie-Spanne ({min} bis {max}). Bitte prüfen.',
+        'rolls_out_of_reach': 'Hier nicht angenommen: {limits}.',
+        'roll_limit': '{name}, über {max}',
     },
 }
 
@@ -259,7 +271,8 @@ def _ui_text():
     language = get_supported_language()
     if language not in LOCALIZED_UI:
         language = 'en'
-    return LOCALIZED_UI[language]
+    text = LOCALIZED_UI[language]
+    return dict(text, solver_hint=text['solver_hint'] % {'option': _('Only items from my inventory')})
 
 
 def _localized_label(label, language):
@@ -339,6 +352,7 @@ def _editor_rows(structure, item, custom_stats, language):
     keys = set(base)
     keys.update(key for key in custom_stats
                 if structure.get_stat_by_key(key) is not None)
+    ranges = encyclopedia_ranges(structure, item)
     rows = []
     for key in sorted(keys, key=lambda current: STAT_ORDER.get(current, 9999)):
         stat = structure.get_stat_by_key(key)
@@ -349,6 +363,8 @@ def _editor_rows(structure, item, custom_stats, language):
             'icon': _get_stat_icon_url(key),
             'base': base_value,
             'value': custom_stats.get(key, base_value),
+            'low': ranges[key][0] if key in ranges else None,
+            'high': ranges[key][1] if key in ranges else None,
         })
     return rows
 
@@ -368,7 +384,10 @@ _OCR_MANUAL_ALIASES = {
     'fr': {'critique': 'ch', 'soin': 'heals', 'po': 'range'},
     'en': {'critical': 'ch', 'heal': 'heals'},
     'es': {'critico': 'ch', 'curacion': 'heals'},
-    'pt': {'critico': 'ch', 'cura': 'heals'},
+    'pt': {'critico': 'ch', 'cura': 'heals',
+           # Names our copied texts used to carry
+           '% danos corpo a corpo': 'permedam', '% danos distancia': 'perrandam',
+           '% danos feiticos': 'perspedam', '% danos armas': 'perweadam'},
     'de': {'kritisch': 'ch', 'heilung': 'heals'},
 }
 
@@ -436,6 +455,28 @@ def _addable_stat_options(structure, language):
     return options
 
 
+def refused_rolls_text(structure, limits):
+    t = _ui_text()
+    language = get_supported_language()
+    named = [t['roll_limit'].format(
+        name=_localized_label(structure.get_stat_by_key(key).name, language), max=limits[key])
+        for key in sorted(limits, key=lambda key: STAT_ORDER.get(key, 9999))]
+    return t['rolls_out_of_reach'].format(limits='; '.join(named))
+
+
+def refused_roll_template():
+    """refused_rolls_text of one roll, its {name} and {max} left for the page to fill."""
+    t = _ui_text()
+    return t['rolls_out_of_reach'].format(limits=t['roll_limit'])
+
+
+def _refused_rolls(structure, limits):
+    return JsonResponse({
+        'ok': False, 'error': 'rolls', 'limits': limits,
+        'message': refused_rolls_text(structure, limits),
+    }, status=400)
+
+
 def _folder_payload(folders):
     return [{'id': folder.id, 'name': folder.name,
              'count': folder.items.count()} for folder in folders]
@@ -478,7 +519,7 @@ def inventory(request):
             type_name = structure.get_type_name_by_id(item.type)
             items.append({
                 'id': row.id,
-                'name': structure.get_item_name_in_language(item, language),
+                'name': name_with_its_branch(structure, item, language),
                 'level': item.level,
                 'type_name': _localized_label(type_name, language),
                 'image_url': static(get_image_url(type_name, item.name)),
@@ -569,6 +610,13 @@ def inventory_add(request):
     game_version = getattr(request, 'game_version', 'dofus3')
     structure = get_structure()
 
+    item_id = safe_int(request.POST.get('item_id'), None)
+    item = structure.get_item_by_id(item_id) if item_id is not None else None
+    custom_stats = parse_custom_stats(request.POST.get('stats'), structure)
+    out_of_reach = item is not None and rolls_out_of_reach(structure, item, custom_stats)
+    if out_of_reach:
+        return _refused_rolls(structure, out_of_reach)
+
     folder = None
     folder_id = safe_int(request.POST.get('folder_id'), None)
     if folder_id is not None:
@@ -580,15 +628,12 @@ def inventory_add(request):
     if folder is None:
         return JsonResponse({'ok': False, 'error': 'folder'}, status=400)
 
-    item_id = safe_int(request.POST.get('item_id'), None)
-    item = structure.get_item_by_id(item_id) if item_id is not None else None
     if item is None:
         return JsonResponse({'ok': False, 'error': 'item'}, status=400)
 
     if folder.items.count() >= MAX_ITEMS_PER_FOLDER:
         return JsonResponse({'ok': False, 'error': 'full'}, status=400)
 
-    custom_stats = parse_custom_stats(request.POST.get('stats'), structure)
     InventoryItem.objects.create(
         folder=folder,
         item_id=item.id,
@@ -610,6 +655,11 @@ def inventory_update(request):
         return JsonResponse({'ok': False}, status=400)
     structure = get_structure(row.folder.game_version)
     custom_stats = parse_custom_stats(request.POST.get('stats'), structure)
+    item = structure.get_item_by_id(row.item_id)
+    out_of_reach = item is not None and rolls_out_of_reach(
+        structure, item, custom_stats, parse_custom_stats(row.custom_stats, structure))
+    if out_of_reach:
+        return _refused_rolls(structure, out_of_reach)
     row.custom_stats = json.dumps(custom_stats) if custom_stats else ''
     row.save()
     return JsonResponse({'ok': True})

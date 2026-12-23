@@ -1,5 +1,6 @@
 {% extends "chardata/base.html" %}
 {% load i18n %}
+{% load l10n %}
 {% load static_s3 %}
 {% load version_url %}
 
@@ -12,12 +13,25 @@
 {% endblock %}
 
 {% block main %}
-<div class="inv-page text tools-atelier">
+<div class="inv-page text tools-atelier" data-user="{{ request.user.id|unlocalize }}">
     <h1 class="inv-title">{{ t.title }}</h1>
     <p class="inv-subtitle small-explain">{{ t.subtitle }}</p>
     <p class="inv-hint small-explain">{{ t.solver_hint }}</p>
 
     <form id="inv-csrf" style="display:none;">{% csrf_token %}</form>
+
+    <div class="inv-unsaved brown-box" id="inv-unsaved" role="alert" hidden>
+        <p class="inv-unsaved-what" id="inv-unsaved-what"></p>
+        <p id="inv-unsaved-why"></p>
+        <div class="inv-unsaved-actions">
+            <button type="button" class="button-thin" id="inv-unsaved-retry">{% trans "Try again" %}</button>
+            <a id="inv-unsaved-login" href="{% url 'login_page' %}" target="_blank" rel="noopener" hidden>{% trans "Log in" %}</a>
+        </div>
+    </div>
+    {% trans "Not saved: {names}" as unsaved_what %}
+    {% trans "The site did not answer correctly." as unsaved_network %}
+    {% trans "Your session has ended. Log in again, then try again." as unsaved_session %}
+    {% trans "The site refused this change." as unsaved_refused %}
 
     <div class="inv-layout">
         <div class="inv-box brown-box">
@@ -189,28 +203,222 @@
         var editorData = JSON.parse(document.getElementById('inv-editor-data').textContent);
         var statOptions = JSON.parse(document.getElementById('inv-stat-options').textContent);
 
-        function postForm(url, data) {
-            var body = new URLSearchParams(data);
+        var inventoryOwner = '{{ request.user.id|unlocalize }}';
+        var unsavedBox = document.getElementById('inv-unsaved');
+        var unsavedRetry = document.getElementById('inv-unsaved-retry');
+        var unsavedReasons = {
+            network: '{{ unsaved_network|escapejs }}',
+            session: '{{ unsaved_session|escapejs }}',
+            refused: '{{ unsaved_refused|escapejs }}'
+        };
+        var unsaved = [];
+        var retrying = false;
+        var mustReload = false;
+        var knownCards = {};
+        document.querySelectorAll('.inv-card').forEach(function(card) {
+            knownCards[card.id] = true;
+        });
+
+        function request(url, options) {
+            var controller = new AbortController();
+            var timeout = setTimeout(function() { controller.abort(); }, 20000);
+            options.signal = controller.signal;
+            return fetch(url, options).then(function(response) {
+                return response.text().then(function(text) {
+                    return {response: response, text: text};
+                });
+            }).finally(function() { clearTimeout(timeout); });
+        }
+
+        // Resolves to null once the change is saved, else to the reason.
+        function send(change) {
+            var body = new URLSearchParams(change.data);
             body.append('csrfmiddlewaretoken', csrf);
-            return fetch(url, {
+            return request(change.url, {
                 method: 'POST',
                 headers: {'X-Requested-With': 'XMLHttpRequest'},
                 body: body
+            }).then(function(result) {
+                var response = result.response;
+                if (response.redirected || response.status === 401 || response.status === 403) {
+                    return 'session';
+                }
+                if (response.status >= 500 || response.status === 408 || response.status === 429) {
+                    return 'network';
+                }
+                try {
+                    var answer = JSON.parse(result.text);
+                    change.message = answer.error === 'rolls' ? answer.message : '';
+                    return answer.ok ? null : 'refused';
+                } catch (error) {
+                    return 'refused';
+                }
+            }).catch(function() { return 'network'; });
+        }
+
+        function showUnsaved() {
+            unsavedBox.hidden = !unsaved.length;
+            if (!unsaved.length) {
+                return;
+            }
+            var reason = unsaved[unsaved.length - 1].reason;
+            document.getElementById('inv-unsaved-what').textContent =
+                '{{ unsaved_what|escapejs }}'.replace('{names}', function() {
+                    return unsaved.map(function(change) { return change.name; }).join(', ');
+                });
+            document.getElementById('inv-unsaved-why').textContent =
+                (reason === 'refused' && unsaved[unsaved.length - 1].message) || unsavedReasons[reason];
+            document.getElementById('inv-unsaved-login').hidden = reason !== 'session';
+        }
+
+        function settle(change, reason) {
+            unsaved = unsaved.filter(function(other) { return other.key !== change.key; });
+            change.reason = reason;
+            if (reason) {
+                unsaved.push(change);
+            } else if (change.done) {
+                change.done();
+            } else {
+                mustReload = true;
+            }
+            showUnsaved();
+            if (mustReload && !unsaved.length) {
+                setTimeout(function() { window.location.reload(); }, 350);
+            }
+        }
+
+        // The page as the server has it now: a fresh token, and the cards an
+        // unanswered request may have added.
+        function readPage() {
+            return request(window.location.href.split('#')[0], {cache: 'no-store'}).then(function(result) {
+                if (result.response.redirected) {
+                    return {reason: 'session'};
+                }
+                if (!result.response.ok) {
+                    return {reason: 'network'};
+                }
+                var page = new DOMParser().parseFromString(result.text, 'text/html');
+                var token = page.querySelector('#inv-csrf input[name=csrfmiddlewaretoken]');
+                var root = page.querySelector('.inv-page');
+                if (!token || root.getAttribute('data-user') !== inventoryOwner) {
+                    return {reason: 'session'};
+                }
+                csrf = token.value;
+                return {page: page};
+            }).catch(function() { return {reason: 'network'}; });
+        }
+
+        function alreadyAdded(change, page) {
+            if (change.url !== addUrl || change.reason !== 'network') {
+                return false;
+            }
+            return Array.prototype.some.call(page.querySelectorAll('.inv-card'), function(card) {
+                if (knownCards[card.id] ||
+                        card.querySelector('.inv-card-name').textContent.trim() !== change.name) {
+                    return false;
+                }
+                knownCards[card.id] = true;
+                return true;
             });
+        }
+
+        function resend(change) {
+            return readPage().then(function(state) {
+                if (state.reason) {
+                    // An add that may have gone through keeps being checked.
+                    showReason(change, state.reason);
+                    return false;
+                }
+                if (alreadyAdded(change, state.page)) {
+                    settle(change, null);
+                    return true;
+                }
+                return send(change).then(function(reason) {
+                    settle(change, reason);
+                    return !reason;
+                });
+            });
+        }
+
+        function showReason(change, reason) {
+            var kept = change.reason;
+            change.reason = reason;
+            showUnsaved();
+            change.reason = kept;
+        }
+
+        function save(change) {
+            var data = change.data;
+            change.key = change.url + (data.id || JSON.stringify(data));
+            // A roll the site refused is replaced by the corrected one.
+            unsaved = unsaved.filter(function(other) {
+                return other.key === change.key || other.reason !== 'refused' ||
+                    other.url !== addUrl || change.url !== addUrl ||
+                    String(other.data.item_id) !== String(data.item_id);
+            });
+            var earlier = unsaved.filter(function(other) { return other.key === change.key; })[0];
+            if (earlier) {
+                change.reason = earlier.reason;
+                unsaved[unsaved.indexOf(earlier)] = change;
+                return resend(change);
+            }
+            return send(change).then(function(reason) {
+                settle(change, reason);
+                return !reason;
+            });
+        }
+
+        function whileDisabled(button, work) {
+            button.disabled = true;
+            return work.then(function(saved) {
+                button.disabled = false;
+                if (!saved && document.activeElement === document.body) {
+                    button.focus();
+                }
+                return saved;
+            });
+        }
+
+        unsavedRetry.addEventListener('click', function() {
+            if (retrying) {
+                return;
+            }
+            retrying = true;
+            unsaved.slice().reduce(function(previous, change) {
+                return previous.then(function() { return resend(change); });
+            }, Promise.resolve()).then(function() {
+                retrying = false;
+                if (unsavedBox.hidden) {
+                    (document.getElementById('inv-search') || document.body).focus();
+                }
+            });
+        });
+
+        window.addEventListener('beforeunload', function(event) {
+            if (unsaved.length) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+
+        function cardName(card) {
+            return card.querySelector('.inv-card-name').textContent.trim();
         }
 
         document.querySelectorAll('.inv-remove').forEach(function(button) {
             button.addEventListener('click', function() {
-                postForm(removeUrl, {id: button.getAttribute('data-inv-id')})
-                    .then(function() {
-                        var card = document.getElementById(
-                            'inv-item-' + button.getAttribute('data-inv-id'));
-                        if (card) {
-                            card.remove();
-                        }
-                    });
+                var invId = button.getAttribute('data-inv-id');
+                var card = document.getElementById('inv-item-' + invId);
+                whileDisabled(button, save({
+                    name: cardName(card),
+                    url: removeUrl,
+                    data: {id: invId},
+                    done: function() { card.remove(); }
+                }));
             });
         });
+
+        var rollOutOfRange = '{{ t.ocr_out_of_range|escapejs }}';
 
         function openEditor(invId) {
             var card = document.getElementById('inv-item-' + invId);
@@ -255,6 +463,22 @@
                 base.textContent = '/ ' + row.base;
                 line.appendChild(base);
                 editor.insertBefore(line, actions);
+                if (row.low === null || row.low === undefined) {
+                    return;
+                }
+                var warning = document.createElement('div');
+                warning.className = 'inv-ocr-warning';
+                editor.insertBefore(warning, actions);
+                function checkRoll() {
+                    var value = parseInt(input.value, 10);
+                    var outside = value < row.low || value > row.high;
+                    warning.hidden = !outside;
+                    line.classList.toggle('inv-ocr-row-suspect', outside);
+                    warning.textContent = rollOutOfRange
+                        .replace('{min}', row.low).replace('{max}', row.high);
+                }
+                input.addEventListener('input', checkRoll);
+                checkRoll();
             }
 
             data.rows.forEach(addEditorRow);
@@ -301,8 +525,11 @@
                         stats[key] = value;
                     }
                 });
-                postForm(updateUrl, {id: invId, stats: JSON.stringify(stats)})
-                    .then(function() { window.location.reload(); });
+                whileDisabled(saveButton, save({
+                    name: cardName(card),
+                    url: updateUrl,
+                    data: {id: invId, stats: JSON.stringify(stats)}
+                }));
             });
 
             var cancelButton = document.createElement('button');
@@ -354,6 +581,8 @@
             items.forEach(function(item) {
                 var row = document.createElement('div');
                 row.className = 'inv-search-result';
+                row.tabIndex = 0;
+                row.setAttribute('role', 'button');
                 var img = document.createElement('img');
                 img.src = item.image_url;
                 img.alt = '';
@@ -363,18 +592,41 @@
                 row.appendChild(img);
                 row.appendChild(label);
                 row.onclick = function() {
-                    postForm(addUrl, {folder_id: folderId, item_id: item.id})
-                        .then(function(response) { return response.json(); })
-                        .then(function() {
-                            feedback.style.display = 'inline';
-                            setTimeout(function() { window.location.reload(); }, 350);
-                        });
+                    save({
+                        name: item.name,
+                        url: addUrl,
+                        data: {folder_id: folderId, item_id: item.id}
+                    }).then(function(saved) {
+                        feedback.style.display = saved ? 'inline' : 'none';
+                    });
                     hideResults();
                 };
                 searchResults.appendChild(row);
             });
             searchResults.style.display = 'block';
         }
+
+        function moveInResults(event) {
+            var rows = searchResults.querySelectorAll('[role=button]');
+            var at = Array.prototype.indexOf.call(rows, document.activeElement);
+            if (event.key === 'Escape') {
+                hideResults();
+                searchInput.focus();
+            } else if (at >= 0 && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                rows[at].click();
+                searchInput.focus();
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (!rows.length || searchResults.style.display === 'none') {
+                    return;
+                }
+                event.preventDefault();
+                at += event.key === 'ArrowDown' ? 1 : -1;
+                (at < 0 ? searchInput : rows[Math.min(at, rows.length - 1)]).focus();
+            }
+        }
+        searchInput.addEventListener('keydown', moveInResults);
+        searchResults.addEventListener('keydown', moveInResults);
 
         searchInput.addEventListener('input', function() {
             var query = searchInput.value.trim();
@@ -904,12 +1156,13 @@
                         stats[key] = value;
                     }
                 });
-                postForm(addUrl, {folder_id: folderId, item_id: itemId,
-                                  stats: JSON.stringify(stats)})
-                    .then(function() {
-                        ocrFeedback.style.display = 'inline';
-                        setTimeout(function() { window.location.reload(); }, 400);
-                    });
+                whileDisabled(ocrAddBtn, save({
+                    name: ocrCandidates[itemId].name,
+                    url: addUrl,
+                    data: {folder_id: folderId, item_id: itemId, stats: JSON.stringify(stats)}
+                })).then(function(saved) {
+                    ocrFeedback.style.display = saved ? 'inline' : 'none';
+                });
             });
         }
     })();

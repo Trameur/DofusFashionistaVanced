@@ -153,7 +153,7 @@ class TheRollColoursReadOnBothModernThemesTests(SimpleTestCase):
 class TheSmithmagicPageCarriesTheOptInClassAndNoStaticInlineStyleTests(SimpleTestCase):
 
     def test_the_root_carries_the_opt_in_class(self):
-        self.assertIn('<div class="fm-page text tools-atelier" id="fm-page">', template())
+        self.assertIn('<div class="fm-page text tools-atelier" id="fm-page"', template())
 
     def test_the_inline_styles_left_are_the_ones_a_script_toggles(self):
         tags = re.findall(r'<[a-z][^>]*\sstyle="[^"]*"[^>]*>', template())

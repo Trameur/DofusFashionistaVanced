@@ -136,6 +136,9 @@ html.fm-dark {
     margin: 0 0 14px;
     font-weight: 600;
 }
+.ws-job {
+    white-space: nowrap;
+}
 .ws-mult {
     display: inline-flex;
     align-items: center;
@@ -237,6 +240,9 @@ html.fm-dark {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+}
+.ws-row[hidden] {
+    display: none;
 }
 .ws-row[data-state="done"] .ws-row-need {
     color: var(--ws-done);
@@ -580,6 +586,9 @@ html.fm-dark {
         flex-direction: column;
         align-items: stretch;
     }
+    .ws-search {
+        flex: 0 0 auto;
+    }
 }
 
 /* ---------- Per-card bulk actions ---------- */
@@ -588,6 +597,9 @@ html.fm-dark {
     flex-wrap: wrap;
     gap: 6px;
     margin-left: auto;
+}
+.ws-card-bulk[hidden] {
+    display: none;
 }
 .ws-mini-btn {
     min-height: 36px;
@@ -624,6 +636,42 @@ html.fm-dark {
     cursor: pointer;
 }
 
+.ws-unsaved {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 30;
+    max-width: 520px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--ws-none-line);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    overflow-wrap: anywhere;
+}
+.ws-unsaved[hidden] {
+    display: none;
+}
+.ws-unsaved p {
+    margin: 0 0 8px;
+}
+.ws-unsaved-what {
+    font-weight: 700;
+}
+.ws-unsaved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.ws-unsaved-actions .button-thin, .ws-unsaved-actions a:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
 /* ---------- Print: paper checklist, black on white, chrome and controls hidden ---------- */
 @media print {
     .skip-link,
@@ -637,6 +685,7 @@ html.fm-dark {
     .ws-meta-actions,
     .ws-save-status,
     #ws-undo-status,
+    .ws-unsaved,
     .ws-toolbar,
     .ws-job-summary,
     .ws-remove,

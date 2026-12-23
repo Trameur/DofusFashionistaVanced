@@ -1,5 +1,6 @@
 {% extends "chardata/base.html" %}
 {% load i18n %}
+{% load l10n %}
 {% load static_s3 %}
 {% load version_url %}
 {% load ads %}
@@ -14,7 +15,21 @@
 {% endblock %}
 
 {% block main %}
-<div class="fm-page text tools-atelier" id="fm-page">
+<div class="fm-page text tools-atelier" id="fm-page" data-user="{{ request.user.id|unlocalize }}">
+    {% if user.is_authenticated %}
+    <div class="fm-unsaved brown-box" id="fm-unsaved" role="alert" hidden>
+        <p class="fm-unsaved-what" id="fm-unsaved-what"></p>
+        <p id="fm-unsaved-why"></p>
+        <div class="fm-unsaved-actions">
+            <button type="button" class="button-thin" id="fm-unsaved-retry">{% trans "Try again" %}</button>
+            <a id="fm-unsaved-login" href="{% url 'login_page' %}" target="_blank" rel="noopener" hidden>{% trans "Log in" %}</a>
+        </div>
+    </div>
+    {% trans "Not saved: {names}" as unsaved_what %}
+    {% trans "The site did not answer correctly." as unsaved_network %}
+    {% trans "Your session has ended. Log in again, then try again." as unsaved_session %}
+    {% trans "The site refused this change." as unsaved_refused %}
+    {% endif %}
     <h1 class="fm-title">{{ t.title }}</h1>
     <p class="fm-subtitle small-explain">{{ t.subtitle }}</p>
     <p class="fm-version-note small-explain">{{ version_note }}</p>
@@ -406,9 +421,13 @@
         var rows = [];
         var searchTimer = null;
 
+        function localDecimal(value) {
+            var language = document.documentElement.lang || 'en';
+            return language.indexOf('en') === 0 ? String(value) : String(value).replace('.', ',');
+        }
+
         function formatWeight(value) {
-            var rounded = Math.round(value * 100) / 100;
-            return String(rounded);
+            return localDecimal(Math.round(value * 100) / 100);
         }
 
         function statInfo(key) {
@@ -490,7 +509,7 @@
             title.textContent = t.quality_title;
             var value = document.createElement('span');
             value.textContent =
-                (Math.round(quality.percent * 10) / 10) + '% (' + quality.label + ')';
+                localDecimal(Math.round(quality.percent * 10) / 10) + '% (' + quality.label + ')';
             value.style.color = quality.color;
             labelRow.appendChild(title);
             labelRow.appendChild(value);
@@ -626,6 +645,8 @@
             items.forEach(function(item) {
                 var row = document.createElement('div');
                 row.className = 'fm-search-result';
+                row.tabIndex = 0;
+                row.setAttribute('role', 'button');
                 var img = document.createElement('img');
                 img.src = item.image_url;
                 img.alt = '';
@@ -647,6 +668,28 @@
         function hideSearchResults() {
             searchResults.style.display = 'none';
         }
+
+        function moveInResults(event) {
+            var rows = searchResults.querySelectorAll('[role=button]');
+            var at = Array.prototype.indexOf.call(rows, document.activeElement);
+            if (event.key === 'Escape') {
+                hideSearchResults();
+                searchInput.focus();
+            } else if (at >= 0 && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                rows[at].click();
+                searchInput.focus();
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (!rows.length || searchResults.style.display === 'none') {
+                    return;
+                }
+                event.preventDefault();
+                at += event.key === 'ArrowDown' ? 1 : -1;
+                (at < 0 ? searchInput : rows[Math.min(at, rows.length - 1)]).focus();
+            }
+        }
+        searchInput.addEventListener('keydown', moveInResults);
+        searchResults.addEventListener('keydown', moveInResults);
 
         function showTransHint() {
             var hint = document.getElementById('fm-trans-hint');
@@ -2027,7 +2070,7 @@
         }
 
         function formatKamas(value) {
-            return Math.round(value).toLocaleString();
+            return Math.round(value).toLocaleString(document.documentElement.lang || undefined);
         }
 
         function renderProfit() {
@@ -2659,6 +2702,11 @@
         /* ---------------- Save to inventory (logged-in users) ---------------- */
 
         var invFoldersLoaded = false;
+        var invFolders = [];
+        var invUnsaved = [];
+        var invRetrying = false;
+        var invToken = '';
+        var unsavedBox = document.getElementById('fm-unsaved');
 
         // Two save spots share the folder widgets: the workbench one saves
         // the starting rolls ("Your roll"), the session one saves the item
@@ -2708,17 +2756,50 @@
             return input ? input.value : '';
         }
 
+        function invRequest(url, options) {
+            var controller = new AbortController();
+            var timeout = setTimeout(function() { controller.abort(); }, 20000);
+            options.signal = controller.signal;
+            return fetch(url, options).then(function(response) {
+                return response.text().then(function(text) {
+                    return {response: response, text: text};
+                });
+            })['finally'](function() { clearTimeout(timeout); });
+        }
+
+        // Resolves to {data: ...} once the site has said yes, else to {reason: ...}.
+        function invAnswer(url, options) {
+            options.headers = {'X-Requested-With': 'XMLHttpRequest'};
+            return invRequest(url, options).then(function(result) {
+                var response = result.response;
+                if (response.redirected || response.status === 401 || response.status === 403) {
+                    return {reason: 'session'};
+                }
+                if (response.status >= 500 || response.status === 408 || response.status === 429) {
+                    return {reason: 'network'};
+                }
+                try {
+                    var data = JSON.parse(result.text);
+                    return data.ok || data.folders ? {data: data}
+                        : {reason: 'refused', message: data.error === 'rolls' ? data.message : ''};
+                } catch (error) {
+                    return {reason: 'refused'};
+                }
+            })['catch'](function() { return {reason: 'network'}; });
+        }
+
         function loadInventoryFolders() {
             if (invFoldersLoaded || !invWidgets.length) {
-                return;
+                return Promise.resolve(null);
             }
             invFoldersLoaded = true;
-            fetch(config.inventoryFoldersUrl, {
-                headers: {'X-Requested-With': 'XMLHttpRequest'}
-            }).then(function(response) {
-                return response.json();
-            }).then(function(data) {
-                var folders = data.folders || [];
+            return invAnswer(config.inventoryFoldersUrl, {cache: 'no-store'}).then(function(answer) {
+                if (answer.reason) {
+                    invFoldersLoaded = false;
+                    return answer.reason;
+                }
+                var folders = answer.data.folders;
+                invFolders = folders;
                 invWidgets.forEach(function(widget) {
                     var previous = widget.select.value;
                     widget.select.innerHTML = '';
@@ -2740,7 +2821,148 @@
                     }
                     syncInvNewName(widget);
                 });
-            })['catch'](function() {});
+                return null;
+            });
+        }
+
+        function invFolderCount(folders, data) {
+            return folders.reduce(function(count, folder) {
+                var same = data.folder_id ? String(folder.id) === data.folder_id
+                    : folder.name === data.new_folder_name;
+                return same ? folder.count : count;
+            }, 0);
+        }
+
+        function showInvUnsaved() {
+            unsavedBox.hidden = !invUnsaved.length;
+            if (!invUnsaved.length) {
+                return;
+            }
+            var last = invUnsaved[invUnsaved.length - 1];
+            var reason = last.shown;
+            document.getElementById('fm-unsaved-what').textContent =
+                '{{ unsaved_what|escapejs }}'.replace('{names}', function() {
+                    return invUnsaved.map(function(change) { return change.name; }).join(', ');
+                });
+            document.getElementById('fm-unsaved-why').textContent = (reason === 'refused' && last.message) || {
+                network: '{{ unsaved_network|escapejs }}',
+                session: '{{ unsaved_session|escapejs }}',
+                refused: '{{ unsaved_refused|escapejs }}'
+            }[reason];
+            document.getElementById('fm-unsaved-login').hidden = reason !== 'session';
+        }
+
+        function settleInv(change, reason) {
+            invUnsaved = invUnsaved.filter(function(other) { return other.key !== change.key; });
+            change.shown = reason;
+            if (reason) {
+                invUnsaved.push(change);
+            } else {
+                change.done();
+            }
+            showInvUnsaved();
+        }
+
+        function sendInv(change) {
+            var body = new URLSearchParams(change.data);
+            body.append('csrfmiddlewaretoken', invToken || invCsrf());
+            return invAnswer(change.url, {method: 'POST', body: body}).then(function(answer) {
+                // An add with no answer may have gone through: it is looked up before it is sent again.
+                change.unanswered = answer.reason === 'network';
+                change.message = answer.message;
+                settleInv(change, answer.reason);
+            });
+        }
+
+        function readInvPage() {
+            return invRequest(window.location.href.split('#')[0], {cache: 'no-store'}).then(function(result) {
+                if (!result.response.ok) {
+                    return 'network';
+                }
+                var page = new DOMParser().parseFromString(result.text, 'text/html');
+                var token = page.querySelector('#fm-csrf input[name=csrfmiddlewaretoken]');
+                var root = page.getElementById('fm-page');
+                if (!token || root.getAttribute('data-user') !==
+                        document.getElementById('fm-page').getAttribute('data-user')) {
+                    return 'session';
+                }
+                invToken = token.value;
+                return null;
+            })['catch'](function() { return 'network'; });
+        }
+
+        function resendInv(change) {
+            if (change.again) {
+                change.again();
+                return Promise.resolve();
+            }
+            return readInvPage().then(function(reason) {
+                if (reason || !change.unanswered || change.url !== config.inventoryAddUrl) {
+                    return {reason: reason};
+                }
+                return invAnswer(config.inventoryFoldersUrl, {cache: 'no-store'});
+            }).then(function(answer) {
+                if (answer.reason) {
+                    change.shown = answer.reason;
+                    showInvUnsaved();
+                } else if (answer.data && invFolderCount(answer.data.folders, change.data) > change.count) {
+                    settleInv(change, null);
+                } else {
+                    return sendInv(change);
+                }
+            });
+        }
+
+        function saveInv(change, buttons) {
+            change.key = change.url + JSON.stringify(change.url === config.inventoryUpdateUrl
+                ? change.data.id : change.data);
+            // A roll the site refused is replaced by the corrected one.
+            invUnsaved = invUnsaved.filter(function(other) {
+                return other.key === change.key || other.shown !== 'refused' ||
+                    other.url !== config.inventoryAddUrl || change.url !== config.inventoryAddUrl ||
+                    String(other.data.item_id) !== String(change.data.item_id);
+            });
+            var earlier = invUnsaved.filter(function(other) { return other.key === change.key; })[0];
+            if (earlier) {
+                change.unanswered = earlier.unanswered;
+                change.count = earlier.count;
+                change.shown = earlier.shown;
+                invUnsaved[invUnsaved.indexOf(earlier)] = change;
+            }
+            buttons.forEach(function(button) { button.disabled = true; });
+            return (earlier ? resendInv(change) : sendInv(change)).then(function() {
+                buttons.forEach(function(button) { button.disabled = false; });
+                if (document.activeElement === document.body) {
+                    buttons[0].focus();
+                }
+            });
+        }
+
+        function flashInv(widget) {
+            widget.feedback.style.display = 'inline';
+            setTimeout(function() {
+                widget.feedback.style.display = 'none';
+            }, 1500);
+        }
+
+        if (unsavedBox) {
+            document.getElementById('fm-unsaved-retry').addEventListener('click', function() {
+                if (invRetrying) {
+                    return;
+                }
+                invRetrying = true;
+                invUnsaved.slice().reduce(function(previous, change) {
+                    return previous.then(function() { return resendInv(change); });
+                }, Promise.resolve()).then(function() {
+                    invRetrying = false;
+                });
+            });
+            window.addEventListener('beforeunload', function(event) {
+                if (invUnsaved.length) {
+                    event.preventDefault();
+                    event.returnValue = '';
+                }
+            });
         }
 
         function syncInvNewName(widget) {
@@ -2774,24 +2996,12 @@
                     if (!stats) {
                         return;
                     }
-                    var body = new URLSearchParams();
-                    body.append('csrfmiddlewaretoken', invCsrf());
-                    body.append('id', currentInvId);
-                    body.append('stats', JSON.stringify(stats));
-                    fetch(config.inventoryUpdateUrl, {
-                        method: 'POST',
-                        headers: {'X-Requested-With': 'XMLHttpRequest'},
-                        body: body
-                    }).then(function(response) {
-                        return response.json();
-                    }).then(function(data) {
-                        if (data.ok) {
-                            widget.feedback.style.display = 'inline';
-                            setTimeout(function() {
-                                widget.feedback.style.display = 'none';
-                            }, 1500);
-                        }
-                    })['catch'](function() {});
+                    saveInv({
+                        name: currentItem.name,
+                        url: config.inventoryUpdateUrl,
+                        data: {id: currentInvId, stats: JSON.stringify(stats)},
+                        done: function() { flashInv(widget); }
+                    }, [widget.update]);
                 });
             }
             widget.button.addEventListener('click', function() {
@@ -2802,35 +3012,44 @@
                 if (!stats) {
                     return;
                 }
-                var body = new URLSearchParams();
-                body.append('csrfmiddlewaretoken', invCsrf());
-                body.append('item_id', currentItem.id);
-                body.append('stats', JSON.stringify(stats));
+                var data = {item_id: currentItem.id, stats: JSON.stringify(stats)};
+                var change = {
+                    name: currentItem.name,
+                    url: config.inventoryAddUrl,
+                    data: data,
+                    done: function() {
+                        flashInv(widget);
+                        invFoldersLoaded = false;
+                        loadInventoryFolders();
+                    }
+                };
+                if (!widget.select.value) {
+                    widget.button.disabled = true;
+                    loadInventoryFolders().then(function(reason) {
+                        widget.button.disabled = false;
+                        if (widget.select.value) {
+                            invUnsaved = invUnsaved.filter(function(other) { return other.key !== 'folders'; });
+                            showInvUnsaved();
+                            widget.button.click();
+                        } else if (reason) {
+                            change.key = 'folders';
+                            change.again = function() { widget.button.click(); };
+                            settleInv(change, reason);
+                        }
+                    });
+                    return;
+                }
                 if (widget.select.value === '__new__') {
                     if (!widget.newName.value.trim()) {
                         widget.newName.focus();
                         return;
                     }
-                    body.append('new_folder_name', widget.newName.value.trim());
+                    data.new_folder_name = widget.newName.value.trim();
                 } else {
-                    body.append('folder_id', widget.select.value);
+                    data.folder_id = widget.select.value;
                 }
-                fetch(config.inventoryAddUrl, {
-                    method: 'POST',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
-                    body: body
-                }).then(function(response) {
-                    return response.json();
-                }).then(function(data) {
-                    if (data.ok) {
-                        widget.feedback.style.display = 'inline';
-                        setTimeout(function() {
-                            widget.feedback.style.display = 'none';
-                        }, 1500);
-                        invFoldersLoaded = false;
-                        loadInventoryFolders();
-                    }
-                })['catch'](function() {});
+                change.count = invFolderCount(invFolders, data);
+                saveInv(change, [widget.button]);
             });
         });
 

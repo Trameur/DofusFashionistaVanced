@@ -48,6 +48,13 @@
     text-decoration: none;
     margin: 2px 0;
 }
+.inv-folder-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.inv-folder-link .inv-folder-count {
+    flex: none;
+}
 .inv-folder-link.inv-folder-selected {
     outline: 2px solid rgba(128, 128, 128, 0.55);
     font-weight: 700;
@@ -96,6 +103,10 @@
 }
 .inv-search-result:hover {
     filter: brightness(1.15);
+}
+.inv-search-result:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 .inv-search-result img {
     width: 32px;
@@ -153,6 +164,12 @@
 }
 .inv-stat-under {
     color: #C47A00;
+}
+html.fm-light .inv-stat-over {
+    color: #1a5f8a;
+}
+html.fm-light .inv-stat-under {
+    color: #7a4b00;
 }
 .inv-card-actions {
     margin-top: 6px;
@@ -212,8 +229,44 @@
 }
 @media (max-width: 800px) {
     .inv-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.inv-unsaved.brown-box {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 30;
+    max-width: 520px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #c62828;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    overflow-wrap: anywhere;
+}
+.inv-unsaved[hidden] {
+    display: none;
+}
+.inv-unsaved p {
+    margin: 0 0 8px;
+}
+.inv-unsaved-what {
+    font-weight: 700;
+}
+.inv-unsaved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+.inv-unsaved-actions .button-thin, .inv-unsaved-actions a:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
 }
 
 /* A reading the chosen item cannot support. No colour of its own on the text:
