@@ -64,7 +64,8 @@ def manifest_view(request):
     manifest = {
         "name": "Dofus Fashionista",
         "short_name": "Fashionista",
-        "description": "Automatic Dofus equipment set optimizer.",
+        "description": _("Dofus Set Builder and Optimizer"),
+        "lang": get_language(),
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
@@ -81,7 +82,7 @@ def manifest_view(request):
 def service_worker_view(request):
     """Offline-first service worker; served at root so its scope covers the site."""
     sw = """
-const CACHE = 'fashionista-v2';
+const CACHE = 'fashionista-v3';
 const OFFLINE_URL = '/offline/';
 function keep(req, resp) {
     if (!resp.ok) return;
@@ -135,14 +136,18 @@ def offline_view(request):
         "<!doctype html><html lang='%s'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<meta name='robots' content='noindex'>"
+        "<meta name='color-scheme' content='light dark'>"
         "<title>%s</title></head>"
         "<body style='font-family:sans-serif;text-align:center;padding:40px;'>"
-        "<h1>%s</h1><p>%s</p></body></html>"
+        "<h1>%s</h1><p>%s</p>"
+        "<p><button type='button' onclick='location.reload()' style='font:inherit;padding:12px 24px;'>%s</button></p>"
+        "<script>window.addEventListener('online', function () { location.reload(); });</script></body></html>"
         % (escape(get_language() or 'en'),
            escape(_('Offline - Dofus Fashionista')),
            escape(_('You are offline')),
            escape(_('Dofus Fashionista needs a connection to optimize builds. '
-                    'Reconnect and try again.'))),
+                    'Reconnect and try again.')),
+           escape(_('Try again'))),
         content_type='text/html')
 
 # --- Sitemap ---------------------------------------------------------------
@@ -217,6 +222,7 @@ def _sitemap_encyclopedia_items(base_url, language='en'):
                         SELECT MIN(id) AS item_id
                         FROM items
                         WHERE ankama_id IS NOT NULL AND ankama_type IS NOT NULL
+                          AND COALESCE(removed, 0) = 0
                         GROUP BY ankama_type, ankama_id
                     )
                     SELECT i.id, i.ankama_type, i.ankama_id, %s AS localized_name, i.name
@@ -272,7 +278,7 @@ def _sitemap_encyclopedia_sets(base_url, language='en'):
         for game_version in catalogue_versions(reader_dofus_versions()):
             structure = encyclopedia_view.get_structure(game_version)
             for set_id, item_set in structure.sets_dict.items():
-                if not getattr(item_set, 'items', None):
+                if not structure.get_available_set_items(item_set):
                     continue
                 set_name = (item_set.localized_names.get(language)
                             or item_set.localized_names.get('en')
@@ -564,6 +570,9 @@ def _sitemap_pages(base_url):
         for hub in hub_paths:
             blocks.append(_sitemap_url(
                 '%s/%s%s' % (base_url, language, hub), 'weekly', '0.7'))
+        for path in LANGUAGE_PATHS:
+            blocks.append(_sitemap_url(
+                '%s/%s%s' % (base_url, language, path), 'monthly', '0.6'))
         for version_slug in indexed_versions(reader_dofus_versions()):
             if version_slug == 'dofus3':
                 continue
@@ -608,8 +617,12 @@ def _sitemap_pages(base_url):
             vprefix = '/' + prefix if prefix else ''
             freq, prio, language_prio = (('daily', '0.9', '0.8') if not prefix
                                          else ('weekly', '0.7', '0.6'))
-            for slug in shared_builds_view.indexable_class_slugs(version_slug):
-                path = '%s/sharedbuilds/%s/' % (vprefix, slug)
+            pages = ['%s/' % slug for slug
+                     in shared_builds_view.indexable_class_slugs(version_slug)]
+            pages += ['%s/level-%s/' % page for page
+                      in shared_builds_view.indexable_level_pages(version_slug)]
+            for page in pages:
+                path = '%s/sharedbuilds/%s' % (vprefix, page)
                 blocks.append(_sitemap_url(base_url + path, freq, prio))
                 for language in _SITEMAP_LANGUAGES:
                     blocks.append(_sitemap_url(
@@ -624,6 +637,7 @@ def _sitemap_pages(base_url):
         shared_chars = (Char.objects
                         .filter(link_shared=True, deleted=False)
                         .exclude(minimal_solution=b'')
+                        .only('char_name', 'char_class', 'level', 'game_version', 'modified_time')
                         .order_by('-view_count', '-modified_time')[:5000])
         for char in shared_chars:
             try:
@@ -653,7 +667,12 @@ _SITEMAP_LANGUAGES = ('fr', 'es', 'pt')
 
 # Pages with no name to localise: their language lives in a url prefix
 HUB_PATHS = ('/', '/setup/', '/guides/', '/encyclopedia/',
-             '/encyclopedia/sets/', '/encyclopedia/monsters/')
+             '/encyclopedia/sets/', '/encyclopedia/monsters/',
+             '/sharedbuilds/', '/forgemagie/', '/import/text/')
+
+# Submitted once per language, without a version
+LANGUAGE_PATHS = ('/quickstart/', '/smartbuild/', '/choose_compare_sets/',
+                  '/faq/', '/about/')
 
 
 def _localised_section(builder, language):
@@ -1012,6 +1031,7 @@ if settings.DEBUG:
 if settings.EXPERIMENTS['COMPARE_SETS']:
     urlpatterns += [
                             re_path(r'^compare_sets/(?P<sets_params>.+)', compare_sets_view.compare_sets, name = 'compare_sets'),
+                            re_path(r'^compare_turns/(?P<sets_params>.+)', compare_sets_view.compare_turns, name = 'compare_turns'),
                             re_path(r'^choose_compare_sets/$', compare_sets_view.choose_compare_sets, name = 'choose_compare_sets'),
                             re_path(r'^choose_compare_sets_post/$', compare_sets_view.choose_compare_sets_post, name = 'choose_compare_sets_post'),
                             re_path(r'^get_compare_sharing_link/(?P<sets_params>.+)', compare_sets_view.get_sharing_link, name = 'get_compare_sharing_link'),
@@ -1054,6 +1074,7 @@ urlpatterns += i18n_patterns(
     prefix_default_language=False,
 )
 
+handler400 = views.not_understood
 handler403 = views.forbidden
 handler404 = views.not_found
 handler500 = views.app_error

@@ -10,6 +10,10 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from chardata.middleware import normalise_path
+from chardata.url_language import strip_language_prefix
+from fashionistapulp.game_versions import DEFAULT_VERSION, version_keys
+
 logger = logging.getLogger(__name__)
 
 # A browser report is a few hundred bytes
@@ -17,6 +21,10 @@ MAX_CORPS = 8192
 
 # Log lines per minute for one violation
 MAX_PAR_MINUTE = 5
+
+# Log lines per minute for all of them
+MAX_LINES_PER_MINUTE = 20
+_LINES = 'csp:lines'
 
 # Length of the counting window
 FENETRE = 60
@@ -46,6 +54,27 @@ def _resume(rapport):
     return directive, bloquee, page
 
 
+def _without_names(page):
+    """The path as the page counts keep it, without the names and links of accounts."""
+    first = strip_language_prefix(page).lstrip('/').split('/', 1)[0]
+    return normalise_path(page, first if first in version_keys() else DEFAULT_VERSION)
+
+
+def _may_be_logged(key):
+    try:
+        if cache.get(_LINES, 0) >= MAX_LINES_PER_MINUTE:
+            return False
+        seen = cache.get_or_set(key, 0, FENETRE)
+        cache.set(key, seen + 1, FENETRE)
+        if seen >= MAX_PAR_MINUTE:
+            return False
+        cache.add(_LINES, 0, FENETRE)
+        cache.incr(_LINES)
+    except Exception:
+        return False
+    return True
+
+
 @csrf_exempt
 @require_POST
 def csp_report(request):
@@ -66,15 +95,9 @@ def csp_report(request):
     if not directive and not bloquee:
         return HttpResponseBadRequest('empty report')
 
-    cle = 'csp:%s:%s' % (directive, bloquee)
-    try:
-        vus = cache.get_or_set(cle, 0, FENETRE)
-        cache.set(cle, vus + 1, FENETRE)
-    except Exception:
-        vus = 0
-    if vus < MAX_PAR_MINUTE:
+    if _may_be_logged('csp:%s:%s' % (directive, bloquee)):
         logger.warning('csp would have blocked %s on %s (page %s)',
-                       bloquee or '(inline)', directive or '(unknown)', page)
+                       bloquee or '(inline)', directive or '(unknown)', _without_names(page))
 
     # 204: the browser expects nothing
     return HttpResponse(status=204)

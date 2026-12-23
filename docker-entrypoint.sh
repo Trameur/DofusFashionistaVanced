@@ -122,6 +122,7 @@ GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
 # --preload builds the read-only boot data once in the master; the workers
 # fork from it and share those pages instead of each building its own.
 export FASHIONISTA_PRELOAD=1
+export FIGHT_CACHE_DIR="${FIGHT_CACHE_DIR:-/tmp/fashionista-fights}"
 exec gunicorn fashionsite.wsgi:application \
     --preload \
     --bind 0.0.0.0:8000 \

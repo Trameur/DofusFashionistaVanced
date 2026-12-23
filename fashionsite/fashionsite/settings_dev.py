@@ -54,7 +54,7 @@ with open(os.path.join(CONFIG_DIR, 'debug_mode')) as f:
 
 # Import/export build sites (chardata/build_sites.py), prod only gets the agreed ones
 BUILD_SITES_AGREED = ('dofusbook', 'dofus-stuffer', 'dofuscreator')
-BUILD_SITES_ENABLED = (('dofusbook', 'dofus-stuffer', 'dofuscreator')
+BUILD_SITES_ENABLED = (('dofusbook', 'dofus-stuffer', 'dofuscreator', 'dofusdb')
                        if DEBUG else BUILD_SITES_AGREED)
 
 if DEBUG:
@@ -156,7 +156,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTHENTICATION_BACKENDS = (
    'social_core.backends.google.GoogleOAuth2',
-   'social_core.backends.twitter.TwitterOAuth',
    'django.contrib.auth.backends.ModelBackend',
 )
 
@@ -172,6 +171,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'chardata.middleware.EndedSessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'social_django.middleware.SocialAuthExceptionMiddleware',

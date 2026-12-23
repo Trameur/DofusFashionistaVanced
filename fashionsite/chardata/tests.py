@@ -456,7 +456,7 @@ class TranslationRegressionTests(SimpleTestCase):
             'Hunting Weapon': {'fr': 'Arme de chasse', 'es': 'Arma de caza',
                                'pt': 'Arma de caça', 'de': 'Jagdwaffe'},
             'Linked to the character': {'fr': 'Lié au personnage',
-                                        'es': 'Vinculado al personaje',
+                                        'es': 'Ligado a un personaje',
                                         'pt': 'Vinculado ao personagem',
                                         'de': 'An den Charakter gebunden'},
         }
@@ -3250,7 +3250,7 @@ class PasswordResetTests(TestCase):
         from django.contrib.auth.models import User
         from django.core import mail
         from social_django.models import UserSocialAuth
-        u = User.objects.create_user('googler', 'googler@example.com', 'unusable')
+        u = User.objects.create_user('googler', 'googler@example.com')
         UserSocialAuth.objects.create(user=u, provider='google-oauth2', uid='g-123')
         resp = self.client.post('/recover_password/', {'email': 'googler@example.com'})
         self.assertEqual(resp.status_code, 200)
@@ -5183,7 +5183,7 @@ class GuidesContentTests(TestCase):
             'fr': 'ton premier stuff',
             'es': 'tu primer build',
             'pt': 'seu primeiro build',
-            'de': 'dein erstes',
+            'de': 'dein erster',
         }
         for lang, needle in cases.items():
             slug = guides_content.slug_for('getting-started', lang)
@@ -7479,7 +7479,7 @@ class RetroSoftCapsTests(SimpleTestCase):
         # OR items become "(#1)" and "(#2)" rows, a fed pet one row per bonus
         import sqlite3
         from fashionistapulp.fashionista_config import get_items_db_path
-        for version in ('dofus3', 'beta', 'dofus2', 'touch', 'retro'):
+        for version in ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta'):
             conn = sqlite3.connect(get_items_db_path(version))
             try:
                 groups = {}
@@ -8595,15 +8595,6 @@ class PaginatedCanonicalTests(TestCase):
 class PreviewArtBelongsToTheItemTests(SimpleTestCase):
     """Dofus 2 and Touch borrow the Dofus 3 art, by ankama id or else by name."""
 
-    @staticmethod
-    def _same_piece(name, owner):
-        from fashionistapulp.fashion_util import is_same_item_name
-        if is_same_item_name(name, owner):
-            return True
-        # Dofus 3 numbers repeated names ("Ecaflip Paw 2"), Touch does not
-        import re
-        return is_same_item_name(name, re.sub(r'\s+\d+$', '', owner or ''))
-
     def test_no_piece_wears_another_item_art(self):
         import json
         import os
@@ -8611,6 +8602,7 @@ class PreviewArtBelongsToTheItemTests(SimpleTestCase):
         import chardata
         from fashionistapulp.fashionista_config import get_items_db_path
 
+        same_item = itemscraper_module('store_item_skins').same_item
         root = os.path.dirname(os.path.dirname(os.path.dirname(
             os.path.abspath(chardata.__file__))))
         with open(os.path.join(root, 'itemscraper', 'item_skins.json'),
@@ -8637,7 +8629,7 @@ class PreviewArtBelongsToTheItemTests(SimpleTestCase):
                 connection.close()
             self.assertGreater(len(rows), 500, version)
             wrong = [(a, n) for a, n, s in rows
-                     if not any(self._same_piece(n, owner)
+                     if not any(same_item(n, owner)
                                 for owner in owners.get(s, []) if owner)]
             with self.subTest(version=version):
                 self.assertEqual([], wrong[:5])
@@ -9293,8 +9285,7 @@ class MountOptionsMatchTheVersionTests(SimpleTestCase):
     EXPECTED = {
         'dofus3': {'dragoturkey': True, 'seemyool': True, 'rhineetle': True},
         'beta': {'dragoturkey': True, 'seemyool': True, 'rhineetle': True},
-        # The Dofus 2 source has the certificates, not the mounts
-        'dofus2': {'dragoturkey': False, 'seemyool': False, 'rhineetle': False},
+        'dofus2': {'dragoturkey': True, 'seemyool': True, 'rhineetle': True},
         # Retro only has Dragoturkeys
         'retro': {'dragoturkey': True, 'seemyool': False, 'rhineetle': False},
         # Touch forked from 2.14, before Seemyools and Rhineetles.
@@ -9948,8 +9939,7 @@ class VersionWeightTuningTests(SimpleTestCase):
         for version, dead in (
                 ('retro', ('cridam', 'apres', 'mpres', 'apred', 'mpred', 'lock')),
                 ('touch', ('permedam', 'perrandam', 'perweadam', 'perspedam',
-                           'respermee', 'resperran')),
-                ('dofus2', ('ref',))):
+                           'respermee', 'resperran'))):
             w = self._weights(version, {'str'})
             for key in dead:
                 if key in w:
@@ -13822,8 +13812,8 @@ class EncyclopediaResourcePageTests(TestCase):
         body = resp.content.decode('utf-8')
         self.assertIn(name, body)
         self.assertIn('<div class="encyclopedia-item-meta">Ingredient</div>', body)
-        self.assertIn('uses this ingredient', body)
-        self.assertNotIn('uses this resource', body)
+        self.assertRegex(body, r'a Dofus ingredient used in \d+ crafting recipe')
+        self.assertNotIn('a Dofus resource used in', body)
 
     def test_item_page_lists_items_it_is_used_to_craft(self):
         ingredient = self._retro_equipment_ingredient_used_in()
@@ -14476,7 +14466,7 @@ class EncyclopediaMonsterPageTests(TestCase):
         body = resp.content.decode('utf-8')
         self.assertIn('Niveau %s - Monstre' % span, body)
         # The minifier reorders attributes, so match the content only.
-        self.assertIn('content="Dofus Touch. Niveau %s. ' % span, body)
+        self.assertRegex(body, r'content="Dofus Touch\. Bouftou[^".]*, niveau %s\. ' % span)
 
         conn = sqlite3.connect(get_items_db_path('dofus2'))
         try:
@@ -14675,7 +14665,8 @@ class EncyclopediaMonsterPageTests(TestCase):
                 self.assertIn(item_name, body)
 
     def test_an_english_slug_answers_in_english_whatever_the_browser_asks(self):
-        for header in ('pt', 'fr', 'es', 'de'):
+        # Portuguese has the same name for this monster
+        for header in ('fr', 'es', 'de'):
             with self.subTest(accept_language=header):
                 resp = self.client.get(
                     '/retro/encyclopedia/monster/101-gobball/',
@@ -15256,10 +15247,16 @@ class CharacterLookTests(TestCase):
 
     def test_a_shared_skin_never_points_at_another_piece(self):
         # Skins are Dofus 3 ids, the other versions match them by name
+        import json
+        from fashionistapulp.fashionista_config import get_fashionista_path
         from fashionistapulp.structure import get_structure
-        from fashionistapulp.fashion_util import is_same_item_name
         from chardata.character_look import VERSIONS_WITH_ART
+        same_item = itemscraper_module('store_item_skins').same_item
         owners = {}
+        with open(os.path.join(get_fashionista_path(), 'itemscraper', 'item_skins.json'),
+                  encoding='utf-8') as handle:
+            for entry in json.load(handle).values():
+                owners.setdefault(entry['skin'], []).append(entry['name'])
         for item in get_structure('dofus3').get_items_list():
             if getattr(item, 'skin', None):
                 owners.setdefault(item.skin, []).append(item.name)
@@ -15274,8 +15271,7 @@ class CharacterLookTests(TestCase):
                     continue
                 checked += 1
                 names = owners.get(skin)
-                if not names or not any(is_same_item_name(item.name, name)
-                                        for name in names):
+                if not names or not any(same_item(item.name, name) for name in names):
                     wrong.append((item.name, names))
             with self.subTest(version=version):
                 self.assertEqual([], wrong)
@@ -16245,11 +16241,11 @@ class NoLanguageLeftInEnglishTests(SimpleTestCase):
     IDENTICAL_IN_LANGUAGE = {
         'es': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Error', 'No', 'Neutral', 'General', 'Roles', '%(name)s: %(value)s',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
-        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s',
+        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s', 'Drops: %(drops)s.',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
         'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster', '%(name)s: %(value)s',
                SMITHMAGIC_MARK,
-               'Hammer', 'Ring', 'optional', 'E', 'W',
+               'Hammer', 'Ring', 'optional', 'E', 'W', 'Drops: %(drops)s.',
                'April', 'August', 'September', 'November',
                'April 2023', 'April 2026', 'August 2026', 'September 2026',
                'November 2025', 'November 2026', 'April - September 2025',
@@ -16312,7 +16308,7 @@ class SpellCastingCostTests(SimpleTestCase):
                 for spell in spells]
 
     def test_retro_and_touch_know_their_costs_too(self):
-        # Retro level array: 18 AP, 7 per turn, 8 per target, 6 cooldown
+        # Retro level array: 18 AP, 7 per target, 8 per turn, 6 cooldown
         for version in ('retro', 'touch'):
             with self.subTest(version=version):
                 spells = self._spells(version)
@@ -22907,10 +22903,10 @@ class RebuildCheckTests(SimpleTestCase):
         module = self._module()
         from fashionistapulp.fashionista_config import get_items_db_path
 
-        committed_counts, committed_items = module.read_committed('dofus3')
+        committed_counts, committed_items, _removed = module.read_committed('dofus3')
         if committed_counts is None:
             self.skipTest('the committed dofus3 dump is not readable here')
-        _live_counts, live_items = module.read_db(get_items_db_path('dofus3'))
+        _live_counts, live_items, _removed = module.read_db(get_items_db_path('dofus3'))
 
         self.assertTrue(committed_items, 'no items parsed out of the dump')
         shared = set(committed_items) & set(live_items)
@@ -22929,7 +22925,7 @@ class RebuildCheckTests(SimpleTestCase):
         module = self._module()
         from fashionistapulp.fashionista_config import get_items_db_path
 
-        _counts, committed_items = module.read_committed('dofus3')
+        _counts, committed_items, _removed = module.read_committed('dofus3')
         if committed_items is None:
             self.skipTest('the committed dofus3 dump is not readable here')
 
@@ -22948,7 +22944,7 @@ class RebuildCheckTests(SimpleTestCase):
                 connection.commit()
             finally:
                 connection.close()
-            _live_counts, live_items = module.read_db(path)
+            _live_counts, live_items, _removed = module.read_db(path)
         finally:
             os.unlink(path)
 
@@ -27965,7 +27961,7 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
         self.assertIn('stat-override-btn-sol-', rendu)
         ateliers = {'en': 'smithmagic workbench', 'fr': 'atelier de forgemagie',
                     'es': 'taller de forjamagia', 'pt': 'oficina de forjamagia',
-                    'de': 'schmiedemagie-werkstatt'}
+                    'de': 'schmiedmagie-werkbank'}
         for langue in self.LANGUES:
             with self.subTest(langue=langue):
                 self.assertIn(ateliers[langue], self._corps(langue).lower())

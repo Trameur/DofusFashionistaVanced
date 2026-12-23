@@ -56,7 +56,7 @@ with open(os.path.join(CONFIG_DIR, 'debug_mode')) as f:
 
 # Build sites whose creators agreed (chardata/build_sites.py); DEBUG enables all
 BUILD_SITES_AGREED = ('dofusbook', 'dofus-stuffer', 'dofuscreator')
-BUILD_SITES_ENABLED = (('dofusbook', 'dofus-stuffer', 'dofuscreator')
+BUILD_SITES_ENABLED = (('dofusbook', 'dofus-stuffer', 'dofuscreator', 'dofusdb')
                        if DEBUG else BUILD_SITES_AGREED)
 
 # Off: import attempts are still written for the counters, without what was pasted
@@ -168,7 +168,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTHENTICATION_BACKENDS = (
    'social_core.backends.google.GoogleOAuth2',
-   'social_core.backends.twitter.TwitterOAuth',
    'django.contrib.auth.backends.ModelBackend',
 )
 
@@ -192,11 +191,14 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'chardata.middleware.EndedSessionMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'chardata.middleware.PrivateForSignedInMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'chardata.SocialAuthExceptionMiddleware.SocialAuthExceptionMiddleware',
     'chardata.html_minify.MarkRequestMiddleware',
+    # Last on purpose: every layer above treats its page as any other page
+    'chardata.middleware.BareAnswerMiddleware',
 ]
 
 # Uncomment to minify even in DEBUG mode.
@@ -208,6 +210,7 @@ WSGI_APPLICATION = 'fashionsite.wsgi.application'
 
 LOGIN_REDIRECT_URL = '/'
 LOGIN_URL = '/login/'
+CSRF_FAILURE_VIEW = 'chardata.expired_page_view.expired_page'
 
 SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = GEN_CONFIGS['SOCIAL_AUTH_GOOGLE_OAUTH2_KEY']
 SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = GEN_CONFIGS['SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET']
@@ -369,6 +372,12 @@ LOGGING = {
             'level': 'DEBUG',
             'propagate': False,
         },
+        # Browser reports are warnings, below the level of the root logger
+        'chardata.csp_report_view': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
         # Anyone can post to the webhook: its refusals are logged, never mailed
         'chardata.kofi': {
             'handlers': ['console'],
@@ -400,6 +409,13 @@ CACHES = {
     'best_turn': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
         'LOCATION': 'fashionista-best-turn',
+        'OPTIONS': {'MAX_ENTRIES': 5000},
+    },
+    # Files when a folder is set, so that every worker reads what one searched
+    'fights': {
+        'BACKEND': 'django.core.cache.backends.%s' % (
+            'filebased.FileBasedCache' if os.environ.get('FIGHT_CACHE_DIR') else 'locmem.LocMemCache'),
+        'LOCATION': os.environ.get('FIGHT_CACHE_DIR') or 'fashionista-fights',
         'OPTIONS': {'MAX_ENTRIES': 5000},
     },
 }

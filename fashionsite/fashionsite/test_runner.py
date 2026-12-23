@@ -1,4 +1,4 @@
-"""Test runner: resets the game version before every test and hands the heaviest classes out first, one worker per core."""
+"""Test runner: resets the game version before every test, stops the clock of the turn searches and hands the heaviest classes out first, one worker per core."""
 import json
 import os
 import re
@@ -9,12 +9,16 @@ from django.test.runner import (DiscoverRunner, ParallelTestSuite,
                                 RemoteTestResult, RemoteTestRunner,
                                 get_max_test_processes, iter_test_cases)
 
+from chardata import turn_limits
 from fashionistapulp.structure import set_current_game_version
 
 WEIGHTS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             'test_weights.json')
 QUICK_LIMIT = 10.0
 _TEST_ID = re.compile(r'\(([\w.]+)\.\w+\)')
+
+# A loaded machine must not cut a turn: the tests of the limits set their own clock
+turn_limits.cpu_clock = lambda: 0.0
 
 
 def _load_weights():
