@@ -9,6 +9,8 @@
 {% load static_s3 %}
 {% load version_url %}
 
+{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-compare.css" %}">{% endblock %}
+
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Compare Sets" %}{% endblock %}
 
 {% block main %}
@@ -27,10 +29,10 @@
     
     <div align="center" class="compare-share">
         <div style="display: inline-block;" class="compare-share-part">
-            <button id="link_sharing_button" class="button-generic"></button>
+            <button id="link_sharing_button" class="button-generic"{% if compare_link_shared %} style="display: none;"{% endif %}>{% trans "Get link to share" %}</button>
         </div>
         <div style="display: inline-block;" class="compare-share-part">
-            <input class='pretty-input' type="text" id="link_sharing_url_text" value="" style="width: 600px; text-align: center;" readonly />
+            <input class='pretty-input' type="text" id="link_sharing_url_text" value="" style="width: 600px; text-align: center;{% if not compare_link_shared %} display: none;{% endif %}" readonly />
         </div>
     </div>
     <br>
@@ -282,22 +284,11 @@
                 {% endfor %}
             </tr>
             {% if best_turn_by_char %}
-            <tr class="solution-stat-summary-line compare-best-turn-row">
-                <td class="solution-stat-summary-icon-cell"></td>
-                <td class="compare-spell-name-cell"><b>{% trans "Best turn" %}{% if best_turn_target %} ({{ best_turn_target.name }}){% endif %}</b></td>
-                {% for char_id in char_ids_cols %}
-                <td align="center" class="solution-stat-summary-value-cell">
-                    {% if char_id == 'diff' %}
-                        {% if best_turn_diff is None %}-{% elif best_turn_diff < 0 %}<span class="red-text">{{ best_turn_diff }}</span>{% elif best_turn_diff > 0 %}<span class="green-text">{{ best_turn_diff }}</span>{% else %}0{% endif %}
-                    {% else %}
-                        {% with valeur=best_turn_by_char|get_item:char_id later=best_turn_later_by_char|get_item:char_id %}{% if valeur is None %}-{% else %}{{ valeur }}{% if later %}<span class="compare-best-turn-later">{% blocktrans with damage=later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}{% endif %}{% endwith %}
-                    {% endif %}
-                </td>
-                {% endfor %}
-            </tr>
-            <tr class="compare-best-turn-note-row">
+            {% include "chardata/compare_fight_rows.html" %}
+            <tr class="compare-best-turn-note-row"{% if fight_waits %} data-turns-url="{{ compare_turns_url }}" data-language="{{ LANGUAGE_CODE }}" data-unfinished="{{ turns_unfinished }}"{% endif %}>
                 <td colspan="99" class="compare-best-turn-note">
-                    <div class="compare-pinned">{{ best_turn_note }}</div>
+                    <div class="compare-pinned compare-best-note">{{ best_turn_note }}</div>
+                    {% if fight_note or fight_waits %}<div class="compare-pinned compare-fight-note">{{ fight_note }}{% if fight_note_room %} <span class="compare-note-room">{{ fight_note_room }}</span>{% endif %}</div>{% endif %}
                 </td>
             </tr>
             {% if target_picker_version %}
@@ -342,16 +333,16 @@
             {% endif %}
             {% endif %}
             {% for row in spell_preview_rows %}
-            <tr class="solution-stat-summary-line compare-spell-row" data-spell-key="{{ row.key }}">
+            <tr class="solution-stat-summary-line compare-spell-row" data-spell-key="{{ row.key }}" data-spell-cell="{{ row.cell }}"{% if row.wait is not None %} data-spell-wait="{{ row.wait|unlocalize }}"{% endif %}>
                 <td class="solution-stat-summary-icon-cell">
                     {% if row.image_url %}
                     {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
-                    <img alt="" src="{{ row.image_url }}" class="compare-spell-icon" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
+                    <img alt="" src="{{ row.image_url }}" class="compare-spell-icon" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                     {% endif %}
                 </td>
-                <td class="compare-spell-name-cell">{{ row.name }}</td>
+                <td class="compare-spell-name-cell">{{ row.name }}{% if row.label %}<div class="small-text">{{ row.label }}</div>{% endif %}</td>
                 {% for char_id in char_ids_cols %}
-                <td align="center" name="spell_damage_{{ row.key }}_{{ char_id }}" class="solution-stat-summary-value-cell">-</td>
+                <td align="center" name="spell_damage_{{ row.cell }}_{{ char_id }}" class="solution-stat-summary-value-cell">-</td>
                 {% endfor %}
             </tr>
             {% endfor %}
@@ -371,13 +362,14 @@
         var compareItemStatsUrl = "{% game_url 'get_item_stats' %}";
     </script>
     <script src="{% static "chardata/compare_sets_popup.js" %}"></script>
+    {% if fight_waits %}<script src="{% static "chardata/compare_turns.js" %}"></script>{% endif %}
 <script>
 $.ajaxSetup({
   data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
 });
 
 
-var link = {% if compare_link_shared %}"{{compare_link_shared}}"{% else %}null{% endif %};
+var link = {% if compare_link_shared %}"{{ compare_link_shared|escapejs }}"{% else %}null{% endif %};
 var sharing = {% if compare_link_shared %}true{% else %}false{% endif %};
 function initLinkSharing() {
     if (link) {
@@ -396,6 +388,8 @@ function setLinkSharing() {
         link = data;
         initLinkSharing();
         $("#link_sharing_url_text").select();
+    }).fail(function() {
+        alert('{{ _("Could not save")|escapejs }}');
     });
 }
 
@@ -715,6 +709,11 @@ function isCompareDirectDamageHit(damageHit) {
             && (damageHit.min_dam || damageHit.max_dam));
 }
 
+function compareRowWaitsFor(spell, index, isCrit) {
+    var late = (isCrit && spell.delayed_crit) || spell.delayed || {};
+    return (spell.conditional || {})[String(index)] || late[String(index)] || '';
+}
+
 function getCompareScoredFaces(spell, key, level) {
     if (!spell.scored) {
         return null;
@@ -797,18 +796,22 @@ function appendCompareHpShareTip(cell, spell, lines) {
     return true;
 }
 
-function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare) {
+function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare, wait) {
     var hasHpShare = hpShare !== null && hpShare !== undefined;
     if (!hits && !hasHpShare) {
         return null;
     }
-    var groups = [hits || []];
+    var landing = [];
+    $.each(hits || [], function(index, hit) {
+        landing.push(compareRowWaitsFor(spell, index, isCrit) === (wait || '') ? hit : null);
+    });
+    var groups = [landing];
     if (faces && hits) {
         groups = [];
         $.each(faces, function(i, face) {
             var rows = [];
             $.each(face, function(j, index) {
-                rows.push(hits[index]);
+                rows.push(landing[index]);
             });
             groups.push(rows);
         });
@@ -876,7 +879,7 @@ function compareStatsForSpell(spell, stats) {
     return own;
 }
 
-function summarizeCompareSpell(spell, stats, charLevel, hp) {
+function summarizeCompareSpell(spell, stats, charLevel, hp, wait) {
     if (!spell) {
         return null;
     }
@@ -891,18 +894,18 @@ function summarizeCompareSpell(spell, stats, charLevel, hp) {
     var normal = summarizeCompareHits(
         spell, spell.non_crit_dams && spell.non_crit_dams[level], false, stats,
         getCompareScoredFaces(spell, 'non_crit', level),
-        compareHpShareDamage(spell, false, level, hp));
+        wait ? null : compareHpShareDamage(spell, false, level, hp), wait);
     var critical = summarizeCompareHits(
         spell, spell.crit_dams && spell.crit_dams[level], true, stats,
         getCompareScoredFaces(spell, 'crit', level),
-        compareHpShareDamage(spell, true, level, hp));
+        wait ? null : compareHpShareDamage(spell, true, level, hp), wait);
     if (!normal && !critical) {
         return null;
     }
     return {
         normalAvg: normal ? normal.avg : null,
         criticalAvg: critical ? critical.avg : null,
-        bestAvg: critical ? critical.avg : normal.avg
+        rankedAvg: normal ? normal.avg : critical.avg
     };
 }
 
@@ -922,14 +925,19 @@ function formatCompareSpellDiff(firstSummary, secondSummary) {
     if (!firstSummary || !secondSummary) {
         return '-';
     }
-    var diffValue = secondSummary.bestAvg - firstSummary.bestAvg;
-    var diffValueString = diffValue.toString();
-    if (diffValue < 0) {
-        diffValueString = "<span class='red-text'>" + diffValueString + "</span>";
-    } else if (diffValue > 0) {
-        diffValueString = "<span class='green-text'>" + diffValueString + "</span>";
+    function colored(key) {
+        if (firstSummary[key] === null || secondSummary[key] === null) {
+            return null;
+        }
+        var diffValue = secondSummary[key] - firstSummary[key];
+        if (diffValue === 0) {
+            return '0';
+        }
+        return "<span class='" + (diffValue < 0 ? 'red-text' : 'green-text') + "'>" + diffValue + "</span>";
     }
-    return diffValueString;
+    var critical = colored('criticalAvg');
+    return (colored('normalAvg') || '-')
+           + (critical === null ? '' : "<br><span class='small-text'>{{ _('Crit.')|escapejs }} " + critical + "</span>");
 }
 
 function getCompareSpellForRow(rowKey, charId) {
@@ -945,6 +953,8 @@ function updateSpellPreview() {
     var tipped = false;
     $(".compare-spell-row").each(function() {
         var rowKey = $(this).data('spell-key');
+        var cellKey = $(this).data('spell-cell');
+        var waitIndex = $(this).data('spell-wait');
         var summaries = {};
         var bestChars = [];
         var bestValue = Number.NEGATIVE_INFINITY;
@@ -952,34 +962,35 @@ function updateSpellPreview() {
             var spell = getCompareSpellForRow(rowKey, charId);
             var charLevel = compareCharLevels[charId.toString()];
             var hp = Math.max(getCompareNumber(allStatTotals[charId] || {}, 'hp'), 0);
-            var summary = summarizeCompareSpell(spell, newStatsDict[charId], charLevel, hp);
+            var wait = waitIndex === undefined ? '' : spell.waits[waitIndex];
+            var summary = summarizeCompareSpell(spell, newStatsDict[charId], charLevel, hp, wait);
             summaries[charId] = summary;
-            var cell = $("td[name=spell_damage_" + rowKey + "_" + charId + "]");
+            var cell = $("td[name=spell_damage_" + cellKey + "_" + charId + "]");
             cell.removeClass("compare-spell-best");
             cell.html(formatCompareSpellSummary(summary));
-            if (appendCompareHpShareTip(cell, spell,
+            if (cellKey == rowKey && appendCompareHpShareTip(cell, spell,
                                         compareHpShareTipLines(spell, charLevel, hp))) {
                 tipped = true;
             }
-            $.each((spell && spell.item_notes) || [], function(j, note) {
+            $.each((cellKey == rowKey && spell && spell.item_notes) || [], function(j, note) {
                 $("<div class='small-text'></div>").text(note).appendTo(cell);
             });
             if (summary) {
-                if (summary.bestAvg > bestValue) {
-                    bestValue = summary.bestAvg;
+                if (summary.rankedAvg > bestValue) {
+                    bestValue = summary.rankedAvg;
                     bestChars = [charId];
-                } else if (summary.bestAvg == bestValue) {
+                } else if (summary.rankedAvg == bestValue) {
                     bestChars.push(charId);
                 }
             }
         });
         if (allCharIds.length == 2) {
-            $("td[name=spell_damage_" + rowKey + "_diff]").html(
+            $("td[name=spell_damage_" + cellKey + "_diff]").html(
                 formatCompareSpellDiff(summaries[allCharIds[0]], summaries[allCharIds[1]]));
         }
         if (allCharIds.length > 1 && bestChars.length > 0 && bestChars.length < allCharIds.length) {
             $.each(bestChars, function(i, charId) {
-                $("td[name=spell_damage_" + rowKey + "_" + charId + "]")
+                $("td[name=spell_damage_" + cellKey + "_" + charId + "]")
                     .addClass("compare-spell-best");
             });
         }

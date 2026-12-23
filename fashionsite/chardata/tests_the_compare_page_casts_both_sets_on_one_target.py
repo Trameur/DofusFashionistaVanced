@@ -3,11 +3,12 @@
 from unittest import mock
 
 from django.contrib.auth.models import User
+from django.core.cache import caches
 from django.test import TestCase
 
 from django.utils.html import escape
 
-from chardata import compare_sets_view, spells_view
+from chardata import spells_view
 from chardata.models import Char
 from chardata.spells_view import _SUMMONS_NOTE, _TARGET_REFUSED_NOTE
 from chardata.targets import _monster_index
@@ -32,20 +33,22 @@ class TheCompareTargetTests(TestCase):
         hidden = self.a_build(SECRET, 'Cra')
         owner = User.objects.create_user('owner', 'o@x.test', 'pw-42-solid')
         self.client.force_login(owner)
+        self.client.defaults['HTTP_USER_AGENT'] = 'Mozilla/5.0'
+        caches['fights'].clear()
+        self.addCleanup(caches['fights'].clear)
         first = self.a_build('First-set', 'Iop')
         second = self.a_build('Second-set', 'Cra')
         url = '/compare_sets/%d/%d/' % (first.id, second.id)
         seen = []
-        real = compare_sets_view._best_combo
+        real = spells_view._best_combo
 
         def recorded(char, solution, game_version, *args, **kwargs):
             combo = real(char, solution, game_version, *args, **kwargs)
             seen.append((char.id, kwargs.get('target'), combo['total'] if combo else None))
             return combo
 
-        for module in (compare_sets_view, spells_view):
-            self.addCleanup(setattr, module, '_best_combo', module._best_combo)
-            module._best_combo = recorded
+        self.addCleanup(setattr, spells_view, '_best_combo', real)
+        spells_view._best_combo = recorded
 
         plain = self.client.get(url)
         self.assertEqual(200, plain.status_code)
@@ -80,7 +83,8 @@ class TheCompareTargetTests(TestCase):
         self.assertNotIn(SECRET, text)
         self.assertIn('<b>Best turn</b>', text)
         self.assertIn(str(_TARGET_REFUSED_NOTE), refused.context['best_turn_note'])
-        self.assertEqual([None, None], [target for _id, target, _total in seen])
+        self.assertEqual(plain.context['best_turn_by_char'], refused.context['best_turn_by_char'])
+        self.assertEqual([], seen)
 
     def test_a_build_target_discloses_what_it_does_not_count_and_that_the_rows_are_raw(self):
         owner = User.objects.create_user('owner2', 'o2@x.test', 'pw-42-solid')

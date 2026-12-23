@@ -1,0 +1,1 @@
+{% if diff is None %}-{% else %}{% if diff.better is None %}{{ diff.text }}{% else %}<span class="{% if diff.better %}green-text{% else %}red-text{% endif %}">{{ diff.text }}</span>{% endif %}{% if diff.whole %}<span class="compare-best-turn-later">{{ diff.whole }}</span>{% endif %}{% endif %}

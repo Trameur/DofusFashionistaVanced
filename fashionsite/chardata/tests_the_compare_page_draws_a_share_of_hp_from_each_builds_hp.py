@@ -85,7 +85,7 @@ global.$ = function (selector) {
     if (selector.charAt(0) === '<') return node(selector);
   }
   if (selector && selector.spellKey) {
-    return {data: function () { return selector.spellKey; }};
+    return {data: function (name) { return name === 'spell-wait' ? undefined : selector.spellKey; }};
   }
   return {ready: function () {}, is: function () { return false; },
           val: function () { return MODE; }};
@@ -437,7 +437,7 @@ class TheWornDigestKeepsTheShareTests(TestCase):
                            return_value=worn):
             digests = _worn_spell_digests(
                 [build], {7: None},
-                [{'spell': spell, 'row': {'key': 'spell_0'}, 'hp_share': entry}], 'dofus3')
+                [{'spell': spell, 'digest': {'compare_key': 'spell_0', 'waits': []}, 'hp_share': entry}], 'dofus3')
             plain = _create_spell_web_digest(spell, 'dofus3', hp_share=entry)
         digest = digests['7']['spell_0']
         self.assertTrue(digest['item_notes'])

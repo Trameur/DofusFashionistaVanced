@@ -20,7 +20,7 @@ def _texte(html):
 
 def _nombre(cellule):
     """The total of a cell, without the later part that can follow it."""
-    return re.match(r'\d+|-', cellule).group(0)
+    return re.match(r'-?\d+|-', cellule).group(0)
 
 
 class _AvecDeuxSets(TestCase):
@@ -30,6 +30,7 @@ class _AvecDeuxSets(TestCase):
         from django.contrib.auth.models import User
         self.auteur = User.objects.create_user('auteur', 'a@x.test', 'pw')
         self.client.force_login(self.auteur)
+        self.client.defaults['HTTP_USER_AGENT'] = 'Mozilla/5.0'
 
     def _build(self, types, char_class='Cra'):
         from chardata.models import Char
@@ -84,7 +85,7 @@ class TheRowIsThereTests(_AvecDeuxSets):
         premier, second = self._deux()
         cellules = self._cellules(self._page(premier, second))
         attendu = int(_nombre(cellules[3])) - int(_nombre(cellules[2]))
-        self.assertEqual(attendu, int(cellules[4]))
+        self.assertEqual(attendu, int(_nombre(cellules[4])))
         self.assertLess(attendu, 0)
 
 
@@ -136,7 +137,7 @@ class ABrokenSetDoesNotBreakThePageTests(TestCase):
             char = None
             solution = None
 
-        valeurs, diff, note = _best_turn_rows([_Casse(), _Casse()], 'dofus3')
+        valeurs, diff, note = _best_turn_rows([_Casse(), _Casse()], 'dofus3', {'casse': None})
         self.assertEqual({'casse': None}, valeurs)
         self.assertIsNone(diff)
         self.assertEqual('', note)

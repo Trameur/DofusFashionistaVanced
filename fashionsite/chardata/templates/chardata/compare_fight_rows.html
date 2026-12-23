@@ -1,0 +1,30 @@
+{% load i18n get_item %}
+<tr class="solution-stat-summary-line compare-best-turn-row compare-fight-row"{% if best_turn_waiting and not fight_refused %} aria-busy="true"{% endif %}>
+    <td class="solution-stat-summary-icon-cell"></td>
+    <td class="compare-spell-name-cell"><b>{% trans "Best turn" %}{% if best_turn_target %} ({{ best_turn_target.name }}){% endif %}</b></td>
+    {% for char_id in char_ids_cols %}
+    <td align="center" class="solution-stat-summary-value-cell"{% if best_turn_waiting and not fight_refused %}{% if char_id == 'diff' or char_id in best_turn_waiting %} data-waiting{% endif %}{% endif %}>
+        {% if char_id == 'diff' %}
+            {% include "chardata/compare_difference.html" with diff=best_turn_difference %}
+        {% elif char_id in best_turn_waiting and not fight_refused %}...{% if char_id in best_turn_may_land_later %}<span class="compare-best-turn-later">{% blocktrans with damage=999 %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
+        {% else %}
+            {% with value=best_turn_by_char|get_item:char_id later=best_turn_later_by_char|get_item:char_id %}{% if value is None %}-{% else %}{{ value }}{% if later %}<span class="compare-best-turn-later">{% blocktrans with damage=later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}{% endif %}{% endwith %}
+        {% endif %}
+    </td>
+    {% endfor %}
+</tr>
+{% for row in fight_rows %}
+<tr class="solution-stat-summary-line compare-best-turn-row compare-fight-row" data-fight-row="{{ row.key }}"{% if row.waiting and not fight_refused %} aria-busy="true"{% endif %}>
+    <td class="solution-stat-summary-icon-cell"></td>
+    <td class="compare-spell-name-cell"><b>{{ row.label }}</b></td>
+    {% for char_id in char_ids_cols %}
+    <td align="center" class="solution-stat-summary-value-cell"{% if row.waiting and not fight_refused %} data-waiting{% endif %}>
+        {% if char_id == 'diff' %}
+            {% if row.waiting and fight_refused %}-{% else %}{% include "chardata/compare_difference.html" with diff=row.diff %}{% endif %}
+        {% else %}
+            {% with cell=row.cells|get_item:char_id %}{% if cell and row.waiting and fight_refused %}-{% elif cell %}{{ cell.text }}{% for detail in cell.details %}<span class="compare-best-turn-later">{{ detail }}</span>{% endfor %}{% else %}-{% endif %}{% endwith %}
+        {% endif %}
+    </td>
+    {% endfor %}
+</tr>
+{% endfor %}

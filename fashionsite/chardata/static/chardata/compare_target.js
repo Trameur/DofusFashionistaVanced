@@ -331,6 +331,16 @@
             closePicker(true);
         }
     });
+    document.addEventListener('mousedown', function (event) {
+        if (!root.contains(event.target)) {
+            closePicker(false);
+        }
+    });
+    root.addEventListener('focusout', function (event) {
+        if (event.relatedTarget && !root.contains(event.relatedTarget)) {
+            closePicker(false);
+        }
+    });
     if (field) {
         window.jQuery(field).on('change', function () {
             if (field.value === shownToken) {
@@ -340,16 +350,6 @@
                 nameChoice();
             } else {
                 showChoice('', '');
-            }
-        });
-        document.addEventListener('mousedown', function (event) {
-            if (!root.contains(event.target)) {
-                closePicker(false);
-            }
-        });
-        root.addEventListener('focusout', function (event) {
-            if (event.relatedTarget && !root.contains(event.relatedTarget)) {
-                closePicker(false);
             }
         });
         window.showMonsterChoice = function (token, label) {

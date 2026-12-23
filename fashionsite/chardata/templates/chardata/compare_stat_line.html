@@ -5,9 +5,9 @@
 <tr class="solution-stat-summary-line">
     <td class="solution-stat-summary-icon-cell">
         {% if resolved_icon %}
-            <img alt="" class="solution-stat-summary-icon" src="{% static resolved_icon %}">
+            <img alt="" class="solution-stat-summary-icon" loading="lazy" decoding="async" src="{% static resolved_icon %}">
         {% elif icon %}
-            <img alt="" class="solution-stat-summary-icon" src="{% static icon %}">
+            <img alt="" class="solution-stat-summary-icon" loading="lazy" decoding="async" src="{% static icon %}">
         {% endif %}
     </td>
     <th scope="row">

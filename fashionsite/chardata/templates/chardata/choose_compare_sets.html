@@ -6,8 +6,8 @@
 {% load static_s3 %}
 {% load version_url %}
 
-{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Choose sets to compare" %}{% endblock %}
-{% block meta_description %}{% trans "Compare Dofus builds side by side, stat by stat. Paste share links or add builds as you browse, and see exactly what you gain and lose." %}{% endblock %}
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Choose sets to compare" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endblock %}
+{% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% trans "Compare Dofus builds side by side, stat by stat. Paste share links or add builds as you browse, and see exactly what you gain and lose." %}{% endblock %}
 
 {% block main %}
 <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
@@ -60,7 +60,7 @@ var compareTooManyBuildsError = "{{ too_many_builds_error|escapejs }}";
 <div class="compare-link-div-outer">
 {% for i in 4|get_range %}
     <div class="compare-link-div">
-    {% trans "Link to build" %} <input class="pretty-input compare-link-input" id="compare-link-input-{{i}}"
+    <label for="compare-link-input-{{i}}">{% trans "Link to build" %}</label> <input class="pretty-input compare-link-input" id="compare-link-input-{{i}}"
     {% if i == 0 and char0 %} value="{{char0}}" {% endif %}
     {% if i == 1 and char1 %} value="{{char1}}" {% endif %}
     {% if i == 2 and char2 %} value="{{char2}}" {% endif %}

@@ -20,8 +20,11 @@ from collections import Counter
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, JsonResponse, Http404
 from django.shortcuts import get_object_or_404
-from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.template.loader import render_to_string
+from django.utils.translation import get_language, gettext as _
+from django.utils.translation import gettext_lazy as _lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 import json
 import jsonpickle
 import re
@@ -30,25 +33,32 @@ from urllib.parse import urlencode, urlparse
 from chardata.build_name import display_name
 from chardata.character_assets import asset_formats, asset_token
 from chardata.character_look import get_character_look, preview_box_for
-from chardata.defense_turn import heal_rounding
+from chardata.compare_fight import (STATE_NOTE, blank_difference, difference, fight_note, fight_rows,
+                                    turns_taken)
+from chardata.compare_fight_search import FightSearches
+from chardata.defense_turn import heal_rounding, may_assume_states
 from chardata.encoded_char_id import decode_char_id, encode_char_id
 from chardata.item_sources import acquisition_summary, attach_acquisition
+from chardata.middleware import looks_like_a_robot
 from chardata.models import BuildVote, Char, SolutionGeneration
 from chardata.model_wrappers import build_label
 from chardata.solution import get_solution
 from chardata.solution_history import get_generation_solution
 from chardata.solution_result import SolutionResult, evolve_result_item
 from chardata.solution_view import generate_link
+from chardata.solver_slots import TOO_MANY, SolverRefused, fight_turn
 from chardata.smart_build import VERSION_WEIGHT_TUNING
 from chardata.spell_buffs import (compute_full_buff_stats,
                                  get_damage_spells_for_version)
 from chardata.spell_combo import hp_share_hits_for_version
 from chardata.spell_modifiers import worn_spell_modifiers
-from chardata.spells_view import (_best_combo, _create_spell_web_digest,
+from chardata.spells_view import (_create_spell_web_digest,
                                   _create_weapon_web_digest,
-                                  _item_effects_note, _TARGET_REFUSED_NOTE,
-                                  target_version)
+                                  _item_effects_note, _protections_note,
+                                  _TARGET_REFUSED_NOTE, target_version)
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
+from chardata.turn_limits import PAGE_CPU_SECONDS, at_most
+from chardata.turn_requests import refused_json
 from chardata.url_language import SITE_URL
 from chardata.util import (set_response, get_char_possibly_encoded_or_raise, get_or_none,
                            HttpResponseText, char_belongs_to_user, get_char_id_possibly_encoded,
@@ -62,6 +72,8 @@ from fashionistapulp.structure import (get_structure,
 
 
 logger = logging.getLogger(__name__)
+
+TURNS_UNFINISHED = _lazy('Some of these turns could not be computed just now. Try again in a few minutes.')
 
 
 TYPE_ORDER = [
@@ -174,18 +186,99 @@ def _resolve_compare_build(request, char_str):
     return _CompareBuild(char.pk, char, solution, link, is_guest, char.link_shared)
 
 
-def compare_sets(request, sets_params):
-    game_version = getattr(request, 'game_version', 'dofus3')
-    char_strs = _process_parameters(sets_params)
-    
+def _compared_builds(request, sets_params):
+    """The builds of the address the viewer may see, a 404 under two of them."""
     chars = []
-    for char_str in char_strs:
+    for char_str in _process_parameters(sets_params):
         try:
             chars.append(_resolve_compare_build(request, char_str))
         except (Http404, PermissionDenied):
             continue
     if len(chars) < 2:
         raise Http404
+    return chars
+
+
+def _compared_columns(chars):
+    char_ids = [char.pk for char in chars]
+    return char_ids if len(char_ids) > 2 else char_ids + ['diff']
+
+
+def _fight_context(chars, game_version, target, target_refused, searches, refused=False):
+    """The best turn and the rows under it from what is known now, an answer still to be searched left blank, or given up with a sentence when the visitor is refused more searches."""
+    from chardata.duels import may_land_later
+    found = searches.of('turn')
+    before = searches.before('turn')
+    best_turns, best_turn_diff, best_turn_note = _best_turn_rows(chars, game_version, found, before, target)
+    if target_refused and target is None:
+        best_turn_note = ' '.join(part for part in (str(_TARGET_REFUSED_NOTE), best_turn_note) if part)
+    taken = {**searches.before('taken'), **searches.of('taken')}
+    if target is not None and target.kind != 'build':
+        taken = turns_taken(chars, game_version, target)
+    unsearched = searches.before('defense')
+    defended = {**unsearched, **searches.of('defense')}
+    waiting = [key for key, row in (('taken', 'taken'), ('win', 'win'), ('lose', 'taken'), ('defense', 'defense'))
+               if searches.waiting(row)]
+    rows = fight_rows(chars, searches.of('win'), taken, defended, waiting,
+                      later='taken' in waiting and may_land_later(target.source[0], game_version))
+    landing_later = [(found.get(build.id) or {}).get('later_total') or 0 for build in chars]
+    may_be_later = [build.id for build in chars if build.id in before and may_land_later(build.char, game_version)]
+    owed = bool(waiting or before)
+    asks_later = owed and not refused
+    note = fight_note(chars, rows, taken, best_turn_note, defended, _protections_note(
+        [build.solution for build in chars if defended.get(build.id)], game_version))
+    return {'best_turn_by_char': best_turns,
+            'best_turn_later_by_char': dict(zip([build.id for build in chars], landing_later)),
+            'best_turn_diff': best_turn_diff,
+            'best_turn_difference': (blank_difference(may_be_later or any(landing_later)) if before and not refused
+                                     else None if best_turn_diff is None
+                                     else difference(0, best_turn_diff, later=landing_later)),
+            'best_turn_note': best_turn_note,
+            'best_turn_waiting': list(before),
+            'best_turn_may_land_later': may_be_later,
+            'fight_rows': rows,
+            'fight_note': ('%s %s' % (note, TURNS_UNFINISHED)).strip() if refused and owed else note,
+            'fight_note_room': STATE_NOTE if asks_later and any(
+                may_assume_states(build.char.char_class, build.char.level, game_version)
+                for build in chars if build.id in unsearched) else '',
+            'fight_refused': refused,
+            'fight_waits': asks_later}
+
+
+@require_GET
+@never_cache
+def compare_turns(request, sets_params):
+    """{'rows', 'best_note', 'note', 'waiting'} the compare page puts in place of its blanks, to be asked again while waiting: one request stops at its CPU budget and a 429 finds the search place taken. A robot starts no search."""
+    game_version = getattr(request, 'game_version', 'dofus3')
+    if looks_like_a_robot(request):
+        return JsonResponse({'rows': '', 'best_note': '', 'note': '', 'waiting': False})
+    chars = _compared_builds(request, sets_params)
+    target, target_refused = _compare_target(request, game_version)
+    searches = FightSearches(chars, game_version, target)
+    if searches.missing:
+        try:
+            with fight_turn(request):
+                searches.run()
+        except SolverRefused as refused:
+            return refused_json(refused)
+        set_current_game_version(game_version)
+    context = _fight_context(chars, game_version, target, target_refused, searches)
+    context.update(char_ids_cols=_compared_columns(chars),
+                   best_turn_target=None if target is None else _named(target))
+    return JsonResponse({
+        'rows': render_to_string('chardata/compare_fight_rows.html', context).strip(),
+        'best_note': context['best_turn_note'],
+        'note': context['fight_note'],
+        'waiting': context['fight_waits']})
+
+
+def _named(target):
+    return {'name': target.label, 'token': target.token()}
+
+
+def compare_sets(request, sets_params):
+    game_version = getattr(request, 'game_version', 'dofus3')
+    chars = _compared_builds(request, sets_params)
     solutions = {}
     model_results = {}
     is_guest = {}
@@ -201,11 +294,8 @@ def compare_sets(request, sets_params):
         all_chars_are_shared = all_chars_are_shared and char.shareable
     
     char_ids = [char.pk for char in chars]
-    if len(char_ids) > 2:
-        char_ids_cols = char_ids
-    else:
-        char_ids_cols = char_ids + ['diff']
-    
+    char_ids_cols = _compared_columns(chars)
+
     compare_link_shared = None
     if all_chars_are_shared:
         compare_link_shared = _generate_share_compare_link(
@@ -237,20 +327,23 @@ def compare_sets(request, sets_params):
                                       .get(game_version, {})
                                       .get('zero_stats', ()))}
     target, target_refused = _compare_target(request, game_version)
-    best_turn_later = {}
-    best_turns, best_turn_diff, best_turn_note = _best_turn_rows(chars,
-                                                                 game_version, target,
-                                                                 later=best_turn_later)
-    params['best_turn_by_char'] = best_turns
-    params['best_turn_later_by_char'] = best_turn_later
-    params['best_turn_diff'] = best_turn_diff
-    params['best_turn_note'] = best_turn_note
     params['target_picker_version'] = target_version(game_version)
     if target is not None:
-        params['best_turn_target'] = {'name': target.label, 'token': target.token()}
-    elif target_refused:
-        params['best_turn_note'] = ' '.join(
-            part for part in (str(_TARGET_REFUSED_NOTE), best_turn_note) if part)
+        params['best_turn_target'] = _named(target)
+    searches = FightSearches(chars, game_version, target)
+    refused = looks_like_a_robot(request)
+    if searches.waiting('turn') and not refused:
+        try:
+            with fight_turn(request), at_most(PAGE_CPU_SECONDS):
+                searches.run_quick('turn')
+        except SolverRefused as no_place:
+            refused = no_place.reason == TOO_MANY
+        set_current_game_version(game_version)
+    params.update(_fight_context(chars, game_version, target, target_refused, searches, refused))
+    params['turns_unfinished'] = TURNS_UNFINISHED
+    if params['fight_waits']:
+        params['compare_turns_url'] = version_reverse(request, 'compare_turns', sets_params) + (
+            '?' + urlencode({'target': target.token()}) if target is not None else '')
     params.update(_build_spell_preview_context(request, chars, model_results))
     params['heal_rounding'] = heal_rounding(game_version) or ''
     
@@ -283,32 +376,12 @@ def _target_notes(combo):
             _('The spell rows below show raw damage, before any resistance.'))
 
 
-def _best_turn_rows(builds, game_version, target=None, later=None):
-    """The best-turn row, one value per set, a dash when it cannot be computed; every set on the same target when one is given.
-
-    A dict passed as later is filled with the damage each set lands on a later turn, which the value leaves out."""
-    valeurs = {}
-    combos = []
-    names = []
-    for build in builds:
-        try:
-            set_current_game_version(game_version)
-            if target is not None and target.kind == 'build':
-                from chardata.duels import turn_on
-                combo = turn_on(build.char, build.solution, game_version,
-                                note_without_buffs=False, target=target)
-            else:
-                combo = _best_combo(build.char, build.solution, game_version,
-                                    note_without_buffs=False, target=target)
-        except Exception:
-            logger.exception('best turn failed for compared build %s', build.id)
-            combo = None
-        valeurs[build.id] = combo['total'] if combo else None
-        if later is not None:
-            later[build.id] = (combo.get('later_total') or 0) if combo else 0
-        if combo:
-            combos.append(combo)
-            names.append(build.name)
+def _best_turn_rows(builds, game_version, found, before=None, target=None):
+    """({build id: its best turn}, None when it cannot be computed or is not known yet, the second set less the first, the note) of the turns found; before holds what is known of the turns to come, for the note alone."""
+    values = {build.id: found[build.id]['total'] if found.get(build.id) else None for build in builds}
+    told = {**(before or {}), **found}
+    combos = [told[build.id] for build in builds if told.get(build.id)]
+    names = [build.name for build in builds if told.get(build.id)]
     note = ''
     if combos:
         # Same notes as the spells page; no buff or level is picked here.
@@ -322,7 +395,7 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
         reach_notes = {combo.get('reach_note') or '' for combo in combos}
         reach_note = reach_notes.pop() if len(reach_notes) == 1 else ''
         effects_note = _item_effects_note(
-            [build.solution for build in builds if valeurs[build.id] is not None],
+            [build.solution for build in builds if told.get(build.id)],
             game_version)
         note = ' '.join(part for part in (reach_note,
                                           first_combo.get('buff_note'),
@@ -330,7 +403,8 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
                                           melee_note,
                                           effects_note,
                                           first_combo.get('crit_failure_note'),
-                                          *dict.fromkeys(combo.get('hand_note') for combo in combos))
+                                          *dict.fromkeys(combo.get('hand_note') for combo in combos),
+                                          *dict.fromkeys(combo.get('unfinished_note') for combo in combos))
                         if part)
         if target is not None:
             note = ' '.join(part for part in (note,) + _target_notes(
@@ -338,11 +412,10 @@ def _best_turn_rows(builds, game_version, target=None, later=None):
     # Diff is set 2 minus set 1, like the other tables
     diff = None
     if len(builds) == 2:
-        premier = valeurs.get(builds[0].id)
-        second = valeurs.get(builds[1].id)
-        if premier is not None and second is not None:
-            diff = second - premier
-    return valeurs, diff, note
+        first, second = (values[build.id] for build in builds)
+        if first is not None and second is not None:
+            diff = second - first
+    return values, diff, note
 
 
 def _build_spell_preview_context(request, chars, model_results):
@@ -371,15 +444,28 @@ def _build_spell_preview_context(request, chars, model_results):
         digest = _create_spell_web_digest(spell, game_version, hp_share=hp_share)
         compare_key = 'spell_%d' % len(spell_entries)
         digest['compare_key'] = compare_key
-        row = {
+        lands, digest['waits'] = _landing_and_waits(spell, digest)
+        rows = [{
             'key': compare_key,
+            'cell': compare_key,
+            'wait': None if lands else 0,
             'kind': 'spell',
             'name': digest['name'],
+            'label': '' if lands or len(digest['waits']) < 2 else digest['waits'][0],
             'image_url': digest['image_url'],
-        }
+        }]
+        rows.extend({
+            'key': compare_key,
+            'cell': '%s_wait_%d' % (compare_key, wait),
+            'wait': wait,
+            'kind': 'spell',
+            'name': '',
+            'label': label,
+            'image_url': '',
+        } for wait, label in enumerate(digest['waits']) if lands or wait)
         spell_entries.append({
             'value': spell.name,
-            'row': row,
+            'rows': rows,
             'digest': digest,
             'spell': spell,
             'hp_share': hp_share,
@@ -391,7 +477,7 @@ def _build_spell_preview_context(request, chars, model_results):
         entry for entry in spell_entries
         if not selected_spell_name or entry['value'] == selected_spell_name
     ]
-    spell_rows = [entry['row'] for entry in displayed_spell_entries]
+    spell_rows = [row for entry in displayed_spell_entries for row in entry['rows']]
     spell_digests = [entry['digest'] for entry in displayed_spell_entries]
 
     weapon_digests = {}
@@ -410,8 +496,11 @@ def _build_spell_preview_context(request, chars, model_results):
     if weapon_digests:
         rows.append({
             'key': 'weapon',
+            'cell': 'weapon',
+            'wait': None,
             'kind': 'weapon',
             'name': _('Weapon'),
+            'label': '',
             'image_url': '',
         })
     rows.extend(spell_rows)
@@ -436,7 +525,7 @@ def _build_spell_preview_context(request, chars, model_results):
             }] + [
                 {
                     'value': entry['value'],
-                    'label': entry['row']['name'],
+                    'label': entry['digest']['name'],
                     'selected': entry['value'] == selected_spell_name,
                 }
                 for entry in spell_entries
@@ -470,11 +559,36 @@ def _worn_spell_digests(chars, model_results, entries, game_version):
             digest = _create_spell_web_digest(entry['spell'], game_version,
                                               modifiers=modifiers,
                                               hp_share=entry['hp_share'])
-            digest['compare_key'] = entry['row']['key']
-            own[entry['row']['key']] = digest
+            digest['compare_key'] = entry['digest']['compare_key']
+            digest['waits'] = entry['digest']['waits']
+            own[digest['compare_key']] = digest
         if own:
             out[str(char.pk)] = own
     return out
+
+
+def _landing_and_waits(spell, digest):
+    """(does damage land with the cast itself, the labels of what waits for something else) of the faces the page scores for one cast."""
+    shares = digest['hp_share'] or {}
+    lands = any(line['counted'] for ranks in shares.values() for lines in ranks or () for line in lines)
+    labels = []
+    effects = spell.get_effects_digest()
+    late = digest['delayed']
+    crit_late = late if digest['delayed_crit'] is None else digest['delayed_crit']
+    scored = digest['scored']
+    for key, ranks, delayed in (('non_crit', effects.non_crit_dams, late), ('crit', effects.crit_dams, crit_late)):
+        for rank, rows in enumerate(ranks):
+            faces = None if scored is None else scored[key].get(str(rank), [])
+            for index, effect in enumerate(rows):
+                if (not _is_direct_damage_effect(effect) or not (effect.min_dam or effect.max_dam)
+                        or faces is not None and not any(index in face for face in faces)):
+                    continue
+                label = digest['conditional'].get(str(index)) or delayed.get(str(index))
+                if not label:
+                    lands = True
+                elif label not in labels:
+                    labels.append(label)
+    return lands or not labels, labels
 
 
 def _spell_has_direct_damage(spell):
@@ -752,12 +866,24 @@ def get_sharing_link(request, sets_params):
         request, char_ids, _compare_share_query_string(request)))
 
 
+def _shared_target_token(target):
+    """The token anyone may open, '' for no target and for a build its owner has not shared."""
+    if target is None or target.source is None:
+        return target.token() if target is not None else ''
+    char = target.source[0]
+    return 'bs%s' % encode_char_id(char.pk) if char.link_shared else ''
+
+
 def _compare_share_query_string(request):
     query = []
     for key in COMPARE_SHARE_QUERY_KEYS:
         value = (request.GET.get(key) or '').strip()
         if value:
             query.append((key, value))
+    target, _refused = _compare_target(request, getattr(request, 'game_version', 'dofus3'))
+    token = _shared_target_token(target)
+    if token:
+        query.append(('target', token))
     return urlencode(query)
 
 
@@ -812,7 +938,8 @@ def compare_set_search_proj_name(request):
 
 def _get_text_error_response(cause):
     # text/plain, printed with .text(), so nothing here is escaped for html
-    return HttpResponse('Error: %s' % cause,
+    colon = '\u00a0:' if get_language() == 'fr' else ':'
+    return HttpResponse('%s%s %s' % (_('Error'), colon, cause),
                         content_type='text/plain; charset=utf-8')
 
 
