@@ -378,17 +378,12 @@ class ThePagesTests(_AvecDesBuilds):
 
     def test_the_comparison_names_the_set_each_different_note_is_about(self):
         builds = [mock.Mock(id=index, solution=mock.Mock(item_list=[])) for index in (1, 2)]
-        notes = {}
         for build, name in zip(builds, ('First', 'Second')):
             build.name = name
 
-        def combo(char, *_args, **_kwargs):
-            return {'total': 1, 'melee_note': notes[char]}
-
         def note(*said):
-            notes.update(zip((build.char for build in builds), said))
-            with mock.patch.object(compare_sets_view, '_best_combo', combo):
-                return compare_sets_view._best_turn_rows(builds, 'dofus3')[2]
+            found = {build.id: {'total': 1, 'melee_note': each} for build, each in zip(builds, said)}
+            return compare_sets_view._best_turn_rows(builds, 'dofus3', found)[2]
         self.assertEqual('same', note('same', 'same'))
         self.assertEqual('one', note('', 'one'))
         self.assertEqual('First: one Second: two', note('one', 'two'))

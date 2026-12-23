@@ -6,6 +6,7 @@
 {% load version_url %}
 {% load stat_names %}
 
+{% block meta_robots %}noindex, follow{% endblock %}
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Spells Damage" %}{% endblock %}
 
 {% block main %}
@@ -35,7 +36,7 @@
 
     <div class="best-turns">
     {% if best_combo %}
-    <div id="best-combo" aria-live="polite"
+    <div id="best-combo"{% if best_combo.waiting %} class="is-waiting" aria-busy="true"{% endif %}
          data-combo-url="{% if encoded_char_id %}{% game_url 'best_combo_linked' encoded_char_id %}{% else %}{% game_url 'best_combo' char_id %}{% endif %}"
          data-damage-label="{% trans "damage" %}"
          data-ap-label="{% blocktrans with ap="__ap__" %}{{ ap }} AP{% endblocktrans %}"
@@ -93,9 +94,9 @@
          data-on-target="{% blocktrans with damage="__damage__" %}On target: {{ damage }}{% endblocktrans %}"
          data-on-target-later="{% blocktrans with damage="__damage__" later="__later__" %}On target: {{ damage }}, then {{ later }} later{% endblocktrans %}"{% endif %}>
         <span class="best-combo-busy" aria-hidden="true"></span>
-        <div class="best-combo-head">
+        <div class="best-combo-head" aria-live="polite" aria-atomic="true">
             <span class="best-combo-title">{% trans "Best combo this turn" %}</span>
-            <span class="best-combo-total">{{ best_combo.total }} {% trans "damage" %}</span>
+            <span class="best-combo-total">{% if not best_combo.waiting %}{{ best_combo.total }} {% trans "damage" %}{% endif %}</span>
             {% if target_version %}<span class="best-combo-raw" hidden></span>{% endif %}
         </div>
         {% if target_version %}
@@ -193,9 +194,10 @@
         {% endif %}
         <ol class="best-combo-casts">
             {% for cast in best_combo.casts %}
+            {% if best_combo.waiting %}<li><div class="best-combo-cast-line"><span class="best-combo-icon"></span>{% if forloop.first %}<span class="best-combo-name">{% trans "Loading..." %}</span>{% endif %}</div></li>{% else %}
             <li>
                 <div class="best-combo-cast-line">
-                    <img class="best-combo-icon" src="{{ cast.image_url }}" alt="{{ cast.name }}">
+                    <img class="best-combo-icon" src="{{ cast.image_url }}" alt="{{ cast.name }}" onerror="this.onerror=null;this.src='{% static 'chardata/QuestionMark-lighttheme.png' %}'">
                     <span class="best-combo-name">{{ cast.name }}</span>
                     {% if cast.limit_mark %}<span class="best-combo-limit-mark" title="{{ cast.limit_title }}">{{ cast.limit_mark }}</span>{% endif %}
                     <span class="best-combo-ap">{% blocktrans with ap=cast.ap %}{{ ap }} AP{% endblocktrans %}</span>
@@ -207,6 +209,7 @@
                 {% for taken_note in cast.taken_notes %}<div class="best-combo-cast-note">{{ taken_note }}</div>{% endfor %}
                 {% for hp_note in cast.hp_notes %}<div class="best-combo-cast-note">{{ hp_note }}</div>{% endfor %}
             </li>
+            {% endif %}
             {% endfor %}
         </ol>
         <div class="best-combo-later"{% if not best_combo.later %} hidden{% endif %}>
@@ -234,7 +237,7 @@
             </ul>
         </div>
         <label class="best-combo-pushback"{% if not best_combo.can_push %} hidden{% endif %}>
-            <input type="checkbox" id="best-combo-pushback"{% if best_combo.pushback %} checked{% endif %}>
+            <input type="checkbox" id="best-combo-pushback" autocomplete="off"{% if best_combo.pushback %} checked{% endif %}>
             <span>{% trans "Count pushback damage, assuming half of each push is stopped" %}</span>
         </label>
         {% if best_combo.start %}
@@ -251,7 +254,7 @@
         <div class="best-combo-states" data-version="{{ request.game_version }}">
             {% for state in best_combo.target_states %}
             <label class="best-combo-pushback best-combo-state">
-                <input type="checkbox" class="best-combo-state-box" value="{{ state.id }}"{% if state.checked %} checked{% endif %}>
+                <input type="checkbox" class="best-combo-state-box" autocomplete="off" value="{{ state.id }}"{% if state.checked %} checked{% endif %}>
                 <span>{{ state.label }}</span>
             </label>
             {% endfor %}
@@ -259,6 +262,7 @@
         {% endif %}
         <p class="best-combo-note">
             <span class="best-combo-ap-note">{% if best_combo.ap_given_back %}{% blocktrans count counter=best_combo.ap_given_back with used=best_combo.ap_used available=best_combo.ap_available back=best_combo.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_combo.ap_used available=best_combo.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>
+            <span class="best-combo-time-note">{{ best_combo.unfinished_note }}</span>
             <span class="best-combo-buff-note">{{ best_combo.buff_note }}</span>
             <span class="best-combo-rank-note">{{ best_combo.rank_note }}</span>
             <span class="best-combo-without-buffs-note">{{ best_combo.without_buffs_note }}</span>
@@ -294,32 +298,35 @@
     {% if encoded_char_id %}{% game_url 'best_defense_linked' encoded_char_id as best_defense_url %}{% else %}{% game_url 'best_defense' char_id as best_defense_url %}{% endif %}
     {% include "chardata/best_defense.html" %}
     </div>
+    <script src="{% static "chardata/spell_turns.js" %}"></script>
+    <script>
+        var TURN_UNFINISHED = '{% filter escapejs %}{% trans "This turn could not be computed just now. Try again in a few minutes." %}{% endfilter %}';
+    </script>
+    {% if best_combo.waiting or best_defense.waiting %}
+    <noscript><style>#best-combo.is-waiting, #best-defense.is-waiting{display:none}</style></noscript>
+    {% endif %}
     {% if best_defense.waiting %}
-    <noscript><style>#best-defense{display:none}</style></noscript>
     <script>
     (function() {
-        var place = document.getElementById('best-defense');
-        function fill(html) {
-            var below = document.getElementById('spell-buttons');
-            var top = below ? below.getBoundingClientRect().top : 0;
-            var height = place.offsetHeight;
-            place.outerHTML = html;
-            document.dispatchEvent(new Event('best-defense-filled'));
-            var panel = document.getElementById('best-defense');
-            if (panel && top > 0 && top < window.innerHeight && below.getBoundingClientRect().top < top) {
-                panel.style.minHeight = parseFloat(getComputedStyle(panel).height) + height - panel.offsetHeight + 'px';
-            }
+        function ask() {
+            askForTurn({
+                url: $('#best-defense').data('url'),
+                headers: {'X-Page-Language': '{{ LANGUAGE_CODE|escapejs }}'}
+            }, function(answer) {
+                fillTurnInPlace('best-defense', function() {
+                    document.getElementById('best-defense').outerHTML = answer.html;
+                    document.dispatchEvent(new Event('best-defense-filled'));
+                });
+            }, function() {
+                showTurnUnfinished($('#best-defense'), TURN_UNFINISHED);
+            });
         }
-        fetch(place.getAttribute('data-url'), {
-            credentials: 'same-origin',
-            headers: {'X-Page-Language': '{{ LANGUAGE_CODE|escapejs }}'}
-        }).then(function(response) {
-            return response.ok ? response.json() : {html: ''};
-        }).catch(function() {
-            return {html: ''};
-        }).then(function(answer) {
-            fill(answer.html);
-        });
+        // One search at a time on the host: the damage turn first
+        if ($('#best-combo').hasClass('is-waiting')) {
+            document.addEventListener('best-combo-settled', ask, {once: true});
+        } else {
+            ask();
+        }
     })();
     </script>
     {% endif %}
@@ -410,6 +417,9 @@
         NON_DAMAGE_ELEMENTS[element] = true;
     });
     var spellFallbackImg = "{% static 'chardata/QuestionMark-lighttheme.png' %}";
+    function drawMissingIcon() {
+        this.src = spellFallbackImg;
+    }
     var spells;
     var cells = {}
     var metaCells = {};
@@ -548,6 +558,10 @@
         var cooldown = rankValue(reference.cooldown, spell);
         if (cooldown) {
             parts.push('{% trans "Cooldown" %} ' + cooldown);
+        }
+        var duration = rankValue(reference.duration, spell);
+        if (duration) {
+            parts.push('{% trans "Duration" %} ' + duration);
         }
         var crit = rankValue(reference.crit, spell);
         if (crit > 0) {
@@ -724,8 +738,16 @@
             header.css('border-radius', '7px 7px 0 0');
             content.css('border-radius', '0 0 7px 7px');
         }
+        header.on('keydown', '.spell-fold', function(e) {
+            if (e.key == 'Enter' || e.key == ' ') {
+                e.preventDefault();
+                header.trigger('click');
+            }
+        });
         header.click(function() {
-            if (content.is(":visible")) {
+            var open = content.is(":visible");
+            header.find('.spell-fold').attr('aria-expanded', open ? 'false' : 'true');
+            if (open) {
                 content.slideUp(250, function() {
                     if (spell.is_linked && checkIfSpellToDisplay(linked_to)) {
                         if (spell.is_linked[0] == 1) {
@@ -763,11 +785,11 @@
         var inner_image_cell = $("<td></td>");
         line.append(inner_image_cell);
         var image_source = spell.image_url
-        inner_image_cell.append('<img class="spell-image" alt="" src="'+image_source+'" onerror="this.onerror=null;this.src=\''+spellFallbackImg+'\'"></img>');
+        inner_image_cell.append('<img class="spell-image" loading="lazy" alt="" src="'+image_source+'" onerror="this.onerror=null;this.src=\''+spellFallbackImg+'\'"></img>');
         var inner_title_cell = $("<td class='title-cell'></td>");
         line.append(inner_title_cell)
         
-        inner_title_cell.append("<b>"+spell.name+"</b>");
+        inner_title_cell.append('<b class="spell-fold" role="button" tabindex="0" aria-expanded="true">'+spell.name+"</b>");
         inner_title_cell.append("<br>");
 
         if (spell.type == 'weapon'){
@@ -869,7 +891,7 @@
             normalLabel: line_normal_label, header: header};
         header.append(createDots(spell));
         
-        if (isSpellBuff(spell)) {
+        if (canBeTicked(spell)) {
             header.append(createStack(spell));
         }
         
@@ -917,6 +939,9 @@
         var multiplier = 100 + Math.max(totalStats[mainStat], 0);
         if (!damageHit.heals) {
             multiplier += Math.max(power, 0);
+        }
+        if ((spell.type == 'weapon' || spell.type == 'weapon_non_mageable') && !damageHit.heals) {
+            baseValue = Math.floor(baseValue * (100 + (totalStats['base'] || 0)) / 100);
         }
         var multipliedDamage = Math.floor(baseValue * multiplier / 100.0);
         
@@ -1485,6 +1510,10 @@
             return ["<span class='fire'>-", POWER_SUFFIX + "</span>"];
         } else if (element == "buff_pow_weapon") {
             return ["+", "% {% trans 'Power' %} {% trans '(weapons)' %}"];
+        } else if (element == "buff_base_weapon") {
+            return ["+", "{% trans '% base damage of the weapon' %}"];
+        } else if (element == "buff_perweadam_weapon") {
+            return ["+", "{% trans '% Weapon Damage' %}"];
         } else if (element == "buff_pow_spell") {
             return ["+", "% {% trans 'Power' %} {% trans '(spells)' %}"];
         } else if (element == "buff_pow_nonglyph") {
@@ -1495,6 +1524,10 @@
             return ["+", "% {% trans 'Power' %} {% trans '(traps)' %}"];
         } else if (element == "buff_dam") {
             return ["+", " {% trans 'Damage' %}"];
+        } else if (element == "buff_neutdam") {
+            return ["+", " {% trans 'Neutral Damage' %}"];
+        } else if (element == "buff_earthdam") {
+            return ["+", " {% trans 'Earth Damage' %}"];
         } else if (element == "buff_ch") {
             return ["+", "% {% trans 'Critical Hits' %}"];
         } else if (element == "buff_cridam") {
@@ -1513,6 +1546,12 @@
             return ["+", " {% trans 'Wisdom' %}"];
         } else if (element == "buff_pshdam") {
             return ["+", " {% trans 'Pushback Damage' %}"];
+        } else if (element == "buff_perspedam") {
+            return ["+", "{% trans '% Spell Damage' %}"];
+        } else if (element == "buff_permedam") {
+            return ["+", "{% trans '% Melee Damage' %}"];
+        } else if (element == "buff_perrandam") {
+            return ["+", "{% trans '% Ranged Damage' %}"];
         } else if (element == "buff_heals") {
             return ["+", " {% trans 'Heals' %}"];
         } else if (element == "buff_final") {
@@ -1599,6 +1638,11 @@
         return isBuff;
     }
     
+    // A mastery of another weapon type than the worn one shows its numbers and raises nothing
+    function canBeTicked(spell) {
+        return !spell.idle && isSpellBuff(spell);
+    }
+
     function getBuffScaling(spell) {
         return spell.buff_scaling || null;
     }
@@ -1611,9 +1655,9 @@
         return scaling.stats[stat] || null;
     }
 
-    // The mean of a rolled critical damage, as the turn counts it.
+    // The mean of a rolled buff, as the turn counts it.
     function buffAmount(effect) {
-        return effect.element === 'buff_cridam' ? (effect.min_dam + effect.max_dam) / 2 : effect.max_dam;
+        return (effect.min_dam + effect.max_dam) / 2;
     }
 
     function calculateBuffValue(spell, statBuffed, buffStacks, effect) {
@@ -1692,7 +1736,7 @@
     }
 
     function createStack(spell) {
-        var select = $('<select class="select-stack"></select>')
+        var select = $('<select class="select-stack"></select>').attr('aria-label', spell.name);
         buffStackForSpell[spell.name] = select;
         select.append($('<option />').text("{% trans 'Off' %}").val('n' + 0));
         for (var i = 1; i <= spell.stacks; i++) {
@@ -1816,7 +1860,8 @@
     var LEVEL_TO_ELEMENT = ['N', 'E', 'F', 'W', 'A'];
     var LEVEL_TO_ELEMENT_STR = ['{% trans "N" %}', '{% trans "E" %}', '{% trans "F" %}', '{% trans "W" %}', '{% trans "A" %}'];
     function createDots(spell) {
-        var dotSection = $('<div class="all-circles"></div>');
+        var dotSection = $('<div class="all-circles" role="radiogroup"></div>').attr('aria-label', spell.name);
+        var dotWord = spell.type == 'weapon' ? '{{ _("Element")|escapejs }}' : '{{ _("Level")|escapejs }}';
         var textsOnDot;
         if (spell.type == 'spell') {
             textsOnDot = spell.level;
@@ -1828,6 +1873,8 @@
         $.each(textsOnDot, function(level, textOnDot) {
             var dot = createDot(level, textOnDot);
             dotSection.append(dot);
+            dot.attr({role: 'radio', tabindex: '-1', 'aria-checked': 'false',
+                      'aria-label': dotWord + ' ' + textOnDot});
 
             var levelCircle = dot.find('.level-circle');
             var levelNumber = dot.find('.level-number');
@@ -1842,18 +1889,22 @@
             // A rank the level does not allow is not offered; the server decides.
             if (isOutOfReach(spell, level)) {
                 dot.addClass('level-out-of-reach');
-                dot.attr('title', outOfReachTitle(spell, level));
+                dot.attr({title: outOfReachTitle(spell, level), 'aria-disabled': 'true'});
                 return;
+            }
+            if (!dotSection.find('[tabindex="0"]').length) {
+                dot.attr('tabindex', '0');
             }
 
             dot.click(function(e) {
                 e.stopPropagation();
-                $(this).parent().find('.circle-container').removeClass('selected-level');
-                $(this).addClass('selected-level');
+                $(this).parent().find('.circle-container').removeClass('selected-level')
+                    .attr({tabindex: '-1', 'aria-checked': 'false'});
+                $(this).addClass('selected-level').attr({tabindex: '0', 'aria-checked': 'true'});
                 spellLevel[spell.name] = level;
                 setCellContent(spell);
 
-                if (isSpellBuff(spell)) {
+                if (canBeTicked(spell)) {
                     recalculateBuffsForSpell(spell);
                 }
                 // Every rank change moves the turn, not just a buff's: the
@@ -1861,6 +1912,15 @@
                 // changed.
                 recalculateDamages();
             });
+        });
+        dotSection.on('keydown', '.circle-container', function(e) {
+            var step = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Enter: 0, ' ': 0}[e.key];
+            if (step === undefined) {
+                return;
+            }
+            e.preventDefault();
+            var open = dotSection.find('.circle-container:not(.level-out-of-reach)');
+            open.eq((open.index(this) + step) % open.length).trigger('focus').trigger('click');
         });
         
         return dotSection;
@@ -1995,18 +2055,35 @@
         if (comboRequest) {
             comboRequest.abort();
         }
-        var request = $.post(panel.data('combo-url'), payload);
-        comboRequest = request;
+        // A newer tick is about to ask when the timer runs: the panel is not settled
+        function settle() {
+            comboRequest = null;
+            if (!comboTimer) {
+                setComboBusy(false);
+            }
+            document.dispatchEvent(new Event('best-combo-settled'));
+        }
         setComboBusy(true);
-        request.always(function() {
-                // An aborted request is a newer one taking over, and a failed
-                // one leaves the last answer on screen: neither is a moment to
-                // pretend the panel is settled.
-                if (comboRequest === request && !comboTimer) {
-                    setComboBusy(false);
+        comboRequest = askForTurn({type: 'POST', url: panel.data('combo-url'), data: payload},
+            function(data) {
+                settle();
+                if (panel.hasClass('is-waiting')) {
+                    fillTurnInPlace('best-combo', function() {
+                        panel.removeClass('is-waiting');
+                        showCombo(panel, data);
+                    });
+                } else {
+                    showCombo(panel, data);
                 }
-            })
-            .done(function(data) {
+            }, function() {
+                settle();
+                comboPending = null;
+                showTurnUnfinished(panel, TURN_UNFINISHED);
+            });
+    }
+
+    function showCombo(panel, data) {
+                showTurnUnfinished(panel, '');
                 showSaved(data && data.their_turn && data.their_turn.saved);
                 if (!data || !data.best_combo) {
                     panel.hide();
@@ -2024,7 +2101,7 @@
                     var item = $("<li></li>");
                     var line = $("<div class='best-combo-cast-line'></div>")
                         .appendTo(item);
-                    $("<img class='best-combo-icon'>")
+                    $("<img class='best-combo-icon'>").one('error', drawMissingIcon)
                         .attr('src', cast.image_url).attr('alt', cast.name)
                         .appendTo(line);
                     $("<span class='best-combo-name'></span>").text(cast.name).appendTo(line);
@@ -2102,6 +2179,7 @@
                                 .replace('__available__', combo.ap_available)
                                 .replace('__back__', combo.ap_given_back));
                 // Both sentences come translated from the server and change with the state.
+                panel.find('.best-combo-time-note').text(combo.unfinished_note || '');
                 panel.find('.best-combo-buff-note').text(combo.buff_note || '');
                 panel.find('.best-combo-rank-note').text(combo.rank_note || '');
                 panel.find('.best-combo-without-buffs-note')
@@ -2116,7 +2194,6 @@
                 panel.find('.best-combo-hand-note').text(combo.hand_note || '');
                 showTargetMode(combo);
                 showTheirTurn(data.their_turn);
-            });
     }
 
     function getCsrfToken() {
@@ -2431,7 +2508,7 @@
         $.each(their.casts, function(i, cast) {
             var line = $("<div class='best-combo-cast-line'></div>");
             if (cast.image_url) {
-                $("<img class='best-combo-icon'>").attr('src', cast.image_url)
+                $("<img class='best-combo-icon'>").one('error', drawMissingIcon).attr('src', cast.image_url)
                     .attr('alt', cast.name).appendTo(line);
             }
             $("<span class='best-combo-name'></span>").text(cast.name).appendTo(line);
@@ -2864,6 +2941,17 @@
                 useCustom();
             }
         });
+        $(document).on('mousedown', function(event) {
+            if ($(event.target).closest('.best-combo-picker, .best-combo-target').length) {
+                return;
+            }
+            if (!picker.attr('hidden')) {
+                closePicker(false);
+            }
+            if (boostBox.length && !boostBox.attr('hidden')) {
+                closeBoosts(false);
+            }
+        });
         boostToggle.on('click', function() {
             if (boostBox.attr('hidden')) {
                 openBoosts();
@@ -3128,7 +3216,7 @@
     function fullyBuff() {
         buffsForSpell = {};
         $.each(spellDigests, function(i, spell) {
-            if (isSpellBuff(spell)) {
+            if (canBeTicked(spell)) {
                 var doubleBuffSlot = checkIfDoubleBuffSlot(spell);
                 spellLevel[spell.name] = decideLevel(spell);
                 setDot(spell);
@@ -3149,7 +3237,7 @@
     
     function removeAllBuffs() {
         $.each(spellDigests, function(i, spell) {
-            if (isSpellBuff(spell)) {
+            if (canBeTicked(spell)) {
                 buffState[spell.name] = "n0";
             }
             buffsForSpell = {};
@@ -3162,7 +3250,7 @@
         buffStackForSpell = {};
         $.each(spellDigests, function(i, spell) {
             spells[spell.name] = spell;
-            if (isSpellBuff(spell)) {
+            if (canBeTicked(spell)) {
                 buffState[spell.name] = 'n0';
             }
         });
@@ -3177,6 +3265,10 @@
         });
         recalculateDamages();
         markComboRendered();
+        if ($("#best-combo").hasClass('is-waiting')) {
+            comboPending = null;
+            refreshBestCombo();
+        }
         if (restoreTargetStates()) {
             refreshBestCombo();
         }

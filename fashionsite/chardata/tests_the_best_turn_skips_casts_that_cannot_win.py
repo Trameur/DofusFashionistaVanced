@@ -78,6 +78,19 @@ class TheTurnSearchStaysSmallTests(SimpleTestCase):
                 self.assertLess(calls['bounded'], 150000)
 
 
+    def test_no_class_falls_back_to_the_full_search_but_the_pandawa_of_touch(self):
+        """The bound gives up in silence when it fails, and only the time of a turn tells."""
+        unbounded = set()
+        for version in ('dofus3', 'beta', 'dofus2', 'touch', 'retro'):
+            set_current_game_version(version)
+            for char_class in _classes(version):
+                turn, calls = _searched(_stats(version), castable_spells(char_class, 200, version), 7,
+                                        game_version=version, caster_level=200)
+                if turn and turn[1] and not calls['bounded']:
+                    unbounded.add((version, char_class))
+        self.assertEqual({('touch', 'Pandawa')}, unbounded)
+
+
 class TheBoundGivesTheFullSearchAnswerTests(SimpleTestCase):
 
     def _both(self, *args, **kwargs):
@@ -127,13 +140,20 @@ class TheBoundGivesTheFullSearchAnswerTests(SimpleTestCase):
         self.assertGreater(calls['search'], 0)
 
     def test_a_stack_standing_below_zero_counts_casts_past_its_cap(self):
-        for ap, strikes in ((5, 2), (7, 3)):
-            with self.subTest(ap=ap):
-                turn = best_turn({'hp': 1000},
-                                 [_Cast('Rise', 1, hp=1500), _Cast('Strike', 2, share='10')],
-                                 ap, standing={'Rise': -2}, game_version='dofus3')
-                self.assertEqual((550.0 * strikes, [('Rise', 0.0)] + [('Strike', 550.0)] * strikes),
-                                 turn)
+        casts = [_Cast('Rise', 1, hp=1500), _Cast('Strike', 2, share='10')]
+        for ap, strikes in ((5, 1), (7, 2)):
+            for listed in (casts, casts[::-1]):
+                with self.subTest(ap=ap, first=listed[0].name):
+                    turn = best_turn({'hp': 1000}, listed, ap, standing={'Rise': -2}, game_version='dofus3')
+                    self.assertEqual((550.0 * strikes, [('Rise', 0.0)] * 3 + [('Strike', 550.0)] * strikes),
+                                     turn)
+
+    def test_one_cast_on_a_stack_standing_below_zero_gives_one_stack(self):
+        casts = [_Cast('Rise', 1, hp=1500), _Cast('Strike', 2, share='10')]
+        for listed in (casts, casts[::-1]):
+            with self.subTest(first=listed[0].name):
+                turn = best_turn({'hp': 1000}, listed, 3, standing={'Rise': -2}, game_version='dofus3')
+                self.assertEqual((250.0, [('Rise', 0.0), ('Strike', 250.0)]), turn)
 
     def test_a_fractional_debuff_stack_count_gives_the_whole_counts_turn(self):
         set_current_game_version('dofus3')

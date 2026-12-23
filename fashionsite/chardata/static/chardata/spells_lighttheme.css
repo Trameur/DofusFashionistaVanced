@@ -22,6 +22,12 @@
 .air {
     color: #007000;
 }
+.header-cell .fire {
+    color: #a80000;
+}
+.header-cell .air {
+    color: #005f00;
+}
 .earth, .small-text {
     color: #7E3517;
 }

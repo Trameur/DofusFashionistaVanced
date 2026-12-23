@@ -30,6 +30,15 @@
     position: relative;
     width: 100%;
 }
+html:not(.fm-modern, .fm-enhanced) .header-cell:has(.circle-container),
+html.fm-enhanced .header-cell:has(.circle-container),
+html:not(.fm-modern, .fm-enhanced) .header-cell:has(.select-stack),
+html.fm-enhanced .header-cell:has(.select-stack) {
+    padding-bottom: 28px;
+}
+.level-number {
+    white-space: nowrap;
+}
 
 
 .aggregate{
@@ -161,13 +170,34 @@
     overflow: hidden;
 }
 
-#best-defense.is-waiting :is(li, .best-combo-later, .best-combo-conditional, .best-combo-note) {
+:is(#best-combo, #best-defense).is-waiting :is(li, .best-combo-later, .best-combo-conditional, .best-combo-note, .best-defense-items) {
     visibility: hidden;
 }
 
-#best-defense.is-waiting .best-combo-casts li:first-child {
+:is(#best-combo, #best-defense).is-waiting:not(.is-unfinished) .best-combo-casts li:first-child {
     visibility: visible;
     opacity: .75;
+}
+
+.is-unfinished > :is(.best-combo-casts, .best-combo-note) {
+    position: relative;
+}
+
+.is-unfinished > .best-combo-note > span {
+    visibility: hidden;
+}
+
+:is(#best-combo, #best-defense).is-unfinished .best-combo-unfinished {
+    visibility: visible;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border: 0;
+}
+
+#best-combo.is-unfinished:not(.is-waiting) :is(.best-combo-total, .best-combo-casts) {
+    opacity: .4;
 }
 
 .best-combo-head {
@@ -326,6 +356,7 @@
     padding: 2px 0;
 }
 
+#best-defense :is(.best-combo-later-rows, .best-combo-conditional-rows) .best-combo-damage,
 .best-combo-damage.best-defense-amount {
     width: auto;
     white-space: nowrap;
@@ -411,6 +442,46 @@
     opacity: .75;
 }
 
+.best-defense-items {
+    font-size: .85em;
+    opacity: .75;
+}
+
+.best-defense-items[open] {
+    opacity: 1;
+}
+
+.best-defense-items > summary {
+    cursor: pointer;
+    min-height: 24px;
+}
+
+.best-defense-items > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.best-defense-items > dl {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2px 12px;
+    margin: 4px 0 0 0;
+}
+
+.best-defense-items dt {
+    grid-column: 1;
+    font-weight: normal;
+}
+
+.best-defense-items dd {
+    grid-column: 2;
+    margin: 0;
+}
+
+.best-defense-items > p {
+    margin: 6px 0 0 0;
+}
+
 #best-combo [hidden] {
     display: none !important;
 }
@@ -490,11 +561,33 @@
 }
 
 .best-combo-picker {
-    margin: 0 0 8px 0;
+    position: absolute;
+    z-index: 30;
+    left: 14px;
+    right: 14px;
     padding: 6px 8px 8px 8px;
     border: 1px solid currentColor;
     border-radius: 6px;
     font-size: .9em;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+#best-combo:has(.best-combo-picker:not([hidden])) {
+    overflow: visible;
+}
+
+html.fm-dark .best-combo-picker {
+    background: #2b2b2b;
+    color: #eee;
+}
+
+html.fm-modern .best-combo-picker,
+html.fm-enhanced .best-combo-picker {
+    background: var(--fm-surface);
+    color: var(--fm-text);
+    border-color: var(--fm-border-strong, var(--fm-border));
 }
 
 .best-combo-picker-tabs {
@@ -933,4 +1026,11 @@
     font-size: 11px;
     margin-left: 4px;
     cursor: help;
+}
+
+.circle-container:focus-visible,
+.spell-fold:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    border-radius: 4px;
 }

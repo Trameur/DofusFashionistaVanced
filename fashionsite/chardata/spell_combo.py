@@ -27,14 +27,13 @@ from functools import lru_cache
 from operator import itemgetter
 
 from django.conf import settings
-from django.core.cache import caches
 
 from fashionistapulp.combat.mitigation import expected_hit, needs_every_roll
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.dofus_constants import (AIR, DAMAGE_TYPE_TO_MAIN_STAT, EARTH, FIRE, NEUTRAL,
                                              BaseDamage, NON_ELEMENTAL_HIT_TYPES, WATER,
                                              DamageDigest, Effects, EffectsDigest, Range,
-                                             Spell, calculate_damage, get_stat_maximum)
+                                             Spell, WEAPON_BASE_BOOST, calculate_damage, get_stat_maximum)
 from fashionistapulp.game_versions import main_game
 from fashionistapulp.structure import get_current_game_version
 
@@ -48,12 +47,13 @@ from chardata.pushback import pushback_damage
 from chardata.removal_marks import (MARK, counters_fed_by, fed_counters, marked_next, read_marks, set_off,
                                     set_off_by_cast, without_idle_removals)
 from chardata.spell_buffs import (_buff_amount, _buff_share, _buff_value, _decide_spell_level,
-                                  get_damage_spells_for_version, touch_spell_module)
+                                  get_damage_spells_for_version, retro_spell_module, touch_spell_module)
 from chardata.spell_modifiers import (SpellModifier, base_damage_bonus,
                                       bonus_stats, modified_cast, modified_range, raised_row)
 from chardata.spell_variants import variant_of
-from chardata.turn_reach import (HIT_REACH, MIN_DISTANCE, MIXED, dealt_at_reach, range_of,
-                                 received_at_reach, weapon_resisted, within_reach, without_reach)
+from chardata.turn_limits import UnfinishedTurn, checkpoint, kept_answer
+from chardata.turn_reach import (DEALT_AT, HIT_REACH, MIN_DISTANCE, MIXED, dealt_at_reach,
+                                 range_of, received_at_reach, weapon_resisted, within_reach, without_reach)
 
 MAX_CASTS = 8
 CEILING_SCORES = 4096
@@ -131,6 +131,20 @@ PLACED_LABEL = re.compile(
     r'^((?:Trap|Glyph|Bomb) (?:damage|heals))(?: - (.+))?$')
 # Must match COUNTER_LABEL in itemscraper/generate_damage_spells.py
 COUNTER_LABEL = re.compile(r'^Counter \d+[=<>]\d+(?: - .+)?$')
+# What the generator names a group the caster lands in a given state
+STATE_LABEL = re.compile(r'^State !?\d+(,!?\d+)*$')
+# The best-element hit a caster in that state lands in place of the plain one
+HELD_STATE_LABEL = re.compile(r'^State (\d+) - %s$' % BEST_ELEMENT_LABEL)
+
+
+def _groups_headed(aggregates, head):
+    """The groups under this label, a held state's with its unnamed element faces."""
+    kept, inside = [], False
+    for label, indices in aggregates or []:
+        inside = label == head or inside and not label and bool(HELD_STATE_LABEL.match(head))
+        if inside:
+            kept.append((label, indices))
+    return kept
 
 
 def _draw_is_random(aggregates):
@@ -145,6 +159,9 @@ def element_runs(aggregates, effects):
                   if not all(index < len(effects)
                              and effects[index].element.startswith('buff')
                              for index in indices)]
+    if len(aggregates) > 1 and aggregates[0][0] == BEST_ELEMENT_LABEL and STATE_LABEL.match(aggregates[-1][0] or ''):
+        # All the rows of the other state land together, in place of the run
+        aggregates = aggregates[:-1]
     if len(aggregates) < 2:
         return []
     runs = []
@@ -393,13 +410,37 @@ class WeaponCastable(object):
         return {}
 
 
+# Stat each weapon only buff row raises: Weapon Skill's Power, the Retro masteries, the Touch Weapon Skill
+WEAPON_ONLY_BOOSTS = {'pow': 'powweap', 'base': WEAPON_BASE_BOOST, 'perweadam': 'perweadam'}
+
+
+def boosts_the_weapon(spell, weapon):
+    """Whether a weapon mastery raises the worn weapon, a WeaponCastable or None."""
+    if weapon is None:
+        return False
+    wanted = spell.weapon_boost['type']
+    return wanted is None or wanted == getattr(weapon.weapon, 'weapon_type', None)
+
+
+def weapon_boosts(game_version, weapon):
+    """The masteries any class casts that raise the worn weapon."""
+    return [spell for spell in get_damage_spells_for_version(game_version).get('default', [])
+            if getattr(spell, 'weapon_boost', None) and boosts_the_weapon(spell, weapon)]
+
+
+def without_idle_masteries(buff_state, game_version, weapon):
+    """The ticked buffs, less the masteries that do not raise the worn weapon."""
+    idle = {spell.name for spell in get_damage_spells_for_version(game_version).get('default', [])
+            if getattr(spell, 'weapon_boost', None) and not boosts_the_weapon(spell, weapon)}
+    return {name: value for name, value in (buff_state or {}).items() if name not in idle}
+
+
 def buff_stat_of(effect):
     """The stat a buff row raises, None for the glyph and trap buffs a turn skips."""
     parts = effect.element.split('_')
     stat = parts[1]
     if len(parts) > 2:
-        # Weapon Skill's Power is weapon only
-        return 'powweap' if parts[2] == 'weapon' and stat == 'pow' else None
+        return WEAPON_ONLY_BOOSTS.get(stat) if parts[2] == 'weapon' else None
     return 'pow' if stat == 'depow' else stat
 
 
@@ -434,8 +475,7 @@ class Castable(object):
                                     if not set(indices) <= off])
         if group is not None:
             digest = EffectsDigest(digest.non_crit_dams, digest.crit_dams,
-                                   [(label, indices) for label, indices in digest.aggregates or []
-                                    if label == group])
+                                   _groups_headed(digest.aggregates, group))
         rows = digest.crit_dams if crit else digest.non_crit_dams
         self.effects = rows[level_index] if level_index < len(rows) else []
         self.every_buff = [effect for index, effect in enumerate(self.effects)
@@ -472,6 +512,8 @@ class Castable(object):
                 groups = _landed_faces(digest, effects, unread)
             else:
                 together.append(True)
+            if groups and group is not None and not any(face & set(group) for face in groups):
+                groups = [set(group)]
             worst = worst_element_faces(digest.aggregates, effects)
             if worst and groups is not None:
                 chosen = [set()] if groups == worst else groups
@@ -656,6 +698,66 @@ def state_buffs_for_version(game_version):
     if main_game(game_version) != 'touch':
         return {}
     return touch_spell_module(game_version).TOUCH_STATE_BUFFS
+
+
+def without_rows_of_unknown_states(spell, char_level):
+    """The spell without the rows counted in a state whose spell a character of this level does not know yet."""
+    assumed = getattr(spell, 'assumed_states', None) or {}
+    early = {state for state, held in assumed.items() if char_level < held['from_level']}
+    if not early:
+        return spell
+    cut = {row for state in early for row in assumed[state]['rows']}
+    out, effects = copy.copy(spell), copy.copy(spell.effects)
+    for rows in ('non_crit_ranges', 'crit_ranges', 'elements', 'crit_elements', 'steals', 'heals'):
+        found = getattr(effects, rows)
+        if found:
+            setattr(effects, rows, [entry for row, entry in enumerate(found) if row not in cut])
+    out.effects, out.digest = effects, None
+    out.assumed_states = {state: held for state, held in assumed.items() if state not in early}
+    return out
+
+
+def assumed_states_relied_on(castable, last):
+    """The assumed states a cast is counted in; a buff on the last cast of the turn relies on none."""
+    if not castable.is_spell:
+        return []
+    elements = castable.spell.effects.elements
+    return [relied_on for relied_on in (getattr(castable.spell, 'assumed_states', None) or {}).values()
+            if not (last and all(str(elements[row]).startswith('buff_') for row in relied_on['rows']))]
+
+
+def raised_by_assumed_states(stats, spells, char_level, game_version, reach):
+    """The stats with what the spells the casts are counted under lend the caster at this reach, the same stats when they lend nothing; the Touch client adds % melee or % ranged to % spell and % weapon damage."""
+    if main_game(game_version) != 'touch':
+        return stats
+    boosts = touch_spell_module(game_version).TOUCH_ASSUMED_STATE_BOOSTS
+    lent = {}
+    for spell_id in {relied_on['spell_id'] for castable in spells
+                     for relied_on in assumed_states_relied_on(castable, False)} & set(boosts):
+        ranks = [index for index, level in enumerate(boosts[spell_id]['levels_req']) if level <= char_level]
+        for stat, values in boosts[spell_id]['lends'].items():
+            if not ranks or stat in DEALT_AT.values() and DEALT_AT.get(reach) != stat:
+                continue
+            for raised in ('perspedam', 'perweadam') if stat in DEALT_AT.values() else (stat,):
+                lent[raised] = lent.get(raised, 0) + values[ranks[-1]]
+    return dict(stats, **{stat: (stats.get(stat) or 0) + value for stat, value in lent.items()}) if lent else stats
+
+
+def relies_on_assumed_states(spells, order):
+    """Whether a cast of the turn is counted under a spell already cast."""
+    by_name = {castable.name: castable for castable in spells}
+    return any(assumed_states_relied_on(by_name[name], index + 1 == len(order))
+               for index, (name, _damage) in enumerate(order))
+
+
+def state_casts_for_version(game_version):
+    """{class: [entry]} the casts that land nothing and put on the caster, or take off it, a state its other spells ask for."""
+    if main_game(game_version) == 'dofus2':
+        from fashionistapulp.dofus_constants_dofus2 import STATE_CASTS
+        return STATE_CASTS
+    if main_game(game_version) != 'retro':
+        return {}
+    return retro_spell_module(game_version).RETRO_STATE_CASTS
 
 
 def forbidden_states(castable, game_version):
@@ -1078,6 +1180,8 @@ def boostable_stats(game_version):
         raised = set()
         for spells in get_damage_spells_for_version(game_version).values():
             for spell in spells:
+                if getattr(spell, 'weapon_boost', None):
+                    continue
                 digest = spell.get_effects_digest()
                 for rows in (digest.non_crit_dams, digest.crit_dams):
                     for effects in rows:
@@ -1124,7 +1228,7 @@ def _ticked_buffs(char_class, char_level, game_version, buff_state):
             continue
         if not stacks or char_level < spell.level_req[0]:
             continue
-        yield spell, stacks, crit
+        yield without_rows_of_unknown_states(spell, char_level), stacks, crit
 
 
 def _chosen_level(levels, spell, char_level):
@@ -1350,7 +1454,7 @@ def counter_moves_for_version(game_version):
     return _COUNTER_MOVES_CACHE[game_version]
 
 
-# Marks in a turn's caster states the value of the class's gauge
+# Marks in a turn's caster states the value of the class's gauge: life left, Rage, or for a Pandawa 0 Sober, 1 Drunk, 2 Sober after being Drunk this turn
 GAUGE = 'gauge'
 FULL_LIFE = 100
 # Life left of a caster in the last Suffering level, which starts at 0
@@ -1358,7 +1462,7 @@ LAST_LIFE = 5
 
 
 def caster_gauge(game_version, char_class):
-    """The CASTER_GAUGES entry of a class whose hits read its own life or Rage, else None."""
+    """The CASTER_GAUGES entry of a class whose hits read its own life, Rage or drunkenness, else None."""
     if game_version == 'beta':
         from fashionistapulp import dofus_constants_beta as constants
     elif game_version == 'dofus3':
@@ -1381,12 +1485,14 @@ def turn_tables(game_version, char_class):
 
 
 def starting_values(game_version, char_class):
-    """The values a turn can be asked to start from, the default one first: % of life left, every other Suffering level at its lowest, or Rage, the beast form last."""
+    """The values a turn can be asked to start from, the default one first: % of life left, every other Suffering level at its lowest, or Rage, the beast form last, or Sober then Drunk."""
     gauge = caster_gauge(game_version, char_class)
     if gauge is None:
         return []
     if gauge['reads'] == 'life':
         return [least or LAST_LIFE for least, _final in gauge['final'][::2]]
+    if gauge['reads'] == 'drink':
+        return [0, 1]
     return list(range(len(gauge['states'])))
 
 
@@ -1446,7 +1552,8 @@ def _listed_casts(table, known):
     return [Spell(entry['name'], entry['levels'],
                   Effects([[str(value) for value in entry['perspedam']]], None, ['buff_perspedam'])
                   if 'perspedam' in entry else Effects([], None, []),
-                  casting=entry['casting'], spell_id=entry['spell_id'])
+                  casting=entry['casting'], spell_id=entry['spell_id'],
+                  caster_states=entry.get('caster_states'))
             for entry in table['casts'] if entry['spell_id'] not in known]
 
 
@@ -1474,14 +1581,41 @@ def _read_gauge(castable, table, shared, level_index, view_of):
     labels = [label for label, _indices in castable.spell.get_effects_digest().aggregates or []]
     faces = [(label, [(part.startswith('!'), int(part.strip('!')))
                       for part in label[len('State '):].split(',')])
-             for label in labels if re.match(r'^State !?\d+(,!?\d+)*$', label)]
+             for label in labels if STATE_LABEL.match(label)]
     if faces:
         castable.gauge_views = {}
         for value, states in enumerate(table['states']):
             label = next((label for label, gates in faces
                           if all((state in states) != without for without, state in gates)), None)
-            if label is not None and label != faces[0][0]:
+            if label is not None and label != labels[0]:
                 castable.gauge_views[value] = view_of(label)
+
+
+def _ap_by_gauge(castables, table, start, level_index_of):
+    """Gives the casts moving the gauge their AP as ap_steps, the place of the starting value first."""
+    values = sorted(range(len(table['states'])), key=lambda value: value != start)
+    for castable in castables:
+        moved = getattr(castable, 'gauge_steps', None)
+        if moved is None:
+            continue
+        given = table['gives_ap'].get(castable.spell_id)
+        castable.ap_steps = tuple(
+            (given[level_index_of[castable.spell_id]][value] if given else 0, values.index(moved[value]), False)
+            for value in values)
+
+
+def _push_by_drink(castable, states):
+    """Gives each face of a push asking for a caster state its cells: none at the values without that state."""
+    views = dict(getattr(castable, 'gauge_views', None) or {})
+    wanted, castable.push_needs_state = castable.push_needs_state, None
+    for value, held in enumerate(states):
+        if value not in views:
+            views[value] = copy.copy(castable)
+        views[value].push_needs_state = None
+        views[value].push_cells = castable.push_cells if wanted in held else 0
+    for view in views.values():
+        view.gauge_views = None
+    castable.gauge_views = views
 
 
 _AP_BACK_CACHE = {}
@@ -1518,7 +1652,86 @@ def lands_nothing(castable, bare=False):
 
 
 def _pays_in_ap_alone(castable):
-    return lands_nothing(castable) and not getattr(castable, 'state_buffs', None)
+    return lands_nothing(castable) and not _moves_a_state_that_matters(castable)
+
+
+def _moves_a_state_that_matters(castable):
+    return bool(getattr(castable, 'state_buffs', None) or getattr(castable, 'opens_casts', False)
+                or getattr(castable, 'gauge_steps', None))
+
+
+def mark_state_swaps(castables, standing):
+    """The castables a standing boost's state lets be cast; a cast swapping one state for another opens_casts when it lets one of them be cast."""
+    held = {castable: castable.gives_states for castable in castables
+            if castable.takes_states and castable.every_buff and (standing or {}).get(castable.name)}
+    if len(set(held.values())) == 1:
+        kept = next(iter(held.values())) & frozenset().union(*(castable.takes_states for castable in castables))
+        castables = [castable for castable in castables if castable in held
+                     or not (castable.forbids_states | castable.takes_states) & kept]
+    for castable in castables:
+        takes, gives = castable.takes_states, castable.gives_states
+        castable.opens_casts = bool(takes and gives) and any(
+            (gives & other.needs_states or takes & other.forbids_states or gives & held_states_read((other,)))
+            and not gives & other.forbids_states for other in castables)
+    return castables
+
+
+def held_states_read(castables):
+    """The caster states a cast lands another hit in."""
+    return frozenset().union(*(getattr(castable, 'held_views', None) or () for castable in castables))
+
+
+@lru_cache(maxsize=None)
+def has_held_state_hits(game_version, char_class):
+    return any(HELD_STATE_LABEL.match(label or '')
+               for spell in get_damage_spells_for_version(game_version).get(char_class) or ()
+               for label, _indices in spell.get_effects_digest().aggregates or ())
+
+
+def held_states_by_cast(spells, order):
+    """The states held_states_read names the caster holds at each cast: the last cast moving one tells it, the turn beginning in one a cast of these needs."""
+    by_name = {spell.name: spell for spell in spells}
+    casts = [by_name.get(name) for name, _damage in order]
+    out = [set() for _cast in casts]
+    for state in held_states_read(spells):
+        first = next((place for place, cast in enumerate(casts)
+                      if state in getattr(cast, 'gives_states', ()) or state in getattr(cast, 'takes_states', ())),
+                     len(casts))
+        held = (any(state in getattr(spell, 'needs_states', ()) for spell in spells)
+                and not any(state in getattr(cast, 'forbids_states', ()) for cast in casts[:first + 1]))
+        for place, cast in enumerate(casts):
+            if held:
+                out[place].add(state)
+            held = (held and state not in getattr(cast, 'takes_states', ())
+                    or state in getattr(cast, 'gives_states', ()))
+    return out
+
+
+def as_held(castable, states):
+    """The cast as it lands with its caster in these states."""
+    views = getattr(castable, 'held_views', None) or {}
+    return next((view for state, view in views.items() if state in states), castable)
+
+
+def states_apart(needs, forbids):
+    """The pairs of states no turn needs at once: a cast in each is barred by the other."""
+    found = {frozenset((mine, other)) for needed, barred in zip(needs, forbids)
+             for mine in needed for other in barred
+             if any(other in others and mine in against for others, against in zip(needs, forbids))}
+    return [pair for pair in found if not any(pair <= needed for needed in needs)]
+
+
+def boosts_ended(spells):
+    """{index: indices of the casts whose boost it ends}: it takes off the state they put on in place of its own."""
+    ended = {}
+    for index, spell in enumerate(spells):
+        others = frozenset(
+            other for other, found in enumerate(spells)
+            if found.buffs and getattr(found, 'takes_states', None)
+            and getattr(spell, 'takes_states', frozenset()) & found.gives_states)
+        if others:
+            ended[index] = others
+    return ended
 
 
 def _reached_places(castables):
@@ -1583,7 +1796,7 @@ def _leads_nowhere(castables):
     out = []
     for castable in castables:
         steps = getattr(castable, 'ap_steps', None)
-        if steps and lands_nothing(castable, True) and not getattr(castable, 'state_buffs', None):
+        if steps and lands_nothing(castable, True) and not _moves_a_state_that_matters(castable):
             castable.idle_places = frozenset(
                 place for place, (gained, after, bare) in enumerate(steps)
                 if gained <= castable.cost and after in under[place]
@@ -1610,7 +1823,8 @@ def settle_ap_back(castables):
         paid = float('inf') if hanging else 0
         for castable in stepping:
             gains = [gained for gained, _after, _bare in before[id(castable)]]
-            if any(gained > 0 and (gained > castable.cost or not lands_nothing(castable, bare))
+            if any(gained > 0 and (gained > castable.cost or not lands_nothing(castable, bare)
+                                   or _moves_a_state_that_matters(castable))
                    for gained, _after, bare in before[id(castable)]):
                 paid += (max(gains) - min(gains)) * (castable.limit or MAX_CASTS)
         idle = {id(castable) for castable in stepping if _pays_in_ap_alone(castable)
@@ -1632,9 +1846,22 @@ def settle_ap_back(castables):
     return castables
 
 
+def under_their_own_names(given, spells):
+    """The given Spells, one that bears the name of a spell of the class told apart by its id: a turn knows its casts by name."""
+    taken = {spell.name for spell in spells}
+    out = []
+    for spell in given:
+        if spell.name in taken:
+            spell = copy.copy(spell)
+            spell.name = '%s (%d)' % (spell.name, spell.spell_id)
+        taken.add(spell.name)
+        out.append(spell)
+    return out
+
+
 def castable_spells(char_class, char_level, game_version, crit=False,
-                    levels=None, modifiers=None, start=None, standing=None):
-    """Class spells only; `levels` is {spell name: rank index}, `modifiers`
+                    levels=None, modifiers=None, start=None, standing=None, weapon=None, given=()):
+    """Class spells, the masteries of the worn `weapon` when one is given and the `given` Spells of the worn pieces; `levels` is {spell name: rank index}, `modifiers`
     {spell id: [SpellModifier]} from the worn items, `start` one of starting_values, `standing`
     {spell name: stacks} of the buffs already in the stats."""
     from chardata.spell_reference import (_rank_of, push_info, pushing_spell_ids,
@@ -1643,7 +1870,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                                           target_state_push)
     by_class = get_damage_spells_for_version(game_version)
     pushing = pushing_spell_ids(game_version)
-    spells = by_class.get(char_class, [])
+    spells = by_class.get(char_class, []) + weapon_boosts(game_version, weapon)
     summon_only = summon_only_spells(game_version)
     taken_by_id = {entry['spell_id']: entry for entry in
                    damage_taken_for_version(game_version).get(char_class, [])}
@@ -1671,19 +1898,25 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                      casting=entry['casting'], spell_id=entry['spell_id'],
                      caster_states=entry.get('caster_states'))
                for entry in giving['spells'] if entry['spell_id'] not in known]
+    state_casts = state_casts_for_version(game_version).get(char_class, [])
+    spells += [Spell(entry['name'], entry['levels'], Effects([], None, []),
+                     casting=entry['casting'], spell_id=entry['spell_id'],
+                     caster_states=entry['caster_states']) for entry in state_casts]
     gauge = caster_gauge(game_version, char_class)
     if gauge:
         known |= {spell.spell_id for spell in spells}
         spells += _listed_casts(gauge, known)
         values = starting_values(game_version, char_class)
         shared = {'class': char_class, 'reads': gauge['reads'], 'start': start if start in values else values[0],
-                  'final': gauge['final'], 'weapon_bars': gauge.get('weapon_bars') or []}
+                  'final': gauge['final'], 'weapon_bars': gauge.get('weapon_bars') or [],
+                  'values': len(gauge['states']) if 'states' in gauge else FULL_LIFE + 1}
     marks, hands, elements = turn_tables(game_version, char_class)
     if marks:
         known |= {spell.spell_id for spell in spells}
         spells += _listed_casts(marks, known)
     moving = {entry['spell_id'] for table in (gauge, marks) if table for entry in table['casts']}
     moving |= set((marks or {}).get('marks') or ())
+    moving |= {entry['spell_id'] for entry in state_casts}
 
     def processed(spell, level_index, counter_value=None, group=None):
         castable = Castable(spell, level_index, crit, counter_value, group)
@@ -1695,7 +1928,9 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                                           spell.level_req, level_index)
         return castable
 
+    spells += under_their_own_names(given, spells)
     out = []
+    ranks = {}
     for spell in spells:
         if not spell.casting or char_level < spell.level_req[0]:
             continue
@@ -1707,7 +1942,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                 raise ValueError('spell %s reads two counters' % spell.spell_id)
             spell = copy.copy(spell)
             spell.counter = read_on
-        level_index = _chosen_level(levels, spell, char_level)
+        spell = without_rows_of_unknown_states(spell, char_level)
+        level_index = ranks[spell.spell_id] = _chosen_level(levels, spell, char_level)
         castable = processed(spell, level_index)
         lands = bool(castable.hits or castable.lands_on_a_critical_only or castable.buffs
                      or castable.taken or castable.counter_moves)
@@ -1728,10 +1964,10 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         castable.strips_pushback_resist = strips_pushback_resist(
             game_version, spell.spell_id, level_index)
         entry = reference.get(spell.spell_id) or {}
-        span = _rank_of(entry, 'range', level_index)
+        span = _rank_of(entry, 'range', level_index) or getattr(spell, 'cast_range', None)
         if span:
             low, castable.reach = modified_range(span, castable.modifiers)
-            if (_rank_of(entry, 'modifiable_range', level_index)
+            if (_rank_of(entry, 'modifiable_range', level_index) or getattr(spell, 'range_can_be_boosted', False)
                     or any(modifier.kind == 'modifiable_range'
                            for modifier in castable.modifiers or ())):
                 castable.modifiable_range = True
@@ -1759,6 +1995,14 @@ def castable_spells(char_class, char_level, game_version, crit=False,
             view.scored_group = '%s - State %d' % (ON_A_STATE_GROUP, state)
             castable.face_target_state = state
             castable.state_view = view
+        headed = next(filter(None, (HELD_STATE_LABEL.match(label or '')
+                                    for label, _indices in spell.get_effects_digest().aggregates or [])), None)
+        if headed and not reads_its_counter(castable):
+            view = processed(spell, level_index, group=headed.group())
+            for name in _PLACED_BY_THE_REFERENCE:
+                setattr(view, name, getattr(castable, name))
+            view.scored_group = 'State %s' % headed.group(1)
+            castable.held_views = {int(headed.group(1)): view}
         if gauge:
             def face(label):
                 view = processed(spell, level_index, group=label)
@@ -1766,6 +2010,8 @@ def castable_spells(char_class, char_level, game_version, crit=False,
                     setattr(view, name, getattr(castable, name))
                 return view
             _read_gauge(castable, gauge, shared, level_index, face)
+            if gauge['reads'] == 'drink' and castable.push_needs_state:
+                _push_by_drink(castable, gauge['states'])
             if (standing or {}).get(spell.name) and set(getattr(castable, 'gauge_steps', ())) == {values[-1]}:
                 shared.update(start=values[-1], final=[(0, 0)])
         if marks:
@@ -1784,7 +2030,9 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         if put:
             castable.state_buffs = put
         out.append(castable)
-    return settle_ap_back(without_idle_removals(out))
+    if gauge and gauge.get('gives_ap'):
+        _ap_by_gauge(out, gauge, shared['start'], ranks)
+    return settle_ap_back(without_idle_removals(mark_state_swaps(out, standing)))
 
 
 # The face a spell growing per enemy in a target state lands on the turn's one target in it
@@ -1833,9 +2081,12 @@ def push_cells_by_cast(spells, order, target_states=None):
     by_name = {spell.name: spell for spell in spells}
     watched = frozenset(getattr(spell, 'push_target_state', None) for spell in spells) - {None}
     marked = frozenset(target_states or ()) & watched
+    values = gauge_by_cast(spells, order)
     out = []
     for name, _damage in order:
         spell = by_name.get(name)
+        if getattr(spell, 'gauge_views', None):
+            spell = spell.gauge_views.get(values[len(out)], spell)
         state = getattr(spell, 'push_target_state', None)
         if state is None:
             out.append(getattr(spell, 'push_cells', 0))
@@ -2220,9 +2471,11 @@ def _primed_turn(stats, spells, ap, crit, standing, game_version, pushback, cast
                                  caster_level, target, target_states, again=kept)
 
     def best_of(plain, after):
-        if after[0] > plain[0] * CEILING_MARGIN:
-            return after[0], [(spell.name, 0.0)] * spell.limit + after[1]
-        return plain
+        cut = isinstance(plain[1], UnfinishedTurn) or isinstance(after[1], UnfinishedTurn)
+        total, order = plain
+        if after[0] > total * CEILING_MARGIN:
+            total, order = after[0], [(spell.name, 0.0)] * spell.limit + after[1]
+        return total, UnfinishedTurn(order) if cut else order
 
     def search_again(wanted, left):
         plain = without[0](wanted, left)
@@ -2265,6 +2518,7 @@ def counter_views_by_cast(spells, order, target_states=None):
     values_of_gauge = gauge_by_cast(spells, order)
     hands = hand_by_cast(spells, order)
     elements = elements_by_cast(spells, order)
+    in_states = held_states_by_cast(spells, order or [])
     fed = set_off_by_cast(spells, order) if set(counters) & fed_counters(spells) else None
     out = []
     for (name, _damage), (_gained, bare) in zip(order or [], ap_steps_by_cast(spells, order)):
@@ -2274,6 +2528,7 @@ def counter_views_by_cast(spells, order, target_states=None):
         castable = by_name.get(name)
         if getattr(castable, 'gauge_views', None):
             castable = castable.gauge_views.get(values_of_gauge[len(out)], castable)
+        castable = as_held(castable, in_states[len(out)])
         if watched:
             on = getattr(castable, 'face_target_state', None) in marked
             marked = ((marked - (getattr(castable, 'takes_target_states', frozenset()) & watched))
@@ -2341,6 +2596,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     for index, twin in twins.items():
         if index in partners:
             partners[index] = partners[index] - {twin}
+    for index, others in boosts_ended(spells).items():
+        partners[index] = partners.get(index, frozenset()) | others
     gauge = gauge_of(spells)
     counting = bool(counters)
     counter_ids = tuple(sorted(counters))
@@ -2463,10 +2720,12 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
     def _damage_of(spell, counts, pending, cast=0, on=None, faced=(), lift=(), struck=None, parts=None,
                    aim=target):
+        checkpoint()
         if on and getattr(spell, 'state_view', None) is not None:
             spell = spell.state_view
         if getattr(spell, 'gauge_views', None):
             spell = spell.gauge_views.get(lift[-1][1], spell)
+        spell = as_held(spell, lift)
         buffed = dict(stats)
         for index, other in enumerate(spells):
             if not counts[index]:
@@ -2618,8 +2877,15 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             return plain + added
         return plain * (1 - odds) + critical * odds + added
 
+    # A buff ticked below zero takes that many more casts to reach its cap, and a turn has MAX_CASTS at most
+    def short_of(spell):
+        try:
+            return min(max(math.ceil(-standing.get(spell.name, 0)), 0), MAX_CASTS)
+        except (TypeError, ValueError, OverflowError):
+            return 0
+
     # Counts past a spell's stack cap and cast limit change nothing: fold them
-    caps = tuple(max(spell.stacks or 1, spell.limit or 0, 1,
+    caps = tuple(max((spell.stacks or 1) + short_of(spell), spell.limit or 0, 1,
                      spell.taken.cap() if index in lasting else 0,
                      len(getattr(spell, 'recasts', None) or ()),
                      MAX_CASTS if getattr(spell, 'cost_growth', 0) else 0)
@@ -2641,7 +2907,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         gains = tuple(max((step[0] for step in steps if step), default=0) for steps in ap_steps)
         readers = frozenset(
             index for index, steps in enumerate(ap_steps)
-            if (not _only_gives_ap(spells[index]) or gains[index] > costs[index])
+            if (not _only_gives_ap(spells[index]) or gains[index] > costs[index]
+                or _moves_a_state_that_matters(spells[index]))
             and (index in twins or len({step[0] for step in steps if step}) > 1))
         # Past the last cast whose AP reads the place, every place is one
         ap_steps = tuple(
@@ -2664,7 +2931,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                       and not (pushback and (getattr(spell, 'push_cells', 0)
                                              or getattr(spell, 'push_cells_with', 0)))
                       for index, spell in enumerate(spells))
-    stacked = tuple((index, spells[index].stacks) for index in buff_indexes)
+    stacked = tuple((index, spells[index].stacks + short_of(spells[index])) for index in buff_indexes)
     capped = tuple((index, spells[index].taken.cap()) for index in lasting)
     growing = tuple((index, len(spell.recasts)) for index, spell in enumerate(spells)
                     if getattr(spell, 'recasts', None))
@@ -2676,10 +2943,14 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     # {state: {stat: value}}: a state lends from the cast that puts it on to the one that takes it off
     lent = {state: buffs for spell in spells
             for state, buffs in (getattr(spell, 'state_buffs', None) or {}).items()}
+    read_held = held_states_read(spells)
+    lent.update((state, {}) for state in sorted(read_held) if state not in lent)
     # A turn may begin in any state a cast needs: the turn before left it there
     wanted = sorted(frozenset().union(*needs))
+    apart = states_apart(needs, forbids)
     starts = [frozenset(chosen) for size in range(len(wanted) + 1)
-              for chosen in itertools.combinations(wanted, size)]
+              for chosen in itertools.combinations(wanted, size)
+              if not any(pair <= set(chosen) for pair in apart)]
     if gauge is not None:
         starts = [held | {(GAUGE, gauge['start'])} for held in starts]
         forbids = tuple(barred | {(GAUGE, value) for value in gauge_bars(spell, gauge)}
@@ -2820,7 +3091,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         if not (takes or gives or flips):
             return held
         after = ((held - takes) | gives) ^ flips
-        for state in lent:
+        for state in lent if len(lent) > len(read_held) else ():
             if state not in after:
                 after -= {('lends', state)}
             elif state not in held:
@@ -2828,7 +3099,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return after
 
     def lift_of(held):
-        lifts = tuple(state for state in lent if ('lends', state) in held)
+        lifts = tuple(state for state in lent
+                      if (state in held if state in read_held else ('lends', state) in held))
         if combinations:
             return lifts + ((ELEMENTS, lift_at(combinations, told_by(held, ELEMENTS))),)
         return lifts if gauge is None else lifts + (gauge_in(held),)
@@ -2848,9 +3120,6 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         folding = all(0 <= standing.get(spell.name, 0) for spell in spells)
     except TypeError:
         folding = False
-
-    def fold(counts):
-        return tuple(min(count, cap) for count, cap in zip(counts, caps))
 
     def candidates_at(ap_left):
         found = affordable.get(ap_left)
@@ -3017,18 +3286,19 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         return found
 
     if casts is not None:
-        begun = starts if lent else starts[:1]
+        begun = starts if lent or gauge or dealing or combinations else starts[:1]
         gained = max(filter(None, (gains_of(casts, held) for held in begun)), key=sum, default=None)
         if gained and struck is not None:
             gains_of(casts, next(held for held in begun if gains_of(casts, held) == gained), struck)
         return None if gained is None else (sum(gained), list(zip(casts, gained)))
 
     def search(ap_left, counts, depth, pending, marked, level, faced, place, held):
-        key = (ap_left, counts if folding else fold(counts), pending, marked, level, faced, place,
-               held)
+        key = (ap_left, counts, pending, marked, level, faced, place, held)
         found = best.get(key)
         if found is not None:
             return found
+        diving = checkpoint()
+        dive = None
         outcome = (0.0, ())
         if depth < MAX_CASTS:
             signature = None
@@ -3074,14 +3344,26 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 left = max(ap_left - spent + back, 0)
                 if stepping:
                     after_place = place_after(index, after, left, after_place)
-                total, order = search(left, after, depth + (not uncounted[index]),
-                                      pending_after(index, pending), marked_after(index, marked),
-                                      level_after(index, level, held, counts) if counting else level,
-                                      faced_after(index, faced, face) if counting else faced,
-                                      after_place, held_after(index, held, counts))
+                following = (left, after, depth + (not uncounted[index]),
+                             pending_after(index, pending), marked_after(index, marked),
+                             level_after(index, level, held, counts) if counting else level,
+                             faced_after(index, faced, face) if counting else faced,
+                             after_place, held_after(index, held, counts))
+                if diving:
+                    if gained > 0 and (dive is None or gained > dive[0]):
+                        dive = gained, index, following
+                    continue
+                total, order = search(*following)
                 total += gained
-                if total > outcome[0]:
+                # Between equal turns the one of fewer casts: a cast that changes nothing stays out
+                if total > outcome[0] or (total == outcome[0] and len(order) + 1 < len(outcome[1])):
                     outcome = (total, ((index, gained),) + order)
+                if checkpoint():
+                    break
+        if dive is not None:
+            gained, index, following = dive
+            total, order = search(*following)
+            outcome = (total + gained, ((index, gained),) + order)
         best[key] = outcome
         return outcome
 
@@ -3220,6 +3502,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                            else values[:1])]
 
         further = min if gauge and gauge['reads'] == 'life' else max
+        furthest, lifts_of_life = {}, {}
         counted = sorted(set(tracked) | set(ending))
         seeds = []
         worth = {}
@@ -3609,6 +3892,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             return found
         if needed > 0.0 and key in too_low and too_low[key] <= needed:
             return None
+        checkpoint()
         combo = tuple(counts[index] for index in tracked)
         row = None
         signature = None
@@ -3705,13 +3989,15 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                            faced_after(index, faced, face) if counting else faced,
                            after_place, next_held,
                            floor / CEILING_MARGIN - gained)
-            if turn is None:
-                continue
-            total, order = turn
-            total += gained
-            if total > top or (total == top and chosen is not None and index < chosen[0]):
-                top = total
-                chosen = (index, gained, order)
+            if turn is not None:
+                total, order = turn
+                total += gained
+                if total > top or (total == top and chosen is not None
+                                   and (len(order), index) < (len(chosen[2]), chosen[0])):
+                    top = total
+                    chosen = (index, gained, order)
+            if checkpoint():
+                break
         if top < needed:
             too_low[key] = min(needed, too_low.get(key, needed))
             return None
@@ -3745,7 +4031,13 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
             total, order = from_the_best_start(search, ap_left, (0,) * len(spells), 0,
                                                (0,) * len(ending), marked_at_start,
                                                level_at_start, faced_at_start, 0)
-        return total, [(spells[index].name, gained) for index, gained in order]
+        if not checkpoint():
+            return total, [(spells[index].name, gained) for index, gained in order]
+        best.clear()
+        dived = from_the_best_start(search, ap_left, (0,) * len(spells), 0, (0,) * len(ending),
+                                    marked_at_start, level_at_start, faced_at_start, 0)
+        total, order = max((total, order), dived, key=itemgetter(0))
+        return total, UnfinishedTurn((spells[index].name, gained) for index, gained in order)
 
     def search_again(wanted, ap_left):
         held_back.clear()
@@ -3788,7 +4080,7 @@ def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=
         spells = [copy.copy(spells[0])]
         # Priced at the nearest value it can be cast at
         spells[0].gauge = dict(gauge, start=min(
-            (value for value in range(gauge['final'][0][0] + 1)
+            (value for value in range(gauge['values'])
              if value not in gauge_bars(spells[0], gauge)), default=gauge['start'],
             key=lambda value: abs(value - gauge['start'])))
     _total, order = _search_best_turn(dict(stats), spells, max(least_cost(spells[0]), 1),
@@ -3881,6 +4173,7 @@ class _TurnKey(object):
         views = fields.pop('counter_views', None)
         gauge_views = fields.pop('gauge_views', None)
         state_view = fields.pop('state_view', None)
+        held_views = fields.pop('held_views', None)
         mark_hit = fields.pop('mark_hit', None)
         if kind is Castable:
             fields['spell'] = castable.spell.buff_scaling
@@ -3899,6 +4192,10 @@ class _TurnKey(object):
             self.add('state_view')
             self.add_castable(state_view)
             self.add_late(state_view)
+        for state, view in sorted((held_views or {}).items()):
+            self.add(('held', state))
+            self.add_castable(view)
+            self.add_late(view)
         if mark_hit is not None:
             self.add('mark_hit')
             self.add_castable(mark_hit)
@@ -3954,14 +4251,9 @@ def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
                             caster_level, target, target_states, reach)
         except Exception:
             key = None
-    if key is None:
+
+    def search():
         return _search_best_turn(stats, spells, ap, crit, standing, game_version, pushback,
                                  caster_level, target, target_states, again=again)
-    turns = caches['best_turn']
-    found = turns.get(key)
-    if found is not None:
-        return found
-    turn = _search_best_turn(stats, spells, ap, crit, standing, game_version, pushback,
-                             caster_level, target, target_states, again=again)
-    turns.set(key, turn, BEST_TURN_CACHE_SECONDS)
-    return turn
+
+    return search() if key is None else kept_answer(key, search, BEST_TURN_CACHE_SECONDS)

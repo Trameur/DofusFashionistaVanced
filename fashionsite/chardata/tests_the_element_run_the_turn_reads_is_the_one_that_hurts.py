@@ -26,11 +26,14 @@ _MOITIE_QUI_FRAPPE = {
 
 # Spells with a buff-only group, spells with several element runs
 _AVEC_GROUPE_DE_BUFF = 20
-_AVEC_PLUSIEURS_SERIES = 41
+_AVEC_PLUSIEURS_SERIES = 39
 
 _ZEROS_RESTANTS = {'dofus3': 43, 'beta': 43, 'dofus2': 39,
                   'touch': 66, 'retro': 48}
 _SORT_DES_ZEROS_RESTANTS = 'Ebony Dofus'
+# Child spell 1495 lasts 3 turns: nothing lands with the cast
+_PIEGE_DES_TOURS_SUIVANTS = 'Piège Empoisonné'
+_PIEGES_SOUS_CONTRAT = {'Piège Mortel', 'Piège Sournois', 'Piège répulsif'}
 _ATTENTES_DES_CHOSES_POSEES = {'trap', 'bomb', 'glyph', 'aura', 'state',
                                'flask_destroyed', 'enemy_enters_the_bellaura',
                                'trap_damage', 'telefrag_generated',
@@ -102,7 +105,9 @@ class TheTurnReadsTheHalfThatHurtsTests(SimpleTestCase):
                  and set(sort.conditional.values()) <= _ATTENTES_DES_CHOSES_POSEES}
         self.assertEqual(
             {(version, _SORT_DES_ZEROS_RESTANTS)
-             for version in ('dofus3', 'beta', 'dofus2')}, set(expliques) - poses,
+             for version in ('dofus3', 'beta', 'dofus2')} | {('retro', _PIEGE_DES_TOURS_SUIVANTS)}
+            | {('touch', nom) for nom in _PIEGES_SOUS_CONTRAT},
+            set(expliques) - poses,
             'another spell now scores zero because its rows wait, and it has '
             'not been read: %s' % sorted(set(expliques)))
 

@@ -327,8 +327,10 @@ class TheirTurnPayloadTests(SimpleTestCase):
         for version in WITHOUT:
             monster_id, _names, grades = _monster_index(version)[0][0]
             theirs = self._post(version, 'm%d.%d' % (monster_id, grades[0][0]))[0]['their_turn']
+            missing = (duels.NO_CHARACTERISTICS_NOTE if attackers.knows_monster_spells(version)
+                       else duels.NO_SPELLS_NOTE)
             with self.subTest(version=version):
-                self.assertEqual((None, [], [str(duels.NO_CHARACTERISTICS_NOTE)]),
+                self.assertEqual((None, [], [str(missing)]),
                                  (theirs['total'], theirs['casts'], theirs['notes']))
 
     def test_a_typed_target_still_has_no_turn(self):
@@ -351,7 +353,7 @@ class TheirTurnPayloadTests(SimpleTestCase):
 
     def test_every_sentence_is_translated_in_each_site_language(self):
         from django.utils import translation
-        sentences = [duels.NO_CHARACTERISTICS_NOTE, duels.NO_HIT_NOTE, duels.STRONGEST_NOTE,
+        sentences = [duels.NO_CHARACTERISTICS_NOTE, duels.NO_SPELLS_NOTE, duels.NO_HIT_NOTE, duels.STRONGEST_NOTE,
                      duels.NEEDS_STATE_NOTE, duels.NOT_COUNTED_NOTE, spells_view._CONDITIONAL_LABELS['trigger']]
         sentences += list(duels.UNCOUNTED_HITS.values()) + list(duels.CAST_NOTES.values())
         with translation.override('en'):

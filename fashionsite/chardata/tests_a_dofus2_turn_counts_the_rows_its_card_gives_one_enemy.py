@@ -23,6 +23,7 @@ ARCANE_TORRENT = 14342
 FIRE_LANCE = 23263
 MUSPEL = 23750
 GLYPHS = (12985, 12987, 12990, 12992, 13013, 13021, 13023, 13025)
+MASKS = (13388, 13406, 13414)
 HYPOGLYPH = 238
 STICKY_BOMB = 13479
 INEBRIATION = 12826
@@ -225,9 +226,11 @@ class TheCastLandsWhatItsStatesAllowTests(InDofus2):
                 self.assertEqual({'forbids': barred, 'gives': barred}, spells[spell_id].caster_states)
         self.assertEqual(1, len(self.turn('Feca', GLYPHS, 12)))
 
-    def test_only_the_elemental_glyphs_bar_each_other(self):
-        self.assertEqual(set(GLYPHS), {spell_id for spell_id, spell in _spells().items()
-                                       if spell.caster_states})
+    def test_only_the_elemental_glyphs_and_the_masks_bar_each_other(self):
+        self.assertEqual(set(GLYPHS + MASKS), {
+            spell_id for spell_id, spell in _spells().items() if spell.caster_states
+            and any(set(given) & set(barred) for given, barred in zip(
+                spell.caster_states.get('gives') or [], spell.caster_states.get('forbids') or []))})
 
 
 class AnIncendiaryLancePlantedAgainLeavesWithItsHitTests(InDofus2):

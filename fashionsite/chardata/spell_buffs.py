@@ -159,10 +159,8 @@ def _buff_value(buff_scaling, stat, stacks, effect_max_dam):
 
 
 def _buff_amount(effect):
-    """What one stack of a buff row gives: the mean of a rolled critical damage, the top of any other."""
-    if effect.element == 'buff_cridam':
-        return _buff_share(effect.min_dam + effect.max_dam, 2)
-    return effect.max_dam
+    """What one stack of a buff row gives, the mean of a rolled one."""
+    return _buff_share(effect.min_dam + effect.max_dam, 2)
 
 
 def _buff_share(value, faces):

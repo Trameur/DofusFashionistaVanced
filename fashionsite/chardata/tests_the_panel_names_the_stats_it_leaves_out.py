@@ -40,6 +40,7 @@ class _AvecDesBuilds(TestCase):
         from django.contrib.auth.models import User
         self.auteur = User.objects.create_user('auteur', 'a@x.test', 'pw')
         self.client.force_login(self.auteur)
+        self.client.defaults['HTTP_USER_AGENT'] = 'Mozilla/5.0'
 
     def _pieces_avec_la_stat(self):
         from fashionistapulp.structure import (get_structure,

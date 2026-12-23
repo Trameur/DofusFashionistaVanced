@@ -218,7 +218,7 @@ class ThePanelTests(_Dofus3):
 
     def test_a_cast_they_raise_says_by_how_much(self):
         said = {'en': 'Elemental Combinations: +4 base damage', 'fr': 'Combinaisons Élémentaires : +4 dommages de base',
-                'es': 'Combinaciones elementales: +4 de daños de base',
+                'es': 'Combinaciones elementales: +4 de daños básicos',
                 'pt': 'Combinações Elementares: +4 de danos de base', 'de': 'Elementar-Kombinationen: +4 Grundschaden'}
         spells = castable_spells(CLASS, 200, 'dofus3')
         order = [(name, 0) for name in (FIRE, AIR, FIRE, AIR, TORRENT)]

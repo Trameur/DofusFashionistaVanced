@@ -107,8 +107,12 @@ class AWornItemAddsItsEquivalentsToTheTotalsTests(SimpleTestCase):
         self.assertEqual(_panel(CHAR, _solution(pow=220)), _turn(table, [_id(table, 'a')]))
 
     def test_a_cost_only_item_counts_only_what_it_costs(self):
-        table = _table(a={'equivalents': {'pow': 30, 'dam': -5}, 'status': 'estimated'})
+        table = _table(a={'equivalents': {'dam': -5}, 'status': 'estimated'})
         self.assertEqual(_panel(CHAR, _solution(dam=35)), _turn(table, [_id(table, 'a')]))
+
+    def test_an_estimated_loss_that_comes_with_a_gain_does_not_count(self):
+        table = _table(a={'equivalents': {'pow': 30, 'dam': -5}, 'status': 'estimated'})
+        self.assertEqual(_panel(CHAR, _solution()), _turn(table, [_id(table, 'a')]))
 
     def test_the_equivalents_by_number_of_elements_replace_the_general_ones(self):
         table = _table(a={'equivalents': {'pow': 30}, 'equivalents_by_elements': {'2': {'pow': 50, 'sets': 4}}})

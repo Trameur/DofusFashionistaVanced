@@ -19,6 +19,7 @@
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashion_action import fashion
 from chardata.fight_turns import NEXT_TURN, TURNS_NOTE, share_of_hp, turns_field, turns_of_casts
+from chardata.given_casts import given_spells, sources_left_out
 from chardata.image_store import get_image_url, list_static_dir
 from chardata.models import Char
 from chardata.solution import get_solution
@@ -46,6 +47,7 @@ from static_s3.templatetags.static_s3 import static
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 from fashionistapulp.game_versions import main_game
+from fashionistapulp.given_spells import given_name
 from fashionistapulp.reserved_filenames import safe_asset_stem
 from fashionistapulp.structure import get_current_game_version
 from fashionistapulp.translation import get_supported_language
@@ -54,6 +56,7 @@ from fashionistapulp.dofus_constants import (DAMAGE_TYPES, NEUTRAL,
                                              NON_ELEMENTAL_HIT_TYPES, STAT_KEY_TO_NAME,
                                              percent_resist_cap)
 
+import contextlib
 import copy
 import logging
 import jsonpickle
@@ -84,14 +87,19 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
         class_spells + shared_spells, game_version,
         list(reference.values()) + list(shared_reference.values()))
     modifiers = worn_spell_modifiers(solution, game_version)
-    from chardata.spell_combo import damage_taken_for_version, hp_share_hits_for_version
+    from chardata.spell_combo import (boosts_the_weapon, damage_taken_for_version,
+                                      hp_share_hits_for_version, without_rows_of_unknown_states)
+    worn = _weapon_castable(solution)
+    idle_masteries = [spell for spell in shared_spells if getattr(spell, 'weapon_boost', None)
+                      and not boosts_the_weapon(spell, worn)]
+    shared_spells = [spell for spell in shared_spells if spell not in idle_masteries]
     hp_shares = hp_share_hits_for_version(game_version)
     taken_by_bucket = damage_taken_for_version(game_version)
     for index, spell in enumerate(class_spells + shared_spells):
         spell_id = getattr(spell, 'spell_id', None)
         bucket = char_class if index < len(class_spells) else 'default'
         web_digest = _create_spell_web_digest(
-            spell, game_version, char.level, modifiers.get(spell_id),
+            without_rows_of_unknown_states(spell, char.level), game_version, char.level, modifiers.get(spell_id),
             hp_share=hp_shares.get(bucket, {}).get(spell_id),
             taken=next((entry for entry in taken_by_bucket.get(bucket) or []
                         if entry['spell_id'] == spell_id), None))
@@ -110,6 +118,15 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                                                       modifiers.get(spell_id))
             web_digest['variant_partner'] = partenaires.get(spell_id)
             digests.append(web_digest)
+    shown = {getattr(spell, 'spell_id', None) for spell in shared_spells + idle_masteries}
+    digests.extend(_create_reference_web_digest(entry, game_version, char.level)
+                   for spell_id, entry in shared_reference.items() if spell_id not in shown)
+    for spell in idle_masteries:
+        web_digest = _create_spell_web_digest(spell, game_version, char.level)
+        web_digest['idle'] = True
+        if spell.spell_id in shared_reference:
+            web_digest['reference'] = _reference_digest(shared_reference[spell.spell_id])
+        digests.append(web_digest)
     reach_percents = _reach_percents(char, solution, game_version, modifiers)
     for web_digest in digests:
         percents = reach_percents.get(web_digest.get('canonical', WEAPON_REACH))
@@ -139,9 +156,7 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'crit_is_fraction': main_game(game_version) == 'retro',
                          'heal_rounding': _heal_rounding(game_version) or '',
                          'char_stats_json': stats_json,
-                         'best_combo': _best_combo(char, solution, game_version,
-                                                   start=_asked_start(request.GET)),
-                         'best_defense': _best_defense(char, solution, game_version, search=False),
+                         **_turns_of_the_page(request, char, solution, game_version),
                          'target_version': target_version(game_version),
                          'custom_rows': custom_target_rows(),
                          'resist_cap': percent_resist_cap(game_version),
@@ -156,6 +171,30 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'names_are_english': _names_are_english(
                              game_version)},
                         char)
+
+
+def _turns_of_the_page(request, char, solution, game_version):
+    """The two panels, a slow turn 'waiting' for the page to ask for it alone."""
+    from chardata.middleware import looks_like_a_robot
+    from chardata.turn_limits import PAGE_CPU_SECONDS, SearchStopped, at_most
+    from chardata.turn_requests import quick_searches
+
+    def damage(search):
+        return _best_combo(char, solution, game_version, start=_asked_start(request.GET), search=search)
+
+    def defense(search):
+        with at_most(0) if looks_like_a_robot(request) else contextlib.nullcontext():
+            return _best_defense(char, solution, game_version, search=search)
+
+    panels = {}
+    with quick_searches(request, PAGE_CPU_SECONDS):
+        for name, panel in (('best_combo', damage), ('best_defense', defense)):
+            try:
+                panels[name] = panel(True)
+            except SearchStopped:
+                panels[name] = panel(False)
+    return panels
+
 
 def _variant_partner_names(spells, game_version, entries=()):
     """{spell id: localized name of its variant partner}"""
@@ -196,7 +235,8 @@ def _reference_digest(entry, modifiers=None):
               'per_turn': entry.get('per_turn'),
               'per_target': entry.get('per_target'),
               'cooldown': entry.get('cooldown'),
-              'crit': entry.get('crit')}
+              'crit': entry.get('crit'),
+              'duration': entry.get('duration')}
     if modifiers:
         digest.update(_modified_ranks(digest, modifiers))
     return digest
@@ -430,6 +470,9 @@ def _localized_spell_name(name, language, game_version, spell_id=None):
             return names.get(lang) or names.get('fr') or name
         return name
     if spell_id is not None:
+        given = given_name(game_version, spell_id, (language or 'en').split('-')[0].lower())
+        if given:
+            return given
         entry = _spell_reference_by_id(game_version).get(spell_id)
         # A spell named after its item (Ebony Dofus) keeps its own map entry
         if entry is not None and localized(entry, 'name', 'en') == name:
@@ -512,16 +555,21 @@ def _reach_percents(char, solution, game_version, modifiers):
 def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
                 boosts=None, per_spell=False, same_casts_on=(), count_turns=False,
-                count_reach=True, start=None):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn; start is one of spell_combo.starting_values, the default one when it is not."""
+                count_reach=True, start=None, search=True):
+    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn; start is one of spell_combo.starting_values, the default one when it is not; with search False the panel is 'waiting': its notes, and blank casts that keep its place."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
                                       damage_taken_by_cast, delayed_by_cast,
                                       delayed_damage, delayed_moments, gauge_by_cast,
-                                      stacks_in_force, target_state_gate)
+                                      raised_by_assumed_states, relies_on_assumed_states,
+                                      stacks_in_force, target_state_gate, without_idle_masteries)
     from chardata.elemental_states import elements_by_cast
+    from chardata.turn_limits import UnfinishedTurn
     from chardata.removal_marks import set_off_by_cast
+    reach, distance = turn_reach(char), turn_distance(char)
+    weapon = _weapon_castable(solution, reach, distance)
+    buff_state = without_idle_masteries(buff_state, game_version, weapon)
     stats = dict(solution.get_stats_total())
     for stat, delta in buffs_in_force(char.char_class, char.level,
                                       game_version, buff_state,
@@ -533,7 +581,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     from chardata.temporix_mode import solution_uses_temporix
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
-    reach, distance = turn_reach(char), turn_distance(char)
     if count_reach:
         stats = at_reach(stats, reach, game_version)
     standing = stacks_in_force(char.char_class, char.level, game_version,
@@ -542,9 +589,9 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                           levels=levels,
                                           modifiers=worn_spell_modifiers(solution,
                                                                          game_version),
-                                          start=start, standing=standing),
+                                          start=start, standing=standing, weapon=weapon,
+                                          given=given_spells(solution, game_version)),
                           reach, distance, range_of(stats))
-    weapon = _weapon_castable(solution, reach, distance)
     if weapon is not None:
         spells = spells + [weapon]
     if not ap or not spells:
@@ -555,11 +602,22 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     chosen = target_states or {}
     marked = frozenset(state for state in offered if chosen.get(state, state in lasting))
     again = [] if count_turns else None
-    total, order = best_turn(stats, spells, ap, standing=standing,
-                             game_version=game_version, pushback=pushback,
-                             caster_level=char.level, target=target, target_states=marked,
-                             reach=reach, distance=distance, again=again)
-    if not order and target is None:
+
+    def turn_with(stats):
+        return best_turn(stats, spells, ap, standing=standing,
+                         game_version=game_version, pushback=pushback,
+                         caster_level=char.level, target=target, target_states=marked,
+                         reach=reach, distance=distance, again=again) if search else (0.0, [])
+
+    raised = raised_by_assumed_states(stats, spells, char.level, game_version, reach)
+    total, order = turn_with(raised)
+    if raised is not stats and not relies_on_assumed_states(spells, order):
+        if again:
+            again.clear()
+        total, order = turn_with(stats)
+    else:
+        stats = raised
+    if search and not order and target is None:
         return None
     language = get_supported_language()
     by_name = {spell.name: spell for spell in spells}
@@ -581,6 +639,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     as_cast = counter_views_by_cast(spells, order, marked)
     given_back = ap_back_by_cast(spells, order)
     gauged = gauge_by_cast(spells, order)
+    begun = _begun_by_cast(spells, order, standing)
     set_off = set_off_by_cast(spells, order)
     elements = elements_by_cast(spells, order)
     casts = []
@@ -619,7 +678,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           for when in moments.get(name, []))}
                           if late_shown else ''),
                       'running': shown,
-                      'note': _with_first_turn_note(_with_assumed_state_note(
+                      'note': _with_condition_note(_with_begun_state_note(_with_first_turn_note(_with_assumed_state_note(
                           _with_ap_back_note(_with_counter_note(_with_gauge_note(
                               _with_set_off_note(_with_elements_note(_with_hand_note(
                                   _cast_note(cast, name, later, shown - before, game_version,
@@ -630,7 +689,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                               index + 1 == len(order), language, game_version),
                               castable, counted_at, game_version), cast, given_back[index]),
                           castable, index + 1 == len(order), language, game_version),
-                          castable, earlier.get(name, 0)),
+                          castable, earlier.get(name, 0)), begun.get(index), language, game_version),
+                          castable, index + 1 == len(order), game_version),
                       'item_notes': _item_notes(
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
@@ -679,12 +739,14 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                        for castable in spells
                        if getattr(castable, 'is_spell', False))
     shown_total = casts[-1]['running'] if casts else 0
+    unfinished = isinstance(order, UnfinishedTurn)
     on_target = {}
     if target is not None:
         _raw, raw_order = best_turn(stats, spells, ap, standing=standing,
                                     game_version=game_version, pushback=pushback,
                                     caster_level=char.level, target_states=marked,
-                                    reach=reach, distance=distance)
+                                    reach=reach, distance=distance) if search else (0.0, [])
+        unfinished = unfinished or isinstance(raw_order, UnfinishedTurn)
         on_target = _target_fields(
             target, shown_total,
             _burst_total(stats, spells, raw_order, standing, game_version)
@@ -705,13 +767,14 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 logging.getLogger(__name__).exception('same casts on a protected build failed')
         if count_turns:
             try:
-                on_target['turns_to_take'] = _turns_to_take(
+                on_target['turns_to_take'] = None if unfinished else _turns_to_take(
                     stats, spells, ap, (total, order), shown_total, standing, game_version, pushback,
                     char.level, target, marked, reach, distance, again)
             except Exception:
                 logging.getLogger(__name__).exception('turns to take the HP failed')
                 on_target['turns_to_take'] = None
-    return {'casts': casts,
+    return {'casts': casts if search else [{}] * WAITING_CASTS,
+            **({} if search else {'waiting': True}),
             'without_buffs_note': (_without_buffs_note(
                 stats, spells, order, ap, standing, game_version, pushback,
                 char.level, shown_total, target, marked)
@@ -726,7 +789,8 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'item_effects_note': _item_effects_note([solution], game_version),
             'crit_failure_note': (str(_CRIT_FAILURE_NOTE)
                                   if main_game(game_version) == 'retro' else ''),
-            'hand_note': _hand_note(char, game_version, language),
+            'hand_note': _left_out_note(char, game_version, language),
+            'unfinished_note': str(UNFINISHED_NOTE) if unfinished else '',
             'later': late,
             'later_total': montre_differe,
             'pushback': bool(pushback),
@@ -748,18 +812,15 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
 
 def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version, pushback,
                    caster_level, target, marked, reach, distance, again):
-    """The turns these spells need to take the target's HP, as fight_turns.turns_of_casts, kept in the best_turn cache; shown is the panel's turn."""
-    from django.core.cache import caches
+    """The turns these spells need to take the target's HP, as fight_turns.turns_of_casts, kept in the best_turn cache, None when they take too long to search; shown is the panel's turn."""
     from chardata.spell_combo import (BEST_TURN_CACHE_SECONDS, _turn_key, _variant_partners, best_turn,
                                       delayed_damage, delayed_moments)
+    from chardata.turn_limits import checkpoint, kept_answer
     try:
         key = 'turns_to_take:' + _turn_key(stats, spells, ap, False, standing, game_version, pushback,
                                            caster_level, target, marked, reach)
     except Exception:
         key = None
-    kept = caches['best_turn'].get(key) if key else None
-    if kept is not None:
-        return kept[0]
     by_name = {spell.name: spell for spell in spells}
 
     def search(castables, left):
@@ -778,11 +839,12 @@ def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version
             if not _counts_its_late(by_name[name]) and set(moments[name]) <= set(NEXT_TURN))
         return now, int(round(later))
 
-    turns = turns_of_casts(target.hp, spells, _variant_partners(spells, game_version), ap, shown,
-                           search, landed)
-    if key:
-        caches['best_turn'].set(key, (turns,), BEST_TURN_CACHE_SECONDS)
-    return turns
+    def count():
+        turns = turns_of_casts(target.hp, spells, _variant_partners(spells, game_version), ap, shown,
+                               search, landed)
+        return (None if checkpoint() else turns,)
+
+    return (kept_answer(key, count, BEST_TURN_CACHE_SECONDS) if key else count())[0]
 
 
 def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_level, target,
@@ -819,6 +881,7 @@ def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, 
     from django.core.cache import caches
     from chardata import defense_turn
     from chardata.spell_combo import BEST_TURN_CACHE_SECONDS
+    from chardata.turn_limits import kept_answer
     from fashionistapulp.combat import rules as combat_rules
     rules = combat_rules.load_rules(game_version)
     parts = (game_version, char_class, char_level, ap, sorted(stats.items()),
@@ -827,13 +890,10 @@ def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, 
                     for spell_id, found in modifiers.items()),
              defense_turn.rows_key(game_version), rules.key() if rules else None)
     key = 'best_defense:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
-    turns = caches['best_turn']
-    turn = turns.get(key)
-    if turn is None and search:
-        turn = defense_turn.best_defensive_turn(stats, char_class, char_level, game_version, ap,
-                                                modifiers=modifiers) or {}
-        turns.set(key, turn, BEST_TURN_CACHE_SECONDS)
-    return turn
+    if not search:
+        return caches['best_turn'].get(key)
+    return kept_answer(key, lambda: defense_turn.best_defensive_turn(
+        stats, char_class, char_level, game_version, ap, modifiers=modifiers) or {}, BEST_TURN_CACHE_SECONDS)
 
 
 def _defense_section(row):
@@ -869,7 +929,7 @@ def _protection_value(row):
     return str(label) % {'value': value}
 
 
-WAITING_CASTS = 4
+WAITING_CASTS = 7
 
 
 def _best_defense(char, solution, game_version, search=True):
@@ -938,8 +998,11 @@ def _best_defense(char, solution, game_version, search=True):
             'on_ally': list(sections['ally'].values()),
             'conditional': list(sections['conditional'].values()),
             'assumes_states': bool(turn['assumed']),
+            'unfinished_note': str(UNFINISHED_NOTE) if turn.get('unfinished') else '',
             'steals_apart': not turn['steals']['counted'] and any(
                 row['group'] == 'steal' for row in turn['apart']),
+            'item_effects_note': _protections_note([solution], game_version),
+            'item_turns': _protections_by_turn(solution, char.level, stats, game_version),
             'ap_used': ap_used,
             'ap_given_back': turn['ap_back'],
             'ap_available': ap}
@@ -1082,6 +1145,79 @@ def _hand_note(char, game_version, language):
     return str(_HAND_NOTE) % {'spells': ', '.join(names)} if names else ''
 
 
+def _ap_left_out_note(char, game_version):
+    """The sentence naming the AP the class's spells give under a condition no turn assumes, or ''."""
+    said = _AP_LEFT_OUT_NOTES.get(char.char_class)
+    if not said or main_game(game_version) not in _MODERN_GAMES:
+        return ''
+    if game_version == 'beta':
+        from fashionistapulp.dofus_constants_beta import AP_BACK_NOT_COUNTED
+    elif main_game(game_version) == 'dofus2':
+        from fashionistapulp.dofus_constants_dofus2 import AP_BACK_NOT_COUNTED
+    else:
+        from fashionistapulp.dofus_constants import AP_BACK_NOT_COUNTED
+    left_out = {entry['spell_id'] for entry in AP_BACK_NOT_COUNTED.get(char.char_class) or ()
+                if 'condition' in entry['why']}
+    opened = any(spell.spell_id in left_out and char.level >= spell.level_req[0]
+                 for spell in get_damage_spells_for_version(game_version).get(char.char_class) or ())
+    return str(said) if opened else ''
+
+
+def _left_out_note(char, game_version, language):
+    """What the turn of the class leaves out whatever its target, or ''."""
+    return ' '.join(note for note in (_hand_note(char, game_version, language),
+                                      _ap_left_out_note(char, game_version)) if note)
+
+
+def _protections_note(solutions, game_version):
+    """The sentence naming the worn items and sets whose own spell protects their wearer or gives a spell no turn casts, or ''."""
+    from chardata.item_protections import worn_protections
+    language = get_supported_language()
+    names = dict.fromkeys(name for solution in solutions
+                          for name in worn_protections(solution, game_version) + sources_left_out(
+                              solution, game_version, language, unread_only=False))
+    return str(_ITEM_EFFECTS_NOTE) % {'items': ', '.join(names)} if names else ''
+
+
+def _protection_amount(kind, amount, level, stats, game_version):
+    """What an amount of item_protections gives, worded for this build."""
+    from django.utils.translation import ngettext
+    from chardata.defense_turn import percent_of_level
+    if kind == 'shield_percent_level':
+        points = percent_of_level(level, amount, game_version)
+        return ngettext('%(counter)s shield point', '%(counter)s shield points', points) % {'counter': points}
+    if kind == 'heal_percent_max_hp':
+        points = max(int(stats.get('hp', 0) or 0), 0) * amount // 100
+        return ngettext('%(counter)s HP restored', '%(counter)s HP restored', points) % {'counter': points}
+    if kind == 'received_multiplier':
+        amount -= 100
+    elif kind.endswith('_lost'):
+        kind, amount = kind[:-len('_lost')], -amount
+    label = _ITEM_PROTECTION_VALUES.get(kind)
+    return str(label) % {'value': amount if kind == 'heal_percent_suffered' else '%+d' % amount} if label else ''
+
+
+def _protections_by_turn(solution, level, stats, game_version):
+    """{'worn': the worn items with what they give on the turns that alone decide it, 'by_fight': the names of those the fight decides}, None when no turn alone decides any."""
+    from chardata.item_protections import decided_by_the_fight, protection_turns, worn_protection_spells
+    turns, by_fight = protection_turns(game_version), decided_by_the_fight(game_version)
+    items, others = [], []
+    for name, spell_ids in worn_protection_spells(solution, game_version).items():
+        lines = []
+        for one in [one for spell_id in spell_ids for one in turns.get(spell_id, ())]:
+            amount = _protection_amount(one['kind'], one['amount'], level, stats, game_version)
+            wording = _EVERY_SO_MANY_TURNS if 'every' in one else (
+                _ON_ONE_TURN if one['first'] == one['last'] else _ON_THESE_TURNS)
+            if amount:
+                lines.append(str(wording) % {'first': one['first'], 'last': one['last'],
+                                             'every': one.get('every'), 'amount': amount})
+        if lines:
+            items.append({'name': name, 'lines': lines})
+        if by_fight.intersection(spell_ids):
+            others.append(name)
+    return {'worn': items, 'by_fight': ', '.join(others)} if items else None
+
+
 def _item_effects_note(solutions, game_version):
     """The sentence naming the worn items whose special effects would change the total, or ''."""
     from fashionistapulp.item_effects import EQUIVALENT_KEYS, load_effect_table
@@ -1091,19 +1227,47 @@ def _item_effects_note(solutions, game_version):
         keys = [key for key, amount in (entry.get('equivalents') or {}).items()
                 if amount and key in EQUIVALENT_KEYS
                 and key not in _EQUIVALENTS_WITHOUT_DAMAGE]
+        keys += entry.get('damage_without_amount') or ()
         if keys and entry.get('rule') not in _RULES_THE_TURN_APPLIES:
             for item_id in entry.get('site_ids') or ():
                 final_by_id[item_id] = 'final' in keys
     names = {}
     for solution in solutions:
+        worn = set()
         for piece in getattr(solution, 'item_list', None) or ():
-            if getattr(piece, 'item_added', False) and piece.id in final_by_id:
-                name = piece.localized_name or piece.name
-                names[name] = names.get(name) or final_by_id[piece.id]
+            if getattr(piece, 'item_added', False):
+                worn.add(piece.id)
+                if piece.id in final_by_id:
+                    name = piece.localized_name or piece.name
+                    names[name] = names.get(name) or final_by_id[piece.id]
+        for name, final in _set_effects_left_out(worn, getattr(solution, 'sets', None) or (), final_by_id):
+            names[name] = names.get(name) or final
+        for name in sources_left_out(solution, game_version, get_supported_language()):
+            names.setdefault(name, False)
     if not names:
         return ''
     note = _ITEM_FINAL_DAMAGE_NOTE if any(names.values()) else _ITEM_EFFECTS_NOTE
     return str(note) % {'items': ', '.join(names)}
+
+
+def _set_effects_left_out(worn, sets, final_by_id):
+    """[(set name, whether its effect is worth final damage)] of the worn sets giving an effect of final_by_id that no worn piece gives by itself."""
+    if not worn or not sets or not final_by_id:
+        return []
+    from chardata.own_value import _given_passives
+    from fashionistapulp.structure import get_structure
+    sources = get_structure().passive_sources
+    found = []
+    for spell_id in sorted(_given_passives(worn, sets)):
+        passive = sources[spell_id]
+        carriers = [item_id for item_id in passive.items if item_id in final_by_id]
+        if not carriers or worn & set(passive.items):
+            continue
+        fewest = dict(passive.sets)
+        final = any(final_by_id[item_id] for item_id in carriers)
+        found += [(one.localized_name or one.name, final) for one in sets
+                  if one.id in fewest and one.number_of_items >= fewest[one.id]]
+    return found
 
 
 def _cast_note(castable, name, later, damage, game_version=None, cast=0):
@@ -1197,11 +1361,13 @@ def _with_set_off_note(note, set_off, by_name, language, game_version):
 
 
 def _gauge_state(gauge, value, language, game_version):
-    """The game's name of a Suffering level, a Rage value or the beast form, '' for a caster in none."""
+    """The game's name of a Suffering level, a Rage value, the beast form, Sober or Drunk, '' for a caster in none."""
     if gauge['reads'] == 'life':
         level = next(place for place, (least, _final) in enumerate(gauge['final']) if value >= least)
         return _('Suffering %(level)s') % {'level': level} if level else ''
     states = gauge['states']
+    if gauge['reads'] == 'drink':
+        return state_name(game_version, states[value][0], language)
     if value == len(states) - 1:
         return next(filter(None, (state_name(game_version, state, language) for state in states[value])))
     return '%s %d' % (state_name(game_version, states[1][0], language), value)
@@ -1214,7 +1380,7 @@ def _with_gauge_note(note, castable, values, last, language, game_version):
         return note
     final = [gauge_final(gauge_of([castable]), value) for value in values]
     gauge = caster_gauge(game_version, castable.gauge['class'])
-    if final[0] == final[1] and (castable.hits or gauge['reads'] == 'life'):
+    if final[0] == final[1] and gauge['reads'] != 'drink' and (castable.hits or gauge['reads'] == 'life'):
         return note
     added = _gauge_state(gauge, values[1], language, game_version)
     if final[0] != final[1]:
@@ -1223,28 +1389,31 @@ def _with_gauge_note(note, castable, values, last, language, game_version):
 
 
 def _asked_start(values):
-    """The starting life or Rage a request asks for, None without one."""
+    """The starting life, Rage or drunkenness a request asks for, None without one."""
     asked = values.get('start') or ''
     return int(asked) if asked.isdecimal() and len(asked) < 4 else None
 
 
 def _start_choice(game_version, char_class, start, language):
-    """{'label', 'options': [{'value', 'label', 'selected'}]} of what the caster can start the turn with, None for a class whose hits read neither its life nor its Rage."""
+    """{'label', 'options': [{'value', 'label', 'selected'}]} of what the caster can start the turn with, None for a class whose hits read neither its life, its Rage nor its drunkenness."""
     from chardata.spell_combo import caster_gauge, starting_values
     values = starting_values(game_version, char_class)
     if not values:
         return None
     gauge = caster_gauge(game_version, char_class)
-    life = gauge['reads'] == 'life'
+    life, drink = gauge['reads'] == 'life', gauge['reads'] == 'drink'
 
     def label(value):
         state = _gauge_state(gauge, value, language, game_version)
+        if drink:
+            return state
         if not life:
             return state if value == values[-1] else str(value)
         shown = '%d%%' % value
         return '%s (%s)' % (shown, state) if state else shown
     chosen = start if start in values else values[0]
-    return {'label': _('Life at the start of the turn') if life else _('Rage at the start of the turn'),
+    return {'label': _('Life at the start of the turn') if life else (
+                _('State at the start of the turn') if drink else _('Rage at the start of the turn')),
             'options': [{'value': value, 'label': label(value), 'selected': value == chosen}
                         for value in values]}
 
@@ -1265,12 +1434,8 @@ def _with_ap_back_note(note, castable, gain=None):
 
 def _with_assumed_state_note(note, castable, last, language, game_version):
     """The note, plus the spell whose state the cast is counted in; a buff on the last cast raises nothing."""
-    if not castable.is_spell:
-        return note
-    elements = castable.spell.effects.elements
-    for relied_on in (getattr(castable.spell, 'assumed_states', None) or {}).values():
-        if last and all(str(elements[row]).startswith('buff_') for row in relied_on['rows']):
-            continue
+    from chardata.spell_combo import assumed_states_relied_on
+    for relied_on in assumed_states_relied_on(castable, last):
         names = _spell_reference_by_id(game_version)[relied_on['spell_id']]
         added = str(_CAST_NOTES['assumed state']) % {'spell': localized(names, 'name', language)}
         note = '%s; %s' % (note, added) if note else added
@@ -1283,6 +1448,44 @@ def _with_first_turn_note(note, castable, made):
     if not turn or made:
         return note
     added = str(_CAST_NOTES['first turn']) % {'turn': turn}
+    return '%s; %s' % (note, added) if note else added
+
+
+def _begun_by_cast(spells, order, standing):
+    """{place: a spell giving the state the cast needs}, where neither an earlier cast nor a ticked buff gave it."""
+    from chardata.spell_combo import held_states_by_cast
+    by_name = {spell.name: spell for spell in spells}
+    given = set().union(*(getattr(spell, 'gives_states', ()) for spell in spells
+                          if (standing or {}).get(spell.name)))
+    begun = {}
+    for place, ((name, _damage), held) in enumerate(zip(order, held_states_by_cast(spells, order))):
+        cast = by_name.get(name)
+        read = set(getattr(cast, 'needs_states', ())) | held & set(getattr(cast, 'held_views', None) or ())
+        for state in sorted(read - given):
+            giver = next((spell for spell in spells if state in getattr(spell, 'gives_states', ())), None)
+            if giver is not None:
+                begun.setdefault(place, giver)
+        given |= read | set(getattr(cast, 'gives_states', ()))
+    return begun
+
+
+def _with_begun_state_note(note, giver, language, game_version):
+    """The note, plus the spell to have cast on an earlier turn, on the first cast in need of its state."""
+    if giver is None:
+        return note
+    names = _spell_reference_by_id(game_version).get(giver.spell_id)
+    added = str(_CAST_NOTES['assumed state']) % {
+        'spell': localized(names, 'name', language) if names else giver.name}
+    return '%s; %s' % (note, added) if note else added
+
+
+def _with_condition_note(note, castable, last, game_version):
+    """The note, plus what has to be true in the fight for the figure counted; a boost on the last cast raises nothing."""
+    condition, raises = _COUNTED_UNDER.get(castable.spell_id, ('', False)) if castable.is_spell else ('', False)
+    if (not condition or main_game(game_version) not in _MODERN_GAMES
+            or raises and (last or not castable.buffs)):
+        return note
+    added = str(_CAST_NOTES[condition])
     return '%s; %s' % (note, added) if note else added
 
 
@@ -1299,7 +1502,7 @@ def _taken_line(taken, stacks, language, percent=None):
     from django.utils import translation
     from django.utils.formats import number_format
     with translation.override(lang):
-        return template.replace('#1', number_format(value, 1))
+        return template.replace('#1', number_format('%.1f' % value, 1))
 
 
 def _taken_notes(castable, under, language, game_version, stats):
@@ -1672,10 +1875,7 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     return web_digest
 
 def best_combo_json(request, char_id=0):
-    import json
-    from django.http import JsonResponse
-    char = get_char_or_raise(request, char_id)
-    return _best_combo_response(request, char)
+    return _best_combo_answer(request, get_char_or_raise(request, char_id))
 
 
 def best_combo_linked_json(request, encoded_char_id):
@@ -1687,14 +1887,14 @@ def best_combo_linked_json(request, encoded_char_id):
         raise Http404
     if not char.link_shared:
         raise PermissionDenied
-    return _best_combo_response(request, char)
+    return _best_combo_answer(request, char)
 
 
 @require_GET
 @never_cache
 def best_defense_json(request, char_id):
     """The defensive panel of the reader's own build, for a spells page that came without it."""
-    return _best_defense_response(request, get_char_or_raise(request, char_id))
+    return _best_defense_answer(request, get_char_or_raise(request, char_id))
 
 
 @require_GET
@@ -1703,21 +1903,22 @@ def best_defense_linked_json(request, encoded_char_id):
     char = get_char_encoded_or_raise(encoded_char_id)
     if char.game_version != getattr(request, 'game_version', 'dofus3'):
         raise Http404
-    return _best_defense_response(request, char)
+    return _best_defense_answer(request, char)
+
+
+def _best_defense_answer(request, char):
+    from chardata.turn_requests import answered
+    return answered(request, lambda: _best_defense_response(request, char), {'html': ''})
 
 
 def _best_defense_response(request, char):
-    """{'html': the panel}, empty without one; a robot gets a cached turn and starts no search."""
+    """{'html': the panel}, empty without one."""
     from django.http import JsonResponse
     from django.template.loader import render_to_string
-    from chardata.middleware import looks_like_a_robot
     solution = get_solution(char)
     panel = None
     if solution is not None:
-        panel = _best_defense(char, solution, getattr(request, 'game_version', 'dofus3'),
-                              search=not looks_like_a_robot(request))
-    if panel and panel.get('waiting'):
-        panel = None
+        panel = _best_defense(char, solution, getattr(request, 'game_version', 'dofus3'))
     return JsonResponse({'html': render_to_string('chardata/best_defense.html',
                                                   {'best_defense': panel}).strip()})
 
@@ -1800,6 +2001,13 @@ def monster_targets_json(request):
     except Exception:
         monsters = []
     return JsonResponse({'monsters': monsters})
+
+
+def _best_combo_answer(request, char):
+    from chardata.turn_limits import QUICK_CPU_SECONDS
+    from chardata.turn_requests import answered
+    return answered(request, lambda: _best_combo_response(request, char), {'best_combo': None},
+                    robot_seconds=QUICK_CPU_SECONDS)
 
 
 def _best_combo_response(request, char):
@@ -2082,6 +2290,17 @@ def _reach_note(reach, distance):
 _ITEM_EFFECTS_NOTE = _lazy('Special effects of worn items are not counted '
                            'here: %(items)s.')
 
+_ITEM_PROTECTION_VALUES = {
+    'resist_percent': _lazy('%(value)s%% resistance'),
+    'parry': _lazy('%(value)s parry'),
+    'received_multiplier': _lazy('%(value)s%% damage taken'),
+    'heal_percent_suffered': _lazy('heals %(value)s%% of the damage taken'),
+    'final_heals': _lazy('%(value)s%% final healing'),
+}
+_ON_ONE_TURN = _lazy('Turn %(first)s: %(amount)s')
+_ON_THESE_TURNS = _lazy('Turns %(first)s to %(last)s: %(amount)s')
+_EVERY_SO_MANY_TURNS = _lazy('Every %(every)s turns from turn %(first)s: %(amount)s')
+
 _ITEM_FINAL_DAMAGE_NOTE = _lazy('Special effects of worn items, such as final '
                                 'damage, are not counted here: %(items)s.')
 
@@ -2119,6 +2338,12 @@ _MISSING_NOTE = _lazy('Missing from the game files for this grade: %(values)s.')
 _SUMMONS_NOTE = _lazy('Summons are not counted: they act on their own turn.')
 
 _HAND_NOTE = _lazy('Not counted, the cards in hand are random: %(spells)s.')
+
+_MODERN_GAMES = ('dofus3', 'dofus2')
+
+_AP_LEFT_OUT_NOTES = {
+    'Eniripsa': _lazy('Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial.'),
+    'Xelor': _lazy('Not counted, the AP a spell gives when it makes a Telefrag.')}
 
 _RETRO_ROLLS_NOTE = _lazy('On Dofus Retro, a roll is a sum of dice; against the target, '
                           'every value between its two ends counts as equally likely.')
@@ -2165,6 +2390,7 @@ _RANK_NOTES = {
 }
 
 # Not modelled: on some spells a critical failure also ends the turn
+UNFINISHED_NOTE = _lazy('The search stopped at its time limit: a better turn may exist.')
 _CRIT_FAILURE_NOTE = _lazy('Critical failure is not counted; it only exists in Dofus Retro.')
 
 # Castable.limit is the lowest of per turn, per target and cooldown
@@ -2190,8 +2416,24 @@ _CAST_NOTES = {
     'steal': _lazy('steals %(value)s %(stat)s from the target'),
     'combinations': _lazy('Elemental Combinations: +%(damage)s base damage'),
     'set off': _lazy('counts the damage of %(spell)s it triggers (×%(times)s)'),
+    'in the bellaura': _lazy('counted with the target standing in the Bellaura'),
+    'through a portal': _lazy('counted as cast through a portal'),
+    'next through a portal': _lazy('counted with the casts that follow going through a portal'),
+    'telefrag consumed': _lazy('can only be cast once a Telefrag has been consumed'),
     'both runs': _lazy("its poison and its steal are both counted, but the "
                        "steal only lands on a target standing in the Bellaura"),
+}
+
+# {spell id: (key of _CAST_NOTES, whether only its boost needs it)}
+_COUNTED_UNDER = {
+    13300: ('telefrag consumed', False),   # Xelor, Knell
+    33211: ('in the bellaura', False),   # Bellaphone, Azure Lance
+    33215: ('in the bellaura', True),   # Bellaphone, Sacred Fire
+    33218: ('in the bellaura', True),   # Bellaphone, Inferno
+    14574: ('next through a portal', True),   # Eliotrope, Portal
+    14604: ('next through a portal', True),   # Eliotrope, Wandering
+    14617: ('through a portal', True),   # Eliotrope, Cabal
+    14591: ('through a portal', True),   # Eliotrope, Focus
 }
 
 _CONDITIONAL_LABELS = {
@@ -2278,6 +2520,7 @@ _CONDITIONAL_LABELS = {
         _lazy("only on a target that has Telefrag, then on the spell's next "
               "casts for 3 turns"),
     'trap': _lazy("only when an enemy sets off the trap"),
+    'trap_then_later_turn': _lazy("only when an enemy sets off the trap, then on a later turn"),
     'trigger': _lazy('only when something in the fight sets it off'),
     'trap_damage': _lazy("only if the target suffers trap damage"),
     'telefrag_generated':

@@ -25,7 +25,7 @@ _PART_HORS_DE_PORTEE = {
     'dofus3': (86, 0),
     'dofus2': (86, 0),
     'touch': (75, 0),
-    'retro': (84, 0),
+    'retro': (77, 0),
 }
 
 

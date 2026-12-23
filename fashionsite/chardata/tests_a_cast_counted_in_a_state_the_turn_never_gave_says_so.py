@@ -10,7 +10,7 @@ from chardata.spell_combo import castable_spells
 
 VERSIONS = ('touch', 'touchbeta')
 PSYCHOPATH, MASK = 99, 6117
-CARNAVALO, FURIA, CAPER, PICADA = 6095, 6115, 6105, 6127
+CARNAVALO, FURIA, CAPER, PICADA, BOLICHE = 6095, 6115, 6105, 6127, 6097
 NAMES = {'fr': 'Masque du Psychopathe', 'en': 'Psychopath Mask', 'es': 'Máscara Sáikopat',
          'pt': 'Máscara do Psicopata'}
 STATS = {'str': 600, 'int': 80, 'cha': 80, 'agi': 80, 'pow': 100, 'dam': 40, 'cridam': 20, 'heals': 0,
@@ -37,7 +37,8 @@ class TheReaderTests(SimpleTestCase):
         breed = next(iter(reader.CLASS_ID_TO_NAME))
         built = reader.build({str(breed): {'breedSpellsId': list(books)}}, spells, levels)
         self.assertEqual(
-            {2: {5: {'spell_id': 1, 'rows': [1]}}, 3: {5: {'spell_id': 1, 'rows': [0]}}, 4: None},
+            {2: {5: {'spell_id': 1, 'rows': [1], 'from_level': 1}},
+             3: {5: {'spell_id': 1, 'rows': [0], 'from_level': 1}}, 4: None},
             {entry['id']: entry.get('assumed_states')
              for entry in built[reader.CLASS_ID_TO_NAME[breed]]})
 
@@ -48,9 +49,10 @@ class TheTouchTablesTests(SimpleTestCase):
         for version in VERSIONS:
             with self.subTest(version=version):
                 self.assertEqual(
-                    {CARNAVALO: {PSYCHOPATH: {'spell_id': MASK, 'rows': [0, 1, 2, 3]}},
-                     FURIA: {PSYCHOPATH: {'spell_id': MASK, 'rows': [1]}},
-                     CAPER: {PSYCHOPATH: {'spell_id': MASK, 'rows': [1]}}},
+                    {CARNAVALO: {PSYCHOPATH: {'spell_id': MASK, 'rows': [0, 1, 2, 3], 'from_level': 85}},
+                     FURIA: {PSYCHOPATH: {'spell_id': MASK, 'rows': [1], 'from_level': 85}},
+                     CAPER: {PSYCHOPATH: {'spell_id': MASK, 'rows': [1], 'from_level': 85}},
+                     BOLICHE: {PSYCHOPATH: {'spell_id': MASK, 'rows': [1], 'from_level': 85}}},
                     {spell.spell_id: spell.assumed_states
                      for spells in get_damage_spells_for_version(version).values()
                      for spell in spells if spell.assumed_states})

@@ -81,6 +81,7 @@
     <p class="best-combo-note">
         {% if best_defense.casts %}{% if best_defense.has_shields %}<span class="best-defense-parts">{% blocktrans with healed=best_defense.healed shielded=best_defense.shielded %}Heals: {{ healed }}, shields: {{ shielded }}.{% endblocktrans %}</span>{% endif %}
         <span class="best-combo-ap-note">{% if best_defense.ap_given_back %}{% blocktrans count counter=best_defense.ap_given_back with used=best_defense.ap_used available=best_defense.ap_available back=best_defense.ap_given_back %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% plural %}{{ used }} of {{ available }} AP used, {{ back }} given back by spells.{% endblocktrans %}{% else %}{% blocktrans with used=best_defense.ap_used available=best_defense.ap_available %}{{ used }} of {{ available }} AP used.{% endblocktrans %}{% endif %}</span>{% endif %}
+        {% if best_defense.unfinished_note %}<span>{{ best_defense.unfinished_note }}</span>{% endif %}
         <span>{% trans "Spells at the highest level the character reaches." %}</span>
         <span>{% trans "The buffs and spell levels picked on this page do not change this panel." %}</span>
         {% if best_defense.healed or best_defense.waiting %}<span>{% trans "Heals count only the HP you have lost." %}</span>{% endif %}
@@ -88,6 +89,19 @@
         {% if best_defense.crit_failure_note %}<span>{{ best_defense.crit_failure_note }}</span>{% endif %}
         {% if best_defense.assumes_states %}<span>{% trans "Counts a state the turn before leaves on you." %}</span>{% endif %}
         {% if best_defense.steals_apart %}<span>{% trans "Life steal is not counted: how much it heals is not known for this version." %}</span>{% endif %}
+        {% if best_defense.item_effects_note and not best_defense.item_turns %}<span class="best-defense-item-effects-note">{{ best_defense.item_effects_note }}</span>{% endif %}
     </p>
+    {% if best_defense.item_turns %}
+    <details class="best-defense-items">
+        <summary><span class="best-defense-item-effects-note">{{ best_defense.item_effects_note }}</span></summary>
+        <dl>
+            {% for item in best_defense.item_turns.worn %}
+            <dt>{{ item.name }}</dt>
+            {% for line in item.lines %}<dd>{{ line }}</dd>{% endfor %}
+            {% endfor %}
+        </dl>
+        {% if best_defense.item_turns.by_fight %}<p>{% blocktrans with items=best_defense.item_turns.by_fight %}Other amounts depend on the fight: {{ items }}.{% endblocktrans %}</p>{% endif %}
+    </details>
+    {% endif %}
 </div>
 {% endif %}

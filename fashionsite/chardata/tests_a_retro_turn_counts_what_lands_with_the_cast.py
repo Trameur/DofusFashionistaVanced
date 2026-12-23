@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A Retro turn tells the damage over turns from the cast's own, keeps a critical-only row off the plain hit and reads every fixed buff."""
+"""A Retro turn tells the damage over turns from the cast's own, keeps a critical-only row off the plain hit and reads every buff the game does not draw."""
 from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
@@ -9,14 +9,14 @@ VERSIONS = ('retro', 'retrobeta')
 WATER_HIT, FIXED_DAMAGE, FIXED_CRITICAL, STRENGTH_STEAL = 96, 112, 115, 271
 
 #: Their damage rows carry a duration, and their cards say "plusieurs tours" or name a poison
-OVER_TURNS = {119, 164, 196, 181, 66}
+# 131 and 197 heal at each turn
+OVER_TURNS = {119, 164, 196, 181, 66, 131, 197}
 
 #: {spell id: {stat: value at the last rank}}
 FIXED_BUFFS = {180: {'dam': 60}, 104: {'ch': 10}, 75: {'ch': 10}, 99: {'dam': 10}, 447: {'dam': 8},
                145: {'dam': 3}, 701: {'dam': 11, 'ch': 11},
                8: {'str': 20}, 68: {'str': 25, 'agi': 25}, 432: {'agi': 20}}
-#: Amplification, Compulsion, Guide de Bravoure and Perception roll theirs, Boite de Pandore draws it
-ROLLED = (148, 144, 147, 113, 47)
+BOITE_DE_PANDORE = 47
 
 REKOP, CRITICAL_SHOT = 114, 162
 
@@ -65,13 +65,13 @@ class TheReaderTests(SimpleTestCase):
         with self.assertRaises(SystemExit):
             reader._over_turns([[[], [_row(WATER_HIT)]], [[], [_row(WATER_HIT, duration=3)]]], 1)
 
-    def test_a_fixed_buff_is_one_the_game_neither_rolls_nor_draws(self):
+    def test_a_buff_drawn_at_a_chance_stays_out_and_a_rolled_one_does_not(self):
         reader = _reader()
-        for row, rolled in ((_row(FIXED_DAMAGE), set()),
-                            (_row(FIXED_DAMAGE, dice='1d5+0'), {'buff_dam'}),
+        for row, drawn in ((_row(FIXED_DAMAGE), set()),
+                            (_row(FIXED_DAMAGE, dice='1d5+0'), set()),
                             (_row(FIXED_CRITICAL, chance=50), {'buff_ch'})):
             with self.subTest(row=row):
-                self.assertEqual(rolled, reader._rolled_buffs([[[], [row]]]))
+                self.assertEqual(drawn, reader._drawn_buffs([[[], [row]]]))
 
     def test_a_characteristic_steal_raises_its_caster(self):
         self.assertEqual({'buff_str': ((7, 7), (7, 7))}, self._decoded([_row(STRENGTH_STEAL)]))
@@ -93,17 +93,16 @@ class TheRetroTablesTests(SimpleTestCase):
                                          & {id(hit) for hit in castable.hits})
                         self.assertEqual({'later_turn'}, set(castable.late_by_effect.values()))
 
-    def test_the_fixed_buffs_reach_the_caster_and_the_rolled_ones_stay_out(self):
+    def test_the_fixed_buffs_reach_the_caster_and_the_drawn_ones_stay_out(self):
         for version in VERSIONS:
             spells = _spells(version)
             for spell_id, gained in FIXED_BUFFS.items():
                 with self.subTest(version=version, spell=spell_id):
                     deltas = Castable(spells[spell_id], 5, crit=False).buff_deltas(1)
                     self.assertEqual(gained, {stat: deltas.get(stat) for stat in gained})
-            for spell_id in ROLLED:
-                with self.subTest(version=version, spell=spell_id):
-                    tokens = spells[spell_id].effects.elements if spell_id in spells else []
-                    self.assertFalse({'buff_dam', 'buff_ch'} & set(tokens))
+            with self.subTest(version=version, spell=BOITE_DE_PANDORE):
+                tokens = spells[BOITE_DE_PANDORE].effects.elements if BOITE_DE_PANDORE in spells else []
+                self.assertFalse({'buff_dam', 'buff_ch'} & set(tokens))
 
     def test_critical_shots_power_comes_with_a_critical_alone(self):
         for version in VERSIONS:

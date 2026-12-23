@@ -35,7 +35,7 @@ def fake_build(version, pk, name, char_class, wanted):
     char = mock.Mock(pk=pk, char_class=char_class, level=200, game_version=version,
                      deleted=False)
     char.name = name
-    solution = mock.Mock(item_list=[])
+    solution = mock.Mock(item_list=[], sets=[])
     solution.get_stats_total.return_value = _stats(version, wanted)
     return char, solution
 

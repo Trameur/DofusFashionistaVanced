@@ -102,8 +102,21 @@ class TheItemsAreFoundInTheEffectTableTests(SimpleTestCase):
 
     def test_an_effect_the_table_could_not_value_is_not_named(self):
         item_id = _site_id(lambda entry: entry.get('status') == 'not_valued'
-                           and not entry.get('equivalents'))
+                           and not entry.get('equivalents')
+                           and not entry.get('damage_without_amount'))
         self.assertEqual('', _note([_piece(item_id)]))
+
+    def test_an_effect_that_raises_damage_by_an_unknown_amount_is_named(self):
+        raised = {'Domakuro': ['dam'], 'Dofzzbz': ['final'], "Menalt's Lightning Spear": ['pshdam'],
+                  "Henual's Punctuality": ['ap']}
+        found = _entries(lambda entry: entry.get('damage_without_amount'))
+        self.assertEqual(raised, {entry['name']['en']: entry['damage_without_amount'] for entry in found})
+        for entry in found:
+            sentence = WITH_FINAL_DAMAGE if 'final' in entry['damage_without_amount'] else SENTENCE
+            for version in (VERSION, 'beta'):
+                with self.subTest(item=entry['name']['en'], version=version):
+                    self.assertEqual(_expected(['Piece'], sentence=sentence),
+                                     _note([_piece(entry['site_ids'][0])], version))
 
     def test_an_effect_without_final_damage_is_named_without_the_example(self):
         item_id = _site_id(lambda entry: set(entry.get('equivalents') or ()) == {'dam'})
@@ -126,10 +139,15 @@ class TheItemsAreFoundInTheEffectTableTests(SimpleTestCase):
         item_id = _final_damage_dofus()[0]['site_ids'][0]
         without = [version for version in version_keys(include_experimental=True)
                    if load_effect_table(version) is None]
-        self.assertIn('beta', without)
+        self.assertIn('dofus2', without)
         for version in without:
             with self.subTest(version=version):
                 self.assertEqual('', _note([_piece(item_id)], version))
+
+    def test_dofus_3_beta_names_the_items_dofus_3_names(self):
+        for entry in _final_damage_dofus():
+            with self.subTest(item=entry['name']['en']):
+                self.assertEqual(_expected(['Piece']), _note([_piece(entry['site_ids'][0])], 'beta'))
 
 
 class _WithBuilds(TestCase):

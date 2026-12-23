@@ -60,7 +60,7 @@ KIND_WORDS = {
     'cooldown_set': r'relance',
     'critical': r'Critique|CC',
     'damage': r'[Dd]ommages(?! de base)',
-    'base_damage': r'dégâts de base',
+    'base_damage': r'(?:dommages|dégâts) de base',
     'heals': r'[Ss]oins',
     'max_range': r'[Pp]ortée|PO',
     'min_range': r'[Pp]ortée',
@@ -174,7 +174,7 @@ class EachVersionReadsItsOwnModifiersTests(SimpleTestCase):
                     if entry['sign'] > 0:
                         self.assertRegex(entry['text'], r'\+#3|Augmente')
 
-    def test_the_rows_name_spells_of_the_version_but_the_weapon_ones(self):
+    def test_the_rows_name_spells_of_the_version(self):
         from chardata.spell_reference import get_spell_reference
         for version in VERSIONS:
             known = {entry['id']
@@ -184,9 +184,7 @@ class EachVersionReadsItsOwnModifiersTests(SimpleTestCase):
                      for rows in spell_modifier_table(version)['items'].values()
                      for row in rows}
             with self.subTest(version=version):
-                expected = (WEAPON_SPELLS if version in ('retro', 'touch')
-                            else set())
-                self.assertEqual(expected, named - known)
+                self.assertEqual(set(), named - known)
 
     def test_every_class_item_carries_its_rows_in_each_version(self):
         counts = {'dofus3': (95, 760), 'beta': (95, 760),

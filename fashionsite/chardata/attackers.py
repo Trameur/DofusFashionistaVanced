@@ -320,6 +320,17 @@ def outcomes_of(turn, rules):
     return casts
 
 
+def knows_monster_spells(game_version):
+    """Whether this version's database holds the hits of its monsters."""
+    conn = _connect(game_version)
+    if conn is None:
+        return False
+    try:
+        return bool(_table_columns(conn.cursor(), 'monster_spell_damage'))
+    finally:
+        conn.close()
+
+
 def read_attacker(game_version, monster_id, grade, language='en'):
     """(spells, held states, stats) of a monster grade, None when the game files leave out a term."""
     conn = _connect(game_version)

@@ -259,7 +259,9 @@ class TheShippedTablesHoldWhatTheRowsSayTests(SimpleTestCase):
                 self.assertEqual(['cast on the caster', 'chance'], named[('Ecaflip', 'Heads or Tails')])
                 self.assertEqual(['cast on the caster'], named[('Foggernaut', 'Tide')])
                 self.assertEqual(['condition'], named[('Xelor', 'Frostbite')])
-                self.assertEqual(['state'], named[('Pandawa', 'Blow-Out')])
+                # The Dofus 3 one is told by the state the caster is in
+                self.assertEqual(['state'] if tables is dofus_constants_dofus2 else None,
+                                 named.get(('Pandawa', 'Blow-Out')))
 
     def test_each_cast_leaving_a_state_unsure_is_named_with_why(self):
         from fashionistapulp import dofus_constants, dofus_constants_beta, dofus_constants_dofus2
@@ -564,12 +566,13 @@ class NothingKeepsATurnOfTheRuleBeforeTests(SimpleTestCase):
 
     def test_weapon_hits_read_before_the_rule_are_read_again_for_the_classes_it_reads(self):
         solution = SimpleNamespace(item_list=[], input=None, get_stats_total=dict)
-        for char_class, moved in (('Iop', True), ('Cra', False)):
+        for char_class, moved in (('Iop', True), ('Pandawa', True), ('Sacrier', False), ('Cra', False)):
             char = SimpleNamespace(char_class=char_class, level=TOP, weapon_forge='')
             with mock.patch.object(solution_scores, 'turn_reach', return_value='mixed'), \
                     mock.patch.object(solution_scores, 'turn_distance', return_value=1):
                 now = solution_scores._weapon_hits_key(char, solution, {}, 'dofus3')
-                with mock.patch.object(solution_scores, 'ap_back_for_version', return_value={}):
+                with mock.patch.object(solution_scores, 'ap_back_for_version', return_value={}), \
+                        mock.patch.object(solution_scores, 'caster_gauge', return_value=None):
                     before = solution_scores._weapon_hits_key(char, solution, {}, 'dofus3')
             with self.subTest(char_class=char_class):
                 self.assertEqual(moved, now != before)

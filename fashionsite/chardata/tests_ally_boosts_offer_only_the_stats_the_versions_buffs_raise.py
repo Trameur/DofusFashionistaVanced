@@ -15,10 +15,12 @@ VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 
 
 def _raised(version):
-    """Every stat a buff of the version's spells raises at some rank, read through the buff deltas."""
+    """Every stat a buff of the version's spells raises at some rank, read through the buff deltas, less the weapon masteries, which raise their caster alone."""
     found = set()
     for spells in get_damage_spells_for_version(version).values():
         for spell in spells:
+            if getattr(spell, 'weapon_boost', None):
+                continue
             for level_index in range(len(spell.level_req)):
                 for crit in (False, True):
                     found.update(Castable(spell, level_index, crit).buff_deltas(

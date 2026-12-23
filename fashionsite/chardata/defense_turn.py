@@ -15,6 +15,7 @@ from chardata.spell_combo import (MAX_CASTS, Castable, _add_bonus_stats, _chosen
                                   row_value)
 from chardata.spell_modifiers import base_damage_bonus
 from chardata.targets import ELEMENTS, Target
+from chardata.turn_limits import checkpoint
 from fashionistapulp.combat import rules as combat_rules
 from fashionistapulp.combat.mitigation import float32
 from fashionistapulp.dofus_constants import (ATTRIBUTE_TO_ELEMENT, DAMAGE_TYPE_TO_MAIN_STAT, BaseDamage,
@@ -523,8 +524,16 @@ class Tally(object):
         found = self._rest.get(open_now)
         if found is None:
             needs = [need for need, times in zip(self._needs, casts) if times]
-            found = self._rest[open_now] = tuple(frozenset().union(*(need[part] for need in needs)) for part in range(3))
-        states, marks, stats = found
+            found = self._rest[open_now] = (tuple(frozenset().union(*(need[part] for need in needs))
+                                                  for part in range(3)), {})
+        (states, marks, stats), rested = found
+        rest = rested.get(held)
+        if rest is None:
+            rest = rested[held] = self._read_of(held, states, marks, stats)
+        return rest
+
+    @staticmethod
+    def _read_of(held, states, marks, stats):
         return held._replace(known=held.known & (states | held.assumed), marks=held.marks & marks,
                              healed=held.healed if 'heal' in stats else 0.0,
                              boosts=tuple(pair for pair in held.boosts if pair[0][2] in stats))
@@ -1029,15 +1038,27 @@ def _search(tally, spells, ap, game_version):
     def ahead(left, casts, known, marks):
         """No fewer points than these casts land when some never run out: each boost is counted as it is raised, on every cast still open, and forgotten."""
         top = 0.0
+        if checkpoint():
+            return top
         if any(casts[place] for place in landing):
             for place, points, boosts, back, known_after, marks_after in steps(known, marks):
-                room = left - cast_cost(spells[place], limits[place] - casts[place] if grows[place] else 0)
-                if room < 0 or not casts[place]:
+                if not casts[place]:
+                    continue
+                room = left - (cast_cost(spells[place], limits[place] - casts[place]) if grows[place] else costs[place])
+                if room < 0:
                     continue
                 still = open_casts(without(place, casts, True), room + back)
                 top = max(top, points + tally.worth(((boost, 1) for boost in boosts), still)
                           + ahead(room + back, still, known_after, marks_after))
         return top
+
+    def options_at(place, held):
+        """The options of the tally that change something, with what stands once no cast is locked, none when the cast is not allowed."""
+        if not tally.allows(spells[place], held):
+            return []
+        return [(points, gained, stands, stands._replace(locked=NOTHING) if stands.locked else stands)
+                for points, gained, stands in tally.options(spells[place], held)
+                if points or stands != held or gained > costs[place]]
 
     @functools.lru_cache(maxsize=None)
     def options_of(left, casts, held, loose):
@@ -1046,17 +1067,16 @@ def _search(tally, spells, ap, game_version):
             times = casts[place]
             if not times:
                 continue
-            spell = spells[place]
-            room = left - cast_cost(spell, limits[place] - times if grows[place] else 0)
-            if room < 0 or not tally.allows(spell, held):
+            room = left - (cast_cost(spells[place], limits[place] - times) if grows[place] else costs[place])
+            if room < 0:
                 continue
-            after = without(place, casts, loose)
             found = options.get((place, held))
             if found is None:
-                found = options[(place, held)] = [
-                    (points, gained, stands) for points, gained, stands in tally.options(spell, held)
-                    if points or stands != held or gained > costs[place]]
-            for points, gained, stands in found:
+                found = options[(place, held)] = options_at(place, held)
+            if not found:
+                continue
+            after = without(place, casts, loose)
+            for points, gained, stands, unlocked in found:
                 if loose and endless[place]:
                     # Where a cheaper one of the casts that never run out already leads
                     if reached.get((points, stands), -1) >= room + gained:
@@ -1065,7 +1085,7 @@ def _search(tally, spells, ap, game_version):
                 free = after if not stands.locked else tuple(
                     0 if spell.spell_id in stands.locked else times for spell, times in zip(spells, after))
                 still = open_casts(free, room + gained)
-                stands = tally.still_read(still, stands._replace(locked=NOTHING))
+                stands = tally.still_read(still, unlocked)
                 key = room + gained, still, stands
                 if key not in out or out[key][1] < points:
                     bound = (tally.worth(stands.boosts, still) + ahead(room + gained, still, stands.known, stands.marks)
@@ -1081,7 +1101,8 @@ def _search(tally, spells, ap, game_version):
             return known[key]
         if ceiling.get(key, float('inf')) <= need:
             return ceiling[key], None
-        if not loose:
+        stopped = checkpoint()
+        if not loose and not stopped:
             most, _order = best(left, open_casts(tuple(
                 limit if free and (times or not shut) else times
                 for times, limit, free, shut in zip(casts, limits, endless, lockable)), left), held, need, True)
@@ -1098,6 +1119,8 @@ def _search(tally, spells, ap, game_version):
                 missed = max(missed, points + later)
             elif points + later > top:
                 top, order = points + later, (place,) + rest
+            if checkpoint():
+                break
         if top <= need:
             ceiling[key] = max(top, missed)
             return ceiling[key], None
@@ -1201,6 +1224,12 @@ def _rules_and_steal_share(game_version):
     return rules, None if share == combat_rules.UNKNOWN else share
 
 
+def may_assume_states(char_class, char_level, game_version):
+    """Whether the class has a defensive cast that needs a state, which the turn before may have left."""
+    return any(needs for castable in _class_casts(char_class, char_level, game_version, False, None, None, True)
+               for needs, _forbids in castable.opens)
+
+
 def turn_before_the_search(stats, char_class, char_level, game_version):
     """best_defensive_turn without its casts: the rows listed apart, a few of which the search may still count."""
     found = _rules_and_steal_share(game_version)
@@ -1228,14 +1257,20 @@ def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=Fa
     by_name = {castable.name: castable for castable in spells}
 
     # The turn found with no cap is the best one when the cap takes nothing from it
+    points, turn, names = float('-inf'), (), []
     for tally.capped in (False, True):
-        total, names = _search(tally, spells, ap, game_version)
+        total, order = _search(tally, spells, ap, game_version)
         capped, tally.capped = tally.capped, True
-        points, turn = _played(tally, names, by_name, ap)
+        played = _played(tally, order, by_name, ap)
+        if not checkpoint() or played[0] > points:
+            (points, turn), names = played, order
         if capped or points >= total - LEAST_GAIN:
             break
+    unfinished = checkpoint()
     for fewer in (list(chosen) for size in range(len(names))
                   for chosen in itertools.combinations(names, size)):
+        if checkpoint():
+            break
         found = _played(tally, fewer, by_name, ap)
         if found is not None and found[0] >= points - LEAST_GAIN:
             turn = found[1]
@@ -1246,7 +1281,8 @@ def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=Fa
     hp = sum(cast['hp'] for cast in casts)
     return {'hp': hp, 'shield': sum(cast['shield'] for cast in casts),
             # A heal restores lost HP only: the turn supposes the caster has lost this much
-            'missing_hp': hp, 'casts': casts, 'assumed': _assumed(tally, turn, game_version),
+            'missing_hp': hp, 'unfinished': unfinished, 'casts': casts,
+            'assumed': _assumed(tally, turn, game_version),
             'ap_back': sum(cast['ap_back'] for cast in casts),
             'not_counted': _not_counted(char_class, char_level, game_version, levels),
             'steals': {'counted': bool(share), 'share': share, 'why_not': None if share else 'heal_share_unknown'},

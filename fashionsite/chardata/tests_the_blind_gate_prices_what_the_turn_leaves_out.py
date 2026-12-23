@@ -68,6 +68,13 @@ class TheShareOfWhatTheTurnSeesTests(SimpleTestCase):
     def test_a_class_the_turn_casts_whole_is_all_seen(self):
         self.assertEqual(1.0, self._share([_castable(1, 3, [[_row(30)]])]))
 
+    def test_a_heal_is_no_damage_seen_nor_left_out(self):
+        heal = SimpleNamespace(min_dam=90, max_dam=90, heals=True)
+        hit, bomb = _castable(1, 3, [[_row(30)]]), _castable(2, 3, [], [(_row(30), 'bomb')])
+        self.assertEqual(0.5, self._share([hit, bomb]))
+        self.assertEqual(0.5, self._share([_castable(1, 3, [[_row(30), heal]]), bomb]))
+        self.assertEqual(0.5, self._share([hit, bomb, _castable(3, 3, [], [(heal, 'on_a_state')])]))
+
     def test_a_placed_spell_the_turn_cannot_cast_is_all_waiting(self):
         trap = _castable(2, 2, waiting=[(_row(20), 'trap')])
         share = self._share([_castable(1, 3, [[_row(30)]])], [self._spell(2, trap)])

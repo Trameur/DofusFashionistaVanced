@@ -4,6 +4,7 @@
 import re
 from unittest import mock
 
+from django.core.cache import caches
 from django.test import TestCase
 from django.utils.translation import gettext, override
 
@@ -58,6 +59,7 @@ class _WithAnIop(TestCase):
         from django.contrib.auth.models import User
         self.owner = User.objects.create_user('owner', 'o@x.test', 'pw')
         self.client.force_login(self.owner)
+        self.client.defaults['HTTP_USER_AGENT'] = 'Mozilla/5.0'
 
     def _iop(self, char_class='Iop'):
         from chardata.models import Char
@@ -126,9 +128,11 @@ class TheResultPageTests(_WithAnIop):
 class TheComparePageTests(_WithAnIop):
 
     def _page(self, first, second, language='en'):
-        import chardata.compare_sets_view as compare_view
-        patched = _on_the_diagnosed_set(compare_view._best_combo, only_char_id=first.id)
-        with mock.patch('chardata.compare_sets_view._best_combo', patched):
+        import chardata.spells_view as spells_view
+        caches['fights'].clear()
+        self.addCleanup(caches['fights'].clear)
+        patched = _on_the_diagnosed_set(spells_view._best_combo, only_char_id=first.id)
+        with mock.patch('chardata.spells_view._best_combo', patched):
             return self.client.get('/compare_sets/%d/%d/' % (first.id, second.id),
                                    HTTP_ACCEPT_LANGUAGE=language, follow=True)
 
@@ -146,7 +150,7 @@ class TheComparePageTests(_WithAnIop):
         self.assertEqual('668 +286 on a later turn', cells[2])
         self.assertEqual(286, response.context['best_turn_later_by_char'][first.id])
 
-    def test_the_set_without_one_and_the_diff_read_as_before(self):
+    def test_the_set_without_one_reads_as_before_and_the_diff_is_said_with_the_later_part_too(self):
         first = self._iop()
         second = self._iop('Sacrier')
         response = self._page(first, second)
@@ -154,7 +158,7 @@ class TheComparePageTests(_WithAnIop):
         shown = response.context['best_turn_by_char']
         self.assertEqual(0, response.context['best_turn_later_by_char'][second.id])
         self.assertEqual(str(shown[second.id]), cells[3])
-        self.assertEqual(str(shown[second.id] - 668), cells[4])
+        self.assertEqual('%d %+d in all' % (shown[second.id] - 668, shown[second.id] - 668 - 286), cells[4])
         self.assertEqual(shown[second.id] - 668, response.context['best_turn_diff'])
 
     def test_the_compare_row_is_one_translated_sentence_in_french(self):

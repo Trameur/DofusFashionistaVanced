@@ -182,10 +182,13 @@ def deals_damage(castable):
 def buffs_only(castable):
     """The cast with its damage on the target taken off: what casting it for its buffs gives."""
     kept = copy.copy(castable)
+    # The AP told by the gauge goes with it
+    if vars(kept).get('gauge_steps') is not None:
+        vars(kept).pop('ap_steps', None)
     for name in _DAMAGE_FIELDS + ('alternatives', 'hits'):
         setattr(kept, name, [])
     for name in ('recasts', 'stack_labels', 'hp_share', 'hp_share_level', 'state_view',
-                 'face_target_state', 'gauge_views', 'gauge_steps', 'mark', 'mark_hit', 'removes'):
+                 'face_target_state', 'held_views', 'gauge_views', 'gauge_steps', 'mark', 'mark_hit', 'removes'):
         vars(kept).pop(name, None)
     kept.late_by_effect = {}
     kept.taken = None

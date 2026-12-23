@@ -21,6 +21,7 @@ from chardata.tests_the_panel_names_the_stats_it_leaves_out import LANGUES, _Ave
 from fashionistapulp.structure import get_structure, set_current_game_version
 
 GAUGED = {'Sacrier': [100, 80, 60, 40, 20, 5], 'Ouginak': [0, 1, 2, 3]}
+STARTS = dict(GAUGED, Pandawa=[0, 1])
 VERSIONS = ('dofus3', 'beta')
 STATS = {'str': 800, 'int': 300, 'cha': 300, 'agi': 300, 'pow': 100, 'dam': 40, 'hp': 4000, 'ap': 11}
 BEAST = 3
@@ -52,11 +53,11 @@ class _Dofus3(SimpleTestCase):
 
 class TheGaugesTests(_Dofus3):
 
-    def test_only_two_classes_of_two_versions_have_one(self):
+    def test_only_three_classes_of_two_versions_have_one(self):
         for version in ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobeta'):
-            for char_class in ('Sacrier', 'Ouginak', 'Iop', 'Cra'):
+            for char_class in ('Sacrier', 'Ouginak', 'Pandawa', 'Iop', 'Cra'):
                 with self.subTest(version=version, char_class=char_class):
-                    self.assertEqual(GAUGED.get(char_class, []) if version in VERSIONS else [],
+                    self.assertEqual(STARTS.get(char_class, []) if version in VERSIONS else [],
                                      starting_values(version, char_class))
 
     def test_suffering_rises_by_a_level_each_tenth_of_life_lost(self):
@@ -110,7 +111,7 @@ class ACastRaisesOnlyTheOnesAfterItTests(_Dofus3):
     def test_the_search_finds_what_the_plain_one_does_and_replays_it(self):
         target = Target(version='dofus3', percent=(0, 25, 0, 10, -20), flat=(0, 20, 0, 7, 0),
                         received=(15, 25, 0), is_player=True)
-        for char_class, starts in GAUGED.items():
+        for char_class, starts in STARTS.items():
             for start in starts:
                 spells = castable_spells(char_class, 200, 'dofus3', start=start)
                 for aim in (None, target):
@@ -142,20 +143,20 @@ class ThePanelTests(_Dofus3):
             char, solution = fake_build(version, 1, 'A', char_class, STATS)
             return spells_view._best_combo(char, solution, version, **asked)
 
-    def test_the_choice_exists_for_the_two_classes_alone(self):
+    def test_the_choice_exists_for_the_three_classes_alone(self):
         for version in ('dofus3', 'beta', 'dofus2'):
-            for char_class in ('Sacrier', 'Ouginak', 'Iop'):
+            for char_class in ('Sacrier', 'Ouginak', 'Pandawa', 'Iop'):
                 with self.subTest(version=version, char_class=char_class):
                     start = self._combo(char_class, version)['start']
-                    if version == 'dofus2' or char_class not in GAUGED:
+                    if version == 'dofus2' or char_class not in STARTS:
                         self.assertIsNone(start)
                     else:
-                        self.assertEqual(GAUGED[char_class], [option['value'] for option in start['options']])
+                        self.assertEqual(STARTS[char_class], [option['value'] for option in start['options']])
                         self.assertEqual([True] + [False] * (len(start['options']) - 1),
                                          [option['selected'] for option in start['options']])
 
     def test_a_value_the_list_does_not_hold_is_the_default_one(self):
-        for char_class in GAUGED:
+        for char_class in STARTS:
             self.assertEqual(self._combo(char_class), self._combo(char_class, start=77))
 
     def test_every_language_names_the_state_as_the_game_does(self):
@@ -167,6 +168,18 @@ class ThePanelTests(_Dofus3):
                 self.assertEqual(names[language],
                                  (self._combo('Sacrier')['start']['options'][3]['label'],
                                   self._combo('Ouginak')['start']['options'][-1]['label']))
+
+    def test_a_pandawa_starts_sober_or_drunk_in_every_language(self):
+        named = {'en': ('State at the start of the turn', 'Sober', 'Drunk'),
+                 'fr': ('\u00c9tat au d\u00e9but du tour', 'Sobre', 'Saoul'),
+                 'es': ('Estado al principio del turno', 'Sobrio', 'Borracho'),
+                 'pt': ('Estado no in\u00edcio do turno', 'S\u00f3brio', 'B\u00eabado'),
+                 'de': ('Zustand zu Beginn der Runde', 'N\u00fcchtern', 'Betrunken')}
+        for language in LANGUES:
+            with self.subTest(language=language), override(language):
+                start = self._combo('Pandawa')['start']
+                self.assertEqual(named[language],
+                                 (start['label'], *(option['label'] for option in start['options'])))
 
     def test_a_cast_changing_the_state_says_which_one_the_next_casts_get(self):
         with override('en'):
@@ -192,7 +205,7 @@ class ThePageTests(_AvecDesBuilds):
             r'<option selected="" value="(\d+)">', shown.group(0))]
 
     def test_owner_and_guest_start_from_the_address_and_nothing_is_stored(self):
-        for char_class, starts in GAUGED.items():
+        for char_class, starts in STARTS.items():
             char = self._build_of(char_class)
             before = type(char).objects.filter(pk=char.pk).values().get()
             encoded = encode_char_id(char.pk)

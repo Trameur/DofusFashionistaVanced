@@ -52,12 +52,13 @@ class TheReferenceAndTheGeneratorNameTheSameIdsTests(SimpleTestCase):
                          in get_damage_spells_for_version(version)['default']]
                 self.assertEqual([spec.name for spec in specs], names)
 
-    def test_touch_and_retro_have_no_shared_block_to_align(self):
-        for version in ('touch', 'retro'):
+    def test_touch_and_retro_describe_every_shared_spell_they_count(self):
+        for version in ('touch', 'touchbeta', 'retro', 'retrobeta'):
             with self.subTest(version=version):
-                self.assertFalse(
-                    get_damage_spells_for_version(version).get('default'))
-                self.assertNotIn('default', get_spell_reference(version))
+                shared = get_damage_spells_for_version(version)['default']
+                self.assertTrue(any(spell.weapon_boost for spell in shared))
+                self.assertLessEqual({spell.spell_id for spell in shared},
+                                     {entry['id'] for entry in get_spell_reference(version)['default']})
 
 
 class TheSharedSpellsShowWhatTheGameSaysTests(SimpleTestCase):

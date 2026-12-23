@@ -2,6 +2,7 @@
 """The turn without its buffs costs a second search: only the spells page, which prints it, asks for it."""
 from unittest import mock
 
+from django.core.cache import caches
 from django.test import TestCase
 
 import chardata.spell_combo as spell_combo
@@ -13,6 +14,8 @@ class _ACraBuild(TestCase):
     def setUp(self):
         from django.contrib.auth.models import User
         self.client.force_login(User.objects.create_user('author', 'a@x.test', 'pw'))
+        self.client.defaults['HTTP_USER_AGENT'] = 'Mozilla/5.0'
+        caches['fights'].clear()
 
     def _char(self):
         from chardata.models import Char

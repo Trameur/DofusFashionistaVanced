@@ -17,7 +17,7 @@ VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'touchbeta', 'retro', 'retrobet
 FIELDS = {'ap_available', 'ap_given_back', 'ap_used', 'buff_note', 'can_push', 'casts', 'conditional',
           'crit_failure_note', 'hand_note', 'item_effects_note', 'later', 'later_total', 'melee_note',
           'pushback', 'rank_note', 'reach', 'reach_note', 'start', 'target_states', 'total',
-          'without_buffs_note'}
+          'unfinished_note', 'without_buffs_note'}
 
 
 def _stats(version):
@@ -92,7 +92,7 @@ class APayloadWithoutATargetTests(SimpleTestCase):
     def _combo(self, version, char_class, **kwargs):
         spells = castable_spells(char_class, 200, version)
         char = mock.Mock(char_class=char_class, level=200)
-        solution = mock.Mock(item_list=[])
+        solution = mock.Mock(item_list=[], sets=[])
         solution.get_stats_total.return_value = _stats(version)
         with mock.patch('chardata.spell_combo.castable_spells', return_value=spells), \
                 mock.patch('chardata.spell_combo.buffs_in_force', return_value={}), \

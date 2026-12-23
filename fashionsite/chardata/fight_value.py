@@ -13,6 +13,7 @@ from chardata.presets import (PERCENT_RESIST_KEYS, _standard_weights, counts_dam
 from chardata.range_hinges import range_hinges
 from chardata.smart_build import get_char_aspects
 from chardata.targets import ELEMENTS, build_target, read_target
+from chardata.turn_reach import HIT_REACH, MIXED, at_reach, turn_reach
 from chardata.weapon_terms import weapon_hit_terms
 from chardata.weight_table import DAMAGE_STATS
 from fashionistapulp.combat.rules import load_rules
@@ -33,7 +34,8 @@ HARMLESS = 0.05
 #: How much better than the plain set an aimed one has to fight to replace it, in ln
 WORTH_A_CHANGE = math.log(1.01)
 
-Fight = namedtuple('Fight', 'dealt taken hp effective_hp range', defaults=(0,))
+#: The shown figures count the % of the build's reach as the spells page does, the search does not price it
+Fight = namedtuple('Fight', 'dealt taken hp effective_hp range dealt_shown taken_shown', defaults=(0, None, None))
 #: What 1% more HP and 1% less damage taken are worth against 1% more damage dealt
 Trade = namedtuple('Trade', 'hp taken')
 EVEN_TRADE = Trade(0.25, 0.25)
@@ -79,19 +81,25 @@ def read_aim(char):
     return Aim(target, attacker, load_rules(version)), ''
 
 
-def _taken(aim, build):
-    turn = strongest_turn(*aim.attacker, build, aim.rules)
+def _taken(aim, build, reach=MIXED):
+    spells, held, stats = aim.attacker
+    turn = strongest_turn(spells, held, at_reach(stats, reach, build.version), build, aim.rules)
     return sum(cast.now * times for cast, times in turn.casts)
 
 
 def read_fight(char, solution, aim):
     """The Fight of a set: its best turn on the monster and the monster's strongest turn on it."""
     from chardata.spells_view import _best_combo
-    combo = _best_combo(char, solution, char.game_version, note_without_buffs=False, target=aim.target,
-                        count_reach=False)
-    totals = solution.get_stats_total()
-    return Fight(combo['total'] if combo else 0, _taken(aim, build_target(char, solution, char.game_version)),
-                 totals.get('hp', 0), effective_hp(totals), totals.get('range', 0))
+
+    def turn(count_reach):
+        combo = _best_combo(char, solution, char.game_version, note_without_buffs=False, target=aim.target,
+                            count_reach=count_reach)
+        return combo['total'] if combo else 0
+    totals, build = solution.get_stats_total(), build_target(char, solution, char.game_version)
+    dealt, reach = turn(False), turn_reach(char)
+    reached = dealt and HIT_REACH in at_reach(totals, reach, char.game_version)
+    return Fight(dealt, _taken(aim, build), totals.get('hp', 0), effective_hp(totals), totals.get('range', 0),
+                 turn(True) if reached else dealt, _taken(aim, build, reach))
 
 
 def own_trade(char, weights, solution):

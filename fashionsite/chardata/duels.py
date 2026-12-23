@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from chardata import attackers, protections
 from chardata.fight_turns import share_of_hp, turns_field
 from chardata.targets import build_target
-from chardata.turn_reach import HIT_REACH, MIXED, received_at_reach, turn_reach
+from chardata.turn_reach import HIT_REACH, MIXED, at_reach, received_at_reach, turn_reach
 from chardata.wearing import let_through
 from fashionistapulp.combat.rules import load_rules
 from fashionistapulp.translation import get_supported_language
@@ -18,6 +18,8 @@ REVERSE_CAST_FIELDS = ('name', 'image_url', 'ap', 'damage', 'late', 'late_title'
 
 NO_CHARACTERISTICS_NOTE = _lazy("The game files do not give this monster's Power or damage bonuses, so its "
                                 "turn on you is not shown.")
+NO_SPELLS_NOTE = _lazy("The site has no monster spells for this version of the game, so this monster's turn on you is "
+                       "not shown.")
 NO_HIT_NOTE = _lazy('No spell of this grade hits you directly.')
 STRONGEST_NOTE = _lazy('Its strongest turn at average rolls, with every cooldown over and every hit on '
                        'you. Its summons, buffs, heals and states are not counted.')
@@ -74,8 +76,25 @@ def their_turn(char, solution, target, game_version, pushback=False):
             'turns': turns_field(combo['turns_to_take'], on_you=True),
             'casts': [{field: cast[field] for field in REVERSE_CAST_FIELDS}
                       for cast in combo['casts']],
-            'not_counted': combo['not_counted'] + [note for note in (combo.get('hand_note'),) if note],
+            'not_counted': combo['not_counted'] + [note for note in (combo.get('hand_note'), combo.get('unfinished_note')) if note],
             'saved': _saved(protected, combo['total'], combo.get('same_casts_on'))}
+
+
+def notes_before_the_turn(char, solution, target, game_version):
+    """What their_turn of a build target will say it does not count on this build, told without its search."""
+    from chardata.spells_view import _left_out_note, _target_fields
+    other, other_solution = target.source
+    stats = at_reach(dict(other_solution.get_stats_total()), turn_reach(other), game_version)
+    left_out = _left_out_note(other, game_version, get_supported_language())
+    return _target_fields(build_target(char, solution, game_version), 0, 0,
+                          HIT_REACH in stats)['not_counted'] + ([left_out] if left_out else [])
+
+
+def may_land_later(char, game_version):
+    """Whether the character's class has damage that lands after the turn it is cast in."""
+    from chardata.spell_combo import castable_spells
+    return any(spell.delayed_plain or spell.delayed_crit
+               for spell in castable_spells(char.char_class, char.level, game_version))
 
 
 def _protected(char, build, game_version):
@@ -131,7 +150,8 @@ def monster_turn_on(build, monster, game_version, protected=(), reach=MIXED):
     payload = {'kind': 'monster', 'name': monster.label, 'grade': grade, 'total': None,
                'hp_share': None, 'turns': None, 'casts': [], 'later': [], 'conditional': []}
     if turn is None:
-        return dict(payload, notes=[str(NO_CHARACTERISTICS_NOTE)])
+        known = attackers.knows_monster_spells(game_version)
+        return dict(payload, notes=[str(NO_CHARACTERISTICS_NOTE if known else NO_SPELLS_NOTE)])
     running, shown = 0.0, 0
     for cast, times in turn.casts:
         spell = cast.spell

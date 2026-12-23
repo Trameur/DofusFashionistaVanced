@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A spells page whose defensive turn is not cached runs no search and keeps the panel's place, and the address it names answers the panel the page would have shown, to whoever may read the page."""
+"""A spells page that finds no CPU left for the defensive turn keeps the panel's place, and the address it names answers the panel the page would have shown, to whoever may read the page."""
 import pickle
 import re
 from unittest import mock
@@ -14,7 +14,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.utils import translation
 
-from chardata import defense_turn, spells_view
+from chardata import defense_turn, spells_view, turn_limits
 from chardata.encoded_char_id import encode_char_id
 from chardata.html_minify import minify
 from chardata.models import Char, RateCounter
@@ -51,14 +51,21 @@ class _Pages(TestCase):
 
     def setUp(self):
         cache.clear()
-        caches['best_turn'].clear()
-        self.addCleanup(caches['best_turn'].clear)
+        self._forget()
+        self.addCleanup(self._forget)
+        spent = mock.patch.object(turn_limits, 'PAGE_CPU_SECONDS', 0)
+        spent.start()
+        self.addCleanup(spent.stop)
         rows = {'Iop': _begun([_entry(1, [SHIELD], per_turn=1), _entry(2, [LATER])])}
         patch = mock.patch.object(defense_turn, 'defense_rows', return_value=rows)
         patch.start()
         self.addCleanup(patch.stop)
         self.owner = User.objects.create_user('sharer', 's@x.test', 'pw-42-solid')
         self.client.defaults['HTTP_USER_AGENT'] = A_READER
+
+    def _forget(self):
+        caches['best_turn'].clear()
+        caches['fights'].clear()
 
     def _page(self, char, prefix='', **headers):
         return self.client.get('%s/spells_linked/invented/%s/' % (prefix, encode_char_id(char.pk)), **headers)
@@ -95,7 +102,7 @@ class AMissingTurnLeavesThePlaceTests(_Pages):
             page = self._page(char).content.decode('utf-8')
         search.assert_not_called()
         self.assertIn('HP restored or shielded', page)
-        self.assertNotIn('is-waiting', page)
+        self.assertNotIn('is-waiting', _panel_of(page))
         self.assertNotIn('best_defense_linked', page)
 
     def test_the_page_and_its_fetch_search_the_turn_once(self):
@@ -119,7 +126,7 @@ class TheAnswerIsThePanelOfThePageTests(_Pages):
     def test_the_answer_is_the_markup_of_the_page_in_every_language(self):
         for language, _name in settings.LANGUAGES:
             with self.subTest(language=language):
-                caches['best_turn'].clear()
+                self._forget()
                 char = _a_build(self.owner)
                 asked = {'HTTP_X_PAGE_LANGUAGE': language}
                 answer = self.client.get(self._address(self._page(char, **asked)), **asked).json()['html']
@@ -131,7 +138,7 @@ class TheAnswerIsThePanelOfThePageTests(_Pages):
     def test_the_address_carries_the_version_and_the_language_of_the_page(self):
         for prefix, version in (('/beta', 'beta'), ('/dofus2', 'dofus2'), ('/touch', 'touch'), ('/fr/dofus2', 'dofus2')):
             with self.subTest(prefix=prefix):
-                caches['best_turn'].clear()
+                self._forget()
                 char = _a_build(self.owner, version=version)
                 address = self._address(self._page(char, prefix))
                 self.assertEqual('%s/best_defense_linked/%s/' % (prefix, encode_char_id(char.pk)), address)
