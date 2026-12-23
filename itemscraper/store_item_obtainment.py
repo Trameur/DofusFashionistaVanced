@@ -30,6 +30,7 @@ try:
 except ModuleNotFoundError:
     game_versions = importlib.import_module(
         'fashionistapulp.fashionistapulp.game_versions')
+item_ids = importlib.import_module(game_versions.__name__.replace('game_versions', 'item_ids'))
 
 
 def _data_file_name(game_version, attribute):
@@ -124,11 +125,30 @@ def _load_db_from_dump(items_db_path, game_version='dofus3'):
         conn.close()
 
 
+def reserved_item_ids(cursor, game_version):
+    """Ids no item row may take: a saved build holding one means another piece."""
+    reserved = item_ids.reserved_item_ids(game_version)
+    if _table_exists(cursor, 'legacy_item_ids'):
+        reserved |= {old for (old,) in cursor.execute('SELECT old_id FROM legacy_item_ids')}
+    return reserved
+
+
+def _refuse_reserved_ids(cursor, game_version):
+    if not _table_exists(cursor, 'items'):
+        return
+    taken = sorted(reserved_item_ids(cursor, game_version)
+                   & {number for (number,) in cursor.execute('SELECT id FROM items')})
+    if taken:
+        raise RuntimeError('[%s] %d item(s) take an id saved builds hold for another piece: %s'
+                           % (game_version, len(taken), taken[:5]))
+
+
 def _save_db_to_dump(items_db_path, game_version='dofus3'):
     dump_path = _get_items_dump_path(game_version)
     temp_dump_path = dump_path + '.tmp'
     conn = sqlite3.connect(items_db_path)
     try:
+        _refuse_reserved_ids(conn.cursor(), game_version)
         with open(temp_dump_path, 'w', encoding='utf-8') as out_file:
             for statement in conn.iterdump():
                 out_file.write(statement)

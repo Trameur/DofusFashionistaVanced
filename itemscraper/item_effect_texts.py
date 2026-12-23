@@ -52,16 +52,27 @@ def _read(path):
         raise Unreadable('%s (%s)' % (os.path.basename(path), exc)) from exc
 
 
-def _records(data):
-    """{id: record} and the shared references, from a datacenter table or a plain list."""
+class LostRows(ValueError):
+    """A client table has rows its reader cannot file under an id."""
+
+
+def _none_lost(name, rows, records, field):
+    if len(records) != len(rows):
+        raise LostRows('%s: %d of %d rows without %s of their own'
+                       % (name, len(rows) - len(records), len(rows), field))
+    return records
+
+
+def _records(data, name, field='id'):
+    """{id: record} and the shared references, from a datacenter table or a plain list, whose ids are in field."""
     if isinstance(data, list):
-        return {row['id']: row for row in data
-                if isinstance(row, dict) and 'id' in row}, {}
+        return _none_lost(name, data, {row[field]: row for row in data
+                                       if isinstance(row, dict) and field in row}, field), {}
     refs = {ref['rid']: ref['data'] for ref in data['references']['RefIds']}
     keys = data['objectsById']['m_keys']['Array']
     values = data['objectsById']['m_values']['Array']
-    return {key: refs[value['rid']] for key, value in zip(keys, values)
-            if value['rid'] in refs}, refs
+    return _none_lost(name, keys, {key: refs[value['rid']] for key, value in zip(keys, values)
+                                   if value['rid'] in refs}, 'a record'), refs
 
 
 def _array(value, refs):
@@ -217,7 +228,7 @@ def load(raw_dir, languages, spell_ids=()):
 
 
 def _build(raw_dir, languages, spell_ids):
-    effects, _ = _records(_read(os.path.join(raw_dir, 'effects.json')))
+    effects, _ = _records(_read(os.path.join(raw_dir, 'effects.json')), 'effects.json')
     descriptions = {int(effect_id): str(effect.get('descriptionId'))
                     for effect_id, effect in effects.items()
                     if effect.get('descriptionId') is not None}
@@ -229,14 +240,14 @@ def _build(raw_dir, languages, spell_ids):
                                if texts.get(key)}
         del texts
     wanted = {int(spell) for spell in spell_ids}
-    spells, refs = _records(_read(os.path.join(raw_dir, 'spells.json')))
+    spells, refs = _records(_read(os.path.join(raw_dir, 'spells.json')), 'spells.json')
     level_spell = {}
     for spell_id, spell in spells.items():
         if int(spell_id) in wanted:
             for level in _array(spell.get('spellLevels'), refs):
                 level_spell[level] = int(spell_id)
     del spells, refs
-    levels, refs = _records(_read(os.path.join(raw_dir, 'spell_levels.json')))
+    levels, refs = _records(_read(os.path.join(raw_dir, 'spell_levels.json')), 'spell_levels.json')
     numbers = {}
     for level_id, spell_id in level_spell.items():
         level = levels.get(level_id)

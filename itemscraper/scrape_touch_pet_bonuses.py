@@ -40,8 +40,6 @@ SIMPLE_STATS = {
 }
 
 # Manual fixes keyed by English items_touch.db name; they win over the scrape.
-# A pet still in the game data whose pages answer 404 in both languages keeps
-# its last scraped caps here until a page comes back.
 OVERRIDES = {
     'Blue Piwin': [['Chance', 110]],
     'Bontarian Bow Meow': [['Dodge', 55]],
@@ -56,6 +54,7 @@ OVERRIDES = {
     'Dhrellthat': [['Agility', 110]],
     'Grauler': [['Power', 50], ['Wisdom', 90]],
     'Jumbow Meow': [['Wisdom', 220]],
+    'Khin-Tohoun': [['MP', 1], ['Vitality', 125]],  # 1.75.3: pages 404 in fr and en, still in Items
     'Kwyness': [['AP', 1]],  # 1.75.2: pages 404 in fr and en, still in Items
     'Madreggon': [['Power', 75]],  # 1.75.2: pages 404 in fr and en, still in Items
     'Mandrog': [['Pushback Resist', 65]],
@@ -302,6 +301,15 @@ def explain_refusal(previous, current, lost):
     return lines
 
 
+def keep_pets_without_a_page(result, previous, no_page, read):
+    """Give the pets whose pages answer 404 their last scraped lines, unless most pets lost their page."""
+    if len(no_page) >= read:
+        return []
+    kept = [name for name in no_page if name in previous and name not in result]
+    result.update((name, previous[name]) for name in kept)
+    return kept
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--delay', type=float, default=0.25)
@@ -365,6 +373,11 @@ def main():
     if os.path.exists(args.out):
         with open(args.out, encoding='utf-8') as fh:
             previous = json.load(fh)
+        kept = keep_pets_without_a_page(result, previous, no_page,
+                                        len(pets) - len(no_page))
+        if kept:
+            print('Warning: no page today, last scraped caps kept: %s'
+                  % ', '.join(kept))
         db_pets, known = pets_in_db(cursor)
         lost = lost_variants(previous, result, db_pets, known)
         if lost and not args.allow_shrink:

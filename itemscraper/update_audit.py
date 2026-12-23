@@ -19,8 +19,9 @@ import item_criteria
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'fashionistapulp/fashionistapulp'
 STATIC = ROOT / 'fashionsite/chardata/static'
-IMAGE_DIRECTORIES = ('items', 'pets', 'resources', 'monsters', 'spells')
+IMAGE_DIRECTORIES = ('items', 'pets', 'resources', 'monsters', 'spells', 'runes_transcendance')
 RESTORE_WAIT = 60
+ROOM = 'room-for-the-restore'
 SIDECARS = ('-journal', '-wal', '-shm')
 TRACKED_DIRECTORY = 'itemscraper'
 WAKFU_SPREAD_SOURCE = 'items.json (lines spread over elements)'
@@ -85,23 +86,29 @@ def relative_name(path):
 
 
 def shared_files():
-    files = {ROOT / 'fashionista_version.py', ROOT / 'fashionsite/chardata/dynamic_translations.py'}
+    files = {ROOT / 'fashionista_version.py', ROOT / 'fashionsite/chardata/dynamic_translations.py',
+             ROOT / 'fashionsite/chardata/spell_variants.json'}
     files.update(DATA.glob('dofus_constants*.py'))
+    files.update((ROOT / 'fashionsite/chardata/golden_presets').glob('*.json'))
     return files
 
 
 def version_files(version):
     files = {database_path(version), dump_path(version)}
     for directory in ('spell_reference', 'spell_states', 'spell_modifiers',
-                      'starting_stats'):
+                      'starting_stats', 'default_elements', 'defense_rows'):
         files.add(ROOT / 'fashionsite/chardata' / directory / (version + '.json'))
     if version in ('dofus3', 'beta'):
-        files.add(ROOT / 'fashionsite/chardata/summon_damage' / (version + '.json'))
+        for directory in ('summon_damage', 'item_protections'):
+            files.add(ROOT / 'fashionsite/chardata' / directory / (version + '.json'))
+        for directory in ('given_spell_tables', 'item_effect_rows'):
+            files.add(DATA / directory / (version + '.json'))
     if version == 'wakfu':
         files.add(ROOT / 'itemscraper/transformed_wakfu.json')
     else:
         files.add(DATA / 'weapon_conversions' / (version + '.json'))
         files.add(DATA / 'dracorunes' / (version + '.json'))
+        files.add(DATA / 'transcendence' / (version + '.json'))
     if version == 'retro':
         files.add(ROOT / 'itemscraper/retro/retro_damage_spells.json')
     return files
@@ -166,6 +173,26 @@ def missing_backups(manifest, source, names):
         elif file_digest(saved) != digest:
             raise ValueError('Corrupted backup: ' + name)
     return missing
+
+
+def reserve_room(destination, outputs):
+    """Hold the disk space a restore needs, given back when it starts, so an import that fills the disk can be undone."""
+    saved = sum(path.stat().st_size for path in destination.rglob('*') if path.is_file())
+    largest = max((outputs[name][0] for name in copied_outputs(outputs)), default=0)
+    room = destination / ROOM
+    try:
+        with open(room, 'wb') as handle:
+            if hasattr(os, 'posix_fallocate'):
+                os.posix_fallocate(handle.fileno(), 0, saved + largest)
+            else:
+                handle.truncate(saved + largest)
+    except OSError:
+        release_room(destination)
+        raise
+
+
+def release_room(destination):
+    (destination / ROOM).unlink(missing_ok=True)
 
 
 def restore_order(name):
@@ -237,6 +264,7 @@ def restore_pass(names, manifest, source):
 
 def restore_runtime(manifest, source, only=None, wait=None):
     """Put the backed up files back; returns the names it could not restore."""
+    release_room(source)
     names = manifest_names(manifest) if only is None else set(only)
     missing = missing_backups(manifest, source, names)
     locked, failed = restore_pass(set(names) - set(missing), manifest, source)

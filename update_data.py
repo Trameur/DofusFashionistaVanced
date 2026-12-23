@@ -16,6 +16,9 @@ dofusdude release (LOCAL_RAW_FILES) and its MAPPED_ITEMS, MAPPED_SETS and
 MAPPED_RECIPES.json. Nothing is downloaded from dofusdude's releases; the
 images still come from the usual sources.
 
+With --from-client that folder is written first by client_data.py, from the files
+Ankama serves to its launcher, and the images are read from it too.
+
 Pipeline steps:
     items/download      get_equipments.py     -> itemscraper/all_*.json
     data/download       download_raw_data.py  -> itemscraper/raw/<version>/items.json
@@ -36,6 +39,9 @@ Pipeline steps:
     spells/states       store_spell_states.py -> spell_states/dofus3.json
     spells/constants    generate_damage_spells.py -> dofus_constants.py
     spells/defense      generate_defense_spells.py -> defense_rows/dofus3.json
+    spells/protections  store_item_protections.py -> item_protections/dofus3.json
+    spells/given        store_given_spells.py -> given_spell_tables/dofus3.json
+    items/effect-rows   store_item_effect_rows.py -> item_effect_rows/dofus3.json
     spells/summons      store_summon_damage.py -> summon_damage/dofus3.json
     spells/tooltips     store_spell_tooltips.py -> spell_tooltips (what a named spell does)
     spells/modifiers    store_spell_modifiers.py -> spell_modifiers/dofus3.json
@@ -65,7 +71,7 @@ PY = sys.executable
 TEST_SETTINGS = ROOT / "fashionsite" / "fashionsite" / "settings_test.py"
 GOLDEN_FLAG = "REGENERATE_GOLDEN_PRESETS"
 GOLDEN_TESTS = "chardata.tests_every_preset_keeps_its_weights_and_minimums"
-LOCAL_RAW_FILES = ("items.json", "mounts.json", "breeds.json", "effects.json", "spells.json", "spell_levels.json",
+LOCAL_RAW_FILES = ("items.json", "item_sets.json", "mounts.json", "breeds.json", "effects.json", "spells.json", "spell_levels.json",
                    "spell_pairs.json", "spell_scripts.json", "spell_states.json", "spell_types.json",
                    "spell_variants.json", "bomb_spells.json", "companion_spells.json",
                    "custom_breed_spells.json", "forgettable_spells.json",
@@ -220,7 +226,19 @@ def main() -> None:
     parser.add_argument("--local-raw", metavar="DIR", type=Path,
                         help="Our own client extraction of --version, itemscraper/raw/<version>: the item and "
                              "spell data are read from it instead of dofusdude's release")
+    parser.add_argument("--from-client", action="store_true",
+                        help="Read the data and the pictures of --version in the files Ankama serves to its launcher, "
+                             "nothing asked from dofusdude or DofusDB")
     args = parser.parse_args()
+    if args.from_client:
+        if not args.version or args.local_raw:
+            parser.error("--from-client needs --version, without --local-raw")
+        args.local_raw = ITEMSCRAPER / "raw" / args.version
+        ok, _ = run_step("client/download", [PY, "client_data.py", "--game-version", "dofus3",
+                                             "--version", args.version, "--out", str(args.local_raw),
+                                             *(["--no-icons"] if args.skip_images else [])], ITEMSCRAPER)
+        if not ok:
+            parser.exit(1, "client/download failed, nothing imported\n")
     local_raw = args.local_raw.resolve() if args.local_raw else None
     if local_raw:
         if not args.version:
@@ -271,6 +289,7 @@ def main() -> None:
             PY, "-m", "itemscraper.download_raw_data",
             "--tag", version,
             "--filter", "items.json",
+            "--filter", "item_sets.json",
             "--filter", "mounts.json",
             "--filter", "breeds.json",
             "--filter", "en.json",
@@ -299,9 +318,12 @@ def main() -> None:
                             "--input", "item_skins.json"], cwd=ITEMSCRAPER)
 
     if do_images:
-        step("item-images", [PY, "get_equipments4.py"], cwd=ITEMSCRAPER)  # --game-version defaults to dofus3
-        step("resource-icons", [PY, "download_resource_icons.py"], cwd=ITEMSCRAPER)
-        step("monster-images", [PY, "download_monster_images.py"], cwd=ITEMSCRAPER)
+        icons = ["--local-icons", str(local_raw / "img" / "item")] if args.from_client else []
+        client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
+        # --game-version defaults to dofus3
+        step("item-images", [PY, "get_equipments4.py", *icons, *(["--first-hand"] if icons else [])], cwd=ITEMSCRAPER)
+        step("resource-icons", [PY, "download_resource_icons.py", *icons], cwd=ITEMSCRAPER)
+        step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
 
     if do_data:
         if not local_raw:
@@ -370,6 +392,18 @@ def main() -> None:
         step("spells/defense", [
             PY, "-m", "itemscraper.generate_defense_spells",
             "--game-version", "dofus3", "--tag", version,
+        ])
+        step("spells/protections", [
+            PY, "-m", "itemscraper.store_item_protections",
+            "--game-version", "dofus3", "--tag", version,
+        ])
+        step("spells/given", [
+            PY, "-m", "itemscraper.store_given_spells",
+            "--game-version", "dofus3", "--raw-dir", str(ITEMSCRAPER / "raw" / version),
+        ])
+        step("items/effect-rows", [
+            PY, "-m", "itemscraper.store_item_effect_rows",
+            "--game-version", "dofus3", "--raw-dir", str(ITEMSCRAPER / "raw" / version),
         ])
         step("spells/summons", [
             PY, "-m", "itemscraper.store_summon_damage",

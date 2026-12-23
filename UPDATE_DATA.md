@@ -301,6 +301,17 @@ the tools in `~/Documents/fashionista-loop/tools/flash/` are found
 automatically, and the `JAVA_EXE`, `FFDEC_JAR` and `RESVG_EXE` variables take
 precedence.
 
+Reading the Dofus 3 and Dofus 3 Beta client needs one more Python package,
+UnityPy (checked with 1.25.2), on the computer that runs the updates:
+
+```powershell
+py -m pip install UnityPy
+```
+
+It is left out of the `requirements*.txt` files on purpose: the web server reads
+only the finished databases. Without it the launcher shows the command beside
+those two versions and imports nothing for them.
+
 `.update-data.lock` stops two launchers from running at the same time. The
 launcher also registers itself in the "En cours" section of
 `~/Documents/fashionista-loop/RUNNING.md` if that file exists (another file with

@@ -195,7 +195,18 @@ def main() -> None:
     parser.add_argument("--skip-images", action="store_true", help="Skip all image steps")
     parser.add_argument("--images-only", action="store_true", help="Only run image steps")
     parser.add_argument("--no-resize", action="store_true", help="Skip 60x60 resize step")
+    parser.add_argument("--from-client", action="store_true",
+                        help="Read the data and the resource icons of --version in the files Ankama serves to its launcher, "
+                             "nothing asked from dofusdude")
     args = parser.parse_args()
+    if args.from_client:
+        if not args.version:
+            parser.error("--from-client needs --version")
+        ok, _ = run_step("client/download", [PY, "client_data_dofus2.py", "--version", args.version,
+                                             "--out", str(ITEMSCRAPER / "raw" / args.version),
+                                             *(["--no-icons"] if args.skip_images else [])], ITEMSCRAPER)
+        if not ok:
+            parser.exit(1, "client/download failed, nothing imported\n")
 
     t_total = time.time()
     all_notices: list[str] = []
@@ -232,9 +243,12 @@ def main() -> None:
         shutil.copy(constants_src, constants_dofus2)
         print(f"[constants] bootstrapped dofus_constants_dofus2.py from dofus_constants.py")
 
-    if do_data:
+    if do_data and args.from_client:
         step("items/download", [PY, "get_equipments.py", "--api-url", DOFUS2_API_URL, "--work-dir", DOFUS2_WORK_DIR,
-                                "--skip-endpoints", "mounts"], cwd=ITEMSCRAPER)
+                                "--mapped-dir", str(ITEMSCRAPER / "raw" / version)], cwd=ITEMSCRAPER)
+    elif do_data:
+        step("items/download", [PY, "get_equipments.py", "--api-url", DOFUS2_API_URL, "--work-dir", DOFUS2_WORK_DIR],
+             cwd=ITEMSCRAPER)
         # The equip criteria as the game writes them, and the class names they use
         step("data/download", [
             PY, "-m", "itemscraper.download_raw_data",
@@ -252,6 +266,7 @@ def main() -> None:
             "--filter", "de.json",
             *refetch_if_cut_short(ITEMSCRAPER / "raw" / version),
         ])
+    if do_data:
         step("items/transform", [PY, "get_equipments2.py", "--work-dir", DOFUS2_WORK_DIR,
                                  "--raw-dir", str(ITEMSCRAPER / "raw" / version),
                                  "--game-version", "dofus2"], cwd=ITEMSCRAPER)
@@ -269,11 +284,13 @@ def main() -> None:
             PY, "get_equipments4.py",
             "--game-version", "dofus2",
             "--input-file", str(ITEMSCRAPER / "dofus2" / "transformed_equipment.json"),
+            *(["--first-hand"] if args.from_client else []),
         ], cwd=ITEMSCRAPER)
-        step("resource-icons", [PY, "download_resource_icons.py", "--game-version", "dofus2"],
+        icons = ["--local-icons", str(ITEMSCRAPER / "raw" / version / "img" / "item")] if args.from_client else []
+        step("resource-icons", [PY, "download_resource_icons.py", "--game-version", "dofus2", *icons],
              cwd=ITEMSCRAPER)
 
-    if do_data:
+    if do_data and not args.from_client:
         step("spells/download", [
             PY, "-m", "itemscraper.download_raw_data",
             "--repo", DOFUS2_REPO,
@@ -296,6 +313,7 @@ def main() -> None:
             "--tag", version,
             "SpellLevels", "SpellVariants",
         ], cwd=ITEMSCRAPER)
+    if do_data:
         step("spells/transform", [
             PY, "-m", "itemscraper.get_spells",
             "--tag", version,
@@ -361,17 +379,20 @@ def main() -> None:
             "--game-version", "dofus2", "--tag", version,
         ], cwd=ITEMSCRAPER)
         # Craft professions -> item_craft_jobs / job_names ("Crafted by ").
-        # No jobs.json in dofus2: job ids are stable since 2.44, borrow dofus3's table
-        from fashionista_version import FASHIONISTA_VERSION as _dofus3_version
-        step("craftjobs/jobs-table", [
-            PY, "-m", "itemscraper.download_raw_data",
-            "--tag", _dofus3_version,
-            "--filter", "jobs.json",
-        ])
+        jobs_file = []
+        if not args.from_client:
+            # No jobs.json in the release: job ids are stable since 2.44, borrow dofus3's table
+            from fashionista_version import FASHIONISTA_VERSION as _dofus3_version
+            step("craftjobs/jobs-table", [
+                PY, "-m", "itemscraper.download_raw_data",
+                "--tag", _dofus3_version,
+                "--filter", "jobs.json",
+            ])
+            jobs_file = ["--jobs-file", f"raw/{_dofus3_version}/jobs.json"]
         step("craftjobs/transform", [
             PY, "get_craft_jobs.py",
             "--dataset-dir", f"raw/{version}",
-            "--jobs-file", f"raw/{_dofus3_version}/jobs.json",
+            *jobs_file,
             "--output", "transformed_craft_jobs_dofus2.json",
         ], cwd=ITEMSCRAPER)
         step("craftjobs/store", [

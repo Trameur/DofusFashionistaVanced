@@ -28,10 +28,17 @@ except ImportError:
 
 FAMILY_TO_TYPE = {
     'Chapeau': 'Hat',
+    'Masque': 'Hat',
+    'Bandeau': 'Hat',
     'Cape': 'Cloak',
+    'Sac': 'Cloak',
+    'AileD': 'Cloak',
+    'AileG': 'Cloak',
+    'Cole': 'Cloak',
     'Bouclier': 'Shield',
     'Arme': 'Weapon',
 }
+BODY_FAMILIES = {'Thorax', 'Crane'}
 MASK_SIZE = 48
 BINS = 6
 TOPK = 30
@@ -78,22 +85,22 @@ def read_skins(directory, renderer):
             skin = renderer.Skin(os.path.join(directory, name))
         except Exception:
             continue
-        families = {re.sub(r'_\d+$', '', p) for p in skin.part_names()}
-        family = next((f for f in families if f in FAMILY_TO_TYPE), None)
-        if family is None:
+        families = {part: re.sub(r'_\d+$', '', part) for part in skin.part_names()}
+        if BODY_FAMILIES & set(families.values()):
             continue
-        parts = []
-        for part in skin.part_names():
-            if not part.startswith(family):
+        by_kind = collections.defaultdict(list)
+        for part, family in families.items():
+            item_type = FAMILY_TO_TYPE.get(family)
+            if item_type is None:
                 continue
             image = renderer.rasterise(skin, part, size=(220, 300), scale=6.0)
             if image is None:
                 continue
             masks, colour = features(image)
             if masks:
-                parts.append((masks[0], colour))
-        if parts:
-            by_type[FAMILY_TO_TYPE[family]].append((skin_id, parts))
+                by_kind[item_type].append((masks[0], colour))
+        for item_type, parts in by_kind.items():
+            by_type[item_type].append((skin_id, parts))
         if done % 250 == 0:
             print('%d/%d skins read' % (done, len(names)), flush=True)
     return dict(by_type)

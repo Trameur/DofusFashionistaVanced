@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Is every source the five versions are built from still giving us data?
+"""Is every source the versions are built from still giving us data?
 
 A source that answers 200 and parses to nothing is the dangerous case: the
 Retro drop rate moved into a span, the parser matched nothing, and the rebuild
@@ -10,9 +10,11 @@ checking a status code.
 
     python itemscraper/check_sources.py            # every source
     python itemscraper/check_sources.py --only retro
+    python itemscraper/check_sources.py --no-second-opinion
     python itemscraper/check_sources.py --json     # for the loop
 
-Exit code is 1 when any probe comes back under its floor.
+Exit code is 1 when a probe of Ankama's own files comes back under its floor.
+The community sites are a second opinion: they are printed and never counted.
 """
 from __future__ import annotations
 
@@ -50,6 +52,37 @@ def probe_retro_lang():
     """Ankama's Retro lang CDN, where the item and effect files come from."""
     from download_retro_langs import fetch_manifest
     return len(fetch_manifest('fr')), 'lang categories'
+
+
+def _client_files(game_version, wanted):
+    import cytrus_cdn
+    served = {name for _fragment, name in cytrus_cdn.iter_files(cytrus_cdn.download_manifest(game_version))}
+    missing = sorted(set(wanted) - served)
+    if missing:
+        raise ValueError('the client no longer has %s' % ', '.join(missing))
+    return len(set(wanted)), 'client files the import reads'
+
+
+def probe_dofus3_client():
+    """The files client_data.py reads, in the client Ankama serves now."""
+    import client_data
+    return _client_files('dofus3', client_data.client_files())
+
+
+def probe_beta_client():
+    import client_data
+    return _client_files('beta', client_data.client_files())
+
+
+def probe_dofus2_client():
+    import client_data_dofus2
+    return _client_files('dofus2', client_data_dofus2.client_files())
+
+
+def probe_retro_lang_drops():
+    """The monsterdrops category of the lang, read by the drops script."""
+    import get_monsters_retro as scraper
+    return len(scraper.lang_drops(scraper._ankama_lang_root())[1]), 'monster drops in the lang'
 
 
 def probe_retro_drops():
@@ -131,20 +164,24 @@ def probe_cytrus():
 
 PROBES = (
     ('retro', 'ankama lang cdn', probe_retro_lang, 20),
+    ('retro', 'ankama lang drops', probe_retro_lang_drops, 5000),
+    ('retro', 'cytrus cdn', probe_cytrus, 1),
+    ('dofus3', 'dofus 3 client', probe_dofus3_client, 30),
+    ('beta', 'dofus 3 beta client', probe_beta_client, 30),
+    ('dofus2', 'dofus 2 client', probe_dofus2_client, 15),
+    ('touch', 'ankama touch config', probe_touch_config, 1),
+)
+
+SECOND_OPINIONS = (
     ('retro', 'solomonk drops', probe_retro_drops, 10),
     ('retro', 'solomonk set bonuses', probe_retro_set_bonuses_solomonk, 100),
     ('retro', 'dofusretrotools set bonuses', probe_retro_set_bonuses_drt, 100),
     ('retro', 'dofux pets', probe_retro_pets, 10),
-    ('retro', 'cytrus cdn', probe_cytrus, 1),
     ('dofus3', 'dofusdude items', probe_dofus3_items, 40),
     ('dofus3', 'dofusdude sets', probe_dofus3_sets, 40),
     ('dofus3', 'dofusdb monsters', probe_dofusdb_monsters, 40),
     ('beta', 'dofusdude items', probe_beta_items, 40),
-    ('touch', 'ankama touch config', probe_touch_config, 1),
 )
-
-# Dofus 2 is built from a committed 2.73 datacenter dump, not from anything
-# live, so there is nothing here that could go quietly empty on it.
 
 
 def main(argv=None):
@@ -152,11 +189,17 @@ def main(argv=None):
     parser.add_argument('--only', help='one game version')
     parser.add_argument('--json', action='store_true',
                         help='machine-readable, for the loop')
+    parser.add_argument('--no-second-opinion', action='store_true',
+                        help='ask nothing from the community sites')
     args = parser.parse_args(argv)
 
-    probes = [row for row in PROBES if not args.only or row[0] == args.only]
+    probes = [row + (False,) for row in PROBES]
+    if not args.no_second_opinion:
+        probes += [row + (True,) for row in SECOND_OPINIONS]
     results = []
-    for version, name, probe, floor in probes:
+    for version, name, probe, floor, second in probes:
+        if args.only and version != args.only:
+            continue
         started = time.time()
         try:
             count, unit = probe()
@@ -167,22 +210,23 @@ def main(argv=None):
             error = traceback.format_exc(limit=1).strip().splitlines()[-1]
         results.append({'version': version, 'source': name, 'count': count,
                         'floor': floor, 'unit': unit, 'ok': ok,
-                        'error': error, 'seconds': round(time.time() - started, 1)})
+                        'second_opinion': second, 'error': error, 'seconds': round(time.time() - started, 1)})
 
     if args.json:
         print(json.dumps(results, ensure_ascii=False, indent=1))
     else:
         print('%-8s %-28s %7s %7s  %s' % ('version', 'source', 'found', 'floor', ''))
         for row in results:
-            print('%-8s %-28s %7s %7s  %s%s'
+            print('%-8s %-28s %7s %7s  %s%s%s'
                   % (row['version'], row['source'], row['count'], row['floor'],
                      'ok ' if row['ok'] else 'LOW ',
-                     row['error'] or row['unit']))
-        broken = [row for row in results if not row['ok']]
+                     row['error'] or row['unit'],
+                     ' (second opinion)' if row['second_opinion'] else ''))
+        broken = [row for row in results if not row['ok'] and not row['second_opinion']]
         print()
         print('%d source(s) under floor' % len(broken))
 
-    return 1 if any(not row['ok'] for row in results) else 0
+    return 1 if any(not row['ok'] and not row['second_opinion'] for row in results) else 0
 
 
 if __name__ == '__main__':

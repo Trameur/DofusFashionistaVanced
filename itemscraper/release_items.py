@@ -2,6 +2,8 @@
 
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 ASSETS = ('MAPPED_ITEMS.json', 'MAPPED_SETS.json', 'MAPPED_RECIPES.json')
+# Dofus 2 only: its mounts are not items
+MOUNTS_ASSET = 'MAPPED_MOUNTS.json'
 ITEM_CATEGORIES = {'equipment': 0, 'consumables': 1, 'resources': 2, 'quest_items': 3, 'cosmetics': 5}
 INGREDIENT_SUBTYPES = {0: 'equipment', 1: 'consumables', 2: 'resources'}
 DODUAPI_MOUNT_TYPE_IDS = {242, 245, 247}
@@ -114,6 +116,17 @@ def mount_row(item, lang, image_base):
     return row
 
 
+def dofus2_mount_row(mount, lang, image_base):
+    picture = '%s/mount/%d' % (image_base.rsplit('/', 1)[0], mount['ankama_id'])
+    row = {'ankama_id': mount['ankama_id'], 'name': text(mount['name'], lang),
+           'family_name': text(mount['family']['name'], lang),
+           'image_urls': {'icon': picture + '.png', 'sd': picture + '-200.png'}}
+    rendered = effects(mount['effects'], lang)
+    if rendered:
+        row['effects'] = rendered
+    return row
+
+
 def set_row(item_set, lang):
     row = {
         'ankama_id': item_set['ankama_id'],
@@ -139,7 +152,7 @@ def by_id(rows, key, label):
     return indexed
 
 
-def rebuild(items, sets, recipes, image_base, categories, languages=LANGUAGES):
+def rebuild(items, sets, recipes, image_base, categories, languages=LANGUAGES, mounts=None):
     """{(category, lang): page} for the get_equipments.py categories, from the parsed MAPPED_* files."""
     items = by_id(items, 'ankama_id', 'item')
     sets = by_id(sets, 'ankama_id', 'set')
@@ -151,7 +164,10 @@ def rebuild(items, sets, recipes, image_base, categories, languages=LANGUAGES):
     pages = {}
     for lang in languages:
         for category in categories:
-            if category == 'mounts':
+            if category == 'mounts' and mounts is not None:
+                rows = [dofus2_mount_row(mount, lang, image_base)
+                        for mount in sorted(mounts, key=lambda mount: mount['ankama_id'])]
+            elif category == 'mounts':
                 rows = [mount_row(items[i], lang, image_base) for i in item_ids
                         if items[i]['type']['categoryId'] == 0
                         and items[i]['type']['itemTypeId'] in DODUAPI_MOUNT_TYPE_IDS]

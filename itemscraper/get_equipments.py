@@ -70,7 +70,9 @@ def read_json(path):
 
 def save_rebuilt_pages(release_dir, api_base, work_dir, categories):
     items, sets, recipes = (read_json(release_dir / name) for name in release_items.ASSETS)
-    pages = release_items.rebuild(items, sets, recipes, f"{api_base}img/item", categories)
+    mounts_path = release_dir / release_items.MOUNTS_ASSET
+    mounts = read_json(mounts_path) if mounts_path.is_file() else None
+    pages = release_items.rebuild(items, sets, recipes, f"{api_base}img/item", categories, mounts=mounts)
     for lang in LANGUAGES:
         for category in categories:
             save(work_dir, category, lang, pages[category, lang])

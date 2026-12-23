@@ -25,6 +25,11 @@ page), keyed by data-mobid with icon-vita/icon-pa/icon-pm classes. The AJAX
 endpoint answers "Restricted access" without a prior visit to the search page
 in the same session.
 
+With --from-client nothing is asked from Solomonk: the lang gives every field,
+and a monster whose HP it does not carry keeps the rows the database holds.
+On 1.50.2 those are 7 monsters (557, 558, 559, 560, 805, 1189 and 2606): their
+rows come from Solomonk, last read for the update of 2026-12-15.
+
 Usage (from itemscraper/):
     python store_retro_monster_grades.py [--delay 0.5] [--max-pages N]
 """
@@ -167,6 +172,82 @@ def release_grade_rows(main_rows, lang_grades, known_ids):
     return rows, counts
 
 
+GRADES_TABLE = """
+CREATE TABLE monster_grades (
+    monster_ankama_id INTEGER NOT NULL,
+    grade INTEGER NOT NULL,
+    level INTEGER,
+    life_points INTEGER,
+    action_points INTEGER,
+    movement_points INTEGER,
+    ap_dodge INTEGER,
+    mp_dodge INTEGER,
+    earth_resistance INTEGER,
+    air_resistance INTEGER,
+    fire_resistance INTEGER,
+    water_resistance INTEGER,
+    neutral_resistance INTEGER,
+    PRIMARY KEY (monster_ankama_id, grade)
+)
+"""
+
+
+def client_grade_rows(lang_grades, current_rows, known_ids):
+    """(rows of the lang for the known monsters, ids of the ones it gives no life points and that keep their rows)."""
+    current = {}
+    for row in current_rows:
+        current.setdefault(row[0], []).append(tuple(row))
+    rows, kept = [], []
+    for mobid in sorted(known_ids):
+        filled = [(grade, fields) for grade, fields in sorted(lang_grades.get(mobid, {}).items())
+                  if fields['level'] and fields['lp']]
+        if not filled and mobid in current:
+            rows.extend(current[mobid])
+            kept.append(mobid)
+        for grade, fields in filled:
+            ap, mp = (None if fields[key] is None or fields[key] < 0 else fields[key] for key in ('ap', 'mp'))
+            rows.append((mobid, grade, fields['level'], fields['lp'], ap, mp, fields['ap_dodge'], fields['mp_dodge'],
+                         fields['earth'], fields['air'], fields['fire'], fields['water'], fields['neutral']))
+    return rows, kept
+
+
+def stored_grade_rows(db_path):
+    if not os.path.exists(db_path):
+        return []
+    conn = sqlite3.connect(db_path)
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'monster_grades'").fetchone():
+            return []
+        return conn.execute('SELECT * FROM monster_grades').fetchall()
+    finally:
+        conn.close()
+
+
+def store_client_grades(previous=None):
+    """Main's grades from its own lang, no Solomonk request; `previous` is the database of before a rebuild."""
+    lang_grades = read_lang_grades(os.path.join(CURRENT_DIR, 'retro_raw', 'monsters_fr.json'))
+    current_rows = stored_grade_rows(previous or DB_PATH)
+    if not current_rows:
+        raise SystemExit('no stored grades in %s to keep the monsters without life points from' % (previous or DB_PATH))
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    known_ids = {row[0] for row in cursor.execute('SELECT DISTINCT monster_ankama_id FROM monster_names')}
+    rows, kept = client_grade_rows(lang_grades, current_rows, known_ids)
+    if len(rows) < len(current_rows) / 2:
+        raise SystemExit('only %d grade rows in the lang against %d stored: nothing written' % (len(rows), len(current_rows)))
+    cursor.execute('DROP TABLE IF EXISTS monster_grades')
+    cursor.execute(GRADES_TABLE)
+    cursor.executemany('INSERT INTO monster_grades VALUES (%s)' % ','.join('?' * 13), rows)
+    conn.commit()
+    conn.close()
+    print('stored %d grade rows from the lang, %d monsters without life points there keep theirs: %s'
+          % (len(rows), len(kept), kept))
+    from store_item_obtainment import _save_db_to_dump
+    _save_db_to_dump(DB_PATH, 'retro')
+    print('retro dump refreshed')
+    return 0
+
+
 def store_release_grades(release):
     """The grades of a release: main's rows, no Solomonk request, the release's lang over them."""
     key = retro_release.version_key(release)
@@ -202,10 +283,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--delay', type=float, default=0.5)
     parser.add_argument('--max-pages', type=int, default=200)
+    parser.add_argument('--from-client', action='store_true',
+                        help="main's grades from its own lang, nothing asked from Solomonk")
+    parser.add_argument('--previous', metavar='DB',
+                        help='with --from-client: the database saved before the rebuild, for the monsters the lang lacks')
     retro_release.add_release_argument(parser)
     args = parser.parse_args()
     if retro_release.is_beta(args.release):
         return store_release_grades(args.release)
+    if args.from_client:
+        return store_client_grades(args.previous)
 
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(
@@ -241,25 +328,7 @@ def main():
     known_ids = {row[0] for row in cursor.execute(
         'SELECT DISTINCT monster_ankama_id FROM monster_names')}
     cursor.execute('DROP TABLE IF EXISTS monster_grades')
-    cursor.execute(
-        """
-        CREATE TABLE monster_grades (
-            monster_ankama_id INTEGER NOT NULL,
-            grade INTEGER NOT NULL,
-            level INTEGER,
-            life_points INTEGER,
-            action_points INTEGER,
-            movement_points INTEGER,
-            ap_dodge INTEGER,
-            mp_dodge INTEGER,
-            earth_resistance INTEGER,
-            air_resistance INTEGER,
-            fire_resistance INTEGER,
-            water_resistance INTEGER,
-            neutral_resistance INTEGER,
-            PRIMARY KEY (monster_ankama_id, grade)
-        )
-        """)
+    cursor.execute(GRADES_TABLE)
     stored = matched = 0
     official_hp = disagreements = empty = 0
     for mobid, per_stat in sorted(stats.items()):

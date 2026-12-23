@@ -18,7 +18,8 @@
 
 Usage: python download_monster_images.py [--game-version dofus3|touch]
 
-dofus3 artwork comes from the DofusDB mirror, touch from the official Touch
+dofus3 artwork comes from the DofusDB mirror, or from the client's own bundle
+with --client-dir (the folder client_data.py writes), touch from the official Touch
 assets CDN, which indexes by monster id. Retro artwork is handled by
 download_retro_monster_artworks.py.
 """
@@ -102,20 +103,33 @@ def image_urls(session):
     return urls
 
 
+def client_pictures(folder):
+    """id -> the picture of every monster in a client extraction, which names them by gfxId."""
+    with open(os.path.join(folder, 'monsters.json'), encoding='utf-8') as fh:
+        rows = [row['data'] for row in json.load(fh)['references']['RefIds'] if row.get('data')]
+    paths = {row['id']: os.path.join(folder, 'img', 'monster', '2x', '%d.png' % row['gfxId']) for row in rows}
+    return {monster_id: path for monster_id, path in paths.items() if os.path.exists(path)}
+
+
 def fetch_one(session, monster_id, url, dirs):
     name = '%d.webp' % monster_id
     if all(os.path.exists(os.path.join(d, name)) for d in dirs):
         return 'skip'
     if not url:
         return 'missing'
+    if session is None:
+        with open(url, 'rb') as fh:
+            content = fh.read()
+    else:
+        try:
+            resp = session.get(url, timeout=30)
+        except requests.RequestException:
+            return 'error'
+        if resp.status_code != 200 or not resp.content:
+            return 'missing'
+        content = resp.content
     try:
-        resp = session.get(url, timeout=30)
-    except requests.RequestException:
-        return 'error'
-    if resp.status_code != 200 or not resp.content:
-        return 'missing'
-    try:
-        image = Image.open(io.BytesIO(resp.content))
+        image = Image.open(io.BytesIO(content))
         image.thumbnail((SIZE, SIZE), Image.LANCZOS)
         buffer = io.BytesIO()
         image.save(buffer, 'WEBP', quality=82, method=6)
@@ -151,8 +165,12 @@ def main():
     parser.add_argument('--game-version', default='dofus3',
                         choices=['dofus3', 'touch'])
     parser.add_argument('--workers', type=int, default=8)
+    parser.add_argument('--client-dir', metavar='DIR',
+                        help='dofus3: read the pictures in our own client extraction, ask nothing from DofusDB')
     touch_channels.add_channel_argument(parser)
     args = parser.parse_args()
+    if args.client_dir and args.game_version != 'dofus3':
+        parser.error('--client-dir only applies to --game-version dofus3')
     if args.channel != touch_channels.DEFAULT_CHANNEL and args.game_version != 'touch':
         parser.error('--channel early only applies to --game-version touch')
 
@@ -174,6 +192,9 @@ def main():
     if args.game_version == 'touch':
         urls = touch_image_urls(session, ids, args.channel)
         print('touch cdn candidates: %d (missing ones just 403/404)' % len(urls))
+    elif args.client_dir:
+        session, urls = None, client_pictures(args.client_dir)
+        print('the client has a picture for %d monsters' % len(urls))
     else:
         urls = image_urls(session)
         print('dofusdb knows artwork for %d monsters' % len(urls))

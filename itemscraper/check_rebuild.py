@@ -14,10 +14,15 @@ committed catches any of that.
     python itemscraper/check_rebuild.py --tolerance 0.05
     python itemscraper/check_rebuild.py --since HEAD~20   # before a bad commit
 
-Three questions are asked of each version:
+Four questions are asked of each version:
 
   rows     did any table lose more than the tolerance? A table that empties is
-           the shape the drop scrape failed in.
+           the shape the drop scrape failed in. The items table counts only
+           the pieces that are not flagged removed.
+  hidden   did more than 1% of the pieces shown go hidden or disappear? The
+           retire step puts back, flagged removed, every item an import lost,
+           so a truncated import keeps its row counts. An honest import hides a
+           handful (7 of 3398 for Touch Beta 1.75.0, 0.2%).
   ids      did an item keep its ankama id and name but change its row id? A
            build stores row ids, and one that no longer resolves empties that
            slot without a word. A move the new data carries in legacy_item_ids
@@ -67,6 +72,7 @@ COMMITTED = {
     'retrobeta': 'fashionistapulp/fashionistapulp/items_retrobeta.db',
 }
 RANGE_SHARE = 0.99
+HIDDEN_SHARE = 0.01
 INSERT = re.compile(r'INSERT INTO "?(\w+)"? VALUES\((\d+)')
 
 
@@ -138,10 +144,10 @@ def _sql_values(payload):
 
 
 def read_committed(version, rev='HEAD'):
-    """{table: row count} and {(ankama_id, name): id} as that revision has them."""
+    """{table: row count}, {(ankama_id, name): id} and the removed ids as that revision has them."""
     raw = committed_bytes(COMMITTED[version], rev)
     if raw is None:
-        return None, None
+        return None, None, None
     if COMMITTED[version].endswith('.dump'):
         text = raw.decode('utf-8', 'replace')
         counts = {}
@@ -149,6 +155,7 @@ def read_committed(version, rev='HEAD'):
             counts[table] = counts.get(table, 0) + 1
         columns = _items_columns(text)
         items = {}
+        removed = set()
         for line in text.splitlines():
             if not line.startswith('INSERT INTO "items" VALUES('):
                 continue
@@ -158,7 +165,10 @@ def read_committed(version, rev='HEAD'):
             row = dict(zip(columns, values))
             items[(_unquote(row['ankama_id']), _unquote(row['name']))] = \
                 int(row['id'])
-        return counts, items
+            if row['removed'] not in ('NULL', '0'):
+                removed.add(int(row['id']))
+        counts['items'] -= len(removed)
+        return counts, items, removed
 
     handle, temp = tempfile.mkstemp(suffix='.db')
     os.write(handle, raw)
@@ -179,7 +189,10 @@ def read_db(path):
                 'SELECT COUNT(*) FROM "%s"' % table).fetchone()[0]
         items = {(str(ankama), name): row_id for row_id, name, ankama
                  in connection.execute('SELECT id, name, ankama_id FROM items')}
-        return counts, items
+        removed = {row_id for (row_id,) in connection.execute(
+            'SELECT id FROM items WHERE COALESCE(removed, 0) <> 0')}
+        counts['items'] -= len(removed)
+        return counts, items, removed
     finally:
         connection.close()
 
@@ -216,6 +229,16 @@ def weapon_row_counts(path):
         connection.close()
 
 
+def newly_hidden(was_items, was_removed, now_items, now_removed, legacy):
+    """Names of the pieces shown before that the database now hides or lacks."""
+    shown = set(now_items.values()) - now_removed
+    return sorted(key[1] for key, before in was_items.items()
+                  if before not in was_removed
+                  and before not in shown
+                  and legacy.get(before) not in shown
+                  and now_items.get(key) not in shown)
+
+
 def ranges_short(aps, ranges, share=RANGE_SHARE):
     return bool(aps) and ranges < aps * share
 
@@ -240,12 +263,12 @@ def main(argv=None):
         if not os.path.exists(path):
             print('%-8s no database on this machine' % version)
             continue
-        was_counts, was_items = read_committed(version, args.since)
+        was_counts, was_items, was_removed = read_committed(version, args.since)
         if was_counts is None:
             print('%-8s nothing committed at %s to compare against'
                   % (version, args.since))
             continue
-        now_counts, now_items = read_db(path)
+        now_counts, now_items, now_removed = read_db(path)
         legacy = read_legacy_ids(path)
 
         lost = []
@@ -277,6 +300,16 @@ def main(argv=None):
         for name, before, after in moved[:8]:
             print('         %-28s id %s -> %s' % (name[:28], before, after))
         findings += len(lost) + len(moved)
+
+        hidden = newly_hidden(was_items, was_removed, now_items, now_removed, legacy)
+        shown_before = was_counts['items']
+        if hidden:
+            many = len(hidden) > shown_before * HIDDEN_SHARE
+            print('         %d of %d items shown before are now hidden or gone%s: %s%s'
+                  % (len(hidden), shown_before,
+                     ', more than %g%%, is the import complete?' % (HIDDEN_SHARE * 100) if many else '',
+                     ', '.join(hidden[:8]), ', ...' if len(hidden) > 8 else ''))
+            findings += many
 
     for version in versions:
         path = get_items_db_path(version)

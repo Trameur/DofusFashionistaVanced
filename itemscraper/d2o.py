@@ -30,6 +30,7 @@ NUMBER = -4
 I18N = -5
 UINT = -6
 VECTOR = -99
+NO_RECORD = (-1, struct.unpack('>i', b'\xaa\xaa\xaa\xaa')[0])
 
 # Ankama's serialiser writes the four-letter word "null" rather than an empty
 # string when a String field holds nothing. The dofusdude mirror normalises it
@@ -126,7 +127,7 @@ def _read_value(kind, reader, classes):
 
 def _read_record(reader, classes):
     class_id = reader.int32()
-    if class_id == -1:
+    if class_id in NO_RECORD:
         return None
     return classes[class_id].read(reader, classes)
 

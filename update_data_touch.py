@@ -275,6 +275,11 @@ def main() -> None:
              cwd=ITEMSCRAPER)
 
 
+    settings = (["--settings=fashionsite.settings_test"]
+                if (ROOT / "fashionsite" / "fashionsite" / "settings_test.py").exists() else [])
+    step("elements/defaults", [PY, "manage.py", "store_default_elements", "--game-version", key,
+                               *settings], cwd=ROOT / "fashionsite")
+
     # Tables that lost rows, items whose row id moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", key], cwd=ITEMSCRAPER)
 

@@ -262,7 +262,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
         set_id = None
         
         for set_item in original_sets:
-            if item['ankama_id'] in set_item['equipment_ids']:
+            if item['ankama_type'] != 'mounts' and item['ankama_id'] in set_item['equipment_ids']:
                 set_id = set_item['ankama_id']  # Using the set's ankama_id
                 break
 

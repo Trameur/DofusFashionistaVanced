@@ -42,15 +42,16 @@ REQUEST_TIMEOUT = 30
 # Dofus 2's art is on Ankama's own CDN, under the icon id that the dofusdude
 # mirror's urls carry (/img/item/6007-200.png). Same drawing, first hand; the
 # mirror stays as the fallback.
-ANKAMA_DOFUS2_ICON = 'https://static.ankama.com/dofus/www/game/items/200/%s.png'
-_MIRROR_ICON_ID = re.compile(r'/img/item/(\d+)(?:-\d+)?\.png$')
+ANKAMA_CDN = 'https://static.ankama.com/'
+ANKAMA_DOFUS2_ICON = ANKAMA_CDN + 'dofus/www/game/items/200/%s.png'
+MIRROR_ICON_ID = re.compile(r'/img/item/(\d+)(?:-\d+)?\.png$')
 
 
 def source_urls(item, game_version):
     """The urls to try for an item's picture, first hand first."""
     urls = []
     if game_version == 'dofus2':
-        match = _MIRROR_ICON_ID.search(item.get('image_url') or '')
+        match = MIRROR_ICON_ID.search(item.get('image_url') or '')
         if match:
             urls.append(ANKAMA_DOFUS2_ICON % match.group(1))
     for url in (item.get('image_url'), item.get('image_url_fallback')):
@@ -155,6 +156,8 @@ def main():
                         help="Path to transformed_equipment.json (default: ./transformed_equipment.json)")
     parser.add_argument("--local-icons", metavar="DIR", default=None,
                         help="doduda image export (img/item, with 1x and 2x) read before any download")
+    parser.add_argument("--first-hand", action="store_true",
+                        help="ask only Ankama's CDN for the pictures --local-icons lacks, never the mirror")
     args = parser.parse_args()
 
     game_version = args.game_version
@@ -198,7 +201,8 @@ def main():
                 if new_content is not None:
                     local += 1
             if new_content is None:
-                for url in source_urls(item, game_version):
+                urls = source_urls(item, game_version)
+                for url in [url for url in urls if url.startswith(ANKAMA_CDN)] if args.first_hand else urls:
                     new_content, connection_failed = fetch_image(session, url)
                     if new_content is not None or connection_failed:
                         break

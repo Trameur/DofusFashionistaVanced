@@ -26,7 +26,7 @@ for path in (PROJECT_ROOT, CURRENT_DIRECTORY):
         sys.path.append(path)
 
 from store_item_obtainment import (  # noqa: E402  (sys.path set above)
-    get_items_db_path, _open_items_db, _save_db_to_dump, _table_exists)
+    get_items_db_path, _open_items_db, _save_db_to_dump, _table_exists, reserved_item_ids)
 import retro_release  # noqa: E402
 
 GAME_VERSION = 'retro'
@@ -34,6 +34,8 @@ BONUSES_PATH = os.path.join(CURRENT_DIRECTORY, 'retro_pet_bonuses.json')
 # Synthetic id range for the generated variants; real retro ids are < 100000.
 VARIANT_ID_BASE = 10_000_000
 NON_EN_LANGUAGES = ['fr', 'es', 'pt', 'de']
+# A variant is its pet: same description, weight, recipe and drops
+SHARED_TABLES = ('item_descriptions', 'item_extra_info', 'item_recipes', 'item_craft_jobs', 'item_drops')
 
 # Localized labels for the stats used by pets.
 STAT_LABELS = {
@@ -50,6 +52,13 @@ STAT_LABELS = {
     'Damage': {'fr': 'Dommages', 'es': 'Daños', 'pt': 'Danos', 'de': 'Schaden'},
     'Pods': {'fr': 'Pods', 'es': 'Pods', 'pt': 'Pods', 'de': 'Pods'},
     '% Neutral Resist': {'fr': 'Rés Neutre', 'es': 'Res Neutral', 'pt': 'Res Neutra', 'de': 'Neutraler Wid'},
+    '% Earth Resist': {'fr': 'Rés Terre', 'es': 'Res Tierra', 'pt': 'Res Terra', 'de': 'Erd-Wid'},
+    '% Fire Resist': {'fr': 'Rés Feu', 'es': 'Res Fuego', 'pt': 'Res Fogo', 'de': 'Feuer-Wid'},
+    '% Water Resist': {'fr': 'Rés Eau', 'es': 'Res Agua', 'pt': 'Res Água', 'de': 'Wasser-Wid'},
+    '% Air Resist': {'fr': 'Rés Air', 'es': 'Res Aire', 'pt': 'Res Ar', 'de': 'Luft-Wid'},
+    'Initiative': {'fr': 'Initiative', 'es': 'Iniciativa', 'pt': 'Iniciativa', 'de': 'Initiative'},
+    'Reflects': {'fr': 'Renvoi', 'es': 'Reenvío de daños', 'pt': 'Danos Refletidos', 'de': 'Reflektiert'},
+    'Power': {'en': '% Damage', 'fr': '% de dommages', 'es': '% de daños', 'pt': '% de dano', 'de': '% Schaden'},
 }
 
 
@@ -63,6 +72,13 @@ def _label(stat_name, lang):
 
 def _variant_name(base_name, stat_label, value, is_percent):
     return ('%s (+%d%% %s)' if is_percent else '%s (+%d %s)') % (base_name, value, stat_label)
+
+
+def _shared_columns(cursor):
+    """{table: its columns besides item} for the tables this database already has."""
+    return {table: ', '.join(row[1] for row in cursor.execute('PRAGMA table_info(%s)' % table).fetchall()
+                             if row[1] != 'item')
+            for table in SHARED_TABLES if _table_exists(cursor, table)}
 
 
 def main(release=retro_release.MAIN):
@@ -90,7 +106,11 @@ def main(release=retro_release.MAIN):
     cursor.execute("DELETE FROM stats_of_item WHERE item >= ?", (VARIANT_ID_BASE,))
     cursor.execute("DELETE FROM item_names WHERE item >= ?", (VARIANT_ID_BASE,))
     cursor.execute("DELETE FROM items WHERE id >= ?", (VARIANT_ID_BASE,))
+    shared = _shared_columns(cursor)
+    for table in shared:
+        cursor.execute('DELETE FROM %s WHERE item >= ?' % table, (VARIANT_ID_BASE,))
 
+    reserved = reserved_item_ids(cursor, GAME_VERSION)
     next_id = VARIANT_ID_BASE
     created = 0
     pets_done = 0
@@ -117,6 +137,8 @@ def main(release=retro_release.MAIN):
                     print('  ! unknown stat %r for %s, skipping' % (stat_name, pet_name))
                     continue
                 is_percent = stat_name.strip().startswith('%')
+                while next_id in reserved:
+                    next_id += 1
                 variant_id = next_id
                 next_id += 1
                 cursor.execute(
@@ -134,6 +156,10 @@ def main(release=retro_release.MAIN):
                         "INSERT INTO item_names(item, language, name) VALUES (?, ?, ?)",
                         (variant_id, lang,
                          _variant_name(base, _label(stat_name, lang), value, is_percent)))
+                for table, columns in shared.items():
+                    cursor.execute(
+                        'INSERT INTO %s(item, %s) SELECT ?, %s FROM %s WHERE item = ? ORDER BY rowid'
+                        % (table, columns, columns, table), (variant_id, pet_id))
                 created += 1
 
     conn.commit()

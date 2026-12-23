@@ -35,7 +35,12 @@ VISIBLE_TYPES = ('Hat', 'Cloak', 'Shield', 'Weapon')
 # Our own numbering of same-named items, which is not part of the game name.
 DISAMBIGUATION = re.compile(r'\s*\(#\d+\)\s*$')
 
-same_item = is_same_item_name
+# A repeated name is numbered in one version and not in another
+REPEATED = re.compile(r'\s+\d+$')
+
+
+def same_item(name, other):
+    return is_same_item_name(REPEATED.sub('', name or ''), REPEATED.sub('', other or ''))
 
 
 def flat_name(name):

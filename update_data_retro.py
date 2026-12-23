@@ -11,10 +11,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import atexit
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -128,6 +131,9 @@ def main() -> None:
                         help="Skip the EN/ES/PT/DE name downloads (use FR names everywhere)")
     parser.add_argument("--skip-images", action="store_true",
                         help="Skip the item/mount icon rendering step")
+    parser.add_argument("--from-client", action="store_true",
+                        help="Read the pets, the drops and the monster grades in the game's own lang files, "
+                             "nothing asked from dofux or Solomonk")
     parser.add_argument("--lang", default="fr", help="Primary lang for names (default fr)")
     parser.add_argument("--main-drops", default=None,
                         help="main's drops index the beta starts from, default itemscraper/transformed_drops_retro.json")
@@ -231,16 +237,32 @@ def main() -> None:
         "--dump-output", dump,
     ], cwd=ITEMSCRAPER)
 
-    step("items/load-db", [PY, "load_item_db.py", "--game-version", key])
+    snapshot = Path(tempfile.mkdtemp(prefix=f"{key}_items_")) / "items_before.db"
+    try:
+        step("items/keep-save", [PY, "keep_db_tables.py", "--game-version", key,
+                                 "--save", str(snapshot)], cwd=ITEMSCRAPER)
+        step("items/load-db", [PY, "load_item_db.py", "--game-version", key])
+        step("items/keep-retired", [PY, "keep_db_tables.py", "--game-version", key,
+                                    "--retire", str(snapshot)], cwd=ITEMSCRAPER)
+    finally:
+        if args.from_client:
+            atexit.register(shutil.rmtree, snapshot.parent, ignore_errors=True)
+        else:
+            shutil.rmtree(snapshot.parent, ignore_errors=True)
 
     # Before drops/store: it finds resources through item_recipe_ingredient_names
     step("recipes/store", [
         PY, "store_retro_recipes.py",
     ] + release_args, cwd=ITEMSCRAPER)
 
-    # Pet feeding caps are server-side in 1.29: dofux and Solomonk
+    # Before pets/store: it finds the live game's pet bonuses by name
+    if beta:
+        step("names/live", [PY, "store_live_names.py", "--game-version", key], cwd=ITEMSCRAPER)
+
+    # Pet feeding caps from dofux and Solomonk, or from the items lang
+    client = ["--from-client"] if args.from_client else []
     main_step("pets/scrape", [
-        PY, "scrape_retro_pet_bonuses.py",
+        PY, "scrape_retro_pet_bonuses.py", *client,
     ], cwd=ITEMSCRAPER)
 
     # Pet variants, before drops/store: it only fills the rows that already exist
@@ -257,7 +279,7 @@ def main() -> None:
     else:
         step("drops/transform", [
             PY, "get_monsters_retro.py",
-            "--output", "transformed_drops_retro.json",
+            "--output", "transformed_drops_retro.json", *client,
         ], cwd=ITEMSCRAPER)
 
     step("drops/store", [
@@ -268,7 +290,7 @@ def main() -> None:
 
     # Per-grade monster stats from the Solomonk bestiary
     step("monsters/grades", [
-        PY, "store_retro_monster_grades.py",
+        PY, "store_retro_monster_grades.py", *client, *(["--previous", str(snapshot)] if client else []),
     ] + release_args, cwd=ITEMSCRAPER)
 
     step("monsters/subareas", [
@@ -341,9 +363,14 @@ def main() -> None:
 
     if not args.skip_images:
         step("spell-images", [PY, "download_retro_spell_images.py"]
-             + (release_args + ["--no-mirror", "--compose-missing"] if beta else []),
+             + (release_args + ["--no-mirror", "--compose-missing"] if beta or args.from_client else []),
              cwd=ITEMSCRAPER)
 
+
+    settings = (["--settings=fashionsite.settings_test"]
+                if (ROOT / "fashionsite" / "fashionsite" / "settings_test.py").exists() else [])
+    step("elements/defaults", [PY, "manage.py", "store_default_elements", "--game-version", key,
+                               *settings], cwd=ROOT / "fashionsite")
 
     # Tables that lost rows, item ids that moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", key],

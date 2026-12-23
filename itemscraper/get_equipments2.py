@@ -27,6 +27,7 @@ sys.path.insert(0, current_directory)
 from untranslated_tag import clean_display_name  # noqa: E402
 import item_criteria  # noqa: E402
 import item_effect_texts  # noqa: E402
+import mount_pages  # noqa: E402
 import untyped_items  # noqa: E402
 
 _parser = argparse.ArgumentParser(description="Transform downloaded equipment JSON files")
@@ -98,6 +99,7 @@ STAT_TRANSLATE = {
     'Reflects': 'Reflects',
     'Reflects ': 'Reflects',
     'Reflects  damage': 'Reflects',
+    'Reflects damage': 'Reflects',
     'reflected Damage': 'Reflects',
     'Pushback Damage': 'Pushback Damage',
     'Trap Damage': 'Trap Damage',
@@ -298,12 +300,9 @@ items_by_ankama_id = {
 
 mount_data = {lang: load_data_for_language(lang, 'mounts') for lang in LANGUAGES}
 
-# Keep mount records as source of truth when mounts and equipment share ankama_id.
-mount_ankama_ids = {
-    item.get('ankama_id')
-    for item in mount_data['en'].get('mounts', [])
-    if item.get('ankama_id') is not None
-}
+mount_data['en']['mounts'] = mount_pages.ridden(mount_data['en']['mounts'])
+# Keep mount records as source of truth when the equipment page repeats them.
+mount_names = mount_pages.names_by_id(mount_data['en']['mounts'])
 
 set_data = {lang: load_data_for_language(lang, 'sets') for lang in LANGUAGES}
 
@@ -341,7 +340,7 @@ for item in equipment_data['en']['items']:
         name_counts[name] = 1
 
 for item in equipment_data['en']['items']:
-    if item.get('ankama_id') in mount_ankama_ids:
+    if mount_pages.is_the_mount(item, mount_names):
         continue
     item_type_name = item['type']['name']
     if ('Certificate' in item_type_name or 'Sidekick' in item_type_name or 'Badge' in item_type_name
@@ -502,13 +501,7 @@ for item in mount_data['en']['mounts']:
     if "conditions" in item:
         transformed_item["conditions"] = [f"{cond['element']['name']} {cond['operator']} {cond['int_value']}" for cond in item["conditions"]]
     if "effects" in item:
-        transformed_item["stats"] = [
-            [
-                eff["int_minimum"] if not eff["ignore_int_min"] else None,
-                eff["int_maximum"] if not eff["ignore_int_max"] else None,
-                eff["type"]["name"]
-            ] for eff in item["effects"]
-        ]
+        transformed_item["stats"] = [mount_pages.grown_up(eff) for eff in item["effects"]]
     else:
         transformed_item["stats"] = []
     if "conditions" in item:

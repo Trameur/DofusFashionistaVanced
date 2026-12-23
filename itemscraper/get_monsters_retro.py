@@ -4,10 +4,20 @@
 Usage (from repo root):
     python itemscraper/get_monsters_retro.py --output itemscraper/transformed_drops_retro.json
 
+A rate the main lang monsterdrops category gives otherwise is taken from
+there: it is the game's own file. Each one is printed.
+
 With --release beta nothing is asked from Solomonk, which shows the live
 servers: the beta rows come from the beta lang monsterdrops category where it
 differs from main's, the main rows are reused where it does not, and every
 main row is reused when the category does not answer. The counts are printed.
+
+With --from-client nothing is asked from Solomonk either: main's drops are the
+main lang monsterdrops category, and the rows of the current index are kept
+only for the monsters that category has no table for. Each one is printed.
+On 1.50.2 those are 10 monsters (499, 557, 558, 559, 560, 805, 844, 929, 1189
+and 2606): their rows come from Solomonk, last read for the update of
+2026-12-15. A later monster without a table has no source, so no row.
 """
 from __future__ import annotations
 
@@ -40,6 +50,7 @@ NAME_LANGUAGES: Sequence[str] = ("fr", "en", "es", "pt", "de")
 BASE = "https://solomonk.fr"
 AJAX = BASE + "/ajax/select_monster.php"
 REFERER = BASE + "/fr/monstres/chercher"
+PROGRESS_PAGES = 20
 BATCH = 10  # the endpoint only honours Q=10; larger values return an empty body
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -79,6 +90,7 @@ def _http_get_json(url: str, retries: int = 3, timeout: int = 30) -> Dict[str, A
             return json.loads(raw)
         except (URLError, HTTPError, TimeoutError) as exc:
             last_err = exc
+            print("  no answer (%s), try %d of %d" % (exc, attempt + 1, retries), flush=True)
             time.sleep(1.5 * (attempt + 1))
         except json.JSONDecodeError:
             return None  # non-JSON => treat as end-of-data
@@ -126,6 +138,7 @@ def _fetch_language(lang: str, delay: float, max_pages: int,
     offset = 0
     pages_done = 0
     empty_streak = 0
+    print("%s: asking %s for the monsters, %d per request" % (lang, BASE, BATCH), flush=True)
     while pages_done < max_pages:
         query = urlencode({"lang": lang, "Q": BATCH, "O": offset, "T": "all", **COLLAPSE})
         data = _http_get_json("%s?%s" % (AJAX, query))
@@ -141,12 +154,15 @@ def _fetch_language(lang: str, delay: float, max_pages: int,
         pages_done += 1
         for monster_id, name, drops in cards:
             monsters[monster_id] = {"name": name, "drops": drops}
+        if pages_done % PROGRESS_PAGES == 0:
+            print("  %s: %d requests, %d monsters" % (lang, pages_done, len(monsters)), flush=True)
         next_offset = data.get("offset")
         if next_offset is None or next_offset <= offset:
             break
         offset = next_offset
         if delay:
             time.sleep(delay)
+    print("  %s: done, %d requests, %d monsters" % (lang, pages_done, len(monsters)), flush=True)
     return monsters
 
 
@@ -338,7 +354,7 @@ def lang_drops(root: str, lang: str = "fr"
 
 
 def drop_rate(entry: Dict[str, Any]) -> float:
-    """The rate of the last grade on Solomonk's scale, the lang rate divided by its sr when it has one."""
+    """The rate of the last grade on Solomonk's scale, the lang rate divided by its sr when it has one, as getDropRate does in the client's ItemDrop class."""
     rates = [rate for rate in entry.get("t") or [] if isinstance(rate, (int, float))]
     if not rates:
         return 0.0
@@ -453,6 +469,68 @@ def build_release_drops(release: str, main_drops: Path) -> Tuple[Dict[str, Any],
     return index, counts
 
 
+def take_lang_rates(index: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]]
+                    ) -> List[Tuple[int, int, float, float]]:
+    """Give the pairs of the index the rate of the lang where the two differ: [(item, monster, before, after)]."""
+    changed = []
+    for item_id, monsters in index.items():
+        for row in monsters:
+            pair = (int(item_id), int(row["monster_ankama_id"]))
+            rate = drop_rate(lang.get(pair) or {})
+            before = row["rates"][-1]
+            if rate > 0 and abs(rate - before) > 1e-3 * max(1, before):
+                row["rates"] = [rate]
+                changed.append((*pair, before, rate))
+        monsters.sort(key=lambda row: -row["rates"][0])
+    return changed
+
+
+def correct_from_main_lang(index: Dict[str, Any]) -> None:
+    print("reading the drop rates of Ankama's own file", flush=True)
+    try:
+        version, lang = lang_drops(_ankama_lang_root())
+    except LANG_FAILURES as exc:
+        version, lang = None, None
+        print("  no answer: %s" % exc)
+    if not lang:
+        print("[retro] drops: Ankama's monsterdrops did not answer, every rate is Solomonk's")
+        return
+    for item_id, monster_id, before, after in take_lang_rates(index, lang):
+        print("[retro] drops: item %d on monster %d is %g %% in monsterdrops %s, Solomonk says %g %%"
+              % (item_id, monster_id, after, version, before))
+
+
+def client_drops(current: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]],
+                 names: Dict[int, Dict[str, str]]) -> Tuple[Dict[str, Any], List[Tuple[int, int]]]:
+    """(drops index of the lang, pairs kept from the current one for the monsters the lang has no table for)."""
+    by_item: Dict[int, List[Dict[str, Any]]] = {}
+    for (item_id, monster_id), entry in lang.items():
+        if drop_rate(entry) > 0:
+            by_item.setdefault(item_id, []).append(
+                {"monster_ankama_id": monster_id, "names": names.get(monster_id, {}), "rates": [drop_rate(entry)]})
+    listed = {monster_id for _item_id, monster_id in lang}
+    kept = []
+    for item_id, monsters in current.items():
+        for row in monsters:
+            if row["monster_ankama_id"] not in listed:
+                by_item.setdefault(int(item_id), []).append(row)
+                kept.append((int(item_id), row["monster_ankama_id"]))
+    return {str(item_id): sorted(by_item[item_id], key=lambda row: (-row["rates"][0], row["monster_ankama_id"]))
+            for item_id in sorted(by_item)}, sorted(kept)
+
+
+def build_client_drops(current: Dict[str, Any]) -> Dict[str, Any]:
+    root = _ankama_lang_root()
+    version, lang = lang_drops(root)
+    if not lang:
+        raise RuntimeError("the main lang has no monsterdrops")
+    index, kept = client_drops(current, lang, ankama_monster_names(NAME_LANGUAGES, root=root))
+    print("[retro] drops: %d pairs read from monsterdrops %s" % (len(lang), version))
+    for item_id, monster_id in kept:
+        print("[retro] drops: monster %d has no table in monsterdrops, its item %d is kept" % (monster_id, item_id))
+    return index
+
+
 # Far below this means the markup moved
 MIN_PAIRS = 500
 
@@ -474,6 +552,8 @@ def main() -> int:
                              "existing index, without rescraping it")
     parser.add_argument("--main-drops", type=Path, default=MAIN_DROPS,
                         help="main's index, which --release beta starts from")
+    parser.add_argument("--from-client", action="store_true",
+                        help="main's drops from Ankama's own file, nothing asked from Solomonk")
     retro_release.add_release_argument(parser)
     args = parser.parse_args()
     if args.output is None:
@@ -482,7 +562,8 @@ def main() -> int:
 
     if retro_release.is_beta(args.release):
         if not args.main_drops.exists():
-            print("ERROR: %s missing, the beta drops start from main's" % args.main_drops)
+            print("ERROR: %s missing, the beta drops start from main's: import Dofus Retro first"
+                  % args.main_drops)
             return 1
         index, counts = build_release_drops(args.release, args.main_drops)
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -511,13 +592,18 @@ def main() -> int:
         print("enriched -> %s" % args.output)
         return 0
 
-    index = build_drops_index(args.languages, args.delay, args.max_pages)
+    if args.from_client:
+        index = build_client_drops(json.loads(args.main_drops.read_text(encoding="utf-8")))
+    else:
+        index = build_drops_index(args.languages, args.delay, args.max_pages)
     total_pairs = sum(len(v) for v in index.values())
     if total_pairs < args.min_pairs:
         print("ERROR: only %d item/monster pairs, expected at least %d. "
               "The source markup has probably changed; %s left untouched."
               % (total_pairs, args.min_pairs, args.output))
         return 1
+    if not args.from_client:
+        correct_from_main_lang(index)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as fh:

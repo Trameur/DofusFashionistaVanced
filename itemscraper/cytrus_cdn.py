@@ -24,6 +24,7 @@ import os
 import re
 import struct
 import urllib.request
+from pathlib import Path
 
 CDN = 'https://cytrus.cdn.ankama.com'
 VERSIONS_URL = '%s/cytrus.json' % CDN
@@ -89,6 +90,10 @@ def _chunks_of(table, field):
 
 def _root(manifest):
     return _Table(manifest, struct.unpack_from('<I', manifest, 0)[0])
+
+
+# How the catalogue names a Dofus client: 6.0_3.8.4.9
+DOFUS_BUILD = '6.0_%s'
 
 
 def get_version(game_version, platform='windows'):
@@ -163,7 +168,7 @@ def fetch_file(entry, timeout=180, game='dofus'):
         request = urllib.request.Request(
             url, headers={'Range': 'bytes=%d-%d' % (offset, offset + size - 1)})
         with urllib.request.urlopen(request, timeout=timeout) as resp:
-            piece = resp.read()
+            piece = resp.read(size + 1)
         if hashlib.sha1(piece).hexdigest() != chunk['hash']:
             raise ValueError('chunk %s does not match its hash' % chunk['hash'])
         out[chunk['offset']:chunk['offset'] + chunk['size']] = piece
@@ -171,6 +176,14 @@ def fetch_file(entry, timeout=180, game='dofus'):
     if hashlib.sha1(blob).hexdigest() != entry['hash']:
         raise ValueError('%s does not match its hash' % entry['name'])
     return blob
+
+
+def inside(folder, name):
+    """The path of name in folder; a name that leads anywhere else is refused."""
+    path = Path(os.path.abspath(os.path.join(folder, name)))
+    if path.parent != Path(os.path.abspath(folder)):
+        raise ValueError('%r is not a file name of %s' % (name, folder))
+    return path
 
 
 def main():

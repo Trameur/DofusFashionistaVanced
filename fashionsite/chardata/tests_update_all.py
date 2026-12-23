@@ -1,6 +1,8 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 import copy
 import contextlib
+from datetime import datetime
+import errno
 import io
 import json
 import os
@@ -12,7 +14,7 @@ import tempfile
 import threading
 import time
 from types import SimpleNamespace
-from unittest import TestCase, mock
+from unittest import TestCase, mock, skipUnless
 import urllib.error
 
 import update_all as updater
@@ -121,7 +123,7 @@ class UpdateLauncherTests(TestCase):
             updater.selection('99', rows)
 
     def test_the_importable_version_uses_the_matching_api_and_archive(self):
-        assets = [{'name': name + '.json'} for name in ('spells', 'effects', 'breeds', 'monsters', 'subareas', 'mounts', 'recipes', 'en', 'fr', 'es', 'pt', 'de')]
+        assets = [{'name': name + '.json'} for name in ('spells', 'effects', 'breeds', 'monsters', 'subareas', 'mounts', 'item_sets', 'recipes', 'en', 'fr', 'es', 'pt', 'de')]
         catalog = {'games': {'dofus': {'platforms': {'windows': {'dofus3': '6.0_3.6.11.0'}}}}}
         absent = urllib.error.HTTPError('url', 404, 'Not Found', {}, None)
         with mock.patch.object(updater, 'fetch_json', side_effect=[
@@ -137,7 +139,8 @@ class UpdateLauncherTests(TestCase):
             with self.assertRaisesRegex(ValueError, 'Incomplete archive'):
                 updater.probe('dofus3')
 
-    DATA_FILES = ('spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'subareas.json', 'mounts.json', 'recipes.json',
+    DATA_FILES = ('spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'subareas.json', 'mounts.json', 'item_sets.json',
+                  'recipes.json',
                   'en.json', 'fr.json', 'es.json', 'pt.json', 'de.json')
     ITEM_FILES = ('MAPPED_ITEMS.json', 'MAPPED_SETS.json', 'MAPPED_RECIPES.json')
 
@@ -166,7 +169,7 @@ class UpdateLauncherTests(TestCase):
             return updater.probe(key)
 
     def test_a_dofus3_or_beta_release_without_the_subareas_or_the_mounts_is_incomplete_but_dofus2_does_not_need_them(self):
-        for missing in ('subareas.json', 'mounts.json'):
+        for missing in ('subareas.json', 'mounts.json', 'item_sets.json'):
             without = tuple(name for name in self.DATA_FILES if name != missing)
             for key in ('dofus3', 'beta'):
                 with self.subTest(key=key, missing=missing):
@@ -920,6 +923,14 @@ class UpdateLauncherTests(TestCase):
         row = self.retro_probe(self.LANG_ROOT, 'https://dofusretro.cdn.ankama.com/static-data/613/lang')[0]
         self.assertTrue(row['changed'])
 
+    def test_an_older_retro_build_or_lang_root_of_the_same_version_is_refused(self):
+        older_root = 'https://dofusretro.cdn.ankama.com/static-data/611/lang'
+        with self.assertRaisesRegex(ValueError, 'older than the last import, 1.49.5.5656.445'):
+            self.retro_probe(self.LANG_ROOT, older_root)
+        newer_build = {'retro': {'source': {'build': '1.49.5.5657.1', 'lang_root': self.LANG_ROOT}}}
+        with self.assertRaisesRegex(ValueError, 'older than the last import, 1.49.5.5657.1'):
+            self.retro_probe(self.LANG_ROOT, self.LANG_ROOT, newer_build)
+
     def saved_source_before_the_lang_root(self):
         old_root_versions = {key: '1301' for key in ('items', 'itemstats', 'itemsets', 'crafts', 'classes', 'effects',
                                                      'spells')}
@@ -975,6 +986,10 @@ class UpdateLauncherTests(TestCase):
         row = self.touch_probe(assets='3.3.7_hash', previous=previous)
         self.assertTrue(row['changed'])
         self.assertEqual('1.74.5', row['available'])
+
+    def test_older_touch_assets_of_the_same_build_are_refused(self):
+        with self.assertRaisesRegex(ValueError, 'older than the last import, 3.3.6_hash'):
+            self.touch_probe(assets='3.3.5_hash')
 
     def test_old_touch_state_is_revalidated_without_inventing_a_local_build(self):
         previous = self.touch_probe()['source']
@@ -1165,6 +1180,35 @@ with u.exclusive(u.ROOT / 'RUNNING.md'):
                     with updater.exclusive(running):
                         pass
                 self.assertFalse(lock.exists())
+
+    def test_only_a_worker_started_after_the_dead_launcher_keeps_the_lock(self):
+        stamp = '2026-09-22T20:52:15+02:00'
+        marker = 'update_all pid=999999 ' + stamp
+        written = datetime.fromisoformat(stamp).timestamp()
+        lock = self.root / '.update-data.lock'
+        running = self.root / 'RUNNING.md'
+        own = {'pid': os.getpid(), 'parent': 0, 'name': 'python', 'command': 'tests'}
+        for started, kept in ((written - 3600, False), (written + 60, True), (None, True)):
+            process = {'pid': 12, 'parent': 11, 'name': 'python.exe', 'started': started,
+                       'command': 'python -c "from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=11)"'}
+            with self.subTest(started=started):
+                lock.write_text(marker, encoding='utf-8')
+                running.write_text('## En cours\n' + marker + '\n', encoding='utf-8')
+                with mock.patch.object(updater, 'process_snapshot', return_value=[own, process]), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    if kept:
+                        with self.assertRaisesRegex(RuntimeError, 'pid 12'):
+                            with updater.exclusive(running):
+                                self.fail('lock taken')
+                    else:
+                        with updater.exclusive(running):
+                            pass
+                self.assertEqual(kept, lock.exists())
+
+    @skipUnless(os.name == 'nt', 'reads the Windows process list')
+    def test_the_process_list_says_when_this_test_started(self):
+        rows = {row['pid']: row for row in updater.process_snapshot()}
+        self.assertLessEqual(abs(rows[os.getpid()]['started'] - time.time()), 86400)
 
     def test_worker_passes_the_target_version_without_changing_the_site_label(self):
         for key, setter in (('dofus3', 'set_version'), ('beta', 'set_beta_version'), ('dofus2', 'set_dofus2_version')):
@@ -2517,6 +2561,93 @@ with u.exclusive(u.ROOT / 'RUNNING.md'):
             with self.subTest(version=version):
                 names = {audit.relative_name(path) for path in audit.version_files(version)}
                 self.assertIn('fashionistapulp/fashionistapulp/dracorunes/%s.json' % version, names)
+
+    HAND_WRITTEN = {'combat_rules', 'combat_readings', 'effect_tables', 'weight_tables'}
+
+    def test_each_generated_folder_is_backed_up_for_each_version(self):
+        data = Path(updater.__file__).resolve().parent
+        found = 0
+        for top in ('fashionsite/chardata', 'fashionistapulp/fashionistapulp'):
+            for path in sorted((data / top).glob('*/*.json')):
+                if path.stem in updater.VERSIONS and path.parent.name not in self.HAND_WRITTEN:
+                    found += 1
+                    names = {audit.relative_name(owned) for owned in audit.version_files(path.stem)}
+                    self.assertIn(path.relative_to(data).as_posix(), names)
+        self.assertGreater(found, 40)
+
+    def test_a_failed_import_gives_back_the_elements_and_defense_rows_it_had(self):
+        rows, by_key = self.versions_run(['dofus2'])
+        names = ('fashionsite/chardata/default_elements/dofus2.json', 'fashionsite/chardata/defense_rows/dofus2.json')
+        for name in names:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / names[0]).write_text('old', encoding='utf-8')
+
+        def run(command, log, **kwargs):
+            if '--worker' not in command:
+                return self.succeed(command, log)
+            for name in names:
+                (self.root / name).write_text('new', encoding='utf-8')
+            return dict(self.succeed(command, log), exit_code=1, error='download failed')
+        report = self.execute(rows, ['dofus2'], {'dofus2': False}, run, by_key)[1]
+        self.assertEqual(updater.RESTORED, report['versions'][0]['status'])
+        self.assertEqual('old', (self.root / names[0]).read_text(encoding='utf-8'))
+        self.assertFalse((self.root / names[1]).exists())
+
+    def test_a_failed_import_gives_back_the_spell_variants_and_the_rune_icons(self):
+        rows, by_key = self.versions_run(['dofus2'])
+        variants = self.root / 'fashionsite/chardata/spell_variants.json'
+        variants.parent.mkdir(parents=True, exist_ok=True)
+        variants.write_text('old', encoding='utf-8')
+        self.image('chardata/runes_transcendance/1.webp')
+
+        def run(command, log, **kwargs):
+            if '--worker' not in command:
+                return self.succeed(command, log)
+            variants.write_text('new', encoding='utf-8')
+            self.image('chardata/runes_transcendance/2.webp', 'green')
+            return dict(self.succeed(command, log), exit_code=1, error='download failed')
+        report = self.execute(rows, ['dofus2'], {'dofus2': True}, run, by_key)[1]
+        self.assertEqual(updater.RESTORED, report['versions'][0]['status'])
+        self.assertEqual('old', variants.read_text(encoding='utf-8'))
+        self.assertTrue((audit.STATIC / 'chardata/runes_transcendance/1.webp').is_file())
+        self.assertFalse((audit.STATIC / 'chardata/runes_transcendance/2.webp').exists())
+
+    def test_an_import_that_fills_the_disk_is_undone_with_the_room_it_held(self):
+        rows, by_key = self.versions_run(['dofus2'])
+        held, copy = [], audit.shutil.copy2
+
+        def rooms():
+            return list(updater.REPORTS.glob('*/dofus2/' + audit.ROOM))
+
+        def copy_on_a_full_disk(source, target, **kwargs):
+            if held and rooms():
+                raise OSError(errno.ENOSPC, 'No space left on device')
+            return copy(source, target, **kwargs)
+
+        def run(command, log, **kwargs):
+            if '--worker' not in command:
+                return self.succeed(command, log)
+            self.fake_import(command)
+            held.append(rooms()[0].stat().st_size)
+            return dict(self.succeed(command, log), exit_code=1, error='No space left on device')
+        size = audit.database_path('dofus2').stat().st_size
+        with mock.patch.object(audit.shutil, 'copy2', side_effect=copy_on_a_full_disk):
+            report = self.execute(rows, ['dofus2'], {'dofus2': False}, run, by_key)[1]
+        self.assertGreaterEqual(held[0], size)
+        self.assertEqual(updater.RESTORED, report['versions'][0]['status'])
+        self.assertEqual([1, 2], self.item_ids('dofus2'))
+        self.assertEqual([], rooms())
+
+    def test_an_import_starts_only_with_the_room_to_undo_it(self):
+        rows, by_key = self.versions_run(['dofus2'])
+        full = OSError(errno.ENOSPC, 'No space left on device')
+        with mock.patch.object(audit.os, 'posix_fallocate', create=True, side_effect=full):
+            report = self.execute(rows, ['dofus2'], {'dofus2': False},
+                                  lambda command, log, **kwargs: self.fail('started'), by_key)[1]
+        self.assertEqual(updater.NOT_STARTED, report['versions'][0]['status'])
+        self.assertIn('No space left', report['versions'][0]['cause'])
+        self.assertEqual([1, 2], self.item_ids('dofus2'))
+        self.assertEqual([], list(updater.REPORTS.glob('*/dofus2/' + audit.ROOM)))
 
     def test_a_restore_takes_the_spell_modifier_file_back(self):
         modifiers = self.root / 'fashionsite/chardata/spell_modifiers/dofus3.json'

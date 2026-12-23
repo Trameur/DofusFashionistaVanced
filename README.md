@@ -22,6 +22,10 @@ For Windows, use:
 pip install -r requirements_win.txt
 ```
 
+Updating the game data needs one more package, UnityPy, listed with the other
+update tools in [the update guide](UPDATE_DATA.md#requirements-and-concurrency).
+The site itself does not.
+
 # Dofus Fashionista
 
 For a guided data update, run `py update_all.py`.

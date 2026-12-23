@@ -35,6 +35,7 @@ import requests
 from PIL import Image
 
 import touch_channels
+from get_equipments4 import MIRROR_ICON_ID, local_icon
 
 try:
     from itemscraper import image_guard
@@ -182,6 +183,19 @@ def http_fetch():
     def fetch(url):
         resp = session.get(url, timeout=30)
         return resp.status_code, resp.content
+    return fetch
+
+
+def folder_fetch(folder):
+    """The icon of a url read in img/item of our own client extraction, absent when it is not there."""
+    def fetch(url):
+        icon = MIRROR_ICON_ID.search(url)
+        single = os.path.join(folder, '%s.png' % icon.group(1)) if icon else ''
+        if os.path.isfile(single):
+            with open(single, 'rb') as fh:
+                return 200, fh.read()
+        content = local_icon({'image_url': url}, folder)
+        return (200, content) if content else (404, b'')
     return fetch
 
 
@@ -361,11 +375,15 @@ def main():
                         help='dofus3 (default, shared with beta), touch, retro, retrobeta or dofus2')
     parser.add_argument('--force', action='store_true',
                         help='Fetch every icon again, whatever source it was written from')
+    parser.add_argument('--local-icons', metavar='DIR',
+                        help='dofus3, dofus2: read the icons in img/item of our own client extraction, download none')
     touch_channels.add_channel_argument(parser)
     args = parser.parse_args()
 
     if args.channel != touch_channels.DEFAULT_CHANNEL and args.game_version != 'touch':
         parser.error('--channel early only applies to --game-version touch')
+    if args.local_icons and args.game_version not in ('dofus3', 'dofus2'):
+        parser.error('--local-icons only applies to --game-version dofus3 or dofus2')
 
     if args.game_version in ('retro', 'retrobeta'):
         import retro_release
@@ -410,7 +428,8 @@ def main():
 
     record_path = SOURCE_RECORDS[record_key]
     counts, record = sync_icons(ids, urls, targets_root, read_sources(record_path),
-                                http_fetch(), force=args.force, keys=keys)
+                                folder_fetch(args.local_icons) if args.local_icons else http_fetch(),
+                                force=args.force, keys=keys)
     write_sources(record_path, record)
     print('done: %(written)d written, %(same)d fetched with the same picture, '
           '%(kept)d kept from the same source, %(absent)d absent at source, '

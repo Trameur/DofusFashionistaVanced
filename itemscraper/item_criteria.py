@@ -396,6 +396,12 @@ def _only_stats(tree):
     return (tree[0], kept)
 
 
+def stat_tree(tree):
+    """The tree of the criteria's stat atoms, None when they ask for no stat."""
+    reduced = None if tree is None else _only_stats(tree)
+    return None if reduced is True else reduced
+
+
 def _branches(tree):
     """A stat tree as OR of AND branches, each a list of atoms."""
     if _is_atom(tree):

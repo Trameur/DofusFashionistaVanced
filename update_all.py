@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
-import importlib
+import importlib.util
 import json
 import math
 import os
@@ -52,6 +52,8 @@ APIS = {'dofus3': 'https://api.dofusdu.de/dofus3/v1/',
 REPOS = {'dofus3': 'dofus3-main', 'beta': 'dofus3-beta', 'dofus2': 'dofus2-main'}
 ITEMS_FROM_RELEASE = ('dofus3', 'beta')
 LOCAL_RELEASES = {}
+FROM_CLIENT = set()
+CLIENT_VERSIONS = ('dofus3', 'beta', 'dofus2', 'retro')
 RELEASE_ASSETS = frozenset({'spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'recipes.json',
                             'en.json', 'fr.json', 'es.json', 'pt.json', 'de.json'})
 PROBE_SECONDS = 90
@@ -88,6 +90,7 @@ KEPT_IMAGE_BACKUPS = 3
 WRITTEN = 'written-files.json'
 MARKER = re.compile(r'update_all pid=(\d+) (\S+)(?: (?:run|restore)=(.+))?')
 STEP_TITLES = {
+    'client/download': 'Reading the game client',
     'items/download': 'Downloading items', 'data/download': 'Downloading data',
     'data/mirror': 'Copying the Wakfu data', 'data/sets': 'Set names',
     'data/spells': 'Downloading spells', 'data/mounts': 'Downloading mounts',
@@ -97,6 +100,7 @@ STEP_TITLES = {
     'items/load-db': 'Loading the database', 'items/build-db': 'Building the database',
     'items/keep-save': 'Copying the database', 'items/keep-restore': 'Keeping the tables not rebuilt',
     'items/keep-retired': 'Keeping the items no longer in the game',
+    'names/live': 'Names the live game has translated',
     'items/obtainment': 'Ways to obtain items', 'items/corrections': 'Item corrections',
     'items/recipes': 'Saving recipes', 'items/special-spells': 'Special item spells',
     'items/spells': 'Saving spells', 'item-skins': 'Item appearances',
@@ -112,6 +116,8 @@ STEP_TITLES = {
     'spells/duplicates': 'Duplicate damage rows', 'spells/build': 'Building spells',
     'spells/reference': 'Spell reference', 'spells/states': 'Spell states',
     'spells/constants': 'Spell statistics', 'spells/defense': 'Spell heals and shields',
+    'spells/protections': 'Protections from items', 'spells/given': 'Spells given by items and sets',
+    'items/effect-rows': 'Effect rows of items',
     'spells/summons': 'Damage of the summons', 'spells/tooltips': 'Spell effects on items',
     'spells/modifiers': 'Spell modifiers on items',
     'spells/decode': 'Decoding spells', 'spells/d2o-tables': 'Client spell tables',
@@ -326,7 +332,7 @@ def newer(version, than):
 
 def release_assets(version):
     """The release files a version's pipeline reads."""
-    return RELEASE_ASSETS | {'subareas.json', 'mounts.json'} if version in ITEMS_FROM_RELEASE else RELEASE_ASSETS
+    return RELEASE_ASSETS | {'subareas.json', 'mounts.json', 'item_sets.json'} if version in ITEMS_FROM_RELEASE else RELEASE_ASSETS
 
 
 def importable_release(version, served, official, current, warnings):
@@ -374,6 +380,25 @@ def probe_local_release(version, result, catalog):
     result['warnings'].append('Data and items from the local release %s, not from dofusdude.' % folder)
     result.update(available=tag, items='local release files', changed=result['current'] != tag,
                   source={'version': tag, 'archive': None, 'local_release': str(folder)})
+    return result
+
+
+def client_channel(version):
+    return {'dofus3': 'dofus3', 'beta': 'beta', 'dofus2': 'main'}[version]
+
+
+def probe_client_files(version, result, catalog):
+    """The version of the client itself, its files being read without any release of dofusdude."""
+    if version in ITEMS_FROM_RELEASE and importlib.util.find_spec('UnityPy') is None:
+        raise ValueError('Reading the client needs the UnityPy package: run "py -m pip install UnityPy".')
+    catalog = catalog or fetch_json(CYTRUS)
+    tag = catalog['games']['dofus']['platforms']['windows'][client_channel(version)].split('_')[-1]
+    if not re.fullmatch(GAME_VERSION, tag):
+        raise ValueError('Invalid client version: %r' % tag)
+    if newer(result['current'], tag):
+        raise ValueError('Source older than the local version: %s < %s; downgrade refused.' % (tag, result['current']))
+    result.update(available=tag, official=tag, items='game files', changed=result['current'] != tag,
+                  source={'version': tag, 'archive': None})
     return result
 
 
@@ -450,19 +475,21 @@ def probe(version, catalog=None):
         return probe_touchbeta(ours, state)
     if version == 'retrobeta':
         return probe_retrobeta(catalog, ours, state)
+    older = False
     result = {'key': version, 'current': ours.get(METADATA.get(version), '?'),
               'available': None, 'official': None, 'source': {}, 'warnings': [],
               'error': None, 'changed': False}
     if version in LOCAL_RELEASES:
         return probe_local_release(version, result, catalog)
+    if version in APIS and version in FROM_CLIENT:
+        return probe_client_files(version, result, catalog)
     if version in APIS:
         api = fetch_json(APIS[version] + 'meta/version')
         served = api['version']
         if not re.fullmatch(GAME_VERSION, served):
             raise ValueError('Invalid data version: %r' % served)
-        channel = {'dofus3': 'dofus3', 'beta': 'beta', 'dofus2': 'main'}[version]
         catalog = catalog or fetch_json(CYTRUS)
-        result['official'] = catalog['games']['dofus']['platforms']['windows'][channel].split('_')[-1]
+        result['official'] = catalog['games']['dofus']['platforms']['windows'][client_channel(version)].split('_')[-1]
         current = result['current']
         tag, release = importable_release(version, served, result['official'], current, result['warnings'])
         if newer(current, tag):
@@ -485,6 +512,7 @@ def probe(version, catalog=None):
             result['items'] = 'game files' if from_game_files else 'dofusdude API' if served == tag else 'release files'
         result['changed'] = result['current'] != tag
     elif version == 'touch':
+        from check_game_versions import stamp_order
         config = fetch_json(TOUCH)
         assets = config['assetsUrl'].rstrip('/').rsplit('/', 1)[-1]
         build = touch_build_version()
@@ -493,13 +521,14 @@ def probe(version, catalog=None):
                             'data_url': config['dataUrl']}
         previous = state.get(version, {}).get('source', {})
         result['current_data'] = previous.get('assets', ours['WATCHED_TOUCH_ASSETS'])
+        older = stamp_order(assets) < stamp_order(result['current_data'])
         result['changed'] = (result['current'] != build or assets != result['current_data']
                              or any(previous.get(field) != result['source'][field]
                                     for field in ('build', 'languages', 'data_url')))
     elif version == 'retro':
         import cytrus_cdn
         from download_retro_langs import fetch_manifest, lang_root
-        from check_game_versions import retro_asset_entries, retro_asset_digest
+        from check_game_versions import retro_asset_entries, retro_asset_digest, stamp_order, static_data_id
         catalog = catalog or fetch_json(CYTRUS)
         build = catalog['games']['retro']['platforms']['windows']['main']
         manifest = cytrus_cdn.download_manifest('retro', version=build)
@@ -517,6 +546,9 @@ def probe(version, catalog=None):
                             'image_digest': retro_asset_digest(entries), 'image_count': len(entries)}
         previous = state.get(version, {}).get('source')
         result['current_data'] = (previous or {}).get('build', ours['WATCHED_RETRO_BUILD'])
+        watched_root = (previous or {}).get('lang_root', ours.get('WATCHED_RETRO_LANG_ROOT'))
+        older = ((stamp_order(result['source']['build']), static_data_id(root))
+                 < (stamp_order(result['current_data']), static_data_id(watched_root)))
         if previous and 'lang_root' in previous:
             source_changed = previous != result['source']
         else:
@@ -533,6 +565,8 @@ def probe(version, catalog=None):
     if version in ('touch', 'retro'):
         if tuple(map(int, result['available'].split('.'))) < tuple(map(int, result['current'].split('.'))):
             raise ValueError('Source older than the local version: downgrade refused.')
+        if older:
+            raise ValueError('Source older than the last import, %s: downgrade refused.' % result['current_data'])
     return result
 
 
@@ -775,18 +809,24 @@ def process_snapshot():
         command = ['$ErrorActionPreference="Stop";',
                    '[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;',
                    'Get-CimInstance Win32_Process |',
-                   'Select-Object ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Compress']
+                   'Select-Object ProcessId,ParentProcessId,Name,CommandLine,@{n="Started";e={if ($_.CreationDate)'
+                   '{([DateTimeOffset]$_.CreationDate).ToUnixTimeSeconds()}}} | ConvertTo-Json -Compress']
         result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', ' '.join(command)],
                                 capture_output=True, encoding='utf-8-sig', check=True, timeout=30,
                                 creationflags=subprocess.CREATE_NO_WINDOW)
         rows = json.loads(result.stdout)
         return [{'pid': row['ProcessId'], 'parent': row['ParentProcessId'],
-                 'name': row['Name'], 'command': row['CommandLine'] or ''}
+                 'name': row['Name'], 'command': row['CommandLine'] or '', 'started': row['Started']}
                 for row in (rows if isinstance(rows, list) else [rows])]
     result = subprocess.run(['ps', '-eo', 'pid=,ppid=,comm=,args='], capture_output=True,
                             encoding='utf-8', check=True, timeout=30)
     return [{'pid': int(pid), 'parent': int(parent), 'name': name, 'command': command}
             for line in result.stdout.splitlines() for pid, parent, name, command in [line.strip().split(None, 3)]]
+
+
+def older_than(row, stamp):
+    """Whether a process started before a marker was written, so it is not a worker of that run; False when unknown."""
+    return bool(row.get('started')) and row['started'] < datetime.fromisoformat(stamp).timestamp() - 1
 
 
 def abandoned_marker(marker):
@@ -813,8 +853,8 @@ def abandoned_marker(marker):
         if 'python' in name or name in ('py.exe', 'py'):
             tokens = re.split(r'[\s"\'/\\]+', command)
             # A worker of the dead launcher names one of these; an unreadable command line is another user's
-            if (scripts.intersection(tokens) or 'multiprocessing.spawn' in command
-                    or 'itemscraper.' in command):
+            if (scripts.intersection(tokens) or 'itemscraper.' in command
+                    or 'multiprocessing.spawn' in command and not older_than(row, match[2])):
                 raise RuntimeError('A Python program from the repository is still running (pid %d: %s). Close it '
                                    '(the dev server included), then run update_all.py again; '
                                    'lock kept.' % (row['pid'], shown))
@@ -979,7 +1019,7 @@ def worker(job_path):
         title = '%s | %02d | %s' % (NAMES[key], number, step_title(label))
         if not job['images'] and label in IMAGE_STEPS:
             return True, []
-        if label == 'monster-images' and key in ('dofus3', 'beta'):
+        if label == 'monster-images' and key in ('dofus3', 'beta') and not job.get('from_client'):
             progress(title + ': kept, not refreshed')
             return kept_locally(label, 'Monster artwork kept, not refreshed (DofusDB API disabled).')
         if any('dofusdb' in str(part).lower() for part in command):
@@ -1004,6 +1044,8 @@ def worker(job_path):
         args += ['--version', job['available']]
     if (job.get('source') or {}).get('local_release'):
         args += ['--local-raw', str(stage_local_release(job['source']['local_release'], job['available']))]
+    if job.get('from_client'):
+        args += ['--from-client']
     args += CHANNEL_ARGUMENTS.get(key, ())
     if not job['images']:
         args += ['--skip-images']
@@ -1188,9 +1230,10 @@ def prepare_version(run, row):
     if tracked is None and (ROOT / '.git').exists():
         row['warnings'].append('intermediate files tracked by git not backed up: git unavailable.')
     with phase(name + ': listing and backing up the intermediate files'):
-        audit.record_outputs(directory / key, row['images'], excluded | set((tracked or {}).get('before', {})),
-                             read_json(REPORTS / WRITTEN, {}).get(key, []), run['image_manifest'],
-                             directory / 'images')
+        outputs = audit.record_outputs(
+            directory / key, row['images'], excluded | set((tracked or {}).get('before', {})),
+            read_json(REPORTS / WRITTEN, {}).get(key, []), run['image_manifest'], directory / 'images')
+        audit.reserve_room(directory / key, outputs['before'])
     row['backup'] = str(directory / key)
     return before
 
@@ -1343,6 +1386,7 @@ def import_version(run, key):
         return row
     finally:
         if row['status'] in (IMPORTED, RESTORED):
+            audit.release_room(run['directory'] / key)
             marker.unlink(missing_ok=True)
 
 
@@ -2109,8 +2153,16 @@ def main(argv=None):
     parser.add_argument('--local-release', type=Path, metavar='FOLDER',
                         help='Dofus 3: our own client extraction, laid out like a dofusdude release in a folder '
                              'named after the client version; read instead of dofusdude')
+    parser.add_argument('--from-client', action='store_true',
+                        help='Dofus 3, Beta, Dofus 2 and Retro: read the files Ankama serves to its launcher, '
+                             'nothing asked from dofusdude, DofusDB, dofux or Solomonk')
     parser.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.from_client and args.local_release:
+        parser.error('--from-client reads the client itself, without --local-release')
+    FROM_CLIENT.clear()
+    if args.from_client:
+        FROM_CLIENT.update(CLIENT_VERSIONS)
     if args.local_release:
         if not args.local_release.is_dir():
             parser.error('--local-release: no folder %s' % args.local_release)
@@ -2132,6 +2184,9 @@ def main(argv=None):
     if args.step_timeout <= 0:
         parser.error('--step-timeout must be positive')
     rows = discover()
+    for row in rows:
+        if row['key'] in FROM_CLIENT:
+            row['from_client'] = True
     show_versions(rows)
     if args.list:
         files, size = folder_size(REPORTS) if REPORTS.is_dir() else (0, 0)

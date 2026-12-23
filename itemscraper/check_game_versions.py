@@ -21,6 +21,7 @@ import touch_channels
 
 TOUCH_CONFIG = touch_channels.config_url('login') + '?lang=fr'
 TAGS = 'https://api.github.com/repos/dofusdude/%s/tags'
+DOFUSDUDE_REPOS = (('dofus3', 'dofus3-main'), ('beta', 'dofus3-beta'))
 USER_AGENT = 'Dofus Fashionista version watch'
 BROWSER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                  '(KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36')
@@ -34,9 +35,9 @@ UPDATE_ENTRY = re.compile(r'\bM[AÀ]J\s*(\d+\.\d+)(?![.\d])', re.IGNORECASE)
 PATCH = re.compile(r'\d+\.\d+')
 
 
-def _json(url):
+def _json(url, timeout=120):
     request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
 
@@ -152,6 +153,18 @@ def touch_early_assets():
     """The assets bundle Touch's early channel serves."""
     url = touch_channels.read_config('early').get('assetsUrl', '')
     return url.rstrip('/').rsplit('/', 1)[-1] if url else ''
+
+
+def second_opinion(live):
+    """Prints dofusdude's last tag beside Ankama's build; an answer that differs or never comes moves nothing."""
+    for name, repo in DOFUSDUDE_REPOS:
+        try:
+            tag = _json(TAGS % repo, timeout=20)[0]['name']
+        except Exception as exc:
+            print('%-8s tag  not read (%s), second opinion only' % (name, exc))
+            continue
+        print('%-8s tag  %-40s %s, second opinion only'
+              % (name, tag, 'same build' if tag == live[name] else 'another build'))
 
 
 def staged_status(older, same):
@@ -304,8 +317,8 @@ def report_updates(newest, where=None):
             continue
         flagged.append(('%s update' % key, newest[key]))
         if key == 'dofus3':
-            print('  update_data.py --version <tag> moves the label and '
-                  'PATCH_TIMELINE once dofusdude publishes the tag')
+            print('  update_all.py --versions dofus3 imports it from the client and '
+                  'moves the label and PATCH_TIMELINE')
         else:
             print('  re-scrape with update_data_%s.py, then set its label and '
                   'PATCH_TIMELINE by hand' % key)
@@ -390,10 +403,6 @@ def main(argv=None):
              'ok' if retro_build == ours.WATCHED_RETRO_BUILD else 'changed',
              ours.FASHIONISTA_RETRO_VERSION))
 
-    for name, repo in (('dofus3', 'dofus3-main'), ('beta', 'dofus3-beta')):
-        tag = _json(TAGS % repo)[0]['name']
-        print('%-8s tag  %s' % (name, tag))
-
     import fashionista_version as watched
     live_root = retro_lang_root(retro_manifest)
     root_moved = live_root != watched.WATCHED_RETRO_LANG_ROOT
@@ -452,6 +461,7 @@ def main(argv=None):
     moved.extend(check_touch_beta(ours))
     moved.extend(check_retro_beta(ours))
     moved.extend(check_update_lists())
+    second_opinion({name: live for name, _shown, live, _watched in checks})
 
     for name, live in moved:
         if name == 'touch':

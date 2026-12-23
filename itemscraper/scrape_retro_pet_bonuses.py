@@ -1,7 +1,16 @@
 #!/usr/bin/env python
 # coding=utf-8
 
-"""Build retro_pet_bonuses.json from dofux.org's food block per pet; French names map to English through the ankama id in the retro_raw lang files."""
+"""Build retro_pet_bonuses.json, the bonus each Retro pet reaches once fed.
+
+With --from-client the caps are the field "ef" of the items lang. A pet the lang
+does not settle keeps what the file holds. On 1.50.2 those are Snow Bow Meow,
+which has no cap there: its 40 Prospecting comes from the fan site scrape of
+June 2026; and Solar Bear, two items of one name with two caps, left empty.
+
+Without it, dofux.org's food block per pet, then Solomonk; French names map to
+English through the ankama id in the retro_raw lang files.
+"""
 
 import argparse
 import json
@@ -46,6 +55,15 @@ OVERRIDES = {
     'Golden Dragoone': [['Wisdom', 50]],
     'Pink Dragoone': [['Wisdom', 50]],
     'Red Dragoone': [['Wisdom', 50]],
+}
+
+PET_TYPE = 18
+# The characteristics the items lang gives the best value of, by its own code
+CLIENT_STATS = {
+    'c10': 'Strength', 'c11': 'Vitality', 'c12': 'Wisdom', 'c13': 'Chance', 'c14': 'Agility', 'c15': 'Intelligence',
+    'c17': 'Power', 'c80': 'Damage', 'c44': 'Initiative', 'c48': 'Prospecting', 'c49': 'Heals', 'c50': 'Reflects',
+    'c96': 'Pods', 'c33': '% Earth Resist', 'c34': '% Fire Resist', 'c35': '% Water Resist', 'c36': '% Air Resist',
+    'c37': '% Neutral Resist',
 }
 
 _FOOD_RE = re.compile(
@@ -198,14 +216,61 @@ def _db_feedable_en_names(db_path=None):
     return sorted(name for (name,) in rows)
 
 
+def client_bonuses(items, en_by_id, feedable, current):
+    """(bonuses of each feedable pet from the items lang, names kept as the current file has them).
+
+    A pet that had none goes to the end: the variants are numbered in the order of the file, and builds keep the number.
+    """
+    found = {}
+    for key, item in items.items():
+        name = en_by_id.get(int(key))
+        if isinstance(item, dict) and item.get('t') == PET_TYPE and name in feedable:
+            found.setdefault(name, []).append({CLIENT_STATS[code]: cap for code, cap in (item.get('ef') or {}).items()})
+    result, kept, new = {}, [], {}
+    for name in list(current) + sorted(set(feedable) - set(current)):
+        caps = found.get(name) or [{}]
+        written = current.get(name, [])
+        if not caps[0] or any(other != caps[0] for other in caps):
+            result[name] = written
+            if written or any(caps):
+                kept.append(name)
+        elif written:
+            stats = [stat for stat, _cap in written if stat in caps[0]]
+            result[name] = [[stat, caps[0][stat]] for stat in stats + [stat for stat in caps[0] if stat not in stats]]
+        else:
+            new[name] = [[stat, cap] for stat, cap in caps[0].items()]
+    return {**result, **new}, kept
+
+
+def write_client_bonuses(raw_dir, out_path, db_path):
+    en_by_id = {int(key): item.get('n') for key, item in _lang_names('en', raw_dir).items() if isinstance(item, dict)}
+    current = {}
+    if os.path.exists(out_path):
+        with open(out_path, encoding='utf-8') as existing_file:
+            current = json.load(existing_file)
+    result, kept = client_bonuses(_lang_names('fr', raw_dir), en_by_id, _db_feedable_en_names(db_path), current)
+    for name in result:
+        if result[name] != current.get(name):
+            print('  %s: %s -> %s' % (name, current.get(name), result[name]))
+    with open(out_path, 'w', encoding='utf-8') as out_file:
+        json.dump(result, out_file, ensure_ascii=False, indent=2)
+    print('Wrote %s from the items lang: %d pets, %d with bonuses; the lang does not settle %s, kept as they were.'
+          % (out_path, len(result), sum(1 for caps in result.values() if caps), kept))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-shrink', action='store_true',
                         help='write even when pets the file had lost their bonuses')
+    parser.add_argument('--from-client', action='store_true',
+                        help='read the caps in the items lang of the client, nothing asked from dofux or Solomonk')
     retro_release.add_release_argument(parser)
     args = parser.parse_args(argv)
     raw_dir, out_path = release_paths(args.release)
     db_path = release_db_path(args.release) if retro_release.is_beta(args.release) else None
+    if args.from_client:
+        return write_client_bonuses(raw_dir, out_path, db_path)
 
     print('Fetching %s ...' % DOFUX_URL)
     html = requests.get(DOFUX_URL, timeout=60, headers={'User-Agent': 'Mozilla/5.0'}).text
