@@ -34,6 +34,7 @@ class UpdateLauncherTests(TestCase):
         self.addCleanup(mock.patch.stopall)
         mock.patch.object(updater, 'ROOT', self.root).start()
         mock.patch.object(updater, 'REPORTS', self.root / '.update-reports').start()
+        mock.patch.object(updater, 'FROM_CLIENT', set()).start()
         mock.patch.object(audit, 'ROOT', self.root).start()
         mock.patch.object(audit, 'DATA', self.root / 'fashionistapulp/fashionistapulp').start()
         mock.patch.object(audit, 'STATIC', self.root / 'fashionsite/chardata/static').start()
@@ -311,7 +312,7 @@ class UpdateLauncherTests(TestCase):
             return True, []
         with mock.patch.object(update_data_dofus2, 'run_step', side_effect=run_step), \
                 mock.patch.object(update_data_dofus2, 'set_dofus2_version', side_effect=lambda version: version), \
-                mock.patch.object(update_data_dofus2.sys, 'argv', ['pipeline', '--version', '2.73.3.14', '--skip-images']), \
+                mock.patch.object(update_data_dofus2.sys, 'argv', ['pipeline', '--version', '2.73.3.14', '--community-sources', '--skip-images']), \
                 contextlib.redirect_stdout(io.StringIO()):
             update_data_dofus2.main()
         download = commands['items/download']
@@ -542,7 +543,7 @@ class UpdateLauncherTests(TestCase):
                     return True, []
                 with mock.patch.object(module, 'run_step', side_effect=run_step), \
                         mock.patch.object(module, setter, side_effect=lambda version: version), \
-                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--skip-images']), \
+                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--community-sources', '--skip-images']), \
                         contextlib.redirect_stdout(io.StringIO()):
                     module.main()
                 downloads = [commands[label] for label in ('items/download', 'data/download', 'spells/download')]
@@ -1956,7 +1957,7 @@ with u.exclusive(u.ROOT / 'RUNNING.md'):
                     return True, []
                 with mock.patch.object(module, 'run_step', side_effect=run_step), \
                         mock.patch.object(module, setter, side_effect=lambda version: version), \
-                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--skip-images']), \
+                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--community-sources', '--skip-images']), \
                         contextlib.redirect_stdout(io.StringIO()):
                     module.main()
                 download = commands['spells/download']
@@ -1980,7 +1981,7 @@ with u.exclusive(u.ROOT / 'RUNNING.md'):
                     return True, []
                 with mock.patch.object(module, 'run_step', side_effect=run_step), \
                         mock.patch.object(module, setter, side_effect=lambda version: version), \
-                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--skip-images']), \
+                        mock.patch.object(module.sys, 'argv', ['pipeline', '--version', '3.7.4.4', '--community-sources', '--skip-images']), \
                         contextlib.redirect_stdout(io.StringIO()):
                     module.main()
                 download = commands['data/download']

@@ -40,7 +40,7 @@ class TheSolutionPartsAreReadableTests(SimpleTestCase):
 
     def test_on_a_phone_the_icon_row_starts_below_the_source_line(self):
         phone = PARTS.split('@media (max-width:760px){', 1)[1]
-        self.assertRegex(phone, r'\.solution-item-icons\{ margin-top:12px !important; \}')
+        self.assertRegex(phone, r'\.solution-item-icons\{ margin-top:14px !important; \}')
 
     def test_swap_page_controls_are_at_least_32px_on_a_phone(self):
         phone = PARTS.split('@media (max-width:760px){', 1)[1]

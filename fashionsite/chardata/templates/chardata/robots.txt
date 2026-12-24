@@ -164,6 +164,8 @@ Disallow: /copysharedtoversion/
 Disallow: /*/copysharedtoversion/
 Disallow: /deleteprojects/
 Disallow: /*/deleteprojects/
+Disallow: /restoreprojects/
+Disallow: /*/restoreprojects/
 Disallow: /project/
 Disallow: /*/project/
 Disallow: /initbasestats/

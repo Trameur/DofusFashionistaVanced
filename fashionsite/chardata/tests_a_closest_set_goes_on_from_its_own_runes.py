@@ -55,6 +55,7 @@ class AClosestSetGoesOnFromItsOwnRunesTests(BetaModelTestCase):
     def closest_answer(self, model_input, closest_model):
         with mock.patch.object(fashion_action, 'Model', return_value=closest_model), \
                 mock.patch.dict(fashion_action._BUILD_SECONDS, {}, clear=True), \
+                mock.patch.object(fashion_action, 'settings_key', return_value='settings'), \
                 mock.patch.object(fashion_action, 'guard_plan', return_value=None):
             found = fashion_action._closest_solve(self.char, model_input, 'time',
                                                   time.monotonic() + 600)

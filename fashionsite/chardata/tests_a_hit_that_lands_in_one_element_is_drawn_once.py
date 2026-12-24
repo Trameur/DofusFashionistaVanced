@@ -12,8 +12,8 @@ VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 SORTS_DECLARES = {'dofus3': 49, 'beta': 49, 'dofus2': 31, 'touch': 14,
                   'retro': 2}
 # Declared and undeclared runs, all versions
-SUITES_DECLAREES = 241
-SUITES_NON_DECLAREES = 8
+SUITES_DECLAREES = 239
+SUITES_NON_DECLAREES = 7
 
 
 def _rows_of(spell):

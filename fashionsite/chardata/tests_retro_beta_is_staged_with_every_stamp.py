@@ -127,12 +127,13 @@ class TheMainRetroRunIsUnchangedTests(SimpleTestCase):
 
     def test_the_steps_the_beta_now_runs_keep_their_main_commands(self):
         steps = self.steps()
+        steps['monsters/grades'][-1] = Path(steps['monsters/grades'][-1]).name
         self.assertEqual({
             'items/load-db': ['load_item_db.py', '--game-version', 'retro'],
             'recipes/store': ['store_retro_recipes.py'],
             'pets/store': ['store_retro_pet_bonuses.py'],
             'drops/store': ['store_drops.py', '--drops', 'transformed_drops_retro.json', '--game-version', 'retro'],
-            'monsters/grades': ['store_retro_monster_grades.py'],
+            'monsters/grades': ['store_retro_monster_grades.py', '--from-client', '--previous', 'items_before.db'],
             'monsters/subareas': ['store_retro_monster_subareas.py'],
             'craftjobs/store': ['store_craft_jobs.py', '--jobs', 'transformed_craft_jobs_retro.json',
                                 '--game-version', 'retro'],
@@ -141,7 +142,7 @@ class TheMainRetroRunIsUnchangedTests(SimpleTestCase):
             'spells/tooltips': ['-m', 'itemscraper.store_spell_tooltips', '--game-version', 'retro'],
             'items/corrections': ['store_item_corrections.py', '--game-version', 'retro'],
             'verify/rebuild': ['check_rebuild.py', '--only', 'retro'],
-            'drops/transform': ['get_monsters_retro.py', '--output', 'transformed_drops_retro.json'],
+            'drops/transform': ['get_monsters_retro.py', '--output', 'transformed_drops_retro.json', '--from-client'],
         }, {label: steps[label] for label in (
             'items/load-db', 'recipes/store', 'pets/store', 'drops/store', 'monsters/grades', 'monsters/subareas',
             'craftjobs/store', 'descriptions/store', 'resource-icons', 'spells/tooltips', 'items/corrections',

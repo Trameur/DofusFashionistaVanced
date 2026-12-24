@@ -54,16 +54,15 @@ from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (DEFAULT_PRIORITY, FOCUS_LIMIT, GUARD_DEFAULT_PERCENT,
                               GUARD_PERCENTS, apply_edit_choices, apply_setup_choices,
                               mode_boxes, move_priority_push, option_column_modes,
-                              posted_choices, posted_guard, posted_weights_only, priorities,
-                              setup_boxes, setup_columns, setup_recipes, shown_play_mode,
-                              stored_choices, stored_guard, weights_only, weights_only_offered,
-                              within_focus_limit)
+                              posted_choices, posted_guard, posted_weights_only,
+                              preset_minimums, priorities, setup_boxes, setup_columns, setup_recipes,
+                              shown_play_mode, stored_choices, stored_guard, weights_only,
+                              weights_only_offered, within_focus_limit)
 from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
                                     edit_options_state, more_options_context)
-from chardata.setup_preview import edit_panel_context, panel_context
-from chardata.weights_minimums import _caps, page_state
+from chardata.setup_preview import edit_panel_context, edit_state, panel_context
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
@@ -272,6 +271,7 @@ def save_project(request, char_id=0):
 
     priority, play_mode = posted_choices(request.POST, char)
     guard_pct = posted_guard(request.POST, char)
+    written = preset_minimums(char)
     with transaction.atomic():
         _save_state_to_char(state, char)
         if 'gender' in request.POST:
@@ -283,7 +283,7 @@ def save_project(request, char_id=0):
         priority_before = stored_choices(char)[0]
         boxes_before = get_char_aspects(char)
         apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                           recompute, guard_pct=guard_pct, keep=keep,
+                           recompute, guard_pct=guard_pct, keep=keep, written=written,
                            weights_only=posted_weights_only(request.POST, char))
         if not recompute:
             priority_now = stored_choices(char)[0]
@@ -493,7 +493,7 @@ def _get_state_from_char(char, request=None):
     if char.pk:
         state['named_by_us'] = named_by_the_site(char)
         state['more'] = edit_options_state(char)
-        state['weights'] = dict(page_state(char), caps=_caps(char))
+        state['weights'] = edit_state(char)
         state['base'] = section_state(char)
         state['locks'] = lock_section_state(char)
         state['forbids'] = forbid_section_state(char)

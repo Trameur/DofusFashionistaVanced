@@ -24,6 +24,7 @@ _SOURCES = {
         'https://apis.google.com',
         # AdSense loads sodar2.js from a numbered subdomain
         'https://*.adtrafficquality.google',
+        'https://static.cloudflareinsights.com',
     ],
     'style-src': ["'self'", "'unsafe-inline'", 'https://ajax.googleapis.com'],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -31,6 +32,7 @@ _SOURCES = {
     # Analytics subdomain is the account region (region1, region5...)
     'connect-src': [
         "'self'", 'blob:',
+        'https://analytics.google.com',
         'https://*.analytics.google.com',
         'https://*.google-analytics.com',
         'https://*.googletagmanager.com',

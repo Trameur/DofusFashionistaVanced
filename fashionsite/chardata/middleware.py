@@ -10,6 +10,7 @@ from django.utils import timezone, translation
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 
+from chardata.util import version_reverse
 from fashionistapulp.game_versions import GAME_VERSIONS, prefixed_reader_versions
 from fashionistapulp.structure import set_current_game_version
 from static_s3.templatetags.static_s3 import static
@@ -206,19 +207,26 @@ class PrivateForSignedInMiddleware:
 
 
 class EndedSessionMiddleware:
-    """A script whose session has ended gets a 401 it can read, not the login page with a 200."""
+    """A script whose session has ended gets a 401 it can read, a reader the login page of the address they asked."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         response = self.get_response(request)
-        if (response.status_code == 302
-                and request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-                and response['Location'].split('?')[0] == settings.LOGIN_URL):
+        if response.status_code != 302:
+            return response
+        address, mark, query = response['Location'].partition('?')
+        if address != settings.LOGIN_URL:
+            return response
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return JsonResponse(
                 {'ok': False,
                  'error': _('Your session has ended. Log in again, then try again.')}, status=401)
+        language = translation.get_language_from_path(request.path_info)
+        if language:
+            with translation.override(language):
+                response['Location'] = version_reverse(request, 'login_page') + mark + query
         return response
 
 

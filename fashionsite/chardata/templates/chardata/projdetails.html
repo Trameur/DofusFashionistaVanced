@@ -184,7 +184,7 @@
             <br>
             </div>
             {% if wm_edit %}
-            <section id="setup-preview" class="setup-preview setup-weights fm-setup-card" aria-labelledby="setup-preview-title" data-edit="true"{% if wm_as_preset %} data-as-preset="{{ wm_as_preset }}"{% endif %} data-preview-url="{% game_url 'build_setup_preview' char_id %}">
+            <section id="setup-preview" class="setup-preview setup-weights fm-setup-card" aria-labelledby="setup-preview-title" data-edit="true"{% if wm_as_preset %} data-as-preset="true"{% endif %} data-preview-url="{% game_url 'build_setup_preview' char_id %}">
                 <details id="setup-preview-details">
                     <summary class="setup-preview-summary big-text"><span id="setup-preview-title">{% trans "Weights and Minimums" %}</span><span id="setup-preview-badge" class="setup-badge" hidden></span></summary>
                     <div id="setup-preview-body" class="setup-preview-body">

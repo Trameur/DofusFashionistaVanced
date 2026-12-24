@@ -24,6 +24,10 @@ class ThePolicyCoversWhatTheSiteActuallyLoadsTests(SimpleTestCase):
         self.assertIn('https://*.analytics.google.com', connect)
         self.assertNotIn('https://region1.analytics.google.com', connect)
 
+    def test_the_measuring_tools_of_the_site_are_not_reported(self):
+        self.assertIn('https://analytics.google.com', _SOURCES['connect-src'])
+        self.assertIn('https://static.cloudflareinsights.com', _SOURCES['script-src'])
+
     def test_the_recaptcha_country_domain_is_left_to_the_reports(self):
         """reCAPTCHA loads from the visitor's national domain, no CSP source matches it."""
         frames = _SOURCES['frame-src']

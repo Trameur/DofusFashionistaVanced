@@ -331,7 +331,7 @@ class ThePageNamesWhatTheScoreLeavesOutTests(TestCase):
         for beyond in (None, 'absent'):
             with self.subTest(beyond=beyond):
                 page = self.page(beyond)
-                self.assertIn('Proven optimum.', page)
+                self.assertIn('Why this result?', page)
                 self.assertNotIn('solver-counted', page)
 
     def test_the_sentence_speaks_the_page_language(self):

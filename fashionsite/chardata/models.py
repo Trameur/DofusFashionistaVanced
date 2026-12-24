@@ -56,7 +56,7 @@ class Char(models.Model):
     allow_points_distribution = models.BooleanField(default=True)
     # 0 male, 1 female, for the preview
     gender = models.IntegerField(default=0)
-    # Six comma separated hex colors for the preview, empty for the default
+    # Five or six comma separated hex colors for the preview, empty for the default
     colors = models.CharField(max_length=48, blank=True, default='')
     # Slots the preview leaves off, e.g. "hat,cloak"
     hidden_parts = models.CharField(max_length=60, blank=True, default='')
@@ -100,6 +100,11 @@ class Char(models.Model):
 
     def __unicode__(self):
         return self.name
+
+
+CHAR_BLOBS = tuple(field.name for field in Char._meta.local_fields
+                   if isinstance(field, models.BinaryField))
+
 
 class CharBaseStats(models.Model):
     char = models.ForeignKey(Char, on_delete=models.CASCADE)

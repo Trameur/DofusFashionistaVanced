@@ -45,6 +45,7 @@ from chardata.min_stats import get_min_stats_digested, solver_maximums
 from chardata.own_value import (beats, below, counted_beyond_the_weights, own_values, priced_input,
                                 same_set, weights_value, without_prices)
 from chardata.base_stats_view import solver_point_caps
+from chardata.proof import settings_key
 from chardata.required_passives import known_required_passives
 from chardata.resource_ban import items_the_ban_forbids
 from chardata.models import Char, CharBaseStats, SolutionMemory
@@ -447,16 +448,19 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
     plan = guard_plan(char)
     solves = solves_per_search(char)
     aim = model_input.aim
+    settings = settings_key(char)
     plain_input = model_input
     if aim is not None:
         plain_input = copy.copy(model_input)
         plain_input.aim = None
 
-    def run(model):
-        if seed is None:
-            model.run(2)
-        else:
-            model.run(2, seed=seed)
+    starts = []
+
+    def run(model, model_input):
+        choices = {} if seed is None else {'seed': seed}
+        if starts and model_input.minimum_stats != plain_input.minimum_stats:
+            choices['warm_start'] = _unpack_start(starts[-1])
+        model.run(2, **choices)
 
     def solve_once(model_input, deadline=None, longest=None):
         solved_status = None
@@ -479,11 +483,11 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                 model = Model(stat_overrides=stat_overrides, temporix=is_temporix)
                 model.setup(model_input)
                 with _solver_time_limit(deadline, longest) as time_limit:
-                    run(model)
+                    run(model, model_input)
                 solved_status = model.get_solved_status()
                 proven = model.solution_is_proven()
                 pool = model.get_candidate_pool()
-                state = None if proven else _search_state(model)
+                state = _search_state(model)
                 if solved_status == 'Optimal':
                     stats = model.get_stats()
                     result = model.get_result_minimal()
@@ -491,12 +495,12 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                 model = borrow_model()
                 model.setup(model_input)
                 with _solver_time_limit(deadline, longest) as time_limit:
-                    run(model)
+                    run(model, model_input)
                 solved_status = model.get_solved_status()
                 # Read before return_model, like solved_status
                 proven = model.solution_is_proven()
                 pool = model.get_candidate_pool()
-                state = None if proven else _search_state(model)
+                state = _search_state(model)
                 if solved_status == 'Optimal':
                     stats = model.get_stats()
                     result = model.get_result_minimal()
@@ -515,8 +519,10 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                     result.time_limit = time_limit
                 elif _SCALE != 1:
                     result.time_limit = lpproblem.SOLVER.timeLimit
-                search = _new_search(state, model_input,
-                                     time_limit or lpproblem.SOLVER.timeLimit)
+                if (state or {}).get('values'):
+                    result.start = _pack_start(state['values'])
+                search = None if proven else _new_search(
+                    state, model_input, time_limit or lpproblem.SOLVER.timeLimit)
                 if search is not None:
                     result.search = search
             # The memory key has no time limit, so a solve the shortened limit cut is not stored
@@ -530,6 +536,8 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                     MEMORY.keep_better(model_input, (solved_status, stats, result), False)
                 else:
                     MEMORY.put(model_input, (solved_status, stats, result))
+        if getattr(result, 'start', None):
+            starts.append(result.start)
         return solved_status, stats, result
 
     def solve(model_input, deadline=None, longest=None):
@@ -548,7 +556,9 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                               int(round(time.monotonic() - started)), seed,
                               started + _budget_seconds(), spells, store=store)
 
+    vars(result).pop('start', None)
     _bind_search(result, model_input, plan, search_turn(char))
+    result.settings_key = settings
     store_weapon_hits(char, result)
     (store or _store_set)(char, stats, result)
     return _to_the_set(request, char, spells)
@@ -651,6 +661,7 @@ def _answer_of(char, model_input, closest):
     result.solve_seconds = closest['solve_seconds']
     result.candidate_pool = closest['pool']
     result.data_version = current_data_version(char.game_version)
+    result.settings_key = settings_key(char)
     if tie_break['limit'] is not None:
         result.time_limit = tie_break['limit']
     if not tie_break['proven']:
@@ -1204,6 +1215,8 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline):
     found.solve_seconds = seconds
     found.candidate_pool = getattr(minimal, 'candidate_pool', None)
     found.data_version = minimal.data_version
+    if getattr(minimal, 'settings_key', None) is not None:
+        found.settings_key = minimal.settings_key
     if getattr(minimal, 'extended', False):
         found.extended = True
     found.beyond_weights = _beyond_weights_after_search(char, minimal, solve_input, found)
@@ -1264,6 +1277,7 @@ def _keep_in_memory(solve_input, stats, result, create):
     shared.__dict__.pop('guard', None)
     shared.__dict__.pop('beyond_weights', None)
     shared.__dict__.pop('weapon_hits', None)
+    shared.__dict__.pop('settings_key', None)
     if getattr(shared, 'search', None):
         shared.search = dict(
             {key: value for key, value in shared.search.items() if key not in ('key', 'plan', 'turn')},

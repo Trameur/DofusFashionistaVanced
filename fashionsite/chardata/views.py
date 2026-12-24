@@ -30,6 +30,7 @@ from chardata.anon_projects import get_anon_char_id, get_anon_char_ids
 from chardata.closest_set import failure_context
 from chardata.data_versions import is_listed
 from chardata.expired_page_view import from_a_script, page_of_the_form
+from chardata.just_deleted import builds_just_deleted
 from chardata.middleware import called_by_other_programs, looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char
@@ -83,6 +84,7 @@ def load_projects_error(request, error):
                          'char_id': 0,
                          'noindex': True,
                          'has_projects': has_projects,
+                         'just_deleted': [char.name for char in builds_just_deleted(request)],
                          'unlisted_builds': _builds_on_unlisted_versions(request, game_version),
                          'compare_preselect': request.GET.get('compare') or '',
                          'needle': json.dumps(get_needle_URL(request)),

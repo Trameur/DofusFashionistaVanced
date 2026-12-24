@@ -302,10 +302,11 @@ class ThePipelineRunsTheStepsOfItsReleaseTests(TestCase):
         self.assertEqual(pipeline.RETRO_RAW_DIR, steps['lang/download-fr'][-1])
         self.assertEqual(['--input-dir', pipeline.RETRO_WORK_DIR, '--dump-output', pipeline.RETRO_DUMP],
                          steps['items/dump'][2:])
-        self.assertEqual(['get_monsters_retro.py', '--output', 'transformed_drops_retro.json'],
+        self.assertEqual(['get_monsters_retro.py', '--output', 'transformed_drops_retro.json', '--from-client'],
                          steps['drops/transform'][1:])
         self.assertEqual(['download_retro_monster_artworks.py'], steps['monsters/artworks'][1:])
-        self.assertEqual(['download_retro_spell_images.py'], steps['spell-images'][1:])
+        self.assertEqual(['download_retro_spell_images.py', '--no-mirror', '--compose-missing'],
+                         steps['spell-images'][1:])
         self.assertEqual(str(pipeline.ROOT / 'fashionistapulp' / 'fashionistapulp' / 'dofus_constants_retro_spells.py'),
                          steps['spells/decode'][steps['spells/decode'].index('--module-out') + 1])
         self.assertIn('items/load-db', steps)

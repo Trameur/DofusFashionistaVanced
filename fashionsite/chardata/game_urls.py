@@ -30,6 +30,7 @@ urlpatterns = [
     re_path(r'^loadprojectserror/(?P<error>.+)/', views.load_projects_error, name='load_projects_error'),
     re_path(r'^loadproject/(?P<char_id>\d+)/', views.load_a_project, name='load_a_project'),
     re_path(r'^deleteprojects/', projects_view.delete_projects, name='delete_projects'),
+    re_path(r'^restoreprojects/$', projects_view.restore_projects, name='restore_projects'),
     re_path(r'^duplicateproject/', projects_view.duplicate_project, name='duplicate_project'),
     re_path(r'^duplicatemyproject/(?P<char_id>\d+)/', projects_view.duplicate_my_project, name='duplicate_my_project'),
     re_path(r'^copytoversion/(?P<char_id>\d+)/$', projects_view.copy_my_build_to_version, name='copy_to_version'),
@@ -236,3 +237,10 @@ def routes_published_once_per_language():
     return [entry for entry in urlpatterns
             if getattr(entry, 'callback', None) is not None
             and 'slug' not in entry.pattern.regex.groupindex]
+
+
+def encyclopedia_routes_with_a_slug():
+    return [entry for entry in urlpatterns
+            if getattr(entry, 'callback', None) is not None
+            and 'slug' in entry.pattern.regex.groupindex
+            and (entry.name or '').startswith('encyclopedia_')]

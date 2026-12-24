@@ -1,10 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Dofus 3 alone takes the AP tuning of its weights, and no version floors the crit weight."""
+"""Dofus 3 takes the AP tuning of the weights at every level and its Beta below level 200, and no version floors the crit weight."""
 from types import SimpleNamespace
 
 from django.test import SimpleTestCase, TestCase
 
-OTHER_VERSIONS = ('beta', 'dofus2', 'touch', 'retro')
+PLAIN_VERSIONS = ('dofus2', 'touch', 'retro')
 ELEMENTS = {1: {'int'}, 2: {'str', 'int'}, 3: {'str', 'int', 'agi'},
             4: {'str', 'int', 'cha', 'agi'}}
 CLASSES = ('Feca', 'Osamodas', 'Enutrof', 'Sram', 'Xelor', 'Ecaflip', 'Eniripsa',
@@ -41,13 +41,31 @@ class TheApWeightFollowsTheElementCountOnDofus3Tests(SimpleTestCase):
                     self.assertAlmostEqual(top['ap'] / top['ap_before_floor'],
                                            w['ap'] / w['ap_before_floor'], delta=0.01)
 
+    def test_the_beta_weighs_ap_as_dofus3_below_level_200(self):
+        for count, aspects in ELEMENTS.items():
+            for level in (1, 60, 100, 150, 199):
+                with self.subTest(level=level, elements=count):
+                    main, beta = (weights(version, aspects, level=level) for version in ('dofus3', 'beta'))
+                    self.assertGreater(beta['ap'], beta['ap_before_floor'])
+                    self.assertEqual((main['ap'], main['ap_before_floor']), (beta['ap'], beta['ap_before_floor']))
+
+    def test_the_beta_keeps_its_ap_weight_at_level_200(self):
+        for count, aspects in ELEMENTS.items():
+            with self.subTest(elements=count):
+                w = weights('beta', aspects)
+                self.assertEqual(2400, w['ap'])
+                self.assertNotIn('ap_before_floor', w)
+
     def test_a_build_without_element_keeps_its_ap_weight(self):
-        w = weights('dofus3', {'vit'})
-        self.assertEqual(2400, w['ap'])
-        self.assertNotIn('ap_before_floor', w)
+        for version in ('dofus3', 'beta'):
+            for level, expected in ((100, 1400), (200, 2400)):
+                with self.subTest(version=version, level=level):
+                    w = weights(version, {'vit'}, level=level)
+                    self.assertEqual(expected, w['ap'])
+                    self.assertNotIn('ap_before_floor', w)
 
     def test_other_versions_keep_the_ap_weight(self):
-        for version in OTHER_VERSIONS:
+        for version in PLAIN_VERSIONS:
             for count, aspects in ELEMENTS.items():
                 with self.subTest(version=version, elements=count):
                     w = weights(version, aspects)
@@ -80,7 +98,7 @@ class TheCritWeightHasNoFloorOnDofus3Tests(SimpleTestCase):
         self.assertNotIn('crit_per_char', VERSION_WEIGHT_TUNING['dofus3'])
 
     def test_other_versions_keep_the_crit_weight_for_every_class(self):
-        for version in OTHER_VERSIONS:
+        for version in ('beta',) + PLAIN_VERSIONS:
             for race in CLASSES:
                 with self.subTest(version=version, race=race):
                     w = weights(version, {'int'}, race=race)

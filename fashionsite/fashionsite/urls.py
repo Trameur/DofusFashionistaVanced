@@ -760,12 +760,12 @@ urlpatterns = [
             character_assets.mount_manifest_view, name='character_mount'),
     re_path(r'^character/mount/(?P<bone_id>\d+)/(?P<part>\d+)\.png$',
             character_assets.mount_part_view, name='character_mount_part'),
-    re_path(r'^character/parts/(?P<skin_id>\d+)/parts-v(?P<fmt>\d+)\.json$',
+    re_path(r'^character/parts/(?P<skin_id>(?:[a-z0-9]+-)?\d+)/parts-v(?P<fmt>\d+)\.json$',
             character_assets.parts_manifest_view,
             name='character_parts_versioned'),
-    re_path(r'^character/parts/(?P<skin_id>\d+)/parts\.json$',
+    re_path(r'^character/parts/(?P<skin_id>(?:[a-z0-9]+-)?\d+)/parts\.json$',
             character_assets.parts_manifest_view, name='character_parts'),
-    re_path(r'^character/parts/(?P<skin_id>\d+)/atlas\.webp$',
+    re_path(r'^character/parts/(?P<skin_id>(?:[a-z0-9]+-)?\d+)/atlas\.webp$',
             character_assets.atlas_view, name='character_atlas'),
     re_path(r'^random/$', home_view.random_build, name='random_build'),
 
@@ -1068,6 +1068,10 @@ urlpatterns += i18n_patterns(
     # Not in game_urls: the other versions have no most-used page
     re_path(r'^encyclopedia/most-used/$', encyclopedia_view.encyclopedia_most_used,
             name='encyclopedia_most_used'),
+
+    # Unnamed: no link is built with a prefix, the view moves a typed one to the address of its slug
+    *[re_path(str(entry.pattern), entry.callback)
+      for entry in game_urls.encyclopedia_routes_with_a_slug()],
 
     # The other versions, prefixed the same way: /es/dofus2/encyclopedia/
     *_prefixed_version_routes(),

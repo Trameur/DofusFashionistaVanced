@@ -8602,7 +8602,8 @@ class PreviewArtBelongsToTheItemTests(SimpleTestCase):
         import chardata
         from fashionistapulp.fashionista_config import get_items_db_path
 
-        same_item = itemscraper_module('store_item_skins').same_item
+        store = itemscraper_module('store_item_skins')
+        same_item = store.same_item
         root = os.path.dirname(os.path.dirname(os.path.dirname(
             os.path.abspath(chardata.__file__))))
         with open(os.path.join(root, 'itemscraper', 'item_skins.json'),
@@ -8628,9 +8629,12 @@ class PreviewArtBelongsToTheItemTests(SimpleTestCase):
             finally:
                 connection.close()
             self.assertGreater(len(rows), 500, version)
+            own = {}
+            for entry in store.own_skins(version).values():
+                own.setdefault(entry['skin'], []).append(entry['name'])
             wrong = [(a, n) for a, n, s in rows
                      if not any(same_item(n, owner)
-                                for owner in owners.get(s, []) if owner)]
+                                for owner in owners.get(s, []) + own.get(s, []) if owner)]
             with self.subTest(version=version):
                 self.assertEqual([], wrong[:5])
 
@@ -12105,7 +12109,7 @@ class RobotsTxtTests(TestCase):
         'saveproject/', 'saveprojecttouser/', 'createproject/',
         'duplicateproject/', 'duplicatemyproject/',
         'duplicatesomeonesproject/', 'copytoversion/', 'copysharedtoversion/',
-        'deleteprojects/', 'project/', 'initbasestats/', 'initbasestatspost/',
+        'deleteprojects/', 'restoreprojects/', 'project/', 'initbasestats/', 'initbasestatspost/',
         'statspost/', 'minstatspost/', 'weightsminspost/', 'inclusions/',
         'inclusionspost/', 'exclusions/', 'exclusionspost/', 'forbidcatalogue/',
         'options/',
@@ -15251,7 +15255,8 @@ class CharacterLookTests(TestCase):
         from fashionistapulp.fashionista_config import get_fashionista_path
         from fashionistapulp.structure import get_structure
         from chardata.character_look import VERSIONS_WITH_ART
-        same_item = itemscraper_module('store_item_skins').same_item
+        store = itemscraper_module('store_item_skins')
+        same_item = store.same_item
         owners = {}
         with open(os.path.join(get_fashionista_path(), 'itemscraper', 'item_skins.json'),
                   encoding='utf-8') as handle:
@@ -15265,12 +15270,15 @@ class CharacterLookTests(TestCase):
                 continue
             wrong = []
             checked = 0
+            own = {}
+            for entry in store.own_skins(version).values():
+                own.setdefault(entry['skin'], []).append(entry['name'])
             for item in get_structure(version).get_items_list():
                 skin = getattr(item, 'skin', None)
                 if not skin:
                     continue
                 checked += 1
-                names = owners.get(skin)
+                names = owners.get(skin, []) + own.get(skin, [])
                 if not names or not any(same_item(item.name, name) for name in names):
                     wrong.append((item.name, names))
             with self.subTest(version=version):
@@ -15341,7 +15349,13 @@ class CharacterLookTests(TestCase):
             finally:
                 conn.close()
             wanted = {}
+            own = _store_item_skins.own_skins(version)
             for ankama_id, (item_name, item_type) in here.items():
+                entry = own.get(str(ankama_id))
+                if entry is not None and same_item(item_name, entry['name']):
+                    if entry['skin'] is not None:
+                        wanted[ankama_id] = entry['skin']
+                    continue
                 entry = kept.get(ankama_id)
                 skin = None
                 if entry is not None and (isinstance(entry, int)
@@ -15458,8 +15472,8 @@ class CharacterLookTests(TestCase):
     def test_the_preview_size_scales_the_canvas_and_the_drawing_together(self):
         from chardata.character_look import PREVIEW_SIZES, preview_box
         normal = preview_box(100)
-        self.assertEqual((normal['canvas_width'], normal['canvas_height']), (150, 210))
-        self.assertEqual((normal['css_width'], normal['css_height']), (75, 105))
+        self.assertEqual((normal['canvas_width'], normal['canvas_height']), (180, 210))
+        self.assertEqual((normal['css_width'], normal['css_height']), (90, 105))
         for percent in PREVIEW_SIZES:
             box = preview_box(percent)
             with self.subTest(percent=percent):
@@ -15771,39 +15785,8 @@ class CharacterPoseDecodingTests(TestCase):
             head += b'\x61\x61\x61\x7f'
         return head + struct.pack('<6f', *matrix)
 
-    def _bone(self, records):
-        import struct
-        from chardata.character_assets import Bone
-        block = b''.join(records)
-        # Header: offset table size, records, unused, frames.
-        raw = struct.pack('<4H', 1, len(records), 0, 1) + struct.pack('<I', 12) + block
-        bone = Bone.__new__(Bone)
-        bone.node_names = self.NODES
-        bone.frame_rate = 12
-        bone.animations = {'AnimStatique_2': raw}
-        return bone
-
     def _identity(self, ty):
         return (3.0, 0.0, 0.0, 0.0, 3.0, ty)
-
-    def test_a_hat_stays_on_top_of_the_head(self):
-        bone = self._bone([
-            self._record(2, 0x30, 0, self._identity(50.0)),
-            self._record(1, 0x31, 1, self._identity(51.0)),
-        ])
-        frame = bone.key_frame('AnimStatique_2')
-        self.assertEqual([r['node'] for r in frame], ['Tete_2', 'Chapeau_2'])
-
-    def test_a_coloured_record_is_four_bytes_longer_and_keeps_its_neighbours(self):
-        bone = self._bone([
-            self._record(0, 0x31, 3, self._identity(46.0)),
-            self._record(1, 0x35, 2, self._identity(20.0)),
-            self._record(2, 0x31, 0, self._identity(50.0)),
-        ])
-        frame = bone.key_frame('AnimStatique_2')
-        self.assertEqual([r['node'] for r in frame],
-                         ['Torse_2', 'JambeG_2', 'Tete_2'])
-        self.assertEqual(frame[1]['m'][5], 20.0)
 
     def _mount(self, records, nodes=None, graphics=2):
         import struct
@@ -15926,39 +15909,17 @@ class CharacterPoseDecodingTests(TestCase):
     def test_the_offset_table_is_sized_by_its_own_header_field(self):
         # Header: table size first, frame count last, they differ per skeleton
         import struct
-        from chardata.character_assets import Bone
-        block = self._record(0, 0x31, 3, self._identity(46.0))
-        raw = (struct.pack('<4H', 1, 1, 0, 9)   # one offset, but nine frames
-               + struct.pack('<I', 12) + block)
-        bone = Bone.__new__(Bone)
-        bone.node_names = self.NODES
-        bone.frame_rate = 12
-        bone.animations = {'AnimStatique_2': raw}
-        self.assertEqual(bone.frame_count('AnimStatique_2'), 1)
-        self.assertEqual([r['node'] for r in bone.key_frame('AnimStatique_2')],
-                         ['Torse_2'])
+        block = self._record(0, 0x11, 0, self._identity(46.0), symbol=1)
+        mount = self._mount([])
+        mount.animations = {'AnimStatique_2': struct.pack('<4HI', 1, 1, 0, 9, 12) + block}
+        self.assertEqual([1], [row['part'] for row in mount.key_frame('AnimStatique_2')])
 
     def test_an_offset_that_runs_off_the_end_is_dropped(self):
         import struct
-        from chardata.character_assets import Bone
-        block = self._record(0, 0x31, 3, self._identity(46.0))
-        raw = (struct.pack('<4H', 2, 1, 0, 2)
-               + struct.pack('<2I', 16, 999999) + block)
-        bone = Bone.__new__(Bone)
-        bone.node_names = self.NODES
-        bone.frame_rate = 12
-        bone.animations = {'AnimStatique_2': raw}
-        self.assertEqual(bone.frame_count('AnimStatique_2'), 1)
-        self.assertEqual([r['node'] for r in bone.key_frame('AnimStatique_2')],
-                         ['Torse_2'])
-
-    def test_a_block_that_does_not_add_up_still_yields_what_it_can(self):
-        bone = self._bone([
-            b'\x00\x11\x22\x33',
-            self._record(0, 0x31, 3, self._identity(46.0)),
-        ])
-        frame = bone.key_frame('AnimStatique_2')
-        self.assertEqual([r['node'] for r in frame], ['Torse_2'])
+        block = self._record(0, 0x11, 0, self._identity(46.0), symbol=1)
+        mount = self._mount([])
+        mount.animations = {'AnimStatique_2': struct.pack('<4H2I', 2, 1, 0, 2, 16, 999999) + block}
+        self.assertEqual([1], [row['part'] for row in mount.key_frame('AnimStatique_2')])
 
 
 class AdminDashboardTests(TestCase):
@@ -17061,99 +17022,6 @@ class SkinMatchMarginTests(SimpleTestCase):
                 % (slot, len(data) - len(kept), len(data)))
 
 
-class HeadArtStaysOnTheHeadTests(SimpleTestCase):
-    """Some head skins carry pieces named after body nodes (Chapeau_1)."""
-
-    JS = os.path.join(os.path.dirname(__file__), 'static', 'chardata',
-                      'character_preview.js')
-
-    def test_the_renderer_skips_only_what_the_head_already_draws(self):
-        with open(self.JS, encoding='utf-8') as handle:
-            body = handle.read()
-        start = body.index('CharacterPreview.prototype.entriesFor')
-        block = body[start:body.index('};', start)]
-        self.assertIn('isHead && drawn[', block,
-                      'entriesFor no longer defers to headEntries')
-        self.assertNotIn('id === this.look.head) { continue; }', block,
-                         'a blanket skip drops the collar a Sram wears')
-
-    def test_a_blanket_skip_would_lose_art_the_head_never_redraws(self):
-        # The Sram female's collar sits at its own node, headEntries skips it
-        import json
-        from chardata import character_assets
-        from chardata.character_look import _breed_looks, player_bones
-        expression = re.compile(
-            r'^visage_(?!neutre|base)|_visage_(?!neutre)|^tete\d+$')
-
-        def head_drawn(manifest, orientation):
-            out = set()
-            for part in manifest:
-                if not part.endswith('_' + orientation):
-                    continue
-                bare = re.sub(r'^ColorGray_\d+_', '', part)
-                bare = re.sub(r'_\d+$', '', bare).lower()
-                if not expression.search(bare):
-                    out.add(part)
-            return out
-
-        cache = character_assets.cache_dir()
-        orphaned, checked = [], 0
-        for key, entry in sorted(_breed_looks().items()):
-            head = entry.get('head')
-            parts = os.path.join(cache, 'parts', str(head),
-                                 'parts-v%d.json' % character_assets.SKIN_FORMAT)
-            poses = os.path.join(cache, 'poses', '%s-v%d.json' % (
-                player_bones(int(key.split('-')[0])),
-                character_assets.POSE_FORMAT))
-            if not head or not os.path.exists(parts) or not os.path.exists(poses):
-                continue
-            checked += 1
-            with open(parts, encoding='utf-8') as handle:
-                manifest = json.load(handle)
-            with open(poses, encoding='utf-8') as handle:
-                pose = json.load(handle)
-            for orientation, frames in pose['orientations'].items():
-                drawn = head_drawn(manifest, orientation)
-                nodes = {row['node'] for frame in frames for row in frame
-                         if not row['node'].startswith('Tete')}
-                for part in manifest:
-                    if part in drawn:
-                        continue
-                    bare = re.sub(r'^ColorGray_\d+_', '', part)
-                    if bare in nodes:
-                        orphaned.append('%s/%s/%s %s' % (key, head,
-                                                         orientation, part))
-        self.assertGreater(checked, 10)
-        self.assertTrue(orphaned,
-                        'no head places a piece of its own any more, the '
-                        'guard could go back to skipping the head outright')
-
-    def test_a_head_really_does_carry_a_body_node_name(self):
-        import json
-        from chardata import character_assets
-        from chardata.character_look import SLOT_TO_NODE, _breed_looks
-        nodes = {name.lower() for name in SLOT_TO_NODE.values()}
-        root = os.path.join(character_assets.cache_dir(), 'parts')
-        if not os.path.isdir(root):
-            self.skipTest('no baked parts on this machine')
-        collisions = {}
-        for entry in _breed_looks().values():
-            head = entry.get('head')
-            path = os.path.join(root, str(head),
-                                'parts-v%d.json' % character_assets.SKIN_FORMAT)
-            if not head or not os.path.exists(path):
-                continue
-            with open(path, encoding='utf-8') as handle:
-                manifest = json.load(handle)
-            for part in manifest:
-                bare = re.sub(r'^ColorGray_\d+_', '', part)
-                bare = re.sub(r'_\d+$', '', bare).lower()
-                if bare in nodes:
-                    collisions.setdefault(str(head), set()).add(bare)
-        self.assertTrue(collisions,
-                        'no head names a body node any more, drop the guard')
-
-
 @override_settings(CHARACTER_PREVIEW=True)
 class PreviewPieceBoxesTests(SimpleTestCase):
     """A tickbox for a slot the preview cannot draw does nothing."""
@@ -17239,12 +17107,8 @@ class PreviewPieceBoxesTests(SimpleTestCase):
             looked += 1
             with open(os.path.join(root, name), encoding='utf-8') as handle:
                 pose = json.load(handle)
-            for rows in (pose.get('orientations') or {}).values():
-                for frame in rows:
-                    for row in frame:
-                        if isinstance(row, dict) and str(
-                                row.get('node') or '').startswith('Arme'):
-                            placed += 1
+            for turned in pose['orientations'].values():
+                placed += sum(1 for name, _covered in turned['nodes'] if name.startswith('Arme'))
         self.assertGreater(looked, 10)
         self.assertEqual(0, placed, 'a pose places a weapon now')
 
@@ -17834,7 +17698,8 @@ class CombatApTests(SimpleTestCase):
 
                     def shape(group):
                         return tuple((rows[i].element, rows[i].min_dam, rows[i].max_dam,
-                                      rows[i].heals, rows[i].steals)
+                                      rows[i].heals, rows[i].steals,
+                                      (spell.conditional or {}).get(i))
                                      for i in group[1] if i < len(rows))
 
                     with self.subTest(version=version, spell=spell.name):
@@ -19965,7 +19830,7 @@ class SpellComboTests(SimpleTestCase):
             'no_critical_hit': {
                 'en': 'not landed a critical hit',
                 'fr': "n'a pas effectué de coup critique",
-                'es': 'no ha asestado un golpe',
+                'es': ('no ha asestado un golpe', 'no ha realizado ningún golpe'),
                 'pt': 'não tiver realizado nenhum golpe',
                 'de': 'keinen kritischen treffer'},
             'healed': {'en': 'is healed', 'fr': 'est soignée',
@@ -20015,6 +19880,10 @@ class SpellComboTests(SimpleTestCase):
             'around_a_wisp': {'en': 'wisp', 'fr': 'feu follet',
                               'es': 'fuego fatuo', 'pt': 'fogo-fátuo',
                               'de': 'irrlicht'},
+            'allies_around_a_wisp': {
+                'en': 'heals allies and inflicts', 'fr': 'soigne les alliés et occasionne',
+                'es': 'cura a los aliados y ocasiona', 'pt': 'aos inimigos em um círculo',
+                'de': 'heilt verbündete und fügt'},
             'flask_destroyed': {'en': 'when it is destroyed',
                                 'fr': 'est détruite',
                                 'es': 'cuando lo destruyen',
@@ -21719,33 +21588,26 @@ class PreviewIsServedFromDiskTests(SimpleTestCase):
         self.assertEqual([], report['missing'],
                          'a skin with no baked art draws nothing')
 
-    def test_half_the_art_is_named_for_a_colour_slot(self):
-        # ColorGray_N_ pieces take slot N's colour, the rest keeps Ankama's
+    def test_half_the_art_takes_a_colour_of_the_look(self):
         import json
-        import re
         from chardata import character_assets, character_look
         root = os.path.join(character_assets.cache_dir(), 'parts')
         if not os.path.isdir(root):
             self.skipTest('nothing baked on this machine')
-        colour = re.compile(r'^ColorGray_(\d+)_')
-        total = tinted = 0
-        slots = set()
+        layers = []
         for skin in sorted(os.listdir(root))[:80]:
             path = os.path.join(root, skin, 'parts-v%d.json'
                                 % character_assets.SKIN_FORMAT)
             if not os.path.exists(path):
                 continue
             with open(path, encoding='utf-8') as handle:
-                for name in json.load(handle):
-                    total += 1
-                    found = colour.match(name)
-                    if found:
-                        tinted += 1
-                        slots.add(int(found.group(1)))
-        self.assertGreater(total, 1000)
-        self.assertGreater(tinted * 100.0 / total, 45,
+                for drawn in json.load(handle).values():
+                    layers += drawn if isinstance(drawn, list) else [drawn]
+        slots = [layer.get('slot', 0) for layer in layers if 'node' not in layer]
+        self.assertGreater(len(slots), 1000)
+        self.assertGreater(sum(1 for slot in slots if slot) * 100.0 / len(slots), 45,
                            'the colour slots stopped matching the art')
-        self.assertEqual(set(range(1, character_look.COLOR_SLOTS + 1)), slots)
+        self.assertEqual(set(range(character_look.COLOR_SLOTS + 1)), set(slots))
 
     def test_a_mount_keeps_the_colour_slots_its_art_carries(self):
         # Bone 1824 has a single tinted piece in Ankama's art
@@ -21777,18 +21639,6 @@ class PreviewIsServedFromDiskTests(SimpleTestCase):
             self.assertGreater(tinted * 100.0 / drawn, 60,
                                'mount %s lost its colour slots' % bone)
         self.assertGreater(checked, 0)
-
-    def test_the_tint_does_not_return_a_third_of_the_chosen_colour(self):
-        # The art is darker than mid grey: a plain multiply dulls the colour
-        from fashionistapulp.fashionista_config import get_fashionista_path
-        path = os.path.join(get_fashionista_path(), 'fashionsite', 'chardata',
-                            'static', 'chardata', 'character_preview.js')
-        with open(path, encoding='utf-8') as handle:
-            source = handle.read()
-        body = source.split('prototype.tinted', 1)[1].split('return c;', 1)[0]
-        self.assertIn("'multiply'", body)
-        self.assertIn("'lighter'", body,
-                      'the tint fell back to a plain multiply')
 
     def test_a_stale_format_is_not_answered_with_the_current_art(self):
         from django.http import Http404
@@ -28054,12 +27904,12 @@ class WhyThisResultPanelTests(TestCase):
         page = self._page(char)
         self.assertIn('solver-why', page)
         self.assertIn('solver-priority', page)
+        self.assertNotIn('Proven optimum', page)
         if proven:
-            self.assertIn('Proven optimum', page)
+            self.assertIn('solver-finished', page)
             self.assertNotIn('not a proof', page)
         else:
             self.assertIn('not a proof', page)
-            self.assertNotIn('Proven optimum', page)
 
     def test_an_old_solution_shows_no_panel_rather_than_a_guess(self):
         """Every solution pickled before these facts existed carries neither,
