@@ -389,7 +389,7 @@
         {% for item in items_page.object_list %}
         <div class="encyclopedia-card brown-box">
             <div>
-                {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+                {% static "chardata/QuestionMark-missing.png" as fallback_img %}
                 <img src="{{ item.image_url }}" alt="{{ item.name }}" width="60" height="60" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
             </div>
             <div>

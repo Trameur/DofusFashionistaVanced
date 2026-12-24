@@ -253,7 +253,7 @@
         unsavedSummary: unsavedSummary
     };
 
-    if (typeof window === 'undefined' || !document.getElementById('ws-list')) {
+    if (typeof window === 'undefined' || !document.getElementById('ws-undo-status')) {
         if (typeof window !== 'undefined') {
             window.FashionWorkshop = pure;
         }
@@ -309,6 +309,7 @@
     var currentSort = 'added';
     var undoClearTimer = null;
     var SORT_STORAGE_KEY = 'wsSort';
+    var REMOVED_STORAGE_KEY = 'wsRemoved';
     var sourceCache = {};
     var subrecipeCache = {};
     var subrecipeDependents = {};
@@ -1354,6 +1355,7 @@
                         if (resp && resp.success) {
                             delete pendingQty[itemId];
                             settleTrouble();
+                            keepRemoved(card, itemId);
                             window.location.reload();
                         } else {
                             announce((resp && resp.error) || i18n.saveError || '');
@@ -1709,6 +1711,44 @@
         });
     }
 
+    function keepRemoved(card, itemId) {
+        if (card.dataset.missing === '1') {
+            return;
+        }
+        try {
+            sessionStorage.setItem(REMOVED_STORAGE_KEY, JSON.stringify({
+                page: window.location.pathname,
+                item: itemId,
+                quantity: multipliers[itemId],
+                name: card.querySelector('.ws-name').textContent.trim()
+            }));
+        } catch (e) {}
+    }
+
+    function offerRemovedBack() {
+        var removed = null;
+        try {
+            removed = JSON.parse(sessionStorage.getItem(REMOVED_STORAGE_KEY));
+            sessionStorage.removeItem(REMOVED_STORAGE_KEY);
+        } catch (e) {}
+        if (!removed || removed.page !== window.location.pathname) {
+            return;
+        }
+        announceUndo(format(i18n.removed, {name: removed.name}), function () {
+            afterSaves(function () {
+                return postForm(cfg.addUrl, {item_id: removed.item, quantity: removed.quantity}).then(function (resp) {
+                    if (resp && resp.success) {
+                        window.location.reload();
+                    } else {
+                        announce((resp && resp.error) || i18n.saveError || '');
+                    }
+                }).catch(function () {
+                    announce(i18n.saveError || '');
+                });
+            }, function () {});
+        });
+    }
+
     function wireCraftButtons() {
         document.querySelectorAll('.ws-craft-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1923,6 +1963,10 @@
     }
 
     function init() {
+        if (!document.getElementById('ws-list')) {
+            offerRemovedBack();
+            return;
+        }
         currentSort = loadSort();
         buildResourceIndex();
         buildCards();
@@ -1931,6 +1975,7 @@
         applySort();
         wireEvents();
         applyHideGathered(hideGathered);
+        offerRemovedBack();
     }
 
     if (document.readyState === 'loading') {

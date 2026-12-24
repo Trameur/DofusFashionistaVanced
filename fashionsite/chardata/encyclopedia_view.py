@@ -463,6 +463,10 @@ def _localized_label(label, language):
         return _(label)
 
 
+def _piece_label(type_name, ankama_type, language):
+    return _localized_label('Mount' if ankama_type == 'mounts' else type_name, language)
+
+
 def _localized_stat(stat_name, language, game_version=None):
     if not stat_name:
         return ''
@@ -700,7 +704,7 @@ def _get_set_items(structure, item_set, language, game_version):
             'ankama_id': item.ankama_id,
             'name': display_name,
             'level': item.level,
-            'type_name': _localized_label(type_name, language),
+            'type_name': _piece_label(type_name, item.ankama_type, language),
             'image_url': static(get_image_url(type_name, item.name, game_version)),
             'detail_url': get_item_link(item.ankama_type, item.ankama_id,
                                         display_name, game_version=game_version),
@@ -2089,7 +2093,7 @@ def _get_item_extra_info(representative_item, language, t, game_version='dofus3'
                     default_data['used_in'].append({
                         'name': localized_item_name,
                         'level': item_level,
-                        'type_name': _localized_label(item_type_name, language),
+                        'type_name': _piece_label(item_type_name, item_ankama_type, language),
                         'url': get_item_link(item_ankama_type, item_ankama_id,
                                              localized_item_name, game_version=game_version),
                         'image_url': static(get_image_url(
@@ -2339,7 +2343,7 @@ def encyclopedia(request):
             'name': display_name,
             'or_name': item.or_name,
             'level': item.level,
-            'type_name': _localized_label(type_name, language),
+            'type_name': _piece_label(type_name, item.ankama_type, language),
             'image_url': static(get_image_url(type_name, item.name, game_version)),
             'detail_url': get_item_link(item.ankama_type, item.ankama_id,
                                         display_name, game_version=game_version),
@@ -2850,7 +2854,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
             return moved
 
     type_name = structure.get_type_name_by_id(representative_item.type)
-    localized_type_name = _localized_label(type_name, language)
+    localized_type_name = _piece_label(type_name, representative_item.ankama_type, language)
     # sets_dict first, id 1 is in both (touch Jellix Set, dofus3 Gobball Set)
     item_set = None
     if representative_item.set is not None:
@@ -4302,7 +4306,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
                 item_drops.append({
                     'name': localized_item_name,
                     'level': item_level,
-                    'type_name': _localized_label(item_type_name, language),
+                    'type_name': _piece_label(item_type_name, item_ankama_type, language),
                     'rate': rate,
                     'url': _item_page_link(game_version, item_ankama_type,
                                            item_ankama_id, localized_item_name,
@@ -4483,7 +4487,7 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
                 used_in.append({
                     'name': localized_item_name,
                     'level': item_level,
-                    'type_name': _localized_label(item_type_name, language),
+                    'type_name': _piece_label(item_type_name, item_ankama_type, language),
                     'url': get_item_link(item_ankama_type, item_ankama_id, localized_item_name,
                                          game_version=game_version),
                     'image_url': static(get_image_url(

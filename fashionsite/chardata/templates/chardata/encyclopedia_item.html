@@ -43,7 +43,7 @@
 
     <div class="encyclopedia-item-card brown-box">
         <div class="encyclopedia-item-head">
-            {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+            {% static "chardata/QuestionMark-missing.png" as fallback_img %}
             <img src="{{ item.image_url }}" alt="{{ item.name }}" width="60" height="60" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
             <div>
                 <h1 class="encyclopedia-item-name">{{ item.name }}</h1>

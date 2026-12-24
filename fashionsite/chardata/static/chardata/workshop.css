@@ -617,10 +617,29 @@ html.fm-dark {
 }
 
 /* #ws-undo-status is its own aria-live region (separate from #ws-save-status)
-   so a routine autosave line cannot cancel a still-valid undo prompt. It only
-   takes up space while it actually holds one. */
+   so a routine autosave line cannot cancel a still-valid undo prompt. */
 #ws-undo-status {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 29;
+    max-width: 520px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 4px 16px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+    overflow-wrap: anywhere;
+    opacity: 1;
+}
+#ws-undo-status:empty {
+    padding: 0 !important;
+    border: 0 !important;
     min-height: 0;
+    background: none !important;
+    box-shadow: none;
+    outline: none;
 }
 .ws-undo-inline {
     display: inline-block;

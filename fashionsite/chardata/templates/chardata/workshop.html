@@ -35,7 +35,7 @@
         {% if workshop_items %}
         <p class="ws-summary" id="ws-summary"></p>
         <p class="ws-save-status" id="ws-save-status" aria-live="polite" tabindex="-1"></p>
-        <p class="ws-save-status" id="ws-undo-status" aria-live="polite"></p>
+        <p class="ws-save-status brown-box" id="ws-undo-status" aria-live="polite"></p>
 
         {% if workshop_job_summary %}
         <p class="ws-job-summary">
@@ -159,10 +159,12 @@
             <p class="ws-shopping-empty" id="ws-shopping-empty" hidden></p>
         </section>
         {% else %}
+        <p class="ws-save-status brown-box" id="ws-undo-status" aria-live="polite"></p>
         <p class="workshop-empty">
             {% trans "Your workshop is empty." %}<br>
             {% trans "Open a build and click 'Add all items to my Workshop'." %}
         </p>
+        <p class="ws-save-status" id="ws-save-status" aria-live="polite"></p>
         {% endif %}
     </div>
 
@@ -200,6 +202,7 @@
     {% trans "Crafted." as ws_crafted %}
     {% trans "Restored." as ws_restored %}
     {% trans "Undo" as ws_undo_button %}
+    {% trans "Removed: {name}" as ws_removed %}
     {% trans "Where to get it" as ws_where_to_get_it %}
     {% trans "No known drop" as ws_no_known_drop %}
     {% trans "Craftable" as ws_craftable %}
@@ -257,6 +260,7 @@ window.WORKSHOP_CONFIG = {
         crafted: "{{ ws_crafted|escapejs }}",
         restored: "{{ ws_restored|escapejs }}",
         undoButton: "{{ ws_undo_button|escapejs }}",
+        removed: "{{ ws_removed|escapejs }}",
         whereToGetIt: "{{ ws_where_to_get_it|escapejs }}",
         noKnownDrop: "{{ ws_no_known_drop|escapejs }}",
         craftableLabel: "{{ ws_craftable|escapejs }}",

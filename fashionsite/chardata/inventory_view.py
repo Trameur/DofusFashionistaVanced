@@ -12,6 +12,8 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, OuterRef, Subquery
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils.translation import gettext as _
@@ -477,9 +479,16 @@ def _refused_rolls(structure, limits):
     }, status=400)
 
 
+def _counted_folders(user, game_version):
+    held = (InventoryItem.objects.filter(folder=OuterRef('pk')).order_by()
+            .values('folder').annotate(held=Count('id')).values('held'))
+    return get_user_folders(user, game_version).annotate(
+        item_count=Coalesce(Subquery(held), 0))
+
+
 def _folder_payload(folders):
     return [{'id': folder.id, 'name': folder.name,
-             'count': folder.items.count()} for folder in folders]
+             'count': folder.item_count} for folder in folders]
 
 
 @login_required
@@ -489,7 +498,7 @@ def inventory(request):
     language = get_supported_language()
     t = _ui_text()
 
-    folders = list(get_user_folders(request.user, game_version))
+    folders = list(_counted_folders(request.user, game_version))
     selected_id = safe_int(request.GET.get('folder'), None)
     selected = None
     for folder in folders:
@@ -535,7 +544,7 @@ def inventory(request):
         'char_id': 0,
         't': t,
         'folders': [{'id': folder.id, 'name': folder.name,
-                     'count': folder.items.count(),
+                     'count': folder.item_count,
                      'selected': selected is not None and folder.id == selected.id}
                     for folder in folders],
         'selected_folder': selected,
@@ -556,7 +565,7 @@ def inventory(request):
 def inventory_folders(request):
     """JSON folder list for the current game version."""
     game_version = getattr(request, 'game_version', 'dofus3')
-    folders = get_user_folders(request.user, game_version)
+    folders = _counted_folders(request.user, game_version)
     return JsonResponse({'folders': _folder_payload(folders)})
 
 

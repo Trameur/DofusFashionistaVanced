@@ -139,7 +139,7 @@
             <div class="inv-grid">
                 {% for item in inventory_items %}
                 <div class="inv-card brown-box" id="inv-item-{{ item.id }}">
-                    {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+                    {% static "chardata/QuestionMark-missing.png" as fallback_img %}
                     <img class="inv-card-img" src="{{ item.image_url }}" alt=""
                          onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                     <div class="inv-card-body">
