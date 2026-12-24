@@ -151,17 +151,15 @@
   "type": "Weapon"
  },
  "1049": {
+  "backed": true,
   "name": "Mishmashovel",
-  "runner_up": 0.548,
-  "score": 0.5536,
-  "skin": 1323,
+  "skin": 767,
   "type": "Weapon"
  },
  "1053": {
+  "backed": true,
   "name": "Woukuis Shovel",
-  "runner_up": 0.6533,
-  "score": 0.6551,
-  "skin": 5215,
+  "skin": 1292,
   "type": "Weapon"
  },
  "1054": {
@@ -178,10 +176,9 @@
   "type": "Weapon"
  },
  "1059": {
+  "backed": true,
   "name": "Field Shovel",
-  "runner_up": 0.5224,
-  "score": 0.5304,
-  "skin": 2970,
+  "skin": 766,
   "type": "Weapon"
  },
  "1063": {
@@ -214,7 +211,7 @@
  "1071": {
   "backed": true,
   "name": "Mace Tmosfer",
-  "skin": 620,
+  "skin": 563,
   "type": "Weapon"
  },
  "1075": {
@@ -281,10 +278,9 @@
   "type": "Weapon"
  },
  "1083": {
+  "backed": true,
   "name": "Pospodrol Hammer",
-  "runner_up": 0.6877,
-  "score": 0.7083,
-  "skin": 606,
+  "skin": 574,
   "type": "Weapon"
  },
  "10830": {
@@ -312,6 +308,12 @@
   "skin": 1248,
   "type": "Cloak"
  },
+ "1085": {
+  "backed": true,
+  "name": "Falistos's Maul",
+  "skin": 570,
+  "type": "Weapon"
+ },
  "1088": {
   "backed": true,
   "name": "Kanniball Mask",
@@ -336,10 +338,15 @@
   "skin": 968,
   "type": "Weapon"
  },
+ "1112": {
+  "backed": true,
+  "name": "Gobball Horn Bow",
+  "skin": 777,
+  "type": "Weapon"
+ },
  "1116": {
+  "backed": true,
   "name": "I Kea Bow, Standard Model",
-  "runner_up": 0.5866,
-  "score": 0.6049,
   "skin": 776,
   "type": "Weapon"
  },
@@ -350,10 +357,9 @@
   "type": "Weapon"
  },
  "1124": {
+  "backed": true,
   "name": "Crystal Bow",
-  "runner_up": 0.5585,
-  "score": 0.5621,
-  "skin": 541,
+  "skin": 773,
   "type": "Weapon"
  },
  "1128": {
@@ -363,10 +369,9 @@
   "type": "Weapon"
  },
  "11306": {
+  "backed": true,
   "name": "Efferves Sword",
-  "runner_up": 0.6317,
-  "score": 0.6663,
-  "skin": 5749,
+  "skin": 1323,
   "type": "Weapon"
  },
  "1131": {
@@ -384,10 +389,9 @@
   "type": "Weapon"
  },
  "1136": {
+  "backed": true,
   "name": "Inacleft Stick",
-  "runner_up": 0.5849,
-  "score": 0.6444,
-  "skin": 877,
+  "skin": 962,
   "type": "Weapon"
  },
  "1140": {
@@ -431,10 +435,9 @@
   "type": "Weapon"
  },
  "11514": {
+  "backed": true,
   "name": "Hail Sceptre",
-  "runner_up": 0.5644,
-  "score": 0.5658,
-  "skin": 541,
+  "skin": 1284,
   "type": "Weapon"
  },
  "1157": {
@@ -558,10 +561,9 @@
   "type": "Weapon"
  },
  "11624": {
+  "backed": true,
   "name": "Sabre Aces",
-  "runner_up": 0.6546,
-  "score": 0.6763,
-  "skin": 891,
+  "skin": 1516,
   "type": "Weapon"
  },
  "11625": {
@@ -593,7 +595,7 @@
  "11629": {
   "backed": true,
   "name": "Youyettes",
-  "skin": 2915,
+  "skin": 1303,
   "type": "Weapon"
  },
  "11630": {
@@ -628,6 +630,12 @@
   "skin": 1308,
   "type": "Weapon"
  },
+ "11635": {
+  "backed": true,
+  "name": "Harpy Pirate Lance",
+  "skin": 1309,
+  "type": "Weapon"
+ },
  "11706": {
   "name": "Bim Bonnet",
   "runner_up": 0.7347,
@@ -656,10 +664,9 @@
   "type": "Weapon"
  },
  "11712": {
+  "backed": true,
   "name": "Korriander Cape",
-  "runner_up": 0.5715,
-  "score": 0.6032,
-  "skin": 3615,
+  "skin": 1337,
   "type": "Cloak"
  },
  "11715": {
@@ -719,17 +726,15 @@
   "type": "Cloak"
  },
  "11728": {
+  "backed": true,
   "name": "Eculture Cape",
-  "runner_up": 0.4902,
-  "score": 0.5636,
-  "skin": 3805,
+  "skin": 1371,
   "type": "Cloak"
  },
  "11742": {
+  "backed": true,
   "name": "Peccadillo Blade",
-  "runner_up": 0.5632,
-  "score": 0.5682,
-  "skin": 2941,
+  "skin": 1422,
   "type": "Weapon"
  },
  "11743": {
@@ -791,10 +796,9 @@
   "type": "Weapon"
  },
  "11752": {
+  "backed": true,
   "name": "Aggravating Daggers",
-  "runner_up": 0.5974,
-  "score": 0.611,
-  "skin": 983,
+  "skin": 1357,
   "type": "Weapon"
  },
  "11753": {
@@ -807,7 +811,7 @@
  "11754": {
   "backed": true,
   "name": "Contemporary Bow",
-  "skin": 2927,
+  "skin": 1350,
   "type": "Weapon"
  },
  "11755": {
@@ -824,17 +828,15 @@
   "type": "Weapon"
  },
  "11757": {
+  "backed": true,
   "name": "Ethnologist Wand",
-  "runner_up": 0.5122,
-  "score": 0.5258,
-  "skin": 602,
+  "skin": 1346,
   "type": "Weapon"
  },
  "11758": {
+  "backed": true,
   "name": "Eternal Wand",
-  "runner_up": 0.3847,
-  "score": 0.3996,
-  "skin": 659,
+  "skin": 1416,
   "type": "Weapon"
  },
  "11759": {
@@ -858,10 +860,9 @@
   "type": "Weapon"
  },
  "11762": {
+  "backed": true,
   "name": "Dorado Shovel",
-  "runner_up": 0.4734,
-  "score": 0.5341,
-  "skin": 706,
+  "skin": 1421,
   "type": "Weapon"
  },
  "11763": {
@@ -884,10 +885,9 @@
   "type": "Weapon"
  },
  "11857": {
+  "backed": true,
   "name": "Stroud's Blunt Shovel",
-  "runner_up": 0.4921,
-  "score": 0.5079,
-  "skin": 1399,
+  "skin": 1342,
   "type": "Weapon"
  },
  "11947": {
@@ -937,6 +937,12 @@
   "skin": 1345,
   "type": "Weapon"
  },
+ "12070": {
+  "backed": true,
+  "name": "Nelween's Cloak",
+  "skin": 1403,
+  "type": "Cloak"
+ },
  "12084": {
   "name": "Mastic Hammer",
   "runner_up": 0.6039,
@@ -945,9 +951,8 @@
   "type": "Weapon"
  },
  "12087": {
+  "backed": true,
   "name": "Mastic Cloak",
-  "runner_up": 0.6454,
-  "score": 0.6567,
   "skin": 1433,
   "type": "Cloak"
  },
@@ -985,10 +990,9 @@
   "type": "Hat"
  },
  "12108": {
-  "name": "Professor Xa's Cloak (#2)",
-  "runner_up": 0.6564,
-  "score": 0.6892,
-  "skin": 143,
+  "backed": true,
+  "name": "Professor Xa's Cloak",
+  "skin": 1428,
   "type": "Cloak"
  },
  "12112": {
@@ -1044,17 +1048,15 @@
   "type": "Hat"
  },
  "12387": {
+  "backed": true,
   "name": "Hanging Cloak",
-  "runner_up": 0.5922,
-  "score": 0.5947,
-  "skin": 4114,
+  "skin": 1457,
   "type": "Cloak"
  },
  "12388": {
+  "backed": true,
   "name": "Bangin' Cloak",
-  "runner_up": 0.6679,
-  "score": 0.6825,
-  "skin": 4935,
+  "skin": 1455,
   "type": "Cloak"
  },
  "12413": {
@@ -1085,11 +1087,16 @@
   "type": "Hat"
  },
  "12512": {
+  "backed": true,
   "name": "Masticator Gloves",
-  "runner_up": 0.4588,
-  "score": 0.4751,
-  "skin": 693,
+  "skin": 1041,
   "type": "Weapon"
+ },
+ "12660": {
+  "backed": true,
+  "name": "Incarnam Shield",
+  "skin": 1537,
+  "type": "Shield"
  },
  "12674": {
   "backed": true,
@@ -1117,10 +1124,9 @@
   "type": "Hat"
  },
  "12852": {
+  "backed": true,
   "name": "Kwismas Nightmare Cape",
-  "runner_up": 0.7941,
-  "score": 0.8227,
-  "skin": 3670,
+  "skin": 1651,
   "type": "Cloak"
  },
  "12853": {
@@ -1198,10 +1204,9 @@
   "type": "Hat"
  },
  "13127": {
+  "backed": true,
   "name": "Lethaline's Cloak",
-  "runner_up": 0.7196,
-  "score": 0.7203,
-  "skin": 4403,
+  "skin": 1666,
   "type": "Cloak"
  },
  "13130": {
@@ -1280,10 +1285,9 @@
   "type": "Cloak"
  },
  "13329": {
+  "backed": true,
   "name": "Punkirake",
-  "runner_up": 0.5264,
-  "score": 0.5375,
-  "skin": 680,
+  "skin": 1999,
   "type": "Weapon"
  },
  "134": {
@@ -1432,7 +1436,7 @@
  "1364": {
   "backed": true,
   "name": "Forgetfulness Staff",
-  "skin": 631,
+  "skin": 657,
   "type": "Weapon"
  },
  "13641": {
@@ -1491,6 +1495,12 @@
   "backed": true,
   "name": "Gobbherd Staff",
   "skin": 636,
+  "type": "Weapon"
+ },
+ "1367": {
+  "backed": true,
+  "name": "Staff of Dina Mite",
+  "skin": 659,
   "type": "Weapon"
  },
  "1368": {
@@ -1561,10 +1571,9 @@
   "type": "Weapon"
  },
  "1378": {
+  "backed": true,
   "name": "Jon Lemon",
-  "runner_up": 0.6181,
-  "score": 0.6202,
-  "skin": 3942,
+  "skin": 1011,
   "type": "Weapon"
  },
  "1379": {
@@ -1574,10 +1583,9 @@
   "type": "Weapon"
  },
  "1383": {
+  "backed": true,
   "name": "Tortoi Hammer",
-  "runner_up": 0.6877,
-  "score": 0.7083,
-  "skin": 606,
+  "skin": 574,
   "type": "Weapon"
  },
  "13848": {
@@ -1732,10 +1740,9 @@
   "type": "Hat"
  },
  "14074": {
+  "backed": true,
   "name": "Kan-O-Mat Cloak",
-  "runner_up": 0.5773,
-  "score": 0.6161,
-  "skin": 3454,
+  "skin": 2525,
   "type": "Cloak"
  },
  "14076": {
@@ -1805,18 +1812,22 @@
   "type": "Weapon"
  },
  "14146": {
+  "backed": true,
   "name": "Vibrating Pick",
-  "runner_up": 0.4804,
-  "score": 0.4813,
-  "skin": 1670,
+  "skin": 974,
   "type": "Weapon"
  },
  "14156": {
+  "backed": true,
   "name": "Gilbert G. Rapier",
-  "runner_up": 0.5505,
-  "score": 0.6026,
-  "skin": 844,
+  "skin": 2538,
   "type": "Weapon"
+ },
+ "14159": {
+  "backed": true,
+  "name": "Crushed Velvet Cape",
+  "skin": 2535,
+  "type": "Cloak"
  },
  "14161": {
   "name": "Pauper's Robe",
@@ -1832,9 +1843,8 @@
   "type": "Weapon"
  },
  "14166": {
-  "name": "Sepulchral Sceptre (#3)",
-  "runner_up": 0.5173,
-  "score": 0.5321,
+  "backed": true,
+  "name": "Sepulchral Sceptre",
   "skin": 2543,
   "type": "Weapon"
  },
@@ -1868,6 +1878,12 @@
   "backed": true,
   "name": "Zebuth Shovel",
   "skin": 754,
+  "type": "Weapon"
+ },
+ "14274": {
+  "backed": true,
+  "name": "Crashbang Staff",
+  "skin": 2560,
   "type": "Weapon"
  },
  "14285": {
@@ -1904,17 +1920,15 @@
   "type": "Weapon"
  },
  "1432": {
+  "backed": true,
   "name": "Houze Shovel",
-  "runner_up": 0.5224,
-  "score": 0.5304,
-  "skin": 2970,
+  "skin": 766,
   "type": "Weapon"
  },
  "1433": {
+  "backed": true,
   "name": "Security Shovel",
-  "runner_up": 0.5899,
-  "score": 0.5899,
-  "skin": 1006,
+  "skin": 717,
   "type": "Weapon"
  },
  "1435": {
@@ -1930,10 +1944,9 @@
   "type": "Weapon"
  },
  "1439": {
+  "backed": true,
   "name": "Unlucky Pick",
-  "runner_up": 0.4804,
-  "score": 0.4813,
-  "skin": 1670,
+  "skin": 974,
   "type": "Weapon"
  },
  "14491": {
@@ -1956,6 +1969,12 @@
   "score": 0.8535,
   "skin": 2884,
   "type": "Hat"
+ },
+ "14501": {
+  "backed": true,
+  "name": "Wewe-Wabbit Cloak",
+  "skin": 2886,
+  "type": "Cloak"
  },
  "14506": {
   "name": "Iop Wig",
@@ -1993,10 +2012,9 @@
   "type": "Weapon"
  },
  "14585": {
+  "backed": true,
   "name": "Spanner's Wrench",
-  "runner_up": 0.5202,
-  "score": 0.5579,
-  "skin": 2551,
+  "skin": 2928,
   "type": "Weapon"
  },
  "14637": {
@@ -2252,9 +2270,8 @@
   "type": "Weapon"
  },
  "15218": {
+  "backed": true,
   "name": "Nidas Shovel",
-  "runner_up": 0.5044,
-  "score": 0.5096,
   "skin": 3010,
   "type": "Weapon"
  },
@@ -2341,10 +2358,9 @@
   "type": "Weapon"
  },
  "15494": {
+  "backed": true,
   "name": "Dark Court Shovel",
-  "runner_up": 0.5716,
-  "score": 0.6322,
-  "skin": 4121,
+  "skin": 3142,
   "type": "Weapon"
  },
  "15495": {
@@ -2397,10 +2413,9 @@
   "type": "Hat"
  },
  "15523": {
+  "backed": true,
   "name": "Mastigator's Cape",
-  "runner_up": 0.679,
-  "score": 0.7233,
-  "skin": 4089,
+  "skin": 3128,
   "type": "Cloak"
  },
  "15524": {
@@ -2409,13 +2424,6 @@
   "score": 0.9183,
   "skin": 3135,
   "type": "Hat"
- },
- "15660": {
-  "name": "Sacred Knives",
-  "runner_up": 0.5217,
-  "score": 0.526,
-  "skin": 2531,
-  "type": "Weapon"
  },
  "15694": {
   "name": "Kideebonnet (#2)",
@@ -2432,10 +2440,9 @@
   "type": "Hat"
  },
  "15696": {
+  "backed": true,
   "name": "Whailtail",
-  "runner_up": 0.7907,
-  "score": 0.8283,
-  "skin": 4403,
+  "skin": 3147,
   "type": "Cloak"
  },
  "15697": {
@@ -2493,10 +2500,9 @@
   "type": "Hat"
  },
  "15778": {
+  "backed": true,
   "name": "Fraktal Hat",
-  "runner_up": 0.5861,
-  "score": 0.6192,
-  "skin": 2984,
+  "skin": 3167,
   "type": "Hat"
  },
  "15779": {
@@ -2567,10 +2573,9 @@
   "type": "Hat"
  },
  "15999": {
+  "backed": true,
   "name": "Panthyrozy's Mask",
-  "runner_up": 0.5371,
-  "score": 0.5648,
-  "skin": 4302,
+  "skin": 3173,
   "type": "Hat"
  },
  "16007": {
@@ -2633,9 +2638,8 @@
   "type": "Weapon"
  },
  "16343": {
+  "backed": true,
   "name": "Paintbrush",
-  "runner_up": 0.6958,
-  "score": 0.6969,
   "skin": 3235,
   "type": "Weapon"
  },
@@ -2675,10 +2679,9 @@
   "type": "Hat"
  },
  "16504": {
+  "backed": true,
   "name": "Sykee Cape",
-  "runner_up": 0.6774,
-  "score": 0.7798,
-  "skin": 1164,
+  "skin": 3249,
   "type": "Cloak"
  },
  "1651": {
@@ -2696,10 +2699,9 @@
   "type": "Weapon"
  },
  "16541": {
+  "backed": true,
   "name": "Requisitioned Pick",
-  "runner_up": 0.4804,
-  "score": 0.4813,
-  "skin": 1670,
+  "skin": 974,
   "type": "Weapon"
  },
  "1693": {
@@ -2798,10 +2800,9 @@
   "type": "Weapon"
  },
  "17097": {
+  "backed": true,
   "name": "Celestial Swashbuckler Cloak",
-  "runner_up": 0.5049,
-  "score": 0.6175,
-  "skin": 3460,
+  "skin": 3261,
   "type": "Cloak"
  },
  "17098": {
@@ -2809,6 +2810,12 @@
   "name": "Zatoishwan's Beard",
   "skin": 3263,
   "type": "Hat"
+ },
+ "17100": {
+  "backed": true,
+  "name": "Zatoishwan's Staff",
+  "skin": 3264,
+  "type": "Weapon"
  },
  "17106": {
   "backed": true,
@@ -2850,10 +2857,9 @@
   "type": "Hat"
  },
  "17449": {
+  "backed": true,
   "name": "Fundamental Cape",
-  "runner_up": 0.4215,
-  "score": 0.4947,
-  "skin": 126,
+  "skin": 3339,
   "type": "Cloak"
  },
  "17460": {
@@ -3158,10 +3164,9 @@
   "type": "Weapon"
  },
  "18290": {
+  "backed": true,
   "name": "Lightning Spud",
-  "runner_up": 0.5386,
-  "score": 0.544,
-  "skin": 3465,
+  "skin": 3466,
   "type": "Weapon"
  },
  "183": {
@@ -3171,10 +3176,9 @@
   "type": "Weapon"
  },
  "18350": {
+  "backed": true,
   "name": "Gan Green Gloves",
-  "runner_up": 0.4588,
-  "score": 0.4751,
-  "skin": 693,
+  "skin": 1041,
   "type": "Weapon"
  },
  "18375": {
@@ -3315,10 +3319,9 @@
   "type": "Weapon"
  },
  "18617": {
+  "backed": true,
   "name": "Jusfur Wrap",
-  "runner_up": 0.649,
-  "score": 0.6742,
-  "skin": 160,
+  "skin": 3501,
   "type": "Cloak"
  },
  "18621": {
@@ -3792,17 +3795,15 @@
   "type": "Shield"
  },
  "19086": {
+  "backed": true,
   "name": "Cauldini Mask",
-  "runner_up": 0.5745,
-  "score": 0.6144,
-  "skin": 2908,
+  "skin": 3580,
   "type": "Hat"
  },
  "19087": {
+  "backed": true,
   "name": "Riktus Mask",
-  "runner_up": 0.6236,
-  "score": 0.6936,
-  "skin": 291,
+  "skin": 3581,
   "type": "Hat"
  },
  "19088": {
@@ -3826,10 +3827,9 @@
   "type": "Cloak"
  },
  "19093": {
+  "backed": true,
   "name": "Forfut Shovel",
-  "runner_up": 0.5134,
-  "score": 0.527,
-  "skin": 4121,
+  "skin": 3590,
   "type": "Weapon"
  },
  "19096": {
@@ -3953,10 +3953,9 @@
   "type": "Hat"
  },
  "19267": {
+  "backed": true,
   "name": "Corrupted Spear",
-  "runner_up": 0.5393,
-  "score": 0.5601,
-  "skin": 2949,
+  "skin": 3605,
   "type": "Weapon"
  },
  "19268": {
@@ -3995,10 +3994,9 @@
   "type": "Weapon"
  },
  "19415": {
+  "backed": true,
   "name": "Zrid Gloves",
-  "runner_up": 0.4588,
-  "score": 0.4751,
-  "skin": 693,
+  "skin": 1041,
   "type": "Weapon"
  },
  "1942": {
@@ -4090,10 +4088,9 @@
   "type": "Weapon"
  },
  "19606": {
+  "backed": true,
   "name": "Ensorcel Lance",
-  "runner_up": 0.6031,
-  "score": 0.6184,
-  "skin": 862,
+  "skin": 3654,
   "type": "Weapon"
  },
  "19607": {
@@ -4124,10 +4121,9 @@
   "type": "Cloak"
  },
  "19676": {
+  "backed": true,
   "name": "Rotceres Pickaxe",
-  "runner_up": 0.4553,
-  "score": 0.4647,
-  "skin": 578,
+  "skin": 3693,
   "type": "Weapon"
  },
  "19978": {
@@ -4138,10 +4134,9 @@
   "type": "Hat"
  },
  "19979": {
+  "backed": true,
   "name": "Freezammer Cloak",
-  "runner_up": 0.7365,
-  "score": 0.7872,
-  "skin": 117,
+  "skin": 3707,
   "type": "Cloak"
  },
  "19980": {
@@ -4173,7 +4168,7 @@
  "201": {
   "backed": true,
   "name": "Hook",
-  "skin": 631,
+  "skin": 657,
   "type": "Weapon"
  },
  "202": {
@@ -4205,10 +4200,9 @@
   "type": "Weapon"
  },
  "20354": {
+  "backed": true,
   "name": "Scissors of Destiny",
-  "runner_up": 0.4739,
-  "score": 0.4877,
-  "skin": 5847,
+  "skin": 3786,
   "type": "Weapon"
  },
  "20355": {
@@ -4295,10 +4289,9 @@
   "type": "Cloak"
  },
  "2066": {
+  "backed": true,
   "name": "Kaniger Trident",
-  "runner_up": 0.6489,
-  "score": 0.6489,
-  "skin": 1006,
+  "skin": 1514,
   "type": "Weapon"
  },
  "2070": {
@@ -4329,10 +4322,9 @@
   "type": "Shield"
  },
  "20935": {
+  "backed": true,
   "name": "Foodie-Slicer Spatula",
-  "runner_up": 0.6013,
-  "score": 0.6034,
-  "skin": 5815,
+  "skin": 3831,
   "type": "Weapon"
  },
  "2094": {
@@ -4399,6 +4391,12 @@
   "score": 0.945,
   "skin": 1068,
   "type": "Hat"
+ },
+ "2118": {
+  "backed": true,
+  "name": "Brakmarian Cloak",
+  "skin": 1165,
+  "type": "Cloak"
  },
  "2119": {
   "name": "Bontarian Cloak",
@@ -4497,10 +4495,9 @@
   "type": "Weapon"
  },
  "219": {
+  "backed": true,
   "name": "Blessdags",
-  "runner_up": 0.5505,
-  "score": 0.5689,
-  "skin": 541,
+  "skin": 901,
   "type": "Weapon"
  },
  "220": {
@@ -4518,10 +4515,9 @@
   "type": "Weapon"
  },
  "22163": {
+  "backed": true,
   "name": "Solid Pick",
-  "runner_up": 0.4804,
-  "score": 0.4813,
-  "skin": 1670,
+  "skin": 974,
   "type": "Weapon"
  },
  "22190": {
@@ -4552,10 +4548,15 @@
   "skin": 3973,
   "type": "Hat"
  },
+ "22213": {
+  "backed": true,
+  "name": "Corruption's Spade",
+  "skin": 3953,
+  "type": "Weapon"
+ },
  "22215": {
+  "backed": true,
   "name": "Vulture's Finery",
-  "runner_up": 0.8364,
-  "score": 0.8372,
   "skin": 3964,
   "type": "Cloak"
  },
@@ -4574,10 +4575,9 @@
   "type": "Weapon"
  },
  "22444": {
+  "backed": true,
   "name": "Misery's Flail-Scale",
-  "runner_up": 0.4525,
-  "score": 0.5191,
-  "skin": 2492,
+  "skin": 3968,
   "type": "Weapon"
  },
  "230": {
@@ -4613,6 +4613,12 @@
   "score": 0.8918,
   "skin": 4064,
   "type": "Hat"
+ },
+ "23257": {
+  "backed": true,
+  "name": "Kwaxe",
+  "skin": 4063,
+  "type": "Weapon"
  },
  "23258": {
   "name": "Bulbuckler",
@@ -4696,10 +4702,9 @@
   "type": "Weapon"
  },
  "23313": {
+  "backed": true,
   "name": "Storm Katana",
-  "runner_up": 0.5624,
-  "score": 0.5814,
-  "skin": 687,
+  "skin": 4077,
   "type": "Weapon"
  },
  "23314": {
@@ -4710,9 +4715,8 @@
   "type": "Weapon"
  },
  "23315": {
+  "backed": true,
   "name": "Rock Katana",
-  "runner_up": 0.5385,
-  "score": 0.5478,
   "skin": 4075,
   "type": "Weapon"
  },
@@ -4737,6 +4741,12 @@
   "skin": 769,
   "type": "Weapon"
  },
+ "235": {
+  "backed": true,
+  "name": "Cerberus",
+  "skin": 575,
+  "type": "Weapon"
+ },
  "23501": {
   "name": "Pandasiman Training Shield",
   "runner_up": 0.6214,
@@ -4758,10 +4768,9 @@
   "type": "Weapon"
  },
  "23590": {
+  "backed": true,
   "name": "Musamune",
-  "runner_up": 0.5831,
-  "score": 0.586,
-  "skin": 897,
+  "skin": 4121,
   "type": "Weapon"
  },
  "236": {
@@ -4891,10 +4900,9 @@
   "type": "Cloak"
  },
  "24028": {
+  "backed": true,
   "name": "Phonemenal Scythe",
-  "runner_up": 0.583,
-  "score": 0.6053,
-  "skin": 4148,
+  "skin": 4152,
   "type": "Weapon"
  },
  "24030": {
@@ -4945,10 +4953,9 @@
   "type": "Hat"
  },
  "241": {
+  "backed": true,
   "name": "Crapouille's Shovel",
-  "runner_up": 0.5899,
-  "score": 0.5899,
-  "skin": 1006,
+  "skin": 717,
   "type": "Weapon"
  },
  "2410": {
@@ -4981,7 +4988,7 @@
  "2414": {
   "backed": true,
   "name": "Gobball Cape",
-  "skin": 122,
+  "skin": 119,
   "type": "Cloak"
  },
  "2415": {
@@ -5000,7 +5007,7 @@
  "2417": {
   "backed": true,
   "name": "Treestaff",
-  "skin": 704,
+  "skin": 638,
   "type": "Weapon"
  },
  "2438": {
@@ -5020,7 +5027,7 @@
  "2445": {
   "backed": true,
   "name": "Royal Gobball's Cape",
-  "skin": 119,
+  "skin": 122,
   "type": "Cloak"
  },
  "2446": {
@@ -5039,7 +5046,7 @@
  "247": {
   "backed": true,
   "name": "Scratchy Shovel",
-  "skin": 751,
+  "skin": 730,
   "type": "Weapon"
  },
  "2473": {
@@ -5117,10 +5124,9 @@
   "type": "Weapon"
  },
  "25245": {
+  "backed": true,
   "name": "Calligraphy Brush",
-  "runner_up": 0.4524,
-  "score": 0.4592,
-  "skin": 1042,
+  "skin": 4236,
   "type": "Weapon"
  },
  "25248": {
@@ -5217,13 +5223,6 @@
   "skin": 2567,
   "type": "Weapon"
  },
- "25952": {
-  "name": "Gobbowl Ball",
-  "runner_up": 0.5391,
-  "score": 0.5725,
-  "skin": 718,
-  "type": "Weapon"
- },
  "2597": {
   "name": "Crack Axe",
   "runner_up": 0.6863,
@@ -5232,10 +5231,9 @@
   "type": "Weapon"
  },
  "2600": {
+  "backed": true,
   "name": "Whistle Cutter",
-  "runner_up": 0.6181,
-  "score": 0.6202,
-  "skin": 3942,
+  "skin": 1011,
   "type": "Weapon"
  },
  "26008": {
@@ -5291,10 +5289,9 @@
   "type": "Weapon"
  },
  "26058": {
+  "backed": true,
   "name": "Totem of Balance",
-  "runner_up": 0.5127,
-  "score": 0.651,
-  "skin": 3465,
+  "skin": 4348,
   "type": "Weapon"
  },
  "2606": {
@@ -5358,10 +5355,9 @@
   "type": "Weapon"
  },
  "26198": {
+  "backed": true,
   "name": "Single-Use Pick",
-  "runner_up": 0.4804,
-  "score": 0.4813,
-  "skin": 1670,
+  "skin": 974,
   "type": "Weapon"
  },
  "2629": {
@@ -5413,10 +5409,9 @@
   "type": "Weapon"
  },
  "2638": {
+  "backed": true,
   "name": "The Sharp Claw",
-  "runner_up": 0.5589,
-  "score": 0.5795,
-  "skin": 496,
+  "skin": 497,
   "type": "Weapon"
  },
  "2639": {
@@ -5507,10 +5502,9 @@
   "type": "Weapon"
  },
  "27511": {
+  "backed": true,
   "name": "Cire's Sorrow",
-  "runner_up": 0.5484,
-  "score": 0.5545,
-  "skin": 3695,
+  "skin": 3747,
   "type": "Hat"
  },
  "27512": {
@@ -5519,11 +5513,16 @@
   "skin": 3872,
   "type": "Cloak"
  },
+ "27523": {
+  "backed": true,
+  "name": "Rebel Cape",
+  "skin": 3901,
+  "type": "Cloak"
+ },
  "27525": {
+  "backed": true,
   "name": "Copperbeard Helm",
-  "runner_up": 0.4679,
-  "score": 0.51,
-  "skin": 2987,
+  "skin": 4827,
   "type": "Hat"
  },
  "27527": {
@@ -5551,6 +5550,12 @@
   "runner_up": 0.6308,
   "score": 0.8061,
   "skin": 3942,
+  "type": "Weapon"
+ },
+ "27533": {
+  "backed": true,
+  "name": "Albueran Warrior Lance",
+  "skin": 3987,
   "type": "Weapon"
  },
  "27534": {
@@ -5622,10 +5627,9 @@
   "type": "Hat"
  },
  "27552": {
+  "backed": true,
   "name": "Cape of the Courageous",
-  "runner_up": 0.5014,
-  "score": 0.5017,
-  "skin": 5667,
+  "skin": 4132,
   "type": "Cloak"
  },
  "27644": {
@@ -5633,13 +5637,6 @@
   "runner_up": 0.4928,
   "score": 0.5296,
   "skin": 4830,
-  "type": "Weapon"
- },
- "27645": {
-  "name": "Basic Broom",
-  "runner_up": 0.61,
-  "score": 0.6888,
-  "skin": 1309,
   "type": "Weapon"
  },
  "29024": {
@@ -5671,7 +5668,7 @@
  "296": {
   "backed": true,
   "name": "Crackler Shovel",
-  "skin": 717,
+  "skin": 732,
   "type": "Weapon"
  },
  "30060": {
@@ -5790,6 +5787,12 @@
   "runner_up": 0.6067,
   "score": 0.7472,
   "skin": 1051,
+  "type": "Weapon"
+ },
+ "30855": {
+  "backed": true,
+  "name": "Captain Chafer's Daggers",
+  "skin": 5333,
   "type": "Weapon"
  },
  "30858": {
@@ -6018,6 +6021,12 @@
   "skin": 5660,
   "type": "Weapon"
  },
+ "320": {
+  "backed": true,
+  "name": "Tabi Staff",
+  "skin": 659,
+  "type": "Weapon"
+ },
  "32114": {
   "name": "Oto Mustam's Ardour",
   "runner_up": 0.435,
@@ -6032,11 +6041,16 @@
   "skin": 5709,
   "type": "Shield"
  },
+ "32116": {
+  "backed": true,
+  "name": "Menalt's Lightning Spear",
+  "skin": 5711,
+  "type": "Weapon"
+ },
  "32117": {
+  "backed": true,
   "name": "Thanatena's Judgement",
-  "runner_up": 0.4943,
-  "score": 0.5036,
-  "skin": 2549,
+  "skin": 5710,
   "type": "Weapon"
  },
  "32163": {
@@ -6231,10 +6245,9 @@
   "type": "Weapon"
  },
  "333": {
+  "backed": true,
   "name": "Ber Ed Stick",
-  "runner_up": 0.692,
-  "score": 0.6971,
-  "skin": 5215,
+  "skin": 972,
   "type": "Weapon"
  },
  "334": {
@@ -6263,17 +6276,15 @@
   "type": "Weapon"
  },
  "33562": {
+  "backed": true,
   "name": "Marzwel Ears",
-  "runner_up": 0.3318,
-  "score": 0.4191,
-  "skin": 4053,
+  "skin": 5783,
   "type": "Hat"
  },
  "33564": {
+  "backed": true,
   "name": "Marzwel Javelin",
-  "runner_up": 0.637,
-  "score": 0.6472,
-  "skin": 602,
+  "skin": 5792,
   "type": "Weapon"
  },
  "33565": {
@@ -6738,17 +6749,15 @@
   "type": "Weapon"
  },
  "3647": {
+  "backed": true,
   "name": "Dagger O'Hair",
-  "runner_up": 0.5571,
-  "score": 0.5838,
-  "skin": 895,
+  "skin": 870,
   "type": "Weapon"
  },
  "3648": {
+  "backed": true,
   "name": "Captain Chafer's Small Daggers",
-  "runner_up": 0.4129,
-  "score": 0.4423,
-  "skin": 846,
+  "skin": 872,
   "type": "Weapon"
  },
  "3649": {
@@ -6852,10 +6861,9 @@
   "type": "Weapon"
  },
  "489": {
+  "backed": true,
   "name": "Magnifying Glass",
-  "runner_up": 0.4686,
-  "score": 0.471,
-  "skin": 613,
+  "skin": 1054,
   "type": "Weapon"
  },
  "49": {
@@ -6906,6 +6914,12 @@
   "skin": 964,
   "type": "Weapon"
  },
+ "619": {
+  "backed": true,
+  "name": "Gobball Master Staff",
+  "skin": 659,
+  "type": "Weapon"
+ },
  "62": {
   "backed": true,
   "name": "Ha Sword",
@@ -6953,6 +6967,12 @@
   "skin": 1299,
   "type": "Weapon"
  },
+ "6442": {
+  "backed": true,
+  "name": "Aga Dou's Lance",
+  "skin": 651,
+  "type": "Weapon"
+ },
  "6445": {
   "name": "Arch Bow",
   "runner_up": 0.6367,
@@ -6995,7 +7015,7 @@
  "6454": {
   "backed": true,
   "name": "Dark Treestaff",
-  "skin": 704,
+  "skin": 638,
   "type": "Weapon"
  },
  "6472": {
@@ -7067,10 +7087,9 @@
   "type": "Weapon"
  },
  "6492": {
+  "backed": true,
   "name": "Wobot Primitive Hedge-Trimmer",
-  "runner_up": 0.5883,
-  "score": 0.5958,
-  "skin": 687,
+  "skin": 666,
   "type": "Weapon"
  },
  "6494": {
@@ -7081,17 +7100,15 @@
   "type": "Weapon"
  },
  "6495": {
+  "backed": true,
   "name": "Soft Oak Wand",
-  "runner_up": 0.4447,
-  "score": 0.4523,
-  "skin": 3153,
+  "skin": 930,
   "type": "Weapon"
  },
  "6496": {
+  "backed": true,
   "name": "Dark Treechnid Root Wand",
-  "runner_up": 0.4874,
-  "score": 0.4978,
-  "skin": 1296,
+  "skin": 932,
   "type": "Weapon"
  },
  "6497": {
@@ -7135,7 +7152,7 @@
  "6507": {
   "backed": true,
   "name": "Terps Hammer",
-  "skin": 615,
+  "skin": 597,
   "type": "Weapon"
  },
  "6508": {
@@ -7177,10 +7194,9 @@
   "type": "Weapon"
  },
  "6516": {
+  "backed": true,
   "name": "Dagger Manic",
-  "runner_up": 0.5878,
-  "score": 0.6092,
-  "skin": 489,
+  "skin": 877,
   "type": "Weapon"
  },
  "6517": {
@@ -7224,6 +7240,12 @@
   "skin": 668,
   "type": "Weapon"
  },
+ "6523": {
+  "backed": true,
+  "name": "The Hagogue Root",
+  "skin": 669,
+  "type": "Weapon"
+ },
  "6524": {
   "backed": true,
   "name": "Savage Root",
@@ -7237,10 +7259,9 @@
   "type": "Weapon"
  },
  "6526": {
+  "backed": true,
   "name": "Hebuse Shovel",
-  "runner_up": 0.5899,
-  "score": 0.5899,
-  "skin": 1006,
+  "skin": 717,
   "type": "Weapon"
  },
  "6527": {
@@ -7250,16 +7271,15 @@
   "type": "Weapon"
  },
  "6528": {
+  "backed": true,
   "name": "Travel Shovel",
-  "runner_up": 0.5899,
-  "score": 0.5899,
-  "skin": 1006,
+  "skin": 717,
   "type": "Weapon"
  },
  "6535": {
   "backed": true,
   "name": "Hikule Shovel",
-  "skin": 1999,
+  "skin": 750,
   "type": "Weapon"
  },
  "6536": {
@@ -7269,10 +7289,15 @@
   "type": "Weapon"
  },
  "6537": {
+  "backed": true,
   "name": "Mairhe Shovel",
-  "runner_up": 0.5863,
-  "score": 0.5918,
-  "skin": 4121,
+  "skin": 751,
+  "type": "Weapon"
+ },
+ "6538": {
+  "backed": true,
+  "name": "Vaidaire Shovel",
+  "skin": 753,
   "type": "Weapon"
  },
  "6539": {
@@ -7282,10 +7307,21 @@
   "type": "Weapon"
  },
  "6540": {
+  "backed": true,
   "name": "Helabete Shovel",
-  "runner_up": 0.6149,
-  "score": 0.6598,
-  "skin": 768,
+  "skin": 747,
+  "type": "Weapon"
+ },
+ "657": {
+  "backed": true,
+  "name": "Tofu Master Staff",
+  "skin": 659,
+  "type": "Weapon"
+ },
+ "658": {
+  "backed": true,
+  "name": "Tabi Master Staff",
+  "skin": 659,
   "type": "Weapon"
  },
  "66": {
@@ -7315,10 +7351,9 @@
   "type": "Hat"
  },
  "67": {
+  "backed": true,
   "name": "Infernal Sharp",
-  "runner_up": 0.6969,
-  "score": 0.7428,
-  "skin": 541,
+  "skin": 543,
   "type": "Weapon"
  },
  "6712": {
@@ -7342,17 +7377,15 @@
   "type": "Hat"
  },
  "6720": {
+  "backed": true,
   "name": "Bearman's Cloak",
-  "runner_up": 0.7151,
-  "score": 0.7405,
-  "skin": 3697,
+  "skin": 131,
   "type": "Cloak"
  },
  "6725": {
+  "backed": true,
   "name": "Bearman's Staff",
-  "runner_up": 0.6902,
-  "score": 0.78,
-  "skin": 1309,
+  "skin": 662,
   "type": "Weapon"
  },
  "673": {
@@ -7431,10 +7464,9 @@
   "type": "Hat"
  },
  "6762": {
+  "backed": true,
   "name": "Ambusher-Up",
-  "runner_up": 0.4826,
-  "score": 0.4926,
-  "skin": 1250,
+  "skin": 652,
   "type": "Weapon"
  },
  "6763": {
@@ -7452,10 +7484,9 @@
   "type": "Hat"
  },
  "6769": {
+  "backed": true,
   "name": "Farle's Pitchfork",
-  "runner_up": 0.5905,
-  "score": 0.5926,
-  "skin": 908,
+  "skin": 372,
   "type": "Weapon"
  },
  "677": {
@@ -7605,10 +7636,9 @@
   "type": "Weapon"
  },
  "6856": {
+  "backed": true,
   "name": "Demonic Rose Scissors",
-  "runner_up": 0.5516,
-  "score": 0.5525,
-  "skin": 1422,
+  "skin": 1035,
   "type": "Weapon"
  },
  "6863": {
@@ -7656,6 +7686,12 @@
   "skin": 265,
   "type": "Hat"
  },
+ "6922": {
+  "backed": true,
+  "name": "Mush Mush Cloak",
+  "skin": 144,
+  "type": "Cloak"
+ },
  "6924": {
   "name": "Robber Daggers",
   "runner_up": 0.4887,
@@ -7671,10 +7707,9 @@
   "type": "Hat"
  },
  "6927": {
+  "backed": true,
   "name": "Prespic Cloak",
-  "runner_up": 0.6489,
-  "score": 0.6562,
-  "skin": 4428,
+  "skin": 143,
   "type": "Cloak"
  },
  "6930": {
@@ -7808,9 +7843,8 @@
   "type": "Weapon"
  },
  "6984": {
+  "backed": true,
   "name": "Gobbly Killer Apprentice Daggers",
-  "runner_up": 0.5927,
-  "score": 0.5953,
   "skin": 1295,
   "type": "Weapon"
  },
@@ -7868,10 +7902,9 @@
   "type": "Cloak"
  },
  "6994": {
+  "backed": true,
   "name": "Hooded Cloak",
-  "runner_up": 0.6687,
-  "score": 0.733,
-  "skin": 159,
+  "skin": 148,
   "type": "Cloak"
  },
  "6995": {
@@ -7912,7 +7945,7 @@
  "7022": {
   "backed": true,
   "name": "Sangroku's Staff",
-  "skin": 669,
+  "skin": 661,
   "type": "Weapon"
  },
  "703": {
@@ -8198,10 +8231,9 @@
   "type": "Hat"
  },
  "7137": {
+  "backed": true,
   "name": "Cape Huccino",
-  "runner_up": 0.6606,
-  "score": 0.7239,
-  "skin": 2962,
+  "skin": 220,
   "type": "Cloak"
  },
  "7138": {
@@ -8280,10 +8312,9 @@
   "type": "Weapon"
  },
  "7154": {
+  "backed": true,
   "name": "Toy Hammer",
-  "runner_up": 0.6312,
-  "score": 0.6512,
-  "skin": 577,
+  "skin": 615,
   "type": "Weapon"
  },
  "7155": {
@@ -8294,10 +8325,9 @@
   "type": "Weapon"
  },
  "7156": {
+  "backed": true,
   "name": "Hammer Ican",
-  "runner_up": 0.6513,
-  "score": 0.6723,
-  "skin": 574,
+  "skin": 619,
   "type": "Weapon"
  },
  "7157": {
@@ -8445,7 +8475,7 @@
  "7183": {
   "backed": true,
   "name": "Lady Root",
-  "skin": 706,
+  "skin": 709,
   "type": "Weapon"
  },
  "7184": {
@@ -8611,20 +8641,25 @@
  "7210": {
   "backed": true,
   "name": "Sandanwa Axe",
-  "skin": 1011,
+  "skin": 2568,
   "type": "Weapon"
  },
  "7211": {
+  "backed": true,
   "name": "Yondanwa Axe",
-  "runner_up": 0.6627,
-  "score": 0.6645,
-  "skin": 2568,
+  "skin": 2569,
   "type": "Weapon"
  },
  "7212": {
   "backed": true,
   "name": "Bamboo Slayer",
   "skin": 1012,
+  "type": "Weapon"
+ },
+ "7213": {
+  "backed": true,
+  "name": "Splitting Shovel",
+  "skin": 758,
   "type": "Weapon"
  },
  "7226": {
@@ -8739,10 +8774,9 @@
   "type": "Hat"
  },
  "7340": {
+  "backed": true,
   "name": "Kitsou Wrap",
-  "runner_up": 0.7038,
-  "score": 0.7521,
-  "skin": 3707,
+  "skin": 152,
   "type": "Cloak"
  },
  "7368": {
@@ -8875,10 +8909,9 @@
   "type": "Cloak"
  },
  "778": {
+  "backed": true,
   "name": "Mori Arty's Cloak",
-  "runner_up": 0.7484,
-  "score": 0.7753,
-  "skin": 1651,
+  "skin": 204,
   "type": "Cloak"
  },
  "779": {
@@ -8967,6 +9000,12 @@
   "skin": 831,
   "type": "Weapon"
  },
+ "8007": {
+  "backed": true,
+  "name": "Koalak Cloak",
+  "skin": 159,
+  "type": "Cloak"
+ },
  "8009": {
   "name": "Koalak Headgear",
   "runner_up": 0.6769,
@@ -9024,6 +9063,12 @@
   "runner_up": 0.6511,
   "score": 0.6968,
   "skin": 578,
+  "type": "Weapon"
+ },
+ "8097": {
+  "backed": true,
+  "name": "Hammer O'In",
+  "skin": 596,
   "type": "Weapon"
  },
  "8098": {
@@ -9163,7 +9208,7 @@
  "8162": {
   "backed": true,
   "name": "Pumpkwin Head",
-  "skin": 1060,
+  "skin": 1231,
   "type": "Hat"
  },
  "8163": {
@@ -9229,10 +9274,9 @@
   "type": "Cloak"
  },
  "824": {
+  "backed": true,
   "name": "Knight Sword",
-  "runner_up": 0.6211,
-  "score": 0.6412,
-  "skin": 489,
+  "skin": 540,
   "type": "Weapon"
  },
  "8243": {
@@ -9319,10 +9363,9 @@
   "type": "Hat"
  },
  "827": {
+  "backed": true,
   "name": "Bwork Blade",
-  "runner_up": 0.6969,
-  "score": 0.7428,
-  "skin": 541,
+  "skin": 543,
   "type": "Weapon"
  },
  "8274": {
@@ -9433,10 +9476,9 @@
   "type": "Weapon"
  },
  "8297": {
+  "backed": true,
   "name": "Dreggon Staff",
-  "runner_up": 0.5666,
-  "score": 0.6362,
-  "skin": 4914,
+  "skin": 670,
   "type": "Weapon"
  },
  "8300": {
@@ -9533,6 +9575,12 @@
   "skin": 890,
   "type": "Weapon"
  },
+ "8416": {
+  "backed": true,
+  "name": "Mumminotor Cape",
+  "skin": 1242,
+  "type": "Cloak"
+ },
  "8417": {
   "backed": true,
   "name": "Cake Shovel",
@@ -9540,16 +9588,15 @@
   "type": "Weapon"
  },
  "8419": {
+  "backed": true,
   "name": "Shovel Ijah",
-  "runner_up": 0.6022,
-  "score": 0.6102,
-  "skin": 3958,
+  "skin": 756,
   "type": "Weapon"
  },
  "8420": {
   "backed": true,
   "name": "Dreggon Shovel",
-  "skin": 767,
+  "skin": 718,
   "type": "Weapon"
  },
  "8441": {
@@ -9570,6 +9617,12 @@
   "name": "Black Rat Cape",
   "skin": 185,
   "type": "Cloak"
+ },
+ "8444": {
+  "backed": true,
+  "name": "Black Rat Daggers",
+  "skin": 891,
+  "type": "Weapon"
  },
  "8450": {
   "name": "White Rat Rapier",
@@ -9675,10 +9728,9 @@
   "type": "Hat"
  },
  "8575": {
+  "backed": true,
   "name": "First Blood Staff",
-  "runner_up": 0.5837,
-  "score": 0.5879,
-  "skin": 909,
+  "skin": 675,
   "type": "Weapon"
  },
  "8596": {
@@ -9718,7 +9770,13 @@
  "8607": {
   "backed": true,
   "name": "Studded Staff",
-  "skin": 1043,
+  "skin": 676,
+  "type": "Weapon"
+ },
+ "8608": {
+  "backed": true,
+  "name": "Scrap Staff",
+  "skin": 677,
   "type": "Weapon"
  },
  "8609": {
@@ -9759,10 +9817,9 @@
   "type": "Weapon"
  },
  "8615": {
+  "backed": true,
   "name": "Red Hammer",
-  "runner_up": 0.5539,
-  "score": 0.5767,
-  "skin": 1510,
+  "skin": 580,
   "type": "Weapon"
  },
  "8616": {
@@ -9789,6 +9846,12 @@
   "name": "Hat Ariutokinabot",
   "skin": 1101,
   "type": "Hat"
+ },
+ "8627": {
+  "backed": true,
+  "name": "Sarr Ys's Flute",
+  "skin": 907,
+  "type": "Weapon"
  },
  "8628": {
   "backed": true,
@@ -9857,24 +9920,33 @@
   "type": "Hat"
  },
  "8639": {
+  "backed": true,
   "name": "Cloak Orporal",
-  "runner_up": 0.5592,
-  "score": 0.5597,
-  "skin": 5052,
+  "skin": 192,
   "type": "Cloak"
  },
  "8640": {
+  "backed": true,
   "name": "Cape of Spades",
-  "runner_up": 0.7505,
-  "score": 0.7746,
-  "skin": 4887,
+  "skin": 1070,
   "type": "Cloak"
  },
  "8641": {
+  "backed": true,
   "name": "F-Ha(r)t",
-  "runner_up": 0.6655,
-  "score": 0.6853,
-  "skin": 132,
+  "skin": 1071,
+  "type": "Cloak"
+ },
+ "8642": {
+  "backed": true,
+  "name": "Cap Cape",
+  "skin": 1072,
+  "type": "Cloak"
+ },
+ "8643": {
+  "backed": true,
+  "name": "Cape Sulitis",
+  "skin": 1073,
   "type": "Cloak"
  },
  "8644": {
@@ -9895,6 +9967,12 @@
   "skin": 1076,
   "type": "Cloak"
  },
+ "8647": {
+  "backed": true,
+  "name": "Cape Wuera",
+  "skin": 1077,
+  "type": "Cloak"
+ },
  "8648": {
   "backed": true,
   "name": "Cape Hulco",
@@ -9902,10 +9980,9 @@
   "type": "Cloak"
  },
  "8649": {
+  "backed": true,
   "name": "Cape Adossia",
-  "runner_up": 0.4807,
-  "score": 0.4885,
-  "skin": 5028,
+  "skin": 1079,
   "type": "Cloak"
  },
  "8650": {
@@ -9963,10 +10040,9 @@
   "type": "Hat"
  },
  "8821": {
+  "backed": true,
   "name": "Zoth Disciple Hat",
-  "runner_up": 0.665,
-  "score": 0.6707,
-  "skin": 244,
+  "skin": 426,
   "type": "Hat"
  },
  "8822": {
@@ -10027,17 +10103,15 @@
   "type": "Weapon"
  },
  "8834": {
+  "backed": true,
   "name": "Dark Treeckler Branch",
-  "runner_up": 0.5593,
-  "score": 0.5751,
-  "skin": 929,
+  "skin": 908,
   "type": "Weapon"
  },
  "8835": {
+  "backed": true,
   "name": "Light Treeckler Branch",
-  "runner_up": 0.5284,
-  "score": 0.5717,
-  "skin": 1275,
+  "skin": 909,
   "type": "Weapon"
  },
  "8836": {
@@ -10055,7 +10129,7 @@
  "8838": {
   "backed": true,
   "name": "Tynril Rhizome",
-  "skin": 638,
+  "skin": 680,
   "type": "Weapon"
  },
  "8839": {
@@ -10094,17 +10168,15 @@
   "type": "Hat"
  },
  "8844": {
+  "backed": true,
   "name": "Mopy King Sovereign Hood",
-  "runner_up": 0.5419,
-  "score": 0.5432,
-  "skin": 3345,
+  "skin": 308,
   "type": "Hat"
  },
  "8845": {
+  "backed": true,
   "name": "Ouassingual Hood",
-  "runner_up": 0.6062,
-  "score": 0.6073,
-  "skin": 1260,
+  "skin": 309,
   "type": "Hat"
  },
  "8846": {
@@ -10147,10 +10219,9 @@
   "type": "Hat"
  },
  "8864": {
+  "backed": true,
   "name": "Snailmet Bow",
-  "runner_up": 0.4643,
-  "score": 0.4886,
-  "skin": 835,
+  "skin": 800,
   "type": "Weapon"
  },
  "8866": {
@@ -10265,6 +10336,12 @@
   "skin": 990,
   "type": "Weapon"
  },
+ "8934": {
+  "backed": true,
+  "name": "Michael Dougle Axe",
+  "skin": 991,
+  "type": "Weapon"
+ },
  "8935": {
   "backed": true,
   "name": "Hickory Shovel",
@@ -10368,10 +10445,9 @@
   "type": "Weapon"
  },
  "8966": {
+  "backed": true,
   "name": "Perfect Ecaflip Paw",
-  "runner_up": 0.6766,
-  "score": 0.772,
-  "skin": 525,
+  "skin": 524,
   "type": "Weapon"
  },
  "8989": {
@@ -10499,7 +10575,7 @@
  "923": {
   "backed": true,
   "name": "Treechnid Splitter",
-  "skin": 1006,
+  "skin": 1005,
   "type": "Weapon"
  },
  "927": {
@@ -10565,6 +10641,12 @@
   "name": "The Kim",
   "skin": 1113,
   "type": "Hat"
+ },
+ "9468": {
+  "backed": true,
+  "name": "Shovel Emlaka",
+  "skin": 724,
+  "type": "Weapon"
  },
  "9469": {
   "backed": true,
@@ -10665,10 +10747,9 @@
   "type": "Weapon"
  },
  "970": {
+  "backed": true,
   "name": "Wa Wabbit's Staff",
-  "runner_up": 0.5504,
-  "score": 0.5765,
-  "skin": 954,
+  "skin": 637,
   "type": "Weapon"
  },
  "971": {

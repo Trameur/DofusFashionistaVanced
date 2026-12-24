@@ -7,12 +7,23 @@
     // mirror(d) = (4 - d) mod 8; the client ships five orientations.
     var MIRROR_OF = { '3': '1', '4': '0', '7': '5' };
     var PAD = 2;
+    // Where the feet stand, as a share of the canvas height, and the least empty border.
+    var GROUND = 0.88;
+    var BORDER = 0.02;
+    // A colour channel at which the game leaves the drawing as it is.
+    var NEUTRAL = 127;
+    var WHITE = [NEUTRAL, NEUTRAL, NEUTRAL];
+
+    // A place is a matrix, then what the row does to the colours, if anything.
+    function mirroredPlace(m) {
+        return [-m[0], -m[1], -m[2]].concat(m.slice(3));
+    }
 
     function mirrored(frame) {
         return frame.map(function (r) {
             var out = {};
             for (var key in r) { out[key] = r[key]; }
-            out.m = [-r.m[0], -r.m[1], -r.m[2], r.m[3], r.m[4], r.m[5]];
+            out.m = mirroredPlace(r.m);
             return out;
         });
     }
@@ -33,11 +44,22 @@
                 a[0] * b[2] + a[1] * b[5] + a[2],
                 a[3] * b[0] + a[4] * b[3],
                 a[3] * b[1] + a[4] * b[4],
-                a[3] * b[2] + a[4] * b[5] + a[5]];
+                a[3] * b[2] + a[4] * b[5] + a[5]].concat((a.length > 6 ? a : b).slice(6));
+    }
+
+    // Three factors and four additions, over the colour the piece takes.
+    function recoloured(rgb, change) {
+        return rgb.map(function (value, i) { return value * change[i] / NEUTRAL; })
+            .concat(change.slice(3));
     }
 
     function scaledBy(k, m) {
-        return [k * m[0], k * m[1], k * m[2], k * m[3], k * m[4], k * m[5]];
+        return [k * m[0], k * m[1], k * m[2], k * m[3], k * m[4], k * m[5]].concat(m.slice(6));
+    }
+
+    function ownNumber(id) {
+        var found = /^dofus2-(\d+)$/.exec(id);
+        return found ? found[1] : null;
     }
 
     function mountColors(mount) {
@@ -67,7 +89,8 @@
         var ratio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3);
         canvas.width = Math.round(cssWidth * ratio);
         canvas.height = Math.round(cssHeight * ratio);
-        this.origin = options.origin || [canvas.width / 2, canvas.height * 0.82];
+        this.origin = options.origin || [canvas.width / 2, canvas.height * GROUND];
+        this.framed = !!options.origin;
         this.baseScale = (options.scale || 1) * ratio / 2;
         this.scale = this.baseScale * (this.look.scale || 1);
         this.orientation = options.orientation || '1';
@@ -78,9 +101,11 @@
         this.poses = null;
         this.mount = null;
         this.mountColors = mountColors(this.look.mount);
-        this.tintCanvas = document.createElement('canvas');
-        this.tintCtx = this.tintCanvas.getContext('2d');
+        this.tints = {};
         this.skins = this.skinList();
+        // Dofus 2 has parts for one class and places for one head, by skin number.
+        this.worn = this.look.fits ? this.skins.map(ownNumber) : [];
+        this.fits = null;
     }
 
     CharacterPreview.prototype.suffix = function (kind) {
@@ -89,7 +114,7 @@
     };
 
     CharacterPreview.prototype.skinList = function () {
-        var ids = [this.look.body, this.look.head];
+        var ids = [this.look.stance, this.look.body, this.look.head];
         for (var node in this.look.gear) {
             ids.push(this.look.gear[node]);
         }
@@ -102,12 +127,9 @@
                 + this.suffix('pose') + '.json' + this.stamp)
             .then(function (r) { return r.json(); })
             .then(function (data) {
-                for (var o in data.orientations) {
-                    var kept = data.orientations[o].filter(function (f) { return f.length; });
-                    data.orientations[o] = kept.length ? kept : data.orientations[o].slice(0, 1);
-                }
-                fillMirrors(data.orientations, function (frames) {
-                    return frames.map(mirrored);
+                fillMirrors(data.orientations, function (pose) {
+                    return {nodes: pose.nodes, frames: pose.frames,
+                            places: pose.places.map(mirroredPlace)};
                 });
                 self.poses = data;
                 self.order = TURN.filter(function (d) { return data.orientations[d]; });
@@ -135,7 +157,8 @@
                 .catch(function () {}));
         });
         return Promise.all(jobs).then(function () {
-            if (!self.poses || !self.manifests[self.look.body]) {
+            if (!self.poses || !self.manifests[self.look.body]
+                    || !self.image(self.look.body).naturalWidth) {
                 throw new Error('no character art');
             }
             if (self.look.mount && !self.mount) {
@@ -154,76 +177,70 @@
         return this.images[skinId];
     };
 
-    // The head is drawn whole at the Tete node, in its own local space. Some
-    // heads carry pieces named after other skeleton nodes (Chapeau, Natte,
-    // Cole), which entriesFor must not paint a second time at that node.
-    CharacterPreview.prototype.headDrawn = function () {
-        if (this.headDrawnFor !== this.orientation) {
-            var seen = {};
-            var list = this.headEntries();
-            for (var i = 0; i < list.length; i++) { seen[list[i].part] = true; }
-            this.headDrawnParts = seen;
-            this.headDrawnFor = this.orientation;
-        }
-        return this.headDrawnParts;
-    };
-
-    CharacterPreview.prototype.entriesFor = function (node) {
-        var out = [];
-        var lower = node.toLowerCase();
-        var drawn = this.headDrawn();
-        for (var i = 0; i < this.skins.length; i++) {
-            var id = this.skins[i];
-            var manifest = this.manifests[id];
-            var isHead = id === this.look.head;
-            if (!manifest) { continue; }
-            if (manifest[node] && !(isHead && drawn[node])) {
-                out.push({ skin: id, part: node, slot: null });
+    // How Dofus 2 places each part on the last of these skins it knows, else on anyone.
+    CharacterPreview.prototype.placed = function () {
+        var rows = {}, out = {}, self = this;
+        this.skins.forEach(function (id) {
+            var fits = self.worn.length && (self.manifests[id] || {}).fits;
+            for (var part in fits || {}) {
+                rows[part] = Object.assign(rows[part] || {}, fits[part]);
             }
-            for (var part in manifest) {
-                if (isHead && drawn[part]) { continue; }
-                var m = /^ColorGray_(\d+)_(.+)$/.exec(part);
-                if (m && m[2].toLowerCase() === lower) {
-                    out.push({ skin: id, part: part, slot: parseInt(m[1], 10) });
-                }
-            }
+        });
+        for (var part in rows) {
+            var skin = this.worn.concat().reverse().concat('0').filter(function (number) {
+                return number && rows[part][number];
+            })[0];
+            if (!skin || !this.held(part)) { continue; }
+            var row = rows[part][skin];
+            out[part] = {part: part, node: row[6] || part, m: row.slice(0, 6)};
+            out[out[part].node] = out[part];
         }
         return out;
     };
 
-    // Heads ship every expression, not just the one on screen.
-    var EXPRESSION = /^visage_(?!neutre|base)|_visage_(?!neutre)|^tete\d+$/;
-
-    CharacterPreview.prototype.headEntries = function () {
-        var manifest = this.manifests[this.look.head] || {};
-        var suffix = '_' + (MIRROR_OF[this.orientation] || this.orientation);
-        var out = [];
-        for (var part in manifest) {
-            if (part.indexOf(suffix, part.length - suffix.length) === -1) { continue; }
-            var bare = part.replace(/^ColorGray_\d+_/, '').replace(/_\d+$/, '').toLowerCase();
-            if (EXPRESSION.test(bare)) { continue; }
-            var m = /^ColorGray_(\d+)_/.exec(part);
-            out.push({ skin: this.look.head, part: part, slot: m ? parseInt(m[1], 10) : null });
+    CharacterPreview.prototype.held = function (part) {
+        for (var i = this.skins.length - 1; i >= 0; i--) {
+            var manifest = this.manifests[this.skins[i]];
+            if (manifest && manifest[part]) {
+                return {skin: this.skins[i], layers: [].concat(manifest[part])};
+            }
         }
-        return out;
+        return null;
+    };
+
+    // The last skin that has a node draws it, with nothing when it empties it.
+    CharacterPreview.prototype.drawingOf = function (node) {
+        if ((this.look.covered || []).indexOf(node) >= 0) { return {layers: []}; }
+        this.fits = this.fits || this.placed();
+        var names = [node];
+        for (var i = 0; i < this.worn.length; i++) {
+            if (this.worn[i]) { names.unshift(node.replace('_', '_' + this.worn[i] + '_')); }
+        }
+        for (i = 0; i < names.length; i++) {
+            var fit = this.fits[names[i]];
+            var drawing = fit && fit.node !== names[i] ? null : this.held(fit ? fit.part : names[i]);
+            if (drawing) {
+                drawing.m = fit && fit.m;
+                return drawing;
+            }
+        }
+        return null;
     };
 
     CharacterPreview.prototype.tinted = function (img, rgb, sx, sy, w, h) {
-        var c = this.tintCanvas, ctx = this.tintCtx;
+        var key = [img.src, sx, sy, rgb].join(' ');
+        if (this.tints[key]) { return this.tints[key]; }
+        var c = this.tints[key] = document.createElement('canvas');
+        var ctx = c.getContext('2d', {willReadFrequently: true});
         c.width = w;
         c.height = h;
-        ctx.clearRect(0, 0, w, h);
         ctx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.fillStyle = 'rgb(' + rgb.join(',') + ')';
-        ctx.fillRect(0, 0, w, h);
-        // The greyscale art is drawn around mid grey as its neutral, not white,
-        // so a plain multiply comes back far darker than the chosen colour.
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.drawImage(c, 0, 0);
-        ctx.globalCompositeOperation = 'destination-in';
-        ctx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
-        ctx.globalCompositeOperation = 'source-over';
+        var picture = ctx.getImageData(0, 0, w, h);
+        for (var i = 0; i < picture.data.length; i += 1) {
+            picture.data[i] = (i % 4 < 3 ? picture.data[i] * rgb[i % 4] / NEUTRAL : picture.data[i])
+                + (rgb[3 + i % 4] || 0) * 255 / NEUTRAL;
+        }
+        ctx.putImageData(picture, 0, 0);
         return c;
     };
 
@@ -247,25 +264,63 @@
         return this.images[key];
     };
 
+    // One size for every direction and moment: the asked one, or less when a hat, wings or
+    // a mount would leave the canvas.
+    CharacterPreview.prototype.enframe = function () {
+        this.framed = true;
+        var shown = [this.orientation, this.frame, this.baseScale, this.origin];
+        var reach = this.reach = {side: 0, up: 0, down: 0};
+        this.origin = [0, 0];
+        this.baseScale = 1;
+        this.scale = this.look.scale || 1;
+        for (var direction in this.poses.orientations) {
+            if (MIRROR_OF[direction]) { continue; }
+            this.orientation = direction;
+            var length = this.poses.orientations[direction].frames.length;
+            for (this.frame = 0; this.frame < length; this.frame++) { this.draw(); }
+        }
+        this.reach = null;
+        this.orientation = shown[0];
+        this.frame = shown[1];
+        var width = this.canvas.width, height = this.canvas.height;
+        var border = height * BORDER;
+        this.baseScale = Math.min(shown[2], (width / 2 - border) / reach.side,
+                                  (height - 2 * border) / (reach.up + reach.down));
+        this.scale = this.baseScale * (this.look.scale || 1);
+        this.origin = [shown[3][0], Math.max(border + reach.up * this.baseScale,
+            Math.min(shown[3][1], height - border - reach.down * this.baseScale))];
+    };
+
+    CharacterPreview.prototype.measure = function (m, bounds, scale) {
+        for (var i = 0; i < 4; i++) {
+            var x = bounds.x + (i % 2 ? (bounds.w - 2 * PAD) / bounds.ppu : 0);
+            var y = bounds.y - (i > 1 ? (bounds.h - 2 * PAD) / bounds.ppu : 0);
+            var up = scale * (m[3] * x + m[4] * y + m[5]);
+            this.reach.side = Math.max(this.reach.side, Math.abs(scale * (m[0] * x + m[1] * y + m[2])));
+            this.reach.up = Math.max(this.reach.up, up);
+            this.reach.down = Math.max(this.reach.down, -up);
+        }
+    };
+
     CharacterPreview.prototype.draw = function () {
         var ctx = this.ctx;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         if (!this.poses) { return; }
-        var frames = this.poses.orientations[this.orientation];
-        if (!frames || !frames.length) { return; }
-        var nodes = frames[this.frame % frames.length];
+        if (!this.framed) { this.enframe(); }
+        var pose = this.poses.orientations[this.orientation];
+        if (!pose) { return; }
         var rows = this.mount && this.mount.orientations[this.orientation];
         if (rows) {
-            this.drawMounted(nodes, rows);
+            this.drawMounted(pose, rows);
         } else {
-            this.drawCharacter(nodes, null, this.scale, 1);
+            this.drawCharacter(pose, null, this.scale, 1);
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
 
     // Drawn in place of the slot, which puts the near leg in front.
-    CharacterPreview.prototype.drawMounted = function (nodes, rows) {
+    CharacterPreview.prototype.drawMounted = function (pose, rows) {
         var size = (this.look.mount.scale || 100) / 100;
         var scale = this.baseScale * size;
         var seated = false;
@@ -275,39 +330,55 @@
                 if (row.rider === this.look.mount.slot && !seated) {
                     seated = true;
                     // The seat scales with the mount, the rider does not.
-                    this.drawCharacter(nodes, row.m, scale, (this.look.scale || 1) / size);
+                    this.drawCharacter(pose, row.m, scale, (this.look.scale || 1) / size);
                 }
                 continue;
             }
             this.paint(row.m, this.mount.parts[row.part], this.mountImage(row.part),
                        row.slot ? this.mountColors[row.slot] : null, scale);
         }
-        if (!seated) { this.drawCharacter(nodes, null, this.scale, 1); }
+        if (!seated) { this.drawCharacter(pose, null, this.scale, 1); }
     };
 
-    CharacterPreview.prototype.drawCharacter = function (nodes, seat, scale, breed) {
-        for (var i = 0; i < nodes.length; i++) {
-            var node = nodes[i];
-            var list = node.node.indexOf('Tete') === 0
-                ? this.headEntries() : this.entriesFor(node.node);
-            var m = seat ? compose(seat, scaledBy(breed, node.m)) : node.m;
-            for (var j = 0; j < list.length; j++) {
-                var entry = list[j];
-                this.paint(m, this.manifests[entry.skin][entry.part],
-                           this.image(entry.skin),
-                           entry.slot ? this.colors[entry.slot] : null, scale);
+    // A node somebody draws takes the place of the ones listed under it.
+    CharacterPreview.prototype.drawCharacter = function (pose, seat, scale, breed) {
+        var frame = pose.frames[this.frame % pose.frames.length];
+        for (var i = 0; i < frame.length; i += 2) {
+            var node = pose.nodes[frame[i]], m = pose.places[frame[i + 1]];
+            var drawing = this.drawingOf(node[0]);
+            if (!drawing) { continue; }
+            this.drawPart(seat ? compose(seat, scaledBy(breed, m)) : m, drawing, scale);
+            i += 2 * node[1];
+        }
+    };
+
+    CharacterPreview.prototype.drawPart = function (m, drawing, scale) {
+        if (drawing.m) { m = compose(m, drawing.m); }
+        for (var i = 0; i < drawing.layers.length; i++) {
+            var layer = drawing.layers[i];
+            if (!layer.node) {
+                this.paint(m, layer, this.image(drawing.skin),
+                           layer.slot ? this.colors[layer.slot] : null, scale);
+                continue;
             }
+            var held = this.drawingOf(layer.node);
+            if (held) { this.drawPart(compose(m, layer.m), held, scale); }
         }
     };
 
     CharacterPreview.prototype.paint = function (m, bounds, img, rgb, scale) {
+        if (bounds && this.reach) { this.measure(m, bounds, scale); return; }
         if (!bounds || !img.complete || !img.naturalWidth) { return; }
+        this.ctx.globalAlpha = m.length > 6 ? m[6] / NEUTRAL : 1;
+        if (m.length > 7) { rgb = recoloured(rgb || WHITE, m.slice(7)); }
         var rx = m[0], ux = m[1], tx = m[2];
         var ry = m[3], uy = m[4], ty = m[5];
         var ppu = bounds.ppu;
         var ox = bounds.x - PAD / ppu;
         var oy = bounds.y + PAD / ppu;
         var s = scale;
+        this.ctx.globalCompositeOperation = bounds.blend || 'source-over';
+        this.ctx.imageSmoothingQuality = 'high';
         this.ctx.setTransform(
             s * rx / ppu, -s * ry / ppu, -s * ux / ppu, s * uy / ppu,
             s * (rx * ox + ux * oy + tx) + this.origin[0],
@@ -328,8 +399,7 @@
     CharacterPreview.prototype.start = function () {
         var self = this, last = 0;
         function tick(now) {
-            var frames = self.poses && self.poses.orientations[self.orientation];
-            if (frames && frames.length > 1 && now - last > 1000 / 12) {
+            if (self.poses && now - last > 1000 / self.poses.frameRate) {
                 self.frame++;
                 last = now;
             }

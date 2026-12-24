@@ -19,7 +19,7 @@ from django.core.management.base import BaseCommand
 from chardata import character_assets
 from chardata.character_look import (CLASS_TO_BREED, RIDER_BONES,
                                      VERSIONS_WITH_ART, _breed_looks,
-                                     player_bones)
+                                     player_bones, stance_art)
 
 
 class Command(BaseCommand):
@@ -39,6 +39,7 @@ class Command(BaseCommand):
             bones = player_bones(breed)
             if character_assets.ensure_pose(bones) is None:
                 self.stderr.write('no bone bundle for %s' % bones)
+            character_assets.ensure_skin(stance_art(breed))
         if character_assets.ensure_pose(RIDER_BONES) is None:
             self.stderr.write('no bone bundle for the rider %s' % RIDER_BONES)
 
@@ -55,7 +56,7 @@ class Command(BaseCommand):
             skins.update(self._gear_skins())
 
         done = missing = 0
-        for skin_id in sorted(skins):
+        for skin_id in sorted(skins, key=str):
             if character_assets.ensure_skin(skin_id) is None:
                 missing += 1
                 continue

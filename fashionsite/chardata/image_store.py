@@ -56,7 +56,7 @@ def list_static_dir(path):
 # Named for Retro, which was the first version with no artwork of its own; it
 # now stands for any game whose picture is missing, Wakfu included. The name is
 # kept because the site refers to it by that name in several places.
-RETRO_PLACEHOLDER = 'chardata/QuestionMark-lighttheme.png'
+RETRO_PLACEHOLDER = 'chardata/QuestionMark-missing.png'
 
 # Wakfu artwork is stored under Ankama's gfx id rather than the item's name:
 # half the gear shares a drawing, and a name is a different string in each of

@@ -1,0 +1,1453 @@
+{
+ "beta": {
+  "34721": {
+   "name": "Salamuncher Hammer",
+   "skin": 6308,
+   "type": "Weapon"
+  },
+  "34727": {
+   "name": "Draconifer Axe",
+   "skin": 6301,
+   "type": "Weapon"
+  },
+  "34736": {
+   "name": "Seadragon Lance",
+   "skin": 6313,
+   "type": "Weapon"
+  }
+ },
+ "dofus2": {
+  "16169": {
+   "name": "Soft Oak Staff",
+   "skin": 3234,
+   "type": "Weapon"
+  },
+  "18692": {
+   "name": "Precious Shield",
+   "skin": 3560,
+   "type": "Shield"
+  },
+  "26099": {
+   "name": "Ayuto's Rolling Pin",
+   "skin": 2504,
+   "type": "Weapon"
+  },
+  "7092": {
+   "name": "Wonky Air Dial",
+   "skin": 75,
+   "type": "Shield"
+  },
+  "7093": {
+   "name": "Wonky Earth Dial",
+   "skin": 76,
+   "type": "Shield"
+  }
+ },
+ "touch": {
+  "10076": {
+   "name": "Unique Hispa\u00f1ic Shield",
+   "skin": 335,
+   "type": "Shield"
+  },
+  "10125": {
+   "name": "Bandit Archer Bow",
+   "skin": 2922,
+   "type": "Weapon"
+  },
+  "10126": {
+   "name": "Swashbuckling Bandit Sword",
+   "skin": 2920,
+   "type": "Weapon"
+  },
+  "10127": {
+   "name": "Wandering Bandit Staff",
+   "skin": 2919,
+   "type": "Weapon"
+  },
+  "10133": {
+   "name": "Bandit Sorcerer's Wand",
+   "skin": 2909,
+   "type": "Weapon"
+  },
+  "10622": {
+   "name": "Grute's Sword",
+   "skin": 2897,
+   "type": "Weapon"
+  },
+  "10626": {
+   "name": "Koksiks's Sword",
+   "skin": 2906,
+   "type": "Weapon"
+  },
+  "10630": {
+   "name": "Goboff's Staff",
+   "skin": 2924,
+   "type": "Weapon"
+  },
+  "10634": {
+   "name": "Lektor's Bow",
+   "skin": 2905,
+   "type": "Weapon"
+  },
+  "10638": {
+   "name": "Stroy Zemol's Sword",
+   "skin": 2926,
+   "type": "Weapon"
+  },
+  "10642": {
+   "name": "Fyred Ampe's Pickaxe",
+   "skin": 2917,
+   "type": "Weapon"
+  },
+  "1075": {
+   "name": "Imposing Outar Hammer",
+   "skin": 573,
+   "type": "Weapon"
+  },
+  "1079": {
+   "name": "Powerful Aj Taye Mace",
+   "skin": 568,
+   "type": "Weapon"
+  },
+  "10797": {
+   "name": "Novice Sword",
+   "skin": 1250,
+   "type": "Weapon"
+  },
+  "10798": {
+   "name": "Novice Shield",
+   "skin": 462,
+   "type": "Shield"
+  },
+  "10800": {
+   "name": "Novice Cloak",
+   "skin": 461,
+   "type": "Cloak"
+  },
+  "10801": {
+   "name": "Novice Hat",
+   "skin": 460,
+   "type": "Hat"
+  },
+  "10856": {
+   "name": "Hulkrap's Axe",
+   "skin": 2894,
+   "type": "Weapon"
+  },
+  "10857": {
+   "name": "Klume's Hammer",
+   "skin": 2925,
+   "type": "Weapon"
+  },
+  "10858": {
+   "name": "Kloug's Wand",
+   "skin": 2923,
+   "type": "Weapon"
+  },
+  "10899": {
+   "name": "Manitou Zoth's Staff",
+   "skin": 2904,
+   "type": "Weapon"
+  },
+  "10906": {
+   "name": "Scale Shield",
+   "skin": 1249,
+   "type": "Shield"
+  },
+  "10962": {
+   "name": "Plunder's Staff",
+   "skin": 2913,
+   "type": "Weapon"
+  },
+  "10975": {
+   "name": "Phong Huss's Sword",
+   "skin": 2916,
+   "type": "Weapon"
+  },
+  "10979": {
+   "name": "Ektope's Hammer",
+   "skin": 2918,
+   "type": "Weapon"
+  },
+  "1116": {
+   "name": "I Kea Bow, New Model",
+   "skin": 776,
+   "type": "Weapon"
+  },
+  "11349": {
+   "name": "Ougicle's Sword",
+   "skin": 2907,
+   "type": "Weapon"
+  },
+  "11353": {
+   "name": "Karotz' Staff",
+   "skin": 2898,
+   "type": "Weapon"
+  },
+  "11357": {
+   "name": "Grouillot's Daggers",
+   "skin": 2915,
+   "type": "Weapon"
+  },
+  "11361": {
+   "name": "Kubitus's Bow",
+   "skin": 2910,
+   "type": "Weapon"
+  },
+  "11365": {
+   "name": "Piggy Paupe's Staff",
+   "skin": 2899,
+   "type": "Weapon"
+  },
+  "11366": {
+   "name": "Rapiat's Sword",
+   "skin": 2911,
+   "type": "Weapon"
+  },
+  "11872": {
+   "name": "Inferno",
+   "skin": 4914,
+   "type": "Weapon"
+  },
+  "11873": {
+   "name": "Styx",
+   "skin": 4912,
+   "type": "Weapon"
+  },
+  "11874": {
+   "name": "Mandrin",
+   "skin": 4915,
+   "type": "Weapon"
+  },
+  "11875": {
+   "name": "Will Killson",
+   "skin": 4913,
+   "type": "Weapon"
+  },
+  "12022": {
+   "name": "Tracon's Sword",
+   "skin": 2902,
+   "type": "Weapon"
+  },
+  "12026": {
+   "name": "Mirh's Hammer",
+   "skin": 2921,
+   "type": "Weapon"
+  },
+  "12030": {
+   "name": "Logram's Staff",
+   "skin": 2901,
+   "type": "Weapon"
+  },
+  "12034": {
+   "name": "Kalkaneus's Sword",
+   "skin": 2900,
+   "type": "Weapon"
+  },
+  "12038": {
+   "name": "Hichete's Daggers",
+   "skin": 2914,
+   "type": "Weapon"
+  },
+  "12042": {
+   "name": "Haku's Staff",
+   "skin": 2912,
+   "type": "Weapon"
+  },
+  "12615": {
+   "name": "Escudo Epico",
+   "skin": 1528,
+   "type": "Shield"
+  },
+  "12616": {
+   "name": "Caschoygan",
+   "skin": 1530,
+   "type": "Hat"
+  },
+  "12617": {
+   "name": "Cuarzomyr Masinko",
+   "skin": 1529,
+   "type": "Weapon"
+  },
+  "12864": {
+   "name": "Kwismas Goblimp Sword",
+   "skin": 482,
+   "type": "Weapon"
+  },
+  "13113": {
+   "name": "Scampiscuba Helmet",
+   "skin": 1680,
+   "type": "Hat"
+  },
+  "13158": {
+   "name": "Thousand Shield",
+   "skin": 1677,
+   "type": "Shield"
+  },
+  "13209": {
+   "name": "Stobbs Mask",
+   "skin": 1950,
+   "type": "Hat"
+  },
+  "13295": {
+   "name": "Hot Staff",
+   "skin": 1961,
+   "type": "Weapon"
+  },
+  "13296": {
+   "name": "O'Basan Spade",
+   "skin": 1962,
+   "type": "Weapon"
+  },
+  "13305": {
+   "name": "Wee Willie Wincap",
+   "skin": 1957,
+   "type": "Hat"
+  },
+  "13306": {
+   "name": "Bussinpoots Hat",
+   "skin": 1958,
+   "type": "Hat"
+  },
+  "1368": {
+   "name": "Arson Fire Staff",
+   "skin": 374,
+   "type": "Weapon"
+  },
+  "13687": {
+   "name": "Kwismas Treetop",
+   "skin": 2011,
+   "type": "Hat"
+  },
+  "1378": {
+   "name": "Francisca Mac Axe",
+   "skin": 1011,
+   "type": "Weapon"
+  },
+  "14053": {
+   "name": "Flawed Cap",
+   "skin": 2519,
+   "type": "Hat"
+  },
+  "14201": {
+   "name": "Koolich Aid",
+   "skin": 2530,
+   "type": "Shield"
+  },
+  "14306": {
+   "name": "Rat Shield",
+   "skin": 2563,
+   "type": "Shield"
+  },
+  "1438": {
+   "name": "Lucky Pick",
+   "skin": 974,
+   "type": "Weapon"
+  },
+  "14423": {
+   "name": "Shadow Helmet",
+   "skin": 2562,
+   "type": "Hat"
+  },
+  "14577": {
+   "name": "Celestial Gobball Bag",
+   "skin": "touch-3012",
+   "type": "Cloak"
+  },
+  "14578": {
+   "name": "Celestial Gobball Headgear",
+   "skin": "touch-3013",
+   "type": "Hat"
+  },
+  "14583": {
+   "name": "Celestial Piwi Helmet",
+   "skin": "touch-3015",
+   "type": "Hat"
+  },
+  "14584": {
+   "name": "Celestial Piwi Cloak",
+   "skin": "touch-3014",
+   "type": "Cloak"
+  },
+  "14595": {
+   "name": "Hattee",
+   "skin": 2896,
+   "type": "Hat"
+  },
+  "14647": {
+   "name": "Celestial Tofu Headgear",
+   "skin": "touch-3019",
+   "type": "Hat"
+  },
+  "14648": {
+   "name": "Celestial Tofu Cloak",
+   "skin": "touch-3018",
+   "type": "Cloak"
+  },
+  "14653": {
+   "name": "Celestial Boar Headgear",
+   "skin": "touch-3017",
+   "type": "Hat"
+  },
+  "14654": {
+   "name": "Celestial Boar Cloak",
+   "skin": "touch-3016",
+   "type": "Cloak"
+  },
+  "14659": {
+   "name": "Celestial Arachnee Headgear",
+   "skin": "touch-3011",
+   "type": "Hat"
+  },
+  "14660": {
+   "name": "Celestial Arachnee Cloak",
+   "skin": "touch-3010",
+   "type": "Cloak"
+  },
+  "14991": {
+   "name": "Charlie's Agents Hat",
+   "skin": 3282,
+   "type": "Hat"
+  },
+  "14992": {
+   "name": "Charlie's Agents Cloak",
+   "skin": 3281,
+   "type": "Cloak"
+  },
+  "14993": {
+   "name": "Charlie's Agents Shield",
+   "skin": 3280,
+   "type": "Shield"
+  },
+  "14994": {
+   "name": "Charlie's Agents Shovel",
+   "skin": 3279,
+   "type": "Weapon"
+  },
+  "15055": {
+   "name": "Horrib Staff",
+   "skin": 3113,
+   "type": "Weapon"
+  },
+  "15057": {
+   "name": "Horrib Cloak",
+   "skin": 3063,
+   "type": "Cloak"
+  },
+  "15058": {
+   "name": "Horrib Hat",
+   "skin": 3080,
+   "type": "Hat"
+  },
+  "15061": {
+   "name": "Ghoul Hammer",
+   "skin": 3589,
+   "type": "Weapon"
+  },
+  "15110": {
+   "name": "Troolerance Cape",
+   "skin": 3270,
+   "type": "Cloak"
+  },
+  "15112": {
+   "name": "Troolerance Earring",
+   "skin": 3269,
+   "type": "Hat"
+  },
+  "15354": {
+   "name": "Ava Taroun Cape",
+   "skin": 3350,
+   "type": "Cloak"
+  },
+  "15384": {
+   "name": "Leatheraxer Helmet",
+   "skin": 3709,
+   "type": "Hat"
+  },
+  "15386": {
+   "name": "Inyobcognito Fake Beard",
+   "skin": 3708,
+   "type": "Hat"
+  },
+  "15387": {
+   "name": "Candy Floss Cloak",
+   "skin": 3707,
+   "type": "Cloak"
+  },
+  "15555": {
+   "name": "Doduveteuse",
+   "skin": 2996,
+   "type": "Cloak"
+  },
+  "15556": {
+   "name": "Dodukepi",
+   "skin": 2995,
+   "type": "Hat"
+  },
+  "15610": {
+   "name": "Soft Oak Staff",
+   "skin": 3234,
+   "type": "Weapon"
+  },
+  "15616": {
+   "name": "Vampire Bloodlord Sword",
+   "skin": 3354,
+   "type": "Weapon"
+  },
+  "15617": {
+   "name": "Ghoul Splitter",
+   "skin": 3141,
+   "type": "Weapon"
+  },
+  "15618": {
+   "name": "Warm Blade",
+   "skin": 3175,
+   "type": "Weapon"
+  },
+  "15631": {
+   "name": "Corporation Shovel",
+   "skin": 3590,
+   "type": "Weapon"
+  },
+  "15740": {
+   "name": "Scenting Cloak",
+   "skin": 3565,
+   "type": "Cloak"
+  },
+  "15745": {
+   "name": "Shushkebab Headgear",
+   "skin": 3178,
+   "type": "Hat"
+  },
+  "15751": {
+   "name": "Shushkebab Cloak",
+   "skin": 3177,
+   "type": "Cloak"
+  },
+  "15752": {
+   "name": "Shushuvereign Sceptre",
+   "skin": 3489,
+   "type": "Weapon"
+  },
+  "15753": {
+   "name": "Croknives",
+   "skin": 3567,
+   "type": "Weapon"
+  },
+  "15754": {
+   "name": "Shushuvereign Crown",
+   "skin": 3015,
+   "type": "Hat"
+  },
+  "15785": {
+   "name": "Scale King Cape",
+   "skin": 5297,
+   "type": "Cloak"
+  },
+  "15786": {
+   "name": "Scale King Scalp",
+   "skin": 3133,
+   "type": "Hat"
+  },
+  "15789": {
+   "name": "Mazin Lyn Ceremonial Cloak",
+   "skin": 3745,
+   "type": "Cloak"
+  },
+  "15790": {
+   "name": "Mazin Lyn Mask",
+   "skin": 3744,
+   "type": "Hat"
+  },
+  "15791": {
+   "name": "Sacrificial Daggers",
+   "skin": 3758,
+   "type": "Weapon"
+  },
+  "15794": {
+   "name": "Meno Helmet",
+   "skin": 3393,
+   "type": "Hat"
+  },
+  "15823": {
+   "name": "Kwismas 648 Treetop",
+   "skin": 2011,
+   "type": "Hat"
+  },
+  "15830": {
+   "name": "Poacher Helmet",
+   "skin": 3566,
+   "type": "Hat"
+  },
+  "15855": {
+   "name": "Crocomenal Cape",
+   "skin": "touch-3212",
+   "type": "Cloak"
+  },
+  "15856": {
+   "name": "Crocomenal Headgear",
+   "skin": "touch-3213",
+   "type": "Hat"
+  },
+  "16016": {
+   "name": "Spectral Bandit Mask",
+   "skin": 3604,
+   "type": "Hat"
+  },
+  "16019": {
+   "name": "Looter Mask",
+   "skin": 3139,
+   "type": "Hat"
+  },
+  "16024": {
+   "name": "Drheller Cape",
+   "skin": 3019,
+   "type": "Cloak"
+  },
+  "16035": {
+   "name": "King Allister's Sceptre",
+   "skin": 3351,
+   "type": "Weapon"
+  },
+  "16044": {
+   "name": "Practi Cape",
+   "skin": 3381,
+   "type": "Cloak"
+  },
+  "16119": {
+   "name": "Psychokinesis Helmet",
+   "skin": 1259,
+   "type": "Hat"
+  },
+  "16120": {
+   "name": "Crakillian Guardian Cape",
+   "skin": "touch-3270",
+   "type": "Cloak"
+  },
+  "16122": {
+   "name": "Crovus Cape",
+   "skin": 3938,
+   "type": "Cloak"
+  },
+  "16125": {
+   "name": "Submerged Hammer",
+   "skin": 3391,
+   "type": "Weapon"
+  },
+  "16127": {
+   "name": "Abyssal Headgear",
+   "skin": 3380,
+   "type": "Hat"
+  },
+  "16130": {
+   "name": "Cracklouflage Helmet",
+   "skin": "touch-3271",
+   "type": "Hat"
+  },
+  "16135": {
+   "name": "Shore Shield",
+   "skin": 63,
+   "type": "Shield"
+  },
+  "16137": {
+   "name": "Folding Shield",
+   "skin": 57,
+   "type": "Shield"
+  },
+  "16140": {
+   "name": "Crovus Mask",
+   "skin": 3939,
+   "type": "Hat"
+  },
+  "16143": {
+   "name": "Experimental Shield",
+   "skin": 54,
+   "type": "Shield"
+  },
+  "16144": {
+   "name": "Bestial Shield",
+   "skin": "touch-3274",
+   "type": "Shield"
+  },
+  "16146": {
+   "name": "Woody Shield",
+   "skin": "touch-3275",
+   "type": "Shield"
+  },
+  "16148": {
+   "name": "Crobak Shield",
+   "skin": "touch-3276",
+   "type": "Shield"
+  },
+  "16150": {
+   "name": "Germ Shield",
+   "skin": "touch-3277",
+   "type": "Shield"
+  },
+  "16152": {
+   "name": "Quill Shield",
+   "skin": "touch-3278",
+   "type": "Shield"
+  },
+  "16154": {
+   "name": "Floral Shield",
+   "skin": "touch-3279",
+   "type": "Shield"
+  },
+  "16156": {
+   "name": "Downy Shield",
+   "skin": "touch-3280",
+   "type": "Shield"
+  },
+  "16158": {
+   "name": "Canopy Shield",
+   "skin": "touch-3281",
+   "type": "Shield"
+  },
+  "16160": {
+   "name": "Boiling Shield",
+   "skin": "touch-3282",
+   "type": "Shield"
+  },
+  "16162": {
+   "name": "Snowfoux Shield",
+   "skin": "touch-3283",
+   "type": "Shield"
+  },
+  "16164": {
+   "name": "Fungal Shield",
+   "skin": "touch-3284",
+   "type": "Shield"
+  },
+  "16166": {
+   "name": "Chilly Shield",
+   "skin": "touch-3285",
+   "type": "Shield"
+  },
+  "16168": {
+   "name": "Clairvoyant Shield",
+   "skin": "touch-3286",
+   "type": "Shield"
+  },
+  "16169": {
+   "name": "Captain's Shield",
+   "skin": 58,
+   "type": "Shield"
+  },
+  "16170": {
+   "name": "Transporter Shield",
+   "skin": "touch-3287",
+   "type": "Shield"
+  },
+  "16185": {
+   "name": "Trool Hunter's Shield",
+   "skin": 3469,
+   "type": "Shield"
+  },
+  "16187": {
+   "name": "Visceral Shield",
+   "skin": 3588,
+   "type": "Shield"
+  },
+  "16216": {
+   "name": "Fugitive Hat",
+   "skin": 3155,
+   "type": "Hat"
+  },
+  "16218": {
+   "name": "Kokoachip Shield",
+   "skin": 3821,
+   "type": "Shield"
+  },
+  "16220": {
+   "name": "Sausshied",
+   "skin": 3794,
+   "type": "Shield"
+  },
+  "16222": {
+   "name": "Kolossal Shield",
+   "skin": 3748,
+   "type": "Shield"
+  },
+  "16224": {
+   "name": "Tannery Shield",
+   "skin": 3749,
+   "type": "Shield"
+  },
+  "16226": {
+   "name": "Snowdrift Shield",
+   "skin": 3835,
+   "type": "Shield"
+  },
+  "16228": {
+   "name": "Scaly Shield",
+   "skin": 3547,
+   "type": "Shield"
+  },
+  "16334": {
+   "name": "Spectral Bandit Sword",
+   "skin": 3607,
+   "type": "Weapon"
+  },
+  "16336": {
+   "name": "Terror",
+   "skin": 3389,
+   "type": "Weapon"
+  },
+  "16458": {
+   "name": "Monkiki'ng Sword",
+   "skin": 3262,
+   "type": "Weapon"
+  },
+  "16492": {
+   "name": "Dina Tapio Cape",
+   "skin": 3023,
+   "type": "Cloak"
+  },
+  "1651": {
+   "name": "Bloody Craft Knife",
+   "skin": 553,
+   "type": "Weapon"
+  },
+  "16528": {
+   "name": "Horned Bworkokorral Helmet",
+   "skin": 3021,
+   "type": "Hat"
+  },
+  "16888": {
+   "name": "Kwismas 649 Treetop",
+   "skin": 2011,
+   "type": "Hat"
+  },
+  "1695": {
+   "name": "Fake Elya Wood's Cloak",
+   "skin": 93,
+   "type": "Cloak"
+  },
+  "1699": {
+   "name": "Minor Adventurer Bag",
+   "skin": 1176,
+   "type": "Cloak"
+  },
+  "1707": {
+   "name": "Great Adventurer Bag",
+   "skin": 648,
+   "type": "Cloak"
+  },
+  "17154": {
+   "name": "Monkiki'ng Headgear",
+   "skin": 3782,
+   "type": "Hat"
+  },
+  "17156": {
+   "name": "Monkiki'ng Cloak",
+   "skin": 3785,
+   "type": "Cloak"
+  },
+  "17158": {
+   "name": "Simian Shield",
+   "skin": 3784,
+   "type": "Shield"
+  },
+  "17304": {
+   "name": "Beakler",
+   "skin": 3980,
+   "type": "Shield"
+  },
+  "17408": {
+   "name": "Tentacled Shield",
+   "skin": "touch-3466",
+   "type": "Shield"
+  },
+  "17410": {
+   "name": "Marine Carapace",
+   "skin": "touch-3464",
+   "type": "Shield"
+  },
+  "17412": {
+   "name": "Feline Shield",
+   "skin": "touch-3462",
+   "type": "Shield"
+  },
+  "17414": {
+   "name": "Guardian's Shield",
+   "skin": "touch-3463",
+   "type": "Shield"
+  },
+  "17754": {
+   "name": "Inferno Katana",
+   "skin": 4078,
+   "type": "Weapon"
+  },
+  "18844": {
+   "name": "Albueran Fighter Hammer",
+   "skin": "touch-3699",
+   "type": "Weapon"
+  },
+  "18846": {
+   "name": "Roki's Cap",
+   "skin": 3921,
+   "type": "Hat"
+  },
+  "18848": {
+   "name": "Roki's Tail",
+   "skin": 3922,
+   "type": "Cloak"
+  },
+  "18850": {
+   "name": "Albueran Honorific Cloak",
+   "skin": 4852,
+   "type": "Cloak"
+  },
+  "18852": {
+   "name": "Albueran Honorific Helmet",
+   "skin": 4851,
+   "type": "Hat"
+  },
+  "18862": {
+   "name": "Albueran Honorific Lance",
+   "skin": "touch-3695",
+   "type": "Weapon"
+  },
+  "18864": {
+   "name": "Albueran Honorific Targe",
+   "skin": 4853,
+   "type": "Shield"
+  },
+  "18866": {
+   "name": "Albueran Honorific Helmet",
+   "skin": 4851,
+   "type": "Hat"
+  },
+  "18868": {
+   "name": "Albueran Honorific Helmet",
+   "skin": 4851,
+   "type": "Hat"
+  },
+  "18870": {
+   "name": "Albueran Honorific Helmet",
+   "skin": 4851,
+   "type": "Hat"
+  },
+  "18872": {
+   "name": "Albueran Honorific Cloak",
+   "skin": 4852,
+   "type": "Cloak"
+  },
+  "18874": {
+   "name": "Albueran Honorific Cloak",
+   "skin": 4852,
+   "type": "Cloak"
+  },
+  "18876": {
+   "name": "Albueran Honorific Cloak",
+   "skin": 4852,
+   "type": "Cloak"
+  },
+  "18902": {
+   "name": "Albueran Honorific Targe",
+   "skin": 4853,
+   "type": "Shield"
+  },
+  "18904": {
+   "name": "Albueran Honorific Targe",
+   "skin": 4853,
+   "type": "Shield"
+  },
+  "18906": {
+   "name": "Albueran Honorific Targe",
+   "skin": 4853,
+   "type": "Shield"
+  },
+  "18908": {
+   "name": "Albueran Honorific Lance",
+   "skin": "touch-3695",
+   "type": "Weapon"
+  },
+  "18910": {
+   "name": "Albueran Honorific Lance",
+   "skin": "touch-3695",
+   "type": "Weapon"
+  },
+  "18912": {
+   "name": "Albueran Honorific Lance",
+   "skin": "touch-3695",
+   "type": "Weapon"
+  },
+  "1904": {
+   "name": "White Dreggheadgear",
+   "skin": 1064,
+   "type": "Hat"
+  },
+  "19113": {
+   "name": "Ragnarock Doloire",
+   "skin": 3712,
+   "type": "Weapon"
+  },
+  "19187": {
+   "name": "Berylbell's Hammer",
+   "skin": 4813,
+   "type": "Weapon"
+  },
+  "19195": {
+   "name": "Black Fang Assassin Mask",
+   "skin": 296,
+   "type": "Hat"
+  },
+  "19197": {
+   "name": "Black Fang Virtuoso Cloak",
+   "skin": 185,
+   "type": "Cloak"
+  },
+  "19207": {
+   "name": "Swift Claw Minstrel Headgear",
+   "skin": 297,
+   "type": "Hat"
+  },
+  "19209": {
+   "name": "Swift Claw Kleptomaniac Cloak",
+   "skin": 186,
+   "type": "Cloak"
+  },
+  "19618": {
+   "name": "Arak-hai Headgear",
+   "skin": 3232,
+   "type": "Hat"
+  },
+  "19624": {
+   "name": "Caracape",
+   "skin": 3233,
+   "type": "Cloak"
+  },
+  "19791": {
+   "name": "Troolocape",
+   "skin": "touch-3930",
+   "type": "Cloak"
+  },
+  "19835": {
+   "name": "Small Storm Shelter",
+   "skin": 4964,
+   "type": "Shield"
+  },
+  "19837": {
+   "name": "Small Inferno Shelter",
+   "skin": 4959,
+   "type": "Shield"
+  },
+  "19839": {
+   "name": "Small Tide Shelter",
+   "skin": 4968,
+   "type": "Shield"
+  },
+  "19841": {
+   "name": "Small Rock Shelter",
+   "skin": 4954,
+   "type": "Shield"
+  },
+  "19915": {
+   "name": "Globetrotter Bag",
+   "skin": "touch-3951",
+   "type": "Cloak"
+  },
+  "19951": {
+   "name": "Body Bag",
+   "skin": 4115,
+   "type": "Cloak"
+  },
+  "2066": {
+   "name": "Kaniger Staff",
+   "skin": 1514,
+   "type": "Weapon"
+  },
+  "21625": {
+   "name": "Albueran Sailor Shield",
+   "skin": "touch-4093",
+   "type": "Shield"
+  },
+  "21627": {
+   "name": "Porribane",
+   "skin": "touch-4094",
+   "type": "Shield"
+  },
+  "21629": {
+   "name": "Primitive Shield",
+   "skin": "touch-4095",
+   "type": "Shield"
+  },
+  "2440": {
+   "name": "Royal Gobball Sword",
+   "skin": 470,
+   "type": "Weapon"
+  },
+  "2445": {
+   "name": "Royal Gobball Cape",
+   "skin": 122,
+   "type": "Cloak"
+  },
+  "327": {
+   "name": "Karne Rider Blade",
+   "skin": 477,
+   "type": "Weapon"
+  },
+  "454": {
+   "name": "Lumberjack Axe",
+   "skin": 1322,
+   "type": "Weapon"
+  },
+  "478": {
+   "name": "Charm Pruner",
+   "skin": 980,
+   "type": "Weapon"
+  },
+  "497": {
+   "name": "Miner's Pick",
+   "skin": 974,
+   "type": "Weapon"
+  },
+  "6442": {
+   "name": "Aga Dou's Staff",
+   "skin": 651,
+   "type": "Weapon"
+  },
+  "6472": {
+   "name": "Golden Dreggheadgear",
+   "skin": 413,
+   "type": "Hat"
+  },
+  "6473": {
+   "name": "Sapphire Dreggheadgear",
+   "skin": 415,
+   "type": "Hat"
+  },
+  "6474": {
+   "name": "Black Dreggheadgear",
+   "skin": 414,
+   "type": "Hat"
+  },
+  "6492": {
+   "name": "Wobot Staff",
+   "skin": 666,
+   "type": "Weapon"
+  },
+  "6769": {
+   "name": "Farle's Staff",
+   "skin": 372,
+   "type": "Weapon"
+  },
+  "6801": {
+   "name": "Winter Cloak",
+   "skin": 219,
+   "type": "Cloak"
+  },
+  "6802": {
+   "name": "Earmuffs",
+   "skin": 1088,
+   "type": "Hat"
+  },
+  "6811": {
+   "name": "Wandering Bwork Cape",
+   "skin": 132,
+   "type": "Cloak"
+  },
+  "7650": {
+   "name": "Handyman Hammer",
+   "skin": 577,
+   "type": "Weapon"
+  },
+  "7753": {
+   "name": "Furnace Wand",
+   "skin": 1296,
+   "type": "Weapon"
+  },
+  "779": {
+   "name": "Maj'Hic Cloak",
+   "skin": 208,
+   "type": "Cloak"
+  },
+  "7887": {
+   "name": "Worn Koolich Headgear",
+   "skin": 272,
+   "type": "Hat"
+  },
+  "7888": {
+   "name": "Worn Koolich Bag",
+   "skin": 315,
+   "type": "Cloak"
+  },
+  "7890": {
+   "name": "Worn Koolich Staff",
+   "skin": 700,
+   "type": "Weapon"
+  },
+  "7920": {
+   "name": "Tournament Wand (GM)",
+   "skin": 921,
+   "type": "Weapon"
+  },
+  "8300": {
+   "name": "Shika's Staff",
+   "skin": 673,
+   "type": "Weapon"
+  },
+  "8330": {
+   "name": "Flying Dreggon Headgear",
+   "skin": 416,
+   "type": "Hat"
+  },
+  "8417": {
+   "name": "Alani Shovel",
+   "skin": 757,
+   "type": "Weapon"
+  },
+  "8450": {
+   "name": "White Rat Sword",
+   "skin": 481,
+   "type": "Weapon"
+  },
+  "8534": {
+   "name": "Cape S'loque",
+   "skin": 191,
+   "type": "Cloak"
+  },
+  "8559": {
+   "name": "The HmmMmmmMmmm",
+   "skin": 429,
+   "type": "Hat"
+  },
+  "8676": {
+   "name": "Wicked Sword",
+   "skin": 519,
+   "type": "Weapon"
+  },
+  "898": {
+   "name": "Dagguise",
+   "skin": 840,
+   "type": "Weapon"
+  },
+  "9024": {
+   "name": "Shushkebab Shield",
+   "skin": 3176,
+   "type": "Shield"
+  },
+  "9190": {
+   "name": "Cra's Burnt Headgear",
+   "skin": 1195,
+   "type": "Hat"
+  },
+  "9191": {
+   "name": "Pym's Blade",
+   "skin": 487,
+   "type": "Weapon"
+  },
+  "9471": {
+   "name": "St. Ballotwine's Day Hat",
+   "skin": 456,
+   "type": "Hat"
+  },
+  "9566": {
+   "name": "Raydi Shield",
+   "skin": 1185,
+   "type": "Shield"
+  },
+  "9706": {
+   "name": "Sword Inary",
+   "skin": 489,
+   "type": "Weapon"
+  },
+  "9707": {
+   "name": "Nutyprofe Sword",
+   "skin": 490,
+   "type": "Weapon"
+  },
+  "9708": {
+   "name": "Ascen Sword",
+   "skin": 493,
+   "type": "Weapon"
+  },
+  "9709": {
+   "name": "Sword Onik",
+   "skin": 494,
+   "type": "Weapon"
+  },
+  "9710": {
+   "name": "Sword Idd",
+   "skin": 495,
+   "type": "Weapon"
+  },
+  "9711": {
+   "name": "Dagg' Hers",
+   "skin": 857,
+   "type": "Weapon"
+  },
+  "9712": {
+   "name": "Dagg' Heirs",
+   "skin": 858,
+   "type": "Weapon"
+  },
+  "9713": {
+   "name": "Dagger Nica",
+   "skin": 859,
+   "type": "Weapon"
+  },
+  "9716": {
+   "name": "Dagger Khin",
+   "skin": 860,
+   "type": "Weapon"
+  },
+  "9717": {
+   "name": "Dagger Rilla",
+   "skin": 862,
+   "type": "Weapon"
+  },
+  "9724": {
+   "name": "Shovel Kroh",
+   "skin": 729,
+   "type": "Weapon"
+  },
+  "9725": {
+   "name": "Shovel Hem",
+   "skin": 728,
+   "type": "Weapon"
+  },
+  "9726": {
+   "name": "Shovel Vett",
+   "skin": 727,
+   "type": "Weapon"
+  },
+  "9727": {
+   "name": "Shovel Ington",
+   "skin": 726,
+   "type": "Weapon"
+  },
+  "9728": {
+   "name": "Shovel Conquistador",
+   "skin": 725,
+   "type": "Weapon"
+  },
+  "9729": {
+   "name": "Hammer Maid",
+   "skin": 602,
+   "type": "Weapon"
+  },
+  "9730": {
+   "name": "Hammer Rhor",
+   "skin": 603,
+   "type": "Weapon"
+  },
+  "9731": {
+   "name": "Hammer Rigoround",
+   "skin": 604,
+   "type": "Weapon"
+  },
+  "9735": {
+   "name": "Hammer Udeet",
+   "skin": 605,
+   "type": "Weapon"
+  },
+  "9736": {
+   "name": "Hammer Leen",
+   "skin": 606,
+   "type": "Weapon"
+  },
+  "9739": {
+   "name": "Bow Leeng",
+   "skin": 804,
+   "type": "Weapon"
+  },
+  "9741": {
+   "name": "Mam Bow",
+   "skin": 805,
+   "type": "Weapon"
+  },
+  "9742": {
+   "name": "Bow Ndjoor",
+   "skin": 806,
+   "type": "Weapon"
+  },
+  "9743": {
+   "name": "Bow Nuss",
+   "skin": 807,
+   "type": "Weapon"
+  },
+  "9744": {
+   "name": "Bow Gotta",
+   "skin": 809,
+   "type": "Weapon"
+  },
+  "9745": {
+   "name": "Wand Erboy",
+   "skin": 911,
+   "type": "Weapon"
+  },
+  "9746": {
+   "name": "Wand Enonly",
+   "skin": 912,
+   "type": "Weapon"
+  },
+  "9747": {
+   "name": "Wand Rogenus",
+   "skin": 913,
+   "type": "Weapon"
+  },
+  "9748": {
+   "name": "Wand Rohid",
+   "skin": 914,
+   "type": "Weapon"
+  },
+  "9749": {
+   "name": "Wand Herfool",
+   "skin": 915,
+   "type": "Weapon"
+  },
+  "9750": {
+   "name": "Tex Axe",
+   "skin": 993,
+   "type": "Weapon"
+  },
+  "9751": {
+   "name": "Axe Enroziz",
+   "skin": 994,
+   "type": "Weapon"
+  },
+  "9752": {
+   "name": "Axe Ident",
+   "skin": 995,
+   "type": "Weapon"
+  },
+  "9753": {
+   "name": "Axe Hellerate",
+   "skin": 996,
+   "type": "Weapon"
+  },
+  "9754": {
+   "name": "Axe Vegax",
+   "skin": 997,
+   "type": "Weapon"
+  },
+  "9755": {
+   "name": "Staff Renzi",
+   "skin": 684,
+   "type": "Weapon"
+  },
+  "9756": {
+   "name": "Staff Ro",
+   "skin": 685,
+   "type": "Weapon"
+  },
+  "9757": {
+   "name": "Staff Ternoon",
+   "skin": 690,
+   "type": "Weapon"
+  },
+  "9758": {
+   "name": "Staff Amished",
+   "skin": "touch-686",
+   "type": "Weapon"
+  },
+  "9759": {
+   "name": "Staff Igraf",
+   "skin": 687,
+   "type": "Weapon"
+  }
+ }
+}

@@ -11,30 +11,49 @@ import warnings
 from django.conf import settings
 from django.http import FileResponse, Http404, JsonResponse
 
-RECORD = 36
-DELTA = 28
 ORIENTATIONS = ('0', '1', '2', '5', '6')
 PIXELS_PER_UNIT = 4.0
+# The skeletons draw in units six times smaller than the bodies.
+STANCE_PIXELS_PER_UNIT = 1.0
 PAD = 2
+SAMPLES = 3
 
 # The standing idle, its name carrying the breed number. The same skeletons also
 # carry AnimStatiqueExploRetro (older stance) and AnimStatiqueCombat (fists up,
 # two orientations). Riders and mounts spell the idle AnimStatique_<orientation>.
 ANIMATIONS = (re.compile(r'^AnimStatiqueExploNewAge\d*_(\d)$'),
-              re.compile(r'^AnimStatique_(\d)$'))
+              re.compile(r'^AnimStatique_(\d)$'),
+              re.compile(r'^AnimStatiqueExplo0_(\d)$'))
+# Bellaphone's own skeleton only fights: it stands in the animation all classes share.
+CLASS_BONES = re.compile(r'^1-\d+-static$')
+SHARED_BONES = '1-static'
 
 # Flag bitfield. Bit 4 marks a record, bit 5 says its node index is real, bit 0
 # that a symbol id follows, bit 2 that four bytes of colour sit before the
-# matrix. So a record is 36 or 40 bytes, and the ones without bit 5 are nested
-# symbols with nothing of ours to draw.
+# matrix. So a record is 36 or 40 bytes, and the ones without bit 5 are drawings
+# of the bone itself.
 FLAG_RECORD = 0x10
 FLAG_NODE = 0x20
 FLAG_SYMBOL = 0x01
 FLAG_COLOUR = 0x04
 FLAG_BITS = 0x3F
+FLAG_ADDED_COLOUR = 0x08
+FLAG_MASK = 0x40
 HEADER = 12
+# A pose keeps one frame in two, fifteen a second.
+FRAME_STEP = 2
+
+PLAIN = (127,) * 4, (0,) * 4
 
 COLOUR_SLOT = re.compile(r'^ColorGray_(\d+)_')
+
+# The nodes one skin may draw inside another's part, a hat inside a head.
+SHARED_NODE = re.compile(
+    r'^(Aile[DG]|BandeauB?|Barbe|Bouclier|Cape(Bas)?|ChapeauB?|Custo|Frange'
+    r'|MasqueB?|Natte(B|Haute|_Basse)?|Oreille(_[bdg])?|Patte(_[dg])?|Sac'
+    r'|Tete(_OL)?|cheveux)_\d$')
+# Drawn by the part that holds them, never on their own.
+INNER_PIECE = re.compile(r'^(ColorGray_\d+_|visage_|(cheveux)?Crane_)')
 
 _lock = threading.Lock()
 _unity_ready = False
@@ -82,6 +101,46 @@ class Skin(object):
         self.parts = dict(zip(tree['m_keys'], tree['m_values']))
         self.triangles = tree['triangles']
         self.vertices = tree['vertices']
+        self.symbols = tree['referencedSymbols']
+        self.emptied = tree['emptyCustomisations']
+
+    def drawn_names(self):
+        """The parts something asks for by name."""
+        inner = {self.symbols[entry['symbolId']] for part in self.parts.values()
+                 for entry in part['DisplayListEntry'] if entry['symbolId'] != -1}
+        return [name for name in self.parts
+                if name not in inner or not INNER_PIECE.match(name)]
+
+    def paint_list(self, name):
+        """What the part paints, in order: (colour slot, triangles) or
+        (node, matrix) where another skin may draw instead."""
+        part, out = self.parts[name], []
+        chunks, after = iter(part['skinChunks']), 0
+        for at, entry in enumerate(part['DisplayListEntry']):
+            if entry['symbolId'] == -1:
+                chunk = next(chunks)
+                if at < after:
+                    continue
+                for slot, face in self.coloured_faces(chunk):
+                    if not out or out[-1][0] != slot:
+                        out.append((slot, []))
+                    out[-1][1].append(face)
+            elif at >= after and SHARED_NODE.match(self.symbols[entry['symbolId']]):
+                after = at + 1 + entry['entries']
+                place = entry['transform']
+                out.append((self.symbols[entry['symbolId']],
+                            [round(value, 4) for value in (
+                                place['rX'], -place['rY'], place['tX'],
+                                -place['uX'], place['uY'], -place['tY'])]))
+        return out
+
+    def coloured_faces(self, chunk):
+        """A vertex keeps the number of its colour in z, 0 for none."""
+        first, start = chunk['startVertexIndex'], chunk['startIndexIndex']
+        corners = self.triangles[start:start + chunk['indexCount']]
+        for at in range(0, len(corners), 3):
+            vertices = [self.vertices[first + corner] for corner in corners[at:at + 3]]
+            yield int(vertices[0]['pos']['z']), (vertices, chunk['textureIndex'])
 
     def geometry(self, name):
         import numpy as np
@@ -159,6 +218,92 @@ def bake_part(skin, name):
     return Image.fromarray(out, 'RGBA'), bounds
 
 
+def _premultiplied(texture):
+    import numpy as np
+    pixels = np.asarray(texture, dtype=np.float32) / 255.0
+    return np.concatenate([pixels[..., :3] * pixels[..., 3:], pixels[..., 3:]], axis=2)
+
+
+def _texels(texture, u, v):
+    """Bilinear."""
+    import numpy as np
+    height, width = texture.shape[:2]
+    x, y = np.clip(u * width - 0.5, 0, width - 1), np.clip(v * height - 0.5, 0, height - 1)
+    left, top = x.astype(np.int64), y.astype(np.int64)
+    right, bottom = np.minimum(left + 1, width - 1), np.minimum(top + 1, height - 1)
+    across, down = (x - left)[:, None], (y - top)[:, None]
+    return ((texture[top, left] * (1 - across) + texture[top, right] * across) * (1 - down)
+            + (texture[bottom, left] * (1 - across) + texture[bottom, right] * across) * down)
+
+
+def bake_layer(faces, textures, ppu=PIXELS_PER_UNIT):
+    """One picture of a run of triangles, painted in their order."""
+    import numpy as np
+    from PIL import Image
+    corners = np.array([[(vertex['pos']['x'], vertex['pos']['y'],
+                          vertex['uv']['x'], vertex['uv']['y']) for vertex in vertices]
+                        for vertices, _texture in faces], dtype=np.float64)
+    left, bottom = corners[..., :2].min(axis=(0, 1))
+    right, top = corners[..., :2].max(axis=(0, 1))
+    width = int(np.ceil((right - left) * ppu)) + PAD * 2
+    height = int(np.ceil((top - bottom) * ppu)) + PAD * 2
+    out = np.zeros((height * SAMPLES, width * SAMPLES, 4), dtype=np.float32)
+    points = np.stack([(corners[..., 0] - left) * ppu + PAD,
+                       (top - corners[..., 1]) * ppu + PAD], axis=2) * SAMPLES
+    for tri, uvs, (_vertices, texture) in zip(points, corners[..., 2:], faces):
+        (x1, y1), (x2, y2), (x3, y3) = tri
+        det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+        if abs(det) < 1e-9:
+            continue
+        lo_x, lo_y = np.floor(tri.min(axis=0)).astype(int)
+        hi_x, hi_y = np.ceil(tri.max(axis=0)).astype(int)
+        ys, xs = np.mgrid[lo_y:hi_y, lo_x:hi_x]
+        gx, gy = xs.ravel() + 0.5, ys.ravel() + 0.5
+        l1 = ((y2 - y3) * (gx - x3) + (x3 - x2) * (gy - y3)) / det
+        l2 = ((y3 - y1) * (gx - x3) + (x1 - x3) * (gy - y3)) / det
+        weights = np.stack([l1, l2, 1.0 - l1 - l2], axis=1)
+        inside = (weights >= -1e-6).all(axis=1)
+        if not inside.any():
+            continue
+        place = weights[inside] @ uvs
+        colour = _texels(textures[texture], place[:, 0], 1.0 - place[:, 1])
+        spot = ys.ravel()[inside], xs.ravel()[inside]
+        out[spot] = colour + out[spot] * (1.0 - colour[:, 3:])
+    small = out.reshape(height, SAMPLES, width, SAMPLES, 4).mean(axis=(1, 3))
+    alpha = small[..., 3:]
+    straight = np.divide(small[..., :3], alpha, out=np.zeros_like(small[..., :3]),
+                         where=alpha > 0)
+    pixels = np.concatenate([straight, alpha], axis=2)
+    image = Image.fromarray(np.rint(np.clip(pixels, 0, 1) * 255).astype(np.uint8), 'RGBA')
+    return image, {'x': round(float(left), 4), 'y': round(float(top), 4),
+                   'w': width, 'h': height, 'ppu': ppu}
+
+
+def bake_skin(skin, names=None, ppu=PIXELS_PER_UNIT):
+    """The pictures of a skin by (part, layer) and, per part, its layers in
+    paint order: a picture with its colour slot, or a shared node with its place."""
+    textures = [_premultiplied(texture) for texture in skin.textures]
+    images, manifest = {}, {}
+    for name in skin.drawn_names() if names is None else names:
+        layers = []
+        for what, content in skin.paint_list(name):
+            if isinstance(what, str):
+                layers.append({'node': what, 'm': content})
+                continue
+            image, bounds = bake_layer(content, textures, ppu)
+            if not image.getbbox():
+                continue
+            if what:
+                bounds['slot'] = what
+            images[name, len(layers)] = image
+            layers.append(bounds)
+        manifest[name] = layers
+    for name in skin.emptied:
+        manifest[name] = []
+        images = {key: image for key, image in images.items() if key[0] != name}
+    return images, manifest
+
+
 class _Geometry(object):
     """One mesh of a bundle, in the shape bake_part reads."""
 
@@ -169,6 +314,28 @@ class _Geometry(object):
         self.textures = textures
 
     geometry = Skin.geometry
+
+
+def _recoloured(times, plus):
+    """What a row adds to its matrix: nothing, its alpha, or its alpha, three
+    factors and four additions. 127 is one."""
+    if times[:3] + plus == PLAIN[0][:3] + PLAIN[1]:
+        return () if times[3] == 127 else times[3:]
+    return times[3:] + times[:3] + plus
+
+
+def _animations(tree, env):
+    """The bytes of each animation, held in the bone or in a text file beside it."""
+    files = {obj.path_id: obj for obj in env.objects}
+    out = {}
+    for animation in tree['animations']:
+        raw = animation.get('dataBytes')
+        if not raw:
+            raw = files[animation['data']['m_PathID']].read().m_Script
+            if isinstance(raw, str):
+                raw = raw.encode('utf-8', 'surrogateescape')
+        out[animation['name']] = bytes(bytearray(raw))
+    return out
 
 
 class Bone(object):
@@ -182,9 +349,9 @@ class Bone(object):
             if 'exposedNodeNames' not in tree:
                 continue
             self.node_names = tree['exposedNodeNames']
+            self.drawings = [drawing['part']['name'] for drawing in tree['graphics']]
             self.frame_rate = tree['defaultFrameRate']
-            self.animations = {a['name']: bytes(bytearray(a['dataBytes']))
-                               for a in tree['animations']}
+            self.animations = _animations(tree, env)
             return
         raise ValueError('%s is not a bone' % path)
 
@@ -206,66 +373,40 @@ class Bone(object):
         end = offsets[index + 1] if index + 1 < usable else len(raw)
         return raw, offsets[index], end
 
-    def _walk(self, raw, start, end):
-        """Read the block record by record. None if it does not add up."""
-        out, pos = [], start
-        while pos + HEADER <= end:
-            order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
-            if not flag & FLAG_RECORD or flag & ~FLAG_BITS:
-                return None
-            head = HEADER + (4 if flag & FLAG_COLOUR else 0)
-            if pos + head + 24 > end:
-                return None
-            if flag & FLAG_NODE and node < len(self.node_names):
-                matrix = struct.unpack_from('<6f', raw, pos + head)
-                out.append({'order': order, 'node': self.node_names[node],
-                            'm': [round(x, 4) for x in matrix]})
-            pos += head + 24
-        return out if pos == end else None
-
-    def _scan(self, raw, start, end):
-        """Fallback for a block the walk cannot read: hunt for what fits."""
-        out, pos = [], start
-        while pos + RECORD <= end:
-            order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
-            if flag in (48, 49) and node < len(self.node_names) and order < 200:
-                matrix = struct.unpack_from('<6f', raw, pos + 12)
-                if all(abs(x) < 5000 for x in matrix):
-                    out.append({'order': order, 'node': self.node_names[node],
-                                'm': [round(x, 4) for x in matrix]})
-                    pos += RECORD
-                    continue
-            pos += 2
+    def frames(self, animation):
+        """Every frame as (node or drawing or None, rows it covers, place),
+        in paint order. The place is a matrix, then what `_recoloured` tells.
+        A record holds only what changed in its slot since the frame before."""
+        raw = self.animations[animation]
+        count, slots, labels = struct.unpack_from('<3H', raw, 0)
+        at = 8
+        for _ in range(labels):
+            at += 3 + raw[at + 2]
+            at += at % 2
+        at += -at % 4 + 4 * count
+        held, out = {}, []
+        for _ in range(count):
+            frame = []
+            for _ in range(slots):
+                slot, flag = struct.unpack_from('<hB', raw, at)
+                at += 4
+                row = held.setdefault(slot, [None, 0, None, *PLAIN])
+                if flag & (FLAG_SYMBOL | FLAG_NODE):
+                    drawing, node, row[1] = struct.unpack_from('<3h', raw, at)
+                    row[0] = (self.node_names[node] if node >= 0
+                              else self.drawings[drawing] if drawing >= 0 else None)
+                    at += 8
+                for bit, kept in ((FLAG_COLOUR, 3), (FLAG_ADDED_COLOUR, 4)):
+                    if flag & bit:
+                        row[kept] = struct.unpack_from('<4b', raw, at)
+                        at += 4
+                if flag & FLAG_RECORD:
+                    row[2] = struct.unpack_from('<6f', raw, at)
+                    at += 24
+                at += 4 * bool(flag & FLAG_MASK)
+                frame.append((row[0], row[1], row[2] and row[2] + _recoloured(*row[3:])))
+            out.append(frame)
         return out
-
-    def key_frame(self, animation):
-        # Painted in stored order; the `order` field is not that order.
-        raw, start, end = self._bounds(animation, 0)
-        return self._walk(raw, start, end) or self._scan(raw, start, end)
-
-    def frame(self, animation, index=0):
-        key = self.key_frame(animation)
-        if index == 0:
-            return key
-        node_of = {r['order']: r['node'] for r in key}
-        raw, start, end = self._bounds(animation, index)
-        moved, pos = {}, start + 4
-        while pos + DELTA <= end:
-            order, flag = struct.unpack_from('<2H', raw, pos)
-            if flag == 16 and order in node_of:
-                matrix = struct.unpack_from('<6f', raw, pos + 4)
-                if all(abs(x) < 5000 for x in matrix):
-                    moved[order] = [round(x, 4) for x in matrix]
-                    pos += DELTA
-                    continue
-            pos += 2
-        if not moved:
-            return key
-        return [{'order': r['order'], 'node': r['node'], 'm': moved.get(r['order'], r['m'])}
-                for r in key]
-
-    def frame_count(self, animation):
-        return self._offsets(animation)[2]
 
 
 class Mount(Bone):
@@ -291,8 +432,7 @@ class Mount(Bone):
             raise ValueError('%s is not a bone' % path)
         self.node_names = tree['exposedNodeNames']
         self.frame_rate = tree['defaultFrameRate']
-        self.animations = {a['name']: bytes(bytearray(a['dataBytes']))
-                           for a in tree['animations']}
+        self.animations = _animations(tree, env)
         self.graphics = tree.get('graphics') or []
         self._holders = {path_id: _Geometry(mesh, textures)
                          for path_id, mesh in meshes.items()}
@@ -344,6 +484,8 @@ class Mount(Bone):
 # A bone or skin id as it may appear in a file name. Ascii only: \w matches
 # letters no filesystem should have to reason about.
 SAFE_ID = re.compile(r'\A[A-Za-z0-9_-]{1,64}\Z')
+STANCE = re.compile(r'\Astance-([0-9]{1,2})\Z')
+OWN_ART = re.compile(r'\A[a-z0-9]{1,16}-[0-9]{1,9}\Z')
 
 
 class UnsafeAssetId(ValueError):
@@ -405,6 +547,15 @@ def has_bone(bone_id):
     return bool(bundle) and os.path.exists(bundle)
 
 
+def _read_manifest(path):
+    """None for a file an unfinished copy of the cache cut short."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return json.load(fh)
+    except ValueError:
+        return None
+
+
 def ensure_mount(bone_id):
     """Bake a mount's pieces and its standing pose. None if there is no bundle."""
     try:
@@ -416,15 +567,13 @@ def ensure_mount(bone_id):
     target = _mount_cache(bone_id)
     manifest_path = _mount_manifest(bone_id)
     if os.path.exists(manifest_path):
-        with open(manifest_path, encoding='utf-8') as fh:
-            return json.load(fh)
+        return _read_manifest(manifest_path)
     bundle = _bone_bundle(bone_id)
     if not bundle or not os.path.exists(bundle):
         return None
     with _lock:
         if os.path.exists(manifest_path):
-            with open(manifest_path, encoding='utf-8') as fh:
-                return json.load(fh)
+            return _read_manifest(manifest_path)
         os.makedirs(target, exist_ok=True)
         mount = Mount(bundle)
         manifest = {'parts': {}, 'orientations': {}}
@@ -454,6 +603,13 @@ def ensure_mount(bone_id):
         with open(manifest_path, 'w', encoding='utf-8') as fh:
             json.dump(manifest, fh)
         return manifest
+
+
+def _skin_token(skin_id):
+    """A Dofus 3 skin number, or the name of the art one version draws itself."""
+    if OWN_ART.match(str(skin_id)):
+        return skin_id
+    return _safe_id(int(skin_id))
 
 
 def _skin_cache(skin_id):
@@ -491,52 +647,96 @@ def _manifest_path(skin_id):
                      'parts-v%d.json' % SKIN_FORMAT)
 
 
+def has_skin(skin_id):
+    """Already baked."""
+    try:
+        return os.path.exists(_manifest_path(_skin_token(skin_id)))
+    except (TypeError, ValueError):
+        return False
+
+
+def standing(bone):
+    """The frames of the standing animation by orientation."""
+    for pattern in ANIMATIONS:
+        found = {match.group(1): bone.frames(match.group(0))[::FRAME_STEP]
+                 for match in map(pattern.match, sorted(bone.animations))
+                 if match and match.group(1) in ORIENTATIONS}
+        if found:
+            return found
+    return {}
+
+
+def stance_drawings(bundle):
+    """What a class holds or leaves on the ground while it stands."""
+    bone = Bone(bundle)
+    return sorted({row[0] for frames in standing(bone).values() for frame in frames
+                   for row in frame}.intersection(bone.drawings))
+
+
 def ensure_skin(skin_id):
     """Bake once, then read from the cache. None if the bundle is missing."""
     try:
-        skin_id = int(skin_id)
-        _safe_id(skin_id)
+        skin_id = _skin_token(skin_id)
     except (TypeError, ValueError):
         return None
     target = _skin_cache(skin_id)
     manifest_path = _manifest_path(skin_id)
     if os.path.exists(manifest_path):
-        with open(manifest_path, encoding='utf-8') as fh:
-            return json.load(fh)
-    bundle = _bundle('skin_%d.bundle' % skin_id)
+        return _read_manifest(manifest_path)
+    stance = STANCE.match(str(skin_id))
+    bundle = (_bone_bundle('1-%s-static' % stance.group(1)) if stance
+              else _bundle('skin_%s.bundle' % skin_id))
     if not bundle or not os.path.exists(bundle):
         return None
     with _lock:
         if os.path.exists(manifest_path):
-            with open(manifest_path, encoding='utf-8') as fh:
-                return json.load(fh)
+            return _read_manifest(manifest_path)
+        names = stance_drawings(bundle) if stance else None
+        if stance and not names:
+            return None
         os.makedirs(target, exist_ok=True)
-        skin = Skin(bundle)
-        images, manifest = {}, {}
-        for part in skin.parts:
-            image, bounds = bake_part(skin, part)
-            if image is None or not image.getbbox():
-                continue
-            images[part] = image
-            manifest[part] = bounds
+        images, manifest = (bake_skin(Skin(bundle), names, STANCE_PIXELS_PER_UNIT)
+                            if stance else bake_skin(Skin(bundle)))
         atlas, places = pack_atlas(images)
         atlas.save(os.path.join(target, ATLAS_NAME), lossless=True, method=4)
-        for part, (x, y) in places.items():
-            manifest[part]['sx'] = x
-            manifest[part]['sy'] = y
+        for (part, layer), (x, y) in places.items():
+            manifest[part][layer]['sx'] = x
+            manifest[part][layer]['sy'] = y
         with open(manifest_path, 'w', encoding='utf-8') as fh:
             json.dump(manifest, fh)
         return manifest
 
 
 # In the cache file name. Nothing expires it, so a decoder change needs a bump.
-POSE_FORMAT = 4
+POSE_FORMAT = 6
 MOUNT_FORMAT = 5
-SKIN_FORMAT = 6
+SKIN_FORMAT = 7
 ATLAS_NAME = 'atlas.webp'
 
 def _pose_path(bone_id):
     return _in_cache('poses', '%s-v%d.json' % (_safe_id(bone_id), POSE_FORMAT))
+
+
+def pose_of(frames):
+    """The nodes with how many of the next rows they cover, the matrices, and per
+    frame the pairs (node, matrix) in paint order."""
+    nodes, places, out = {}, {}, []
+    for frame in frames:
+        named = [bool(name and matrix) and not name.startswith('carried_')
+                 for name, _under, matrix in frame]
+        pairs = []
+        for at, (name, under, matrix) in enumerate(frame):
+            if named[at]:
+                node = name, sum(named[at + 1:at + 1 + under])
+                place = tuple(round(value, 4) for value in matrix)
+                pairs += [nodes.setdefault(node, len(nodes)),
+                          places.setdefault(place, len(places))]
+        out.append(pairs)
+    return {'nodes': list(nodes), 'places': list(places), 'frames': out}
+
+
+def has_pose(bone_id):
+    return os.path.exists(_pose_path(bone_id))
 
 
 def ensure_pose(bone_id):
@@ -554,21 +754,19 @@ def ensure_pose(bone_id):
     with _lock:
         if os.path.exists(path):
             return path
-        os.makedirs(target, exist_ok=True)
         bone = Bone(bundle)
-        poses = {'frameRate': bone.frame_rate, 'orientations': {}}
-        for pattern in ANIMATIONS:
-            for animation in sorted(bone.animations):
-                match = pattern.match(animation)
-                if not match or match.group(1) not in ORIENTATIONS:
-                    continue
-                poses['orientations'][match.group(1)] = [
-                    bone.frame(animation, i)
-                    for i in range(bone.frame_count(animation))]
-            if poses['orientations']:
-                break
+        stance = standing(bone)
+        shared = _bone_bundle(SHARED_BONES)
+        if not stance and CLASS_BONES.match(bone_id) and os.path.exists(shared):
+            bone = Bone(shared)
+            stance = standing(bone)
+        if not stance:
+            return None
+        os.makedirs(target, exist_ok=True)
+        poses = {'frameRate': bone.frame_rate / FRAME_STEP, 'orientations': {
+            orientation: pose_of(frames) for orientation, frames in stance.items()}}
         with open(path, 'w', encoding='utf-8') as fh:
-            json.dump(poses, fh)
+            json.dump(poses, fh, separators=(',', ':'))
         return path
 
 
@@ -641,7 +839,7 @@ def preload_links(look):
                            % (mount['bone'], MOUNT_FORMAT, stamp),
                     'kind': 'fetch'})
     seen = []
-    for skin in [look.get('body'), look.get('head')] + list(
+    for skin in [look.get('stance'), look.get('body'), look.get('head')] + list(
             (look.get('gear') or {}).values()):
         if skin and skin not in seen:
             seen.append(skin)
@@ -687,7 +885,7 @@ def _served(path):
 def atlas_view(request, skin_id):
     if ensure_skin(skin_id) is None:
         raise Http404
-    path = _served(os.path.join(_skin_cache(int(skin_id)), ATLAS_NAME))
+    path = _served(os.path.join(_skin_cache(_skin_token(skin_id)), ATLAS_NAME))
     return _forever(FileResponse(open(path, 'rb'), content_type='image/webp'))
 
 

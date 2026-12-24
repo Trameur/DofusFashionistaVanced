@@ -4,7 +4,7 @@
 
     python itemscraper/download_character_bones.py --manifest <file> --dest character_bundles
 
-Nineteen bundles, about 15 MB. Resumable: existing files are skipped.
+One bundle per class and the one they share, about 16 MB. Resumable: existing files are skipped.
 The numbered bones (bone_2 and up) are monsters and mounts, not players.
 """
 from __future__ import annotations
@@ -17,12 +17,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cytrus_cdn
 
 BONE_DIR = 'Dofus_Data/StreamingAssets/Content/Characters/Bones'
-# Ankama breed ids. 19 is unused, Forgelance is 20.
-BREEDS = list(range(1, 19)) + [20]
+# Ankama breed ids. 19 is unused, Forgelance is 20, Bellaphone 21.
+BREEDS = list(range(1, 19)) + [20, 21]
 # The seated upper body a mounted character wears. riderbonesdataroot lists four
 # candidates; this is the only one declaring every carried slot the mounts use,
 # so it is the only one that fits all of them.
 RIDER_BONE = 9582
+
+
+def player_stems(pose):
+    """One skeleton per class, and the one they share."""
+    return ['1-%d-%s' % (breed, pose) for breed in BREEDS] + ['1-static']
 
 
 def mount_bones(game_version):
@@ -58,7 +63,7 @@ def main():
         stems = [str(bone) for bone in mount_bones(args.game_version)]
         stems.append(str(RIDER_BONE))
     else:
-        stems = ['1-%d-%s' % (breed, args.pose) for breed in BREEDS]
+        stems = player_stems(args.pose)
     done = skipped = 0
     for stem in stems:
         path = os.path.join(args.dest, 'bones_assets_bone_%s.bundle' % stem)

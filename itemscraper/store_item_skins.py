@@ -10,6 +10,8 @@ match_item_skins.py; its decisions live in the repo and are replayed here.
 
 The other versions renumbered part of their catalogue, so --names replays the
 same decisions keyed by type and name for the items whose ankama id moved.
+item_skins_by_version.json holds the pieces one version draws with other art than
+the Dofus 3 piece of the same id or name; a null skin there leaves the piece bare.
 """
 from __future__ import annotations
 
@@ -32,6 +34,8 @@ from store_item_obtainment import (  # noqa: E402
 
 VISIBLE_TYPES = ('Hat', 'Cloak', 'Shield', 'Weapon')
 
+OWN_SKINS = os.path.join(_HERE, 'item_skins_by_version.json')
+
 # Our own numbering of same-named items, which is not part of the game name.
 DISAMBIGUATION = re.compile(r'\s*\(#\d+\)\s*$')
 
@@ -52,6 +56,11 @@ def add_column(conn):
     columns = [row[1] for row in conn.execute('PRAGMA table_info(items)')]
     if 'skin' not in columns:
         conn.execute('ALTER TABLE items ADD COLUMN skin INTEGER')
+
+
+def own_skins(game_version, path=OWN_SKINS):
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh).get(game_version.replace('touchbeta', 'touch'), {})
 
 
 def clear_skins(conn):
@@ -127,6 +136,7 @@ def main():
     matches = json.load(open(args.input, encoding='utf-8'))
     by_name = (json.load(open(args.names, encoding='utf-8'))
                if args.names else {})
+    own = own_skins(args.game_version)
     db_path = get_items_db_path(args.game_version)
     if args.game_version == 'dofus3':
         _load_db_from_dump(db_path, args.game_version)
@@ -160,18 +170,23 @@ def main():
                 return None             # the lead is too thin to trust
             return match['skin']
 
-        from_id = from_name = written = 0
+        from_own = from_id = from_name = written = 0
         rows_total = sum(len(rows) for rows in known.values())
         for ankama_id, rows in known.items():
             item_id, item_type, item_name = rows[0]
-            skin = decided(matches.get(str(ankama_id)), item_type, item_name)
-            if skin is not None:
-                from_id += 1
+            kept = own.get(str(ankama_id))
+            if kept and kept['type'] == item_type and same_item(item_name, kept['name']):
+                skin = kept['skin']
+                from_own += skin is not None
             else:
-                skin = by_name.get(item_type, {}).get(flat_name(item_name))
-                if skin is None:
-                    continue
-                from_name += 1
+                skin = decided(matches.get(str(ankama_id)), item_type, item_name)
+                if skin is not None:
+                    from_id += 1
+                else:
+                    skin = by_name.get(item_type, {}).get(flat_name(item_name))
+                    from_name += skin is not None
+            if skin is None:
+                continue
             for row_id, _, _ in rows:
                 conn.execute('UPDATE items SET skin = ? WHERE id = ?',
                              (skin, row_id))
@@ -181,10 +196,10 @@ def main():
         conn.close()
 
     _save_db_to_dump(db_path, args.game_version)
-    print('%s: %d skins written on %d rows (%d by ankama id, %d by name), '
-          '%d rows left bare'
-          % (args.game_version, from_id + from_name, written, from_id, from_name,
-             rows_total - written))
+    print('%s: %d skins written on %d rows (%d of its own, %d by ankama id, '
+          '%d by name), %d rows left bare'
+          % (args.game_version, from_own + from_id + from_name, written, from_own,
+             from_id, from_name, rows_total - written))
 
 
 if __name__ == '__main__':
