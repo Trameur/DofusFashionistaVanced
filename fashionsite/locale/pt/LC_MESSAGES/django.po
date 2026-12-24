@@ -1316,7 +1316,7 @@ msgstr "Bem-vindo ao Dofus Fashionista!"
 msgid ""
 "Please click the link below to confirm your email and activate your account."
 msgstr ""
-"Por favor, clique no link abaixo para confirmar seu email e ativar sua conta."
+"Por favor, clique no link abaixo para confirmar seu e-mail e ativar sua conta."
 
 #: .\chardata\login_view.py:243
 msgid "Password change requested for The Dofus Fashionista"
@@ -1337,7 +1337,7 @@ msgstr ""
 "Por favor, clique no link abaixo para gerar uma senha nova para sua conta.\n"
 "{link}\n"
 "\n"
-"Se você não deseja mudar sua senha, ignore este email."
+"Se você não deseja mudar sua senha, ignore este e-mail."
 
 #: .\chardata\login_view.py:292
 msgid "You need to enter a new password."
@@ -1777,8 +1777,8 @@ msgstr ""
 #: .\chardata\templates\chardata\403.html:21
 #, python-format
 msgid ""
-"If someone sent you this link, have them send you the 'Share' link at the "
-"bottom of their Outfit Suggestion page instead. If that is not the case and "
+"If someone sent you this link, have them send you the link from 'Get link to "
+"share' at the bottom of their Outfit Suggestion page instead. If that is not the case and "
 "this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</"
 "a>."
 msgstr "Se alguém enviou este link para você, peça para a pessoa enviar o link obtido através do botão 'Compartilhar' no final da página de sugestão de set. Se este não é o caso e isso continua acontecendo, você pode nos contatar <a href=\"%(contact_url)s\">aqui</a>."
@@ -3300,7 +3300,7 @@ msgstr "Características scrolladas com pergaminhos vão de 0 a %max%."
 #: .\chardata\templates\chardata\check_your_email.html:7
 #: .\chardata\templates\chardata\check_your_email.html:14
 msgid "Confirm your email"
-msgstr "Confirme seu email"
+msgstr "Confirme seu e-mail"
 
 #: .\chardata\templates\chardata\check_your_email.html:20
 #, python-format
@@ -3308,7 +3308,7 @@ msgid ""
 "We have sent you a confirmation email. Please click the link in the email "
 "and then <a href='%(login_link)s'>login</a>."
 msgstr ""
-"Nós mandamos um email de confirmação. Por favor clique no link que você "
+"Nós mandamos um e-mail de confirmação. Por favor clique no link que você "
 "recebeu para ativar sua conta e então <a href='%(login_link)s'>faça login</"
 "a>."
 
@@ -4318,7 +4318,7 @@ msgid ""
 "The Dofus Fashionista uses Google OAuth to authenticate users. This means "
 "that the Dofus Fashionista does not store your password. However, the Dofus "
 "Fashionista does store your email address and your Google ID."
-msgstr "Dofus Fashionista usa Google OAuth para autenticar usuários. Isso significa que Dofus Fashionista não armazena sua senha. No entanto, Dofus Fashionista armazena seu email e seu ID do Google."
+msgstr "Dofus Fashionista usa Google OAuth para autenticar usuários. Isso significa que Dofus Fashionista não armazena sua senha. No entanto, Dofus Fashionista armazena seu e-mail e seu ID do Google."
 
 #: .\chardata\templates\chardata\license.html:62
 msgid ""
@@ -4418,6 +4418,11 @@ msgstr ""
 msgid "You need to login before you can load a build."
 msgstr "Você deve fazer login para abrir um build."
 
+#: .\chardata\templates\chardata\load_projects.html
+#, python-format
+msgid "Deleted: %(names)s"
+msgstr "Excluído: %(names)s"
+
 #: .\chardata\templates\chardata\load_projects.html:97
 msgid "Are you sure you want to delete?"
 msgstr "Você tem certeza que deseja excluir?"
@@ -4446,7 +4451,7 @@ msgid ""
 "You can change your alias, email and password <a "
 "href='%(manage_account_url)s'>here</a>."
 msgstr ""
-"Você pode mudar seu apelido, email e senha <a "
+"Você pode mudar seu apelido, e-mail e senha <a "
 "href='%(manage_account_url)s'>aqui</a>."
 
 #: .\chardata\templates\chardata\login.html:37
@@ -4462,12 +4467,12 @@ msgstr ""
 msgid ""
 "Your email had already been confirmed. Please type your password to enter."
 msgstr ""
-"Seu email já havia sido confirmado. Por favor, digite sua senha para entrar."
+"Seu e-mail já havia sido confirmado. Por favor, digite sua senha para entrar."
 
 #: .\chardata\templates\chardata\login.html:49
 msgid "Thanks for confirming your email. Please type your password to enter."
 msgstr ""
-"Obrigado por confirmar seu email. Por favor, digite sua senha para entrar."
+"Obrigado por confirmar seu e-mail. Por favor, digite sua senha para entrar."
 
 #: .\chardata\templates\chardata\login.html:56
 #: .\chardata\templates\chardata\login.html:102
@@ -5459,11 +5464,11 @@ msgstr "Recuperar Senha"
 
 #: .\chardata\templates\chardata\pw_recovery_email.html:21
 msgid "Please enter your registered email"
-msgstr "Por favor, forneça seu email registrado"
+msgstr "Por favor, forneça seu e-mail registrado"
 
 #: .\chardata\templates\chardata\pw_recovery_email.html:25
 msgid "Send Email"
-msgstr "Enviar Email"
+msgstr "Enviar e-mail"
 
 #: .\chardata\templates\chardata\recover_password.html:7
 #: .\chardata\templates\chardata\recover_password.html:14
@@ -5473,7 +5478,7 @@ msgstr "Recuperando Senha"
 #: .\chardata\templates\chardata\recover_password.html:20
 #, python-format
 msgid "There is already an account registered for %(email)s."
-msgstr "Já existe uma conta registrada para o email %(email)s."
+msgstr "Já existe uma conta registrada para o e-mail %(email)s."
 
 #: .\chardata\templates\chardata\recover_password.html:25
 msgid ""
@@ -5490,7 +5495,7 @@ msgid ""
 "We have sent an email to %(email)s with a password recovery link. That link "
 "can be used to set a new password."
 msgstr ""
-"Mandamos um email para %(email)s com um link para a recuperação de sua "
+"Mandamos um e-mail para %(email)s com um link para a recuperação de sua "
 "senha. Use este link para criar uma senha nova."
 
 #: .\chardata\templates\chardata\shared_builds.html:9
@@ -7020,6 +7025,10 @@ msgstr "Salvo"
 #: .\chardata\templates\chardata\workshop.html:116
 msgid "Could not save"
 msgstr "Não foi possível salvar"
+
+#: .\chardata\templates\chardata\workshop.html
+msgid "Removed: {name}"
+msgstr "Removido: {name}"
 
 #: chardata/templates/chardata/workshop.html
 msgid "Not saved: {names}"
@@ -8648,6 +8657,18 @@ msgid "Difference"
 msgstr "Diferença"
 
 #: chardata/templates/chardata/solution.html
+msgid "The search finished, but it counted weapon and critical hits as read on a first set, while the build score reads the weapon hits on this one. Another set may score a little higher."
+msgstr "A busca terminou, mas contou os golpes da arma e os golpes críticos medidos em um primeiro set, enquanto a pontuação do conjunto mede os golpes da arma neste. Outro set pode pontuar um pouco mais."
+
+#: chardata/templates/chardata/solution.html
+msgid "The search finished under the limits of the safeguard. A set going past them may score higher."
+msgstr "A busca terminou dentro dos limites da margem de segurança. Um set que os ultrapasse pode pontuar mais."
+
+#: chardata/templates/chardata/solution.html
+msgid "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now."
+msgstr "O conjunto ou os itens do jogo mudaram desde esta busca. Crie um set novo para saber se outro pontua mais agora."
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr "Este set foi escolhido para lutar contra um monstro específico. Só pelos seus critérios, outro set pode ser melhor."
 
@@ -9665,6 +9686,22 @@ msgstr "no fim do turno do lançador, e apenas se o alvo estiver alinhado com el
 #: chardata/spells_view.py
 msgid "when the glyph-aura triggers, on a later turn"
 msgstr "quando o glifo-aura é acionado, em um turno posterior"
+
+#: chardata/spells_view.py
+msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the allies around it"
+msgstr "apenas se lançado em um Fogo-Fátuo do lançador, e apenas nos aliados ao redor dele"
+
+#: chardata/spells_view.py
+msgid "only while the caster is in the state the spell names, in place of its plain hit"
+msgstr "apenas enquanto o lançador estiver no estado que o feitiço nomeia, no lugar do seu golpe simples"
+
+#: chardata/spells_view.py
+msgid "only when cast on an enemy in the state the spell names, and only on the other enemies in that state"
+msgstr "apenas se for lançado em um inimigo no estado que o feitiço nomeia, e apenas nos outros inimigos nesse estado"
+
+#: chardata/spells_view.py
+msgid "only each time the target suffers poison damage while the spell's effect lasts"
+msgstr "apenas sempre que o alvo sofrer dano de veneno enquanto durar o efeito do feitiço"
 
 #: chardata/spells_view.py
 msgid "only on a target in the state the spell names, in place of its plain hit"
@@ -11765,6 +11802,9 @@ msgstr "Não contado, as cartas na mão são aleatórias: %(spells)s."
 
 msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
 msgstr "Não contado, os PA que um feitiço devolve quando também atinge o Toelho ou o Frasco Alquímico."
+
+msgid "Not counted, the AP a spell gives back when it also hits the Coney."
+msgstr "Não contado, os PA que um feitiço devolve quando também atinge o Toelho."
 
 msgid "Not counted, the AP a spell gives when it makes a Telefrag."
 msgstr "Não contado, os PA que um feitiço dá quando faz um Telefrag."

@@ -1728,8 +1728,8 @@ msgstr ""
 #: .\chardata\templates\chardata\403.html:21
 #, python-format
 msgid ""
-"If someone sent you this link, have them send you the 'Share' link at the "
-"bottom of their Outfit Suggestion page instead. If that is not the case and "
+"If someone sent you this link, have them send you the link from 'Get link to "
+"share' at the bottom of their Outfit Suggestion page instead. If that is not the case and "
 "this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</"
 "a>."
 msgstr ""
@@ -4098,6 +4098,11 @@ msgstr ""
 msgid "You need to login before you can load a build."
 msgstr ""
 
+#: .\chardata\templates\chardata\load_projects.html
+#, python-format
+msgid "Deleted: %(names)s"
+msgstr ""
+
 #: .\chardata\templates\chardata\load_projects.html:97
 msgid "Are you sure you want to delete?"
 msgstr ""
@@ -6447,6 +6452,10 @@ msgstr ""
 msgid "Could not save"
 msgstr ""
 
+#: .\chardata\templates\chardata\workshop.html
+msgid "Removed: {name}"
+msgstr ""
+
 #: chardata/templates/chardata/workshop.html
 msgid "Not saved: {names}"
 msgstr ""
@@ -7793,6 +7802,18 @@ msgid "Difference"
 msgstr ""
 
 #: chardata/templates/chardata/solution.html
+msgid "The search finished, but it counted weapon and critical hits as read on a first set, while the build score reads the weapon hits on this one. Another set may score a little higher."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
+msgid "The search finished under the limits of the safeguard. A set going past them may score higher."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
+msgid "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr ""
 
@@ -8714,6 +8735,22 @@ msgstr "at the end of the caster's turn, and only if the target is in line with 
 #: chardata/spells_view.py
 msgid "when the glyph-aura triggers, on a later turn"
 msgstr "when the glyph-aura triggers, on a later turn"
+
+#: chardata/spells_view.py
+msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the allies around it"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "only while the caster is in the state the spell names, in place of its plain hit"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "only when cast on an enemy in the state the spell names, and only on the other enemies in that state"
+msgstr ""
+
+#: chardata/spells_view.py
+msgid "only each time the target suffers poison damage while the spell's effect lasts"
+msgstr ""
 
 #: chardata/spells_view.py
 msgid "only on a target in the state the spell names, in place of its plain hit"
@@ -10804,6 +10841,9 @@ msgid "Not counted, the cards in hand are random: %(spells)s."
 msgstr ""
 
 msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
+msgstr ""
+
+msgid "Not counted, the AP a spell gives back when it also hits the Coney."
 msgstr ""
 
 msgid "Not counted, the AP a spell gives when it makes a Telefrag."

@@ -693,11 +693,10 @@ class HubLanguagePrefixTest(TestCase):
         self.assertIn('/es/encyclopedia/', html)
 
     def test_an_entity_url_never_takes_a_prefix(self):
-        # Entities carry their language in the slug
-        self.assertEqual(
-            self.client.get(
-                '/es/encyclopedia/item/equipment/44-espada-de-maderucha/'
-            ).status_code, 404)
+        # Entities carry their language in the slug, a typed prefix is moved off
+        answer = self.client.get('/es/encyclopedia/item/equipment/44-espada-de-maderucha/')
+        self.assertEqual(301, answer.status_code)
+        self.assertEqual('/encyclopedia/item/equipment/44-espada-de-maderucha/', answer['Location'])
 
 
 class VersionAndLanguageMatrixTest(TestCase):

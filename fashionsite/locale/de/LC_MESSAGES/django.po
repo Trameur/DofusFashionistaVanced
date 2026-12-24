@@ -1780,13 +1780,14 @@ msgstr ""
 #: .\chardata\templates\chardata\403.html:21
 #, python-format
 msgid ""
-"If someone sent you this link, have them send you the 'Share' link at the "
-"bottom of their Outfit Suggestion page instead. If that is not the case and "
+"If someone sent you this link, have them send you the link from 'Get link to "
+"share' at the bottom of their Outfit Suggestion page instead. If that is not the case and "
 "this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</"
 "a>."
 msgstr ""
-"Wenn dir jemand diesen Link gesendet hat, bitte ihn stattdessen, dir den "
-"„Teilen“-Link unten auf der Outfit-Vorschlagsseite zu senden. Sollte dies "
+"Wenn dir jemand diesen Link gesendet hat, bitte die Person stattdessen um den "
+"Link, den sie unten auf ihrer Outfit-Vorschlagsseite über „Hol dir den Link zum "
+"Teilen“ bekommt. Sollte dies "
 "nicht der Fall sein und dies immer wieder passieren, kannst du uns <a "
 "href=\"%(contact_url)s\">hier</a> kontaktieren."
 
@@ -4463,6 +4464,11 @@ msgstr ""
 msgid "You need to login before you can load a build."
 msgstr "Du musst dich anmelden, bevor du einen Build laden kannst."
 
+#: .\chardata\templates\chardata\load_projects.html
+#, python-format
+msgid "Deleted: %(names)s"
+msgstr "Gelöscht: %(names)s"
+
 #: .\chardata\templates\chardata\load_projects.html:97
 msgid "Are you sure you want to delete?"
 msgstr "Möchtest du wirklich löschen?"
@@ -7098,6 +7104,10 @@ msgstr "Gespeichert"
 msgid "Could not save"
 msgstr "Speichern fehlgeschlagen"
 
+#: .\chardata\templates\chardata\workshop.html
+msgid "Removed: {name}"
+msgstr "Entfernt: {name}"
+
 #: chardata/templates/chardata/workshop.html
 msgid "Not saved: {names}"
 msgstr "Nicht gespeichert: {names}"
@@ -8725,6 +8735,18 @@ msgid "Difference"
 msgstr "Unterschied"
 
 #: chardata/templates/chardata/solution.html
+msgid "The search finished, but it counted weapon and critical hits as read on a first set, while the build score reads the weapon hits on this one. Another set may score a little higher."
+msgstr "Die Suche wurde abgeschlossen, hat aber Waffentreffer und kritische Treffer so gezählt, wie sie an einem ersten Set gemessen wurden; die Build-Wertung misst die Waffentreffer an diesem hier. Ein anderes Set kann etwas besser abschneiden."
+
+#: chardata/templates/chardata/solution.html
+msgid "The search finished under the limits of the safeguard. A set going past them may score higher."
+msgstr "Die Suche wurde innerhalb der Grenzen der Sicherheitsmarge abgeschlossen. Ein Set, das sie überschreitet, kann besser abschneiden."
+
+#: chardata/templates/chardata/solution.html
+msgid "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now."
+msgstr "Der Build oder die Gegenstände des Spiels haben sich seit dieser Suche geändert. Stelle ein neues Set zusammen, um zu erfahren, ob ein anderes jetzt besser abschneidet."
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr "Dieses Set wurde für den Kampf gegen ein bestimmtes Monster gewählt. Allein nach deinen Kriterien kann ein anderes Set besser sein."
 
@@ -8857,7 +8879,7 @@ msgstr "Es wurden nur die ersten %(n)s Zeilen gelesen."
 
 #: .\chardata\templates\chardata\text_build.html:6
 msgid "No item in that text matched our catalogue for this version. Check the game version at the top, and that the item names are on their own lines."
-msgstr "Kein Item aus diesem Text passt zu unserem Katalog für diese Version. Prüfe die Spielversion oben und ob die Item-Namen jeweils in einer eigenen Zeile stehen."
+msgstr "Kein Gegenstand aus diesem Text passt zu unserem Katalog für diese Version. Prüfe die Spielversion oben und ob die Gegenstandsnamen jeweils in einer eigenen Zeile stehen."
 
 #: .\chardata\text_build_view.py:745
 msgid "This looks like an Ankama gift code, not a build. Gift codes are redeemed on your Ankama account, not here."
@@ -8879,7 +8901,7 @@ msgstr "außerhalb von %(low)s bis %(high)s, bitte prüfen"
 
 #: .\chardata\templates\chardata\text_build.html:78
 msgid "These rolls were left out, because the item does not carry that stat:"
-msgstr "Diese Werte wurden ausgelassen, weil das Item diesen Wert nicht trägt:"
+msgstr "Diese Werte wurden ausgelassen, weil der Gegenstand diesen Wert nicht trägt:"
 
 #: chardata/templates/chardata/text_build.html
 msgid "These rolls are too large, the pieces keep their normal ones:"
@@ -8891,7 +8913,7 @@ msgstr "%(n)s mit Schriftrollen"
 
 #: .\chardata\text_build_view.py:100
 msgid "This build comes from %(source)s and you are on %(here)s. The same name can be a different item in each game, so nothing was read."
-msgstr "Dieser Build stammt aus %(source)s und du bist auf %(here)s. Derselbe Name kann in jedem Spiel ein anderes Item sein, daher wurde nichts gelesen."
+msgstr "Dieser Build stammt aus %(source)s und du bist auf %(here)s. Derselbe Name kann in jedem Spiel ein anderer Gegenstand sein, daher wurde nichts gelesen."
 
 #: .\chardata\text_build_view.py:100
 msgid "Open the %(version)s import"
@@ -9745,6 +9767,22 @@ msgid "when the glyph-aura triggers, on a later turn"
 msgstr "wenn die Glyphenaura auslöst, in einer späteren Runde"
 
 #: chardata/spells_view.py
+msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the allies around it"
+msgstr "nur wenn der Zauber auf ein Irrlicht des Zaubernden gewirkt wird, und nur bei den Verbündeten um das Irrlicht herum"
+
+#: chardata/spells_view.py
+msgid "only while the caster is in the state the spell names, in place of its plain hit"
+msgstr "nur solange der Zaubernde in dem Zustand ist, den der Zauber nennt, anstelle seines einfachen Treffers"
+
+#: chardata/spells_view.py
+msgid "only when cast on an enemy in the state the spell names, and only on the other enemies in that state"
+msgstr "nur wenn er auf einen Gegner in dem Zustand gewirkt wird, den der Zauber nennt, und nur auf die anderen Gegner in diesem Zustand"
+
+#: chardata/spells_view.py
+msgid "only each time the target suffers poison damage while the spell's effect lasts"
+msgstr "nur jedes Mal, wenn das Ziel Giftschaden erleidet, solange die Wirkung des Zaubers anhält"
+
+#: chardata/spells_view.py
 msgid "only on a target in the state the spell names, in place of its plain hit"
 msgstr "nur auf einem Ziel in dem Zustand, den der Zauber nennt, anstelle seines einfachen Treffers"
 
@@ -9999,7 +10037,7 @@ msgstr "Dieses Teil kann diese Rune in diesem Spiel nicht tragen: Die Rune wird 
 
 #: chardata/fashionista_build.py
 msgid "This piece cannot carry this exo in this game: the exo is left out."
-msgstr "Dieses Teil kann diesen Exo in diesem Spiel nicht tragen: Der Exo wird weggelassen."
+msgstr "Dieses Teil kann dieses Exo in diesem Spiel nicht tragen: Das Exo wird weggelassen."
 
 #: chardata/fashionista_build.py
 msgid "This game has no TemporiX mode: the field is ignored."
@@ -10122,7 +10160,7 @@ msgstr "die sechs Farben der Vorschau und die Plätze, die sie weglässt."
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:"
-msgstr "Ein Teil kann auch die Ankama-ID seiner Transzendenzrune, seine Drachenrune und seinen AP-, BP- oder Reichweiten-Exo tragen:"
+msgstr "Ein Teil kann auch die Ankama-ID seiner Transzendenzrune, seine Drachenrune und sein AP-, BP- oder Reichweiten-Exo tragen:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."
@@ -11843,6 +11881,9 @@ msgstr "Nicht mitgerechnet, die Karten auf der Hand sind zufällig: %(spells)s."
 
 msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
 msgstr "Nicht mitgerechnet, die AP, die ein Zauber zurückgibt, wenn er auch das Häschen oder die Alchemistische Phiole trifft."
+
+msgid "Not counted, the AP a spell gives back when it also hits the Coney."
+msgstr "Nicht mitgerechnet, die AP, die ein Zauber zurückgibt, wenn er auch das Häschen trifft."
 
 msgid "Not counted, the AP a spell gives when it makes a Telefrag."
 msgstr "Nicht mitgerechnet, die AP, die ein Zauber gibt, wenn er einen Telefrag erzeugt."

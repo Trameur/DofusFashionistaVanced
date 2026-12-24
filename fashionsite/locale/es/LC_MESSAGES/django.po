@@ -1773,8 +1773,8 @@ msgstr ""
 #: .\chardata\templates\chardata\403.html:21
 #, python-format
 msgid ""
-"If someone sent you this link, have them send you the 'Share' link at the "
-"bottom of their Outfit Suggestion page instead. If that is not the case and "
+"If someone sent you this link, have them send you the link from 'Get link to "
+"share' at the bottom of their Outfit Suggestion page instead. If that is not the case and "
 "this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</"
 "a>."
 msgstr "Si alguien te envió este enlace, pídele que te envíe el enlace de 'Compartir' en la parte inferior de la página Equipamiento Sugerido. Si ese no es el caso y esto continúa ocurriendo, puedes contactarnos <a href=\"%(contact_url)s\">aquí</a>."
@@ -4419,6 +4419,11 @@ msgstr ""
 msgid "You need to login before you can load a build."
 msgstr "Necesitas iniciar sesión antes de poder cargar un build."
 
+#: .\chardata\templates\chardata\load_projects.html
+#, python-format
+msgid "Deleted: %(names)s"
+msgstr "Eliminado: %(names)s"
+
 #: .\chardata\templates\chardata\load_projects.html:97
 msgid "Are you sure you want to delete?"
 msgstr "¿Estás seguro(a) de querer eliminarlo?"
@@ -7041,6 +7046,10 @@ msgstr "Guardado"
 msgid "Could not save"
 msgstr "No se pudo guardar"
 
+#: .\chardata\templates\chardata\workshop.html
+msgid "Removed: {name}"
+msgstr "Quitado: {name}"
+
 #: chardata/templates/chardata/workshop.html
 msgid "Not saved: {names}"
 msgstr "Sin guardar: {names}"
@@ -8666,6 +8675,18 @@ msgid "Difference"
 msgstr "Diferencia"
 
 #: chardata/templates/chardata/solution.html
+msgid "The search finished, but it counted weapon and critical hits as read on a first set, while the build score reads the weapon hits on this one. Another set may score a little higher."
+msgstr "La búsqueda terminó, pero contó los golpes del arma y los golpes críticos medidos en un primer set, mientras que la puntuación del build mide los golpes del arma en este. Otro set puede puntuar un poco más."
+
+#: chardata/templates/chardata/solution.html
+msgid "The search finished under the limits of the safeguard. A set going past them may score higher."
+msgstr "La búsqueda terminó dentro de los límites del margen de seguridad. Un set que los supere puede puntuar más."
+
+#: chardata/templates/chardata/solution.html
+msgid "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now."
+msgstr "El build o los objetos del juego han cambiado desde esta búsqueda. Confecciona un nuevo set para saber si otro puntúa más ahora."
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr "Este set se eligió para combatir contra un monstruo concreto. Solo según tus criterios, otro set puede ser mejor."
 
@@ -9683,6 +9704,22 @@ msgstr "al final del turno del lanzador, y solo si el objetivo está alineado co
 #: chardata/spells_view.py
 msgid "when the glyph-aura triggers, on a later turn"
 msgstr "cuando el glifo-aura se activa, en un turno posterior"
+
+#: chardata/spells_view.py
+msgid "only when cast on one of the caster's Will-o'-the-Wisps, and only on the allies around it"
+msgstr "solo si se lanza sobre un fuego fatuo del lanzador, y solo en los aliados a su alrededor"
+
+#: chardata/spells_view.py
+msgid "only while the caster is in the state the spell names, in place of its plain hit"
+msgstr "solo mientras el lanzador está en el estado que el hechizo nombra, en lugar de su golpe simple"
+
+#: chardata/spells_view.py
+msgid "only when cast on an enemy in the state the spell names, and only on the other enemies in that state"
+msgstr "solo si se lanza sobre un enemigo en el estado que el hechizo nombra, y solo sobre los demás enemigos en ese estado"
+
+#: chardata/spells_view.py
+msgid "only each time the target suffers poison damage while the spell's effect lasts"
+msgstr "solo cada vez que el objetivo sufre daños de veneno mientras dura el efecto del hechizo"
 
 #: chardata/spells_view.py
 msgid "only on a target in the state the spell names, in place of its plain hit"
@@ -11783,6 +11820,9 @@ msgstr "No contado, las cartas de la mano son aleatorias: %(spells)s."
 
 msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
 msgstr "No contado, los PA que un hechizo devuelve cuando también alcanza al Cunejo o al Frasco alquímico."
+
+msgid "Not counted, the AP a spell gives back when it also hits the Coney."
+msgstr "No contado, los PA que un hechizo devuelve cuando también alcanza al Cunejo."
 
 msgid "Not counted, the AP a spell gives when it makes a Telefrag."
 msgstr "No contado, los PA que un hechizo da cuando hace un Telefrag."

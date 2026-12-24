@@ -235,11 +235,15 @@ msgstr ""
 msgid "You need to be a higher level to equip this Dofus"
 msgstr ""
 
+#: chardata/static/chardata/solution_popup.js
+msgid "Item name"
+msgstr ""
+
 #: chardata/static/chardata/solution_popup.js:106
 #: chardata/static/chardata/solution_popup.js:122
 #: staticfiles/chardata/solution_popup.js:106
 #: staticfiles/chardata/solution_popup.js:122
-msgid "Removing "
+msgid "Replacing "
 msgstr ""
 
 #: chardata/static/chardata/solution_popup.js:108
@@ -769,6 +773,11 @@ msgid "Your last choice changed %(count)s characteristic: %(names)s."
 msgid_plural "Your last choice changed %(count)s characteristics: %(names)s."
 msgstr[0] ""
 msgstr[1] ""
+
+#: chardata/static/chardata/setup.js
+#, javascript-format
+msgid "The minimums the site had written now follow your last choice: %(values)s."
+msgstr ""
 
 #: chardata/static/chardata/setup.js
 #, javascript-format

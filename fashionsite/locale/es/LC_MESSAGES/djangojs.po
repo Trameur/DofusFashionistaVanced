@@ -280,10 +280,14 @@ msgstr "Suerte"
 msgid "Agility"
 msgstr "Agilidad"
 
+#: chardata/static/chardata/solution_popup.js
+msgid "Item name"
+msgstr "Nombre del objeto"
+
 #: .\chardata\static\chardata\solution_popup.js:131
 #: .\chardata\static\chardata\solution_popup.js:213
-msgid "Removing "
-msgstr "Quitando "
+msgid "Replacing "
+msgstr "Reemplazar "
 
 #: .\chardata\static\chardata\solution_popup.js:133
 #: .\chardata\static\chardata\solution_popup.js:215
@@ -755,6 +759,11 @@ msgid "Your last choice changed %(count)s characteristic: %(names)s."
 msgid_plural "Your last choice changed %(count)s characteristics: %(names)s."
 msgstr[0] "Tu última elección ha cambiado %(count)s característica: %(names)s."
 msgstr[1] "Tu última elección ha cambiado %(count)s características: %(names)s."
+
+#: chardata/static/chardata/setup.js
+#, javascript-format
+msgid "The minimums the site had written now follow your last choice: %(values)s."
+msgstr "Los mínimos que había escrito el sitio siguen ahora tu última elección: %(values)s."
 
 #: chardata/static/chardata/setup.js
 #, javascript-format
