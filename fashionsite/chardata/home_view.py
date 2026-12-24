@@ -26,7 +26,7 @@ from chardata.character_look import CLASS_TO_BREED
 from chardata.create_project_view import (has_too_many_projects, is_anon_cant_create,
                                           wants_to_publish)
 from chardata.encoded_char_id import decode_char_id, encode_char_id
-from chardata.models import Char
+from chardata.models import CHAR_BLOBS, BuildVote, Char
 from chardata.presets import DEFAULT_STYLE, ELEMENT_BOXES, NO_ELEMENT, NO_ELEMENT_LABEL, play_styles
 from chardata.public_name import shown_names
 from chardata.setup_preview import MAX_LEVEL
@@ -37,8 +37,9 @@ from chardata.views import user_has_projects
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db.models import Case, Count, F, IntegerField, Q, Value, When
-from django.db.models.functions import Least
+from django.db.models import (Case, Count, F, IntegerField, OuterRef, Q, Subquery, Sum,
+                              Value, When)
+from django.db.models.functions import Coalesce, Least
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils import translation
@@ -63,7 +64,7 @@ _CLASS_AVATAR_DIRS = {'Bellaphone', 'Cra', 'Ecaflip', 'Eliotrope', 'Eniripsa', '
 def _featured_avatar(char):
     cls = char.char_class or ''
     if cls not in _CLASS_AVATAR_DIRS:
-        return static('chardata/QuestionMark-lighttheme.png')
+        return static('chardata/QuestionMark-missing.png')
     idx = 1 + (int(char.id or 0) % 6)
     return static('chardata/designs/wizard/%s/myWizard%s%d.png' % (cls, cls, idx))
 
@@ -175,27 +176,24 @@ def _score_featured_builds(game_version):
     if window is not None:
         in_previous |= Q(solved_version='', stuff_time__gte=window[0],
                          stuff_time__lt=window[1])
-    ranked = (shared
-              .filter(in_current | in_previous)
-              .annotate(
-                  like_count=Count(Case(When(buildvote__vote_type='like', then=1),
-                                        output_field=IntegerField())),
-                  favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
-                                            output_field=IntegerField())),
-              )
-              .annotate(
-                  tier=Case(When(in_current, then=Value(1)),
-                            default=Value(0), output_field=IntegerField()),
-                  score=(F('like_count') * 3 + F('favorite_count') * 5
-                         + Least(F('view_count'), Value(50))),
-              )
-              .select_related('owner')
-              .only('id', 'name', 'char_name', 'char_class', 'level',
-                    'game_version', 'view_count', 'solved_version', 'solved_time',
-                    'stuff_time', 'owner', 'owner__username')
-              .order_by('-tier', '-score', F('solved_time').desc(nulls_last=True),
-                        '-id'))
-    builds = list(ranked[:FEATURED_BUILDS_COUNT])
+    candidates = shared.filter(in_current | in_previous)
+    votes = (BuildVote.objects.filter(build=OuterRef('pk')).order_by().values('build')
+             .annotate(points=Sum(Case(When(vote_type='like', then=3),
+                                       When(vote_type='favorite', then=5), default=0)))
+             .values('points'))
+    ids = list(candidates
+               .annotate(tier=Case(When(in_current, then=Value(1)),
+                                   default=Value(0), output_field=IntegerField()),
+                         score=(Coalesce(Subquery(votes), 0)
+                                + Least(F('view_count'), Value(50))))
+               .order_by('-tier', '-score', F('solved_time').desc(nulls_last=True), '-id')
+               .values_list('id', flat=True)[:FEATURED_BUILDS_COUNT])
+    builds = sorted(Char.objects.filter(id__in=ids)
+                    .select_related('owner').defer(*CHAR_BLOBS)
+                    .annotate(like_count=Count(Case(When(buildvote__vote_type='like', then=1))),
+                              favorite_count=Count(Case(
+                                  When(buildvote__vote_type='favorite', then=1)))),
+                    key=lambda b: ids.index(b.id))
     names = shown_names({b.owner for b in builds if b.owner})
 
     featured = []

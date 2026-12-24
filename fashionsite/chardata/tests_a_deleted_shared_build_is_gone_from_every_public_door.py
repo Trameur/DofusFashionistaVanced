@@ -8,9 +8,11 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
 
+from chardata.char_blobs import read_char_blob
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import Char, UserFollow
 from fashionistapulp.modelresult import ModelResultMinimal
+from fashionistapulp.structure import get_structure
 
 A_READER = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
             '(KHTML, like Gecko) Chrome/126.0 Safari/537.36')
@@ -26,6 +28,14 @@ def _a_build(owner, name, shared=True, deleted=False):
         options=b'', inclusions=b'', exclusions=b'',
         minimal_solution=pickle.dumps(ModelResultMinimal({}, input_, {})),
         owner=owner, link_shared=shared, deleted=deleted, game_version='dofus3')
+
+
+def wear_a_hat(char):
+    hat = next(item for item in get_structure('dofus3').types[200]['Hat'] if not item.removed)
+    worn = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    worn.item_per_slot = {'hat': hat.id}
+    char.minimal_solution = pickle.dumps(worn)
+    char.save()
 
 
 class _Doors(TestCase):
@@ -163,9 +173,11 @@ class TheDoorsThatAlreadyRefuseADeletedBuildStillDoTests(_Doors):
             404, self.client.get('/api/v1/shared-builds/%s/' % self.gone_code).status_code)
 
     def test_the_api_export_does_not_know_it(self):
-        self.assertEqual(
-            404, self.client.get(
-                '/api/v1/shared-builds/%s/fashionista-build/' % self.gone_code).status_code)
+        for char, code, status in ((self.live, self.live_code, 200),
+                                   (self.gone, self.gone_code, 404)):
+            wear_a_hat(char)
+            self.assertEqual(status, self.client.get(
+                '/api/v1/shared-builds/%s/fashionista-build/' % code).status_code)
 
     def test_the_api_list_does_not_hold_it(self):
         body = self.client.get('/api/v1/shared-builds/').content.decode('utf-8')

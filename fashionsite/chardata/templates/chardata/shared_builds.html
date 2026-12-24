@@ -271,7 +271,7 @@
 
                     {% if build.preview_items %}
                     <div class="build-preview-items">
-                        {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+                        {% static "chardata/QuestionMark-missing.png" as fallback_img %}
                         {# Width and height keep the page steady while the thumbnails load #}
                         {% for item in build.preview_items %}
                         <div class="build-preview-item" title="{{ item.name }}">

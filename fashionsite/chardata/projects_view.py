@@ -33,6 +33,7 @@ from chardata.create_project_view import project_cap_reached
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.guest_replace import guest_replace_asked
+from chardata.just_deleted import builds_just_deleted, forget_deleted, remember_deleted
 from chardata.models import CharBaseStats, Char
 from chardata.rate_limit import hits, note_hit
 from chardata.solution_view import shared_build_path
@@ -57,14 +58,31 @@ def delete_projects(request):
         return HttpResponseText('error')
     if not isinstance(projects, list):
         return HttpResponseText('error')
+    deleted = []
     for proj_id in dict.fromkeys(safe_int(project) for project in projects):
         char = get_char_or_raise(request, proj_id)
         char.deleted = True
         char.save()
         forget_anon_char(request, char.pk)
         forget_cards([char.pk])
+        deleted.append(char.pk)
+        remember_deleted(request, deleted)
     return HttpResponseText('ok')
-        
+
+
+@require_POST
+def restore_projects(request):
+    for char in builds_just_deleted(request):
+        if project_cap_reached(request.user, char.game_version):
+            return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'too_many'))
+        char.deleted = False
+        char.save()
+        if request.user.is_anonymous:
+            remember_anon_char(request, char)
+    forget_deleted(request)
+    return HttpResponseRedirect(version_reverse(request, 'load_projects'))
+
+
 @require_POST
 def duplicate_project(request):
     if request.user is None or request.user.is_anonymous:

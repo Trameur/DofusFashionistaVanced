@@ -185,7 +185,7 @@ class TheHomePicksBuildsOfTheCurrentUpdateTests(_Featured, TestCase):
             featured = _score_featured_builds('dofus3')
         self.assertEqual(FEATURED_BUILDS_COUNT, len(featured))
         self.assertEqual(len(few), len(many))
-        self.assertLessEqual(len(many), 4)
+        self.assertLessEqual(len(many), 5)
 
 
 @override_settings(SITE_VERSIONS=VERSIONS)

@@ -50,3 +50,8 @@ class TheSharedBuildsApiVotesTests(TestCase):
     def test_a_page_past_the_end_is_empty_and_keeps_the_total(self):
         page, _queries = self._page(page=50)
         self.assertEqual(([], 3), (page['results'], page['total']))
+
+    def test_the_list_reads_no_stored_set(self):
+        _page, queries = self._page()
+        self.assertEqual([], [sql for sql in queries
+                              if 'minimal_solution' in sql.partition(' FROM ')[0]])

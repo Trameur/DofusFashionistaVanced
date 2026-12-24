@@ -15,7 +15,7 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.conf import settings
-from django.db.models import Q, Count, Case, When, IntegerField, F
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.core.cache import cache
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -37,6 +37,7 @@ from chardata.models import BuildComment, BuildTag, BuildVote, Char
 from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
+from chardata.proof import shown_proof
 from chardata.solution import gap_percent
 from chardata.url_language import SITE_URL, split_language_prefix
 from chardata.util import set_response, version_reverse
@@ -92,7 +93,7 @@ def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0):
     modified_marker = 'none'
     if modified_time is not None:
         modified_marker = str(int(modified_time.timestamp() * 1000000))
-    return 'shared-build-meta-v4-%s-%s-%s-%s-%s' % (
+    return 'shared-build-meta-v5-%s-%s-%s-%s-%s' % (
         pk, game_version or 'dofus3', modified_marker, gender or 0,
         get_supported_language())
 
@@ -208,8 +209,7 @@ def _open_build(char, card=True):
             return meta
 
         item_per_slot = getattr(minimal_solution, 'item_per_slot', {}) or {}
-        meta['solver_proven'] = getattr(minimal_solution, 'proven', None)
-        meta['solver_tolerance'] = getattr(minimal_solution, 'tolerance', None)
+        meta['solver_proven'], meta['solver_tolerance'] = shown_proof(char, minimal_solution)
         solved_input = getattr(minimal_solution, 'input', None) or {}
         # TemporiX builds go past 12 AP and 6 MP
         solved_options = solved_input.get('options') or {}
@@ -350,6 +350,49 @@ def indexable_level_pages(game_version):
                   for char_class in class_build_counts(game_version)
                   if char_class in LOCALIZED_CHARACTER_CLASSES
                   for level_range, _count in level_range_counts(game_version, char_class))
+
+
+def count_votes(chars):
+    """Set like_count and favorite_count on each of these builds."""
+    counts = {}
+    if chars:
+        for row in (BuildVote.objects.filter(build_id__in=[char.id for char in chars])
+                    .values('build_id', 'vote_type').annotate(cnt=Count('id'))):
+            counts[(row['build_id'], row['vote_type'])] = row['cnt']
+    for char in chars:
+        char.like_count = counts.get((char.id, 'like'), 0)
+        char.favorite_count = counts.get((char.id, 'favorite'), 0)
+
+
+_VOTE_ORDERS = {'likes': 'like', 'favorites': 'favorite'}
+
+
+class MostVotedFirst:
+    """The ids of builds for a paginator, most voted first, then the others in their own order.
+
+    The voted ones are ranked from their votes, so the votes are never joined to a whole gallery.
+    """
+
+    def __init__(self, builds, vote_type):
+        self._builds = builds
+        votes = BuildVote.objects.filter(vote_type=vote_type)
+        self._voted = (votes.filter(build__in=builds.order_by().values('id'))
+                       .values('build_id').annotate(votes=Count('id'))
+                       .order_by('-votes', '-build__modified_time', '-build_id'))
+        self._others = (builds.filter(~Exists(votes.filter(build=OuterRef('pk'))))
+                        .values_list('id', flat=True))
+
+    def count(self):
+        return self._builds.count()
+
+    def __getitem__(self, part):
+        ids = [row['build_id'] for row in self._voted[part]]
+        missing = part.stop - part.start - len(ids)
+        if missing:
+            voted = part.start + len(ids) if ids else self._voted.count()
+            start = max(part.start - voted, 0)
+            ids += self._others[start:start + missing]
+        return ids
 
 
 def slug_for_class(char_class):
@@ -501,20 +544,8 @@ def _gallery(request, forced_class=None, forced_levels=None):
         if request.GET.get(f'check_{aspect}'):
             selected_aspects.append(aspect)
     
-    # Annotate vote counts only when the ordering needs them: expensive JOIN.
-    needs_vote_annotation = order_by in ('likes', 'favorites') or (
-        request.user.is_authenticated and (show_liked or show_favorited)
-    )
+    builds = _shared_chars(game_version)
 
-    shared = _shared_chars(game_version)
-    if needs_vote_annotation:
-        builds = shared.select_related('owner').annotate(
-            like_count=Count(Case(When(buildvote__vote_type='like', then=1), output_field=IntegerField())),
-            favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1), output_field=IntegerField()))
-        )
-    else:
-        builds = shared.select_related('owner')
-    
     # Apply filters
     if char_class:
         builds = builds.filter(char_class=char_class)
@@ -605,10 +636,8 @@ def _gallery(request, forced_class=None, forced_levels=None):
             F('modified_time').desc(nulls_last=True),
             '-id'
         )
-    elif order_by == 'likes' and needs_vote_annotation:
-        builds = builds.order_by('-like_count', '-modified_time')
-    elif order_by == 'favorites' and needs_vote_annotation:
-        builds = builds.order_by('-favorite_count', '-modified_time')
+    elif order_by in _VOTE_ORDERS:
+        builds = builds.order_by('-modified_time', '-created_time', '-id')
     else:
         builds = builds.order_by('-view_count', '-modified_time')
 
@@ -626,9 +655,16 @@ def _gallery(request, forced_class=None, forced_levels=None):
                         or temporix_filter == 'only' and not temporix
                         or temporix_filter == 'hide' and temporix)
 
+        rows = builds.values_list('id', 'modified_time', 'gender')
+        if order_by in _VOTE_ORDERS:
+            votes = dict(BuildVote.objects.filter(vote_type=_VOTE_ORDERS[order_by])
+                         .values_list('build_id').annotate(Count('id')))
+            rows = sorted(rows, key=lambda row: -votes.get(row[0], 0))
         listed, complete = gallery_filters.kept_ids(
-            builds.values_list('id', 'modified_time', 'gender'), game_version, keeps,
+            rows, game_version, keeps,
             _invalid_and_temporix, page_number, SHARED_BUILDS_PAGE_SIZE)
+    elif order_by in _VOTE_ORDERS:
+        listed = MostVotedFirst(builds, _VOTE_ORDERS[order_by])
     else:
         listed = builds.values_list('id', flat=True)
     paginator = Paginator(listed, SHARED_BUILDS_PAGE_SIZE)
@@ -642,22 +678,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
     page_chars = _fetch_page_chars(list(builds_page.object_list))
     meta_by_id = {char.id: _get_shared_build_meta(char) for char in page_chars}
 
-    # Bulk-fetch vote counts, the re-fetched rows lost the annotations
-    if page_chars:
-        page_char_ids = [char.id for char in page_chars]
-        vote_rows = BuildVote.objects.filter(
-            build_id__in=page_char_ids
-        ).values('build_id', 'vote_type').annotate(cnt=Count('build_id'))
-        like_counts = {}
-        favorite_counts = {}
-        for row in vote_rows:
-            if row['vote_type'] == 'like':
-                like_counts[row['build_id']] = row['cnt']
-            elif row['vote_type'] == 'favorite':
-                favorite_counts[row['build_id']] = row['cnt']
-        for char in page_chars:
-            char.like_count = like_counts.get(char.id, 0)
-            char.favorite_count = favorite_counts.get(char.id, 0)
+    count_votes(page_chars)
 
     owner_ids = [char.owner_id for char in page_chars if char.owner_id]
     names = shown_names({char.owner for char in page_chars if char.owner})

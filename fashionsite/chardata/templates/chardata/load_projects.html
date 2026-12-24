@@ -24,6 +24,12 @@
         {% blocktrans with version=target_name %} You already have a build on {{ version }}, and you can find it <a href="{{load_proj_link}}">here</a>. <a href="{{login_link}}">Log in</a> to keep several builds per version. {% endblocktrans %}
     </p>
     {% endif %}
+    {% if just_deleted %}
+    <form method="post" action="{% game_url 'restore_projects' %}" class="text" id="undo-delete" role="status" align="center">{% csrf_token %}
+        {% blocktrans with names=just_deleted|join:", "|truncatechars:120 %}Deleted: {{ names }}{% endblocktrans %}
+        <button type="submit" class="button-thin" style="margin-left:8px; min-height:44px;">{% trans "Undo" %}</button>
+    </form>
+    {% endif %}
     {% for version in unlisted_builds %}
     <p class='text unlisted-builds' align="center"><a href="{{ version.url }}">{% blocktrans with game=version.name %}Your builds on {{ game }}{% endblocktrans %}</a></p>
     {% endfor %}
@@ -159,6 +165,7 @@ function deleteProj() {
     $.post("{% game_url 'delete_projects' %}",
            {projects: JSON.stringify(checkboxesList)},
            function (data) {
+                history.scrollRestoration = 'manual';
                 location.reload();
            }).fail(sayNotSaved);
 }

@@ -12,14 +12,15 @@ import logging
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import IntegrityError
-from django.db.models import Count, Case, When, IntegerField, Sum
+from django.db.models import Sum
 from django.http import JsonResponse, Http404
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from chardata.encoded_char_id import encode_char_id
-from chardata.models import BuildVote, Char, UserAlias, UserFollow
+from chardata.models import CHAR_BLOBS, BuildVote, Char, UserAlias, UserFollow
 from chardata.model_wrappers import build_label
+from chardata.shared_builds_view import count_votes
 from chardata.util import set_response, version_reverse
 from chardata.public_name import default_public_name, shown_name, shown_names
 from chardata.supporters import badge_since
@@ -28,6 +29,20 @@ from chardata.url_language import SITE_URL
 
 logger = logging.getLogger(__name__)
 PROFILE_BUILDS_PAGE_SIZE = 20
+FEED_BUILDS = 50
+
+
+def _latest_builds(owner_ids, game_version, count):
+    """The last changed shared builds of these players, picked on ids before any row is read."""
+    ids = list(Char.objects
+               .filter(owner_id__in=owner_ids, link_shared=True, deleted=False,
+                       game_version=game_version)
+               .order_by('-modified_time', '-id').values_list('id', flat=True)[:count])
+    rows = (Char.objects.filter(id__in=ids).select_related('owner')
+            .defer(*CHAR_BLOBS).in_bulk())
+    latest = [rows[i] for i in ids if i in rows]
+    count_votes(latest)
+    return latest
 
 
 def _resolve_user(alias_or_username):
@@ -56,19 +71,10 @@ def user_profile(request, alias):
         raise Http404
 
     game_version = getattr(request, 'game_version', 'dofus3')
-    builds_qs = (Char.objects
-                 .filter(owner=target, link_shared=True, deleted=False,
-                         game_version=game_version)
-                 .annotate(
-                     like_count=Count(Case(When(buildvote__vote_type='like', then=1),
-                                           output_field=IntegerField())),
-                     favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
-                                               output_field=IntegerField())),
-                 )
-                 .order_by('-modified_time')[:PROFILE_BUILDS_PAGE_SIZE])
+    latest = _latest_builds([target.id], game_version, PROFILE_BUILDS_PAGE_SIZE)
 
     builds = []
-    for b in builds_qs:
+    for b in latest:
         encoded = encode_char_id(int(b.id))
         char_name = b.char_name or 'shared'
         builds.append({
@@ -156,21 +162,10 @@ def feed(request):
 
     builds_data = []
     if followed_ids:
-        builds_qs = (Char.objects
-                     .filter(owner_id__in=followed_ids, link_shared=True, deleted=False,
-                             game_version=game_version)
-                     .select_related('owner')
-                     .annotate(
-                         like_count=Count(Case(When(buildvote__vote_type='like', then=1),
-                                               output_field=IntegerField())),
-                         favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
-                                                   output_field=IntegerField())),
-                     )
-                     .order_by('-modified_time')[:50])
+        latest = _latest_builds(followed_ids, game_version, FEED_BUILDS)
+        names = shown_names({b.owner for b in latest if b.owner})
 
-        names = shown_names({b.owner for b in builds_qs if b.owner})
-
-        for b in builds_qs:
+        for b in latest:
             encoded = encode_char_id(int(b.id))
             char_name = b.char_name or 'shared'
             creator = names.get(b.owner_id) or _('Anonymous')

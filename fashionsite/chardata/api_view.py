@@ -9,6 +9,7 @@
 
 from django.db.models import Count, Case, When, F, IntegerField, Value
 from chardata.build_name import display_name
+from chardata.char_blobs import read_char_blob
 from chardata.data_versions import build_patch_info
 from chardata.util import shared_build_path
 from django.db.models.functions import Least
@@ -17,8 +18,9 @@ from django.views.decorators.cache import cache_page
 from functools import wraps
 
 from chardata.encoded_char_id import encode_char_id, decode_char_id
-from chardata.models import BuildComment, BuildTag, BuildVote, Char
+from chardata.models import CHAR_BLOBS, BuildComment, BuildTag, Char
 from chardata.public_name import shown_names
+from chardata.shared_builds_view import count_votes
 from chardata.url_language import SITE_URL
 
 API_VERSION = 'v1'
@@ -114,16 +116,6 @@ def api_meta(request):
     })
 
 
-def _count_votes(rows):
-    """Sets like_count and favorite_count on these builds alone."""
-    votes = {(vote['build'], vote['vote_type']): vote['n']
-             for vote in (BuildVote.objects.filter(build__in=rows)
-                          .values('build', 'vote_type').annotate(n=Count('id')))} if rows else {}
-    for row in rows:
-        row.like_count = votes.get((row.pk, 'like'), 0)
-        row.favorite_count = votes.get((row.pk, 'favorite'), 0)
-
-
 # Past any real gallery, small enough for a SQL OFFSET
 MAX_PAGE = 100000
 
@@ -149,9 +141,12 @@ def api_shared_builds(request):
 
     total = qs.count()
     start = (page - 1) * page_size
-    rows = (list(qs.select_related('owner').order_by('-modified_time')[start:start + page_size])
-            if start < total else [])
-    _count_votes(rows)
+    ids = (list(qs.order_by('-modified_time', '-created_time', '-id')
+                .values_list('id', flat=True)[start:start + page_size])
+           if start < total else [])
+    rows = list(Char.objects.filter(id__in=ids).select_related('owner').defer(*CHAR_BLOBS))
+    rows.sort(key=lambda row: ids.index(row.id))
+    count_votes(rows)
 
     names = shown_names({r.owner for r in rows if r.owner})
 
@@ -164,7 +159,7 @@ def api_shared_builds(request):
         'page': page,
         'page_size': page_size,
         'total': total,
-        'results': [_build_payload(r, names, tags_by_char) for r in rows],
+        'results': [_build_payload(r, names, tags_by_char, has_solution=True) for r in rows],
     })
 
 
@@ -191,12 +186,14 @@ def api_shared_build_detail(request, encoded_id):
     names = shown_names([char.owner] if char.owner else [])
     payload = _build_payload(char, names)
     payload['comment_count'] = BuildComment.objects.filter(build=char, deleted=False).count()
-    # proven is None for solutions stored before it was recorded
+    # proven is None when nothing can be said of the score shown
+    from chardata.proof import shown_proof
     from chardata.solution import get_solver_facts
     from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
-    proven, seconds, _pool = get_solver_facts(char.minimal_solution)
+    _proven, seconds, _pool = get_solver_facts(char.minimal_solution)
+    minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     payload['solver'] = {
-        'proven': proven,
+        'proven': shown_proof(char, minimal)[0],
         'seconds': None if seconds is None else round(seconds, 1),
         'time_limit_seconds': TIME_LIMIT_SECONDS,
     }
