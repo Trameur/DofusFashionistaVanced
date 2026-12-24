@@ -9,6 +9,10 @@ Usage:
     python update_data_dofus2.py --images-only           # only run image steps
     python update_data_dofus2.py --no-resize             # skip 60x60 resize step
 
+client_data_dofus2.py first writes itemscraper/raw/<version> from the files Ankama
+serves to its launcher, and the steps read it. --community-sources goes back to
+dofusdude's API and releases.
+
 Pipeline steps:
     items/download      get_equipments.py     -> itemscraper/dofus2/all_*.json
     data/download       download_raw_data.py  -> itemscraper/raw/<version>/items.json
@@ -195,18 +199,19 @@ def main() -> None:
     parser.add_argument("--skip-images", action="store_true", help="Skip all image steps")
     parser.add_argument("--images-only", action="store_true", help="Only run image steps")
     parser.add_argument("--no-resize", action="store_true", help="Skip 60x60 resize step")
-    parser.add_argument("--from-client", action="store_true",
-                        help="Read the data and the resource icons of --version in the files Ankama serves to its launcher, "
-                             "nothing asked from dofusdude")
+    parser.add_argument("--from-client", action="store_true", default=True,
+                        help="The default: read the data and the resource icons of the version in the files Ankama serves "
+                             "to its launcher, nothing asked from dofusdude")
+    parser.add_argument("--community-sources", dest="from_client", action="store_false",
+                        help="Go back to dofusdude for what the client gives")
     args = parser.parse_args()
     if args.from_client:
-        if not args.version:
-            parser.error("--from-client needs --version")
+        args.version = args.version or get_current_dofus2_version()
         ok, _ = run_step("client/download", [PY, "client_data_dofus2.py", "--version", args.version,
                                              "--out", str(ITEMSCRAPER / "raw" / args.version),
                                              *(["--no-icons"] if args.skip_images else [])], ITEMSCRAPER)
         if not ok:
-            parser.exit(1, "client/download failed, nothing imported\n")
+            parser.exit(1, "client/download failed, nothing imported; --community-sources reads dofusdude instead\n")
 
     t_total = time.time()
     all_notices: list[str] = []

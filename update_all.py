@@ -53,7 +53,7 @@ REPOS = {'dofus3': 'dofus3-main', 'beta': 'dofus3-beta', 'dofus2': 'dofus2-main'
 ITEMS_FROM_RELEASE = ('dofus3', 'beta')
 LOCAL_RELEASES = {}
 FROM_CLIENT = set()
-CLIENT_VERSIONS = ('dofus3', 'beta', 'dofus2', 'retro')
+CLIENT_VERSIONS = ('dofus3', 'beta', 'dofus2', 'retro', 'retrobeta')
 RELEASE_ASSETS = frozenset({'spells.json', 'effects.json', 'breeds.json', 'monsters.json', 'recipes.json',
                             'en.json', 'fr.json', 'es.json', 'pt.json', 'de.json'})
 PROBE_SECONDS = 90
@@ -1044,8 +1044,8 @@ def worker(job_path):
         args += ['--version', job['available']]
     if (job.get('source') or {}).get('local_release'):
         args += ['--local-raw', str(stage_local_release(job['source']['local_release'], job['available']))]
-    if job.get('from_client'):
-        args += ['--from-client']
+    elif key in CLIENT_VERSIONS:
+        args += ['--from-client' if job.get('from_client') else '--community-sources']
     args += CHANNEL_ARGUMENTS.get(key, ())
     if not job['images']:
         args += ['--skip-images']
@@ -2153,17 +2153,20 @@ def main(argv=None):
     parser.add_argument('--local-release', type=Path, metavar='FOLDER',
                         help='Dofus 3: our own client extraction, laid out like a dofusdude release in a folder '
                              'named after the client version; read instead of dofusdude')
-    parser.add_argument('--from-client', action='store_true',
-                        help='Dofus 3, Beta, Dofus 2 and Retro: read the files Ankama serves to its launcher, '
-                             'nothing asked from dofusdude, DofusDB, dofux or Solomonk')
+    parser.add_argument('--from-client', action='store_true', default=None,
+                        help='the default for Dofus 3, Beta, Dofus 2 and Retro: read the files Ankama serves to its '
+                             'launcher, nothing asked from dofusdude, DofusDB, dofux or Solomonk')
+    parser.add_argument('--community-sources', dest='from_client', action='store_false',
+                        help='go back to dofusdude, dofux and Solomonk for those versions')
     parser.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.from_client and args.local_release:
         parser.error('--from-client reads the client itself, without --local-release')
     FROM_CLIENT.clear()
-    if args.from_client:
+    if args.from_client is not False:
         FROM_CLIENT.update(CLIENT_VERSIONS)
     if args.local_release:
+        FROM_CLIENT.discard('dofus3')
         if not args.local_release.is_dir():
             parser.error('--local-release: no folder %s' % args.local_release)
         LOCAL_RELEASES['dofus3'] = args.local_release.resolve()

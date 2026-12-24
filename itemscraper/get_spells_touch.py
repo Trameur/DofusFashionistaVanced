@@ -370,6 +370,13 @@ TARGET_STATE_TOKEN = re.compile(r'^E\d+$')
 # What the line a target in a state takes, in place of the plain one, waits for; the site reads this
 TARGET_STATE_COPY = 'target_in_a_state'
 
+# What a hit for a caster in a state, on the other enemies in a state or on a poison waits for; the site reads these
+CASTER_STATE_COPY = 'caster_in_a_state'
+OTHERS_IN_THE_STATE = 'others_in_the_state'
+POISON_SUFFERED = 'poison_damage'
+# Damage suffered as a turn begins or ends
+POISON_TRIGGERS = {'DTB', 'DTE'}
+
 CASTER_STATE_TOKEN = re.compile(r'^\*E(\d+)$')
 
 
@@ -1252,6 +1259,96 @@ def with_its_heals(entry, ranks, spells, spell_levels):
     return entry
 
 
+def _face_out_of_the_caster_state(row, rows):
+    """The row of the same mask for a caster out of the one state this row needs, or None."""
+    mask = str(row.get('targetMask') or '')
+    states = _caster_states(row)
+    if len(states) != 1:
+        return None
+    other = mask.replace('*E%s' % min(states), '*e%s' % min(states))
+    return next((face for face in rows if face.get('targetMask') == other
+                 and bool(face.get('isPreview')) == bool(row.get('isPreview'))
+                 and face.get('triggers') == row.get('triggers')
+                 and DAMAGE_EFFECTS.get(face.get('effectId')) == DAMAGE_EFFECTS[row['effectId']]), None)
+
+
+def _spares_its_centre(row):
+    zone = str(row.get('rawZone') or 'P').split(',')
+    return len(zone) > 1 and zone[1] != '0'
+
+
+def held_rows_of(rows, spells, spell_levels, assumed=frozenset()):
+    """{(wait, token): line} of the hits a cast lands for a caster in a state, on the others in a state, or on a poison."""
+    def cast_by(row):
+        child = (spells or {}).get(str(row.get('diceNum')))
+        if row.get('effectId') != CAST_EFFECT or child is None or row.get('delay') or row.get('isPreview'):
+            return []
+        rank = child_rank(child, int(row.get('diceSide') or 0), spell_levels)
+        return rank.get('effects') or rank.get('criticalEffect') or []
+
+    def hits(found):
+        return [row for row in found or [] if row.get('effectId') in DAMAGE_EFFECTS and row.get('triggers') == 'I'
+                and not row.get('delay') and not row.get('random')]
+
+    def line_of(row):
+        low = row.get('diceNum') or 0
+        return low, max(low, row.get('diceSide') or 0)
+
+    out = {}
+
+    def hold(when, row):
+        token = DAMAGE_EFFECTS[row['effectId']]
+        key = when, STEAL_TOKEN % token if row['effectId'] in STEAL_EFFECTS else token
+        if out.setdefault(key, line_of(row)) != line_of(row):
+            raise SystemExit('a touch cast holds two different hits of one element behind one wait; '
+                             'that shape has no rule yet')
+
+    always = [row for cast in rows or [] if cast.get('triggers') == 'I' and _ungated(cast) for row in cast_by(cast)]
+    for found in (rows or [], always):
+        for row in hits(found):
+            if _caster_states(row) & assumed:
+                continue
+            face = _face_out_of_the_caster_state(row, found)
+            if face is not None and (line_of(face), face['effectId']) != (line_of(row), row['effectId']):
+                hold(CASTER_STATE_COPY, row)
+    for cast in rows or []:
+        states = _target_states(cast)
+        if states and cast.get('triggers') == 'I':
+            for row in hits(cast_by(cast)):
+                if _target_states(row) == states and _spares_its_centre(row) and not row.get('isPreview'):
+                    hold(OTHERS_IN_THE_STATE, row)
+        elif set(str(cast.get('triggers')).split('|')) == POISON_TRIGGERS and _ungated(cast):
+            for row in hits(cast_by(cast)):
+                if not row.get('isPreview'):
+                    hold(POISON_SUFFERED, row)
+    return out
+
+
+def with_its_held_rows(entry, ranks, spells, spell_levels, assumed=frozenset()):
+    """The entry with the hits held_rows_of reads after its other rows, each shown under its wait."""
+    if entry is None:
+        return None
+    normal, critical = ([held_rows_of(rank.get(key), spells, spell_levels, assumed) for rank in ranks]
+                        for key in ('effects', 'criticalEffect'))
+    keys = list(dict.fromkeys(key for level in normal for key in level))
+    if not keys:
+        return entry
+    first = len(entry['elements'])
+    entry = dict(entry, elements=entry['elements'] + [token for _when, token in keys],
+                 conditional=dict(entry['conditional'] or {}))
+    entry['non_crit_ranges'] = entry['non_crit_ranges'] + [
+        ['%d-%d' % level.get(key, (0, 0)) for level in normal] for key in keys]
+    if entry['crit_ranges'] is not None:
+        entry['crit_ranges'] = entry['crit_ranges'] + [
+            ['%d-%d' % (level.get(key) or usual.get(key, (0, 0))) for level, usual in zip(critical, normal)]
+            for key in keys]
+    for index, (when, _token) in enumerate(keys, first):
+        entry['conditional'][index] = when
+    if entry['aggregates']:
+        entry['aggregates'] = list(entry['aggregates']) + [('', [first + at]) for at in range(len(keys))]
+    return entry
+
+
 def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset()):
     """Touch spell -> damage-spell dict (buff-only spells kept), or None if no row."""
     per_nc, per_cr, levels_req, elements, stacks = [], [], [], [], []
@@ -1473,7 +1570,8 @@ def decode_spell(spell, spell_levels, spells=None, bombs=None, assumed=frozenset
                          'hit; that shape has no rule yet' % spell.get('id'))
     entry = with_its_heals(grown_by_its_casts(spell, ranks, entry, spells, spell_levels),
                            ranks, spells, spell_levels)
-    if _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
+    entry = with_its_held_rows(entry, ranks, spells, spell_levels, assumed)
+    if entry and _never_crits(ranks) and entry['crit_ranges'] == entry['non_crit_ranges']:
         entry = dict(entry, crit_ranges=None, delayed_crit=None)
     return dict(entry, steals=life_steals(entry, ranks)) if entry else None
 

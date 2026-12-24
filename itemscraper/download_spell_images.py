@@ -307,10 +307,26 @@ def load_class_spell_ids(game_version: str) -> Dict[str, Set[int]]:
     return ids_by_name
 
 
+def load_given_spell_ids(game_version: str) -> Dict[str, Set[int]]:
+    """{English name: spell ids} for the spells a worn item or set gives."""
+    path = (Path("fashionistapulp") / "fashionistapulp" / "given_spell_tables"
+            / ("%s.json" % game_version))
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as handle:
+        spells = json.load(handle)["spells"]
+    ids_by_name: Dict[str, Set[int]] = {}
+    for spell in spells.values():
+        ids_by_name.setdefault(spell["name"]["en"], set()).add(int(spell["spell_id"]))
+    return ids_by_name
+
+
 def load_class_spell_names(game_version: str) -> Set[str]:
     """Every class spell the version has, from the spell reference the page
-    reads: the damage ones plus the spells that only move or protect."""
-    return {name.casefold() for name in load_class_spell_ids(game_version)}
+    reads: the damage ones plus the spells that only move or protect, and
+    the ones a worn item or set gives."""
+    return {name.casefold() for name in (*load_class_spell_ids(game_version),
+                                         *load_given_spell_ids(game_version))}
 
 
 def filter_spell_records(records: Sequence[SpellIconRecord], scope: str,
@@ -333,26 +349,32 @@ NamedRecord = Tuple[SpellIconRecord, str]
 
 
 def select_filename(record: SpellIconRecord,
-                    ids_by_name: Dict[str, Set[int]]) -> str:
+                    ids_by_name: Dict[str, Set[int]],
+                    given: Dict[str, Set[int]] | None = None) -> str:
     """Of the class spells sharing a name, the lowest id keeps the bare name
-    and each other one is "<name> (<id>)", as the reader asks. A spell the
-    page does not list competes for the bare name and loses it."""
+    and each other one is "<name> (<id>)", as the reader asks. So is a given
+    spell named like a class one. A spell the page does not list competes for
+    the bare name and loses it."""
     ids = ids_by_name.get(record.english_name, ())
-    if len(ids) > 1 and record.ankama_id in ids and record.ankama_id != min(ids):
+    listed = set(ids) | (given or {}).get(record.english_name, set())
+    if ids and record.ankama_id in listed and record.ankama_id != min(ids):
         return f"{record.filename_stem} ({record.ankama_id}).png"
     return f"{record.filename_stem}.png"
 
 
 def name_spell_files(records: Sequence[SpellIconRecord],
-                     ids_by_name: Dict[str, Set[int]]) -> List[NamedRecord]:
-    return [(record, select_filename(record, ids_by_name)) for record in records]
+                     ids_by_name: Dict[str, Set[int]],
+                     given: Dict[str, Set[int]] | None = None) -> List[NamedRecord]:
+    return [(record, select_filename(record, ids_by_name, given)) for record in records]
 
 
 def dedupe_spell_records(named: Sequence[NamedRecord],
-                         ids_by_name: Dict[str, Set[int]]) -> Tuple[List[NamedRecord], List[SpellIconRecord]]:
+                         ids_by_name: Dict[str, Set[int]],
+                         given: Dict[str, Set[int]] | None = None) -> Tuple[List[NamedRecord], List[SpellIconRecord]]:
     # A monster spell or a retired one (icon -1) can share a class spell's name
     def rank(record: SpellIconRecord) -> Tuple[bool, bool]:
-        listed = record.ankama_id in ids_by_name.get(record.english_name, ())
+        listed = any(record.ankama_id in ids.get(record.english_name, ())
+                     for ids in (ids_by_name, given or {}))
         return (listed, record.icon_id > 0)
 
     unique: List[NamedRecord] = []
@@ -507,8 +529,9 @@ def main() -> int:
     scoped_records = filter_spell_records(records, args.scope, args.constants,
                                          args.game_version)
     ids_by_name = load_class_spell_ids(args.game_version)
+    given = load_given_spell_ids(args.game_version)
     unique_records, dropped = dedupe_spell_records(
-        name_spell_files(scoped_records, ids_by_name), ids_by_name)
+        name_spell_files(scoped_records, ids_by_name, given), ids_by_name, given)
     if dropped:
         print(f"Skipped {len(dropped)} duplicate spell names (keeping one per name).")
 

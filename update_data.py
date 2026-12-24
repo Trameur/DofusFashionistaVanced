@@ -16,8 +16,9 @@ dofusdude release (LOCAL_RAW_FILES) and its MAPPED_ITEMS, MAPPED_SETS and
 MAPPED_RECIPES.json. Nothing is downloaded from dofusdude's releases; the
 images still come from the usual sources.
 
-With --from-client that folder is written first by client_data.py, from the files
-Ankama serves to its launcher, and the images are read from it too.
+Without it that folder is written first by client_data.py, from the files Ankama
+serves to its launcher, and the images are read from it too. It needs the UnityPy
+package. --community-sources goes back to dofusdude's API and releases.
 
 Pipeline steps:
     items/download      get_equipments.py     -> itemscraper/all_*.json
@@ -226,19 +227,24 @@ def main() -> None:
     parser.add_argument("--local-raw", metavar="DIR", type=Path,
                         help="Our own client extraction of --version, itemscraper/raw/<version>: the item and "
                              "spell data are read from it instead of dofusdude's release")
-    parser.add_argument("--from-client", action="store_true",
-                        help="Read the data and the pictures of --version in the files Ankama serves to its launcher, "
-                             "nothing asked from dofusdude or DofusDB")
+    parser.add_argument("--from-client", action="store_true", default=None,
+                        help="The default: read the data and the pictures of the version in the files Ankama serves to "
+                             "its launcher, nothing asked from dofusdude or DofusDB")
+    parser.add_argument("--community-sources", dest="from_client", action="store_false",
+                        help="Go back to dofusdude for what the client gives")
     args = parser.parse_args()
+    if args.from_client is None:
+        args.from_client = not args.local_raw
     if args.from_client:
-        if not args.version or args.local_raw:
-            parser.error("--from-client needs --version, without --local-raw")
+        if args.local_raw:
+            parser.error("--from-client writes its own folder, without --local-raw")
+        args.version = args.version or get_current_version()
         args.local_raw = ITEMSCRAPER / "raw" / args.version
         ok, _ = run_step("client/download", [PY, "client_data.py", "--game-version", "dofus3",
                                              "--version", args.version, "--out", str(args.local_raw),
                                              *(["--no-icons"] if args.skip_images else [])], ITEMSCRAPER)
         if not ok:
-            parser.exit(1, "client/download failed, nothing imported\n")
+            parser.exit(1, "client/download failed, nothing imported; --community-sources reads dofusdude instead\n")
     local_raw = args.local_raw.resolve() if args.local_raw else None
     if local_raw:
         if not args.version:

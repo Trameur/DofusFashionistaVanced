@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""--from-client: each pipeline reads the game's own files and none of the outside sources."""
+"""Each pipeline reads the game's own files unless --community-sources sends it back to the outside ones."""
 import contextlib
 import io
 import json
@@ -50,7 +50,7 @@ class AnImportFromTheClientTests(SimpleTestCase):
             return not fails, []
         patches = [mock.patch.object(module, 'run_step', side_effect=run_step),
                    mock.patch.object(module, 'ITEMSCRAPER', self.root / 'itemscraper'),
-                   mock.patch.object(sys, 'argv', ['pipeline', '--from-client', *argv])]
+                   mock.patch.object(sys, 'argv', ['pipeline', *argv])]
         if setter:
             patches.append(mock.patch.object(module, setter, side_effect=lambda version: version))
         with contextlib.ExitStack() as stack:
@@ -75,6 +75,41 @@ class AnImportFromTheClientTests(SimpleTestCase):
                 self.assertIn('--first-hand', steps['item-images'])
                 self.assertIn('--local-icons', steps['resource-icons'])
                 self.assertEqual(raw, steps['monster-images'][-1])
+
+    def test_without_a_version_the_client_of_the_current_one_is_read(self):
+        for module, current in ((update_data, 'get_current_version'), (update_data_beta, 'get_current_beta_version'),
+                                (update_data_dofus2, 'get_current_dofus2_version')):
+            with self.subTest(module=module.__name__), mock.patch.object(module, current, return_value=VERSION):
+                self.setUp()
+                setter = {update_data: 'set_version', update_data_beta: 'set_beta_version',
+                          update_data_dofus2: 'set_dofus2_version'}[module]
+                self.assertIn(VERSION, self.steps(module, setter, '--skip-images')['client/download'])
+
+    def test_the_community_sources_are_one_option_away(self):
+        for module, setter in ((update_data, 'set_version'), (update_data_beta, 'set_beta_version'),
+                               (update_data_dofus2, 'set_dofus2_version')):
+            with self.subTest(module=module.__name__):
+                self.setUp()
+                steps = self.steps(module, setter, '--version', VERSION, '--community-sources')
+                self.assertNotIn('client/download', steps)
+                self.assertIn('data/download', steps)
+                self.assertNotIn('--first-hand', steps['item-images'])
+        with mock.patch.object(update_data_retro, 'export_lang_root', return_value='root'):
+            steps = self.steps(update_data_retro, None, '--community-sources')
+        for label in ('pets/scrape', 'drops/transform', 'monsters/grades'):
+            self.assertNotIn('--from-client', steps[label])
+
+    def test_an_extraction_of_ours_is_read_as_it_is(self):
+        for module, setter in ((update_data, 'set_version'), (update_data_beta, 'set_beta_version')):
+            with self.subTest(module=module.__name__):
+                self.setUp()
+                raw = self.root / 'itemscraper' / 'raw' / VERSION
+                raw.mkdir(parents=True)
+                for name in module.LOCAL_RAW_FILES + ('MAPPED_ITEMS.json', 'MAPPED_SETS.json', 'MAPPED_RECIPES.json'):
+                    (raw / name).write_text('[]', encoding='utf-8')
+                steps = self.steps(module, setter, '--version', VERSION, '--local-raw', str(raw))
+                self.assertNotIn('client/download', steps)
+                self.assertIn(str(raw.resolve()), steps['items/download'])
 
     def test_an_import_without_images_leaves_the_icon_bundles_out(self):
         steps = self.steps(update_data, 'set_version', '--version', VERSION, '--skip-images')
@@ -129,6 +164,7 @@ class AnImportFromTheClientTests(SimpleTestCase):
         with mock.patch.object(updater, 'read_metadata', return_value={}), \
                 mock.patch.object(updater, 'read_json', return_value={}), \
                 mock.patch.object(updater, 'FROM_CLIENT', {'dofus3', 'beta', 'dofus2'}), \
+                mock.patch.object(updater.importlib.util, 'find_spec', return_value=object()), \
                 mock.patch.object(updater, 'fetch_json', side_effect=lambda url: fetched.append(url) or catalog):
             rows = [updater.probe(key) for key in ('dofus3', 'beta', 'dofus2')]
         self.assertEqual(['3.8.4.9', '3.8.8.17', '2.73.3.14'], [row['available'] for row in rows])
@@ -146,6 +182,23 @@ class AnImportFromTheClientTests(SimpleTestCase):
                         mock.patch.object(sys, 'argv', list(sys.argv)):
                     updater.worker(job)
                 self.assertEqual(chosen, '--from-client' in seen[0])
+                self.assertEqual(not chosen, '--community-sources' in seen[0])
+
+    def test_the_launcher_reads_the_client_unless_told_otherwise(self):
+        release = self.root / VERSION
+        release.mkdir()
+        every = {'dofus3', 'beta', 'dofus2', 'retro', 'retrobeta'}
+        for argv, expected in (([], every), (['--community-sources'], set()),
+                               (['--local-release', str(release)], every - {'dofus3'})):
+            with self.subTest(argv=argv), mock.patch.object(updater, 'FROM_CLIENT', set()), \
+                    mock.patch.object(updater, 'LOCAL_RELEASES', {}), \
+                    mock.patch.object(updater, 'REPORTS', self.root / 'reports'), \
+                    mock.patch.object(updater, 'show_versions') as shown, \
+                    mock.patch.object(updater, 'discover', return_value=[
+                        {'key': key, 'error': None} for key in ('dofus3', 'beta', 'dofus2', 'touch', 'retro', 'touchbeta', 'retrobeta')]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(0, updater.main(['--list', *argv]))
+                self.assertEqual(expected, {row['key'] for row in shown.call_args.args[0] if row.get('from_client')})
 
 
 class ThePicturesOfTheClientTests(SimpleTestCase):

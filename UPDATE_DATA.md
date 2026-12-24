@@ -26,10 +26,15 @@ is the one in the log name (`dofus3-05-items-obtainment.log` for "Dofus 3 | 05")
 py update_all.py --list
 py update_all.py --dry-run --versions dofus3,beta --images no
 py update_all.py --versions dofus3,touch --images yes --yes
+py update_all.py --versions dofus3 --community-sources
 py update_all.py --restore .update-reports\<folder>
 py update_all.py --restore .update-reports\<folder> --versions beta
 py update_all.py --clean-reports
 ```
+
+Dofus 3, Dofus 3 Beta, Dofus 2 and Dofus Retro are read from the files Ankama
+serves to its launcher. `--community-sources` goes back, for one run, to the
+sources of before (see "Sources").
 
 `--list` and `--dry-run` read the sources without changing anything. `--list`
 also gives the space taken by `.update-reports`. `--dry-run` gives the size and
@@ -147,8 +152,9 @@ automatically: a human decides whether it is a game change or an import defect.
 
 ## What is checked
 
-- Dofus 3, Dofus 3 Beta and Dofus 2: the item API tag must have its spell and
-  language archive. A newer Ankama client is reported separately.
+- Dofus 3, Dofus 3 Beta and Dofus 2: the version Ankama's own catalogue names
+  (`cytrus.json`). With `--community-sources`, the item API tag must have its
+  spell and language archive, and a newer Ankama client is reported separately.
 - Dofus Touch: game build read from `window.buildVersion` in the production
   client, asset pack and languages from its official configuration.
 - Dofus Retro: versions of the language files in the five languages and digest
@@ -253,7 +259,20 @@ format included), with their size, and deletes them only after you type `yes`
 (`oui` is accepted too). `--yes` is not enough. A run whose restore is
 unfinished is always kept. Logs, summaries and data backups stay.
 
-## Kept sources
+## Sources
+
+| Version | Read by default | With `--community-sources` |
+|---|---|---|
+| Dofus 3, Dofus 3 Beta | tables, texts, item, spell and monster pictures of the client (`client_data.py`) | dofusdude's API and releases, monster artwork kept |
+| Dofus 2 | tables, texts and resource icons of the client (`client_data_dofus2.py`), item pictures from Ankama's site | dofusdude's API and releases |
+| Dofus Retro | drops, monster grades and pet caps of the lang files | Solomonk and dofux |
+
+The client files are written in `itemscraper/raw/<version>/`, and a Dofus 3 file
+that has not changed since the last run is not read again. If a client changes
+its layout, the step "client/download" fails, nothing is imported, and
+`--community-sources` is the way round. A few Retro rows have no value in the lang files
+and stay as they are stored; the head of `get_monsters_retro.py`,
+`store_retro_monster_grades.py` and `scrape_retro_pet_bonuses.py` names them.
 
 The DofusDB API is disabled in this launcher. For Dofus 3 and Dofus 3 Beta,
 mount appearances, monster grades and monster subareas are read from that
@@ -266,8 +285,9 @@ version's own client dump:
   files.
 
 A mount item gets the look of the mount whose names match its own in all five
-languages. Mounts no item carries are left out. Dofus 3 and Dofus 3 Beta
-monster artwork stays local. The summary says so once per version.
+languages. Mounts no item carries are left out. With `--community-sources`, Dofus 3
+and Dofus 3 Beta monster artwork stays local, and the summary says so once per
+version.
 
 The "without images" choice also applies to Dofus Touch spells and Dofus Retro
 artwork. With images, the scripts reuse their usual caches.

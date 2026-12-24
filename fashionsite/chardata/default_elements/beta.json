@@ -11,12 +11,12 @@
  },
  "classes": {
   "Bellaphone": {
-   "20": {"element": "agi", "inputs": "9a6bf715513d", "turns": {"agi": 230.3, "cha": 230.3, "int": 230.3, "str": 230.3}},
-   "50": {"element": "cha", "inputs": "74a4e78199a7", "turns": {"agi": 306.0, "cha": 314.8, "int": 306.0, "str": 306.0}},
-   "100": {"element": "str", "inputs": "91149f8f78df", "turns": {"agi": 609.8, "cha": 639.7, "int": 609.8, "str": 688.5}},
-   "150": {"element": "str", "inputs": "ccaa4bdb2b07", "turns": {"agi": 1124.6, "cha": 1223.0, "int": 1121.0, "str": 1323.4}},
-   "180": {"element": "str", "inputs": "63f708bbdae6", "turns": {"agi": 1726.3, "cha": 1730.0, "int": 1741.9, "str": 1843.8}},
-   "200": {"element": "cha", "inputs": "7ebb5494f4a3", "turns": {"agi": 2359.2, "cha": 2475.6, "int": 2396.5, "str": 2459.7}}
+   "20": {"element": "agi", "inputs": "ab9a99c6aafb", "turns": {"agi": 230.3, "cha": 230.3, "int": 230.3, "str": 230.3}},
+   "50": {"element": "cha", "inputs": "0e1e11b436e9", "turns": {"agi": 306.0, "cha": 314.8, "int": 306.0, "str": 306.0}},
+   "100": {"element": "str", "inputs": "7832017f76ce", "turns": {"agi": 609.8, "cha": 639.7, "int": 609.8, "str": 670.3}},
+   "150": {"element": "str", "inputs": "2efaa1647158", "turns": {"agi": 1124.6, "cha": 1223.0, "int": 1121.0, "str": 1268.4}},
+   "180": {"element": "str", "inputs": "749d1b956fbc", "turns": {"agi": 1726.3, "cha": 1730.0, "int": 1741.9, "str": 1804.1}},
+   "200": {"element": "cha", "inputs": "079aac0f1185", "turns": {"agi": 2359.2, "cha": 2475.6, "int": 2396.5, "str": 2459.7}}
   },
   "Cra": {
    "20": {"element": "str", "inputs": "0c7f85a87e88", "turns": {"agi": 154.1, "cha": 140.2, "int": 157.7, "str": 162.4}},
@@ -101,10 +101,10 @@
   "Masqueraider": {
    "20": {"element": "agi", "inputs": "89f7fe461711", "turns": {"agi": 166.0, "cha": 148.7, "int": 140.6, "str": 148.7}},
    "50": {"element": "str", "inputs": "d1baa5f01215", "turns": {"agi": 287.0, "cha": 229.2, "int": 229.2, "str": 323.0}},
-   "100": {"element": "str", "inputs": "0e5da21d46b7", "turns": {"agi": 581.0, "cha": 583.9, "int": 586.2, "str": 607.4}},
-   "150": {"element": "cha", "inputs": "5c0524467d72", "turns": {"agi": 1011.6, "cha": 1086.1, "int": 1034.6, "str": 1062.3}},
-   "180": {"element": "str", "inputs": "5e1fc9d1a045", "turns": {"agi": 1428.8, "cha": 1491.2, "int": 1517.3, "str": 1541.3}},
-   "200": {"element": "str", "inputs": "d9f6b8786708", "turns": {"agi": 2392.6, "cha": 2435.3, "int": 2443.8, "str": 2545.9}}
+   "100": {"element": "str", "inputs": "862552ad2d27", "turns": {"agi": 581.0, "cha": 583.9, "int": 586.2, "str": 607.4}},
+   "150": {"element": "cha", "inputs": "9eb39e45ab66", "turns": {"agi": 1011.6, "cha": 1086.1, "int": 1034.6, "str": 1062.3}},
+   "180": {"element": "str", "inputs": "481a0b66308f", "turns": {"agi": 1428.8, "cha": 1491.2, "int": 1517.3, "str": 1541.3}},
+   "200": {"element": "str", "inputs": "d0ca76c37a45", "turns": {"agi": 2392.6, "cha": 2435.3, "int": 2443.8, "str": 2545.9}}
   },
   "Osamodas": {
    "20": {"element": "str", "inputs": "19fe123cfaa7", "turns": {"agi": 134.2, "cha": 134.1, "int": 135.2, "str": 148.9}},
@@ -158,9 +158,9 @@
    "20": {"element": "int", "inputs": "3e0b01374676", "turns": {"agi": 89.7, "cha": 146.0, "int": 173.4, "str": 160.2}},
    "50": {"element": "str", "inputs": "f771d25424ef", "turns": {"agi": 230.1, "cha": 242.8, "int": 234.1, "str": 242.8}},
    "100": {"element": "int", "inputs": "8452527015be", "turns": {"agi": 492.4, "cha": 453.7, "int": 559.1, "str": 508.0}},
-   "150": {"element": "int", "inputs": "456a4f0e0f27", "turns": {"agi": 892.8, "cha": 910.1, "int": 999.0, "str": 975.0}},
-   "180": {"element": "str", "inputs": "a8435800fc7c", "turns": {"agi": 1236.2, "cha": 1195.0, "int": 1351.7, "str": 1474.5}},
-   "200": {"element": "str", "inputs": "5cb178ada3cd", "turns": {"agi": 1587.8, "cha": 1756.9, "int": 1768.1, "str": 1863.2}}
+   "150": {"element": "int", "inputs": "312027e0b8e9", "turns": {"agi": 892.8, "cha": 910.1, "int": 999.0, "str": 975.0}},
+   "180": {"element": "str", "inputs": "5b904ece3d51", "turns": {"agi": 1236.2, "cha": 1195.0, "int": 1351.7, "str": 1474.5}},
+   "200": {"element": "str", "inputs": "2614182d7768", "turns": {"agi": 1587.8, "cha": 1756.9, "int": 1768.1, "str": 1863.2}}
   },
   "Xelor": {
    "20": {"element": "agi", "inputs": "063be0bbfd8f", "turns": {"agi": 162.4, "cha": 97.5, "int": 144.4, "str": 144.4}},

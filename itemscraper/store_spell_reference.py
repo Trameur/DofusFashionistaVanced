@@ -148,11 +148,16 @@ def _needs_a_portal(target_mask):
     return 'R' in [token.strip() for token in (target_mask or '').split(',')]
 
 
+def _asks_a_caster_state(target_mask):
+    return any(token.startswith('*') and not token.startswith('*e') for token in _mask_tokens(target_mask))
+
+
 def _push_per_rank(levels):
-    """[{'cells': n, 'damaging': bool, 'needs': {...}}] per rank, or None."""
+    """[{'cells': n, 'damaging': bool, 'needs': {...}, 'otherwise': n}] per rank, or None; otherwise is the cells pushed for certain without the state 'needs' names."""
     out = []
     for level in levels:
         candidates = []
+        otherwise = {}
         for effect in level.get('effects') or []:
             damaging = PUSH_EFFECT_IDS.get(effect.get('effect_id'))
             if damaging is None:
@@ -164,8 +169,14 @@ def _push_per_rank(levels):
             needs = _state_requirement(effect.get('target_mask'))
             if needs:
                 candidate['needs'] = needs
-            candidates.append((_needs_target_state(effect.get('target_mask'))
-                               or _needs_a_portal(effect.get('target_mask')), candidate))
+            gated = _needs_target_state(effect.get('target_mask')) or _needs_a_portal(effect.get('target_mask'))
+            candidates.append((gated, candidate))
+            if damaging and needs and not gated and not effect.get('random'):
+                if not _asks_a_caster_state(effect.get('target_mask')):
+                    otherwise[None] = max(cells, otherwise.get(None, 0))
+                elif needs['present'] and needs['state'] in ONE_OR_THE_OTHER:
+                    other, = ONE_OR_THE_OTHER - {needs['state']}
+                    otherwise[other] = max(cells, otherwise.get(other, 0))
         # A push that needs a portal or the target in a state loses to one that does not
         plain = [item for item in candidates if not item[0]]
         best = None
@@ -181,6 +192,11 @@ def _push_per_rank(levels):
                  if found.get('needs', {}).get('present') and dict(found, needs=None) == dict(best, needs=None)}
         if ONE_OR_THE_OTHER <= alike:
             best = {key: value for key, value in best.items() if key != 'needs'}
+        if (best or {}).get('needs') and best['damaging']:
+            without = otherwise.get(best['needs']['state'] if best['needs']['present'] else None,
+                                    otherwise.get(None))
+            if without:
+                best = dict(best, otherwise=without)
         out.append(best)
     return out if any(out) else None
 
@@ -467,7 +483,8 @@ def _d2o_levels(ranks):
                           'value': effect.get('value'),
                           'duration': effect.get('duration'),
                           'triggers': effect.get('triggers'),
-                          'delay': effect.get('delay')}
+                          'delay': effect.get('delay'),
+                          'random': effect.get('random')}
                          for effect in rank.get('effects') or []]}
             for rank in ranks]
 

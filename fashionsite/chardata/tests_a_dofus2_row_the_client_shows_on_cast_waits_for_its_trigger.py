@@ -15,6 +15,7 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 HAND = 13244
 CRYOTHERAPY = 25875
+FLOWERY_WORD = 25880
 ARDENT_THISTLES = 13517
 EXPLODING_ARROW = 13085
 TYRANNICAL_ARROW = 13082
@@ -30,6 +31,7 @@ HELD = {
 # {spell id: {row: when}} the Dofus 2 turn counts apart, as landing later
 LATE = {
     CRYOTHERAPY: {1: 'later_turn', 2: 'later_turn'},
+    FLOWERY_WORD: {1: 'turn_end'},
 }
 
 # Ankama's words for the trigger of each held row, lower case
@@ -44,6 +46,11 @@ SAYS = {
                   'es': 'si el objetivo pierde el estado',
                   'pt': 'se o alvo perder o estado',
                   'de': 'wenn der zustand des ziels aufgehoben wird'},
+    FLOWERY_WORD: {'en': "at the end of a target's turn",
+                   'fr': "à la fin du tour d'une cible",
+                   'es': 'al final del turno de un objetivo',
+                   'pt': 'no fim do turno de um alvo',
+                   'de': 'am ende der runde eines ziels'},
     ARDENT_THISTLES: {'en': 'hit by an attempted mp removal',
                       'fr': 'subit une tentative de retrait de pm',
                       'es': 'sufre un intento de retirada de pm',
@@ -135,7 +142,7 @@ class EachSpellCarriesWhatItsRowsWaitForTests(SimpleTestCase):
                 self.assertEqual(held, spell.conditional)
                 self.assertFalse(spell.delayed)
 
-    def test_the_burst_of_cryotherapy_lands_on_a_later_turn(self):
+    def test_the_burst_of_cryotherapy_and_the_heal_of_flowery_word_land_later(self):
         for spell_id, late in LATE.items():
             with self.subTest(spell=spell_id):
                 spell = _spell(spell_id)

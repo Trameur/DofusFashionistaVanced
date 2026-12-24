@@ -6,6 +6,7 @@ Usage:
     python update_data_retro.py                    # full update (the lang tree the live client reads)
     python update_data_retro.py --skip-translations  # FR names only (faster)
     python update_data_retro.py --release beta     # the beta client, into retrobeta_raw, retrobeta and items_retrobeta.db
+    python update_data_retro.py --community-sources  # pets, drops and monster grades from dofux and Solomonk
 """
 
 from __future__ import annotations
@@ -131,9 +132,11 @@ def main() -> None:
                         help="Skip the EN/ES/PT/DE name downloads (use FR names everywhere)")
     parser.add_argument("--skip-images", action="store_true",
                         help="Skip the item/mount icon rendering step")
-    parser.add_argument("--from-client", action="store_true",
-                        help="Read the pets, the drops and the monster grades in the game's own lang files, "
+    parser.add_argument("--from-client", action="store_true", default=True,
+                        help="The default: read the pets, the drops and the monster grades in the game's own lang files, "
                              "nothing asked from dofux or Solomonk")
+    parser.add_argument("--community-sources", dest="from_client", action="store_false",
+                        help="Go back to dofux and Solomonk for what the client gives")
     parser.add_argument("--lang", default="fr", help="Primary lang for names (default fr)")
     parser.add_argument("--main-drops", default=None,
                         help="main's drops index the beta starts from, default itemscraper/transformed_drops_retro.json")

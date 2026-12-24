@@ -235,6 +235,8 @@ DELAYED_ROWS_BY_VERSION = {
     "dofus2": {
         # The burst of 25894, cast on the target with a one-turn delay or when dispelled
         25875: {1: LATER_TURN, 2: LATER_TURN},   # Eniripsa, Cryotherapy
+        # The heal of 25897, cast at the target's turn end (TE)
+        25880: {1: "turn_end"},   # Eniripsa, Flowery Word
     },
 }
 
@@ -385,6 +387,12 @@ CONDITIONAL_ROWS_BY_VERSION = {
         23735: {1: "pushback"},   # Forgelance, Noa
         13823: {1: "pushback"},   # Foggernaut, Pilfer
         12859: {1: "critical_hit"},   # Ecaflip, Fate of Ecaflip (row 0 steals HP)
+        # Row 1 copies the hit of 29939, cast at the target's turn end (TE) unless a critical hit took it off (CC)
+        12880: {1: "no_critical_hit"},   # Ecaflip, Misfortune (row 0 steals HP)
+        # Row 1 copies the hit of 30134, cast when the target is healed (H)
+        14311: {1: "healed"},   # Ecaflip, Peril (row 0 steals HP)
+        # Rows 3 and 4 are those of RUN_ON_A_SUMMON
+        25856: {3: "allies_around_a_wisp", 4: "around_a_wisp"},   # Eniripsa, Commotion
         13353: {1: "ap_removal"},   # Enutrof, Hard Cash
         13363: {1: "mp_removal"},   # Enutrof, Placer Mining
         13352: {1: "range_removal"},   # Enutrof, Collapse
@@ -531,6 +539,14 @@ PORTAL_POISONS_WAIT_BY_VERSION = {
 }
 PORTAL_POISONS_WAIT = False
 
+# Whether a heal or a steal with the numbers of a hit on the same card has a line of its own
+TWINS_OF_ANOTHER_KIND_DRAWN_BY_VERSION = {
+    "dofus3": False,
+    "beta": False,
+    "dofus2": True,
+}
+TWINS_OF_ANOTHER_KIND_DRAWN = False
+
 # {spell run on the target: the state it plants there}; run again, it leaves the target with its own hit
 PLANTED_ON_THE_TARGET_BY_VERSION = {
     "dofus3": {},
@@ -638,6 +654,25 @@ HIT_BY_ANOTHER_SPELL_BY_VERSION = {
 }
 
 HIT_BY_ANOTHER_SPELL = HIT_BY_ANOTHER_SPELL_BY_VERSION["dofus3"]
+
+# Spells whose card leaves out what they run on a summon of the caster: (the spell run, the summons its mask names)
+RUN_ON_A_SUMMON_BY_VERSION = {
+    "dofus3": {},
+    "beta": {},
+    "dofus2": {25856: (28924, "a,P,F7376,F7377,F7378,F7379")},   # Eniripsa, Commotion
+}
+
+RUN_ON_A_SUMMON = RUN_ON_A_SUMMON_BY_VERSION["dofus3"]
+
+# Spells listing the steal of a summon beside the caster's own, under a mask that names the summon alone
+STEALS_OF_A_SUMMON_BY_VERSION = {
+    "dofus3": frozenset(),
+    "beta": frozenset(),
+    "dofus2": frozenset((12740,)),   # Sacrier, Bloodthirsty Madness
+}
+
+STEALS_OF_A_SUMMON = STEALS_OF_A_SUMMON_BY_VERSION["dofus3"]
+SUMMON_ALONE_MASK = re.compile(r"^g(?:,F\d+)+$")
 
 # Spells whose rows are those of the runes they trigger, with the French words saying so
 RUNES_TRIGGERED_BY_VERSION = {
@@ -4452,6 +4487,27 @@ def _give_the_rows_of_the_spell_run(spell: Mapping[str, Any], rows: Sequence[Dic
         row["ranges"] = [level[idx] for level in ranges]
 
 
+def _rows_run_on_a_summon(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
+                          key: str) -> List[Dict[str, Any]]:
+    """The rows of the spell each rank runs on the summon RUN_ON_A_SUMMON names, rank by rank."""
+    child_id, mask = RUN_ON_A_SUMMON.get(spell.get("ankama_id")) or (None, None)
+    if child_id is None or not spell_lookup:
+        return []
+    run = [[effect["dice"]["max"] for effect in level.get("effects") or []
+            if effect.get("effect_id") in CASTS_A_SPELL_EFFECT_IDS
+            and (effect.get("dice") or {}).get("min") == child_id
+            and effect.get("target_mask") == mask and _lands_on_cast(effect.get("triggers"))]
+           for level in spell.get("levels") or []]
+    child = spell_lookup.get(child_id) or {}
+    grades = [level.get("grade") for level in child.get("levels") or []]
+    if not run or any(len(found) != 1 or found[0] not in grades for found in run):
+        raise SystemExit("spell %s no longer runs spell %s on a summon of the caster"
+                         % (spell.get("ankama_id"), child_id))
+    return [dict(row, situation=str(row.get("situation") or "") + "summon",
+                 ranges=[row["ranges"][grades.index(grade)] for grade, in run])
+            for row in (child.get("damage_templates") or {}).get(key) or []]
+
+
 def _runes_triggered(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                      ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """(hit rows, caster buff rows), one of each per rune, of a cast triggering the runes of its caster."""
@@ -4659,6 +4715,27 @@ def _listed_waits_drawn(
     covered = {idx for _label, indexes in aggregates for idx in indexes}
     apart = [("", [idx]) for idx in sorted(listed or {}) if idx not in covered]
     return list(aggregates) + apart if apart else aggregates
+
+
+def _twins_of_another_kind_drawn(
+    aggregates: List[Tuple[str, List[int]]],
+    rows: Sequence[Mapping[str, Any]],
+) -> List[Tuple[str, List[int]]]:
+    """The heals and the steals left out of the groups for sharing the numbers of a hit, each in a group of its own."""
+    def kind(idx):
+        row = rows[idx]
+        return (row.get("element"), bool(row.get("steals")), bool(row.get("heals")), tuple(row.get("ranges") or ()))
+
+    covered = {idx for _label, indexes in aggregates for idx in indexes if idx < len(rows)}
+    drawn, apart = {kind(idx) for idx in covered}, []
+    for idx, row in enumerate(rows):
+        if idx in covered or kind(idx) in drawn or not (row.get("steals") or row.get("heals")):
+            continue
+        drawn.add(kind(idx))
+        letters = str(row.get("situation") or "").split("|")[0].split(",")
+        label = "" if row.get("heals") else _state_token(row.get("state_group"))
+        apart.append((PORTAL_BUFF_LABEL if THROUGH_A_PORTAL_MASK_LETTER in letters else label, [idx]))
+    return list(aggregates) + apart
 
 
 def _split_the_one_state_on_its_target(
@@ -4894,8 +4971,8 @@ def _ap_cost_growth(spell: Mapping[str, Any]) -> Optional[Tuple[List[int], List[
 
 
 def _caster_ap_rows(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
-                    ) -> List[Mapping[str, Any]]:
-    """AP rows a level lands on its caster on cast, through the spells it casts on the caster."""
+                    ) -> List[Tuple[Mapping[str, Any], int]]:
+    """[(AP row, casts whose gain stands at once, 0 for no limit)] a level lands on its caster on cast, through the spells it casts on the caster."""
     out = []
     for effect in level.get("effects") or []:
         if (effect.get("effect_id") not in CASTS_A_SPELL_EFFECT_IDS
@@ -4912,13 +4989,13 @@ def _caster_ap_rows(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping
                 if (row.get("effect_id") == GIVES_AP_EFFECT_ID and letters == {"C"}
                         and row.get("triggers") == "I" and not row.get("delay")
                         and not row.get("random") and not _client_only(row)):
-                    out.append(row)
+                    out.append((row, max(0, int(child_level.get("max_stack") or 0))))
     return out
 
 
 def _ap_gain(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
-             ) -> Optional[List[int]]:
-    """AP each cast gives back to its caster at once, per level of a listed spell."""
+             ) -> Optional[Tuple[List[int], List[int]]]:
+    """(AP each cast gives back to its caster at once, casts whose gain stands at once) per level of a listed spell."""
     ankama_id = spell.get("ankama_id")
     quote = AP_GAIN_FROM_THE_CARD.get(ankama_id)
     if quote is None:
@@ -4927,17 +5004,19 @@ def _ap_gain(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mappi
         raise SystemExit("spell %s no longer says %r; its casts were made to give the caster AP "
                          "on that sentence" % (ankama_id, quote))
     gains = []
+    stacks = []
     for level in spell.get("levels") or []:
         rows = _caster_ap_rows(level, spell_lookup or {})
-        values = [(row.get("dice") or {}).get("min") for row in rows]
+        values = [(row.get("dice") or {}).get("min") for row, _stack in rows]
         if (len(rows) != 1 or not isinstance(values[0], int) or values[0] <= 0
                 or values[0] >= int(level.get("ap_cost") or 0)
-                or not (rows[0].get("duration") or 0) >= 1):
+                or not (rows[0][0].get("duration") or 0) >= 1):
             raise SystemExit("spell %s: its rows no longer give its caster AP on cast" % ankama_id)
         gains.append(values[0])
+        stacks.append(rows[0][1])
     if not gains:
         raise SystemExit("spell %s: it has no level giving its caster AP" % ankama_id)
-    return gains
+    return gains, stacks
 
 
 def _casting(spell: Mapping[str, Any], level_count: int,
@@ -4966,7 +5045,9 @@ def _casting(spell: Mapping[str, Any], level_count: int,
         casting["ap_growth"], casting["ap_growth_cap"] = growth
     gain = _ap_gain(spell, spell_lookup)
     if gain:
-        casting["ap_gain"] = gain
+        casting["ap_gain"], stacks = gain
+        if any(stacks):
+            casting["ap_gain_stack"] = stacks
     return casting
 
 
@@ -4988,6 +5069,12 @@ def _rows_one_enemy_takes(spell: Mapping[str, Any], rows: List[Dict[str, Any]]) 
                 if not NO_SUCH_MONSTER_MASK.search(str(row.get("situation") or "").split("|")[0])]
         if rows and len(kept) == len(rows):
             raise SystemExit("spell %s: none of its rows is a preview" % spell.get("ankama_id"))
+        rows = kept
+    if spell.get("ankama_id") in STEALS_OF_A_SUMMON:
+        kept = [row for row in rows
+                if not SUMMON_ALONE_MASK.search(str(row.get("situation") or "").split("|")[0])]
+        if rows and len(kept) == len(rows):
+            raise SystemExit("spell %s: none of its rows is a summon's" % spell.get("ankama_id"))
         rows = kept
     if not rows or not _checked_quote(spell, ONE_HIT_IN_TWO_ZONES):
         return rows
@@ -5192,6 +5279,8 @@ def convert_spell(
     crit_rows = _rows_one_enemy_takes(spell, damage.get("critical") or [])
     runes, rune_buffs = _runes_triggered(spell, spell_lookup)
     normal_rows = normal_rows or runes
+    normal_rows = normal_rows + _rows_run_on_a_summon(spell, spell_lookup, "normal")
+    crit_rows = crit_rows + _rows_run_on_a_summon(spell, spell_lookup, "critical")
     _give_the_rows_of_the_spell_run(spell, normal_rows, spell_lookup, critical=False)
     _give_the_rows_of_the_spell_run(spell, crit_rows, spell_lookup, critical=True)
     # Before the stack rows are cloned from them
@@ -5389,6 +5478,8 @@ def convert_spell(
             elements, steals, heals, aggregates)
     if aggregates:
         aggregates = _listed_waits_drawn(aggregates, CONDITIONAL_ROWS.get(spell.get("ankama_id")))
+        if TWINS_OF_ANOTHER_KIND_DRAWN:
+            aggregates = _twins_of_another_kind_drawn(aggregates, normal_rows)
         covered = {idx for _label, indexes in aggregates for idx in indexes}
         aggregates = list(aggregates) + [(PORTAL_BUFF_LABEL, [idx]) for idx in portal_poisons if idx not in covered]
     if not non_crit and not _hits_enemies_with_a_hp_share(spell):
@@ -5920,6 +6011,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     global CAST_FROM_ITS_FIRST_STACK, HIT_AND_POISON_OF_ONE_CAST, BUFFS_FROM_THE_SUMMON
     global PLANTED_ON_THE_TARGET, HELD_BUFFS, THE_CAST_VALUE_STAYS
     global BUFFS_OF_THE_SPELLS_RUN, PORTAL_POISONS_WAIT, HIT_BY_ANOTHER_SPELL, RUNES_TRIGGERED
+    global RUN_ON_A_SUMMON, STEALS_OF_A_SUMMON, TWINS_OF_ANOTHER_KIND_DRAWN
     global CASTER_BUFF_CHARACTERISTICS, WEAPON_SKILL_READ_FROM_THE_CLIENT, MASK_STATES, CARRY_READ
     args = parse_args(argv)
     mismatch = _paths_match_version(args)
@@ -5937,6 +6029,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ONE_ELEMENT_FACES = ONE_ELEMENT_FACES_BY_VERSION[args.game_version]
     HIT_BY_ANOTHER_SPELL = HIT_BY_ANOTHER_SPELL_BY_VERSION[args.game_version]
     RUNES_TRIGGERED = RUNES_TRIGGERED_BY_VERSION[args.game_version]
+    RUN_ON_A_SUMMON = RUN_ON_A_SUMMON_BY_VERSION[args.game_version]
+    STEALS_OF_A_SUMMON = STEALS_OF_A_SUMMON_BY_VERSION[args.game_version]
+    TWINS_OF_ANOTHER_KIND_DRAWN = TWINS_OF_ANOTHER_KIND_DRAWN_BY_VERSION[args.game_version]
     DELAYED_WHEN = DELAYED_WHEN_BY_VERSION[args.game_version]
     DELAYED_ROWS = DELAYED_ROWS_BY_VERSION[args.game_version]
     RECAST_STACKS = RECAST_STACKS_BY_VERSION[args.game_version]

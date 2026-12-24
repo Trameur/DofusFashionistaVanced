@@ -6019,15 +6019,15 @@
    ],
    "push": [
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     },
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     },
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     }
    ],
@@ -6942,7 +6942,7 @@
    ],
    "push": [
     {
-     "cells": 4,
+     "cells": 2,
      "damaging": true
     }
    ],
@@ -26212,7 +26212,8 @@
      "needs": {
       "present": true,
       "state": 100
-     }
+     },
+     "otherwise": 1
     },
     {
      "cells": 4,
@@ -26220,7 +26221,8 @@
      "needs": {
       "present": true,
       "state": 100
-     }
+     },
+     "otherwise": 1
     }
    ],
    "range": [
@@ -32713,7 +32715,8 @@
      "needs": {
       "present": true,
       "state": 3531
-     }
+     },
+     "otherwise": 1
     },
     {
      "cells": 2,
@@ -32721,7 +32724,8 @@
      "needs": {
       "present": true,
       "state": 3531
-     }
+     },
+     "otherwise": 1
     },
     {
      "cells": 2,
@@ -32729,7 +32733,8 @@
      "needs": {
       "present": true,
       "state": 3531
-     }
+     },
+     "otherwise": 1
     }
    ],
    "range": [
@@ -34430,11 +34435,7 @@
    "push": [
     {
      "cells": 2,
-     "damaging": true,
-     "needs": {
-      "present": true,
-      "state": 3531
-     }
+     "damaging": true
     }
    ],
    "range": [
