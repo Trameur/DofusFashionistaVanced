@@ -6,6 +6,9 @@ import pickle
 from django.test import RequestFactory, TestCase
 from django.utils.translation import gettext, override
 
+from chardata.data_versions import current_data_version
+from chardata.proof import settings_key
+
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
 
 PROUVE = ('Proven optimum. The solver checked that no other legal '
@@ -43,6 +46,8 @@ def _pose_le_fait(char, proven, seconds=3.2):
                 delattr(minimal, nom)
     else:
         minimal.proven = proven
+        minimal.data_version = current_data_version(char.game_version)
+        minimal.settings_key = settings_key(char)
         minimal.solve_seconds = seconds
     char.minimal_solution = pickle.dumps(minimal)
     char.save()

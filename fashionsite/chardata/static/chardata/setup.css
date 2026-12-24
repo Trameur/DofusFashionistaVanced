@@ -150,7 +150,7 @@ details[open] > summary > .setup-badge.setup-asking {
     min-height: 32px;
 }
 
-.setup-preview-keep:not([hidden]) ~ .setup-preview-changes {
+.setup-preview:not([data-edit]) .setup-preview-keep:not([hidden]) ~ .setup-preview-changes {
     display: none !important;
 }
 

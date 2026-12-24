@@ -7,6 +7,8 @@ from django.core.cache import cache
 from django.test import TestCase
 
 from chardata.char_blobs import read_char_blob
+from chardata.data_versions import current_data_version
+from chardata.proof import settings_key
 from chardata.tests_the_gallery_shows_the_proof import LIMITE, PROUVE, _build_partage, _carte
 
 QUICK = 'Within 3% of the best, not a proof'
@@ -15,6 +17,8 @@ QUICK = 'Within 3% of the best, not a proof'
 def _stopped_within(char, tolerance):
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     minimal.proven = False
+    minimal.data_version = current_data_version(char.game_version)
+    minimal.settings_key = settings_key(char)
     if tolerance is not None:
         minimal.tolerance = tolerance
     char.minimal_solution = pickle.dumps(minimal)

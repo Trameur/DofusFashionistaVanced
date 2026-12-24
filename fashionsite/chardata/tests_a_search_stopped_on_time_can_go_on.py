@@ -302,6 +302,8 @@ class _FlowMixin(object):
 
 
 class TheBuildPageOffersToSearchOnTests(_FlowMixin, TestCase):
+    version = 'dofus2'
+    prefix = '/dofus2'
 
     def test_a_solve_stopped_on_time_shows_its_gap_and_the_button(self):
         char = self.build()
@@ -368,7 +370,7 @@ class TheBuildPageOffersToSearchOnTests(_FlowMixin, TestCase):
         weights['vit'] = weights.get('vit', 0) + 7
         set_stats_weights(char, weights)
         page = self.page(char)
-        self.assertIn(GAP % '5.0', page)
+        self.assertNotIn('better on your criteria', page)
         self.assertNotIn(BUTTON, page)
         model, response = self.search_on(char, _outcome(self.other_hat, 2000.0))
         self.assertEqual(302, response.status_code)
@@ -449,6 +451,8 @@ class SearchingOnIsAnOwnersPostTests(_FlowMixin, TestCase):
 
 
 class ASearchThatGoesOnKeepsTheBetterSetTests(_FlowMixin, TestCase):
+    version = 'dofus2'
+    prefix = '/dofus2'
 
     def test_it_starts_from_the_stored_set_on_the_same_input(self):
         char = self.build()
@@ -565,6 +569,22 @@ class ASearchThatGoesOnKeepsTheBetterSetTests(_FlowMixin, TestCase):
                 self.assertEqual(saved, bytes(char.minimal_solution))
                 self.assertEqual(generations,
                                  SolutionGeneration.objects.filter(char=char).count())
+
+    def test_a_better_set_left_by_another_search_is_not_replaced(self):
+        for outcome in (_outcome(self.hat, 1000.0, 1020.0, start=1000.0),
+                        _outcome(self.hat, 1030.0, 1040.0, start=1000.0)):
+            with self.subTest(objective=outcome['objective']):
+                char = self.build()
+                self.solve(char, _outcome(self.hat, 1000.0, 1050.0))
+                other = self.minimal(char)
+                other.item_per_slot = {'hat': self.other_hat}
+                other.search = dict(other.search, objective=1035.0)
+                saved = pickle.dumps(other)
+
+                def save_other():
+                    Char.objects.filter(pk=char.pk).update(minimal_solution=saved)
+                self.search_on(char, outcome, during=save_other)
+                self.assertEqual(saved, bytes(char.minimal_solution))
 
     def test_a_search_on_fits_the_budget_of_one_request(self):
         char = self.build()
@@ -725,15 +745,26 @@ class AGuardedBuildSearchesOnWithItsSafeguardTests(_FlowMixin, TestCase):
                       'against 3000, effective HP 1500 against 2000.', self.page(char))
 
 
+class ASearchThatReadItsPricesOnAFirstSetGivesNoGapTests(_FlowMixin, TestCase):
+
+    def test_it_says_it_ran_out_of_time_and_can_go_on(self):
+        char = self.build()
+        self.solve(char, _outcome(self.hat, 1000.0, 1050.0))
+        page = self.page(char)
+        self.assertNotIn('better on your criteria', page)
+        self.assertIn(NOT_PROVEN % lpproblem.TIME_LIMIT_SECONDS, page)
+        self.assertIn(BUTTON, page)
+
+
 class TouchSearchesOnUnderItsPrefixTests(TheBuildPageOffersToSearchOnTests):
     version = 'touch'
     prefix = '/touch'
 
     def test_the_sentence_speaks_the_page_language(self):
-        """Covered on dofus3; the prefixed pages carry the same catalogue."""
+        """Covered on dofus2; the other pages carry the same catalogue."""
 
     def test_the_wide_gap_speaks_the_page_language(self):
-        """Covered on dofus3; the prefixed pages carry the same catalogue."""
+        """Covered on dofus2; the other pages carry the same catalogue."""
 
 
 class RetroSearchesOnUnderItsPrefixTests(ASearchThatGoesOnKeepsTheBetterSetTests):

@@ -35,6 +35,8 @@ def _max_form(page):
 
 
 class TheUnprovenBuildBannerTests(_FlowMixin, TestCase):
+    version = 'dofus2'
+    prefix = '/dofus2'
 
     def test_an_unproven_owned_build_shows_the_banner_with_its_gap_and_both_actions(self):
         char = self.build()

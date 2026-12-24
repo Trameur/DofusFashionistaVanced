@@ -459,7 +459,7 @@ def _read_temporix(reading, payload):
 
 def _read_look(reading, payload):
     """{'colors': [hex], 'hidden': [slot]} of the preview, without what is not readable."""
-    from chardata.character_look import COLOR_SLOTS, parse_colors, parse_hidden
+    from chardata.character_look import parse_hidden, read_colors
     value = payload.get('look')
     if value is None:
         return {}
@@ -476,18 +476,17 @@ def _read_look(reading, payload):
             reading.warn('look_ignored', 'look.' + field)
             continue
         words = ','.join(word for word in sent if isinstance(word, str))
-        read = (parse_colors(words, [None]) if field == 'colors' else parse_hidden(words))
-        if read == [None] or len(read) != len(sent) or (field == 'colors' and len(read) != COLOR_SLOTS):
+        read = read_colors(words) if field == 'colors' else parse_hidden(words)
+        if len(read) != len(sent):
             reading.warn('look_ignored', 'look.' + field)
-        if read and read != [None]:
+        if read:
             look[field] = read
     return look
 
 
 def _written_look(char):
-    from chardata.character_look import parse_colors, parse_hidden
-    colors = parse_colors(getattr(char, 'colors', ''), [None])
-    look = {'colors': colors if colors != [None] else [],
+    from chardata.character_look import parse_hidden, read_colors
+    look = {'colors': read_colors(getattr(char, 'colors', '')),
             'hidden': parse_hidden(getattr(char, 'hidden_parts', ''))}
     return {field: value for field, value in look.items() if value}
 

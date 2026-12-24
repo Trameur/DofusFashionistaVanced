@@ -8,7 +8,7 @@ from chardata.tests_the_setup_stylesheet_support import declared, rule_order, st
 from fashionistapulp.structure import set_current_game_version
 
 SETUP = stylesheet('setup.css')
-HIDE_CHANGES = '.setup-preview-keep:not([hidden]) ~ .setup-preview-changes'
+HIDE_CHANGES = '.setup-preview:not([data-edit]) .setup-preview-keep:not([hidden]) ~ .setup-preview-changes'
 BADGE_CLOSED_ONLY = 'details[open] > summary > .setup-badge'
 BADGE_ASKING = 'details[open] > summary > .setup-badge.setup-asking'
 

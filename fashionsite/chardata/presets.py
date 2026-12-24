@@ -19,7 +19,7 @@ from chardata.default_elements import version_element
 from chardata.models import Char
 from chardata.options import set_setup_choices
 from chardata.smart_build import (ASPECT_TO_NAME, get_char_aspects, get_elements,
-                                  get_standard_weights, inert_aspects, recomputed_minimums,
+                                  get_standard_weights, inert_aspects, level_minimums,
                                   set_char_aspects)
 from chardata.stats_weights import get_stats_weights
 from chardata.translation_util import localized_stat_name
@@ -451,17 +451,53 @@ def _stored_choices(priority, play_mode):
 
 
 def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE):
-    """(boxes, weights, minimums) a recompute gives the build at its class and level, without saving anything."""
+    """(boxes, weights, minimums) the preset gives at the build's class and level, whatever the build stores."""
     boxes = with_mode_boxes(aspects, play_mode)
     solved = solved_aspects(boxes, priority)
     probe = Char(char_class=char.char_class, level=char.level, game_version=char.game_version,
-                 aspects=pickle.dumps(solved), minimum_stats=char.minimum_stats)
-    return boxes, get_standard_weights(probe), recomputed_minimums(probe, solved)
+                 aspects=pickle.dumps(solved))
+    return boxes, get_standard_weights(probe), level_minimums(probe, solved)
+
+
+def preset_minimums(char):
+    """{stat name: minimum} the site writes for the build's own class, level, boxes and priority."""
+    priority, play_mode = stored_choices(char)
+    solved = solved_aspects(with_mode_boxes(get_char_aspects(char), play_mode), priority)
+    return level_minimums(Char(char_class=char.char_class, level=char.level,
+                               game_version=char.game_version), solved)
+
+
+def followed_minimums(char, written=None):
+    """The names of the build's minimums still at written, what the site wrote for its class, level and boxes."""
+    written = preset_minimums(char) if written is None else written
+    saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
+    followed = [name for name, value in written.items() if saved.get(name) == value]
+    if followed and written['Range'] == 0 and 'Range' not in saved:
+        followed.append('Range')
+    return followed
+
+
+def _move_minimums(char, written):
+    preset = preset_minimums(char)
+    moved = {name: preset[name] for name in followed_minimums(char, written)
+             if preset[name] != written[name]}
+    if moved:
+        saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
+        char.minimum_stats = pickle.dumps(dict(saved, **moved))
 
 
 def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
-                       recompute=False, guard_pct=None, keep=False, weights_only=None):
-    """The build details page's apply_setup_choices: a recompute rewrites the weights and minimums only, never the options; keep stores the priority and mode without touching them."""
+                       recompute=False, guard_pct=None, keep=False, weights_only=None, written=None):
+    """The build details page's apply_setup_choices: a recompute rewrites the weights, never the options; keep stores the priority and mode without touching them; the minimums still at written, preset_minimums before the class or level moved, move to the new preset."""
+    if written is None:
+        written = preset_minimums(char)
+    boxes = _store_edit_choices(char, aspects, priority, play_mode, recompute, guard_pct, keep,
+                                weights_only)
+    _move_minimums(char, written)
+    return boxes
+
+
+def _store_edit_choices(char, aspects, priority, play_mode, recompute, guard_pct, keep, weights_only):
     beside = dict(_guard_choice(guard_pct), **_weights_only_choice(weights_only))
     if keep and not recompute:
         boxes = with_mode_boxes(aspects, play_mode)
@@ -471,9 +507,8 @@ def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAU
     if not recompute:
         return apply_setup_choices(char, aspects, priority, play_mode, False, guard_pct=guard_pct,
                                    weights_only=weights_only)
-    boxes, weights, minimums = recomputed_setup(char, aspects, priority, play_mode)
+    boxes, weights, _minimums = recomputed_setup(char, aspects, priority, play_mode)
     char.stats_weight = pickle.dumps(weights)
-    char.minimum_stats = pickle.dumps(minimums)
     set_char_aspects(char, boxes, False)
     set_setup_choices(char, dict(beside, **_stored_choices(priority, play_mode)))
     return boxes
@@ -870,8 +905,21 @@ def element_stat_points(char_class, level, game_version):
     return points
 
 
-def gear_elements(structure, item_ids, char_class, level, game_version, overrides=None):
+def strong_elements(points):
     """Top two elements with SECOND_ELEMENT_SHARE of the main one's points; all four make omni."""
+    ranked = sorted(ELEMENT_DAMAGE, key=lambda element: points.get(element, 0), reverse=True)
+    main = points.get(ranked[0], 0)
+    if main <= 0:
+        return set()
+    strong = [element for element in ranked
+              if points.get(element, 0) >= SECOND_ELEMENT_SHARE * main]
+    if len(strong) == len(ranked):
+        return set(strong) | {'omni'}
+    return set(strong[:2])
+
+
+def gear_elements(structure, item_ids, char_class, level, game_version, overrides=None):
+    """The strong_elements of the stats the gear gives."""
     counted = {element: [(structure.stat_dict_key[key].id, weight)
                          for key, weight in stats.items() if key in structure.stat_dict_key]
                for element, stats in element_stat_points(char_class, level,
@@ -886,11 +934,4 @@ def gear_elements(structure, item_ids, char_class, level, game_version, override
         for element, stats in counted.items():
             points[element] += sum(weight * values.get(stat_id, 0)
                                    for stat_id, weight in stats)
-    ranked = sorted(points, key=points.get, reverse=True)
-    if points[ranked[0]] <= 0:
-        return set()
-    strong = [element for element in ranked
-              if points[element] >= SECOND_ELEMENT_SHARE * points[ranked[0]]]
-    if len(strong) == len(points):
-        return set(strong) | {'omni'}
-    return set(strong[:2])
+    return strong_elements(points)

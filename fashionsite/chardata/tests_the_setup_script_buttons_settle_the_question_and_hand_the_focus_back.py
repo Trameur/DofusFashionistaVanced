@@ -45,8 +45,8 @@ class ThePanelButtonsTests(SimpleTestCase):
         self.assertEqual([['ask', True], ['ask', False], ['apply', 'B', False], ['focus']],
                          self.run_world("gate.arrive('B'); actions.recompute(); return seen();"))
 
-    def test_back_to_the_preset_values_while_asking_recomputes_from_the_held_preset(self):
-        self.assertEqual([['ask', True], ['ask', False], ['apply', 'B', False], ['focus']],
+    def test_back_to_the_preset_values_while_asking_takes_the_held_preset_and_drops_every_edit(self):
+        self.assertEqual([['ask', True], ['ask', False], ['apply', 'B', False], ['restore'], ['focus']],
                          self.run_world("gate.arrive('B'); actions.reset(); return seen();"))
 
     def test_back_to_the_preset_values_with_no_question_restores_the_shown_preset(self):

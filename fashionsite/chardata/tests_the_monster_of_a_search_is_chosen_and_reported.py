@@ -27,6 +27,7 @@ PLAIN = 'No better set was found against this monster: this is the one the usual
 TIME = 'Time ran out before the searches against this monster ended, so a better set may exist.'
 AIMED_LINE = 'This set was chosen for how it fights one monster.'
 PROVEN_LINE = 'Proven optimum.'
+FINISHED_LINE = 'The search finished'
 
 
 class _AnAimedBuild(_ABuild):
@@ -53,6 +54,7 @@ class _AnAimedBuild(_ABuild):
             'base_stats_by_attr': {}, 'locked_equips': {}}, {})
         result.proven, result.solve_seconds = proven, 4.0
         result.candidate_pool, result.data_version = {'hat': 12}, fashion_action.current_data_version('dofus3')
+        result.settings_key = fashion_action.settings_key(self.char)
         self.char.minimal_solution = pickle.dumps(result)
         self.char.save()
         if not aim:
@@ -285,6 +287,7 @@ class NoOptimumIsClaimedForAnAimedSetTests(_AnAimedBuild):
         answer = self.page()
         self.assertContains(answer, AIMED_LINE)
         self.assertNotContains(answer, PROVEN_LINE)
+        self.assertNotContains(answer, FINISHED_LINE)
         self.assertNotContains(answer, 'ran out of time')
         self.assertFalse(answer.context['continue_search_url'] or answer.context['search_longer'])
         self.assertNotIn('optimum', answer.context['share_text'].lower())
@@ -293,7 +296,7 @@ class NoOptimumIsClaimedForAnAimedSetTests(_AnAimedBuild):
         self.aim_and_save(self.token)
         self.wear(kept=0, other={'dealt': 10})
         answer = self.page()
-        self.assertContains(answer, PROVEN_LINE)
+        self.assertContains(answer, FINISHED_LINE)
         self.assertNotContains(answer, AIMED_LINE)
 
 
@@ -305,7 +308,7 @@ class ABuildWithoutAMonsterKeepsItsPageTests(_AnAimedBuild):
             answer = self.page()
         self.assertNotContains(answer, 'solution-aim')
         self.assertNotContains(answer, AIMED_LINE)
-        self.assertContains(answer, PROVEN_LINE)
+        self.assertContains(answer, FINISHED_LINE)
         self.assertEqual(4.0, answer.context['solver_seconds'])
 
 

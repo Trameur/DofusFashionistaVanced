@@ -15,6 +15,8 @@ OG_QUICK = 'Within %s%% of the best, not a proof.'
 
 
 class AStoredQuickSetKeepsItsVerdictTests(_FlowMixin, TestCase):
+    version = 'dofus2'
+    prefix = '/dofus2'
 
     def stored_quick_set(self):
         char = self.build()

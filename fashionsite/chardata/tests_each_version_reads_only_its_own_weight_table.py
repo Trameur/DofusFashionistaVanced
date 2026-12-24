@@ -78,8 +78,9 @@ class ATableOfDofus3NeverReachesAnotherVersionTests(SimpleTestCase):
                                      _set_weights(char, {'str'}, apply=False))
 
     def test_an_override_of_one_version_leaves_the_others_on_their_own_file(self):
+        own = {version: load_weight_table(version) for version in ('dofus3', 'dofus2', 'touch', 'retro')}
         with override_weight_table('beta', {'cells': {'Iop': {}}}):
-            self.assertEqual(load_weight_table('dofus3'), load_weight_table('dofus3'))
+            self.assertEqual(own, {version: load_weight_table(version) for version in own})
             self.assertEqual({'cells': {'Iop': {}}}, load_weight_table('beta'))
         self.assertEqual({}, load_weight_table('beta'))
 

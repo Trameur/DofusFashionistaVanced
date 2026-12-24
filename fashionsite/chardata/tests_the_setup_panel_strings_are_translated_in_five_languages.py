@@ -46,6 +46,7 @@ SCRIPT_STRINGS = (
      'Your last choice changed %(count)s characteristics: %(names)s.'),
     ('and %s more', 'and %s more'),
     ('Your last choice left the weights and minimums unchanged.', None),
+    ('The minimums the site had written now follow your last choice: %(values)s.', None),
     ('%s changed', '%s changed'),
     ('Weight was %s', None),
     ('Minimum was %s', None),

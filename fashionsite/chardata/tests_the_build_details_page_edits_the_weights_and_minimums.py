@@ -16,7 +16,7 @@ from chardata.presets import (ELEMENT_BOXES, GUARD_DEFAULT_PERCENT, PLAY_MODE_BY
                               _standard_weights, apply_edit_choices, apply_setup_choices,
                               balanced_weights, default_build_weights, guard_plan,
                               option_column_modes, setup_boxes, solved_aspects, stored_choices)
-from chardata.setup_preview import build_preview_state
+from chardata.setup_preview import build_preview_state, edit_state
 from chardata.smart_build import get_char_aspects, inert_aspects
 from chardata.stats_weights import get_stats_weights
 from chardata.tests_every_preset_keeps_its_weights_and_minimums import VERSIONS, _version_path
@@ -161,7 +161,7 @@ class TheEditPageDrawsTheSectionTests(_EditWeights):
                 self.assertTrue(opening_tag(html, 'section-maximums'))
                 self.assertTrue(opening_tag(html, 'button-reset-weights'))
                 char = self.reload(char)
-                self.assertEqual(json.loads(json.dumps(dict(page_state(char), caps=_caps(char)))),
+                self.assertEqual(json.loads(json.dumps(edit_state(char))),
                                  json_script(html, 'wm-state'))
                 block = html[html.index(opening_tag(html, 'setup-preview')):html.index(opening_tag(html, 'wm-state'))]
                 self.assertEqual([], re.findall(r'name="?(?:weight|min|max)_\w+', block))
@@ -171,7 +171,7 @@ class TheEditPageDrawsTheSectionTests(_EditWeights):
         self.hand_edit(char)
         state = self.save(char, [])
         char = self.reload(char)
-        self.assertEqual(json.loads(json.dumps(dict(page_state(char), caps=_caps(char)))),
+        self.assertEqual(json.loads(json.dumps(edit_state(char))),
                          state['weights'])
 
     def test_the_creation_page_still_draws_the_read_only_panel_without_maximums(self):
@@ -310,6 +310,7 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                 self.hand_edit(char)
                 boxes = set(get_char_aspects(self.reload(char))) | {self.focus_box(char)}
                 before = self.blobs(char)
+                typed = page_state(self.reload(char))['minimums']
                 response = self.preview(char, boxes)
                 self.assertEqual(200, response.status_code)
                 preview = response.json()
@@ -319,8 +320,9 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                 self.assertEqual(before, self.blobs(char))
                 self.save(char, [('reapply', 'reapply')], boxes=boxes)
                 char = self.reload(char)
-                self.assertEqual(json.loads(json.dumps(dict(page_state(char), caps=_caps(char)))),
-                                 preview)
+                stored = json.loads(json.dumps(edit_state(char)))
+                self.assertEqual((preview['weights'], preview['caps']), (stored['weights'], stored['caps']))
+                self.assertEqual(typed, stored['minimums'])
 
     def test_the_recompute_keeps_the_maximums_and_leaves_the_options_untouched(self):
         for version in VERSIONS:
@@ -333,12 +335,13 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                 self.assertEqual(options, self.reload(char).options)
                 self.assertEqual(maximums, self.stored(char)[1][MAXIMUMS_KEY])
 
-    def test_the_edit_recompute_gives_the_weights_and_minimums_of_the_creation_recompute(self):
+    def test_the_edit_recompute_gives_the_weights_of_the_creation_recompute_and_keeps_the_typed_minimum(self):
         for version in VERSIONS:
             with self.subTest(version=version):
                 char = self.create(version)
-                self.hand_edit(char)
                 for priority in ('balanced', 'damage'):
+                    self.hand_edit(char)
+                    typed = self.stored(char)[1]
                     edit = self.reload(char)
                     creation = self.reload(char)
                     boxes = set(get_char_aspects(edit)) | {'vit'}
@@ -346,8 +349,7 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                     apply_setup_choices(creation, boxes, priority, reset=True)
                     self.assertEqual(read_char_blob(creation.stats_weight, None, 'stats_weight'),
                                      read_char_blob(edit.stats_weight, None, 'stats_weight'))
-                    self.assertEqual(read_char_blob(creation.minimum_stats, None, 'minimum_stats'),
-                                     read_char_blob(edit.minimum_stats, None, 'minimum_stats'))
+                    self.assertEqual(typed, get_min_stats(edit))
 
     def test_a_recompute_posting_every_row_the_page_posts_stores_the_shown_values(self):
         for version in VERSIONS:
@@ -514,14 +516,14 @@ class TheRecomputeIsAskedForTests(_EditWeights):
         self.client.force_login(stranger)
         self.assertEqual(403, self.preview(char, boxes).status_code)
 
-    def test_the_page_says_whether_the_values_are_the_ones_of_the_preset(self):
+    def test_the_page_says_whether_the_weights_are_the_ones_of_the_preset(self):
         for version in VERSIONS:
             with self.subTest(version=version):
-                for door, said in (('optimize', 'all'), ('byhand', 'weights')):
+                for door in ('optimize', 'byhand'):
                     char = self.create(version, door=door)
                     path = _version_path(version, '/project/%d/' % char.pk)
-                    self.assertRegex(opening_tag(self.client.get(path).content.decode(), 'setup-preview'),
-                                     r'data-as-preset="?%s\b' % said)
+                    self.assertIn('data-as-preset',
+                                  opening_tag(self.client.get(path).content.decode(), 'setup-preview'))
                     self.hand_edit(char)
                     self.assertNotIn('data-as-preset',
                                      opening_tag(self.client.get(path).content.decode(), 'setup-preview'))
@@ -654,11 +656,6 @@ class TheSectionScriptPostsOnlyWhatChangedTests(TestCase):
                          self.post('return [setupEditGateStep("a", "a", false, false),'
                                    ' setupEditGateStep("a", "b", true, false),'
                                    ' setupEditGateStep("a", "c", false, false)];'))
-
-    def test_a_preset_shown_without_its_minimums_keeps_the_rest(self):
-        self.assertEqual([{'weights': {'vit': 30}, 'minimums': {}, 'caps': {'ap': 12}}, 11],
-                         self.post('var state = {weights: {vit: 30}, minimums: {ap: 11}, caps: {ap: 12}};'
-                                   'return [setupWithoutMinimums(state), state.minimums.ap];'))
 
     def test_the_gate_asks_nothing_when_no_value_was_edited(self):
         self.assertEqual({'ask': False, 'answered': 'a'},
